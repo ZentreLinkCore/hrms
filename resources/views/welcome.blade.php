@@ -4,6 +4,8 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 
+        <link rel="icon" href="/SUB.png">
+
         <title>{{ config('app.name', 'hrms') }}</title>
 
         <!-- Fonts -->
