@@ -61,7 +61,9 @@ onMounted(async () => {
     if (store.getters.role !== res.access_type_id) {
         router.push({ name: '500' });
     }
-    await initializeTemplate();
+    if (initializeTemplate) {
+        await initializeTemplate();
+    }
 });
 
 function logout() {
