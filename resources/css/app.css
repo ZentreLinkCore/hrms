@@ -1,0 +1,5 @@
+@import '/public/assets/css/style.css';
+@import '@mdi/font/css/materialdesignicons.css';
+@import 'flatpickr/dist/flatpickr.css';
+@import 'jquery-ui/themes/base/all.css';
+@import 'vue3-perfect-scrollbar/style.css';
