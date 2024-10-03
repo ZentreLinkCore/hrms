@@ -1,0 +1,517 @@
+<?php
+
+namespace Database\Seeders\Position;
+
+use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+
+class Position extends Seeder
+{
+    /**
+     * Run the database seeds.
+     */
+    public function run(): void
+    {
+        DB::table('positions')->insert([
+            [
+                'unitid' => 9, 
+                'name' => 'Airport Representative',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 6, 
+                'name' => 'Area Director of Finance & Business Support',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 10, 
+                'name' => 'Area Director of HR',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 12, 
+                'name' => 'Area Director of Sales & Marketing',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 4, 
+                'name' => 'Assistant Chief Engineer',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 23, 
+                'name' => 'Assistant Chief Steward',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 2, 
+                'name' => 'Assistant Executive Housekeeper',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 9, 
+                'name' => 'Assistant Front Office Manager',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 10, 
+                'name' => 'Assistant HR Manager',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 26, 
+                'name' => 'Assistant IT Manager',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 7, 
+                'name' => 'Assistant Purchasing Manager',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 13, 
+                'name' => 'Assistant Security Manager',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 12, 
+                'name' => 'Associate Director of Catering',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 8, 
+                'name' => 'Bar Supervisor',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 8, 
+                'name' => 'Captain Waiter',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 12, 
+                'name' => 'Catering & Events Manager',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 12, 
+                'name' => 'Catering Coordinator',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 25, 
+                'name' => 'Chef de Partie',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 6, 
+                'name' => 'Chief Accountant',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 9, 
+                'name' => 'Club Manager',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 25, 
+                'name' => 'Commis I',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 9, 
+                'name' => 'Concierge Supervisor',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 6, 
+                'name' => 'Credit Manager',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 25, 
+                'name' => 'Demi Chef de Partie',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 25, 
+                'name' => 'Demi Chef de Partie - Butcher',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 12, 
+                'name' => 'Digital Marketing Executive',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 12, 
+                'name' => 'Director of Marketing Communications',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 12, 
+                'name' => 'Director of Sales',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 4, 
+                'name' => 'Duty Engineer',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 9, 
+                'name' => 'Duty Manager',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 4, 
+                'name' => 'Engineering Manager',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 5, 
+                'name' => 'Executive Admin Assistant',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 2, 
+                'name' => 'Executive Housekeeper',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 8, 
+                'name' => 'F&B Manager',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 8, 
+                'name' => 'F&B Operations Manager',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 8, 
+                'name' => 'F&B Supervisor',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 6, 
+                'name' => 'Finance Officer - Accounts Payable',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 6, 
+                'name' => 'Finance Officer - Accounts Receivable',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 6, 
+                'name' => 'Finance Officer - Paymaster/General Cashier',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 9, 
+                'name' => 'Front Office Manager',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 5, 
+                'name' => 'General Manager',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 9, 
+                'name' => 'Guest Relations Officer',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 9, 
+                'name' => 'Guest Service Agent',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 2, 
+                'name' => 'Housekeeping Supervisor',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 6, 
+                'name' => 'Income Auditor',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 26, 
+                'name' => 'IT Supervisor',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 13, 
+                'name' => 'Junior Security Officer',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 10, 
+                'name' => 'Learning & Development Manager',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 2, 
+                'name' => 'Lifeguard',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 12, 
+                'name' => 'Marketing Assistant',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 12, 
+                'name' => 'Marketing Assistant - Graphic Artist',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 25, 
+                'name' => 'Outlet Chef',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 25, 
+                'name' => 'Pastry Chef',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 7, 
+                'name' => 'Purchasing Agent',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 6, 
+                'name' => 'Receiving Clerk',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 11, 
+                'name' => 'Reservations Agent',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 11, 
+                'name' => 'Reservations Supervisor',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 11, 
+                'name' => 'Revenue Manager',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 12, 
+                'name' => 'Sales Coordinator',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 12, 
+                'name' => 'Sales Manager',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 13, 
+                'name' => 'Security Manager',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 4, 
+                'name' => 'Senior Duty Engineer',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 2, 
+                'name' => 'Senior Linen Attendant',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 12, 
+                'name' => 'Senior Sales Manager',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 9, 
+                'name' => 'Front Office Supervisor',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 6, 
+                'name' => 'Manager of Finance & Business Support',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 8, 
+                'name' => 'Restaurant Manager',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 12, 
+                'name' => 'Sales Executive',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 10, 
+                'name' => 'Senior HR Officer',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 26, 
+                'name' => 'IT Manager',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 2, 
+                'name' => 'Housekeeping Assistant Manager',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 6, 
+                'name' => 'Assistant Finance Manager',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 9, 
+                'name' => 'Concierge',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 6, 
+                'name' => 'Paymaster/General Cashier',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 7, 
+                'name' => 'Purchasing Supervisor',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 9, 
+                'name' => 'Guest Service Center Agent',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 14, 
+                'name' => 'Director of F&B',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 4, 
+                'name' => 'Chief Engineer',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 4, 
+                'name' => 'Duty Technician',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 7, 
+                'name' => 'Purchasing Manager',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 12, 
+                'name' => 'Director of Catering',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 6, 
+                'name' => 'General Account',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'unitid' => 12, 
+                'name' => 'Assistant Director of Sales',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],            
+        ]);
+    }
+}

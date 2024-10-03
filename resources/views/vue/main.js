@@ -1,0 +1,22 @@
+import '@/app/package';
+import { createApp } from 'vue';
+import App from '@/App.vue';
+import router from '@/app/route';
+import store from '@/app/store';
+import { initializeTemplate } from '@/src/components/js/template';
+import FlatPickr from 'vue-flatpickr-component';
+import { PerfectScrollbarPlugin } from 'vue3-perfect-scrollbar';
+import CustomSelect from '@/src/components/select/Select.vue';
+
+const app = createApp(App);
+
+app.provide('initializeTemplate', initializeTemplate);
+app.component('FlatPickr', FlatPickr);
+app.component('CustomSelect', CustomSelect);
+
+app.use(PerfectScrollbarPlugin, {
+    componentName: 'Scrollbar'
+});
+app.use(router);
+app.use(store);
+app.mount('#app');

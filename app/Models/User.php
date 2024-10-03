@@ -1,0 +1,98 @@
+<?php
+
+namespace App\Models;
+
+// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
+
+class User extends Authenticatable
+{
+    use HasApiTokens, HasFactory, Notifiable;
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var array<int, string>
+     */
+    protected $fillable = [
+        'empid',
+        'fname',
+        'lname',
+        'mname',
+        'email',
+        'password',
+        'nickname',
+        'suffix',
+        'salutation',
+        'cnumber',
+        'pnumber',
+        'gender',
+        'bdate',
+        'birth_place',
+        'addr_street',
+        'addr_area',
+        'addr_city',
+        'addr_prov',
+        'addr_code',
+        'per_street',
+        'per_area',
+        'per_city',
+        'per_prov',
+        'per_code',
+        'civil_status',
+        'spouse',
+        'citizenship',
+        'religion',
+        'bloodtype',
+        'height_ft',
+        'height_inch',
+        'weight',
+        'region',
+        'pic',
+        'tin',
+        'sss',
+        'philhealth',
+        'pag_ibig',
+        'tin_date',
+        'sss_date',
+        'philhealth_date',
+        'pag_ibig_date',
+        'bank_name',
+        'bank_account',
+        'passport',
+        'driver_licence',
+        'prc_licence',
+        'emergency_name',
+        'emergency_number',
+        'isprivacy',
+        'iscorp',
+        'status',
+        'role_access',
+    ];
+
+    /**
+     * The attributes that should be hidden for serialization.
+     *
+     * @var array<int, string>
+     */
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+        ];
+    }
+}
