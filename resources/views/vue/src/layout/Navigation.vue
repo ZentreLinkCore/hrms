@@ -24,42 +24,42 @@
                     </a>
                     <div class="dropdown-menu p-0" aria-labelledby="appsDropdown">
                         <div class="px-3 py-2 d-flex align-items-center justify-content-between border-bottom">
-                            <p class="mb-0 fw-bold">Dashboards</p>
+                            <p class="mb-0 fw-bold">Portal Access</p>
                         </div>
                         <div class="row g-0 p-1">
                             <div class="row g-0 p-1">
                                 <div class="col-3 text-center" v-if="props.user.portal_access?.employees_portal_access === 1">                                
-                                    <div class="dropdown-item d-flex flex-column align-items-center justify-content-center h-70px " @click="goToDashboard('employee')">
+                                    <div class="dropdown-item d-flex flex-column align-items-center justify-content-center h-70px clickable" @click="goToDashboard('employee')">
                                         <i class="icon-lg mb-1 mdi mdi-view-dashboard"></i>
                                         <p class="fs-12px">Employee</p>
                                     </div>
                                 </div>
                                 <div class="col-3 text-center" v-if="props.user.portal_access?.manager_portal_access === 1">
-                                    <div class="dropdown-item d-flex flex-column align-items-center justify-content-center h-70px " @click="goToDashboard('manager')">
+                                    <div class="dropdown-item d-flex flex-column align-items-center justify-content-center h-70px clickable" @click="goToDashboard('manager')">
                                         <i class="icon-lg mb-1 mdi mdi-view-dashboard"></i>
                                         <p class="fs-12px">Manager</p>
                                     </div>
                                 </div>
                                 <div class="col-3 text-center" v-if="props.user.portal_access?.hr_portal_access === 1">
-                                    <div class="dropdown-item d-flex flex-column align-items-center justify-content-center h-70px " @click="goToDashboard('hr')">
+                                    <div class="dropdown-item d-flex flex-column align-items-center justify-content-center h-70px clickable" @click="goToDashboard('hr')">
                                         <i class="icon-lg mb-1 mdi mdi-view-dashboard"></i>
                                         <p class="fs-12px">HR</p>
                                     </div>
                                 </div>
                                 <div class="col-3 text-center" v-if="props.user.portal_access?.tk_portal_access === 1">
-                                    <div class="dropdown-item d-flex flex-column align-items-center justify-content-center h-70px " @click="goToDashboard('timekeeping')">
+                                    <div class="dropdown-item d-flex flex-column align-items-center justify-content-center h-70px clickable" @click="goToDashboard('timekeeping')">
                                         <i class="icon-lg mb-1 mdi mdi-view-dashboard"></i>
                                         <p class="fs-12px">Timekeeping</p>
                                     </div>
                                 </div>
                                 <div class="col-3 text-center" v-if="props.user.portal_access?.payroll_portal_access === 1">
-                                    <div class="dropdown-item d-flex flex-column align-items-center justify-content-center h-70px " @click="goToDashboard('payroll')">
+                                    <div class="dropdown-item d-flex flex-column align-items-center justify-content-center h-70px clickable" @click="goToDashboard('payroll')">
                                         <i class="icon-lg mb-1 mdi mdi-view-dashboard"></i>
                                         <p class="fs-12px">Payroll</p>
                                     </div>
                                 </div>
                                 <div class="col-3 text-center" v-if="props.user.portal_access?.adm_portal_access === 1">
-                                    <div class="dropdown-item d-flex flex-column align-items-center justify-content-center h-70px " @click="goToDashboard('admin')">
+                                    <div class="dropdown-item d-flex flex-column align-items-center justify-content-center h-70px clickable" @click="goToDashboard('admin')">
                                         <i class="icon-lg mb-1 mdi mdi-view-dashboard"></i>
                                         <p class="fs-12px">Admin</p>
                                     </div>
