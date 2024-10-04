@@ -20055,7 +20055,7 @@ body {
     /* -webkit-box-shadow: 0 8px 10px 0 var(--bs-sidebar-box-shadow-color);
     box-shadow: 0 8px 10px 0 var(--bs-sidebar-box-shadow-color); */
     background: var(--bs-body-bg);
-    overflow-y: auto !important;
+    overflow: auto !important;
 }
 
 .sidebar .sidebar-body .nav {
@@ -23024,8 +23024,8 @@ span.flatpickr-weekday {
 }
 
 .ps__thumb-y {
-    background-color: rgba(121, 135, 161, .4);
-    width: 0 !important;
+    background-color: transparent !important;
+    width: 10px !important;
 }
 
 .ps__rail-y.ps--clicking .ps__thumb-y,
