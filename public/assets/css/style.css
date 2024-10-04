@@ -79,6 +79,7 @@
     --bs-body-bg: #fff;
     --bs-body-bg-rgb: 255, 255, 255;
     --bs-emphasis-color: #000;
+    --bs-emphasis-color1: #e1edeff5;
     --bs-emphasis-color-rgb: 0, 0, 0;
     --bs-secondary-color: rgba(0, 0, 0, 0.75);
     --bs-secondary-color-rgb: 0, 0, 0;
@@ -6776,10 +6777,11 @@ div.tox .tox-button .badge {
     pointer-events: auto;
     background-color: var(--bs-modal-bg);
     background-clip: padding-box;
-    /* border: var(--bs-modal-border-width) solid var(--bs-modal-border-color);
-    border-radius: var(--bs-modal-border-radius); */
+    /* border: var(--bs-modal-border-width) solid var(--bs-modal-border-color);*/
+    border-radius: var(--bs-modal-border-radius); 
     box-shadow: var(--bs-modal-box-shadow);
-    outline: 0
+    outline: 0;
+    margin-top: 130px;
 }
 
 .modal-backdrop {
@@ -20052,7 +20054,8 @@ body {
     height: 100%;
     /* -webkit-box-shadow: 0 8px 10px 0 var(--bs-sidebar-box-shadow-color);
     box-shadow: 0 8px 10px 0 var(--bs-sidebar-box-shadow-color); */
-    background: var(--bs-body-bg)
+    background: var(--bs-body-bg);
+    overflow-y: auto !important;
 }
 
 .sidebar .sidebar-body .nav {
@@ -20351,6 +20354,23 @@ body {
 
 .sidebar-folded:not(.open-sidebar-folded) .sidebar .sidebar-body .nav.sub-menu {
     display: none
+}
+
+.sidebar .sidebar-body::-webkit-scrollbar {
+    height: 5px;
+    width: 5px;
+    border-radius: 4px;
+    background: #f1f1f1;
+    transition: all 0.3s ease;
+}
+
+.sidebar .sidebar-body::-webkit-scrollbar:hover {
+    background: #c6c7ca;
+}
+
+.sidebar .sidebar-body::-webkit-scrollbar-thumb {
+    background: #6571ff;
+    border-radius: 4px;
 }
 
 .sidebar-open .main-wrapper::before {
@@ -23005,18 +23025,18 @@ span.flatpickr-weekday {
 
 .ps__thumb-y {
     background-color: rgba(121, 135, 161, .4);
-    width: 4px
+    width: 0 !important;
 }
 
 .ps__rail-y.ps--clicking .ps__thumb-y,
 .ps__rail-y:focus>.ps__thumb-y,
 .ps__rail-y:hover>.ps__thumb-y {
     background-color: rgba(121, 135, 161, .5);
-    width: 6px
+    overflow: 0 !important;
 }
 
 .ps__rail-y {
-    width: 10px
+    width: 0 !important;
 }
 
 .ps .ps__rail-x.ps--clicking,
@@ -23704,6 +23724,10 @@ div.tox .tox-button::before {
         top: 0;
         width: 100%;
     }
+}
+
+.print-only {
+    display: none !important
 }
 
 /*# sourceMappingURL=style.css.map */
