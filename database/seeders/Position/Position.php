@@ -511,7 +511,13 @@ class Position extends Seeder
                 'name' => 'Assistant Director of Sales',
                 'created_at' => now(),
                 'updated_at' => now(),
-            ],            
+            ],
+            [
+                'unitid' => 26, 
+                'name' => 'Software Developer',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
         ]);
     }
 }
