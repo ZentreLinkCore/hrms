@@ -33,22 +33,6 @@
 .resign-dot {
   color: red;
 }
-
-@media print {
-    body * {
-        visibility: hidden;
-    }
-    #employeeTable, #employeeTable * {
-        visibility: visible;
-    }
-    #employeeTable {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-    }
-}
-
 </style>
 
 <template>
@@ -57,6 +41,7 @@
         <nav class="page-breadcrumb">
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="#">HR ACCESS</a></li>
+                <li class="breadcrumb-item"><a href="#">Reports</a></li>
                 <li class="breadcrumb-item active" aria-current="page">Employee Masterlist</li>
             </ol>
         </nav>
