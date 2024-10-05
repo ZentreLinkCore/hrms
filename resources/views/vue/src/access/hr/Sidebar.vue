@@ -12,7 +12,7 @@
         </div>
         <div class="sidebar-body">
             <ul class="nav" id="sidebarNav">
-                <li class="nav-item nav-category">MAIN</li>
+                <li class="nav-item nav-category">HR ACCESS</li>
                 <li class="nav-item" :class="{ 'active': $route.path.startsWith('/hr/dashboard') }">              
                     <router-link class="nav-link" to="/hr/dashboard">
                         <i class="link-icon" data-feather="box"></i>

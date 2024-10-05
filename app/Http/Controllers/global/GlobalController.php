@@ -63,4 +63,87 @@ class GlobalController extends Controller
         $classification = DB::table('units')->get();
         return !empty($classification) ? $classification : [];
     }
+
+    
+    // For Search/Filtering
+    public static function getEmployeeNames() {
+        $employees = DB::table('users')
+            ->select('id', 'empid', 'lname', 'fname', DB::raw('LEFT(mname, 1) AS mname'), DB::raw("IFNULL(suffix, '') AS suffix"))
+            ->get();
+
+        $employeeNames = $employees->map(function ($employee) {
+            return [
+                'value' => $employee->id,
+                'label' => $employee->lname . ', ' . $employee->fname . ' ' . $employee->mname . '.',
+            ];
+        })->all();
+
+        return response()->json([
+            'employeeNames' => $employeeNames,
+        ], 200);
+    }
+
+    public static function getPosition() {
+        $positions = DB::table('positions')
+            ->get();
+
+        $positions = $positions->map(function ($position) {
+            return [
+                'value' => $position->id,
+                'label' => $position->name,
+            ];
+        })->all();
+
+        return response()->json([
+            'position' => $positions,
+        ], 200);
+    }
+
+    public static function getClassification() {
+        $classification = DB::table('units')
+            ->get();
+
+        $classification = $classification->map(function ($classification) {
+            return [
+                'value' => $classification->id,
+                'label' => $classification->name,
+            ];
+        })->all();
+
+        return response()->json([
+            'classification' => $classification,
+        ], 200);
+    }
+
+    public static function getJoblvl() {
+        $joblvl = DB::table('joblvl')
+            ->get();
+
+        $joblvl = $joblvl->map(function ($jo) {
+            return [
+                'value' => $jo->id,
+                'label' => $jo->type,
+            ];
+        })->all();
+
+        return response()->json([
+            'joblvl' => $joblvl,
+        ], 200);
+    }
+
+    public static function getEmpStat() {
+        $employeestatus = DB::table('employee_status')
+            ->get();
+
+        $employeestatus = $employeestatus->map(function ($empstat) {
+            return [
+                'value' => $empstat->id,
+                'label' => $empstat->type,
+            ];
+        })->all();
+
+        return response()->json([
+            'employeeStatus' => $employeestatus,
+        ], 200);
+    }
 }

@@ -47,6 +47,11 @@
     cursor: pointer;
 }
 
+.custom-select .options {
+    overflow-y: visible;
+    max-height: 200px;
+}
+
 .options {
     position: absolute;
     top: 100%;
@@ -61,6 +66,23 @@
     z-index: 1000;
     color: var(--bs-body-color);
     animation: fadeIn 0.3s ease-out;
+}
+
+.options::-webkit-scrollbar {
+    height: 5px;
+    width: 5px;
+    border-radius: 4px;
+    background: #f1f1f1;
+    transition: all 0.3s ease;
+}
+
+.options::-webkit-scrollbar:hover {
+    background: #c6c7ca;
+}
+
+.options::-webkit-scrollbar-thumb {
+    background: #6571ff;
+    border-radius: 4px;
 }
 
 .options-hidden {
@@ -149,7 +171,7 @@
 
 .ps {
     position: relative;
-    max-height: 200px;
+    /* max-height: 200px; */
 }
 
 @keyframes fadeIn {

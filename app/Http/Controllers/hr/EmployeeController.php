@@ -73,4 +73,45 @@ class EmployeeController extends Controller
             'classification' => $unitsOption
         ]);
     }
+
+    public function getEmployeeMasterlist(Request $request) {
+        $limit = $request->input('limit', 10);
+        $offset = $request->input('offset', 0);
+        $searchEmployee = $request->input('searchEmployee', '');
+        $searchPosition = $request->input('searchPosition', '');
+        $searchClassification = $request->input('searchClassification', '');
+        // $searchJoblvl = $request->input('searchJoblvl', '');
+        // $searchAccountStat = $request->input('searchAccountStat', '');
+        $searchEmpType = $request->input('searchEmpType', '');
+    
+        $empmasterlists = DB::table('vw_users_details')
+            ->where(function ($query) use ($searchEmployee) {
+                if ($searchEmployee) {
+                    $query->where('id',  $searchEmployee );
+                }
+            })
+            ->where(function ($query) use ($searchPosition) {
+                if ($searchPosition) {
+                    $query->where('pos_id', $searchPosition);
+                }
+            })
+            ->where(function ($query) use ($searchClassification) {
+                if ($searchClassification) {
+                    $query->where('unit_id', $searchClassification);
+                }
+            })
+            ->where(function ($query) use ($searchEmpType) {
+                if ($searchEmpType) {
+                    $query->where('status', $searchEmpType);
+                }
+            })
+            ->skip($offset)
+            ->take($limit)
+            ->get();
+    
+        return response()->json([
+            'empmasterlist' => $empmasterlists,
+        ], 200);
+    }
+    
 }
