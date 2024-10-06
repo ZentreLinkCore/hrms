@@ -304,8 +304,6 @@
     </div>
 </template>
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/boxicons/2.1.0/css/boxicons.min.css" integrity="sha512-pVCM5+SN2+qwj36KonHToF2p1oIvoU3bsqxphdOIWMYmgr4ZqD3t5DjKvvetKhXGc/ZG5REYTT6ltKfExEei/Q==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-
 <script setup>
 import { onMounted, ref } from "vue";
 import Spinner from "@/src/components/Spinner.vue";
@@ -409,7 +407,7 @@ const exportToPDF = () => {
 };
 
 async function getEmployeeMasterlist() {
-    if (isCachedData.value) return;
+    // if (isCachedData.value) return;
 
     try {
         const res = await axios.get('api/getEmployeeMasterlist', {
@@ -422,7 +420,7 @@ async function getEmployeeMasterlist() {
             }
         });
         data.value = res.data.empmasterlist;
-        setCache(res.data.empmasterlist);
+        // setCache(res.data.empmasterlist);
     } catch (error) {
         console.error('Error fetching employee masterlist:', error);
     }
