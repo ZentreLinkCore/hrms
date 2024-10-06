@@ -47,11 +47,6 @@
     cursor: pointer;
 }
 
-.custom-select .options {
-    overflow-y: visible;
-    max-height: 200px;
-}
-
 .options {
     position: absolute;
     top: 100%;
@@ -66,23 +61,6 @@
     z-index: 1000;
     color: var(--bs-body-color);
     animation: fadeIn 0.3s ease-out;
-}
-
-.options::-webkit-scrollbar {
-    height: 5px;
-    width: 5px;
-    border-radius: 4px;
-    background: #f1f1f1;
-    transition: all 0.3s ease;
-}
-
-.options::-webkit-scrollbar:hover {
-    background: #c6c7ca;
-}
-
-.options::-webkit-scrollbar-thumb {
-    background: #6571ff;
-    border-radius: 4px;
 }
 
 .options-hidden {
@@ -121,6 +99,26 @@
   color: #333;
 }
 
+.scrollbar {
+    max-height: 200px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #007BFF transparent;
+}
+
+.scrollbar::-webkit-scrollbar {
+    width: 8px;
+}
+
+.scrollbar::-webkit-scrollbar-thumb {
+    background-color: #007BFF;
+    border-radius: 4px;
+}
+
+.scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
 .option {
     padding: 0;
     cursor: pointer;
@@ -130,7 +128,7 @@
     padding-block-end: 5px;
     min-block-size: 1.2em;
     padding-inline: 10px;
-    white-space: nowrap;
+    /* white-space: nowrap; */
     z-index: 1;
 }
 
@@ -171,7 +169,7 @@
 
 .ps {
     position: relative;
-    /* max-height: 200px; */
+    max-height: 200px;
 }
 
 @keyframes fadeIn {
@@ -210,7 +208,7 @@
                 <div class="select-search-input">
                     <input ref="selectInput" class="select-search-field" v-model="searchTerm" type="text" placeholder="Search..." @click.stop/>
                 </div>
-                <scrollbar>
+                <div class="scrollbar">
                     <div v-for="option in filteredOptions" :key="option.value" class="option"
                         :class="{ 'selected-option': isSelected(option.value) }" @click="selectOption(option)">
                         {{ option.label }}
@@ -219,7 +217,7 @@
                     <div v-if="filteredOptions.length === 0" class="no-options">
                         No Result Found
                     </div>
-                </scrollbar>
+                </div>
             </div>
         </transition>
     </div>
