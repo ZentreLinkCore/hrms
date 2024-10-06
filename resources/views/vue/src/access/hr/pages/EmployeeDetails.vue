@@ -765,22 +765,27 @@
                                         <custom-select v-else
                                             :options="classification" 
                                             v-model="edit.unit_id"
-                                            :placeholder="'Select Classification'">
+                                            :placeholder="'Select Classification'"
+                                            @change="changeUnit(edit.unit_id)">
                                         </custom-select>
                                     </div>
                                 </div>
                                 <div class="col-md-4 mb-2">
                                     <div class="form-group">
                                         <label for="head" class="form-label">Head</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">N/A</p>
-                                        <input type="text" v-model="edit.head" class="form-control inline-bottom" value="N/A" v-else placeholder="Head">
+                                        <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">{{ typeof edit.head !== 'undefined' ? edit.head : '' }}</p>
+                                        <input type="text" v-model="edit.head" class="form-control inline-bottom" v-else placeholder="Head" disabled>
                                     </div>
                                 </div>
                                 <div class="col-md-4 mb-2">
                                     <div class="form-group">
                                         <label for="emptype" class="form-label">Employment Type</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">N/A</p>
-                                        <input type="text" v-model="edit.emptype" class="form-control inline-bottom" value="N/A" v-else placeholder="Employment Type">
+                                        <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">{{ edit.emptype }}</p>
+                                        <custom-select v-else
+                                            :options="empstat" 
+                                            v-model="edit.emptype_id"
+                                            :placeholder="'Select Type'">
+                                        </custom-select>
                                     </div>
                                 </div>
                                 <div class="col-md-4 mb-2">
@@ -1234,6 +1239,7 @@ const addrFlag = ref(false);
 const edit = ref({});
 const position = ref([]);
 const classification = ref([]);
+const empstat = ref([]);
 
 onMounted(async () => {
     try {
@@ -1246,6 +1252,7 @@ onMounted(async () => {
         edit.value = res.data.employee;
         position.value = res.data.position
         classification.value = res.data.classification
+        empstat.value = res.data.empstat
         isLoading.value = false;
     } catch (error) {
         if(error.status === 404){
@@ -1293,5 +1300,15 @@ const computedAge = computed(() => {
 const onSubmit = () => {
     edit.value.addr_flag = addrFlag.value
     console.log(edit);
+};
+
+const changeUnit = (id) => {
+    const params = {
+        id: id,
+    }
+
+    axios.post("api/getHead", params).then((res) => {
+        edit.value.head = res.data.head;
+    });
 };
 </script>

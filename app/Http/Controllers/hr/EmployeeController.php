@@ -4,6 +4,7 @@ namespace App\Http\Controllers\hr;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\global\GlobalController;
+use App\Models\Unit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -56,7 +57,7 @@ class EmployeeController extends Controller
                              'addr_street', 'addr_area', 'addr_city', 'addr_prov', 'addr_code', 'address',
                              'per_street', 'per_area', 'per_city', 'per_prov', 'per_code', 'addr_flag',
                              'email', 'contact_number', 'emergency_name', 'emergency_number', 'unit', 'unit_id', 'position', 'pos_id',
-                             'status')
+                             'emptype', 'emptype_id', 'laborid', 'status')
                     ->where('empid', $request->empid)->first();
         if (!$employee) {
             return response()->json(['error' => 'Employee not found'], 404);
@@ -72,11 +73,19 @@ class EmployeeController extends Controller
 
         $positions = GlobalController::getFilterPosition();
         $classifications = GlobalController::getFilterUnits();
+        $empstat = GlobalController::getFilterEmployeeStatus();
+
+        $unit = Unit::head($employee->unit_id);
+        
+        if(isset($unit->head)){
+            $employee->head = $unit->head;
+        }
 
         return response()->json([
             'employee' => $employee,
             'position' => isset($positions) ? $positions : [],
             'classification' => isset($classifications) ? $classifications : [],
+            'empstat' => isset($empstat) ? $empstat : [],
         ]);
     }
 
@@ -120,4 +129,11 @@ class EmployeeController extends Controller
         ], 200);
     }
     
+    public function getHead(Request $request){
+        $head = Unit::selectRaw("CONCAT(users.fname, ' ', users.lname) as head")
+                    ->leftJoin('users', 'units.idhead', '=', 'users.id')
+                    ->where('units.id', $request->id)
+                    ->first();
+        return response()->json($head);
+    }
 }

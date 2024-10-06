@@ -92,14 +92,30 @@ class GlobalController extends Controller
 
         $filterUnits = [];
         if(!empty($units)){
-            foreach($units as $units){
+            foreach($units as $unit){
                 $filterUnits[] = array(
-                    'value' => $units->id,
-                    'label' => $units->name,
+                    'value' => $unit->id,
+                    'label' => $unit->name,
                 );
             }
         }
 
         return $filterUnits;
+    }
+
+    public static function getFilterEmployeeStatus(){
+        $empstat = DB::table('employee_status')->select('id', 'type')->get();
+
+        $filterEmpstat = [];
+        if(!empty($empstat)){
+            foreach($empstat as $stat){
+                $filterEmpstat[] = array(
+                    'value' => $stat->id,
+                    'label' => $stat->type,
+                );
+            }
+        }
+
+        return $filterEmpstat;
     }
 }

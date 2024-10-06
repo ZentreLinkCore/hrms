@@ -54,6 +54,9 @@ return new class extends Migration
                 c.id               AS unit_id,
                 d.name             AS position,
                 d.id               AS pos_id,
+                f.type             AS emptype,
+                f.id               AS emptype_id,
+                b.laborid          AS laborid,
                 b.hdate            AS hire_date,
                 b.rdate            AS regular_date,
                 b.sdate            AS separation_date,
@@ -66,6 +69,7 @@ return new class extends Migration
                 LEFT JOIN units c ON b.unitid = c.id
                 LEFT JOIN positions d ON b.posid = d.id
                 LEFT JOIN accesstype e ON a.role_access = e.id
+                LEFT JOIN employee_status f ON b.empstat = f.id
         ");
     }
 

@@ -245,7 +245,7 @@ const props = defineProps({
     }
 });
 
-const emit = defineEmits(['update:modelValue']);
+const emit = defineEmits(['update:modelValue', 'change']);
 
 const isOpen = ref(false);
 const searchTerm = ref('');
@@ -282,6 +282,9 @@ const selectOption = (option) => {
         selectedLabel.value = option.label;
         isOpen.value = false;
     }
+
+    // Emit the change event with the current model value
+    emit('change', props.modelValue); // Emit the change event
 };
 
 // Check if option is selected
