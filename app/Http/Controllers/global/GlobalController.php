@@ -53,97 +53,53 @@ class GlobalController extends Controller
 
         return response()->json($portal_access);
     }
-
-    public static function position(){
-        $position = DB::table('positions')->get();
-        return !empty($position) ? $position : [];
-    }
-
-    public static function classification(){
-        $classification = DB::table('units')->get();
-        return !empty($classification) ? $classification : [];
-    }
-
     
     // For Search/Filtering
-    public static function getEmployeeNames() {
-        $employees = DB::table('users')
-            ->select('id', 'empid', 'lname', 'fname', DB::raw('LEFT(mname, 1) AS mname'), DB::raw("IFNULL(suffix, '') AS suffix"))
-            ->get();
+    public static function getFilterEmployees() {
+        $employees = DB::table('vw_users_details')->select('id', 'empid', 'fullname')->get();
 
-        $employeeNames = $employees->map(function ($employee) {
-            return [
-                'value' => $employee->id,
-                'label' => $employee->lname . ', ' . $employee->fname . ' ' . $employee->mname . '.',
-            ];
-        })->all();
+        $filterEmployees = [];
+        if(!empty($employees)){
+            foreach($employees as $emp){
+                $filterEmployees[] = array(
+                    'value' => $emp->empid,
+                    'label' => $emp->empid.' '.$emp->fullname,
+                );
+            }
+        }
 
-        return response()->json([
-            'employeeNames' => $employeeNames,
-        ], 200);
+        return $filterEmployees;
     }
 
-    public static function getPosition() {
-        $positions = DB::table('positions')
-            ->get();
+    public static function getFilterPosition(){
+        $position = DB::table('positions')->select('id', 'name')->get();
 
-        $positions = $positions->map(function ($position) {
-            return [
-                'value' => $position->id,
-                'label' => $position->name,
-            ];
-        })->all();
+        $filterPosition = [];
+        if(!empty($position)){
+            foreach($position as $pos){
+                $filterPosition[] = array(
+                    'value' => $pos->id,
+                    'label' => $pos->name,
+                );
+            }
+        }
 
-        return response()->json([
-            'position' => $positions,
-        ], 200);
+        return $filterPosition;
     }
 
-    public static function getClassification() {
-        $classification = DB::table('units')
-            ->get();
+    public static function getFilterUnits(){
+        $units = DB::table('units')->select('id', 'name')->where('id', '<>', 1)->get();
 
-        $classification = $classification->map(function ($classification) {
-            return [
-                'value' => $classification->id,
-                'label' => $classification->name,
-            ];
-        })->all();
+        $filterUnits = [];
+        if(!empty($units)){
+            foreach($units as $units){
+                $filterUnits[] = array(
+                    'value' => $units->id,
+                    'label' => $units->name,
+                );
+            }
+        }
 
-        return response()->json([
-            'classification' => $classification,
-        ], 200);
-    }
-
-    public static function getJoblvl() {
-        $joblvl = DB::table('joblvl')
-            ->get();
-
-        $joblvl = $joblvl->map(function ($jo) {
-            return [
-                'value' => $jo->id,
-                'label' => $jo->type,
-            ];
-        })->all();
-
-        return response()->json([
-            'joblvl' => $joblvl,
-        ], 200);
-    }
-
-    public static function getEmpStat() {
-        $employeestatus = DB::table('employee_status')
-            ->get();
-
-        $employeestatus = $employeestatus->map(function ($empstat) {
-            return [
-                'value' => $empstat->id,
-                'label' => $empstat->type,
-            ];
-        })->all();
-
-        return response()->json([
-            'employeeStatus' => $employeestatus,
-        ], 200);
+        return $filterUnits;
     }
 }

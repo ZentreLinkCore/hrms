@@ -99,7 +99,7 @@
                                 </router-link>
                             </li>
                             <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/hr/reports/employment-record/employees-movement">
+                                <router-link class="nav-link" active-class="active" to="/hr/reports/employment-record/emp-movement">
                                     <span class="link-title1">Employee Movement</span>
                                 </router-link>
                             </li>

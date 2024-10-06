@@ -192,7 +192,7 @@ const router = createRouter({
               component: () => import('@/src/access/hr/employment-record/EmpHistory.vue'),
             },
             {
-              path: 'hr/reports/employment-record/employees-movement',
+              path: 'hr/reports/employment-record/emp-movement',
               name: 'hr_emp_movement',
               component: () => import('@/src/access/hr/employment-record/EmpMovement.vue'),
             },
@@ -369,24 +369,20 @@ router.beforeEach(async (to, from, next) => {
     }
     
   } else if (to.matched.some(record => record.meta.isGuest) && isAuthenticated) {
-      if (userRole == 1 || userRole == 7) {
-        return next({ name: 'admin_dashboard' });
-      }
-      if (userRole == 2) {
-        return next({ name: 'manager_dashboard' });
-      }
-      if (userRole == 3) {
-        return next({ name: 'employee_dashboard' });
-      }
-      if (userRole == 4) {
-        return next({ name: 'hr_dashboard' });
-      }
-      if (userRole == 5) {
-        return next({ name: 'timekeeping_dashboard' });
-      }
-      if (userRole == 6) {
-        return next({ name: 'payroll_dashboard' });
-      }
+    const dashboardRoutes = {
+      1: 'admin_dashboard',
+      2: 'manager_dashboard',
+      3: 'employee_dashboard',
+      4: 'hr_dashboard',
+      5: 'timekeeping_dashboard',
+      6: 'payroll_dashboard',
+      7: 'admin_dashboard'
+    };
+
+    const redirectTo = dashboardRoutes[userRole];
+    if (redirectTo) {
+      return next({ name: redirectTo });
+    }
   }
 
   return next()

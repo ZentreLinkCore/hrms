@@ -7,12 +7,16 @@ import { initializeTemplate } from '@/src/components/js/template';
 import FlatPickr from 'vue-flatpickr-component';
 import { PerfectScrollbarPlugin } from 'vue3-perfect-scrollbar';
 import CustomSelect from '@/src/components/select/Select.vue';
+import Pagination from '@/src/components/Pagination.vue';
+import Spinner from "@/src/components/Spinner.vue";
 
 const app = createApp(App);
 
 app.provide('initializeTemplate', initializeTemplate);
 app.component('FlatPickr', FlatPickr);
 app.component('CustomSelect', CustomSelect);
+app.component('Pagination', Pagination);
+app.component('Spinner', Spinner);
 
 app.use(PerfectScrollbarPlugin, {
     componentName: 'Scrollbar'
