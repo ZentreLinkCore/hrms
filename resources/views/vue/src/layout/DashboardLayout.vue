@@ -22,12 +22,12 @@
 <script setup>
 import { ref, computed, onMounted, inject } from "vue"
 import store from '@/app/store'
-import EmpSidebar from '@/src/access/employee/Sidebar.vue';
-import HRSidebar from '@/src/access/hr/Sidebar.vue';
-import AdminSidebar from '@/src/access/admin/Sidebar.vue';
-import PayrollSidebar from '@/src/access/payroll/Sidebar.vue';
-import ManagerSidebar from '@/src/access/manager/Sidebar.vue';
-import TkSidebar from '@/src/access/timekeeping/Sidebar.vue';
+import EmpSidebar from '@/src/pages/employee/Sidebar.vue';
+import HRSidebar from '@/src/pages/hr/Sidebar.vue';
+import AdminSidebar from '@/src/pages/admin/Sidebar.vue';
+import PayrollSidebar from '@/src/pages/payroll/Sidebar.vue';
+import ManagerSidebar from '@/src/pages/manager/Sidebar.vue';
+import TkSidebar from '@/src/pages/timekeeping/Sidebar.vue';
 import Navigation from '@/src/layout/Navigation.vue';
 import Footer from '@/src/layout/Footer.vue';
 import router from '@/app/route'
