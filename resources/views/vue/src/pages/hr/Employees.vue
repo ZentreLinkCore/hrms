@@ -1,0 +1,220 @@
+<style scoped>
+.avatar-md {
+    height: 5rem;
+    width: 5rem;
+}
+
+.img-thumbnail {
+    padding: 0.25rem;
+    background-color: #f1f3f7;
+    border: 1px solid #eff0f2;
+    border-radius: 0.75rem;
+}
+
+.avatar-title {
+    align-items: center;
+    background-color: #3b76e1;
+    color: #fff;
+    display: flex;
+    font-weight: 500;
+    height: 100%;
+    justify-content: center;
+    width: 100%;
+}
+
+.active-dot {
+  color: green;
+}
+
+.inactive-dot {
+  color: grey;
+}
+
+.resign-dot {
+  color: red;
+}
+
+</style>
+
+<template>
+    <div class="page-content">
+        <!-- Render Spinner while loading -->
+        <Spinner :isVisible="isLoading"/>
+        <nav class="page-breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="#">Pages</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Employees</li>
+            </ol>
+        </nav>
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <h5 class="card-title">Employees List <span class="text-muted fw-normal ms-2">({{ totalEmployees }})</span></h5>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="d-flex flex-wrap align-items-center justify-content-end gap-2 mb-3">
+                    <button type="button" class="btn btn-outline-primary btn-icon-text">
+                        <i class=" icon-lg mdi mdi-view-grid"></i>
+                    </button>
+                    <button type="button" class="btn btn-outline-primary btn-icon-text">
+                        <i class="icon-lg mdi mdi-plus"></i> 
+                        Add New
+                    </button>
+                    <button type="button" class="btn btn-outline-primary btn-icon-text" data-bs-toggle="modal" data-bs-target="#searchFilter">
+                        <i class="icon-lg mdi mdi-account-search"></i>
+                        Search
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div v-for="emp in data.data" :key="emp.id" class="col-xl-3 col-sm-6 mb-4">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="text-center">
+                            <img src="https://bootdey.com/img/Content/avatar/avatar1.png" alt="" class="avatar-md rounded-circle img-thumbnail" />
+                        </div>
+                        <div class="text-center mt-2">
+                            <p class="font-size-16">{{ emp.fullname }}</p>
+                            <span class="badge rounded-pill border border-success text-success">{{ emp.position }}</span>
+                        </div>
+                        <div class="text-center mt-1">
+                            <span class="badge rounded-pill border border-primary text-primary">{{ emp.access_type }}</span>
+                        </div>
+                        <div class="mt-3 pt-1">
+                            <p class="text-muted mb-0"><i class="mdi mdi-badge-account-horizontal font-size-15 align-middle pe-2 text-primary"></i> {{ emp.empid }}</p>
+                            <p class="text-muted mb-0 mt-2"><i class="mdi mdi-phone font-size-15 align-middle pe-2 text-primary"></i> {{ emp.contact_number || 'N/A' }}</p>
+                            <p class="text-muted mb-0 mt-2"><i class="mdi mdi-email font-size-15 align-middle pe-2 text-primary"></i> {{ emp.email || 'N/A' }}</p>
+                            <p class="text-muted mb-0 mt-2"><i :class="['mdi', 'mdi-circle',emp.status+'-dot']" class="font-size-15 align-middle pe-2"></i> {{ emp.status }}</p>
+                        </div>
+                        <div class="d-grid gap-2 pt-4">
+                            <router-link class="btn btn-primary btn-sm" :to="{ path: 'employees/details', query: { empid: emp.empid } }">View 201 Record</router-link>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <Pagination
+            :data="{ from: data.from, to: data.to, total: data.total }"
+            :currentPage="data.current_page || 1"
+            :totalPages="data.last_page || 1"
+            :limit="3"
+            :isLoading="isLoading"
+            @page-changed="changePage"
+        />
+
+        <div class="modal fade" id="searchFilter" tabindex="-1" aria-labelledby="searchFilterLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Search : Employees</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-12 mb-3">
+                            <div class="form-group">
+                                <custom-select
+                                    :options="filterEmployees" 
+                                    v-model="filter.employee"
+                                    :placeholder="'Select Employees'">
+                                </custom-select>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="form-group">
+                                <custom-select
+                                    :options="filterPosition" 
+                                    v-model="filter.position"
+                                    :placeholder="'Select Position'">
+                                </custom-select>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="form-group">
+                                <custom-select
+                                    :options="filterUnits" 
+                                    v-model="filter.units"
+                                    :placeholder="'Select Classification'">
+                                </custom-select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger btn-icon-text" @click.prevent="handleReset">
+                        <i class="icon-lg mdi mdi-cached"></i>
+                        Reset
+                    </button>
+                    <button type="button" class="btn btn-success btn-icon-text" @click.prevent="handleSearch">
+                        <i class="icon-lg mdi mdi-magnify"></i>
+                        Search
+                    </button>
+                </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script setup>
+    import { onMounted, ref } from "vue";
+
+    const isActive = ref('');
+
+    const data = ref([]);
+    const isLoading = ref(false);
+    const filter = ref([]);
+    const filterEmployees = ref([]);
+    const filterPosition = ref([]);
+    const filterUnits = ref([]);
+    const totalEmployees = ref(0);
+
+    async function fetchEmployees(params = {}) {
+        isLoading.value = true;
+        await axios.get("api/employees", { params }).then((res) => {
+            data.value = res.data.employees;
+            filterEmployees.value = res.data.filter.employees;
+            filterPosition.value = res.data.filter.positions;
+            filterUnits.value = res.data.filter.units;
+            totalEmployees.value = res.data.list;
+
+            if(data.value.status === 1){
+                isActive.value = 'active-dot';
+            }
+            if(data.value.status === 2){
+                isActive.value = 'inactive-dot';
+            }
+            if(data.value.status === 3){
+                isActive.value = 'resign-dot';
+            }
+
+            $("#searchFilter").modal("hide");
+            isLoading.value = false;
+        })
+    }
+
+    onMounted(async () => {
+        fetchEmployees();
+    });
+
+    async function handleSearch() {
+        const urlData = {
+            empid: filter.value.employee,
+            position: filter.value.position,
+            unit: filter.value.units
+        };
+        await fetchEmployees(urlData);
+    }
+
+    async function handleReset() {
+        await fetchEmployees();
+    }
+
+    async function changePage(page) {
+        if (isLoading.value) return;
+        await fetchEmployees({ page });
+    }
+</script>

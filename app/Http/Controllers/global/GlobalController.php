@@ -53,14 +53,53 @@ class GlobalController extends Controller
 
         return response()->json($portal_access);
     }
+    
+    // For Search/Filtering
+    public static function getFilterEmployees() {
+        $employees = DB::table('vw_users_details')->select('id', 'empid', 'fullname')->get();
 
-    public static function position(){
-        $position = DB::table('positions')->get();
-        return !empty($position) ? $position : [];
+        $filterEmployees = [];
+        if(!empty($employees)){
+            foreach($employees as $emp){
+                $filterEmployees[] = array(
+                    'value' => $emp->empid,
+                    'label' => $emp->empid.' '.$emp->fullname,
+                );
+            }
+        }
+
+        return $filterEmployees;
     }
 
-    public static function classification(){
-        $classification = DB::table('units')->get();
-        return !empty($classification) ? $classification : [];
+    public static function getFilterPosition(){
+        $position = DB::table('positions')->select('id', 'name')->get();
+
+        $filterPosition = [];
+        if(!empty($position)){
+            foreach($position as $pos){
+                $filterPosition[] = array(
+                    'value' => $pos->id,
+                    'label' => $pos->name,
+                );
+            }
+        }
+
+        return $filterPosition;
+    }
+
+    public static function getFilterUnits(){
+        $units = DB::table('units')->select('id', 'name')->where('id', '<>', 1)->get();
+
+        $filterUnits = [];
+        if(!empty($units)){
+            foreach($units as $units){
+                $filterUnits[] = array(
+                    'value' => $units->id,
+                    'label' => $units->name,
+                );
+            }
+        }
+
+        return $filterUnits;
     }
 }

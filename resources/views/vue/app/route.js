@@ -35,7 +35,7 @@ const router = createRouter({
             {
               path: 'admin/dashboard',
               name: 'admin_dashboard',
-              component: () => import('@/src/access/admin/Dashboard.vue'),
+              component: () => import('@/src/pages/admin/Dashboard.vue'),
             }
           ],
         },
@@ -47,82 +47,82 @@ const router = createRouter({
             {
               path: 'employee/dashboard',
               name: 'employee_dashboard',
-              component: () => import('@/src/access/employee/Dashboard.vue'),
+              component: () => import('@/src/pages/employee/Dashboard.vue'),
             },
             {
               path: 'employee/pages/tk-record/calendar',
               name: 'emp_calendar',
-              component: () => import('@/src/access/employee/tk_records/Calendar.vue'),
+              component: () => import('@/src/pages/employee/tk_records/Calendar.vue'),
             },
             {
               path: 'employee/pages/tk-record/timesheet-details',
               name: 'emp_timesheetdetails',
-              component: () => import('@/src/access/employee/tk_records/TimesheetDetails.vue'),
+              component: () => import('@/src/pages/employee/tk_records/TimesheetDetails.vue'),
             },
             {
               path: 'employee/pages/tk-record/tk-applications',
               name: 'emp_tkapplication',
-              component: () => import('@/src/access/employee/tk_records/TimekeepingApplication.vue'),
+              component: () => import('@/src/pages/employee/tk_records/TimekeepingApplication.vue'),
             },
             {
               path: 'employee/pages/tk-record/leave-applications',
               name: 'emp_leaveapplication',
-              component: () => import('@/src/access/employee/tk_records/LeaveApplication.vue'),
+              component: () => import('@/src/pages/employee/tk_records/LeaveApplication.vue'),
             },
             {
               path: 'employee/pages/application-status/logsheet',
               name: 'emp_appstat_logsheet',
-              component: () => import('@/src/access/employee/app_status/LogSheet.vue'),
+              component: () => import('@/src/pages/employee/app_status/LogSheet.vue'),
             },
             {
               path: 'employee/pages/application-status/change-shift',
               name: 'emp_appstat_cs',
-              component: () => import('@/src/access/employee/app_status/ChangeShift.vue'),
+              component: () => import('@/src/pages/employee/app_status/ChangeShift.vue'),
             },
             {
               path: 'employee/pages/application-status/overtime',
               name: 'emp_appstat_ot',
-              component: () => import('@/src/access/employee/app_status/Overtime.vue'),
+              component: () => import('@/src/pages/employee/app_status/Overtime.vue'),
             },
             {
               path: 'employee/pages/application-status/obtrip',
               name: 'emp_appstat_obt',
-              component: () => import('@/src/access/employee/app_status/ObTrip.vue'),
+              component: () => import('@/src/pages/employee/app_status/ObTrip.vue'),
             },
             {
               path: 'employee/pages/application-status/leaves',
               name: 'emp_appstat_leave',
-              component: () => import('@/src/access/employee/app_status/LeavesApp.vue'),
+              component: () => import('@/src/pages/employee/app_status/LeavesApp.vue'),
             },
             {
               path: 'employee/pages/compensation/pay-slip',
               name: 'emp_comp_payslip',
-              component: () => import('@/src/access/employee/compensation/PaySlip.vue'),
+              component: () => import('@/src/pages/employee/compensation/PaySlip.vue'),
             },
             {
               path: 'employee/pages/compensation/loans',
               name: 'emp_comp_loans',
-              component: () => import('@/src/access/employee/compensation/Loans.vue'),
+              component: () => import('@/src/pages/employee/compensation/Loans.vue'),
             },
             {
               path: 'employee/pages/compensation/compensation-and-benefits',
               name: 'emp_comp_compben',
-              component: () => import('@/src/access/employee/compensation/CompAndBenefits.vue'),
+              component: () => import('@/src/pages/employee/compensation/CompAndBenefits.vue'),
             },
             {
               path: 'employee/pages/compensation/year-to=date',
               name: 'emp_comp_yeartodate',
-              component: () => import('@/src/access/employee/compensation/YearToDate.vue'),
+              component: () => import('@/src/pages/employee/compensation/YearToDate.vue'),
             },
             {
               path: 'employee/pages/employee-profile/employee-details',
               name: 'emp_employeedetails',
-              component: () => import('@/src/access/employee/emp_profile/EmployeeDetails.vue'),
+              component: () => import('@/src/pages/employee/emp_profile/EmployeeDetails.vue'),
             },
             {
               path: 'employee/pages/employee-profile/change-request',
               name: 'emp_change_request',
-              component: () => import('@/src/access/employee/emp_profile/ChangeRequest.vue'),
+              component: () => import('@/src/pages/employee/emp_profile/ChangeRequest.vue'),
             },
           ],
         },
@@ -134,107 +134,107 @@ const router = createRouter({
             {
               path: 'hr/dashboard',
               name: 'hr_dashboard',
-              component: () => import('@/src/access/hr/Dashboard.vue'),
+              component: () => import('@/src/pages/hr/Dashboard.vue'),
             },
             {
               path: 'hr/employees',
               name: 'hr_employees',
-              component: () => import('@/src/access/hr/Employees.vue'),
+              component: () => import('@/src/pages/hr/Employees.vue'),
             },
             {
               path: 'hr/reports/masterlist',
               name: 'hr_masterlist',
-              component: () => import('@/src/access/hr/Emp_MasterList.vue'),
+              component: () => import('@/src/pages/hr/Emp_MasterList.vue'),
             },
             {
               path: 'hr/reports/master-file-reports/hiredate',
               name: 'hr_hiredate',
-              component: () => import('@/src/access/hr/HireDate.vue'),
+              component: () => import('@/src/pages/hr/master-file-reports/HireDate.vue'),
             },
             {
               path: 'hr/reports/master-file-reports/birthday',
               name: 'hr_birthday',
-              component: () => import('@/src/access/hr/Birthday.vue'),
+              component: () => import('@/src/pages/hr/master-file-reports/Birthday.vue'),
             },
             {
               path: 'hr/reports/master-file-reports/contacts',
               name: 'hr_contacts',
-              component: () => import('@/src/access/hr/Contacts.vue'),
+              component: () => import('@/src/pages/hr/master-file-reports/Contacts.vue'),
             },
             {
               path: 'hr/reports/master-file-reports/classification',
               name: 'hr_classification',
-              component: () => import('@/src/access/hr/Classification.vue'),
+              component: () => import('@/src/pages/hr/master-file-reports/Classification.vue'),
             },
             {
               path: 'hr/reports/master-file-reports/compensation-benefits',
               name: 'hr_comp_benefits',
-              component: () => import('@/src/access/hr/CompBenefits.vue'),
+              component: () => import('@/src/pages/hr/master-file-reports/CompBenefits.vue'),
             },
             {
               path: 'hr/reports/master-file-reports/resignee',
               name: 'hr_resignee',
-              component: () => import('@/src/access/hr/ResignedEmp.vue'),
+              component: () => import('@/src/pages/hr/master-file-reports/ResignedEmp.vue'),
             },
             {
               path: 'hr/reports/master-file-reports/daily-temperature',
               name: 'hr_daily_temp',
-              component: () => import('@/src/access/hr/DailyTemp.vue'),
+              component: () => import('@/src/pages/hr/master-file-reports/DailyTemp.vue'),
             },
             {
               path: 'hr/reports/employment-record/educational-attainment',
               name: 'hr_educ_attain',
-              component: () => import('@/src/access/hr/EducAttain.vue'),
+              component: () => import('@/src/pages/hr/employment-record/EducAttain.vue'),
             },
             {
               path: 'hr/reports/employment-record/employment-history',
               name: 'hr_emp_history',
-              component: () => import('@/src/access/hr/EmpHistory.vue'),
+              component: () => import('@/src/pages/hr/employment-record/EmpHistory.vue'),
             },
             {
-              path: 'hr/reports/employment-record/employees-movement',
+              path: 'hr/reports/employment-record/emp-movement',
               name: 'hr_emp_movement',
-              component: () => import('@/src/access/hr/EmpMovement.vue'),
+              component: () => import('@/src/pages/hr/employment-record/EmpMovement.vue'),
             },
             {
               path: 'hr/reports/employment-record/examinations-summary',
               name: 'hr_exam_summ',
-              component: () => import('@/src/access/hr/ExamSummary.vue'),
+              component: () => import('@/src/pages/hr/employment-record/ExamSummary.vue'),
             },
             {
               path: 'hr/reports/employment-record/licences',
               name: 'hr_licences',
-              component: () => import('@/src/access/hr/Licences.vue'),
+              component: () => import('@/src/pages/hr/employment-record/Licences.vue'),
             },
             {
               path: 'hr/reports/employment-record/training',
               name: 'hr_training',
-              component: () => import('@/src/access/hr/Training.vue'),
+              component: () => import('@/src/pages/hr/employment-record/Training.vue'),
             },
             {
               path: 'hr/transaction-logs',
               name: 'hr_trans_logs',
-              component: () => import('@/src/access/hr/TransLogs.vue'),
+              component: () => import('@/src/pages/hr/TransLogs.vue'),
             },
             {
               path: 'hr/preference',
               name: 'hr_preference',
-              component: () => import('@/src/access/hr/Preference.vue'),
+              component: () => import('@/src/pages/hr/Preference.vue'),
             },
             {
               path: 'hr/device',
               name: 'hr_device',
-              component: () => import('@/src/access/hr/DeviceList.vue'),
+              component: () => import('@/src/pages/hr/DeviceList.vue'),
             },
             {
               path: 'hr/uploader',
               name: 'hr_uploader',
-              component: () => import('@/src/access/hr/Uploader.vue'),
+              component: () => import('@/src/pages/hr/Uploader.vue'),
             },
             {
               path: 'hr/employees/details',
               name: 'hr_employee_details',
-              component: () => import('@/src/access/hr/pages/EmployeeDetails.vue'),
+              component: () => import('@/src/pages/hr/employee/EmployeeDetails.vue'),
             },
           ],
         },
@@ -246,52 +246,52 @@ const router = createRouter({
             {
               path: 'manager/dashboard',
               name: 'manager_dashboard',
-              component: () => import('@/src/access/manager/Dashboard.vue'),
+              component: () => import('@/src/pages/manager/Dashboard.vue'),
             },
             {
               path: 'manager/myteam/myteam-attendance',
               name: 'manager_myteam_attendance',
-              component: () => import('@/src/access/manager/myteam/MyTeamAttendance.vue'),
+              component: () => import('@/src/pages/manager/myteam/MyTeamAttendance.vue'),
             },
             {
               path: 'manager/myteam/myteam-timesheet',
               name: 'manager_myteam_timesheet',
-              component: () => import('@/src/access/manager/myteam/MyTeamTimesheet.vue'),
+              component: () => import('@/src/pages/manager/myteam/MyTeamTimesheet.vue'),
             },
             {
               path: 'manager/myteam/filing-in-behalf',
               name: 'manager_filing_in_behalf',
-              component: () => import('@/src/access/manager/myteam/FilinginBehalf.vue'),
+              component: () => import('@/src/pages/manager/myteam/FilinginBehalf.vue'),
             },
             {
               path: 'manager/approvers-menu/logsheet',
               name: 'manager_logsheet',
-              component: () => import('@/src/access/manager/approvers_menu/Logsheet.vue'),
+              component: () => import('@/src/pages/manager/approvers_menu/Logsheet.vue'),
             },
             {
               path: 'manager/approvers-menu/changeshift',
               name: 'manager_changeshift',
-              component: () => import('@/src/access/manager/approvers_menu/ChangeShift.vue'),
+              component: () => import('@/src/pages/manager/approvers_menu/ChangeShift.vue'),
             },
             {
               path: 'manager/approvers-menu/overtime',
               name: 'manager_overtime',
-              component: () => import('@/src/access/manager/approvers_menu/Overtime.vue'),
+              component: () => import('@/src/pages/manager/approvers_menu/Overtime.vue'),
             },
             {
               path: 'manager/approvers-menu/obtrip',
               name: 'manager_obtrip',
-              component: () => import('@/src/access/manager/approvers_menu/ObTrip.vue'),
+              component: () => import('@/src/pages/manager/approvers_menu/ObTrip.vue'),
             },
             {
               path: 'manager/approvers-menu/leaves',
               name: 'manager_leaves',
-              component: () => import('@/src/access/manager/approvers_menu/Leaves.vue'),
+              component: () => import('@/src/pages/manager/approvers_menu/Leaves.vue'),
             },
             {
               path: 'manager/approvers-menu/appcancellation',
               name: 'manager_appcancellation',
-              component: () => import('@/src/access/manager/approvers_menu/AppCancellation.vue'),
+              component: () => import('@/src/pages/manager/approvers_menu/AppCancellation.vue'),
             }
           ],
         },
@@ -303,7 +303,7 @@ const router = createRouter({
             {
               path: 'timekeeping/dashboard',
               name: 'timekeeping_dashboard',
-              component: () => import('@/src/access/timekeeping/Dashboard.vue'),
+              component: () => import('@/src/pages/timekeeping/Dashboard.vue'),
             }
           ],
         },
@@ -315,17 +315,17 @@ const router = createRouter({
             {
               path: 'payroll/dashboard',
               name: 'payroll_dashboard',
-              component: () => import('@/src/access/payroll/Dashboard.vue'),
+              component: () => import('@/src/pages/payroll/Dashboard.vue'),
             },
             {
               path: 'payroll/reports/payroll-register',
               name: 'payroll_payreg',
-              component: () => import('@/src/access/payroll/reports/PayrollRegister.vue'),
+              component: () => import('@/src/pages/payroll/reports/PayrollRegister.vue'),
             },
             {
               path: 'payroll/reports/payroll-summary',
               name: 'payroll_appcancellation',
-              component: () => import('@/src/access/payroll/reports/PayrollSummary.vue'),
+              component: () => import('@/src/pages/payroll/reports/PayrollSummary.vue'),
             }
           ],
         },
@@ -369,24 +369,20 @@ router.beforeEach(async (to, from, next) => {
     }
     
   } else if (to.matched.some(record => record.meta.isGuest) && isAuthenticated) {
-      if (userRole == 1 || userRole == 7) {
-        return next({ name: 'admin_dashboard' });
-      }
-      if (userRole == 2) {
-        return next({ name: 'manager_dashboard' });
-      }
-      if (userRole == 3) {
-        return next({ name: 'employee_dashboard' });
-      }
-      if (userRole == 4) {
-        return next({ name: 'hr_dashboard' });
-      }
-      if (userRole == 5) {
-        return next({ name: 'timekeeping_dashboard' });
-      }
-      if (userRole == 6) {
-        return next({ name: 'payroll_dashboard' });
-      }
+    const dashboardRoutes = {
+      1: 'admin_dashboard',
+      2: 'manager_dashboard',
+      3: 'employee_dashboard',
+      4: 'hr_dashboard',
+      5: 'timekeeping_dashboard',
+      6: 'payroll_dashboard',
+      7: 'admin_dashboard'
+    };
+
+    const redirectTo = dashboardRoutes[userRole];
+    if (redirectTo) {
+      return next({ name: redirectTo });
+    }
   }
 
   return next()

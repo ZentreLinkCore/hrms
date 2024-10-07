@@ -9,8 +9,24 @@ use Illuminate\Support\Facades\DB;
 
 class EmployeeController extends Controller
 {
-    public function index(){
-        $employees = DB::table('vw_users_details')->select('access_type', 'empid', 'fullname', 'email', 'position', 'contact_number', 'status')->get();
+    public function index(Request $request){
+        $empid = $request->input('empid');
+        $position = $request->input('position');
+        $unit = $request->input('unit');
+
+        $query = DB::table('vw_users_details')->select('access_type', 'empid', 'fullname', 'email', 'position', 'contact_number', 'status');
+
+        if (isset($empid)) {
+            $query->where('empid', $empid);
+        }
+        if (isset($position)) {
+            $query->where('pos_id', $position);
+        }
+        if (isset($unit)) {
+            $query->where('unit_id', $unit);
+        }
+
+        $employees = $query->paginate(20);
 
         foreach ($employees as $employee) {
             if ($employee->status === 1) {
@@ -21,9 +37,15 @@ class EmployeeController extends Controller
                 $employee->status = 'resign';
             }
         }
+
+        $filter['employees'] = GlobalController::getFilterEmployees();
+        $filter['positions'] = GlobalController::getFilterPosition();
+        $filter['units'] = GlobalController::getFilterUnits();
         
         return response()->json([
+            'list' => $employees->total(),
             'employees' => $employees,
+            'filter' => $filter,
         ], 200);
     }
 
@@ -48,29 +70,54 @@ class EmployeeController extends Controller
             $employee->status = 'resign';
         }
 
-        $positions = GlobalController::position();
-        $classifications = GlobalController::classification();
-
-        $positionOption = [];
-        foreach($positions as $position){
-            $positionOption[] = array(
-                'value' => $position->id,
-                'label' => $position->name,
-            );
-        }
-
-        $unitsOption = [];
-        foreach($classifications as $classification){
-            $unitsOption[] = array(
-                'value' => $classification->id,
-                'label' => $classification->name,
-            );
-        }
+        $positions = GlobalController::getFilterPosition();
+        $classifications = GlobalController::getFilterUnits();
 
         return response()->json([
             'employee' => $employee,
-            'position' => $positionOption,
-            'classification' => $unitsOption
+            'position' => isset($positions) ? $positions : [],
+            'classification' => isset($classifications) ? $classifications : [],
         ]);
     }
+
+    public function getEmployeeMasterlist(Request $request) {
+        $limit = $request->input('limit', 10);
+        $offset = $request->input('offset', 0);
+        $searchEmployee = $request->input('searchEmployee', '');
+        $searchPosition = $request->input('searchPosition', '');
+        $searchClassification = $request->input('searchClassification', '');
+        // $searchJoblvl = $request->input('searchJoblvl', '');
+        // $searchAccountStat = $request->input('searchAccountStat', '');
+        $searchEmpType = $request->input('searchEmpType', '');
+    
+        $empmasterlists = DB::table('vw_users_details')
+            ->where(function ($query) use ($searchEmployee) {
+                if ($searchEmployee) {
+                    $query->where('id',  $searchEmployee );
+                }
+            })
+            ->where(function ($query) use ($searchPosition) {
+                if ($searchPosition) {
+                    $query->where('pos_id', $searchPosition);
+                }
+            })
+            ->where(function ($query) use ($searchClassification) {
+                if ($searchClassification) {
+                    $query->where('unit_id', $searchClassification);
+                }
+            })
+            ->where(function ($query) use ($searchEmpType) {
+                if ($searchEmpType) {
+                    $query->where('status', $searchEmpType);
+                }
+            })
+            ->skip($offset)
+            ->take($limit)
+            ->get();
+    
+        return response()->json([
+            'empmasterlist' => $empmasterlists,
+        ], 200);
+    }
+    
 }
