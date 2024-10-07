@@ -56,7 +56,10 @@ return new class extends Migration
                 d.id               AS pos_id,
                 f.type             AS emptype,
                 f.id               AS emptype_id,
-                b.laborid          AS laborid,
+                g.type             AS labortype,
+                g.id               AS laborid,
+                h.type             AS joblvltype,
+                h.id               AS idlvl,
                 b.hdate            AS hire_date,
                 b.rdate            AS regular_date,
                 b.sdate            AS separation_date,
@@ -70,6 +73,8 @@ return new class extends Migration
                 LEFT JOIN positions d ON b.posid = d.id
                 LEFT JOIN accesstype e ON a.role_access = e.id
                 LEFT JOIN employee_status f ON b.empstat = f.id
+                LEFT JOIN labortype g ON b.laborid = g.id
+                LEFT JOIN joblvl h ON b.joblvlid = h.id
         ");
     }
 

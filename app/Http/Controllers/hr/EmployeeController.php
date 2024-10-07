@@ -57,7 +57,7 @@ class EmployeeController extends Controller
                              'addr_street', 'addr_area', 'addr_city', 'addr_prov', 'addr_code', 'address',
                              'per_street', 'per_area', 'per_city', 'per_prov', 'per_code', 'addr_flag',
                              'email', 'contact_number', 'emergency_name', 'emergency_number', 'unit', 'unit_id', 'position', 'pos_id',
-                             'emptype', 'emptype_id', 'laborid', 'status')
+                             'emptype', 'emptype_id', 'labortype', 'laborid', 'joblvltype', 'idlvl', 'status')
                     ->where('empid', $request->empid)->first();
         if (!$employee) {
             return response()->json(['error' => 'Employee not found'], 404);
@@ -74,6 +74,7 @@ class EmployeeController extends Controller
         $positions = GlobalController::getFilterPosition();
         $classifications = GlobalController::getFilterUnits();
         $empstat = GlobalController::getFilterEmployeeStatus();
+        $joblvl = GlobalController::getFilterJoblvl();
 
         $unit = Unit::head($employee->unit_id);
         
@@ -83,9 +84,10 @@ class EmployeeController extends Controller
 
         return response()->json([
             'employee' => $employee,
-            'position' => isset($positions) ? $positions : [],
-            'classification' => isset($classifications) ? $classifications : [],
-            'empstat' => isset($empstat) ? $empstat : [],
+            'position' => $positions,
+            'classification' => $classifications,
+            'empstat' => $empstat,
+            'joblvl' => $joblvl,
         ]);
     }
 

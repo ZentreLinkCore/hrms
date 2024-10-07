@@ -118,4 +118,20 @@ class GlobalController extends Controller
 
         return $filterEmpstat;
     }
+
+    public static function getFilterJoblvl(){
+        $joblvl = DB::table('joblvl')->select('id', 'type')->get();
+
+        $filterJoblvl = [];
+        if(!empty($joblvl)){
+            foreach($joblvl as $lvl){
+                $filterJoblvl[] = array(
+                    'value' => $lvl->id,
+                    'label' => $lvl->type,
+                );
+            }
+        }
+
+        return $filterJoblvl;
+    }
 }

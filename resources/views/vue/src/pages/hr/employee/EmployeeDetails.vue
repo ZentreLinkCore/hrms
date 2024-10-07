@@ -798,15 +798,27 @@
                                 <div class="col-md-4 mb-2">
                                     <div class="form-group">
                                         <label for="labortype" class="form-label">Labor Type</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">N/A</p>
-                                        <input type="text" v-model="edit.labortype" class="form-control inline-bottom" value="N/A" v-else placeholder="Labor Type">
+                                        <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">{{ edit.labortype }}</p>
+                                        <custom-select v-else
+                                            :options="[{ value: 1, label: 'Direct Labor' },
+                                                       { value: 2, label: 'Indirect Labor' },
+                                                       { value: 3, label: 'G & A' },
+                                                       { value: 4, label: 'Fixed Labor' }]"
+                                            v-model="edit.laborid"
+                                            :placeholder="'Select Labor'">
+                                        </custom-select>
+                                        
                                     </div>
                                 </div>
                                 <div class="col-md-4 mb-2">
                                     <div class="form-group">
                                         <label for="joblvl" class="form-label">Job Level</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">N/A</p>
-                                        <input type="text" v-model="edit.joblvl" class="form-control inline-bottom" value="N/A" v-else placeholder="Job Level">
+                                        <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">{{ edit.joblvltype }}</p>
+                                        <custom-select v-else
+                                            :options="joblvl"
+                                            v-model="edit.laborid"
+                                            :placeholder="'Select Job Level'">
+                                        </custom-select>
                                     </div>
                                 </div>
                                 <div class="col-md-8 mb-2">
@@ -1239,6 +1251,7 @@ const addrFlag = ref(false);
 const edit = ref({});
 const position = ref([]);
 const classification = ref([]);
+const joblvl = ref([]);
 const empstat = ref([]);
 
 onMounted(async () => {
@@ -1250,9 +1263,10 @@ onMounted(async () => {
         });
         addrFlag.value = res.data.addr_flag == 1 ? true : false;
         edit.value = res.data.employee;
-        position.value = res.data.position
-        classification.value = res.data.classification
-        empstat.value = res.data.empstat
+        position.value = res.data.position;
+        classification.value = res.data.classification;
+        joblvl.value = res.data.joblvl;
+        empstat.value = res.data.empstat;
         isLoading.value = false;
     } catch (error) {
         if(error.status === 404){

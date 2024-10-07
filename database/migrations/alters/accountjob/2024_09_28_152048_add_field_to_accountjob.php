@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::table('accountjob', function (Blueprint $table) {
             $table->integer('empstat')->nullable()->after('joblvlid');
             $table->index('empstat', 'idx_accountjob_empstat');
+            $table->index('laborid', 'idx_accountjob_laborid');
         });
     }
 
@@ -25,6 +26,7 @@ return new class extends Migration
         Schema::table('accountjob', function (Blueprint $table) {
             $table->dropColumn('empstat');
             $table->dropIndex('idx_accountjob_empstat');
+            $table->dropIndex('idx_accountjob_laborid');
         });
     }
 };
