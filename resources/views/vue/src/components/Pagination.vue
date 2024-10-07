@@ -53,7 +53,6 @@
 
 <script setup>
 import { computed, ref } from 'vue';
-import { defineProps, defineEmits } from 'vue';
 
 const props = defineProps({
     data: {
