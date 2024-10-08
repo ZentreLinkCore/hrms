@@ -20118,6 +20118,13 @@ body {
     transform: rotate(180deg)
 }
 
+.sidebar .sidebar-body .nav .nav-item.nav-category-access {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #6571ff;
+}
+
 .sidebar .sidebar-body .nav .nav-item.nav-category {
     color: #7987a1;
     font-size: 11px;
@@ -20336,6 +20343,9 @@ body {
 .sidebar-folded:not(.open-sidebar-folded) .sidebar .sidebar-body .nav .nav-item.nav-category {
     visibility: hidden
 }
+.sidebar-folded:not(.open-sidebar-folded) .sidebar .sidebar-body .nav .nav-item.nav-category-access {
+    visibility: hidden
+}
 
 .sidebar-folded:not(.open-sidebar-folded) .sidebar .sidebar-body .nav .nav-item.nav-category::before {
     content: "";
@@ -20343,6 +20353,18 @@ body {
     height: 5px;
     border-radius: 50%;
     background: #7987a1;
+    position: absolute;
+    top: 5px;
+    left: 6px;
+    visibility: visible
+}
+
+.sidebar-folded:not(.open-sidebar-folded) .sidebar .sidebar-body .nav .nav-item.nav-category-access::before {
+    content: "";
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #6571ff;
     position: absolute;
     top: 5px;
     left: 6px;

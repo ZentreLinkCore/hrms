@@ -12,7 +12,8 @@
         </div>
         <div class="sidebar-body">
             <ul class="nav" id="sidebarNav">
-                <li class="nav-item nav-category">HR ACCESS</li>
+                <li class="nav-item nav-category-access"><span class="mdi mdi-account-tie" style="padding-right: 5px;"></span> HR ACCESS</li>
+                <li class="nav-item nav-category">MAIN</li>
                 <li class="nav-item" :class="{ 'active': $route.path.startsWith('/hr/dashboard') }">              
                     <router-link class="nav-link" to="/hr/dashboard">
                         <i class="link-icon" data-feather="box"></i>
@@ -146,6 +147,49 @@
                     <router-link class="nav-link" to="/hr/uploader">
                         <i class="link-icon" data-feather="upload"></i>
                         <span class="link-title">Data Uploader</span>
+                    </router-link>
+                </li>
+                <li class="nav-item nav-category">ORGANIZATIONAL DATA</li>
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/hr/org_data/structure') }">
+                    <router-link class="nav-link" to="/hr/org_data/structure">
+                        <i class="link-icon" data-feather="git-pull-request"></i>
+                        <span class="link-title">Structure</span>
+                    </router-link>
+                </li>
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/hr/org_data/company') }">
+                    <router-link class="nav-link" to="/hr/org_data/company">
+                        <i class="link-icon" data-feather="inbox"></i>
+                        <span class="link-title">Company</span>
+                    </router-link>
+                </li>
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/hr/org_data/classification') }">
+                    <router-link class="nav-link" to="/hr/org_data/classification">
+                        <i class="link-icon" data-feather="layers"></i>
+                        <span class="link-title">Classification</span>
+                    </router-link>
+                </li>
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/hr/org_data/position') }">
+                    <router-link class="nav-link" to="/hr/org_data/position">
+                        <i class="link-icon" data-feather="arrow-up-left"></i>
+                        <span class="link-title">Position</span>
+                    </router-link>
+                </li>
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/hr/org_data/labor-types') }">
+                    <router-link class="nav-link" to="/hr/org_data/labor-types">
+                        <i class="link-icon" data-feather="briefcase"></i>
+                        <span class="link-title">Labor Types</span>
+                    </router-link>
+                </li>
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/hr/org_data/approver-matrix') }">
+                    <router-link class="nav-link" to="/hr/org_data/approver-matrix">
+                        <i class="link-icon" data-feather="layout"></i>
+                        <span class="link-title">Approver Matrix</span>
+                    </router-link>
+                </li>
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/hr/org_data/company-activities') }">
+                    <router-link class="nav-link" to="/hr/org_data/company-activities">
+                        <i class="link-icon" data-feather="calendar"></i>
+                        <span class="link-title">Company Activities/Events</span>
                     </router-link>
                 </li>
             </ul>
