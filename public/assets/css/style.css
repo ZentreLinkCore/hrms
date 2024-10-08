@@ -23706,4 +23706,8 @@ div.tox .tox-button::before {
     }
 }
 
+.print-only {
+    display: none;
+}
+
 /*# sourceMappingURL=style.css.map */

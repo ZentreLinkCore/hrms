@@ -34,26 +34,12 @@
   color: red;
 }
 
-@media print {
-    body * {
-        visibility: hidden;
-    }
-    #employeeTable, #employeeTable * {
-        visibility: visible;
-    }
-    #employeeTable {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-    }
-}
-
 </style>
 
 <template>
     <div class="page-content">
-        <Spinner v-if="isLoading" />
+        <!-- Render Spinner while loading -->
+        <Spinner :isVisible="isLoading"/>
         <nav class="page-breadcrumb">
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="#">HR ACCESS</a></li>
@@ -74,65 +60,9 @@
                                     <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printTable"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
                                     <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTable"><span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel</a>
                                     <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportToPDF"><span class="mdi mdi-file-pdf-box"></span> &nbsp; Export to PDF</a>
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" data-bs-toggle="modal" data-bs-target="#varyingModal" data-bs-whatever="@getbootstrap">
+                                    <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#searchFilter">
                                         <span class="mdi mdi-magnify"></span> &nbsp; Search
                                     </a>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="modal fade" id="varyingModal" tabindex="-1" aria-labelledby="varyingModalLabel" aria-hidden="true">
-                            <div class="modal-dialog">
-                                <div class="modal-content">
-                                <div class="modal-header">
-                                    <h5 class="modal-title" id="varyingModalLabel">Search : Employee Masterlist</h5>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
-                                </div>
-                                <div class="modal-body">
-                                    <form>
-                                        <div class="row">
-                                            <div class="col-sm-6">
-                                                <div class="mb-3">
-                                                    <custom-select :options="employeeNames" v-model="searchEmployee" :placeholder="'Employee Name'" />
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-6">
-                                                <div class="mb-3">
-                                                    <custom-select :options="position" v-model="searchPosition" :placeholder="'Position'" />
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-6">
-                                                <div class="mb-3">
-                                                    <custom-select :options="classification" v-model="searchClassification" :placeholder="'Classification'" />
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-6">
-                                                <div class="mb-3"> <!-- v-model="searchAccountStat" -->
-                                                    <custom-select :options="employeeNames"  :placeholder="'Account Status'" />
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-6">
-                                                <div class="mb-3">
-                                                    <custom-select :options="empType" v-model="searchEmpType" :placeholder="'Employment Type'" />
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-6">
-                                                <div class="mb-3">
-                                                    <custom-select :options="joblvl" v-model="searchJoblvl" :placeholder="'Job Level'" />
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </form>
-                                </div>
-                                <div class="modal-footer">
-                                    <button type="button" class="btn btn-primary btn-icon-text btn-danger" @click="resetFields">
-                                        <i class="btn-icon-prepend" data-feather="refresh-ccw"></i>
-                                        Reset
-                                    </button>
-                                    <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="handleSearch">
-                                        <i class="btn-icon-prepend" data-feather="search"></i>
-                                        Search
-                                    </button>
-                                </div>
                                 </div>
                             </div>
                         </div>
@@ -177,7 +107,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="(emp, index) in data" :key="emp.id">
+                                    <tr v-for="emp in data" :key="emp.id">
                                         <td style="text-align: left">{{ index + 1 }}</td>
                                         <td style="text-align: left">{{ emp.empid }}</td>
                                         <td style="text-align: left">{{ emp.lname }}</td>
@@ -208,29 +138,72 @@
                 </div>
             </div>
         </div>
-        <div class="row g-0 align-items-center pb-4">
-            <div class="col-sm-6">
-                <div><p class="mb-sm-0">Showing 1 to 10 of 57 entries</p></div>
-            </div>
-            <div class="col-sm-6">
-                <div class="float-sm-end">
-                    <ul class="pagination mb-sm-0">
-                        <li class="page-item disabled">
-                            <a href="#" class="page-link"><i class="mdi mdi-chevron-left"></i></a>
-                        </li>
-                        <li class="page-item active"><a href="#" class="page-link">1</a></li>
-                        <li class="page-item"><a href="#" class="page-link">2</a></li>
-                        <li class="page-item"><a href="#" class="page-link">3</a></li>
-                        <li class="page-item"><a href="#" class="page-link">4</a></li>
-                        <li class="page-item"><a href="#" class="page-link">5</a></li>
-                        <li class="page-item">
-                            <a href="#" class="page-link"><i class="mdi mdi-chevron-right"></i></a>
-                        </li>
-                    </ul>
+        <Pagination
+            :data="{ from: data.from, to: data.to, total: data.total }"
+            :currentPage="data.current_page || 1"
+            :totalPages="data.last_page || 1"
+            :limit="3"
+            :isLoading="isLoading"
+            @page-changed="changePage"
+        />
+
+        <!-- Search Modal -->
+        <div class="modal fade" id="searchFilter" tabindex="-1" aria-labelledby="searchFilterLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="searchFilterLabel">Search : Employee Masterlist</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <custom-select :options="filterEmployees" v-model="filter.employee" :placeholder="'Select Employee'" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <custom-select :options="filterPosition" v-model="filter.position" :placeholder="'Select Position'" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <custom-select :options="filterUnits" v-model="filter.units" :placeholder="'Select Classification'" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3"> <!-- v-model="searchAccountStat" -->
+                                    <custom-select :options="filterEmployees"  :placeholder="'Account Status'" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <custom-select :options="filterEmployees" v-model="searchEmpType" :placeholder="'Employment Type'" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <custom-select :options="filterEmployees" v-model="searchJoblvl" :placeholder="'Job Level'" />
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary btn-icon-text btn-danger" @click="handleReset">
+                        <i class="btn-icon-prepend" data-feather="refresh-ccw"></i>
+                        Reset
+                    </button>
+                    <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="handleSearch">
+                        <i class="btn-icon-prepend" data-feather="search"></i>
+                        Search
+                    </button>
+                </div>
                 </div>
             </div>
         </div>
-
 
         <!-- For Print / Export / PDF -->
         <div id="printTable" class="print-only">
@@ -274,7 +247,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="(emp, index) in data" :key="emp.id">
+                    <tr v-for="emp in data.data" :key="emp.id">
                         <td style="text-align: left;border: 1px solid black;">{{ index + 1 }}</td>
                         <td style="text-align: left;border: 1px solid black;">{{ emp.empid }}</td>
                         <td style="text-align: left;border: 1px solid black;">{{ emp.lname }}</td>
@@ -306,46 +279,40 @@
 
 <script setup>
 import { onMounted, ref } from "vue";
-import Spinner from "@/src/components/Spinner.vue";
 import * as XLSX from "xlsx";
 import jsPDF from "jspdf";  // Import jsPDF
 import html2canvas from "html2canvas";  // Import html2canvas to capture HTML
-import { getCache, setCache, hasCacheData } from '@/app/cache.js';
+
 const data = ref([]);
-const isLoading = ref(true);
-const searchEmployee = ref('');
-const searchPosition = ref('');
-const searchClassification = ref('');
-const searchJoblvl = ref('');
-const searchEmpType = ref('')
-const employeeNames = ref([]);
-const position = ref([]);
-const classification = ref([]);
-const joblvl = ref([]);
-const empType = ref([]);
-const isCachedData = ref(false);
+const isLoading = ref(false);
+
+const filter = ref([]);
+const filterEmployees = ref([]);
+const filterPosition = ref([]);
+const filterUnits = ref([]);
+const totalItems = ref(0);
+
+async function getEmployeeMasterlist(params = {}) {
+    isLoading.value = true;
+
+    await axios.get("api/getEmployeeMasterlist", { params }).then((res) => {
+        data.value = res.data.empmasterlist.data;
+        filterEmployees.value = res.data.filter.employees;
+        console.log('Test', filterEmployees.value);
+        filterPosition.value = res.data.filter.positions;
+        filterUnits.value = res.data.filter.units;
+        totalItems.value = res.data.list.data;
+
+        $("#searchFilter").modal("hide");
+        isLoading.value = false;
+    })
+}
 
 onMounted(async () => {
-    if (hasCacheData()) {
-        data.value = getCache();
-        isCachedData.value = true;
-    } else {
-        await getEmployeeMasterlist();
-    }
-    isLoading.value = false;
+    getEmployeeMasterlist();
 });
 
 const entriesPerPage = ref('10');
-
-const resetFields = () => {
-    searchEmployee.value = '';
-    searchPosition.value = '';
-    searchClassification.value = '';
-    searchJoblvl.value = '';
-    searchEmpType.value = '';
-    isCachedData.value = false; // Reset the cache flag
-    getEmployeeMasterlist(); // Fetch the employee masterlist again
-};
 
 const printTable = () => {
   const printContent = document.getElementById('printTable');
@@ -406,53 +373,21 @@ const exportToPDF = () => {
     }, 500); // Delay to ensure all content is rendered
 };
 
-async function getEmployeeMasterlist() {
-    // if (isCachedData.value) return;
-
-    try {
-        const res = await axios.get('api/getEmployeeMasterlist', {
-            params: {
-                searchEmployee: searchEmployee.value,
-                searchPosition: searchPosition.value,
-                searchClassification: searchClassification.value,
-                searchJoblvl: searchJoblvl.value,
-                searchEmpType: searchEmpType.value,
-            }
-        });
-        data.value = res.data.empmasterlist;
-        // setCache(res.data.empmasterlist);
-    } catch (error) {
-        console.error('Error fetching employee masterlist:', error);
-    }
-}
-
-async function searchMasterList() {
-    const [res1, res2, res3, res4, res5] = await Promise.all([
-        axios.get('api/getEmployeeNames'),
-        axios.get('api/getPosition'),
-        axios.get('api/getClassification'),
-        axios.get('api/getJoblvl'),
-        axios.get('api/getEmpStat')
-    ]);
-
-    employeeNames.value = res1.data.employeeNames;
-    position.value = res2.data.position;
-    classification.value = res3.data.classification;
-    joblvl.value = res4.data.joblvl;
-    empType.value = res5.data.employeeStatus;
-}
-
-searchMasterList();
-
 async function handleSearch() {
-    isCachedData.value = false;
-    await getEmployeeMasterlist();
-    
-    const modalElement = document.getElementById('varyingModal');
-    const modalInstance = bootstrap.Modal.getInstance(modalElement);
-    
-    if (modalInstance) {
-        modalInstance.hide();
-    }
+    const urlData = {
+        empid: filter.value.employee,
+        position: filter.value.position,
+        unit: filter.value.units
+    };
+    await getEmployeeMasterlist(urlData);
 }
+
+async function handleReset() {
+    await getEmployeeMasterlist();
+};
+
+async function changePage(page) {
+        if (isLoading.value) return;
+        await getEmployeeMasterlist({ page });
+    }
 </script>
