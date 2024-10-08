@@ -50,31 +50,23 @@ return new class extends Migration
                 a.weight           AS weight,
                 a.emergency_name   AS emergency_name,
                 a.emergency_number AS emergency_number,
-                c.name             AS unit,
-                c.id               AS unit_id,
-                d.name             AS position,
-                d.id               AS pos_id,
-                f.type             AS emptype,
-                f.id               AS emptype_id,
-                g.type             AS labortype,
-                g.id               AS laborid,
-                h.type             AS joblvltype,
-                h.id               AS idlvl,
+                b.unitid           AS unit_id,
+                b.posid            AS pos_id,
+                b.empstat          AS emptype_id,
+                b.laborid          AS laborid,
+                b.joblvlid         AS idlvl,
+                b.wshift           AS wshift_id,
+                b.wshifttype       AS wshifttype_id,
                 b.hdate            AS hire_date,
                 b.rdate            AS regular_date,
                 b.sdate            AS separation_date,
                 a.role_access      AS access_type_id,
-                e.type             AS access_type,
+                c.type             AS access_type,
                 a.status           AS status,
                 a.addr_flag        AS addr_flag
             FROM users a 
                 LEFT JOIN accountjob b ON a.id = b.userid
-                LEFT JOIN units c ON b.unitid = c.id
-                LEFT JOIN positions d ON b.posid = d.id
-                LEFT JOIN accesstype e ON a.role_access = e.id
-                LEFT JOIN employee_status f ON b.empstat = f.id
-                LEFT JOIN labortype g ON b.laborid = g.id
-                LEFT JOIN joblvl h ON b.joblvlid = h.id
+                LEFT JOIN accesstype c ON a.role_access = c.id
         ");
     }
 

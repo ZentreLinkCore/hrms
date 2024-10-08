@@ -747,106 +747,112 @@
                                 </div>
                             </div>
                             <div class="row">
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label for="position" class="form-label">Position</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">{{ edit.position || 'N/A' }}</p>
-                                        <custom-select v-else
-                                            :options="position" 
-                                            v-model="edit.pos_id"
-                                            :placeholder="'Select Position'">
-                                        </custom-select>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-2">
+                                <div class="col-md-6 mb-2">
                                     <div class="form-group">
                                         <label for="units" class="form-label">Classification</label>
                                         <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">{{ edit.unit || 'N/A' }}</p>
                                         <custom-select v-else
-                                            :options="classification" 
+                                            :options="options.classification" 
                                             v-model="edit.unit_id"
                                             :placeholder="'Select Classification'"
                                             @change="changeUnit(edit.unit_id)">
                                         </custom-select>
                                     </div>
                                 </div>
-                                <div class="col-md-4 mb-2">
+                                <div class="col-md-6 mb-2">
+                                    <div class="form-group">
+                                        <label for="position" class="form-label">Position</label>
+                                        <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">{{ edit.position || 'N/A' }}</p>
+                                        <custom-select v-else
+                                            :options="options.position" 
+                                            v-model="edit.pos_id"
+                                            :placeholder="'Select Position'">
+                                        </custom-select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-2">
                                     <div class="form-group">
                                         <label for="head" class="form-label">Head</label>
                                         <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">{{ typeof edit.head !== 'undefined' ? edit.head : '' }}</p>
                                         <input type="text" v-model="edit.head" class="form-control inline-bottom" v-else placeholder="Head" disabled>
                                     </div>
                                 </div>
-                                <div class="col-md-4 mb-2">
+                                <div class="col-md-6 mb-2">
                                     <div class="form-group">
                                         <label for="emptype" class="form-label">Employment Type</label>
                                         <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">{{ edit.emptype }}</p>
                                         <custom-select v-else
-                                            :options="empstat" 
+                                            :options="options.empstat" 
                                             v-model="edit.emptype_id"
                                             :placeholder="'Select Type'">
                                         </custom-select>
                                     </div>
                                 </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label for="shifttype" class="form-label">Shift Type</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">N/A</p>
-                                        <input type="text" v-model="edit.shifttype" class="form-control inline-bottom" value="N/A" v-else placeholder="Shift Type">
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label for="labortype" class="form-label">Labor Type</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">{{ edit.labortype }}</p>
-                                        <custom-select v-else
-                                            :options="[{ value: 1, label: 'Direct Labor' },
-                                                       { value: 2, label: 'Indirect Labor' },
-                                                       { value: 3, label: 'G & A' },
-                                                       { value: 4, label: 'Fixed Labor' }]"
-                                            v-model="edit.laborid"
-                                            :placeholder="'Select Labor'">
-                                        </custom-select>
-                                        
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-2">
+                                <div class="col-md-6 mb-2">
                                     <div class="form-group">
                                         <label for="joblvl" class="form-label">Job Level</label>
                                         <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">{{ edit.joblvltype }}</p>
                                         <custom-select v-else
-                                            :options="joblvl"
-                                            v-model="edit.laborid"
+                                            :options="options.joblvl"
+                                            v-model="edit.idlvl"
                                             :placeholder="'Select Job Level'">
                                         </custom-select>
                                     </div>
                                 </div>
-                                <div class="col-md-8 mb-2">
+                                <div class="col-md-6 mb-2">
                                     <div class="form-group">
                                         <label for="workshift" class="form-label">Work Shift</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">N/A</p>
-                                        <input type="text" v-model="edit.workshift" class="form-control inline-bottom" value="N/A" v-else placeholder="Work Shift">
+                                        <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">{{ edit.wshift }}</p>
+                                        <custom-select v-else
+                                            :options="options.wshift"
+                                            v-model="edit.wshift_id"
+                                            :placeholder="'Select Work Shift'">
+                                        </custom-select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <div class="form-group">
+                                        <label for="labortype" class="form-label">Labor Type</label>
+                                        <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">{{ edit.labortype }}</p>
+                                        <custom-select
+                                            v-else
+                                            :options="options.labortypes"
+                                            v-model="edit.laborid"
+                                            :placeholder="'Select Labor'">
+                                        </custom-select>
+                                                                                    
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <div class="form-group">
+                                        <label for="shifttype" class="form-label">Shift Type</label>
+                                        <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">{{ edit.wshifttype }}</p>
+                                        <custom-select v-else
+                                            :options="options.shifttype"
+                                            v-model="edit.wshifttype_id"
+                                            :placeholder="'Select Shift Type'">
+                                        </custom-select>
                                     </div>
                                 </div>
                                 <div class="col-md-4 mb-2">
                                     <div class="form-group">
                                         <label for="hdate" class="form-label">Hire Date</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">N/A</p>
-                                        <input type="text" v-model="edit.hdate" class="form-control inline-bottom" value="N/A" v-else placeholder="Hire Date">
+                                        <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">{{ edit.hire_date || 'N/A' }}</p>
+                                        <flat-pickr type="text" v-model="edit.hire_date" class="form-control inline-bottom" v-else />
                                     </div>
                                 </div>
                                 <div class="col-md-4 mb-2">
                                     <div class="form-group">
                                         <label for="rdate" class="form-label">Regularization Date</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">N/A</p>
-                                        <input type="text" v-model="edit.rdate" class="form-control inline-bottom" value="N/A" v-else placeholder="Regularization Date">
+                                        <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">{{ edit.regular_date || 'N/A' }}</p>
+                                        <flat-pickr type="text" v-model="edit.regular_date" class="form-control inline-bottom" v-else />
                                     </div>
                                 </div>
                                 <div class="col-md-4 mb-2">
                                     <div class="form-group">
                                         <label for="sdate" class="form-label">Separation Date</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">N/A</p>
-                                        <input type="text" v-model="edit.sdate" class="form-control inline-bottom" value="N/A" v-else placeholder="Separation Date">
+                                        <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">{{ edit.separation_date || 'N/A' }}</p>
+                                        <flat-pickr type="text" v-model="edit.separation_date" class="form-control inline-bottom" v-else />
                                     </div>
                                 </div>
                                 <h4 class="card-title mt-3">Company Location</h4>
@@ -881,7 +887,7 @@
                             </div>
                             <div v-if="!isDisabledAssignment" class="d-flex flex-wrap justify-content-end gap-2 mt-3">
                                 <button type="button" class="btn btn-danger" @click="cancelEditAssignment">Cancel</button>
-                                <button type="submit" class="btn btn-primary">Update</button>
+                                <button type="submit" class="btn btn-primary" @click="onSubmit">Update</button>
                             </div>
                         </div>
                     </div>
@@ -1249,10 +1255,7 @@ const isDisabledAssignment = ref(true);
 const isLoading = ref(true);
 const addrFlag = ref(false);
 const edit = ref({});
-const position = ref([]);
-const classification = ref([]);
-const joblvl = ref([]);
-const empstat = ref([]);
+const options = ref([]);
 
 onMounted(async () => {
     try {
@@ -1261,12 +1264,9 @@ onMounted(async () => {
                 empid: route.query.empid,
             }
         });
-        addrFlag.value = res.data.addr_flag == 1 ? true : false;
+        addrFlag.value = res.data.employee.addr_flag == 1 ? true : false;
         edit.value = res.data.employee;
-        position.value = res.data.position;
-        classification.value = res.data.classification;
-        joblvl.value = res.data.joblvl;
-        empstat.value = res.data.empstat;
+        options.value = res.data.options;
         isLoading.value = false;
     } catch (error) {
         if(error.status === 404){
