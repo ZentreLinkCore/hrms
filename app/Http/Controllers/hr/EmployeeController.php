@@ -30,11 +30,10 @@ class EmployeeController extends Controller
         $employees = $query->paginate(20);
         
         $position = GlobalController::getFilterPosition();
-        if (isset($employees->pos_id)) {
-            $employees->position = $position[$employees->pos_id];
-        }
-
         foreach ($employees as $employee) {
+            if (isset($employee->pos_id)) {
+                $employee->position = $position[$employee->pos_id];
+            }
             if ($employee->status === 1) {
                 $employee->status = 'active';
             } elseif ($employee->status === 2) {
@@ -114,7 +113,7 @@ class EmployeeController extends Controller
             $employee->wshift = $wshift[$employee->wshift_id];
         }
 
-        if (isset($employee->wshifttype_id)) {
+        if ($employee->wshifttype_id) {
             $employee->wshifttype = $shiftTypes[$employee->wshifttype_id];
         }
         

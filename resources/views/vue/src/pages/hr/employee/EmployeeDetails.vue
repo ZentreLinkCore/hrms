@@ -773,14 +773,14 @@
                                 <div class="col-md-6 mb-2">
                                     <div class="form-group">
                                         <label for="head" class="form-label">Head</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">{{ typeof edit.head !== 'undefined' ? edit.head : '' }}</p>
+                                        <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">{{ edit.head || 'N/A' }}</p>
                                         <input type="text" v-model="edit.head" class="form-control inline-bottom" v-else placeholder="Head" disabled>
                                     </div>
                                 </div>
                                 <div class="col-md-6 mb-2">
                                     <div class="form-group">
                                         <label for="emptype" class="form-label">Employment Type</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">{{ edit.emptype }}</p>
+                                        <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">{{ edit.emptype || 'N/A' }}</p>
                                         <custom-select v-else
                                             :options="options.empstat" 
                                             v-model="edit.emptype_id"
@@ -791,7 +791,7 @@
                                 <div class="col-md-6 mb-2">
                                     <div class="form-group">
                                         <label for="joblvl" class="form-label">Job Level</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">{{ edit.joblvltype }}</p>
+                                        <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">{{ edit.joblvltype || 'N/A' }}</p>
                                         <custom-select v-else
                                             :options="options.joblvl"
                                             v-model="edit.idlvl"
@@ -802,7 +802,7 @@
                                 <div class="col-md-6 mb-2">
                                     <div class="form-group">
                                         <label for="workshift" class="form-label">Work Shift</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">{{ edit.wshift }}</p>
+                                        <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">{{ edit.wshift || 'N/A' }}</p>
                                         <custom-select v-else
                                             :options="options.wshift"
                                             v-model="edit.wshift_id"
@@ -813,7 +813,7 @@
                                 <div class="col-md-6 mb-2">
                                     <div class="form-group">
                                         <label for="labortype" class="form-label">Labor Type</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">{{ edit.labortype }}</p>
+                                        <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">{{ edit.labortype || 'N/A' }}</p>
                                         <custom-select
                                             v-else
                                             :options="options.labortypes"
@@ -826,7 +826,7 @@
                                 <div class="col-md-6 mb-2">
                                     <div class="form-group">
                                         <label for="shifttype" class="form-label">Shift Type</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">{{ edit.wshifttype }}</p>
+                                        <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">{{ edit.wshifttype ||'N/A' }}</p>
                                         <custom-select v-else
                                             :options="options.shifttype"
                                             v-model="edit.wshifttype_id"

@@ -206,10 +206,10 @@
         <transition name="fade">
             <div :class="['options', { 'options-hidden': !isOpen }]">
                 <div class="select-search-input">
-                    <input ref="selectInput" class="select-search-field" v-model="searchTerm" type="text" placeholder="Search..." @click.stop/>
+                    <input ref="selectInput" class="select-search-field" v-model="searchTerm" type="text" placeholder="Search..."   />
                 </div>
                 <div class="scrollbar">
-                    <div v-for="(label, value) in optionsObject" :key="value" class="option"
+                    <div v-for="([value, label]) in filteredOptions" :key="value" class="option"
                         :class="{ 'selected-option': isSelected(value) }" @click="selectOption(value, label)">
                         {{ label }}
                         <i v-if="isSelected(value)" class="check-icon">✔</i>
