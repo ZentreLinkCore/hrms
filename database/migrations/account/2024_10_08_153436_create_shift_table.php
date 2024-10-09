@@ -20,7 +20,7 @@ return new class extends Migration
             $table->time('breakin')->nullable();;
             $table->time('breakout')->nullable();;
             $table->string('schedtype')->nullable();;
-            $table->double('reghrs', 2)->nullable();;
+            $table->double('reghrs', 5, 2)->nullable();;
             $table->tinyInteger('status')->default(1)->comment('1 = Active, 0 = Inactive');
             $table->timestamps();
         });
