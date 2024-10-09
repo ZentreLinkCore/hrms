@@ -15,7 +15,7 @@ class EmployeeController extends Controller
         $position = $request->input('position');
         $unit = $request->input('unit');
 
-        $query = DB::table('vw_users_details')->select('access_type', 'empid', 'fullname', 'email', 'position', 'contact_number', 'status');
+        $query = DB::table('vw_users_details')->select('access_type', 'empid', 'fullname', 'email', 'pos_id', 'contact_number', 'status');
 
         if (isset($empid)) {
             $query->where('empid', $empid);
@@ -28,6 +28,11 @@ class EmployeeController extends Controller
         }
 
         $employees = $query->paginate(20);
+        
+        $position = GlobalController::getFilterPosition();
+        if (isset($employees->pos_id)) {
+            $employees->position = $position[$employees->pos_id];
+        }
 
         foreach ($employees as $employee) {
             if ($employee->status === 1) {
