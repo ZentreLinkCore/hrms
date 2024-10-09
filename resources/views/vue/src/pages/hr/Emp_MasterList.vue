@@ -387,7 +387,7 @@ async function handleReset() {
 };
 
 async function changePage(page) {
-        if (isLoading.value) return;
-        await getEmployeeMasterlist({ page });
-    }
+    if (isLoading.value) return;
+    await getEmployeeMasterlist({ page });
+}
 </script>
