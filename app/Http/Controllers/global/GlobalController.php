@@ -61,10 +61,7 @@ class GlobalController extends Controller
         $filterEmployees = [];
         if(!empty($employees)){
             foreach($employees as $emp){
-                $filterEmployees[] = array(
-                    'value' => $emp->empid,
-                    'label' => $emp->empid.' '.$emp->fullname,
-                );
+                $filterEmployees[$emp->empid] = $emp->empid.' '.$emp->fullname;
             }
         }
 
@@ -77,10 +74,7 @@ class GlobalController extends Controller
         $filterPosition = [];
         if(!empty($position)){
             foreach($position as $pos){
-                $filterPosition[] = array(
-                    'value' => $pos->id,
-                    'label' => $pos->name,
-                );
+                $filterPosition[$pos->id] = $pos->name;
             }
         }
 
@@ -92,14 +86,50 @@ class GlobalController extends Controller
 
         $filterUnits = [];
         if(!empty($units)){
-            foreach($units as $units){
-                $filterUnits[] = array(
-                    'value' => $units->id,
-                    'label' => $units->name,
-                );
+            foreach($units as $unit){
+                $filterUnits[$unit->id] = $unit->name;
             }
         }
 
         return $filterUnits;
+    }
+
+    public static function getFilterEmployeeStatus(){
+        $empstat = DB::table('employee_status')->select('id', 'type')->get();
+
+        $filterEmpstat = [];
+        if(!empty($empstat)){
+            foreach($empstat as $stat){
+                $filterEmpstat[$stat->id] = $stat->type;
+            }
+        }
+
+        return $filterEmpstat;
+    }
+
+    public static function getFilterJoblvl(){
+        $joblvl = DB::table('joblvl')->select('id', 'type')->get();
+
+        $filterJoblvl = [];
+        if(!empty($joblvl)){
+            foreach($joblvl as $lvl){
+                $filterJoblvl[$lvl->id] = $lvl->type;
+            }
+        }
+
+        return $filterJoblvl;
+    }
+
+    public static function getFilterShift(){
+        $shift = DB::table('shift')->select('id', 'type')->get();
+
+        $filterShift = [];
+        if(!empty($shift)){
+            foreach($shift as $type){
+                $filterShift[$type->id] = $type->type;
+            }
+        }
+
+        return $filterShift;
     }
 }
