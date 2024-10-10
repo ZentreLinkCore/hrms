@@ -73,13 +73,14 @@
                                     <option value="20">20</option>
                                     <option value="30">30</option>
                                     <option value="50">50</option>
-                                    <option value="all">All</option>
+                                    <option value="100">100</option>
+                                    <option value="500">500</option>
                                 </select>
                                 <label class="ms-2">entries</label>
                             </div>
                         </div>
                         <div class="table-responsive">
-                            <table class="table table-striped" id="pdfTable">
+                            <table class="table table-striped">
                                 <thead>
                                     <tr>
                                         <th style="text-align: center;">#</th>
@@ -107,7 +108,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="emp in data" :key="emp.id">
+                                    <tr v-for="(emp, index) in data" :key="emp.empid">
                                         <td style="text-align: left">{{ index + 1 }}</td>
                                         <td style="text-align: left">{{ emp.empid }}</td>
                                         <td style="text-align: left">{{ emp.lname }}</td>
@@ -247,7 +248,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="emp in data.data" :key="emp.id">
+                    <tr v-for="(emp, index) in data" :key="emp.id">
                         <td style="text-align: left;border: 1px solid black;">{{ index + 1 }}</td>
                         <td style="text-align: left;border: 1px solid black;">{{ emp.empid }}</td>
                         <td style="text-align: left;border: 1px solid black;">{{ emp.lname }}</td>
@@ -295,10 +296,10 @@ const totalItems = ref(0);
 async function getEmployeeMasterlist(params = {}) {
     isLoading.value = true;
 
-    await axios.get("api/getEmployeeMasterlist", { params }).then((res) => {
-        data.value = res.data.empmasterlist.data;
+    await axios.get("api/getEmployeeMasterlist", { params: { ...params, per_page: entriesPerPage.value } }).then((res) => {
+        data.value = res.data.empmasterlist;
+        console.log('Masterlist: ', data.value);
         filterEmployees.value = res.data.filter.employees;
-        console.log('Test', filterEmployees.value);
         filterPosition.value = res.data.filter.positions;
         filterUnits.value = res.data.filter.units;
         totalItems.value = res.data.list.data;
@@ -387,7 +388,11 @@ async function handleReset() {
 };
 
 async function changePage(page) {
-        if (isLoading.value) return;
-        await getEmployeeMasterlist({ page });
-    }
+    if (isLoading.value) return;
+    await getEmployeeMasterlist({ page, per_page: entriesPerPage.value });
+}
+
+async function updateEntries() {
+    await getEmployeeMasterlist({ per_page: entriesPerPage.value });
+}
 </script>
