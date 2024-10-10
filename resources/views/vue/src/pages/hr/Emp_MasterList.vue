@@ -297,7 +297,7 @@ async function getEmployeeMasterlist(params = {}) {
     isLoading.value = true;
 
     await axios.get("api/getEmployeeMasterlist", { params: { ...params, per_page: entriesPerPage.value } }).then((res) => {
-        data.value = res.data.empmasterlist.data;
+        data.value = res.data.empmasterlist;
         console.log('Masterlist: ', data.value);
         filterEmployees.value = res.data.filter.employees;
         filterPosition.value = res.data.filter.positions;

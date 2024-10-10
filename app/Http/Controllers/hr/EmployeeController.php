@@ -140,7 +140,8 @@ class EmployeeController extends Controller
         $unit = $request->input('unit');
         $perPage = $request->input('per_page', 10);
 
-        $query = DB::table('vw_users_details')->select('access_type', 'empid', 'fullname', 'email', 'contact_number', 'status');
+        $query = DB::table('vw_users_details')
+                ->select('empid', 'lname', 'fname', 'mname', 'contact_number', 'status', 'idlvl');
 
         if (isset($empid)) {
             $query->where('empid', $empid);
@@ -153,7 +154,16 @@ class EmployeeController extends Controller
         }
 
         $empmasterlists = $query->paginate($perPage);
-        // print_r($empmasterlists);
+
+        $joblvl = GlobalController::getFilterJoblvl();
+        // print_r($joblvl);
+
+        foreach ($empmasterlists as $masterlists) {
+            if (isset($masterlists->idlvl)) {
+                $masterlists->joblvl = $joblvl[$masterlists->idlvl];
+            }
+        }
+        print_r($masterlists->idlvl);
 
         $filter['employees'] = GlobalController::getFilterEmployees();
         $filter['positions'] = GlobalController::getFilterPosition();
