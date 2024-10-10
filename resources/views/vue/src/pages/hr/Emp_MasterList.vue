@@ -37,7 +37,6 @@
 
 <template>
     <div class="page-content">
-        <!-- Render Spinner while loading -->
         <Spinner :isVisible="isLoading"/>
         <nav class="page-breadcrumb">
             <ol class="breadcrumb">
@@ -63,6 +62,62 @@
                                     <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#searchFilter">
                                         <span class="mdi mdi-magnify"></span> &nbsp; Search
                                     </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal fade" id="varyingModal" tabindex="-1" aria-labelledby="varyingModalLabel" aria-hidden="true">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="varyingModalLabel">Search : Employee Masterlist</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <form>
+                                        <div class="row">
+                                            <div class="col-sm-6">
+                                                <div class="mb-3">
+                                                    <custom-select :options="employeeNames" v-model="searchEmployee" :placeholder="'Employee Name'" />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6">
+                                                <div class="mb-3">
+                                                    <custom-select :options="position" v-model="searchPosition" :placeholder="'Position'" />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6">
+                                                <div class="mb-3">
+                                                    <custom-select :options="classification" v-model="searchClassification" :placeholder="'Classification'" />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6">
+                                                <div class="mb-3"> <!-- v-model="searchAccountStat" -->
+                                                    <custom-select :options="employeeNames"  :placeholder="'Account Status'" />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6">
+                                                <div class="mb-3">
+                                                    <custom-select :options="empType" v-model="searchEmpType" :placeholder="'Employment Type'" />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6">
+                                                <div class="mb-3">
+                                                    <custom-select :options="joblvl" v-model="searchJoblvl" :placeholder="'Job Level'" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-primary btn-icon-text btn-danger" @click="resetFields">
+                                        <i class="btn-icon-prepend" data-feather="refresh-ccw"></i>
+                                        Reset
+                                    </button>
+                                    <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="handleSearch">
+                                        <i class="btn-icon-prepend" data-feather="search"></i>
+                                        Search
+                                    </button>
+                                </div>
                                 </div>
                             </div>
                         </div>
@@ -108,7 +163,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="(emp, index) in data" :key="emp.id">
+                                    <tr v-for="(emp, index) in data.data" :key="emp.id">
                                         <td style="text-align: left">{{ index + 1 }}</td>
                                         <td style="text-align: left">{{ emp.empid }}</td>
                                         <td style="text-align: left">{{ emp.lname }}</td>
@@ -205,6 +260,13 @@
                 </div>
             </div>
         </div>
+        <Pagination
+            :data="{ from: data.from, to: data.to, total: data.total }"
+            :currentPage="data.current_page || 1"
+            :totalPages="data.last_page || 1"
+            :limit="3"
+            @page-changed="changePage"
+        />
 
         <!-- For Print / Export / PDF -->
         <div id="printTable" class="print-only">
@@ -248,7 +310,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="(emp, index) in data" :key="emp.id">
+                    <tr v-for="(emp, index) in data.data" :key="emp.id">
                         <td style="text-align: left;border: 1px solid black;">{{ index + 1 }}</td>
                         <td style="text-align: left;border: 1px solid black;">{{ emp.empid }}</td>
                         <td style="text-align: left;border: 1px solid black;">{{ emp.lname }}</td>
@@ -285,24 +347,13 @@ import jsPDF from "jspdf";  // Import jsPDF
 import html2canvas from "html2canvas";  // Import html2canvas to capture HTML
 
 const data = ref([]);
-const isLoading = ref(false);
+const isLoading = ref(true);
+const entriesPerPage = ref(10);
 
-const filter = ref([]);
-const filterEmployees = ref([]);
-const filterPosition = ref([]);
-const filterUnits = ref([]);
-const totalItems = ref(0);
-
-async function getEmployeeMasterlist(params = {}) {
+async function fetchEmployees(params = {}) {
     isLoading.value = true;
-
-    await axios.get("api/getEmployeeMasterlist", { params: { ...params, per_page: entriesPerPage.value } }).then((res) => {
-        data.value = res.data.empmasterlist.data;
-        console.log('Masterlist: ', data.value);
-        filterEmployees.value = res.data.filter.employees;
-        filterPosition.value = res.data.filter.positions;
-        filterUnits.value = res.data.filter.units;
-        totalItems.value = res.data.list.data;
+    await axios.get("api/getEmployeeMasterlist", { params }).then((res) => {
+        data.value = res.data.masterList;
 
         $("#searchFilter").modal("hide");
         isLoading.value = false;

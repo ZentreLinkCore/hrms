@@ -206,13 +206,13 @@
         <transition name="fade">
             <div :class="['options', { 'options-hidden': !isOpen }]">
                 <div class="select-search-input">
-                    <input ref="selectInput" class="select-search-field" v-model="searchTerm" type="text" placeholder="Search..." @click.stop/>
+                    <input ref="selectInput" class="select-search-field" v-model="searchTerm" type="text" placeholder="Search..."   />
                 </div>
                 <div class="scrollbar">
-                    <div v-for="option in filteredOptions" :key="option.value" class="option"
-                        :class="{ 'selected-option': isSelected(option.value) }" @click="selectOption(option)">
-                        {{ option.label }}
-                        <i v-if="isSelected(option.value)" class="check-icon">✔</i>
+                    <div v-for="([value, label]) in filteredOptions" :key="value" class="option"
+                        :class="{ 'selected-option': isSelected(value) }" @click="selectOption(value, label)">
+                        {{ label }}
+                        <i v-if="isSelected(value)" class="check-icon">✔</i>
                     </div>
                     <div v-if="filteredOptions.length === 0" class="no-options">
                         No Result Found
@@ -228,7 +228,7 @@ import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 
 const props = defineProps({
     options: {
-        type: Array,
+        type: [Array, Object],
         required: true,
     },
     modelValue: {
@@ -245,7 +245,7 @@ const props = defineProps({
     }
 });
 
-const emit = defineEmits(['update:modelValue']);
+const emit = defineEmits(['update:modelValue', 'change']);
 
 const isOpen = ref(false);
 const searchTerm = ref('');
@@ -269,24 +269,31 @@ const handleClick = () => {
 };
 
 // Handle option selection
-const selectOption = (option) => {
+const selectOption = (value, label) => {
+    const finalValue = (typeof value === 'string' && !isNaN(value)) ? parseInt(value, 10) : value;
+
     if (props.multiple) {
-        const index = props.modelValue.indexOf(option.value);
+        const index = props.modelValue.findIndex(v => Number(v) === Number(finalValue));
         if (index === -1) {
-            emit('update:modelValue', [...props.modelValue, option.value]);
+            emit('update:modelValue', [...props.modelValue, finalValue]);
         } else {
-            emit('update:modelValue', props.modelValue.filter(value => value !== option.value));
+            emit('update:modelValue', props.modelValue.filter(v => Number(v) !== Number(finalValue)));
         }
     } else {
-        emit('update:modelValue', option.value);
-        selectedLabel.value = option.label;
+        emit('update:modelValue', finalValue);
+        selectedLabel.value = label;
         isOpen.value = false;
     }
+
+    emit('change', props.modelValue);
 };
 
 // Check if option is selected
 const isSelected = (value) => {
-    return props.multiple ? props.modelValue.includes(value) : props.modelValue === value;
+    if (props.multiple) {
+        return props.modelValue.some(v => Number(v) === Number(value));
+    }
+    return Number(props.modelValue) === Number(value);
 };
 
 // Remove selection in multiple mode
@@ -296,40 +303,47 @@ const removeSelection = (index) => {
     emit('update:modelValue', newValue);
 };
 
+// Clear Selection
+const clearSelection = () => {
+    if (props.multiple) {
+        emit('update:modelValue', []);
+        selectedLabels.value = [];
+    } else {
+        emit('update:modelValue', '');
+        selectedLabel.value = '';
+    }
+};
+
+// Convert options object to an array for filtering and display
+const optionsObject = computed(() => {
+    return typeof props.options === 'object' && !Array.isArray(props.options)
+        ? props.options
+        : {};
+});
+
 // Filter options based on search term
 const filteredOptions = computed(() => {
-    return props.options.filter(option =>
-        option.label.toLowerCase().includes(searchTerm.value.toLowerCase())
+    const lowerCaseSearchTerm = searchTerm.value.toLowerCase();
+    return Object.entries(optionsObject.value).filter(([value, label]) =>
+        label.toLowerCase().includes(lowerCaseSearchTerm)
     );
 });
 
-// Clear Selection
-const clearSelection = () => {
-  if (props.multiple) {
-    emit('update:modelValue', []);
-    selectedLabels.value = [];
-  } else {
-    emit('update:modelValue', '');
-    selectedLabel.value = '';
-  }
-};
-
 // Watch for changes to modelValue to update the selected labels
 watch(() => props.modelValue, (newValue) => {
-  if (props.multiple) {
-    if (newValue && newValue.length > 0) {
-      selectedLabels.value = props.options
-        .filter(option => newValue.includes(option.value))
-        .map(option => option.label);
+    if (props.multiple) {
+        if (newValue && newValue.length > 0) {
+            selectedLabels.value = Object.entries(optionsObject.value)
+                .filter(([value]) => newValue.some(v => Number(v) === Number(value)))
+                .map(([, label]) => label);
+        } else {
+            selectedLabels.value = [];
+        }
     } else {
-      selectedLabels.value = [];
+        const selectedOption = optionsObject.value[props.modelValue];
+        selectedLabel.value = selectedOption || '';
     }
-  } else {
-    const selectedOption = props.options.find(option => option.value === newValue);
-    selectedLabel.value = selectedOption ? selectedOption.label : '';
-  }
 }, { immediate: true });
-
 
 // Close dropdown when clicking outside
 const handleClickOutside = (event) => {

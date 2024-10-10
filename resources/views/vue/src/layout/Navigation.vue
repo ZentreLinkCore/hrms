@@ -315,9 +315,7 @@ const goToDashboard = (role) => {
     }
 
     if (dashboardPath) {
-        router.push(dashboardPath).then(() => {
-            window.location.reload();
-        });
+        window.location.href = dashboardPath;
     }
 }
 </script>
