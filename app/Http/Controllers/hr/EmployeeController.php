@@ -14,7 +14,7 @@ class EmployeeController extends Controller
         $position = $request->input('position');
         $unit = $request->input('unit');
 
-        $query = DB::table('vw_users_details')->select('access_type', 'empid', 'fullname', 'email', 'contact_number', 'status');
+        $query = DB::table('vw_users_details')->select('access_type', 'empid', 'fullname', 'email', 'pos_id', 'contact_number', 'status');
 
         if (isset($empid)) {
             $query->where('empid', $empid);
@@ -27,8 +27,12 @@ class EmployeeController extends Controller
         }
 
         $employees = $query->paginate(20);
-
+        
+        $position = GlobalController::getFilterPosition();
         foreach ($employees as $employee) {
+            if (isset($employee->pos_id)) {
+                $employee->position = $position[$employee->pos_id];
+            }
             if ($employee->status === 1) {
                 $employee->status = 'active';
             } elseif ($employee->status === 2) {
@@ -49,14 +53,15 @@ class EmployeeController extends Controller
         ], 200);
     }
 
+
     public function getEmployeeDetails(Request $request){
         $employee = DB::table('vw_users_details')
                     ->select('empid', 'fname','lname','mname','suffix','nickname','gender','bdate','birth_place','civil_status',
                              'dependents', 'spouse', 'nationality', 'religion', 'bloodtype', 'height_ft', 'height_inch', 'weight',
                              'addr_street', 'addr_area', 'addr_city', 'addr_prov', 'addr_code', 'address',
                              'per_street', 'per_area', 'per_city', 'per_prov', 'per_code', 'addr_flag',
-                             'email', 'contact_number', 'emergency_name', 'emergency_number', 'unit', 'unit_id', 'position', 'pos_id',
-                             'status')
+                             'email', 'contact_number', 'emergency_name', 'emergency_number', 'unit_id', 'pos_id', 'emptype_id', 
+                             'laborid', 'idlvl', 'wshift_id', 'wshifttype_id', 'hire_date', 'regular_date', 'separation_date', 'status')
                     ->where('empid', $request->empid)->first();
         if (!$employee) {
             return response()->json(['error' => 'Employee not found'], 404);
@@ -72,13 +77,62 @@ class EmployeeController extends Controller
 
         $positions = GlobalController::getFilterPosition();
         $classifications = GlobalController::getFilterUnits();
+        $empstat = GlobalController::getFilterEmployeeStatus();
+        $joblvl = GlobalController::getFilterJoblvl();
+        $wshift = GlobalController::getFilterShift();
+        $laborTypes = config('const.labor_type');
+        $shiftTypes = config('const.shift_type');
+
+        $unit = Unit::head($employee->unit_id);
+        
+        if(isset($unit->head)){
+            $employee->head = $unit->head;
+        }
+
+        if (isset($employee->pos_id)) {
+            $employee->position = $positions[$employee->pos_id];
+        }
+
+        if (isset($employee->unit_id)) {
+            $employee->unit = $classifications[$employee->unit_id];
+        }
+
+        if (isset($employee->emptype_id)) {
+            $employee->emptype = $empstat[$employee->emptype_id];
+        }
+
+        if (isset($employee->idlvl)) {
+            $employee->joblvltype = $joblvl[$employee->idlvl];
+        }
+
+        if (isset($employee->laborid)) {
+            $employee->labortype = $laborTypes[$employee->laborid];
+        }
+
+        if (isset($employee->wshift_id)) {
+            $employee->wshift = $wshift[$employee->wshift_id];
+        }
+
+        if ($employee->wshifttype_id) {
+            $employee->wshifttype = $shiftTypes[$employee->wshifttype_id];
+        }
+        
+        $options = array(
+            'position' => $positions,
+            'classification' => $classifications,
+            'empstat' => $empstat,
+            'joblvl' => $joblvl,
+            'wshift' => $wshift,
+            'shifttype' => $shiftTypes,
+            'labortypes' => $laborTypes,
+        );
 
         return response()->json([
             'employee' => $employee,
-            'position' => isset($positions) ? $positions : [],
-            'classification' => isset($classifications) ? $classifications : [],
+            'options' => !empty($options) ? $options : [], 
         ]);
     }
+
 
     public function getEmployeeMasterlist(Request $request) {
         $empid = $request->input('empid');
@@ -149,6 +203,14 @@ class EmployeeController extends Controller
             'hireddates' => $hireddates,
             'filter' => $filter,
         ], 200);
+    }
+
+    public function getHead(Request $request){
+        $head = Unit::selectRaw("CONCAT(users.fname, ' ', users.lname) as head")
+                    ->leftJoin('users', 'units.idhead', '=', 'users.id')
+                    ->where('units.id', $request->id)
+                    ->first();
+        return response()->json($head);
     }
     
 }

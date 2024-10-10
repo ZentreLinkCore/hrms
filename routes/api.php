@@ -20,6 +20,8 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::get('/getClassification', [GlobalController::class, 'getClassification']);
     Route::get('/getJoblvl', [GlobalController::class, 'getJoblvl']);
     Route::get('/getEmpStat', [GlobalController::class, 'getEmpStat']);
+
+    Route::post('/getHead', [EmployeeController::class, 'getHead']);
     
     Route::get('/portalAccess', [GlobalController::class, 'portalAccess']);
     Route::get('/user', [UserController::class, 'index']);

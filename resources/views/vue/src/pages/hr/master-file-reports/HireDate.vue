@@ -244,6 +244,7 @@ async function getHiredDates(params = {}) {
         data.value = res.data.hireddates;
         console.log(data.value);
         filterEmployees.value = res.data.filter.employees;
+        console.log('Filter Name', filterEmployees.value);
         filterPosition.value = res.data.filter.positions;
         filterUnits.value = res.data.filter.units;
         filterHiredFrom.value = res.data.filter.hiredfrom;
