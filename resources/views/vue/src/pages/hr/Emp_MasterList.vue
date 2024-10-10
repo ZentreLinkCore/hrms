@@ -108,7 +108,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="(emp, index) in data" :key="emp.empid">
+                                    <tr v-for="(emp, index) in data" :key="emp.id">
                                         <td style="text-align: left">{{ index + 1 }}</td>
                                         <td style="text-align: left">{{ emp.empid }}</td>
                                         <td style="text-align: left">{{ emp.lname }}</td>
@@ -297,7 +297,7 @@ async function getEmployeeMasterlist(params = {}) {
     isLoading.value = true;
 
     await axios.get("api/getEmployeeMasterlist", { params: { ...params, per_page: entriesPerPage.value } }).then((res) => {
-        data.value = res.data.empmasterlist;
+        data.value = res.data.empmasterlist.data;
         console.log('Masterlist: ', data.value);
         filterEmployees.value = res.data.filter.employees;
         filterPosition.value = res.data.filter.positions;

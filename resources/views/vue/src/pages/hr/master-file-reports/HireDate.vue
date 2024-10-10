@@ -240,7 +240,7 @@ const currentPage = ref(1);
 async function getHiredDates(params = {}) {
     isLoading.value = true;
 
-    await axios.get("api/getHiredDates", { params:  { ...params, per_page: entriesPerPage.value, page: currentPage.value } }).then((res) => {
+    await axios.get("api/getHiredDates", { params: { ...params, per_page: entriesPerPage.value } }).then((res) => {
         data.value = res.data.hireddates;
         console.log(data.value);
         filterEmployees.value = res.data.filter.employees;
@@ -322,13 +322,11 @@ async function handleReset() {
 
 async function changePage(page) {
     if (isLoading.value) return;
-    currentPage.value = page;
-    await getHiredDates();
+    await getHiredDates({ page, per_page: entriesPerPage.value });
 }
 
 async function updateEntries() {
-    currentPage.value = 1;
-    await getHiredDates();
+    await getHiredDates({ per_page: entriesPerPage.value });
 }
 
 </script>

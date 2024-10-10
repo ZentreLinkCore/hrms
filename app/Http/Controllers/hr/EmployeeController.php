@@ -86,7 +86,7 @@ class EmployeeController extends Controller
         $unit = $request->input('unit');
         $perPage = $request->input('per_page', 10);
 
-        $query = DB::table('vw_users_details')->select('access_type', 'empid', 'fullname', 'email', 'position', 'contact_number', 'status');
+        $query = DB::table('vw_users_details');
 
         if (isset($empid)) {
             $query->where('empid', $empid);
