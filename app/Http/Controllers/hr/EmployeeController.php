@@ -111,5 +111,44 @@ class EmployeeController extends Controller
             'filter' => $filter,
         ], 200);
     }
+
+    public function getHiredDates(Request $request){
+        $empid = $request->input('empid');
+        $position = $request->input('position');
+        $unit = $request->input('unit');
+        $hiredfrom = $request->input('hiredfrom');
+        $hiredto = $request->input('hiredto');
+        $perPage = $request->input('per_page', 10);
+
+        $query = DB::table('vw_users_details')->select('empid', 'fullname', 'unit', 'position', 'hire_date');
+
+        if (isset($empid)) {
+            $query->where('empid', $empid);
+        }
+        if (isset($position)) {
+            $query->where('pos_id', $position);
+        }
+        if (isset($unit)) {
+            $query->where('unit_id', $unit);
+        }
+        if (isset($hiredfrom) && isset($hiredto)) {
+            $query->whereBetween('hire_date', [$hiredfrom, $hiredto]);
+        }
+
+        // dump($query->toSql());
+
+        $hireddates = $query->paginate($perPage);
+        // dump($hireddates);
+
+        $filter['employees'] = GlobalController::getFilterEmployees();
+        $filter['positions'] = GlobalController::getFilterPosition();
+        $filter['units'] = GlobalController::getFilterUnits();
+        
+        return response()->json([
+            'list' => $hireddates->total(),
+            'hireddates' => $hireddates,
+            'filter' => $filter,
+        ], 200);
+    }
     
 }
