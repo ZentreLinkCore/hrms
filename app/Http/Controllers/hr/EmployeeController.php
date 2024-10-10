@@ -141,10 +141,11 @@ class EmployeeController extends Controller
         $perPage = $request->input('per_page', 10);
 
         $query = DB::table('vw_users_details')
-                ->select('empid', 'lname', 'fname', 'mname', 'contact_number', 'status', 'idlvl');
+                ->select('empid', 'lname', 'fname', 'mname', 'contact_number', 'status', 'idlvl', 'gender', 'pos_id', 'hire_date', 'regular_date',
+                        'separation_date', 'unit_id');
 
         if (isset($empid)) {
-            $query->where('empid', $empid);
+            $query->where('id', $empid);
         }
         if (isset($position)) {
             $query->where('pos_id', $position);
@@ -156,14 +157,20 @@ class EmployeeController extends Controller
         $empmasterlists = $query->paginate($perPage);
 
         $joblvl = GlobalController::getFilterJoblvl();
-        // print_r($joblvl);
+        $positions = GlobalController::getFilterPosition();
+        $classifications = GlobalController::getFilterUnits();
 
         foreach ($empmasterlists as $masterlists) {
             if (isset($masterlists->idlvl)) {
                 $masterlists->joblvl = $joblvl[$masterlists->idlvl];
             }
+            if (isset($masterlists->pos_id)) {
+                $masterlists->position = $positions[$masterlists->pos_id];
+            }
+            if (isset($masterlists->unit_id)) {
+                $masterlists->unit = $classifications[$masterlists->unit_id];
+            }
         }
-        print_r($masterlists->idlvl);
 
         $filter['employees'] = GlobalController::getFilterEmployees();
         $filter['positions'] = GlobalController::getFilterPosition();
@@ -171,7 +178,7 @@ class EmployeeController extends Controller
     
         return response()->json([
             'list' => $empmasterlists->total(),
-            'empmasterlist' => $empmasterlists,
+            'empmasterlists' => $empmasterlists,
             'filter' => $filter,
         ], 200);
     }
@@ -184,10 +191,10 @@ class EmployeeController extends Controller
         $hiredto = $request->input('hiredto');
         $perPage = $request->input('per_page', 10);
 
-        $query = DB::table('vw_users_details')->select('empid', 'fullname', 'hire_date');
+        $query = DB::table('vw_users_details')->select('empid', 'fullname', 'hire_date', 'idlvl', 'unit_id', 'pos_id');
 
         if (isset($empid)) {
-            $query->where('empid', $empid);
+            $query->where('id', $empid);
         }
         if (isset($position)) {
             $query->where('pos_id', $position);
@@ -199,10 +206,23 @@ class EmployeeController extends Controller
             $query->whereBetween('hire_date', [$hiredfrom, $hiredto]);
         }
 
-        // dump($query->toSql());
-
         $hireddates = $query->paginate($perPage);
-        // dump($hireddates);
+
+        $joblvl = GlobalController::getFilterJoblvl();
+        $classifications = GlobalController::getFilterUnits();
+        $positions = GlobalController::getFilterPosition();
+
+        foreach ($hireddates as $hireddate) {
+            if (isset($hireddate->idlvl)) {
+                $hireddate->joblvl = $joblvl[$hireddate->idlvl];
+            }
+            if (isset($hireddate->unit_id)) {
+                $hireddate->unit = $classifications[$hireddate->unit_id];
+            }
+            if (isset($hireddate->pos_id)) {
+                $hireddate->position = $positions[$hireddate->pos_id];
+            }
+        }
 
         $filter['employees'] = GlobalController::getFilterEmployees();
         $filter['positions'] = GlobalController::getFilterPosition();

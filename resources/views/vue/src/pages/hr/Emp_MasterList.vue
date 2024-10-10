@@ -108,13 +108,13 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="(emp, index) in data" :key="emp.id">
+                                    <tr v-for="(emp, index) in data.data" :key="emp.id">
                                         <td style="text-align: left">{{ index + 1 }}</td>
                                         <td style="text-align: left">{{ emp.empid }}</td>
                                         <td style="text-align: left">{{ emp.lname }}</td>
                                         <td style="text-align: left">{{ emp.fname }}</td>
                                         <td style="text-align: left">{{ emp.mname }}</td>
-                                        <td style="text-align: center"></td>
+                                        <td style="text-align: center">{{ emp.joblvl }}</td>
                                         <td style="text-align: center">{{ emp.gender }}</td>
                                         <td style="text-align: center">{{ emp.position }}</td>
                                         <td style="text-align: center"></td>
@@ -175,18 +175,18 @@
                                 </div>
                             </div>
                             <div class="col-sm-6">
-                                <div class="mb-3"> <!-- v-model="searchAccountStat" -->
-                                    <custom-select :options="filterEmployees"  :placeholder="'Account Status'" />
+                                <div class="mb-3"> 
+                                    <custom-select :options="filterEmployees" v-model="filter.units" :placeholder="'Account Status'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <custom-select :options="filterEmployees" v-model="searchEmpType" :placeholder="'Employment Type'" />
+                                    <custom-select :options="filterEmployees" v-model="filter.units" :placeholder="'Employment Type'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <custom-select :options="filterEmployees" v-model="searchJoblvl" :placeholder="'Job Level'" />
+                                    <custom-select :options="filterEmployees" v-model="filter.units" :placeholder="'Job Level'" />
                                 </div>
                             </div>
                         </div>
@@ -248,13 +248,13 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="(emp, index) in data" :key="emp.id">
+                    <tr v-for="(emp, index) in data.data" :key="emp.id">
                         <td style="text-align: left;border: 1px solid black;">{{ index + 1 }}</td>
                         <td style="text-align: left;border: 1px solid black;">{{ emp.empid }}</td>
                         <td style="text-align: left;border: 1px solid black;">{{ emp.lname }}</td>
                         <td style="text-align: left;border: 1px solid black;">{{ emp.fname }}</td>
                         <td style="text-align: left;border: 1px solid black;">{{ emp.mname }}</td>
-                        <td style="text-align: center;border: 1px solid black;"></td>
+                        <td style="text-align: center;border: 1px solid black;">{{ emp.joblvl }}</td>
                         <td style="text-align: center;border: 1px solid black;">{{ emp.gender }}</td>
                         <td style="text-align: center;border: 1px solid black;">{{ emp.position }}</td>
                         <td style="text-align: center;border: 1px solid black;"></td>
@@ -297,8 +297,8 @@ async function getEmployeeMasterlist(params = {}) {
     isLoading.value = true;
 
     await axios.get("api/getEmployeeMasterlist", { params: { ...params, per_page: entriesPerPage.value } }).then((res) => {
-        data.value = res.data.empmasterlist;
-        console.log('Masterlist: ', data.value);
+        data.value = res.data.empmasterlists;
+        console.log(data.value);
         filterEmployees.value = res.data.filter.employees;
         filterPosition.value = res.data.filter.positions;
         filterUnits.value = res.data.filter.units;

@@ -98,7 +98,7 @@
                                         <td>{{ index + 1 }}</td>
                                         <td>{{ hd.empid }}</td>
                                         <td>{{ hd.fullname }}</td>
-                                        <td></td>
+                                        <td>{{ hd.joblvl }}</td>
                                         <td>{{ hd.unit }}</td>
                                         <td>{{ hd.position }}</td>
                                         <td>{{ hd.hire_date }}</td> 
@@ -206,7 +206,7 @@
                         <td style="text-align: center;border: 1px solid black;">{{ index + 1 }}</td>
                         <td style="text-align: center;border: 1px solid black;">{{ hd.empid }}</td>
                         <td style="text-align: center;border: 1px solid black;">{{ hd.fullname }}</td>
-                        <td style="text-align: center;border: 1px solid black;"></td>
+                        <td style="text-align: center;border: 1px solid black;">{{ hd.joblvl }}</td>
                         <td style="text-align: center;border: 1px solid black;">{{ hd.unit }}</td>
                         <td style="text-align: center;border: 1px solid black;">{{ hd.position }}</td>
                         <td style="text-align: center;border: 1px solid black;">{{ hd.hire_date }}</td> 
@@ -244,7 +244,6 @@ async function getHiredDates(params = {}) {
         data.value = res.data.hireddates;
         console.log(data.value);
         filterEmployees.value = res.data.filter.employees;
-        console.log('Filter Name', filterEmployees.value);
         filterPosition.value = res.data.filter.positions;
         filterUnits.value = res.data.filter.units;
         filterHiredFrom.value = res.data.filter.hiredfrom;
