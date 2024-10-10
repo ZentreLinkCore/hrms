@@ -62,8 +62,9 @@ return new class extends Migration
                 b.sdate            AS separation_date,
                 a.role_access      AS access_type_id,
                 c.type             AS access_type,
+                b.site             AS site,
                 a.status           AS status,
-                a.addr_flag        AS addr_flag
+                a.addr_flag        AS addr_flag,
             FROM users a 
                 LEFT JOIN accountjob b ON a.id = b.userid
                 LEFT JOIN accesstype c ON a.role_access = c.id
