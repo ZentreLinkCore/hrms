@@ -33,30 +33,16 @@
 .resign-dot {
   color: red;
 }
-
-@media print {
-    body * {
-        visibility: hidden;
-    }
-    #employeeTable, #employeeTable * {
-        visibility: visible;
-    }
-    #employeeTable {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-    }
-}
-
 </style>
 
 <template>
     <div class="page-content">
+        <!-- Render Spinner while loading -->
         <Spinner :isVisible="isLoading"/>
         <nav class="page-breadcrumb">
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="#">HR ACCESS</a></li>
+                <li class="breadcrumb-item"><a href="#">Reports</a></li>
                 <li class="breadcrumb-item active" aria-current="page">Employee Masterlist</li>
             </ol>
         </nav>
@@ -74,68 +60,12 @@
                                     <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printTable"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
                                     <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTable"><span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel</a>
                                     <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportToPDF"><span class="mdi mdi-file-pdf-box"></span> &nbsp; Export to PDF</a>
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" data-bs-toggle="modal" data-bs-target="#varyingModal" data-bs-whatever="@getbootstrap">
+                                    <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#searchFilter">
                                         <span class="mdi mdi-magnify"></span> &nbsp; Search
                                     </a>
                                 </div>
                             </div>
                         </div>
-                        <!-- <div class="modal fade" id="varyingModal" tabindex="-1" aria-labelledby="varyingModalLabel" aria-hidden="true">
-                            <div class="modal-dialog">
-                                <div class="modal-content">
-                                <div class="modal-header">
-                                    <h5 class="modal-title" id="varyingModalLabel">Search : Employee Masterlist</h5>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
-                                </div>
-                                <div class="modal-body">
-                                    <form>
-                                        <div class="row">
-                                            <div class="col-sm-6">
-                                                <div class="mb-3">
-                                                    <custom-select :options="employeeNames" v-model="searchEmployee" :placeholder="'Employee Name'" />
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-6">
-                                                <div class="mb-3">
-                                                    <custom-select :options="position" v-model="searchPosition" :placeholder="'Position'" />
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-6">
-                                                <div class="mb-3">
-                                                    <custom-select :options="classification" v-model="searchClassification" :placeholder="'Classification'" />
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-6">
-                                                <div class="mb-3">
-                                                    <custom-select :options="employeeNames"  :placeholder="'Account Status'" />
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-6">
-                                                <div class="mb-3">
-                                                    <custom-select :options="empType" v-model="searchEmpType" :placeholder="'Employment Type'" />
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-6">
-                                                <div class="mb-3">
-                                                    <custom-select :options="joblvl" v-model="searchJoblvl" :placeholder="'Job Level'" />
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </form>
-                                </div>
-                                <div class="modal-footer">
-                                    <button type="button" class="btn btn-primary btn-icon-text btn-danger" @click="resetFields">
-                                        <i class="btn-icon-prepend" data-feather="refresh-ccw"></i>
-                                        Reset
-                                    </button>
-                                    <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="handleSearch">
-                                        <i class="btn-icon-prepend" data-feather="search"></i>
-                                        Search
-                                    </button>
-                                </div>
-                                </div>
-                            </div>
-                        </div> -->
                         <div class="d-flex">
                             <div class="d-flex align-items-center">
                                 <select v-model="entriesPerPage" @change="updateEntries" class="form-select form-select-sm">
@@ -143,13 +73,14 @@
                                     <option value="20">20</option>
                                     <option value="30">30</option>
                                     <option value="50">50</option>
-                                    <option value="all">All</option>
+                                    <option value="100">100</option>
+                                    <option value="500">500</option>
                                 </select>
                                 <label class="ms-2">entries</label>
                             </div>
                         </div>
                         <div class="table-responsive">
-                            <table class="table table-striped" id="pdfTable">
+                            <table class="table table-striped">
                                 <thead>
                                     <tr>
                                         <th style="text-align: center;">#</th>
@@ -177,7 +108,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="(emp, index) in data.data" :key="emp.id">
+                                    <tr v-for="(emp, index) in data" :key="emp.id">
                                         <td style="text-align: left">{{ index + 1 }}</td>
                                         <td style="text-align: left">{{ emp.empid }}</td>
                                         <td style="text-align: left">{{ emp.lname }}</td>
@@ -213,8 +144,67 @@
             :currentPage="data.current_page || 1"
             :totalPages="data.last_page || 1"
             :limit="3"
+            :isLoading="isLoading"
             @page-changed="changePage"
         />
+
+        <!-- Search Modal -->
+        <div class="modal fade" id="searchFilter" tabindex="-1" aria-labelledby="searchFilterLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="searchFilterLabel">Search : Employee Masterlist</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <custom-select :options="filterEmployees" v-model="filter.employee" :placeholder="'Select Employee'" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <custom-select :options="filterPosition" v-model="filter.position" :placeholder="'Select Position'" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <custom-select :options="filterUnits" v-model="filter.units" :placeholder="'Select Classification'" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3"> <!-- v-model="searchAccountStat" -->
+                                    <custom-select :options="filterEmployees"  :placeholder="'Account Status'" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <custom-select :options="filterEmployees" v-model="searchEmpType" :placeholder="'Employment Type'" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <custom-select :options="filterEmployees" v-model="searchJoblvl" :placeholder="'Job Level'" />
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary btn-icon-text btn-danger" @click="handleReset">
+                        <i class="btn-icon-prepend" data-feather="refresh-ccw"></i>
+                        Reset
+                    </button>
+                    <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="handleSearch">
+                        <i class="btn-icon-prepend" data-feather="search"></i>
+                        Search
+                    </button>
+                </div>
+                </div>
+            </div>
+        </div>
 
         <!-- For Print / Export / PDF -->
         <div id="printTable" class="print-only">
@@ -258,7 +248,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="(emp, index) in data.data" :key="emp.id">
+                    <tr v-for="(emp, index) in data" :key="emp.id">
                         <td style="text-align: left;border: 1px solid black;">{{ index + 1 }}</td>
                         <td style="text-align: left;border: 1px solid black;">{{ emp.empid }}</td>
                         <td style="text-align: left;border: 1px solid black;">{{ emp.lname }}</td>
@@ -290,18 +280,29 @@
 
 <script setup>
 import { onMounted, ref } from "vue";
-import Spinner from "@/src/components/Spinner.vue";
 import * as XLSX from "xlsx";
-import jsPDF from "jspdf";
-import html2canvas from "html2canvas";
-const data = ref([]);
-const isLoading = ref(true);
-const entriesPerPage = ref(10);
+import jsPDF from "jspdf";  // Import jsPDF
+import html2canvas from "html2canvas";  // Import html2canvas to capture HTML
 
-async function fetchEmployees(params = {}) {
+const data = ref([]);
+const isLoading = ref(false);
+
+const filter = ref([]);
+const filterEmployees = ref([]);
+const filterPosition = ref([]);
+const filterUnits = ref([]);
+const totalItems = ref(0);
+
+async function getEmployeeMasterlist(params = {}) {
     isLoading.value = true;
-    await axios.get("api/getEmployeeMasterlist", { params }).then((res) => {
-        data.value = res.data.masterList;
+
+    await axios.get("api/getEmployeeMasterlist", { params: { ...params, per_page: entriesPerPage.value } }).then((res) => {
+        data.value = res.data.empmasterlist.data;
+        console.log('Masterlist: ', data.value);
+        filterEmployees.value = res.data.filter.employees;
+        filterPosition.value = res.data.filter.positions;
+        filterUnits.value = res.data.filter.units;
+        totalItems.value = res.data.list.data;
 
         $("#searchFilter").modal("hide");
         isLoading.value = false;
@@ -309,8 +310,10 @@ async function fetchEmployees(params = {}) {
 }
 
 onMounted(async () => {
-    fetchEmployees();
+    getEmployeeMasterlist();
 });
+
+const entriesPerPage = ref('10');
 
 const printTable = () => {
   const printContent = document.getElementById('printTable');
@@ -371,8 +374,25 @@ const exportToPDF = () => {
     }, 500); // Delay to ensure all content is rendered
 };
 
+async function handleSearch() {
+    const urlData = {
+        empid: filter.value.employee,
+        position: filter.value.position,
+        unit: filter.value.units
+    };
+    await getEmployeeMasterlist(urlData);
+}
+
+async function handleReset() {
+    await getEmployeeMasterlist();
+};
+
 async function changePage(page) {
     if (isLoading.value) return;
-    await fetchEmployees({ page });
+    await getEmployeeMasterlist({ page, per_page: entriesPerPage.value });
+}
+
+async function updateEntries() {
+    await getEmployeeMasterlist({ per_page: entriesPerPage.value });
 }
 </script>

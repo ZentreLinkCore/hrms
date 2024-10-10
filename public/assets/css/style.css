@@ -6779,7 +6779,8 @@ div.tox .tox-button .badge {
     /* border: var(--bs-modal-border-width) solid var(--bs-modal-border-color);
     border-radius: var(--bs-modal-border-radius); */
     box-shadow: var(--bs-modal-box-shadow);
-    outline: 0
+    outline: 0;
+    margin-top: 153px
 }
 
 .modal-backdrop {
@@ -20118,6 +20119,13 @@ body {
     transform: rotate(180deg)
 }
 
+.sidebar .sidebar-body .nav .nav-item.nav-category-access {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #6571ff;
+}
+
 .sidebar .sidebar-body .nav .nav-item.nav-category {
     color: #7987a1;
     font-size: 11px;
@@ -20336,6 +20344,9 @@ body {
 .sidebar-folded:not(.open-sidebar-folded) .sidebar .sidebar-body .nav .nav-item.nav-category {
     visibility: hidden
 }
+.sidebar-folded:not(.open-sidebar-folded) .sidebar .sidebar-body .nav .nav-item.nav-category-access {
+    visibility: hidden
+}
 
 .sidebar-folded:not(.open-sidebar-folded) .sidebar .sidebar-body .nav .nav-item.nav-category::before {
     content: "";
@@ -20343,6 +20354,18 @@ body {
     height: 5px;
     border-radius: 50%;
     background: #7987a1;
+    position: absolute;
+    top: 5px;
+    left: 6px;
+    visibility: visible
+}
+
+.sidebar-folded:not(.open-sidebar-folded) .sidebar .sidebar-body .nav .nav-item.nav-category-access::before {
+    content: "";
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #6571ff;
     position: absolute;
     top: 5px;
     left: 6px;
@@ -23704,6 +23727,10 @@ div.tox .tox-button::before {
         top: 0;
         width: 100%;
     }
+}
+
+.print-only {
+    display: none;
 }
 
 /*# sourceMappingURL=style.css.map */

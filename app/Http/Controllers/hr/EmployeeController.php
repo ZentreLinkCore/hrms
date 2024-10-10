@@ -4,7 +4,6 @@ namespace App\Http\Controllers\hr;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\global\GlobalController;
-use App\Models\Unit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -53,6 +52,7 @@ class EmployeeController extends Controller
             'filter' => $filter,
         ], 200);
     }
+
 
     public function getEmployeeDetails(Request $request){
         $employee = DB::table('vw_users_details')
@@ -133,16 +133,78 @@ class EmployeeController extends Controller
         ]);
     }
 
+
     public function getEmployeeMasterlist(Request $request) {
-        $query = DB::table('vw_users_details')
-                  ->select('empid', 'lname', 'fname', 'mname', 'gender');               
-        $masterList = $query->paginate(20);
+        $empid = $request->input('empid');
+        $position = $request->input('position');
+        $unit = $request->input('unit');
+        $perPage = $request->input('per_page', 10);
+
+        $query = DB::table('vw_users_details')->select('access_type', 'empid', 'fullname', 'email', 'contact_number', 'status');
+
+        if (isset($empid)) {
+            $query->where('empid', $empid);
+        }
+        if (isset($position)) {
+            $query->where('pos_id', $position);
+        }
+        if (isset($unit)) {
+            $query->where('unit_id', $unit);
+        }
+
+        $empmasterlists = $query->paginate($perPage);
+        // print_r($empmasterlists);
+
+        $filter['employees'] = GlobalController::getFilterEmployees();
+        $filter['positions'] = GlobalController::getFilterPosition();
+        $filter['units'] = GlobalController::getFilterUnits();
     
         return response()->json([
-            'masterList' => $masterList,
+            'list' => $empmasterlists->total(),
+            'empmasterlist' => $empmasterlists,
+            'filter' => $filter,
         ], 200);
     }
-    
+
+    public function getHiredDates(Request $request){
+        $empid = $request->input('empid');
+        $position = $request->input('position');
+        $unit = $request->input('unit');
+        $hiredfrom = $request->input('hiredfrom');
+        $hiredto = $request->input('hiredto');
+        $perPage = $request->input('per_page', 10);
+
+        $query = DB::table('vw_users_details')->select('empid', 'fullname', 'hire_date');
+
+        if (isset($empid)) {
+            $query->where('empid', $empid);
+        }
+        if (isset($position)) {
+            $query->where('pos_id', $position);
+        }
+        if (isset($unit)) {
+            $query->where('unit_id', $unit);
+        }
+        if (isset($hiredfrom) && isset($hiredto)) {
+            $query->whereBetween('hire_date', [$hiredfrom, $hiredto]);
+        }
+
+        // dump($query->toSql());
+
+        $hireddates = $query->paginate($perPage);
+        // dump($hireddates);
+
+        $filter['employees'] = GlobalController::getFilterEmployees();
+        $filter['positions'] = GlobalController::getFilterPosition();
+        $filter['units'] = GlobalController::getFilterUnits();
+        
+        return response()->json([
+            'list' => $hireddates->total(),
+            'hireddates' => $hireddates,
+            'filter' => $filter,
+        ], 200);
+    }
+
     public function getHead(Request $request){
         $head = Unit::selectRaw("CONCAT(users.fname, ' ', users.lname) as head")
                     ->leftJoin('users', 'units.idhead', '=', 'users.id')
@@ -150,4 +212,5 @@ class EmployeeController extends Controller
                     ->first();
         return response()->json($head);
     }
+    
 }
