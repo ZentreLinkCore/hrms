@@ -202,7 +202,7 @@
 
     async function handleSearch() {
         const urlData = {
-            empid: filter.value.employee,
+            id: filter.value.employee,
             position: filter.value.position,
             unit: filter.value.units
         };

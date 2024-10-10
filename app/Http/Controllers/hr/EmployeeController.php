@@ -11,14 +11,14 @@ use Illuminate\Support\Facades\DB;
 class EmployeeController extends Controller
 {
     public function index(Request $request){
-        $empid = $request->input('empid');
+        $id = $request->input('id');
         $position = $request->input('position');
         $unit = $request->input('unit');
 
         $query = DB::table('vw_users_details')->select('access_type', 'empid', 'fullname', 'email', 'pos_id', 'contact_number', 'status');
 
-        if (isset($empid)) {
-            $query->where('empid', $empid);
+        if (isset($id)) {
+            $query->where('id', $id);
         }
         if (isset($position)) {
             $query->where('pos_id', $position);
