@@ -9,8 +9,8 @@
         <div class="navbar-content">
 
             <div class="logo-mini-wrapper">
-                <img src="/public/assets/images/logo-mini-light.png" class="logo-mini logo-mini-light" alt="logo">
-                <img src="/public/assets/images/logo-mini-dark.png" class="logo-mini logo-mini-dark" alt="logo">
+                <img src="/public/assets/images/logo-sub-mini.png" class="logo-mini logo-mini-light" alt="logo">
+                <img src="/public/assets/images/logo-sub-mini.png" class="logo-mini logo-mini-dark" alt="logo">
             </div>
 
             <ul class="navbar-nav">

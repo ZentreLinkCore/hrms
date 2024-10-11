@@ -25,9 +25,15 @@ Route::middleware(['auth:sanctum'])->group(function () {
     
     Route::get('/portalAccess', [GlobalController::class, 'portalAccess']);
     Route::get('/user', [UserController::class, 'index']);
+
+    //Employee Controller
     Route::get('/employees', [EmployeeController::class, 'index']);
     Route::get('/getEmployeeDetails', [EmployeeController::class, 'getEmployeeDetails']);
     Route::get('/getEmployeeMasterlist', [EmployeeController::class, 'getEmployeeMasterlist']);
     Route::get('/getHiredDates', [EmployeeController::class, 'getHiredDates']);
+    Route::get('/getBirthdate', [EmployeeController::class, 'getBirthdate']);
+    Route::get('/getContacts', [EmployeeController::class, 'getContacts']);
+    Route::get('/getBUnits', [EmployeeController::class, 'getBUnits']);
+
     Route::post('/logout', [AuthController::class, 'logout']);
 });

@@ -59,8 +59,8 @@
                                 </button>
                                 <div class="dropdown-menu" aria-labelledby="dropdownMenuButton3">
                                     <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printTable"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTable"><span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel</a>
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportToPDF"><span class="mdi mdi-file-pdf-box"></span> &nbsp; Export to PDF</a>
+                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTable"><span class="mdi mdi-file-excel-outline"></span> &nbsp; Export to Excel</a>
+                                    <!-- <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportToPDF"><span class="mdi mdi-file-pdf-box"></span> &nbsp; Export to PDF</a> -->
                                     <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#searchFilter">
                                         <span class="mdi mdi-magnify"></span> &nbsp; Search
                                     </a>
@@ -84,20 +84,20 @@
                             <table class="table table-hover">
                                 <thead>
                                     <tr>
-                                        <th style="color: rgb(101, 113, 255);">#</th>
-                                        <th style="color: rgb(101, 113, 255);">EmpID</th>
-                                        <th style="color: rgb(101, 113, 255);">Employee Name</th>
-                                        <th style="color: rgb(101, 113, 255);">Job Level</th>
-                                        <th style="color: rgb(101, 113, 255);">Classification</th>
-                                        <th style="color: rgb(101, 113, 255);">Position</th>
-                                        <th style="color: rgb(101, 113, 255);">Hired Date</th>
+                                        <th class="custom-th sticky-column">#</th>
+                                        <th class="custom-th sticky-column">EmpID</th>
+                                        <th class="custom-th sticky-column">Employee Name</th>
+                                        <th class="custom-th">Job Level</th>
+                                        <th class="custom-th">Classification</th>
+                                        <th class="custom-th">Position</th>
+                                        <th class="custom-th">Hired Date</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr v-for="(hd, index) in data.data" :key="hd.id">
-                                        <td>{{ index + 1 }}</td>
-                                        <td>{{ hd.empid }}</td>
-                                        <td>{{ hd.fullname }}</td>
+                                        <td class="sticky-column">{{ index + 1 }}</td>
+                                        <td class="sticky-column">{{ hd.empid }}</td>
+                                        <td class="sticky-column">{{ hd.fullname }}</td>
                                         <td>{{ hd.joblvl }}</td>
                                         <td>{{ hd.unit }}</td>
                                         <td>{{ hd.position }}</td>
@@ -147,14 +147,12 @@
                                 </div>
                             </div>
                             <div class="col-sm-6">
-                                <div class="mb-3"> <!-- filterHiredFrom -->
-                                    <!-- <custom-select :options="filterUnits" v-model="filter.hiredfrom" :placeholder="'Hired From'" /> -->
+                                <div class="mb-3">
                                     <flat-pickr type="text" v-model="filter.hiredfrom" class="form-control inline-bottom" :placeholder="'Hired From'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
-                                <div class="mb-3"> <!-- filterHiredTo -->
-                                    <!-- <custom-select :options="filterUnits" v-model="filter.hiredto" :placeholder="'Hired To'" /> -->
+                                <div class="mb-3">
                                     <flat-pickr type="text" v-model="filter.hiredto" class="form-control inline-bottom" :placeholder="'Hired To'" />
                                 </div>
                             </div>
@@ -177,7 +175,7 @@
 
         <!-- For Print / Export / PDF -->
         <div id="printTable" class="print-only">
-            <div style="font-family: Verdana, Geneva, Tahoma, sans-serif;">
+            <div style="font-family: Verdana, Geneva, Tahoma, sans-serif; border-bottom: 2px solid black;">
                 <p style="text-align: center; font-size: 20px; text-decoration: underline; font-weight: 600;">
                     Start Up Builder Software Solutions Inc.
                     <span style="font-size: 11px; font-weight: bold; text-align: left; text-decoration: none;"></span><br>
@@ -186,30 +184,28 @@
                     Mandaue City Cebu
                 </p><br>
                 <p style="font-weight: 600; font-size: 16px;">
-                    Employee's Masterlist Report
+                    Employee's Hire Dates Report
                 </p>
-            </div>
+            </div><br>
             <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
                 <thead>
                     <tr>
-                        <th style="text-align: center;border: 1px solid black;">#</th>
-                        <th style="text-align: center;border: 1px solid black;">EmpID</th>
-                        <th style="text-align: center;border: 1px solid black;">Employee Name</th>
-                        <th style="text-align: center;border: 1px solid black;">Job Level</th>
-                        <th style="text-align: center;border: 1px solid black;">Classification</th>
-                        <th style="text-align: center;border: 1px solid black;">Position</th>
-                        <th style="text-align: center;border: 1px solid black;">Hired Date</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 80px;">EmpID</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Employee Name</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Job Level</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Classification</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Position</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Hired Date</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="(hd, index) in data.data" :key="hd.id">
-                        <td style="text-align: center;border: 1px solid black;">{{ index + 1 }}</td>
-                        <td style="text-align: center;border: 1px solid black;">{{ hd.empid }}</td>
-                        <td style="text-align: center;border: 1px solid black;">{{ hd.fullname }}</td>
-                        <td style="text-align: center;border: 1px solid black;">{{ hd.joblvl }}</td>
-                        <td style="text-align: center;border: 1px solid black;">{{ hd.unit }}</td>
-                        <td style="text-align: center;border: 1px solid black;">{{ hd.position }}</td>
-                        <td style="text-align: center;border: 1px solid black;">{{ hd.hire_date }}</td> 
+                    <tr v-for="hd in data.data" :key="hd.id">
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ hd.empid }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ hd.fullname }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ hd.joblvl }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ hd.unit }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ hd.position }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ hd.hire_date }}</td> 
                     </tr>
                 </tbody>
             </table>
@@ -222,11 +218,12 @@
 <script setup>
 import { onMounted, ref } from "vue";
 import * as XLSX from "xlsx";
-import jsPDF from "jspdf";  // Import jsPDF
-import html2canvas from "html2canvas";  // Import html2canvas to capture HTML
+// import jsPDF from "jspdf";  // Import jsPDF
+// import html2canvas from "html2canvas";  // Import html2canvas to capture HTML
 
 const data = ref([]);
 const isLoading = ref(false);
+const entriesPerPage = ref('10');
 
 const filter = ref([]);
 const filterEmployees = ref([]);
@@ -235,7 +232,6 @@ const filterUnits = ref([]);
 const filterHiredFrom = ref([]);
 const filterHiredTo = ref([]);
 const totalItems = ref(0);
-const currentPage = ref(1);
 
 async function getHiredDates(params = {}) {
     isLoading.value = true;
@@ -259,8 +255,6 @@ onMounted(async () => {
     getHiredDates();
 });
 
-const entriesPerPage = ref('10');
-
 const printTable = () => {
   const printContent = document.getElementById('printTable');
   const newWindow = window.open('', '', 'width=1000,height=700');
@@ -274,7 +268,7 @@ const printTable = () => {
 };
 
 const exportTable = () => {
-    const table = document.getElementById("hdateTable");
+    const table = document.getElementById("printTable");
 
     if (table) {
         const workbook = XLSX.utils.table_to_book(table, { sheet: "Hired Dates" });
@@ -285,29 +279,29 @@ const exportTable = () => {
     }
 };
 
-const exportToPDF = () => {
-    const table = document.getElementById("hdateTable");
+// const exportToPDF = () => {
+//     const table = document.getElementById("hdateTable");
 
-    // Capture the table as an image using html2canvas
-    html2canvas(table).then(canvas => {
-        const imgData = canvas.toDataURL("image/png");
+//     // Capture the table as an image using html2canvas
+//     html2canvas(table).then(canvas => {
+//         const imgData = canvas.toDataURL("image/png");
 
-        const pdf = new jsPDF('p', 'pt', 'a4');
-        const pageWidth = pdf.internal.pageSize.getWidth();
-        const pageHeight = pdf.internal.pageSize.getHeight();
+//         const pdf = new jsPDF('p', 'pt', 'a4');
+//         const pageWidth = pdf.internal.pageSize.getWidth();
+//         const pageHeight = pdf.internal.pageSize.getHeight();
 
-        // Calculate dimensions to fit the image within PDF page
-        const imgWidth = pageWidth;
-        const imgHeight = (canvas.height * pageWidth) / canvas.width;
+//         // Calculate dimensions to fit the image within PDF page
+//         const imgWidth = pageWidth;
+//         const imgHeight = (canvas.height * pageWidth) / canvas.width;
 
-        pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
-        pdf.save("hireddate.pdf");
-    });
-};
+//         pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
+//         pdf.save("hireddate.pdf");
+//     });
+// };
 
 async function handleSearch() {
     const urlData = {
-        empid: filter.value.employee,
+        id: filter.value.employee,
         position: filter.value.position,
         unit: filter.value.units,
         hiredfrom: filter.value.hiredfrom,
@@ -317,6 +311,11 @@ async function handleSearch() {
 }
 
 async function handleReset() {
+    filter.value.employee = '';
+    filter.value.position = '';
+    filter.value.units= '';
+    filter.value.hiredfrom= '';
+    filter.value.hiredto= '';
     await getHiredDates();
 };
 

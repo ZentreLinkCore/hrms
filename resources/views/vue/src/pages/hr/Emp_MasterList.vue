@@ -58,8 +58,8 @@
                                 </button>
                                 <div class="dropdown-menu" aria-labelledby="dropdownMenuButton3">
                                     <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printTable"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTable"><span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel</a>
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportToPDF"><span class="mdi mdi-file-pdf-box"></span> &nbsp; Export to PDF</a>
+                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTable"><span class="mdi mdi-file-excel-outline"></span> &nbsp; Export to Excel</a>
+                                    <!-- <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportToPDF"><span class="mdi mdi-file-pdf-box"></span> &nbsp; Export to PDF</a> -->
                                     <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#searchFilter">
                                         <span class="mdi mdi-magnify"></span> &nbsp; Search
                                     </a>
@@ -80,34 +80,34 @@
                             </div>
                         </div>
                         <div class="table-responsive">
-                            <table class="table table-striped">
+                            <table class="table table-hover">
                                 <thead>
                                     <tr>
-                                        <th style="text-align: center;">#</th>
-                                        <th style="text-align: center;">EmpID</th>
-                                        <th style="text-align: center;">Last Name</th>
-                                        <th style="text-align: center;">First Name</th>
-                                        <th style="text-align: center;">Middle Name</th>
-                                        <th style="text-align: center;">Job Level</th>
-                                        <th style="text-align: center;">Gender</th>
-                                        <th style="text-align: center;">Position</th>
-                                        <th style="text-align: center;">Pay Group</th>
-                                        <th style="text-align: center;">Hire Date</th>
-                                        <th style="text-align: center;">Regularization Date</th>
-                                        <th style="text-align: center;">Separation Date</th>
-                                        <th style="text-align: center;">Years in Service</th>
-                                        <th style="text-align: center;">Classification</th>
-                                        <th style="text-align: center;">Superior</th>
-                                        <th style="text-align: center;">SSS No.</th>
-                                        <th style="text-align: center;">PhilHealth No.</th>
-                                        <th style="text-align: center;">Pag-ibig No.</th>
-                                        <th style="text-align: center;">TIN No.</th>
-                                        <th style="text-align: center;">Payroll Account</th>
-                                        <th style="text-align: center;">Employment Type</th>
-                                        <th style="text-align: center;">Employment Status</th>
+                                        <th class="custom-th" style="text-align: center;">#</th>
+                                        <th class="custom-th" style="text-align: center;">EmpID</th>
+                                        <th class="custom-th" style="text-align: center;">Last Name</th>
+                                        <th class="custom-th" style="text-align: center;">First Name</th>
+                                        <th class="custom-th" style="text-align: center;">Middle Name</th>
+                                        <th class="custom-th" style="text-align: center;">Job Level</th>
+                                        <th class="custom-th" style="text-align: center;">Gender</th>
+                                        <th class="custom-th" style="text-align: center;">Position</th>
+                                        <th class="custom-th" style="text-align: center;">Pay Group</th>
+                                        <th class="custom-th" style="text-align: center;">Hire Date</th>
+                                        <th class="custom-th" style="text-align: center;">Regularization Date</th>
+                                        <th class="custom-th" style="text-align: center;">Separation Date</th>
+                                        <th class="custom-th" style="text-align: center;">Years in Service</th>
+                                        <th class="custom-th" style="text-align: center;">Classification</th>
+                                        <th class="custom-th" style="text-align: center;">Superior</th>
+                                        <th class="custom-th" style="text-align: center;">SSS No.</th>
+                                        <th class="custom-th" style="text-align: center;">PhilHealth No.</th>
+                                        <th class="custom-th" style="text-align: center;">Pag-ibig No.</th>
+                                        <th class="custom-th" style="text-align: center;">TIN No.</th>
+                                        <th class="custom-th" style="text-align: center;">Payroll Account</th>
+                                        <th class="custom-th" style="text-align: center;">Employment Type</th>
+                                        <th class="custom-th" style="text-align: center;">Employment Status</th>
                                     </tr>
                                 </thead>
-                                <tbody>
+                                <tbody class="table-group-divider">
                                     <tr v-for="(emp, index) in data.data" :key="emp.id">
                                         <td style="text-align: left">{{ index + 1 }}</td>
                                         <td style="text-align: left">{{ emp.empid }}</td>
@@ -121,16 +121,16 @@
                                         <td style="text-align: center">{{ emp.hire_date }}</td>
                                         <td style="text-align: center">{{ emp.regular_date }}</td>
                                         <td style="text-align: center">{{ emp.separation_date }}</td>
-                                        <td style="text-align: center"></td>
+                                        <td style="text-align: center">{{ emp.years_of_service }}</td>
                                         <td style="text-align: center">{{ emp.unit }}</td>
                                         <td style="text-align: center"></td>
-                                        <td style="text-align: center"></td>
-                                        <td style="text-align: center"></td>
-                                        <td style="text-align: center"></td>
-                                        <td style="text-align: center"></td>
-                                        <td style="text-align: center"></td>
-                                        <td style="text-align: center"></td>
-                                        <td style="text-align: center">{{ emp.status }}</td>
+                                        <td style="text-align: center">{{ emp.sss_no }}</td>
+                                        <td style="text-align: center">{{ emp.philhealth_no }}</td>
+                                        <td style="text-align: center">{{ emp.hdmf_no }}</td>
+                                        <td style="text-align: center">{{ emp.tin_no }}</td>
+                                        <td style="text-align: center">{{ emp.bank_acc_no }}</td>
+                                        <td style="text-align: center">{{ emp.emp_stat }}</td>
+                                        <td style="text-align: center">{{ emp.acct_stat }}</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -176,17 +176,17 @@
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3"> 
-                                    <custom-select :options="filterEmployees" v-model="filter.units" :placeholder="'Account Status'" />
+                                    <custom-select :options="filterEmployees" v-model="filter.units" :placeholder="'Select Account Status'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <custom-select :options="filterEmployees" v-model="filter.units" :placeholder="'Employment Type'" />
+                                    <custom-select :options="filterEmpType" v-model="filter.emptype" :placeholder="'Select Employment Type'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <custom-select :options="filterEmployees" v-model="filter.units" :placeholder="'Job Level'" />
+                                    <custom-select :options="filterJoblvl" v-model="filter.joblvl" :placeholder="'Select Job Level'" />
                                 </div>
                             </div>
                         </div>
@@ -208,7 +208,7 @@
 
         <!-- For Print / Export / PDF -->
         <div id="printTable" class="print-only">
-            <div style="font-family: Verdana, Geneva, Tahoma, sans-serif;">
+            <div style="font-family: Verdana, Geneva, Tahoma, sans-serif; border-bottom: 2px solid black;">
                 <p style="text-align: center; font-size: 20px; text-decoration: underline; font-weight: 600;">
                     Start Up Builder Software Solutions Inc.
                     <span style="font-size: 11px; font-weight: bold; text-align: left; text-decoration: none;"></span><br>
@@ -219,11 +219,10 @@
                 <p style="font-weight: 600; font-size: 16px;">
                     Employee's Masterlist Report
                 </p>
-            </div>
+            </div><br>
             <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
                 <thead>
                     <tr>
-                        <th style="text-align: center;border: 1px solid black;">#</th>
                         <th style="text-align: center;border: 1px solid black;">EmpID</th>
                         <th style="text-align: center;border: 1px solid black;">Last Name</th>
                         <th style="text-align: center;border: 1px solid black;">First Name</th>
@@ -248,8 +247,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="(emp, index) in data.data" :key="emp.id">
-                        <td style="text-align: left;border: 1px solid black;">{{ index + 1 }}</td>
+                    <tr v-for="emp in data.data" :key="emp.id">
                         <td style="text-align: left;border: 1px solid black;">{{ emp.empid }}</td>
                         <td style="text-align: left;border: 1px solid black;">{{ emp.lname }}</td>
                         <td style="text-align: left;border: 1px solid black;">{{ emp.fname }}</td>
@@ -261,15 +259,15 @@
                         <td style="text-align: center;border: 1px solid black;">{{ emp.hire_date }}</td>
                         <td style="text-align: center;border: 1px solid black;">{{ emp.regular_date }}</td>
                         <td style="text-align: center;border: 1px solid black;">{{ emp.separation_date }}</td>
-                        <td style="text-align: center;border: 1px solid black;"></td>
+                        <td style="text-align: center;border: 1px solid black;">{{ emp.years_of_service }}</td>
                         <td style="text-align: center;border: 1px solid black;">{{ emp.unit }}</td>
                         <td style="text-align: center;border: 1px solid black;"></td>
-                        <td style="text-align: center;border: 1px solid black;"></td>
-                        <td style="text-align: center;border: 1px solid black;"></td>
-                        <td style="text-align: center;border: 1px solid black;"></td>
-                        <td style="text-align: center;border: 1px solid black;"></td>
-                        <td style="text-align: center;border: 1px solid black;"></td>
-                        <td style="text-align: center;border: 1px solid black;"></td>
+                        <td style="text-align: center;border: 1px solid black;"> {{ emp.sss_no }}</td>
+                        <td style="text-align: center;border: 1px solid black;"> {{ emp.philhealth_no }}</td>
+                        <td style="text-align: center;border: 1px solid black;"> {{ emp.hdmf_no }}</td>
+                        <td style="text-align: center;border: 1px solid black;"> {{ emp.tin_no }}</td>
+                        <td style="text-align: center;border: 1px solid black;"> {{ emp.bank_acc_no }}</td>
+                        <td style="text-align: center;border: 1px solid black;"> {{ emp.emp_stat }}</td>
                         <td style="text-align: center;border: 1px solid black;">{{ emp.status }}</td>
                     </tr>
                 </tbody>
@@ -281,16 +279,19 @@
 <script setup>
 import { onMounted, ref } from "vue";
 import * as XLSX from "xlsx";
-import jsPDF from "jspdf";  // Import jsPDF
-import html2canvas from "html2canvas";  // Import html2canvas to capture HTML
+// import jsPDF from "jspdf";  // Import jsPDF
+// import html2canvas from "html2canvas";  // Import html2canvas to capture HTML
 
 const data = ref([]);
 const isLoading = ref(false);
+const entriesPerPage = ref('10');
 
 const filter = ref([]);
 const filterEmployees = ref([]);
 const filterPosition = ref([]);
 const filterUnits = ref([]);
+const filterJoblvl = ref([]);
+const filterEmpType = ref([]);
 const totalItems = ref(0);
 
 async function getEmployeeMasterlist(params = {}) {
@@ -298,10 +299,11 @@ async function getEmployeeMasterlist(params = {}) {
 
     await axios.get("api/getEmployeeMasterlist", { params: { ...params, per_page: entriesPerPage.value } }).then((res) => {
         data.value = res.data.empmasterlists;
-        console.log(data.value);
         filterEmployees.value = res.data.filter.employees;
         filterPosition.value = res.data.filter.positions;
         filterUnits.value = res.data.filter.units;
+        filterJoblvl.value = res.data.filter.joblvl;
+        filterEmpType.value = res.data.filter.emptype;
         totalItems.value = res.data.list.data;
 
         $("#searchFilter").modal("hide");
@@ -312,8 +314,6 @@ async function getEmployeeMasterlist(params = {}) {
 onMounted(async () => {
     getEmployeeMasterlist();
 });
-
-const entriesPerPage = ref('10');
 
 const printTable = () => {
   const printContent = document.getElementById('printTable');
@@ -339,51 +339,58 @@ const exportTable = () => {
     }
 };
 
-const exportToPDF = () => {
-    const table = document.getElementById("pdfTable");
+// const exportToPDF = () => {
+//     const table = document.getElementById("pdfTable");
 
-    // Wait for the DOM to fully render
-    setTimeout(() => {
-        html2canvas(table, { useCORS: true }).then(canvas => {
-            const imgData = canvas.toDataURL("image/png", 1.0);
+//     // Wait for the DOM to fully render
+//     setTimeout(() => {
+//         html2canvas(table, { useCORS: true }).then(canvas => {
+//             const imgData = canvas.toDataURL("image/png", 1.0);
 
-            const pdf = new jsPDF('p', 'pt', 'a4');
-            const pageWidth = pdf.internal.pageSize.getWidth();
-            const pageHeight = pdf.internal.pageSize.getHeight();
+//             const pdf = new jsPDF('p', 'pt', 'a4');
+//             const pageWidth = pdf.internal.pageSize.getWidth();
+//             const pageHeight = pdf.internal.pageSize.getHeight();
 
-            const imgWidth = pageWidth;
-            const imgHeight = (canvas.height * pageWidth) / canvas.width;
+//             const imgWidth = pageWidth;
+//             const imgHeight = (canvas.height * pageWidth) / canvas.width;
 
-            let position = 0;
-            if (imgHeight > pageHeight) {
-                let remainingHeight = imgHeight;
-                while (remainingHeight > 0) {
-                    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
-                    remainingHeight -= pageHeight;
-                    position -= pageHeight;
-                    if (remainingHeight > 0) {
-                        pdf.addPage();
-                    }
-                }
-            } else {
-                pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
-            }
+//             let position = 0;
+//             if (imgHeight > pageHeight) {
+//                 let remainingHeight = imgHeight;
+//                 while (remainingHeight > 0) {
+//                     pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+//                     remainingHeight -= pageHeight;
+//                     position -= pageHeight;
+//                     if (remainingHeight > 0) {
+//                         pdf.addPage();
+//                     }
+//                 }
+//             } else {
+//                 pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+//             }
 
-            pdf.save("employee_masterlist.pdf");
-        });
-    }, 500); // Delay to ensure all content is rendered
-};
+//             pdf.save("employee_masterlist.pdf");
+//         });
+//     }, 500); // Delay to ensure all content is rendered
+// };
 
 async function handleSearch() {
     const urlData = {
-        empid: filter.value.employee,
+        id: filter.value.employee,
         position: filter.value.position,
-        unit: filter.value.units
+        unit: filter.value.units,
+        joblvl: filter.value.joblvl,
+        emptype: filter.value.emptype
     };
     await getEmployeeMasterlist(urlData);
 }
 
 async function handleReset() {
+    filter.value.employee = '';
+    filter.value.position = '';
+    filter.value.units = '';
+    filter.value.joblvl = '';
+    filter.value.emptype = '';
     await getEmployeeMasterlist();
 };
 
