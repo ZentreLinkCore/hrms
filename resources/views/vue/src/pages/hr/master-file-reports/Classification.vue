@@ -81,20 +81,20 @@
                             <table class="table table-hover">
                                 <thead>
                                     <tr>
-                                        <th>#</th>
-                                        <th>EmpID</th>
-                                        <th>Employee Name</th>
-                                        <th>Job Level</th>
-                                        <th>Position</th>
-                                        <th>Classification</th>
-                                        <th>Superior</th>
+                                        <th class="custom-th sticky-column">#</th>
+                                        <th class="custom-th sticky-column">EmpID</th>
+                                        <th class="custom-th sticky-column">Employee Name</th>
+                                        <th class="custom-th">Job Level</th>
+                                        <th class="custom-th">Position</th>
+                                        <th class="custom-th">Classification</th>
+                                        <th class="custom-th">Superior</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr v-for="(bu, index) in data.data" :key="bu.id">
-                                        <td>{{ index + 1 }}</td>
-                                        <td>{{ bu.empid }}</td>
-                                        <td>{{ bu.fullname }}</td>
+                                        <td class="sticky-column">{{ index + 1 }}</td>
+                                        <td class="sticky-column">{{ bu.empid }}</td>
+                                        <td class="sticky-column">{{ bu.fullname }}</td>
                                         <td>{{ bu.joblvl }}</td>
                                         <td>{{ bu.position }}</td>
                                         <td>{{ bu.bunit }}</td>

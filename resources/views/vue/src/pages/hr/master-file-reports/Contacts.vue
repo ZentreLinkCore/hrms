@@ -81,22 +81,22 @@
                             <table class="table table-hover">
                                 <thead>
                                     <tr>
-                                        <th>#</th>
-                                        <th>EmpID</th>
-                                        <th>Employee Name</th>
-                                        <th>Job Level</th>
-                                        <th>Classification</th>
-                                        <th>Position</th>
-                                        <th>Address</th>
-                                        <th>Contact Number</th>
-                                        <th>Email</th>
+                                        <th class="custom-th sticky-column">#</th>
+                                        <th class="custom-th sticky-column">EmpID</th>
+                                        <th class="custom-th sticky-column">Employee Name</th>
+                                        <th class="custom-th">Job Level</th>
+                                        <th class="custom-th">Classification</th>
+                                        <th class="custom-th">Position</th>
+                                        <th class="custom-th">Address</th>
+                                        <th class="custom-th">Contact Number</th>
+                                        <th class="custom-th">Email</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr v-for="(c, index) in data.data" :key="c.id">
-                                        <td>{{ index + 1 }}</td>
-                                        <td>{{ c.empid }}</td>
-                                        <td>{{ c.fullname }}</td>
+                                        <td class="sticky-column">{{ index + 1 }}</td>
+                                        <td class="sticky-column">{{ c.empid }}</td>
+                                        <td class="sticky-column">{{ c.fullname }}</td>
                                         <td>{{ c.joblvl }}</td>
                                         <td>{{ c.bunit }}</td>
                                         <td>{{ c.position }}</td>
