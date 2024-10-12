@@ -20,6 +20,8 @@ use Database\Seeders\Joblvl\Joblvl;
 use Database\Seeders\Position\Position;
 use Database\Seeders\Shift\Shift;
 use Database\Seeders\User\Users;
+use Database\Seeders\Labor\Labortype;
+use Database\Seeders\PayGroup\PayGroup;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -47,6 +49,7 @@ class DatabaseSeeder extends Seeder
             Province::class,
             Region::class,
             UpdateWshift::class,
+            PayGroup::class,
         ]);
     }
 }

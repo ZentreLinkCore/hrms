@@ -61,7 +61,7 @@ class GlobalController extends Controller
         $filterEmployees = [];
         if(!empty($employees)){
             foreach($employees as $emp){
-                $filterEmployees[$emp->empid] = $emp->empid.' '.$emp->fullname;
+                $filterEmployees[$emp->id] = $emp->empid.' '.$emp->fullname;
             }
         }
 

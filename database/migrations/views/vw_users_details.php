@@ -60,11 +60,23 @@ return new class extends Migration
                 b.hdate            AS hire_date,
                 b.rdate            AS regular_date,
                 b.sdate            AS separation_date,
+                (CASE 
+                    WHEN DATE_FORMAT(`b`.`hdate`, '%m-%d') >= DATE_FORMAT(CURDATE(), '%m-%d')
+                    THEN DATE(CONCAT(YEAR(CURDATE()), '-', DATE_FORMAT(`b`.`hdate`, '%m-%d')))
+                    ELSE DATE(CONCAT(YEAR(CURDATE()) + 1, '-', DATE_FORMAT(`b`.`hdate`, '%m-%d')))
+                END) AS `a.date`,
+                TIMESTAMPDIFF(YEAR, `b`.`hdate`, CURDATE()) AS `years_of_service`,
                 a.role_access      AS access_type_id,
                 c.type             AS access_type,
                 b.site             AS site,
                 a.status           AS status,
                 a.addr_flag        AS addr_flag,
+                a.tin              AS tin_no,
+                a.sss              AS sss_no,
+                a.philhealth       AS philhealth_no,
+                a.pag_ibig         AS hdmf_no,
+                a.bank_account     AS bank_acc_no,
+                b.salary		   AS salary
             FROM users a 
                 LEFT JOIN accountjob b ON a.id = b.userid
                 LEFT JOIN accesstype c ON a.role_access = c.id
