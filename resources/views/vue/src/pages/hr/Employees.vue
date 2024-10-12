@@ -176,6 +176,7 @@
         isLoading.value = true;
         await axios.get("api/employees", { params }).then((res) => {
             data.value = res.data.employees;
+            console.log('emp', data.value);
             filterEmployees.value = res.data.filter.employees;
             filterPosition.value = res.data.filter.positions;
             filterUnits.value = res.data.filter.units;

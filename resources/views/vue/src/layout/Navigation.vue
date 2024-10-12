@@ -9,8 +9,8 @@
         <div class="navbar-content">
 
             <div class="logo-mini-wrapper">
-                <img src="/public/assets/images/logo-mini-light.png" class="logo-mini logo-mini-light" alt="logo">
-                <img src="/public/assets/images/logo-mini-dark.png" class="logo-mini logo-mini-dark" alt="logo">
+                <img src="/public/assets/images/logo-sub-mini.png" class="logo-mini logo-mini-light" alt="logo">
+                <img src="/public/assets/images/logo-sub-mini.png" class="logo-mini logo-mini-dark" alt="logo">
             </div>
 
             <ul class="navbar-nav">
@@ -30,37 +30,37 @@
                             <div class="row g-0 p-1">
                                 <div class="col-3 text-center" v-if="props.user.portal_access?.employees_portal_access === 1">                                
                                     <div class="dropdown-item d-flex flex-column align-items-center justify-content-center h-70px clickable" @click="goToDashboard('employee')">
-                                        <i class="icon-lg mb-1 mdi mdi-view-dashboard"></i>
+                                        <i class="icon-lg mb-1 mdi mdi-account-tie"></i>
                                         <p class="fs-12px">Employee</p>
                                     </div>
                                 </div>
                                 <div class="col-3 text-center" v-if="props.user.portal_access?.manager_portal_access === 1">
                                     <div class="dropdown-item d-flex flex-column align-items-center justify-content-center h-70px clickable" @click="goToDashboard('manager')">
-                                        <i class="icon-lg mb-1 mdi mdi-view-dashboard"></i>
+                                        <i class="icon-lg mb-1 mdi mdi-account-multiple"></i>
                                         <p class="fs-12px">Manager</p>
                                     </div>
                                 </div>
                                 <div class="col-3 text-center" v-if="props.user.portal_access?.hr_portal_access === 1">
                                     <div class="dropdown-item d-flex flex-column align-items-center justify-content-center h-70px clickable" @click="goToDashboard('hr')">
-                                        <i class="icon-lg mb-1 mdi mdi-view-dashboard"></i>
+                                        <i class="icon-lg mb-1 mdi mdi-file-account"></i>
                                         <p class="fs-12px">HR</p>
                                     </div>
                                 </div>
                                 <div class="col-3 text-center" v-if="props.user.portal_access?.tk_portal_access === 1">
                                     <div class="dropdown-item d-flex flex-column align-items-center justify-content-center h-70px clickable" @click="goToDashboard('timekeeping')">
-                                        <i class="icon-lg mb-1 mdi mdi-view-dashboard"></i>
+                                        <i class="icon-lg mb-1 mdi mdi-clipboard-text-clock-outline"></i>
                                         <p class="fs-12px">Timekeeping</p>
                                     </div>
                                 </div>
                                 <div class="col-3 text-center" v-if="props.user.portal_access?.payroll_portal_access === 1">
                                     <div class="dropdown-item d-flex flex-column align-items-center justify-content-center h-70px clickable" @click="goToDashboard('payroll')">
-                                        <i class="icon-lg mb-1 mdi mdi-view-dashboard"></i>
+                                        <i class="icon-lg mb-1 mdi mdi-account-cash"></i>
                                         <p class="fs-12px">Payroll</p>
                                     </div>
                                 </div>
                                 <div class="col-3 text-center" v-if="props.user.portal_access?.adm_portal_access === 1">
                                     <div class="dropdown-item d-flex flex-column align-items-center justify-content-center h-70px clickable" @click="goToDashboard('admin')">
-                                        <i class="icon-lg mb-1 mdi mdi-view-dashboard"></i>
+                                        <i class="icon-lg mb-1 mdi mdi-security"></i>
                                         <p class="fs-12px">Admin</p>
                                     </div>
                                 </div>
