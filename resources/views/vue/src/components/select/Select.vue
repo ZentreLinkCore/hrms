@@ -291,9 +291,11 @@ const selectOption = (value, label) => {
 // Check if option is selected
 const isSelected = (value) => {
     if (props.multiple) {
-        return props.modelValue.some(v => Number(v) === Number(value));
+        return props.modelValue.some(v => {
+            return v === value || Number(v) === Number(value);
+        });
     }
-    return Number(props.modelValue) === Number(value);
+    return props.modelValue === value || Number(props.modelValue) === Number(value);
 };
 
 // Remove selection in multiple mode

@@ -17,6 +17,7 @@ return new class extends Migration
             $table->integer('region_id')->nullable();
             $table->integer('province_id')->nullable();
             $table->integer('municipal_id')->nullable();
+            $table->string('branch')->nullable();
             $table->timestamps();
         });
     }

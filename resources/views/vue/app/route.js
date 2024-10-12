@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import store from '@/app/store';
+import { getFromCache, saveToCache } from "@/app/cache";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -359,7 +360,14 @@ router.beforeEach(async (to, from, next) => {
     }
 
     if(!to.meta.roles.includes(userRole)){
-      const portalAccess = await store.dispatch("portalAccess");
+      const portalAccessKey = "portalAccess";
+      let portalAccess = getFromCache(portalAccessKey);
+
+      if (!portalAccess) {
+        portalAccess = await store.dispatch("portalAccess");
+        saveToCache(portalAccessKey, portalAccess);
+      }
+
       if(!userRole || (typeof userRole === 'string') || (portalAccess.last_access_id < userRole)){
         return next({ name: '500' })
       }

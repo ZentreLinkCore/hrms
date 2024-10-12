@@ -11,6 +11,7 @@ use Database\Seeders\Classification\Units;
 use Database\Seeders\Classification\Unittype;
 use Database\Seeders\Company\Company;
 use Database\Seeders\Company\Industry;
+use Database\Seeders\Company\Nationality;
 use Database\Seeders\Company\Site;
 use Database\Seeders\Country\Municipality;
 use Database\Seeders\Country\Province;
@@ -45,6 +46,7 @@ class DatabaseSeeder extends Seeder
             Company::class,
             Industry::class,
             Site::class,
+            Nationality::class,
             Municipality::class,
             Province::class,
             Region::class,
