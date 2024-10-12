@@ -1,22 +1,13 @@
-const cache = {
-    cacheData: null,
-    hasFetched: false,
+let cache = {};
+
+export const getFromCache = (key) => {
+  return cache[key];
 };
 
-export function setCache(data) {
-    cache.cacheData = data;
-    cache.hasFetched = true;
-}
+export const saveToCache = (key, value) => {
+  cache[key] = value;
+};
 
-export function getCache() {
-    return cache.cacheData;
-}
-
-export function hasCacheData() {
-    return cache.hasFetched;
-}
-
-export function clearCacheData() {
-    cache.cacheData = null;
-    cache.hasFetched = false;
-}
+export const clearCache = () => {
+  cache = {};
+};

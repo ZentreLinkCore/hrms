@@ -11,10 +11,9 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('labortype', function (Blueprint $table) {
+        Schema::create('company_industry', function (Blueprint $table) {
             $table->id();
-            $table->string('type')->nullable();
-            $table->timestamps();
+            $table->string('industry')->nullable();
         });
     }
 
@@ -23,6 +22,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('labortype');
+        Schema::dropIfExists('company_industry');
     }
 };

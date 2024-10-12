@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::table('accountjob', function (Blueprint $table) {
             $table->integer('wshift')->nullable()->after('paygrpid')->index('idx_accountjob_wshift');
             $table->integer('wshifttype')->nullable()->after('wshift')->index('idx_accountjob_wshifttype');
+            $table->integer('site')->nullable()->after('sdate')->index('idx_accountjob_site');
         });
     }
 
@@ -25,6 +26,7 @@ return new class extends Migration
         Schema::table('accountjob', function (Blueprint $table) {
             $table->dropColumn('wshift');
             $table->dropColumn('wshifttype');
+            $table->dropColumn('site');
         });
     }
 };

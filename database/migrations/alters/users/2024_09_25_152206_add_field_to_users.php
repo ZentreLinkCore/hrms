@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::table('users', function (Blueprint $table) {
             $table->integer('dependents')->nullable()->after('civil_status');
             $table->tinyInteger('addr_flag')->default(0)->comment('0 = current, 1 = permanent')->nullable()->after('remember_token');
+            $table->index('nationality', 'idx_users_nationality');
         });
     }
 
@@ -25,6 +26,7 @@ return new class extends Migration
         Schema::table('users', function (Blueprint $table) {
             $table->dropColumn('dependents');
             $table->dropColumn('addr_flag');
+            $table->dropColumn('nationality');
         });
     }
 };

@@ -132,4 +132,30 @@ class GlobalController extends Controller
 
         return $filterShift;
     }
+
+    public static function getFilterSite(){
+        $site = DB::table('site')->select('id', 'name')->get();
+
+        $filterSite = [];
+        if(!empty($site)){
+            foreach($site as $type){
+                $filterSite[$type->id] = $type->name;
+            }
+        }
+
+        return $filterSite;
+    }
+
+    public static function getFilterNationality(){
+        $nationality = DB::table('nationality')->select('id', 'name')->get();
+
+        $filterNationality = [];
+        if(!empty($nationality)){
+            foreach($nationality as $type){
+                $filterNationality[$type->id] = $type->name;
+            }
+        }
+
+        return $filterNationality;
+    }
 }

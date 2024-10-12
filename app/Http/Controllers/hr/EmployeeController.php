@@ -4,8 +4,13 @@ namespace App\Http\Controllers\hr;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\global\GlobalController;
+use App\Models\Unit;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 class EmployeeController extends Controller
 {
@@ -56,12 +61,12 @@ class EmployeeController extends Controller
 
     public function getEmployeeDetails(Request $request){
         $employee = DB::table('vw_users_details')
-                    ->select('empid', 'fname','lname','mname','suffix','nickname','gender','bdate','birth_place','civil_status',
+                    ->select('id','empid', 'fname','lname','mname','suffix','nickname','gender','bdate','birth_place','civil_status',
                              'dependents', 'spouse', 'nationality', 'religion', 'bloodtype', 'height_ft', 'height_inch', 'weight',
                              'addr_street', 'addr_area', 'addr_city', 'addr_prov', 'addr_code', 'address',
                              'per_street', 'per_area', 'per_city', 'per_prov', 'per_code', 'addr_flag',
                              'email', 'contact_number', 'emergency_name', 'emergency_number', 'unit_id', 'pos_id', 'emptype_id', 
-                             'laborid', 'idlvl', 'wshift_id', 'wshifttype_id', 'hire_date', 'regular_date', 'separation_date', 'status')
+                             'laborid', 'idlvl', 'wshift_id', 'wshifttype_id', 'hire_date', 'regular_date', 'separation_date', 'site', 'status')
                     ->where('empid', $request->empid)->first();
         if (!$employee) {
             return response()->json(['error' => 'Employee not found'], 404);
@@ -75,15 +80,22 @@ class EmployeeController extends Controller
             $employee->status = 'resign';
         }
 
+        // Filter
         $positions = GlobalController::getFilterPosition();
         $classifications = GlobalController::getFilterUnits();
         $empstat = GlobalController::getFilterEmployeeStatus();
         $joblvl = GlobalController::getFilterJoblvl();
         $wshift = GlobalController::getFilterShift();
+        $site = GlobalController::getFilterSite();
+        $nationality = GlobalController::getFilterNationality();
         $laborTypes = config('const.labor_type');
         $shiftTypes = config('const.shift_type');
 
         $unit = Unit::head($employee->unit_id);
+
+        if(isset($employee->site)){
+            $employee->site_info = DB::table('vw_site')->where('id', $employee->site)->first();
+        }
         
         if(isset($unit->head)){
             $employee->head = $unit->head;
@@ -116,6 +128,10 @@ class EmployeeController extends Controller
         if ($employee->wshifttype_id) {
             $employee->wshifttype = $shiftTypes[$employee->wshifttype_id];
         }
+
+        if (isset($employee->nationality)) {
+            $employee->nationality_name = $nationality[$employee->nationality];
+        }
         
         $options = array(
             'position' => $positions,
@@ -125,6 +141,8 @@ class EmployeeController extends Controller
             'wshift' => $wshift,
             'shifttype' => $shiftTypes,
             'labortypes' => $laborTypes,
+            'site' => $site,
+            'nationality' => $nationality,
         );
 
         return response()->json([
@@ -412,5 +430,66 @@ class EmployeeController extends Controller
                     ->first();
         return response()->json($head);
     }
-    
+
+    public function site(Request $request){
+        $site = DB::table('vw_site')->where('id', $request->id)->first();
+        return response()->json($site);
+    }
+
+    public function updateEmployee(Request $request){
+        if($request->currentTab === 'personal'){
+            $validator = Validator::make($request->all(), [
+                'email' => ['required', 'email', Rule::unique('users', 'email')->ignore($request->id),],
+            ]);
+
+            if($validator->fails()){
+                return response()->json([
+                    'validation_errors'=>$validator->messages(),
+                ], 422);
+            }else{
+                User::where('id', $request->id)->update(
+                    [
+                        'fname' => $request->fname, 
+                        'lname' => $request->lname,
+                        'mname' => $request->mname,
+                        'suffix' => $request->suffix,
+                        'nickname' => $request->nickname,
+                        'gender' => $request->gender,
+                        'bdate' => $request->bdate,
+                        'birth_place' => $request->birth_place,
+                        'civil_status' => $request->civil_status,
+                        'dependents' => $request->dependents,
+                        'spouse' => $request->spouse,
+                        'nationality' => $request->nationality,
+                        'religion' => $request->religion,
+                        'bloodtype' => $request->bloodtype,
+                        'height_ft' => $request->height_ft,
+                        'height_inch' => $request->height_inch,
+                        'weight' => $request->weight,
+                        'addr_street' => $request->addr_street,
+                        'addr_area' => $request->addr_area,
+                        'addr_city' => $request->addr_city,
+                        'addr_prov' => $request->addr_prov,
+                        'addr_code' => $request->addr_code,
+                        'addr_flag' => $request->addr_flag,
+                        'per_street' => $request->addr_flag ? $request->addr_street : $request->per_street,
+                        'per_area' => $request->addr_flag ? $request->addr_area : $request->per_area,
+                        'per_city' => $request->addr_flag ? $request->addr_city : $request->per_city,
+                        'per_prov' => $request->addr_flag ? $request->addr_prov : $request->per_prov,
+                        'per_code' => $request->addr_flag ? $request->addr_code : $request->per_code,
+                        'email' => $request->email,
+                        'cnumber' => $request->contact_number,
+                        'emergency_number' => $request->emergency_number,
+                        'emergency_name' => $request->emergency_name,
+                    ]
+                );
+            }
+        }
+
+        return response()->json([
+            'status' => 200,
+            'tab' => $request->currentTab,
+            'message' => 'Upadated Successfully',
+        ], 200);
+    }
 }

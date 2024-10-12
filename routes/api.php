@@ -12,6 +12,7 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::post('/register', [AuthController::class, 'register']);
 
 Route::middleware(['auth:sanctum'])->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/roleChecker', [GlobalController::class, 'roleChecker']);
 
     // Use in search/filter    
@@ -22,6 +23,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::get('/getEmpStat', [GlobalController::class, 'getEmpStat']);
 
     Route::post('/getHead', [EmployeeController::class, 'getHead']);
+    Route::post('/site', [EmployeeController::class, 'site']);
     
     Route::get('/portalAccess', [GlobalController::class, 'portalAccess']);
     Route::get('/user', [UserController::class, 'index']);
@@ -36,4 +38,6 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::get('/getBUnits', [EmployeeController::class, 'getBUnits']);
 
     Route::post('/logout', [AuthController::class, 'logout']);
+
+    Route::post('/updateEmployeesDetails', [EmployeeController::class, 'updateEmployee']);
 });
