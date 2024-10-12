@@ -38,10 +38,11 @@
 <template>
     <div class="page-content">
         <!-- Render Spinner while loading -->
+        <Spinner :isVisible="isLoading"/>
         <nav class="page-breadcrumb">
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="#">Reports</a></li>
-                <li class="breadcrumb-item active"><a href="#">Masterfile Reports</a></li>
+                <li class="breadcrumb-item"><a href="#">Masterfile Reports</a></li>
                 <li class="breadcrumb-item active" aria-current="page">Contacts</li>
             </ol>
         </nav>

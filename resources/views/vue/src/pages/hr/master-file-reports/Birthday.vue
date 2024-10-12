@@ -226,8 +226,6 @@ const filter = ref([]);
 const filterEmployees = ref([]);
 const filterPosition = ref([]);
 const filterUnits = ref([]);
-const filterBdateFrom = ref([]);
-const filterBdateTo = ref([]);
 const totalItems = ref(0);
 
 async function getBirthDate(params = {}) {
@@ -238,8 +236,6 @@ async function getBirthDate(params = {}) {
         filterEmployees.value = res.data.filter.employees;
         filterPosition.value = res.data.filter.positions;
         filterUnits.value = res.data.filter.units;
-        filterBdateFrom.value = res.data.filter.bdatefrom;
-        filterBdateTo.value = res.data.filter.bdateto;
         totalItems.value = res.data.list.data;
 
         $("#searchFilter").modal("hide");

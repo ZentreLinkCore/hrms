@@ -117,7 +117,7 @@
                                         <td style="text-align: center">{{ emp.joblvl }}</td>
                                         <td style="text-align: center">{{ emp.gender }}</td>
                                         <td style="text-align: center">{{ emp.position }}</td>
-                                        <td style="text-align: center"></td>
+                                        <td style="text-align: center">{{ emp.paygrp }}</td>
                                         <td style="text-align: center">{{ emp.hire_date }}</td>
                                         <td style="text-align: center">{{ emp.regular_date }}</td>
                                         <td style="text-align: center">{{ emp.separation_date }}</td>
@@ -176,7 +176,14 @@
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3"> 
-                                    <custom-select :options="filterEmployees" v-model="filter.units" :placeholder="'Select Account Status'" />
+                                    <custom-select
+                                    :options="[
+                                            {value: '1', label: 'Active'},
+                                            {value: '2', label: 'Inactive'},
+                                            {value: '3', label: 'Resigned'}
+                                        ]"
+                                    v-model="filter.acc_stat"
+                                    :placeholder="'Select Account Status'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">

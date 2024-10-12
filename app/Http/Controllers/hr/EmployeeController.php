@@ -143,7 +143,7 @@ class EmployeeController extends Controller
         $perPage = $request->input('per_page', 10);
 
         $query = DB::table('vw_users_details')
-                ->select('empid', 'lname', 'fname', 'mname', 'contact_number', 'status', 'idlvl', 'gender', 'pos_id', 'hire_date', 'regular_date',
+                ->select('empid', 'lname', 'fname', 'mname', 'contact_number', 'status', 'idlvl', 'idpaygrp', 'gender', 'pos_id', 'hire_date', 'regular_date',
                         'separation_date', 'unit_id', 'years_of_service', 'tin_no', 'sss_no', 'philhealth_no', 'hdmf_no', 'bank_acc_no', 'emptype_id', 'status');
 
         if (isset($id)) {
@@ -169,6 +169,7 @@ class EmployeeController extends Controller
         $positions = GlobalController::getFilterPosition();
         $classifications = GlobalController::getFilterUnits();
         $emp_stat = GlobalController::getFilterEmployeeStatus();
+        $paygrp = GlobalController::getFilterPayGroup();
 
         foreach ($empmasterlists as $masterlists) {
             if (isset($masterlists->idlvl)) {
@@ -182,6 +183,9 @@ class EmployeeController extends Controller
             }
             if (isset($masterlists->emptype_id)) {
                 $masterlists->emp_stat = $emp_stat[$masterlists->emptype_id];
+            }
+            if (isset($masterlists->idpaygrp)) {
+                $masterlists->paygrp = $paygrp[$masterlists->idpaygrp];
             }
 
             if ($masterlists->status == 1) {
@@ -401,6 +405,103 @@ class EmployeeController extends Controller
         return response()->json([
             'list' => $bunits->total(),
             'bunits' => $bunits,
+            'filter' => $filter,
+        ]);
+    }
+
+    public function getCompBen(Request $request) {
+        $id = $request->input('id');
+        $position = $request->input('position');
+        $unit = $request->input('unit');
+        $perPage = $request->input('per_page', 10);
+
+        $query = DB::table('vw_users_details')
+                    ->select('empid', 'fullname', 'idlvl', 'unit_id', 'pos_id', 'hire_date', 'regular_date', 'salary');
+        if (isset($id)) {
+            $query->where('id', $id);
+        }
+        if (isset($position)) {
+            $query->where('pos_id', $position);
+        }
+        if (isset($unit)) {
+            $query->where('unit_id', $unit);
+        }
+
+        $compbenefits = $query->paginate($perPage);
+
+        $joblvl = GlobalController::getFilterJoblvl();
+        $classifications = GlobalController::getFilterUnits();
+        $positions = GlobalController::getFilterPosition();
+
+        foreach($compbenefits as $compben) {
+            if (isset($compben->idlvl)) {
+                $compben->joblvl = $joblvl[$compben->idlvl];
+            }
+            if (isset($compben->unit_id)) {
+                $compben->bunits = $classifications[$compben->unit_id];
+            }
+            if (isset($compben->pos_id)) {
+                $compben->position = $positions[$compben->pos_id];
+            }
+        }
+
+        // print_r($compbenefits);
+
+        $filter['employees'] = GlobalController::getFilterEmployees();
+        $filter['positions'] = GlobalController::getFilterPosition();
+        $filter['units'] = GlobalController::getFilterUnits();
+
+        return response()->json([
+            'list' => $compbenefits->total(),
+            'compbenefits' => $compbenefits,
+            'filter' => $filter,
+        ]);
+    }
+
+    public function getResigned(Request $request) {
+        $id = $request->input('id');
+        $position = $request->input('position');
+        $unit = $request->input('unit');
+        $perPage = $request->input('per_page', 10);
+
+        $query = DB::table('vw_users_details')
+                    ->select('empid', 'fullname', 'idlvl', 'unit_id', 'pos_id', 'hire_date', 'separation_date')
+                    ->where('status', 3);
+        if (isset($id)) {
+            $query->where('id', $id);
+        }
+        if (isset($position)) {
+            $query->where('pos_id', $position);
+        }
+        if (isset($unit)) {
+            $query->where('unit_id', $unit);
+        }
+
+        $resigned = $query->paginate($perPage);
+
+        $joblvl = GlobalController::getFilterJoblvl();
+        $classifications = GlobalController::getFilterUnits();
+        $positions = GlobalController::getFilterPosition();
+
+        foreach($resigned as $resignee) {
+            if (isset($resignee->idlvl)) {
+                $resignee->joblvl = $joblvl[$resignee->idlvl];
+            }
+            if (isset($resignee->unit_id)) {
+                $resignee->bunits = $classifications[$resignee->unit_id];
+            }
+            if (isset($resignee->pos_id)) {
+                $resignee->position = $positions[$resignee->pos_id];
+            }
+        }
+
+        $filter['employees'] = GlobalController::getFilterResignee();
+        $filter['positions'] = GlobalController::getFilterPosition();
+        $filter['units'] = GlobalController::getFilterUnits();
+
+        return response()->json([
+            'list' => $resigned->total(),
+            'resigned' => $resigned,
             'filter' => $filter,
         ]);
     }

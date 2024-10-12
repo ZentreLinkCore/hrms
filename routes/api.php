@@ -14,13 +14,6 @@ Route::post('/register', [AuthController::class, 'register']);
 Route::middleware(['auth:sanctum'])->group(function () {
     Route::get('/roleChecker', [GlobalController::class, 'roleChecker']);
 
-    // Use in search/filter    
-    Route::get('/getEmployeeNames', [GlobalController::class, 'getEmployeeNames']);
-    Route::get('/getPosition', [GlobalController::class, 'getPosition']);
-    Route::get('/getClassification', [GlobalController::class, 'getClassification']);
-    Route::get('/getJoblvl', [GlobalController::class, 'getJoblvl']);
-    Route::get('/getEmpStat', [GlobalController::class, 'getEmpStat']);
-
     Route::post('/getHead', [EmployeeController::class, 'getHead']);
     
     Route::get('/portalAccess', [GlobalController::class, 'portalAccess']);
@@ -34,6 +27,8 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::get('/getBirthdate', [EmployeeController::class, 'getBirthdate']);
     Route::get('/getContacts', [EmployeeController::class, 'getContacts']);
     Route::get('/getBUnits', [EmployeeController::class, 'getBUnits']);
+    Route::get('/getCompBen', [EmployeeController::class, 'getCompBen']);
+    Route::get('/getResigned', [EmployeeController::class, 'getResigned']);
 
     Route::post('/logout', [AuthController::class, 'logout']);
 });

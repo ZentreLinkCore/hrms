@@ -38,6 +38,7 @@
 <template>
     <div class="page-content">
         <!-- Render Spinner while loading -->
+        <Spinner :isVisible="isLoading"/>
         <nav class="page-breadcrumb">
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="#">Reports</a></li>
@@ -183,7 +184,7 @@
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Job Level</th>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Position</th>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Classification</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;" >Superior</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Superior</th>
                     </tr>
                 </thead>
                 <tbody>

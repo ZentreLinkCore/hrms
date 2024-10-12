@@ -229,8 +229,6 @@ const filter = ref([]);
 const filterEmployees = ref([]);
 const filterPosition = ref([]);
 const filterUnits = ref([]);
-const filterHiredFrom = ref([]);
-const filterHiredTo = ref([]);
 const totalItems = ref(0);
 
 async function getHiredDates(params = {}) {
@@ -242,8 +240,6 @@ async function getHiredDates(params = {}) {
         filterEmployees.value = res.data.filter.employees;
         filterPosition.value = res.data.filter.positions;
         filterUnits.value = res.data.filter.units;
-        filterHiredFrom.value = res.data.filter.hiredfrom;
-        filterHiredTo.value = res.data.filter.hiredto;
         totalItems.value = res.data.list.data;
 
         $("#searchFilter").modal("hide");
