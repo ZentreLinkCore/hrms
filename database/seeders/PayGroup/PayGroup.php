@@ -6,7 +6,7 @@ use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
-class PayGroupSeeder extends Seeder
+class PayGroup extends Seeder
 {
     /**
      * Run the database seeds.
@@ -18,8 +18,8 @@ class PayGroupSeeder extends Seeder
                 'code' => 'S',
                 'group' => 'Executives',
                 'period' => 'Semi-Monthly',
-                'alias' => 'NULL',
-                'flags' => '1',
+                'alias' => null,
+                'flags' => 1,
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
@@ -27,8 +27,8 @@ class PayGroupSeeder extends Seeder
                 'code' => 'M',
                 'group' => 'Monthlies',
                 'period' => 'Semi-Monthly',
-                'alias' => 'NULL',
-                'flags' => '1',
+                'alias' => null,
+                'flags' => 1,
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
@@ -36,8 +36,8 @@ class PayGroupSeeder extends Seeder
                 'code' => 'C',
                 'group' => 'Managers',
                 'period' => 'Semi-Monthly',
-                'alias' => 'NULL',
-                'flags' => '1',
+                'alias' => null,
+                'flags' => 1,
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
@@ -45,8 +45,8 @@ class PayGroupSeeder extends Seeder
                 'code' => 'D',
                 'group' => 'Dailies',
                 'period' => 'Semi-Monthly',
-                'alias' => 'NULL',
-                'flags' => '1',
+                'alias' => null,
+                'flags' => 1,
                 'created_at' => now(),
                 'updated_at' => now(),
             ],

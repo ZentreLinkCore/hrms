@@ -12,6 +12,7 @@ use Database\Seeders\Position\Position;
 use Database\Seeders\User\Users;
 use Database\Seeders\Access\AccType;
 use Database\Seeders\Labor\Labortype;
+use Database\Seeders\PayGroup\PayGroup;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -32,6 +33,7 @@ class DatabaseSeeder extends Seeder
             Joblvl::class,
             Position::class,
             Users::class,
+            PayGroup::class,
         ]);
     }
 }
