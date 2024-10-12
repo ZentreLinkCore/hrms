@@ -156,13 +156,12 @@ class EmployeeController extends Controller
             $query->where('unit_id', $unit);
         }
         if (isset($joblvl)) {
-            $query->where('idlvl', $joblvl);
+            $query->where('idlvl', operator: $joblvl);
         }
         if (isset($emptype)) {
             $query->where('emptype_id', $emptype);
         }
-
-
+        
         $empmasterlists = $query->paginate($perPage);
 
         $joblvls = GlobalController::getFilterJoblvl();
