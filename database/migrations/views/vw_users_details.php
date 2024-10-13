@@ -24,6 +24,7 @@ return new class extends Migration
                 a.suffix           AS suffix,
                 a.nickname         AS nickname,
                 a.salutation       AS salutation,
+                a.pic              AS profile,
                 a.gender           AS gender,
                 a.bdate            AS bdate,
                 a.email            AS email,

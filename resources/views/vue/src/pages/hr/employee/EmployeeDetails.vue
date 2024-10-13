@@ -44,6 +44,38 @@
         padding-left: 12px;
     }
 
+    .profile-container {
+        position: relative;
+        width: 100px;
+        height: 100px;
+    }
+
+    .profile-image {
+        width: 100%;
+        border-radius: 50%;
+    }
+
+    .camera-icon {
+        position: absolute;
+        bottom: 5px;
+        right: 5px;
+        background-color: rgba(0, 0, 0, 0.6);
+        border-radius: 50%;
+        width: 30px;  /* Fixed width */
+        height: 30px; /* Fixed height */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 16px;
+        display: none;
+    }
+
+    .profile-container:hover .camera-icon {
+        display: flex;
+    }
+
+
     .d-inline-block {
         display: inline-block!important;
     }
@@ -200,12 +232,23 @@
                     <div class="card-body">
                         <div class="row align-items-center">
                             <div class="col-md-3 text-center border-custom">
-                                <img src="https://bootdey.com/img/Content/avatar/avatar1.png" alt="Admin" class="rounded-circle" width="100">
-                                <div class="mt-3">
-                                    <h5 class="text-primary">{{ edit.empid }}</h5>
-                                    <h5 class="text-primary">{{ edit.fname }} {{ edit.mname ? `${edit.mname.charAt(0)}.` : '' }} {{ edit.lname }}</h5>
-                                    <p class="text-secondary mb-1">{{ edit.position }}</p>
-                                </div>
+                                <form @submit.prevent="changeProfile">
+                                    <div class="profile-container mx-auto">
+                                        <img :src="profileImage" alt="User" class="profile-image">
+                                        <div class="camera-icon" @click="triggerUpload" style="cursor: pointer;">
+                                            <i class="mdi mdi-camera-outline"></i>
+                                        </div>
+                                        <input type="file" ref="fileInput" @change="handleFileChange" accept="image/*" style="display: none" />
+                                    </div>
+                                    <div class="mt-3">
+                                        <h5 class="text-primary">{{ edit.empid }}</h5>
+                                        <h5 class="text-primary">{{ edit.fname }} {{ edit.mname ? `${edit.mname.charAt(0)}.` : '' }} {{ edit.lname }}</h5>
+                                        <p class="text-secondary mb-1">{{ edit.position }}</p>
+                                    </div>
+                                    <div class="mt-3" v-if="isEditingProfile">
+                                        <button type="submit" class="btn btn-outline-primary">Update Picture</button>
+                                    </div>
+                                </form>
                             </div>
                             <div class="col-md-9 mt-3">
                                 <div class="ms-1">
@@ -1451,6 +1494,9 @@ const addrFlag = ref(false);
 const edit = ref({});
 const error = ref({});
 const options = ref([]);
+const fileInput = ref(null);
+const isEditingProfile = ref(false);
+const selectedFile = ref(null);
 
 async function fetchEmployeeDetails(){
     if(route.query.empid == 'softdev'){
@@ -1482,6 +1528,48 @@ async function fetchEmployeeDetails(){
 onMounted(async () => {
     fetchEmployeeDetails();
 });
+
+const profileImage = computed(() => 
+  selectedFile.value 
+    ? URL.createObjectURL(selectedFile.value)
+    : edit.value.profile 
+      ? `/assets/images/profile/${edit.value.profile}`
+      : '/assets/images/profile/default.webp'
+);
+
+const triggerUpload = () => {
+  fileInput.value.click();
+};
+
+const handleFileChange = (event) => {
+  const file = event.target.files[0];
+  if (file) {
+    selectedFile.value = file;
+    isEditingProfile.value = true;
+  }
+};
+
+const changeProfile = async () => {
+  if (!selectedFile.value) return;
+  const formData = new FormData();
+  
+  formData.append('empid', edit.value.empid);
+  formData.append('profile_image', selectedFile.value);
+
+  await axios.post("api/updateProfile", formData).then((res) => {
+    Swal.fire({
+        icon: 'success',
+        title: 'Update Profile Successful',
+        text: 'Employee details have been updated!',
+        confirmButtonText: 'OK',
+    }).then(() => {
+        isLoading.value = true;
+        fetchEmployeeDetails();
+        isEditingProfile.value = false;
+        selectedFile.value = null;
+    });
+  })
+};
 
 watch(addrFlag, (newValue) => {
   edit.value.addr_flag = newValue;

@@ -37,7 +37,6 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::get('/getContacts', [EmployeeController::class, 'getContacts']);
     Route::get('/getBUnits', [EmployeeController::class, 'getBUnits']);
 
-    Route::post('/logout', [AuthController::class, 'logout']);
-
+    Route::post('/updateProfile', [EmployeeController::class, 'updateProfile']);
     Route::post('/updateEmployeesDetails', [EmployeeController::class, 'updateEmployee']);
 });

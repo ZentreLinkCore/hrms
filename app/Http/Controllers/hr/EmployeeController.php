@@ -19,9 +19,12 @@ class EmployeeController extends Controller
         $position = $request->input('position');
         $unit = $request->input('unit');
 
+        $accesstype = !empty($request->input('accesstype')) ? $request->input('accesstype') : 1;
+
         $query = DB::table('vw_users_details')
-                  ->select('access_type', 'empid', 'fullname', 'email', 'pos_id', 'contact_number', 'status')
-                  ->where('id', '!=', 1);
+                  ->select('access_type', 'profile', 'empid', 'fullname', 'email', 'pos_id', 'contact_number', 'status')
+                  ->where('id', '!=', 1)
+                  ->where('status', $accesstype);
 
         if (isset($id)) {
             $query->where('id', $id);
@@ -63,7 +66,7 @@ class EmployeeController extends Controller
 
     public function getEmployeeDetails(Request $request){
         $employee = DB::table('vw_users_details')
-                    ->select('id','empid', 'fname','lname','mname','suffix','nickname','salutation','gender','bdate','birth_place','civil_status',
+                    ->select('id','empid', 'fname','lname','mname','suffix','nickname','salutation','profile','gender','bdate','birth_place','civil_status',
                              'dependents', 'spouse', 'nationality', 'religion', 'bloodtype', 'height_ft', 'height_inch', 'weight',
                              'addr_street', 'addr_area', 'addr_city', 'addr_prov', 'addr_code', 'address',
                              'per_street', 'per_area', 'per_city', 'per_prov', 'per_code', 'addr_flag',
@@ -438,6 +441,38 @@ class EmployeeController extends Controller
     public function site(Request $request){
         $site = DB::table('vw_site')->where('id', $request->id)->first();
         return response()->json($site);
+    }
+
+    public function updateProfile(Request $request){
+        $request->validate([
+            'empid' => 'required|string',
+            'profile_image' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+        ]);
+
+        if ($request->hasFile('profile_image')) {
+            $empid = $request->empid;
+
+            $file = $request->file('profile_image');
+
+            $path = 'assets/images/profile/';
+
+            $filename = $empid . '.' . $file->getClientOriginalExtension();
+
+            $file->move(public_path($path), $filename);
+
+            $user = User::where('empid', $empid)->first();
+
+            if ($user) {
+                $user->pic = $filename;
+                $user->save();
+                
+                return response()->json(['success' => true, 'filename' => $filename], 200);
+            } else {
+                return response()->json(['success' => false, 'message' => 'Employee not found'], 404);
+            }
+        }
+
+        return response()->json(['success' => false, 'message' => 'No file uploaded'], 400);
     }
 
     public function updateEmployee(Request $request){
