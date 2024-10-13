@@ -56,7 +56,10 @@ class GlobalController extends Controller
     
     // For Search/Filtering
     public static function getFilterEmployees() {
-        $employees = DB::table('vw_users_details')->select('id', 'empid', 'fullname')->get();
+        $employees = DB::table('vw_users_details')
+                      ->select('id', 'empid', 'fullname')
+                      ->where('id', '!=', 1)
+                      ->get();
 
         $filterEmployees = [];
         if(!empty($employees)){
@@ -157,5 +160,18 @@ class GlobalController extends Controller
         }
 
         return $filterNationality;
+    }
+
+    public static function getFilterAccType(){
+        $acctype = DB::table('accesstype')->select('id', 'type')->where('id', '!=', 1)->get();
+
+        $FilterAccType = [];
+        if(!empty($acctype)){
+            foreach($acctype as $type){
+                $FilterAccType[$type->id] = $type->type;
+            }
+        }
+
+        return $FilterAccType;
     }
 }

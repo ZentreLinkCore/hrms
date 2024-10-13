@@ -7,7 +7,7 @@
 .img-thumbnail {
     padding: 0.25rem;
     background-color: #f1f3f7;
-    border: 1px solid #eff0f2;
+    /* border: 1px solid #eff0f2; */
     border-radius: 0.75rem;
 }
 
@@ -73,7 +73,10 @@
                 <div class="card">
                     <div class="card-body">
                         <div class="text-center">
-                            <img src="https://bootdey.com/img/Content/avatar/avatar1.png" alt="" class="avatar-md rounded-circle img-thumbnail" />
+                            <img 
+                                :src="emp.profile ? `/assets/images/profile/${emp.profile}` : '/assets/images/profile/default.webp'" alt="" 
+                                :class="`avatar-md rounded-circle img-thumbnail ${getStatusClass(emp.status)}`" 
+                            />
                         </div>
                         <div class="text-center mt-2">
                             <p class="font-size-16">{{ emp.fullname }}</p>
@@ -200,6 +203,19 @@
     onMounted(async () => {
         fetchEmployees();
     });
+
+    function getStatusClass(status) {
+        switch (status) {
+            case 'active':
+                return 'bg-success';
+            case 'inactive':
+                return 'bg-secondary';
+            case 'resign':
+                return 'bg-danger';
+            default:
+                return '';
+        }
+    }
 
     async function handleSearch() {
         const urlData = {

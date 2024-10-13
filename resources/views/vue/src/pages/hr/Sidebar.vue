@@ -12,7 +12,6 @@
         </div>
         <div class="sidebar-body">
             <ul class="nav" id="sidebarNav">
-                <li class="nav-item nav-category-access"><span class="mdi mdi-file-account" style="padding-right: 5px;"></span> HR ACCESS</li>
                 <li class="nav-item nav-category">MAIN</li>
                 <li class="nav-item" :class="{ 'active': $route.path.startsWith('/hr/dashboard') }">              
                     <router-link class="nav-link" to="/hr/dashboard">

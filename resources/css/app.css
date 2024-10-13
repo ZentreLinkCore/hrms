@@ -3,3 +3,8 @@
 @import 'flatpickr/dist/flatpickr.css';
 @import 'jquery-ui/themes/base/all.css';
 @import 'vue3-perfect-scrollbar/style.css';
+
+div:where(.swal2-container).swal2-center>.swal2-popup {
+    background: var(--bs-body-bg) !important;
+    color: var(--bs-body-color) !important;
+}
