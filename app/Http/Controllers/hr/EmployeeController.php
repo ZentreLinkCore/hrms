@@ -19,7 +19,9 @@ class EmployeeController extends Controller
         $position = $request->input('position');
         $unit = $request->input('unit');
 
-        $query = DB::table('vw_users_details')->select('access_type', 'empid', 'fullname', 'email', 'pos_id', 'contact_number', 'status');
+        $query = DB::table('vw_users_details')
+                  ->select('access_type', 'empid', 'fullname', 'email', 'pos_id', 'contact_number', 'status')
+                  ->where('id', '!=', 1);
 
         if (isset($id)) {
             $query->where('id', $id);
@@ -61,23 +63,23 @@ class EmployeeController extends Controller
 
     public function getEmployeeDetails(Request $request){
         $employee = DB::table('vw_users_details')
-                    ->select('id','empid', 'fname','lname','mname','suffix','nickname','gender','bdate','birth_place','civil_status',
+                    ->select('id','empid', 'fname','lname','mname','suffix','nickname','salutation','gender','bdate','birth_place','civil_status',
                              'dependents', 'spouse', 'nationality', 'religion', 'bloodtype', 'height_ft', 'height_inch', 'weight',
                              'addr_street', 'addr_area', 'addr_city', 'addr_prov', 'addr_code', 'address',
                              'per_street', 'per_area', 'per_city', 'per_prov', 'per_code', 'addr_flag',
                              'email', 'contact_number', 'emergency_name', 'emergency_number', 'unit_id', 'pos_id', 'emptype_id', 
-                             'laborid', 'idlvl', 'wshift_id', 'wshifttype_id', 'hire_date', 'regular_date', 'separation_date', 'site', 'status')
+                             'laborid', 'idlvl', 'wshift_id', 'wshifttype_id', 'hire_date', 'regular_date', 'separation_date', 'access_type_id', 'access_type', 'site', 'status')
                     ->where('empid', $request->empid)->first();
         if (!$employee) {
             return response()->json(['error' => 'Employee not found'], 404);
         }
 
         if (!empty($employee->status) && $employee->status === 1) {
-            $employee->status = 'active';
+            $employee->status_str = 'active';
         } elseif (!empty($employee->status) && $employee->status === 2) {
-            $employee->status = 'inactive';
+            $employee->status_str = 'inactive';
         } else {
-            $employee->status = 'resign';
+            $employee->status_str = 'resign';
         }
 
         // Filter
@@ -88,6 +90,7 @@ class EmployeeController extends Controller
         $wshift = GlobalController::getFilterShift();
         $site = GlobalController::getFilterSite();
         $nationality = GlobalController::getFilterNationality();
+        $acctype = GlobalController::getFilterAccType();
         $laborTypes = config('const.labor_type');
         $shiftTypes = config('const.shift_type');
 
@@ -143,6 +146,7 @@ class EmployeeController extends Controller
             'labortypes' => $laborTypes,
             'site' => $site,
             'nationality' => $nationality,
+            'acctype' => $acctype,
         );
 
         return response()->json([
@@ -440,6 +444,7 @@ class EmployeeController extends Controller
         if($request->currentTab === 'personal'){
             $validator = Validator::make($request->all(), [
                 'email' => ['required', 'email', Rule::unique('users', 'email')->ignore($request->id),],
+                'empid' => ['required', 'string', Rule::unique('users', 'empid')->ignore($request->id),],
             ]);
 
             if($validator->fails()){
@@ -449,11 +454,13 @@ class EmployeeController extends Controller
             }else{
                 User::where('id', $request->id)->update(
                     [
+                        'empid' => $request->empid, 
                         'fname' => $request->fname, 
                         'lname' => $request->lname,
                         'mname' => $request->mname,
                         'suffix' => $request->suffix,
                         'nickname' => $request->nickname,
+                        'salutation' => $request->salutation,
                         'gender' => $request->gender,
                         'bdate' => $request->bdate,
                         'birth_place' => $request->birth_place,
@@ -481,6 +488,8 @@ class EmployeeController extends Controller
                         'cnumber' => $request->contact_number,
                         'emergency_number' => $request->emergency_number,
                         'emergency_name' => $request->emergency_name,
+                        'status' => $request->status,
+                        'role_access' => $request->access_type_id,
                     ]
                 );
             }

@@ -278,9 +278,6 @@
 <script setup>
 import { computed } from 'vue';
 import ThemeSwitcher from '@/src/components/ThemeSwitcher.vue';
-import { useRouter } from 'vue-router';
-
-const router = useRouter();
 
 const props = defineProps({
     user: Object
