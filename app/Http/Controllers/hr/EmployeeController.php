@@ -165,7 +165,7 @@ class EmployeeController extends Controller
         $unit = $request->input('unit');
         $joblvl = $request->input('joblvl');
         $emptype = $request->input('emptype');
-        $perPage = $request->input('per_page', 10);
+        $entries = $request->input('entries', 10);
 
         $query = DB::table('vw_users_details')
                 ->select('empid', 'lname', 'fname', 'mname', 'contact_number', 'status', 'idlvl', 'gender', 'pos_id', 'hire_date', 'regular_date',
@@ -187,8 +187,7 @@ class EmployeeController extends Controller
             $query->where('emptype_id', $emptype);
         }
 
-
-        $empmasterlists = $query->paginate($perPage);
+        $empmasterlists = $query->paginate($entries);
 
         $joblvls = GlobalController::getFilterJoblvl();
         $positions = GlobalController::getFilterPosition();
