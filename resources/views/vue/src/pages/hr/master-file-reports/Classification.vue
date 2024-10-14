@@ -67,7 +67,7 @@
                         </div>
                         <div class="d-flex">
                             <div class="d-flex align-items-center">
-                                <select v-model="entriesPerPage" @change="updateEntries" class="form-select form-select-sm">
+                                <select v-model="entriesPerPage" @change="updateEntries(entriesPerPage)" class="form-select form-select-sm">
                                     <option value="10">10</option>
                                     <option value="20">20</option>
                                     <option value="30">30</option>
@@ -131,17 +131,17 @@
                         <div class="row">
                             <div class="col-sm-12">
                                 <div class="mb-3">
-                                    <custom-select :options="filterEmployees" v-model="filter.employee" :placeholder="'Select Employee'" />
+                                    <custom-select :options="filterOptions.employees" v-model="filter.employee" :placeholder="'Select Employee'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <custom-select :options="filterPosition" v-model="filter.position" :placeholder="'Select Position'" />
+                                    <custom-select :options="filterOptions.positions" v-model="filter.position" :placeholder="'Select Position'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <custom-select :options="filterUnits" v-model="filter.units" :placeholder="'Select Classification'" />
+                                    <custom-select :options="filterOptions.units" v-model="filter.units" :placeholder="'Select Classification'" />
                                 </div>
                             </div>
                         </div>
@@ -214,21 +214,18 @@ const isLoading = ref(false);
 const entriesPerPage = ref('10');
 
 const filter = ref([]);
-const filterEmployees = ref([]);
-const filterPosition = ref([]);
-const filterUnits = ref([]);
-const totalItems = ref(0);
+const filterOptions = ref({
+    employees : [],
+    positions : [],
+    units : [],
+});
 
 async function getBUnits(params = {}) {
     isLoading.value = true;
 
-    await axios.get("api/getBUnits", { params: { ...params, per_page: entriesPerPage.value } }).then((res) => {
+    await axios.get("api/hr/unitList", { params }).then((res) => {
         data.value = res.data.bunits;
-        filterEmployees.value = res.data.filter.employees;
-        filterPosition.value = res.data.filter.positions;
-        filterUnits.value = res.data.filter.units;
-        totalItems.value = res.data.list.data;
-
+        filterOptions.value = res.data.filter;
         $("#searchFilter").modal("hide");
         isLoading.value = false;
     })
@@ -300,10 +297,10 @@ async function handleReset() {
 
 async function changePage(page) {
     if (isLoading.value) return;
-    await getBUnits({ page, per_page: entriesPerPage.value });
+    await getBUnits({ page, entries: entriesPerPage.value });
 }
 
-async function updateEntries() {
-    await getBUnits({ per_page: entriesPerPage.value });
+async function updateEntries(entries) {
+    await getBUnits({ entries });
 }
 </script>

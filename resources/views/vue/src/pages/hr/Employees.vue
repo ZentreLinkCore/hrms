@@ -177,7 +177,7 @@
 
     async function fetchEmployees(params = {}) {
         isLoading.value = true;
-        await axios.get("api/employees", { params }).then((res) => {
+        await axios.get("api/hr/employees", { params }).then((res) => {
             data.value = res.data.employees;
             console.log('emp', data.value);
             filterEmployees.value = res.data.filter.employees;
