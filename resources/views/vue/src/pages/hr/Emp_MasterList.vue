@@ -68,7 +68,7 @@
                         </div>
                         <div class="d-flex">
                             <div class="d-flex align-items-center">
-                                <select v-model="entriesPerPage" @change="updateEntries" class="form-select form-select-sm">
+                                <select v-model="entriesPerPage" @change="updateEntries(entriesPerPage)" class="form-select form-select-sm">
                                     <option value="10">10</option>
                                     <option value="20">20</option>
                                     <option value="30">30</option>
@@ -284,7 +284,7 @@ import * as XLSX from "xlsx";
 
 const data = ref([]);
 const isLoading = ref(false);
-const entriesPerPage = ref('10');
+const entriesPerPage = ref(10);
 
 const filter = ref([]);
 const filterEmployees = ref([]);
@@ -294,10 +294,10 @@ const filterJoblvl = ref([]);
 const filterEmpType = ref([]);
 const totalItems = ref(0);
 
-async function getEmployeeMasterlist(params = {}) {
+async function fetchEmployeeMasterlist(params = {}) {
     isLoading.value = true;
 
-    await axios.get("api/getEmployeeMasterlist", { params: { ...params, per_page: entriesPerPage.value } }).then((res) => {
+    await axios.get("api/getEmployeeMasterlist", { params }).then((res) => {
         data.value = res.data.empmasterlists;
         filterEmployees.value = res.data.filter.employees;
         filterPosition.value = res.data.filter.positions;
@@ -312,7 +312,7 @@ async function getEmployeeMasterlist(params = {}) {
 }
 
 onMounted(async () => {
-    getEmployeeMasterlist();
+    fetchEmployeeMasterlist();
 });
 
 const printTable = () => {
@@ -382,7 +382,7 @@ async function handleSearch() {
         joblvl: filter.value.joblvl,
         emptype: filter.value.emptype
     };
-    await getEmployeeMasterlist(urlData);
+    await fetchEmployeeMasterlist(urlData);
 }
 
 async function handleReset() {
@@ -391,15 +391,15 @@ async function handleReset() {
     filter.value.units = '';
     filter.value.joblvl = '';
     filter.value.emptype = '';
-    await getEmployeeMasterlist();
+    await fetchEmployeeMasterlist();
 };
 
 async function changePage(page) {
     if (isLoading.value) return;
-    await getEmployeeMasterlist({ page, per_page: entriesPerPage.value });
+    await fetchEmployeeMasterlist({ page, entries : entriesPerPage.value });
 }
 
-async function updateEntries() {
-    await getEmployeeMasterlist({ per_page: entriesPerPage.value });
+async function updateEntries(entries) {
+    await fetchEmployeeMasterlist({ entries });
 }
 </script>

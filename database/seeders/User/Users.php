@@ -5772,7 +5772,7 @@ class Users extends Seeder
         AccountJob::create([
             'userid' => $user00341->id,
             'posid' => 77,
-            'unitid' => 30,
+            'unitid' => 28,
             'joblvlid' => 8,
             'empstat' => 5,
             'laborid' => 1,
