@@ -403,10 +403,25 @@ async function handleReset() {
 
 async function changePage(page) {
     if (isLoading.value) return;
-    await getEmployeeMasterlist({ page, per_page: entriesPerPage.value });
+    const urlData = {
+        id: filter.value.employee,
+        position: filter.value.position,
+        unit: filter.value.units,
+        joblvl: filter.value.joblvl,
+        emptype: filter.value.emptype
+    };
+    await getEmployeeMasterlist({ ...urlData, page, per_page: entriesPerPage.value });
 }
 
 async function updateEntries() {
-    await getEmployeeMasterlist({ per_page: entriesPerPage.value });
+    if (isLoading.value) return;
+    const urlData = {
+        id: filter.value.employee,
+        position: filter.value.position,
+        unit: filter.value.units,
+        joblvl: filter.value.joblvl,
+        emptype: filter.value.emptype
+    };
+    await getEmployeeMasterlist({ ...urlData, per_page: entriesPerPage.value });
 }
 </script>

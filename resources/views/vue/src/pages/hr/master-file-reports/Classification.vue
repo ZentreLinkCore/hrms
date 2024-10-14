@@ -301,10 +301,21 @@ async function handleReset() {
 
 async function changePage(page) {
     if (isLoading.value) return;
-    await getBUnits({ page, per_page: entriesPerPage.value });
+    const urlData = {
+        id: filter.value.employee,
+        position: filter.value.position,
+        unit: filter.value.units,
+    };
+    await getBUnits({ ...urlData, page, per_page: entriesPerPage.value });
 }
 
 async function updateEntries() {
-    await getBUnits({ per_page: entriesPerPage.value });
+    if (isLoading.value) return;
+    const urlData = {
+        id: filter.value.employee,
+        position: filter.value.position,
+        unit: filter.value.units,
+    };
+    await getBUnits({ ...urlData, per_page: entriesPerPage.value });
 }
 </script>

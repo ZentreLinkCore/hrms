@@ -227,8 +227,6 @@ const filter = ref([]);
 const filterEmployees = ref([]);
 const filterPosition = ref([]);
 const filterUnits = ref([]);
-const filterBdateFrom = ref([]);
-const filterBdateTo = ref([]);
 const totalItems = ref(0);
 
 async function getBirthDate(params = {}) {
@@ -239,8 +237,6 @@ async function getBirthDate(params = {}) {
         filterEmployees.value = res.data.filter.employees;
         filterPosition.value = res.data.filter.positions;
         filterUnits.value = res.data.filter.units;
-        filterBdateFrom.value = res.data.filter.bdatefrom;
-        filterBdateTo.value = res.data.filter.bdateto;
         totalItems.value = res.data.list.data;
 
         $("#searchFilter").modal("hide");
@@ -318,10 +314,25 @@ async function handleReset() {
 
 async function changePage(page) {
     if (isLoading.value) return;
-    await getBirthDate({ page, per_page: entriesPerPage.value });
+    const urlData = {
+        id: filter.value.employee,
+        position: filter.value.position,
+        unit: filter.value.units,
+        bdatefrom: filter.value.bdatefrom,
+        bdateto: filter.value.bdateto
+    };
+    await getBirthDate({ ...urlData, page, per_page: entriesPerPage.value });
 }
 
 async function updateEntries() {
-    await getBirthDate({ per_page: entriesPerPage.value });
+    if (isLoading.value) return;
+    const urlData = {
+        id: filter.value.employee,
+        position: filter.value.position,
+        unit: filter.value.units,
+        bdatefrom: filter.value.bdatefrom,
+        bdateto: filter.value.bdateto
+    };
+    await getBirthDate({ ...urlData, per_page: entriesPerPage.value });
 }
 </script>

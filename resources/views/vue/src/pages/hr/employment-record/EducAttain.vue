@@ -33,31 +33,16 @@
 .resign-dot {
   color: red;
 }
-
-@media print {
-    body * {
-        visibility: hidden;
-    }
-    #educAttainTable, #educAttainTable * {
-        visibility: visible;
-    }
-    #educAttainTable {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-    }
-}
-
 </style>
 
 <template>
     <div class="page-content">
         <!-- Render Spinner while loading -->
+        <Spinner :isVisible="isLoading"/>
         <nav class="page-breadcrumb">
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="#">Reports</a></li>
-                <li class="breadcrumb-item active" aria-current="page">Employment Record</li>
+                <li class="breadcrumb-item"><a href="#">Employment Record</a></li>
                 <li class="breadcrumb-item active" aria-current="page">Educational Attainment</li>
             </ol>
         </nav>
@@ -74,9 +59,8 @@
                                 <div class="dropdown-menu" aria-labelledby="dropdownMenuButton3">
                                     <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printTable"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
                                     <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTable"><span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel</a>
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportToPDF"><span class="mdi mdi-file-pdf-box"></span> &nbsp; Export to PDF</a>
+                                    <!-- <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportToPDF"><span class="mdi mdi-file-pdf-box"></span> &nbsp; Export to PDF</a> -->
                                     <a class="dropdown-item d-flex align-items-center" href="javascript:;"><span class="mdi mdi-magnify"></span> &nbsp; Search</a>
-                                    <!-- <a class="dropdown-item d-flex align-items-center" href="javascript:;"><i data-feather="trash" class="icon-sm me-2"></i> <span class="">Delete</span></a> -->
                                 </div>
                             </div>
                         </div>
@@ -93,7 +77,7 @@
                             </div>
                         </div>
                         <div class="table-responsive">
-                            <table class="table table-striped" id="educAttainTable">
+                            <table class="table table-striped">
                                 <thead>
                                     <tr>
                                         <th rowspan="2" style="text-align: center; vertical-align: middle">EmpID</th>
@@ -108,78 +92,6 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr>
-                                        <td>0001</td>
-                                        <td>Test, Admin D.</td>
-                                        <td>College</td>
-                                        <td>University of SUB</td>
-                                        <td>January 1, 2021</td>
-                                        <td>January 1, 2024</td>
-                                    </tr>
-                                    <tr>
-                                        <td>0001</td>
-                                        <td>Test, Admin D.</td>
-                                        <td>College</td>
-                                        <td>University of SUB</td>
-                                        <td>January 1, 2021</td>
-                                        <td>January 1, 2024</td>
-                                    </tr>
-                                    <tr>
-                                        <td>0001</td>
-                                        <td>Test, Admin D.</td>
-                                        <td>College</td>
-                                        <td>University of SUB</td>
-                                        <td>January 1, 2021</td>
-                                        <td>January 1, 2024</td>
-                                    </tr>
-                                    <tr>
-                                        <td>0001</td>
-                                        <td>Test, Admin D.</td>
-                                        <td>College</td>
-                                        <td>University of SUB</td>
-                                        <td>January 1, 2021</td>
-                                        <td>January 1, 2024</td>
-                                    </tr>
-                                    <tr>
-                                        <td>0001</td>
-                                        <td>Test, Admin D.</td>
-                                        <td>College</td>
-                                        <td>University of SUB</td>
-                                        <td>January 1, 2021</td>
-                                        <td>January 1, 2024</td>
-                                    </tr>
-                                    <tr>
-                                        <td>0001</td>
-                                        <td>Test, Admin D.</td>
-                                        <td>College</td>
-                                        <td>University of SUB</td>
-                                        <td>January 1, 2021</td>
-                                        <td>January 1, 2024</td>
-                                    </tr>
-                                    <tr>
-                                        <td>0001</td>
-                                        <td>Test, Admin D.</td>
-                                        <td>College</td>
-                                        <td>University of SUB</td>
-                                        <td>January 1, 2021</td>
-                                        <td>January 1, 2024</td>
-                                    </tr>
-                                    <tr>
-                                        <td>0001</td>
-                                        <td>Test, Admin D.</td>
-                                        <td>College</td>
-                                        <td>University of SUB</td>
-                                        <td>January 1, 2021</td>
-                                        <td>January 1, 2024</td>
-                                    </tr>
-                                    <tr>
-                                        <td>0001</td>
-                                        <td>Test, Admin D.</td>
-                                        <td>College</td>
-                                        <td>University of SUB</td>
-                                        <td>January 1, 2021</td>
-                                        <td>January 1, 2024</td>
-                                    </tr>
                                     <tr>
                                         <td>0001</td>
                                         <td>Test, Admin D.</td>
@@ -225,20 +137,28 @@
 <script setup>
 import { ref } from "vue";
 import * as XLSX from "xlsx";
-import jsPDF from "jspdf";  // Import jsPDF
-import html2canvas from "html2canvas";  // Import html2canvas to capture HTML
+// import jsPDF from "jspdf";  // Import jsPDF
+// import html2canvas from "html2canvas";  // Import html2canvas to capture HTML
 
 const entriesPerPage = ref('10');
 
 const printTable = () => {
-    window.print();
+  const printContent = document.getElementById('printTable');
+  const newWindow = window.open('', '', 'width=1000,height=700');
+  const style = document.querySelector('style')?.outerHTML || '';
+  const link = document.querySelector('link')?.outerHTML || '';
+  
+  newWindow.document.write(`<html><head>${style}${link}</head><body>${printContent.outerHTML}</body></html>`);
+  newWindow.document.close();
+  newWindow.focus();
+  newWindow.print();
 };
 
 const exportTable = () => {
-    const table = document.getElementById("educAttainTable");
+    const table = document.getElementById("printTable");
 
     if (table) {
-        const workbook = XLSX.utils.table_to_book(table, { sheet: "Educational Attainment" });
+        const workbook = XLSX.utils.table_to_book(table, { sheet: "educ_attain" });
         
         XLSX.writeFile(workbook, "educational_attainment.xlsx");
     } else {
@@ -246,24 +166,24 @@ const exportTable = () => {
     }
 };
 
-const exportToPDF = () => {
-    const table = document.getElementById("educAttainTable");
+// const exportToPDF = () => {
+//     const table = document.getElementById("educAttainTable");
 
-    // Capture the table as an image using html2canvas
-    html2canvas(table).then(canvas => {
-        const imgData = canvas.toDataURL("image/png");
+//     // Capture the table as an image using html2canvas
+//     html2canvas(table).then(canvas => {
+//         const imgData = canvas.toDataURL("image/png");
 
-        const pdf = new jsPDF('p', 'pt', 'a4');
-        const pageWidth = pdf.internal.pageSize.getWidth();
-        const pageHeight = pdf.internal.pageSize.getHeight();
+//         const pdf = new jsPDF('p', 'pt', 'a4');
+//         const pageWidth = pdf.internal.pageSize.getWidth();
+//         const pageHeight = pdf.internal.pageSize.getHeight();
 
-        // Calculate dimensions to fit the image within PDF page
-        const imgWidth = pageWidth;
-        const imgHeight = (canvas.height * pageWidth) / canvas.width;
+//         // Calculate dimensions to fit the image within PDF page
+//         const imgWidth = pageWidth;
+//         const imgHeight = (canvas.height * pageWidth) / canvas.width;
 
-        pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
-        pdf.save("educational_attainment.pdf");
-    });
-};
+//         pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
+//         pdf.save("educational_attainment.pdf");
+//     });
+// };
 
 </script>

@@ -343,10 +343,21 @@ async function handleReset() {
 
 async function changePage(page) {
     if (isLoading.value) return;
-    await getCompBen({ page, per_page: entriesPerPage.value });
+    const urlData = {
+        id: filter.value.employee,
+        position: filter.value.position,
+        unit: filter.value.units,
+    };
+    await getCompBen({ ...urlData, page, per_page: entriesPerPage.value });
 }
 
 async function updateEntries() {
-    await getCompBen({ per_page: entriesPerPage.value });
+    if (isLoading.value) return;
+    const urlData = {
+        id: filter.value.employee,
+        position: filter.value.position,
+        unit: filter.value.units,
+    };
+    await getCompBen({ ...urlData, per_page: entriesPerPage.value });
 }
 </script>
