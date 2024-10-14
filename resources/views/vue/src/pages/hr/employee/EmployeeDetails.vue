@@ -1507,7 +1507,7 @@ async function fetchEmployeeDetails(){
         empid: route.query.empid,
     }; 
 
-    await axios.get("api/getEmployeeDetails", { params }).then((res) => {
+    await axios.get("api/hr/getEmployeeDetails", { params }).then((res) => {
 
         addrFlag.value = res.data.employee.addr_flag == 1 ? true : false;
         edit.value = res.data.employee;
@@ -1556,7 +1556,7 @@ const changeProfile = async () => {
   formData.append('empid', edit.value.empid);
   formData.append('profile_image', selectedFile.value);
 
-  await axios.post("api/updateProfile", formData).then((res) => {
+  await axios.post("api/hr/updateProfile", formData).then((res) => {
     Swal.fire({
         icon: 'success',
         title: 'Update Profile Successful',
@@ -1775,7 +1775,7 @@ const onSubmit = async () => {
         }).then((result) => {
             if (result.isConfirmed) {
                 edit.value.currentTab = currentTab.value;
-                axios.post("api/updateEmployeesDetails", edit.value).then((res) => {
+                axios.post("api/hr/updateEmployeesDetails", edit.value).then((res) => {
                     Swal.fire({
                         icon: 'success',
                         title: 'Update Successful',
@@ -1805,7 +1805,7 @@ const changeUnit = (id) => {
     const params = {
         id: id,
     }
-    axios.post("api/getHead", params).then((res) => {
+    axios.post("api/hr/getHead", params).then((res) => {
         edit.value.head = res.data.head;
     });
 };
@@ -1814,7 +1814,7 @@ const changeSite = (id) => {
     const params = {
         id: id,
     }
-    axios.post("api/site", params).then((res) => {
+    axios.post("api/hr/site", params).then((res) => {
         console.log(res);
         edit.value.site_info = res.data;
     });
