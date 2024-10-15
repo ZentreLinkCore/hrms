@@ -117,7 +117,7 @@
                                         <td style="text-align: center">{{ emp.joblvl }}</td>
                                         <td style="text-align: center">{{ emp.gender }}</td>
                                         <td style="text-align: center">{{ emp.position }}</td>
-                                        <td style="text-align: center"></td>
+                                        <td style="text-align: center">{{ emp.paygrp }}</td>
                                         <td style="text-align: center">{{ emp.hire_date }}</td>
                                         <td style="text-align: center">{{ emp.regular_date }}</td>
                                         <td style="text-align: center">{{ emp.separation_date }}</td>
@@ -301,6 +301,7 @@ async function fetchEmployeeMasterlist(params = {}) {
     await axios.get("api/hr/getEmployeeMasterlist", { params }).then((res) => {
         data.value = res.data.empmasterlists;
         filterOptions.value = res.data.filter;
+        // console.log(filterOptions.value );
         $("#searchFilter").modal("hide");
         isLoading.value = false;
     })
@@ -373,7 +374,7 @@ async function handleSearch() {
     const urlData = {
         id: filter.value.employee,
         position: filter.value.position,
-        unit: filter.value.units,
+        units: filter.value.units,
         joblvl: filter.value.joblvl,
         empstat: filter.value.empstat,
         emptype: filter.value.emptype

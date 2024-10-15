@@ -73,7 +73,8 @@
                                     <option value="20">20</option>
                                     <option value="30">30</option>
                                     <option value="50">50</option>
-                                    <option value="all">All</option>
+                                    <option value="100">100</option>
+                                    <option value="500">500</option>
                                 </select>
                                 <label class="ms-2">entries</label>
                             </div>
@@ -232,7 +233,7 @@ const filterOptions = ref({
     units : [],
 });
 
-async function getBirthDate(params = {}) {
+async function fetchBirthDate(params = {}) {
     isLoading.value = true;
 
     await axios.get("api/hr/birthdate", { params }).then((res) => {
@@ -245,7 +246,7 @@ async function getBirthDate(params = {}) {
 }
 
 onMounted(async () => {
-    getBirthDate();
+    fetchBirthDate();
 });
 
 const printTable = () => {
@@ -264,7 +265,7 @@ const exportTable = () => {
     const table = document.getElementById("printTable");
 
     if (table) {
-        const workbook = XLSX.utils.table_to_book(table, { sheet: "Birthday" });
+        const workbook = XLSX.utils.table_to_book(table, { sheet: "birthdate" });
         
         XLSX.writeFile(workbook, "birthday.xlsx");
     } else {
@@ -296,11 +297,11 @@ async function handleSearch() {
     const urlData = {
         id: filter.value.employee,
         position: filter.value.position,
-        unit: filter.value.units,
+        units: filter.value.units,
         bdatefrom: filter.value.bdatefrom,
         bdateto: filter.value.bdateto
     };
-    await getBirthDate(urlData);
+    await fetchBirthDate(urlData);
 }
 
 async function handleReset() {
@@ -309,15 +310,18 @@ async function handleReset() {
     filter.value.units= '';
     filter.value.bdatefrom= '';
     filter.value.bdateto= '';
-    await getBirthDate();
+    await fetchBirthDate();
 };
 
 async function changePage(page) {
-    if (isLoading.value) return;
-    await getBirthDate({ page, entries: entriesPerPage.value });
+    let filterValue = filter.value;
+    const urlData = { page, entries : entriesPerPage.value , ...filterValue };
+    await fetchBirthDate(urlData);
 }
 
 async function updateEntries(entries) {
-    await getBirthDate({ entries });
+    let filterValue = filter.value;
+    const urlData = { entries , ...filterValue };
+    await fetchBirthDate(urlData);
 }
 </script>
