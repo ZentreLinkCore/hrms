@@ -160,7 +160,7 @@ class EmployeeController extends Controller
     public function getEmployeeMasterlist(Request $request) {
         $id = $request->input('id');
         $position = $request->input('position');
-        $unit = $request->input('unit');
+        $unit = $request->input('units');
         $joblvl = $request->input('joblvl');
         $empstat = $request->input('empstat');
         $emptype = $request->input('emptype');

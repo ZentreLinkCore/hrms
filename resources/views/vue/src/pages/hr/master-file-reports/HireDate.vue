@@ -223,7 +223,7 @@ import * as XLSX from "xlsx";
 
 const data = ref([]);
 const isLoading = ref(false);
-const entriesPerPage = ref('10');
+const entriesPerPage = ref(10);
 
 const filter = ref({
     hiredfrom : '',
@@ -235,7 +235,7 @@ const filterOptions = ref({
     units : [],
 });
 
-async function getHiredDates(params = {}) {
+async function fetchHiredDates(params = {}) {
     isLoading.value = true;
 
     await axios.get("api/hr/hiredDate", { params }).then((res) => {
@@ -247,7 +247,7 @@ async function getHiredDates(params = {}) {
 }
 
 onMounted(async () => {
-    getHiredDates();
+    fetchHiredDates();
 });
 
 const printTable = () => {
@@ -266,7 +266,7 @@ const exportTable = () => {
     const table = document.getElementById("printTable");
 
     if (table) {
-        const workbook = XLSX.utils.table_to_book(table, { sheet: "Hired Dates" });
+        const workbook = XLSX.utils.table_to_book(table, { sheet: "hired_dates" });
         
         XLSX.writeFile(workbook, "hireddate.xlsx");
     } else {
@@ -298,11 +298,11 @@ async function handleSearch() {
     const urlData = {
         id: filter.value.employee,
         position: filter.value.position,
-        unit: filter.value.units,
+        units: filter.value.units,
         hiredfrom: filter.value.hiredfrom,
         hiredto: filter.value.hiredto
     };
-    await getHiredDates(urlData);
+    await fetchHiredDates(urlData);
 }
 
 async function handleReset() {
@@ -311,16 +311,19 @@ async function handleReset() {
     filter.value.units= '';
     filter.value.hiredfrom= '';
     filter.value.hiredto= '';
-    await getHiredDates();
+    await fetchHiredDates();
 };
 
 async function changePage(page) {
-    if (isLoading.value) return;
-    await getHiredDates({ page, entries: entriesPerPage.value });
+    let filterValue = filter.value;
+    const urlData = { page, entries : entriesPerPage.value , ...filterValue };
+    await fetchHiredDates(urlData);
 }
 
 async function updateEntries(entries) {
-    await getHiredDates({ entries });
+    let filterValue = filter.value;
+    const urlData = { entries , ...filterValue };
+    await fetchHiredDates(urlData);
 }
 
 </script>

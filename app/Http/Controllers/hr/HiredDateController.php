@@ -12,7 +12,7 @@ class HiredDateController extends Controller
     public function index(Request $request){
         $id = $request->input('id');
         $position = $request->input('position');
-        $unit = $request->input('unit');
+        $unit = $request->input('units');
         $hiredfrom = $request->input('hiredfrom');
         $hiredto = $request->input('hiredto');
         $entries = $request->input('entries', 10);
