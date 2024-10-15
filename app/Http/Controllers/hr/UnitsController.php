@@ -12,7 +12,7 @@ class UnitsController extends Controller
     public function index(Request $request) {
         $id = $request->input('id');
         $position = $request->input('position');
-        $unit = $request->input('unit');
+        $unit = $request->input('units');
         $entries = $request->input('entries', 10);
 
         $query = DB::table('vw_users_details')

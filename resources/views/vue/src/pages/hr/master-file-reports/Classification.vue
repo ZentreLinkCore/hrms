@@ -252,7 +252,7 @@ const exportTable = () => {
     const table = document.getElementById("printTable");
 
     if (table) {
-        const workbook = XLSX.utils.table_to_book(table, { sheet: "Classification" });
+        const workbook = XLSX.utils.table_to_book(table, { sheet: "bunits" });
         
         XLSX.writeFile(workbook, "classification.xlsx");
     } else {
@@ -284,7 +284,7 @@ async function handleSearch() {
     const urlData = {
         id: filter.value.employee,
         position: filter.value.position,
-        unit: filter.value.units,
+        units: filter.value.units,
     };
     await getBUnits(urlData);
 }
@@ -297,11 +297,14 @@ async function handleReset() {
 };
 
 async function changePage(page) {
-    if (isLoading.value) return;
-    await getBUnits({ page, entries: entriesPerPage.value });
+    let filterValue = filter.value;
+    const urlData = { page, entries : entriesPerPage.value , ...filterValue };
+    await getBUnits(urlData);
 }
 
 async function updateEntries(entries) {
-    await getBUnits({ entries });
+    let filterValue = filter.value;
+    const urlData = { entries , ...filterValue };
+    await getBUnits(urlData);
 }
 </script>
