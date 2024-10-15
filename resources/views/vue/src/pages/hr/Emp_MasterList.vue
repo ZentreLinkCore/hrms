@@ -68,7 +68,7 @@
                         </div>
                         <div class="d-flex">
                             <div class="d-flex align-items-center">
-                                <select v-model="entriesPerPage" @change="updateEntries" class="form-select form-select-sm">
+                                <select v-model="entriesPerPage" @change="updateEntries(entriesPerPage)" class="form-select form-select-sm">
                                     <option value="10">10</option>
                                     <option value="20">20</option>
                                     <option value="30">30</option>
@@ -161,21 +161,22 @@
                         <div class="row">
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <custom-select :options="filterEmployees" v-model="filter.employee" :placeholder="'Select Employee'" />
+                                    <custom-select :options="filterOptions.employees" v-model="filter.employee" :placeholder="'Select Employee'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <custom-select :options="filterPosition" v-model="filter.position" :placeholder="'Select Position'" />
+                                    <custom-select :options="filterOptions.positions" v-model="filter.position" :placeholder="'Select Position'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <custom-select :options="filterUnits" v-model="filter.units" :placeholder="'Select Classification'" />
+                                    <custom-select :options="filterOptions.units" v-model="filter.units" :placeholder="'Select Classification'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3"> 
+<<<<<<< HEAD
                                     <custom-select
                                     :options="[
                                             {value: '1', label: 'Active'},
@@ -184,16 +185,19 @@
                                         ]"
                                     v-model="filter.acc_stat"
                                     :placeholder="'Select Account Status'" />
+=======
+                                    <custom-select :options="{1:'Active', 2:'Inactive', 3:'Resign'}" v-model="filter.empstat" :placeholder="'Select Account Status'" />
+>>>>>>> 1a9a23d5e2575e2fff464c80fe7bfd5a052a9aac
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <custom-select :options="filterEmpType" v-model="filter.emptype" :placeholder="'Select Employment Type'" />
+                                    <custom-select :options="filterOptions.emptype" v-model="filter.emptype" :placeholder="'Select Employment Type'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <custom-select :options="filterJoblvl" v-model="filter.joblvl" :placeholder="'Select Job Level'" />
+                                    <custom-select :options="filterOptions.joblvl" v-model="filter.joblvl" :placeholder="'Select Job Level'" />
                                 </div>
                             </div>
                         </div>
@@ -284,42 +288,37 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from "vue";
+import { onMounted, reactive, ref } from "vue";
 import * as XLSX from "xlsx";
 // import jsPDF from "jspdf";  // Import jsPDF
 // import html2canvas from "html2canvas";  // Import html2canvas to capture HTML
 
 const data = ref([]);
 const isLoading = ref(false);
-const entriesPerPage = ref('10');
+const entriesPerPage = ref(10);
 
 const filter = ref([]);
-const filterEmployees = ref([]);
-const filterPosition = ref([]);
-const filterUnits = ref([]);
-const filterJoblvl = ref([]);
-const filterEmpType = ref([]);
-const totalItems = ref(0);
+const filterOptions = ref({
+    employees : [],
+    positions : [],
+    units : [],
+    emptype : [],
+    joblvl : [],
+});
 
-async function getEmployeeMasterlist(params = {}) {
+async function fetchEmployeeMasterlist(params = {}) {
     isLoading.value = true;
 
-    await axios.get("api/getEmployeeMasterlist", { params: { ...params, per_page: entriesPerPage.value } }).then((res) => {
+    await axios.get("api/hr/getEmployeeMasterlist", { params }).then((res) => {
         data.value = res.data.empmasterlists;
-        filterEmployees.value = res.data.filter.employees;
-        filterPosition.value = res.data.filter.positions;
-        filterUnits.value = res.data.filter.units;
-        filterJoblvl.value = res.data.filter.joblvl;
-        filterEmpType.value = res.data.filter.emptype;
-        totalItems.value = res.data.list.data;
-
+        filterOptions.value = res.data.filter;
         $("#searchFilter").modal("hide");
         isLoading.value = false;
     })
 }
 
 onMounted(async () => {
-    getEmployeeMasterlist();
+    fetchEmployeeMasterlist();
 });
 
 const printTable = () => {
@@ -387,9 +386,10 @@ async function handleSearch() {
         position: filter.value.position,
         unit: filter.value.units,
         joblvl: filter.value.joblvl,
+        empstat: filter.value.empstat,
         emptype: filter.value.emptype
     };
-    await getEmployeeMasterlist(urlData);
+    await fetchEmployeeMasterlist(urlData);
 }
 
 async function handleReset() {
@@ -398,11 +398,12 @@ async function handleReset() {
     filter.value.units = '';
     filter.value.joblvl = '';
     filter.value.emptype = '';
-    await getEmployeeMasterlist();
+    await fetchEmployeeMasterlist();
 };
 
 async function changePage(page) {
     if (isLoading.value) return;
+<<<<<<< HEAD
     const urlData = {
         id: filter.value.employee,
         position: filter.value.position,
@@ -423,5 +424,12 @@ async function updateEntries() {
         emptype: filter.value.emptype
     };
     await getEmployeeMasterlist({ ...urlData, per_page: entriesPerPage.value });
+=======
+    await fetchEmployeeMasterlist({ page, entries : entriesPerPage.value });
+}
+
+async function updateEntries(entries) {
+    await fetchEmployeeMasterlist({ entries });
+>>>>>>> 1a9a23d5e2575e2fff464c80fe7bfd5a052a9aac
 }
 </script>

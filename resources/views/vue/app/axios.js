@@ -17,7 +17,8 @@ const axiosInstance = axios.create({
     headers: {
         'X-Requested-With': 'XMLHttpRequest',
         'Accept': 'application/json',
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        'Content-Type': 'multipart/form-data'
     }
 });
 

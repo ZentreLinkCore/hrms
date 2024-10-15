@@ -71,7 +71,6 @@ class AccType extends Seeder
             ],
             [
                 'type' => 'Payroll',
-                'type' => 'Timekeeping',
                 'employees_portal_access' => 0,
                 'manager_portal_access' => 0,
                 'hr_portal_access' => 0,
@@ -83,7 +82,6 @@ class AccType extends Seeder
             ],
             [
                 'type' => 'Admin',
-                'type' => 'Timekeeping',
                 'employees_portal_access' => 0,
                 'manager_portal_access' => 0,
                 'hr_portal_access' => 0,

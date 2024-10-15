@@ -9,6 +9,7 @@ import { PerfectScrollbarPlugin } from 'vue3-perfect-scrollbar';
 import CustomSelect from '@/src/components/select/Select.vue';
 import Pagination from '@/src/components/Pagination.vue';
 import Spinner from "@/src/components/Spinner.vue";
+import VueTheMask from 'vue-the-mask';
 
 const app = createApp(App);
 
@@ -21,6 +22,8 @@ app.component('Spinner', Spinner);
 app.use(PerfectScrollbarPlugin, {
     componentName: 'Scrollbar'
 });
+
+app.use(VueTheMask);
 app.use(router);
 app.use(store);
 app.mount('#app');

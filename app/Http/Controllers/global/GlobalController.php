@@ -56,7 +56,10 @@ class GlobalController extends Controller
     
     // For Search/Filtering
     public static function getFilterEmployees() {
-        $employees = DB::table('vw_users_details')->select('id', 'empid', 'fullname')->get();
+        $employees = DB::table('vw_users_details')
+                      ->select('id', 'empid', 'fullname')
+                      ->where('id', '!=', 1)
+                      ->get();
 
         $filterEmployees = [];
         if(!empty($employees)){
@@ -144,6 +147,45 @@ class GlobalController extends Controller
         }
 
         return $filterShift;
+    }
+
+    public static function getFilterSite(){
+        $site = DB::table('site')->select('id', 'name')->get();
+
+        $filterSite = [];
+        if(!empty($site)){
+            foreach($site as $type){
+                $filterSite[$type->id] = $type->name;
+            }
+        }
+
+        return $filterSite;
+    }
+
+    public static function getFilterNationality(){
+        $nationality = DB::table('nationality')->select('id', 'name')->get();
+
+        $filterNationality = [];
+        if(!empty($nationality)){
+            foreach($nationality as $type){
+                $filterNationality[$type->id] = $type->name;
+            }
+        }
+
+        return $filterNationality;
+    }
+
+    public static function getFilterAccType(){
+        $acctype = DB::table('accesstype')->select('id', 'type')->where('id', '!=', 1)->get();
+
+        $FilterAccType = [];
+        if(!empty($acctype)){
+            foreach($acctype as $type){
+                $FilterAccType[$type->id] = $type->type;
+            }
+        }
+
+        return $FilterAccType;
     }
 
     public static function getFilterPayGroup(){

@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
-            $table->string('empid', 20);
+            $table->string('empid', 20)->unique();
             $table->string('fname');
             $table->string('lname');
             $table->string('mname')->nullable();
@@ -40,7 +40,7 @@ return new class extends Migration
             $table->string('per_code')->nullable();
             $table->string('civil_status')->nullable();
             $table->string('spouse')->nullable();
-            $table->string('citizenship')->nullable();
+            $table->integer('nationality')->nullable();
             $table->string('religion')->nullable();
             $table->string('bloodtype')->nullable();
             $table->integer('height_ft')->nullable();

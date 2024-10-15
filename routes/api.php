@@ -2,7 +2,11 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\global\GlobalController;
+use App\Http\Controllers\hr\BirthdateController;
+use App\Http\Controllers\hr\ContactController;
 use App\Http\Controllers\hr\EmployeeController;
+use App\Http\Controllers\hr\HiredDateController;
+use App\Http\Controllers\hr\UnitsController;
 use App\Http\Controllers\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -18,6 +22,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
     
     Route::get('/portalAccess', [GlobalController::class, 'portalAccess']);
     Route::get('/user', [UserController::class, 'index']);
+    Route::post('/logout', [AuthController::class, 'logout']);
 
     //Employee Controller
     Route::get('/employees', [EmployeeController::class, 'index']);

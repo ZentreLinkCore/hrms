@@ -172,6 +172,19 @@
     max-height: 200px;
 }
 
+.is-invalid {
+    border-bottom-color: rgba(var(--bs-danger-rgb)) !important;
+    animation: shake 0.3s ease;
+}
+
+@keyframes shake {
+    0% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    50% { transform: translateX(5px); }
+    75% { transform: translateX(-5px); }
+    100% { transform: translateX(0); }
+}
+
 @keyframes fadeIn {
     from {
         opacity: 0;
@@ -187,7 +200,7 @@
 
 <template>
     <div class="custom-select">
-        <div ref="dropdown" class="select-box" @click="handleClick">
+        <div ref="dropdown" class="select-box" :class="{ 'is-invalid': isError }" @click="handleClick">
             <span v-if="multiple">
                 <span v-if="selectedLabels.length > 0" class="selected-tags">
                     <span v-for="(label, index) in selectedLabels" :key="index" class="tag">
@@ -201,7 +214,7 @@
                 {{ selectedLabel || placeholder }}
             </span>
             <i v-if="selectedLabel" class="mdi mdi-close clear-icon" @click.stop="clearSelection"></i>
-            <i class="icon-lg mdi mdi-chevron-down arrow" :class="{ 'open': isOpen }"></i>
+            <i class="icon-lg mdi mdi-chevron-down arrow" :class="{ 'open': isOpen, 'text-danger': isError }"></i>
         </div>
         <transition name="fade">
             <div :class="['options', { 'options-hidden': !isOpen }]">
@@ -220,6 +233,7 @@
                 </div>
             </div>
         </transition>
+        <small v-if="isError" class="text-danger">{{ errorMessage }}</small>
     </div>
 </template>
 
@@ -242,10 +256,14 @@ const props = defineProps({
     placeholder: {
         type: String,
         default: ''
+    },
+    error: { 
+        default: ''
     }
+    
 });
 
-const emit = defineEmits(['update:modelValue', 'change']);
+const emit = defineEmits(['update:modelValue', 'change', 'clear-error']);
 
 const isOpen = ref(false);
 const searchTerm = ref('');
@@ -253,6 +271,9 @@ const selectedLabels = ref([]);
 const selectedLabel = ref('');
 const selectInput = ref(null);
 const dropdown = ref(null);
+
+const isError = computed(() => !!props.error);
+const errorMessage = computed(() => props.error);
 
 // Toggle dropdown visibility
 const toggleDropdown = () => {
@@ -285,15 +306,18 @@ const selectOption = (value, label) => {
         isOpen.value = false;
     }
 
+    emit('clear-error');
     emit('change', props.modelValue);
 };
 
 // Check if option is selected
 const isSelected = (value) => {
     if (props.multiple) {
-        return props.modelValue.some(v => Number(v) === Number(value));
+        return props.modelValue.some(v => {
+            return v === value || Number(v) === Number(value);
+        });
     }
-    return Number(props.modelValue) === Number(value);
+    return props.modelValue === value || Number(props.modelValue) === Number(value);
 };
 
 // Remove selection in multiple mode
@@ -331,6 +355,7 @@ const filteredOptions = computed(() => {
 
 // Watch for changes to modelValue to update the selected labels
 watch(() => props.modelValue, (newValue) => {
+
     if (props.multiple) {
         if (newValue && newValue.length > 0) {
             selectedLabels.value = Object.entries(optionsObject.value)
