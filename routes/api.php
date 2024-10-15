@@ -16,24 +16,28 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::post('/register', [AuthController::class, 'register']);
 
 Route::middleware(['auth:sanctum'])->group(function () {
-    Route::get('/roleChecker', [GlobalController::class, 'roleChecker']);
-
-    Route::post('/getHead', [EmployeeController::class, 'getHead']);
-    
     Route::get('/portalAccess', [GlobalController::class, 'portalAccess']);
     Route::get('/user', [UserController::class, 'index']);
     Route::post('/logout', [AuthController::class, 'logout']);
 
-    //Employee Controller
-    Route::get('/employees', [EmployeeController::class, 'index']);
-    Route::get('/getEmployeeDetails', [EmployeeController::class, 'getEmployeeDetails']);
-    Route::get('/getEmployeeMasterlist', [EmployeeController::class, 'getEmployeeMasterlist']);
-    Route::get('/getHiredDates', [EmployeeController::class, 'getHiredDates']);
-    Route::get('/getBirthdate', [EmployeeController::class, 'getBirthdate']);
-    Route::get('/getContacts', [EmployeeController::class, 'getContacts']);
-    Route::get('/getBUnits', [EmployeeController::class, 'getBUnits']);
-    Route::get('/getCompBen', [EmployeeController::class, 'getCompBen']);
-    Route::get('/getResigned', [EmployeeController::class, 'getResigned']);
+    //HR Controllers
+    Route::prefix('hr')->group(function(){
+        Route::get('/employees', [EmployeeController::class, 'index']);
+        Route::get('/getEmployeeDetails', [EmployeeController::class, 'getEmployeeDetails']);
+        Route::get('/getEmployeeMasterlist', [EmployeeController::class, 'getEmployeeMasterlist']);
 
-    Route::post('/logout', [AuthController::class, 'logout']);
+        Route::post('/getHead', [EmployeeController::class, 'getHead']);
+        Route::post('/site', [EmployeeController::class, 'site']);
+       
+        Route::post('/updateProfile', [EmployeeController::class, 'updateProfile']);
+        Route::post('/updateEmployeesDetails', [EmployeeController::class, 'updateEmployee']);
+
+        Route::get('/hiredDate', [HiredDateController::class, 'index']);
+
+        Route::get('/birthdate', [BirthdateController::class, 'index']);
+
+        Route::get('/contact', [ContactController::class, 'index']);
+        
+        Route::get('/unitList', [UnitsController::class, 'index']);
+    });
 });

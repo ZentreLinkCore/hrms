@@ -229,7 +229,7 @@ const filterOptions = ref({
     units : [],
 });
 
-async function getContacts(params = {}) {
+async function fetchContacts(params = {}) {
     isLoading.value = true;
 
     await axios.get("api/hr/contact", { params }).then((res) => {
@@ -241,7 +241,7 @@ async function getContacts(params = {}) {
 }
 
 onMounted(async () => {
-    getContacts();
+    fetchContacts();
 });
 
 const printTable = () => {
@@ -260,7 +260,7 @@ const exportTable = () => {
     const table = document.getElementById("printTable");
 
     if (table) {
-        const workbook = XLSX.utils.table_to_book(table, { sheet: "Contacts" });
+        const workbook = XLSX.utils.table_to_book(table, { sheet: "contacts" });
         
         XLSX.writeFile(workbook, "contact.xlsx");
     } else {
@@ -292,43 +292,27 @@ async function handleSearch() {
     const urlData = {
         id: filter.value.employee,
         position: filter.value.position,
-        unit: filter.value.units,
+        units: filter.value.units,
     };
-    await getContacts(urlData);
+    await fetchContacts(urlData);
 }
 
 async function handleReset() {
     filter.value.employee = '';
     filter.value.position = '';
     filter.value.units= '';
-    await getContacts();
+    await fetchContacts();
 };
 
 async function changePage(page) {
-    if (isLoading.value) return;
-<<<<<<< HEAD
-    const urlData = {
-        id: filter.value.employee,
-        position: filter.value.position,
-        unit: filter.value.units,
-    };
-    await getContacts({ ...urlData, page, per_page: entriesPerPage.value });
-}
-
-async function updateEntries() {
-    if (isLoading.value) return;
-    const urlData = {
-        id: filter.value.employee,
-        position: filter.value.position,
-        unit: filter.value.units,
-    };
-    await getContacts({ ...urlData, per_page: entriesPerPage.value });
-=======
-    await getContacts({ page, entries: entriesPerPage.value });
+    let filterValue = filter.value;
+    const urlData = { page, entries : entriesPerPage.value , ...filterValue };
+    await fetchContacts(urlData);
 }
 
 async function updateEntries(entries) {
-    await getContacts({ entries });
->>>>>>> 1a9a23d5e2575e2fff464c80fe7bfd5a052a9aac
+    let filterValue = filter.value;
+    const urlData = { entries , ...filterValue };
+    await fetchContacts(urlData);
 }
 </script>
