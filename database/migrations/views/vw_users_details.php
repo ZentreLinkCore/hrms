@@ -57,6 +57,7 @@ return new class extends Migration
                 b.empstat          AS emptype_id,
                 b.laborid          AS laborid,
                 b.joblvlid         AS idlvl,
+                b.paygrpid		   AS idpaygrp,
                 b.wshift           AS wshift_id,
                 b.wshifttype       AS wshifttype_id,
                 b.hdate            AS hire_date,

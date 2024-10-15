@@ -38,10 +38,11 @@
 <template>
     <div class="page-content">
         <!-- Render Spinner while loading -->
+        <Spinner :isVisible="isLoading"/>
         <nav class="page-breadcrumb">
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="#">Reports</a></li>
-                <li class="breadcrumb-item active"><a href="#">Masterfile Reports</a></li>
+                <li class="breadcrumb-item"><a href="#">Masterfile Reports</a></li>
                 <li class="breadcrumb-item active" aria-current="page">Contacts</li>
             </ol>
         </nav>
@@ -305,10 +306,29 @@ async function handleReset() {
 
 async function changePage(page) {
     if (isLoading.value) return;
+<<<<<<< HEAD
+    const urlData = {
+        id: filter.value.employee,
+        position: filter.value.position,
+        unit: filter.value.units,
+    };
+    await getContacts({ ...urlData, page, per_page: entriesPerPage.value });
+}
+
+async function updateEntries() {
+    if (isLoading.value) return;
+    const urlData = {
+        id: filter.value.employee,
+        position: filter.value.position,
+        unit: filter.value.units,
+    };
+    await getContacts({ ...urlData, per_page: entriesPerPage.value });
+=======
     await getContacts({ page, entries: entriesPerPage.value });
 }
 
 async function updateEntries(entries) {
     await getContacts({ entries });
+>>>>>>> 1a9a23d5e2575e2fff464c80fe7bfd5a052a9aac
 }
 </script>

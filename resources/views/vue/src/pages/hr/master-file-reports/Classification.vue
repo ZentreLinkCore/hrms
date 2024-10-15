@@ -38,6 +38,7 @@
 <template>
     <div class="page-content">
         <!-- Render Spinner while loading -->
+        <Spinner :isVisible="isLoading"/>
         <nav class="page-breadcrumb">
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="#">Reports</a></li>
@@ -183,7 +184,7 @@
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Job Level</th>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Position</th>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Classification</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;" >Superior</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Superior</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -297,10 +298,29 @@ async function handleReset() {
 
 async function changePage(page) {
     if (isLoading.value) return;
+<<<<<<< HEAD
+    const urlData = {
+        id: filter.value.employee,
+        position: filter.value.position,
+        unit: filter.value.units,
+    };
+    await getBUnits({ ...urlData, page, per_page: entriesPerPage.value });
+}
+
+async function updateEntries() {
+    if (isLoading.value) return;
+    const urlData = {
+        id: filter.value.employee,
+        position: filter.value.position,
+        unit: filter.value.units,
+    };
+    await getBUnits({ ...urlData, per_page: entriesPerPage.value });
+=======
     await getBUnits({ page, entries: entriesPerPage.value });
 }
 
 async function updateEntries(entries) {
     await getBUnits({ entries });
+>>>>>>> 1a9a23d5e2575e2fff464c80fe7bfd5a052a9aac
 }
 </script>

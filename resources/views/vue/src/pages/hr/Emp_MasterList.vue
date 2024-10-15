@@ -117,7 +117,7 @@
                                         <td style="text-align: center">{{ emp.joblvl }}</td>
                                         <td style="text-align: center">{{ emp.gender }}</td>
                                         <td style="text-align: center">{{ emp.position }}</td>
-                                        <td style="text-align: center"></td>
+                                        <td style="text-align: center">{{ emp.paygrp }}</td>
                                         <td style="text-align: center">{{ emp.hire_date }}</td>
                                         <td style="text-align: center">{{ emp.regular_date }}</td>
                                         <td style="text-align: center">{{ emp.separation_date }}</td>
