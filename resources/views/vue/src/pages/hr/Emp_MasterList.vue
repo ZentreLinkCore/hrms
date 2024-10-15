@@ -176,18 +176,7 @@
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3"> 
-<<<<<<< HEAD
-                                    <custom-select
-                                    :options="[
-                                            {value: '1', label: 'Active'},
-                                            {value: '2', label: 'Inactive'},
-                                            {value: '3', label: 'Resigned'}
-                                        ]"
-                                    v-model="filter.acc_stat"
-                                    :placeholder="'Select Account Status'" />
-=======
                                     <custom-select :options="{1:'Active', 2:'Inactive', 3:'Resign'}" v-model="filter.empstat" :placeholder="'Select Account Status'" />
->>>>>>> 1a9a23d5e2575e2fff464c80fe7bfd5a052a9aac
                                 </div>
                             </div>
                             <div class="col-sm-6">
@@ -403,33 +392,10 @@ async function handleReset() {
 
 async function changePage(page) {
     if (isLoading.value) return;
-<<<<<<< HEAD
-    const urlData = {
-        id: filter.value.employee,
-        position: filter.value.position,
-        unit: filter.value.units,
-        joblvl: filter.value.joblvl,
-        emptype: filter.value.emptype
-    };
-    await getEmployeeMasterlist({ ...urlData, page, per_page: entriesPerPage.value });
-}
-
-async function updateEntries() {
-    if (isLoading.value) return;
-    const urlData = {
-        id: filter.value.employee,
-        position: filter.value.position,
-        unit: filter.value.units,
-        joblvl: filter.value.joblvl,
-        emptype: filter.value.emptype
-    };
-    await getEmployeeMasterlist({ ...urlData, per_page: entriesPerPage.value });
-=======
     await fetchEmployeeMasterlist({ page, entries : entriesPerPage.value });
 }
 
 async function updateEntries(entries) {
     await fetchEmployeeMasterlist({ entries });
->>>>>>> 1a9a23d5e2575e2fff464c80fe7bfd5a052a9aac
 }
 </script>
