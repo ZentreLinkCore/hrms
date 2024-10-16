@@ -359,6 +359,7 @@
                                                         }"
                                                         v-model="edit.status"
                                                         :placeholder="'Select Employee Status'"
+                                                        @change="updateStatus()"
                                                         :error="error.status"
                                                         @clear-error="clearError('status')"
                                                     />
@@ -980,25 +981,29 @@
                                 <div class="row">
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="units" class="form-label">Classification</label>
+                                            <label for="units" class="form-label">Classification<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">{{ edit.unit || 'N/A' }}</p>
                                             <custom-select v-else
                                                 :options="options.classification" 
                                                 v-model="edit.unit_id"
                                                 :placeholder="'Select Classification'"
-                                                @change="changeUnit(edit.unit_id)">
-                                            </custom-select>
+                                                @change="changeUnit(edit.unit_id)"
+                                                :error="error.unit_id"
+                                                @clear-error="clearError('unit_id')"
+                                            />
                                         </div>
                                     </div>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="position" class="form-label">Position</label>
+                                            <label for="position" class="form-label">Position<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">{{ edit.position || 'N/A' }}</p>
                                             <custom-select v-else
                                                 :options="options.position" 
                                                 v-model="edit.pos_id"
-                                                :placeholder="'Select Position'">
-                                            </custom-select>
+                                                :placeholder="'Select Position'"
+                                                :error="error.pos_id"
+                                                @clear-error="clearError('pos_id')"
+                                            />
                                         </div>
                                     </div>
                                     <div class="col-md-6 mb-2">
@@ -1010,76 +1015,98 @@
                                     </div>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="emptype" class="form-label">Employment Type</label>
+                                            <label for="emptype" class="form-label">Employment Type<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">{{ edit.emptype || 'N/A' }}</p>
                                             <custom-select v-else
                                                 :options="options.empstat" 
                                                 v-model="edit.emptype_id"
-                                                :placeholder="'Select Type'">
-                                            </custom-select>
+                                                :placeholder="'Select Type'"
+                                                :error="error.emptype_id"
+                                                 @clear-error="clearError('emptype_id')"
+                                            />
                                         </div>
                                     </div>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="joblvl" class="form-label">Job Level</label>
+                                            <label for="joblvl" class="form-label">Job Level<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">{{ edit.joblvltype || 'N/A' }}</p>
                                             <custom-select v-else
                                                 :options="options.joblvl"
                                                 v-model="edit.idlvl"
-                                                :placeholder="'Select Job Level'">
-                                            </custom-select>
+                                                :placeholder="'Select Job Level'"
+                                                :error="error.idlvl"
+                                                @clear-error="clearError('idlvl')"
+                                            />
                                         </div>
                                     </div>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="workshift" class="form-label">Work Shift</label>
+                                            <label for="workshift" class="form-label">Work Shift<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">{{ edit.wshift || 'N/A' }}</p>
                                             <custom-select v-else
                                                 :options="options.wshift"
                                                 v-model="edit.wshift_id"
-                                                :placeholder="'Select Work Shift'">
-                                            </custom-select>
+                                                :placeholder="'Select Work Shift'"
+                                                :error="error.wshift_id"
+                                                @clear-error="clearError('wshift_id')"
+                                            />
                                         </div>
                                     </div>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="labortype" class="form-label">Labor Type</label>
+                                            <label for="labortype" class="form-label">Labor Type<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">{{ edit.labortype || 'N/A' }}</p>
-                                            <custom-select
-                                                v-else
+                                            <custom-select v-else
                                                 :options="options.labortypes"
                                                 v-model="edit.laborid"
-                                                :placeholder="'Select Labor'">
-                                            </custom-select>
-                                                                                        
+                                                :placeholder="'Select Labor'"
+                                                :error="error.laborid"
+                                                @clear-error="clearError('laborid')"
+                                            />                                         
                                         </div>
                                     </div>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="shifttype" class="form-label">Shift Type</label>
+                                            <label for="shifttype" class="form-label">Shift Type<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">{{ edit.wshifttype ||'N/A' }}</p>
                                             <custom-select v-else
                                                 :options="options.shifttype"
                                                 v-model="edit.wshifttype_id"
-                                                :placeholder="'Select Shift Type'">
-                                            </custom-select>
+                                                :placeholder="'Select Shift Type'"
+                                                :error="error.wshifttype_id"
+                                                @clear-error="clearError('wshifttype_id')"
+                                            />
                                         </div>
                                     </div>
-                                    <div class="col-md-4 mb-2">
+                                    <div :class="edit.status == 3 ? 'col-md-4' : 'col-md-6'" class="mb-2">
                                         <div class="form-group">
-                                            <label for="hdate" class="form-label">Hire Date</label>
+                                            <label for="hdate" class="form-label">Hire Date<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">{{ edit.hire_date || 'N/A' }}</p>
-                                            <flat-pickr type="text" v-model="edit.hire_date" class="form-control inline-bottom" v-else />
+                                            <flat-pickr v-else
+                                                type="text" 
+                                                v-model="edit.hire_date" 
+                                                :class="{'is-invalid': error.hire_date, 'inline-bottom': true}" 
+                                                class="form-control" 
+                                                @input="clearError('hire_date')" 
+                                            />
+                                            <small class="text-danger">{{ error.hire_date }}</small>
                                         </div>
                                     </div>
-                                    <div class="col-md-4 mb-2">
+                                    <div :class="edit.status == 3 ? 'col-md-4' : 'col-md-6'" class="mb-2">
                                         <div class="form-group">
-                                            <label for="rdate" class="form-label">Regularization Date</label>
+                                            <label for="rdate" class="form-label">Regularization Date<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">{{ edit.regular_date || 'N/A' }}</p>
-                                            <flat-pickr type="text" v-model="edit.regular_date" class="form-control inline-bottom" v-else />
+                                            <flat-pickr v-else
+                                                type="text" 
+                                                v-model="edit.regular_date" 
+                                                :class="{'is-invalid': error.regular_date, 'inline-bottom': true}" 
+                                                class="form-control" 
+                                                @input="clearError('regular_date')" 
+                                            />
+                                            <small class="text-danger">{{ error.regular_date }}</small>
                                         </div>
                                     </div>
-                                    <div class="col-md-4 mb-2">
+                                    <div class="col-md-4 mb-2" v-if="edit.status == 3">
                                         <div class="form-group">
                                             <label for="sdate" class="form-label">Separation Date</label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">{{ edit.separation_date || 'N/A' }}</p>
@@ -1089,14 +1116,16 @@
                                     <h4 class="card-title mt-3">Company Location</h4>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="company" class="form-label">Company</label>
+                                            <label for="company" class="form-label">Company<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabledAssignment">{{ edit.site_info.name }}</p>
                                             <custom-select v-else
                                                 :options="options.site"
                                                 v-model="edit.site"
                                                 :placeholder="'Select Site'"
-                                                @change="changeSite(edit.site)">
-                                            </custom-select>
+                                                @change="changeSite(edit.site)"
+                                                :error="error.site"
+                                                @clear-error="clearError('site')"
+                                            />
                                         </div>
                                     </div>
                                     <div class="col-md-6 mb-2">
@@ -1509,7 +1538,7 @@ async function fetchEmployeeDetails(){
 
     await axios.get("api/hr/getEmployeeDetails", { params }).then((res) => {
 
-        addrFlag.value = res.data.employee.addr_flag == 1 ? true : false;
+        addrFlag.value = res.data.employee.addr_flag == 1 ? 1 : 0;
         edit.value = res.data.employee;
         options.value = res.data.options;
         isLoading.value = false;
@@ -1626,132 +1655,186 @@ const computedAge = computed(() => {
 function validate() {
     let isValid = true;
 
-    if (!edit.value.empid) {
-        error.value.empid = 'Employee ID is required.';
-        isValid = false;
-    }
-
-    if (!edit.value.status) {
-        error.value.status = 'Employee Status is required.';
-        isValid = false;
-    }
-
-    if (!edit.value.access_type_id) {
-        error.value.access_type_id = 'Account Type is required.';
-        isValid = false;
-    }
-
-    if (!edit.value.salutation) {
-        error.value.salutation = 'Salutation is required.';
-        isValid = false;
-    }
-
-    if (!edit.value.fname) {
-        error.value.fname = 'Firstname is required.';
-        isValid = false;
-    }
-
-    if (!edit.value.lname) {
-        error.value.lname = 'Lastname is required.';
-        isValid = false;
-    }
-
-    if (!edit.value.gender) {
-        error.value.gender = 'Gender is required.';
-        isValid = false;
-    }
-
-    if (!edit.value.bdate) {
-        error.value.bdate = 'Birthdate is required.';
-        isValid = false;
-    }
-
-    if (!edit.value.civil_status) {
-        error.value.civil_status = 'Civil Status is required.';
-        isValid = false;
-    }
-
-    if (!edit.value.nationality) {
-        error.value.nationality = 'Nationality is required.';
-        isValid = false;
-    }
-
-    if (!edit.value.religion) {
-        error.value.religion = 'Religion is required.';
-        isValid = false;
-    }
-
-    if (!edit.value.addr_street) {
-        error.value.addr_street = 'Street is required.';
-        isValid = false;
-    }
-
-    if (!edit.value.addr_area) {
-        error.value.addr_area = 'Area is required.';
-        isValid = false;
-    }
-
-    if (!edit.value.addr_city) {
-        error.value.addr_city = 'City is required.';
-        isValid = false;
-    }
-
-    if (!edit.value.addr_prov) {
-        error.value.addr_prov = 'Province is required.';
-        isValid = false;
-    }
-
-    if (!edit.value.addr_code) {
-        error.value.addr_code = 'Code is required.';
-        isValid = false;
-    }
-
-    if(!edit.value.addr_flag){
-        if (!edit.value.per_street) {
-            error.value.per_street = 'Street is required.';
+    if(currentTab.value == 'personal'){
+        if (!edit.value.empid) {
+            error.value.empid = 'Employee ID is required.';
             isValid = false;
         }
 
-        if (!edit.value.per_area) {
-            error.value.per_area = 'Area is required.';
+        if (!edit.value.status) {
+            error.value.status = 'Employee Status is required.';
             isValid = false;
         }
 
-        if (!edit.value.per_city) {
-            error.value.per_city = 'City is required.';
+        if (!edit.value.access_type_id) {
+            error.value.access_type_id = 'Account Type is required.';
             isValid = false;
         }
 
-        if (!edit.value.per_prov) {
-            error.value.per_prov = 'Province is required.';
+        if (!edit.value.salutation) {
+            error.value.salutation = 'Salutation is required.';
             isValid = false;
         }
 
-        if (!edit.value.per_code) {
-            error.value.per_code = 'Code is required.';
+        if (!edit.value.fname) {
+            error.value.fname = 'Firstname is required.';
+            isValid = false;
+        }
+
+        if (!edit.value.lname) {
+            error.value.lname = 'Lastname is required.';
+            isValid = false;
+        }
+
+        if (!edit.value.gender) {
+            error.value.gender = 'Gender is required.';
+            isValid = false;
+        }
+
+        if (!edit.value.bdate) {
+            error.value.bdate = 'Birthdate is required.';
+            isValid = false;
+        }
+
+        if (!edit.value.civil_status) {
+            error.value.civil_status = 'Civil Status is required.';
+            isValid = false;
+        }
+
+        if (!edit.value.nationality) {
+            error.value.nationality = 'Nationality is required.';
+            isValid = false;
+        }
+
+        if (!edit.value.religion) {
+            error.value.religion = 'Religion is required.';
+            isValid = false;
+        }
+
+        if (!edit.value.addr_street) {
+            error.value.addr_street = 'Street is required.';
+            isValid = false;
+        }
+
+        if (!edit.value.addr_area) {
+            error.value.addr_area = 'Area is required.';
+            isValid = false;
+        }
+
+        if (!edit.value.addr_city) {
+            error.value.addr_city = 'City is required.';
+            isValid = false;
+        }
+
+        if (!edit.value.addr_prov) {
+            error.value.addr_prov = 'Province is required.';
+            isValid = false;
+        }
+
+        if (!edit.value.addr_code) {
+            error.value.addr_code = 'Code is required.';
+            isValid = false;
+        }
+
+        if(!edit.value.addr_flag){
+            if (!edit.value.per_street) {
+                error.value.per_street = 'Street is required.';
+                isValid = false;
+            }
+
+            if (!edit.value.per_area) {
+                error.value.per_area = 'Area is required.';
+                isValid = false;
+            }
+
+            if (!edit.value.per_city) {
+                error.value.per_city = 'City is required.';
+                isValid = false;
+            }
+
+            if (!edit.value.per_prov) {
+                error.value.per_prov = 'Province is required.';
+                isValid = false;
+            }
+
+            if (!edit.value.per_code) {
+                error.value.per_code = 'Code is required.';
+                isValid = false;
+            }
+        }
+
+        if (!edit.value.email) {
+            error.value.email = 'Email is required.';
+            isValid = false;
+        } else if (!/\S+@\S+\.\S+/.test(edit.value.email)) {
+            error.value.email = 'Email is invalid.';
+            isValid = false;
+        }
+
+        if (!edit.value.contact_number) {
+            error.value.contact_number = 'Contact is required.';
+            isValid = false;
+        }
+
+        if (!edit.value.contact_number) {
+            error.value.contact_number = 'Contact number is required.';
+            isValid = false;
+        } else if (edit.value.contact_number.length !== 11) {
+            error.value.contact_number = 'Contact number must be exactly 11 digits.';
             isValid = false;
         }
     }
 
-    if (!edit.value.email) {
-        error.value.email = 'Email is required.';
-        isValid = false;
-    } else if (!/\S+@\S+\.\S+/.test(edit.value.email)) {
-        error.value.email = 'Email is invalid.';
-        isValid = false;
-    }
+    if(currentTab.value == 'assignment'){
+        if (!edit.value.unit_id) {
+            error.value.unit_id = 'Unit is required.';
+            isValid = false;
+        }
 
-    if (!edit.value.contact_number) {
-        error.value.contact_number = 'Contact is required.';
-        isValid = false;
-    }
+        if (!edit.value.pos_id) {
+            error.value.pos_id = 'Position is required.';
+            isValid = false;
+        }
 
-    if (!edit.value.contact_number) {
-        error.value.contact_number = 'Contact number is required.';
-        isValid = false;
-    } else if (edit.value.contact_number.length !== 11) {
-        error.value.contact_number = 'Contact number must be exactly 11 digits.';
-        isValid = false;
+        if (!edit.value.emptype_id) {
+            error.value.emptype_id = 'Employment Type is required.';
+            isValid = false;
+        }
+
+        if (!edit.value.idlvl) {
+            error.value.idlvl = 'Joblevel is required.';
+            isValid = false;
+        }
+
+        if (!edit.value.wshift_id) {
+            error.value.wshift_id = 'Work Shift is required.';
+            isValid = false;
+        }
+
+        if (!edit.value.laborid) {
+            error.value.laborid = 'Labor is required.';
+            isValid = false;
+        }
+
+        if (!edit.value.wshifttype_id) {
+            error.value.wshifttype_id = 'Shift Type is required.';
+            isValid = false;
+        }
+
+        if (!edit.value.hire_date) {
+            error.value.hire_date = 'Hire date is required.';
+            isValid = false;
+        }
+
+        if (!edit.value.regular_date) {
+            error.value.regular_date = 'Regular date is required.';
+            isValid = false;
+        }
+
+        if (!edit.value.site) {
+            error.value.site = 'Site is required.';
+            isValid = false;
+        }
     }
 
     return isValid;
@@ -1798,6 +1881,53 @@ const onSubmit = async () => {
                 });
             }
         });
+    }
+};
+
+const updateStatus = async () => {
+    if (edit.value.status === 3) {
+        let selectedDate = null;
+
+        const { value: confirmed } = await Swal.fire({
+            title: "Select Separation date",
+            html: '<input type="text" id="flatpickr-input" class="swal2-input" placeholder="Select a date">',
+            confirmButtonText: 'Update Status',
+            didOpen: () => {
+                flatpickr(Swal.getPopup().querySelector('#flatpickr-input'), {
+                    dateFormat: "Y-m-d",
+                    onChange: (selectedDates, dateStr) => {
+                        selectedDate = dateStr;
+                    }
+                });
+            },
+            preConfirm: () => {
+                if (!selectedDate) {
+                    Swal.showValidationMessage("Please select a separation date");
+                }
+                return selectedDate;
+            }
+        });
+
+        if (confirmed) {
+            edit.value.currentTab = currentTab.value;
+            const params = {
+                'id' : edit.value.id,
+                'status' : edit.value.status,
+                'sdate' : confirmed,
+            }
+
+            axios.post("api/hr/updateEmployeesDetails", params).then((res) => {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Update Successful',
+                    text: 'Separation Date is '+confirmed,
+                    confirmButtonText: 'OK',
+                }).then(() => {
+                    isLoading.value = true;
+                    fetchEmployeeDetails();
+                });
+            });
+        }
     }
 };
 
