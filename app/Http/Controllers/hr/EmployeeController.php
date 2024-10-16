@@ -4,6 +4,7 @@ namespace App\Http\Controllers\hr;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\global\GlobalController;
+use App\Models\AccountJob;
 use App\Models\Unit;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -281,6 +282,13 @@ class EmployeeController extends Controller
     }
 
     public function updateEmployee(Request $request){
+        if(isset($request->status) && $request->status == 3){
+           $status = User::where('id', $request->id)->update(['status' => $request->status]);
+           if($status){
+                AccountJob::where('userid', $request->id)->update(['sdate' => $request->sdate]);
+           }
+        }
+
         if($request->currentTab === 'personal'){
             $validator = Validator::make($request->all(), [
                 'email' => ['required', 'email', Rule::unique('users', 'email')->ignore($request->id),],
@@ -333,6 +341,24 @@ class EmployeeController extends Controller
                     ]
                 );
             }
+        }
+
+        if($request->currentTab === 'assignment'){
+            AccountJob::where('userid', $request->id)->update(
+                [
+                    'unitid' => $request->unit_id,
+                    'posid' => $request->pos_id,
+                    'empstat' => $request->emptype_id,
+                    'joblvlid' => $request->idlvl,
+                    'wshift' => $request->wshift_id,
+                    'laborid' => $request->laborid,
+                    'wshifttype' => $request->wshifttype_id,
+                    'hdate' => $request->hire_date,
+                    'rdate' => $request->regular_date,
+                    'sdate' => $request->separation_date,
+                    'site' => $request->site,
+                ]
+            );
         }
 
         return response()->json([
