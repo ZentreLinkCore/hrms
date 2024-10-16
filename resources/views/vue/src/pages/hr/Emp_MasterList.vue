@@ -391,11 +391,14 @@ async function handleReset() {
 };
 
 async function changePage(page) {
-    if (isLoading.value) return;
-    await fetchEmployeeMasterlist({ page, entries : entriesPerPage.value });
+    let filterValue = filter.value;
+    const urlData = { page, entries : entriesPerPage.value , ...filterValue };
+    await fetchEmployeeMasterlist(urlData);
 }
 
 async function updateEntries(entries) {
-    await fetchEmployeeMasterlist({ entries });
+    let filterValue = filter.value;
+    const urlData = { entries , ...filterValue };
+    await fetchEmployeeMasterlist(urlData);
 }
 </script>
