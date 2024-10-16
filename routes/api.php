@@ -8,6 +8,7 @@ use App\Http\Controllers\hr\EmployeeController;
 use App\Http\Controllers\hr\HiredDateController;
 use App\Http\Controllers\hr\UnitsController;
 use App\Http\Controllers\hr\CompAndBenefitsController;
+use App\Http\Controllers\hr\ResignedController;
 use App\Http\Controllers\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -42,5 +43,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::get('/unitList', [UnitsController::class, 'index']);
 
         Route::get('/compensationAndBenefits', [CompAndBenefitsController::class, 'index']);
+
+        Route::get('/resignee', [ResignedController::class, 'index']);
     });
 });

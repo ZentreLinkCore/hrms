@@ -212,54 +212,6 @@ class EmployeeController extends Controller
         ], 200);
     }
 
-    public function getResigned(Request $request) {
-        $id = $request->input('id');
-        $position = $request->input('position');
-        $unit = $request->input('unit');
-        $perPage = $request->input('per_page', 10);
-
-        $query = DB::table('vw_users_details')
-                    ->select('empid', 'fullname', 'idlvl', 'unit_id', 'pos_id', 'hire_date', 'separation_date')
-                    ->where('status', 3);
-        if (isset($id)) {
-            $query->where('id', $id);
-        }
-        if (isset($position)) {
-            $query->where('pos_id', $position);
-        }
-        if (isset($unit)) {
-            $query->where('unit_id', $unit);
-        }
-
-        $resigned = $query->paginate($perPage);
-
-        $joblvl = GlobalController::getFilterJoblvl();
-        $classifications = GlobalController::getFilterUnits();
-        $positions = GlobalController::getFilterPosition();
-
-        foreach($resigned as $resignee) {
-            if (isset($resignee->idlvl)) {
-                $resignee->joblvl = $joblvl[$resignee->idlvl];
-            }
-            if (isset($resignee->unit_id)) {
-                $resignee->bunits = $classifications[$resignee->unit_id];
-            }
-            if (isset($resignee->pos_id)) {
-                $resignee->position = $positions[$resignee->pos_id];
-            }
-        }
-
-        $filter['employees'] = GlobalController::getFilterResignee();
-        $filter['positions'] = GlobalController::getFilterPosition();
-        $filter['units'] = GlobalController::getFilterUnits();
-
-        return response()->json([
-            'list' => $resigned->total(),
-            'resigned' => $resigned,
-            'filter' => $filter,
-        ]);
-    }
-
     // public function getHead(Request $request){
     //     $head = Unit::selectRaw("CONCAT(users.fname, ' ', users.lname) as head")
     //                 ->leftJoin('users', 'units.idhead', '=', 'users.id')
