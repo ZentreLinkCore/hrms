@@ -23,6 +23,7 @@ use Database\Seeders\Shift\Shift;
 use Database\Seeders\User\Users;
 use Database\Seeders\Labor\Labortype;
 use Database\Seeders\PayGroup\PayGroup;
+use Database\Seeders\Timesheet\Timesheet;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -52,6 +53,7 @@ class DatabaseSeeder extends Seeder
             Region::class,
             UpdateWshift::class,
             PayGroup::class,
+            Timesheet::class,
         ]);
     }
 }

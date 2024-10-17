@@ -41,6 +41,7 @@
         <Spinner :isVisible="isLoading"/>
         <nav class="page-breadcrumb">
             <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="#">HR ACCESS</a></li>
                 <li class="breadcrumb-item"><a href="#">Reports</a></li>
                 <li class="breadcrumb-item"><a href="#">Masterfile Reports</a></li>
                 <li class="breadcrumb-item active" aria-current="page">Daily Temperature</li>
@@ -77,23 +78,23 @@
                             </div>
                         </div>
                         <div class="table-responsive">
-                            <table class="table table-striped">
+                            <table class="table table-hover">
                                 <thead>
                                     <tr>
-                                        <th>EmpID</th>
-                                        <th>Employee Name</th>
-                                        <th>Classification</th>
-                                        <th>Date</th>
-                                        <th>Temperature</th>
+                                        <th class="custom-th sticky-column">EmpID</th>
+                                        <th class="custom-th sticky-column">Employee Name</th>
+                                        <th class="custom-th">Classification</th>
+                                        <th class="custom-th">Date</th>
+                                        <th class="custom-th">Temperature</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr>
-                                        <td>0001</td>
-                                        <td>Test, Admin D.</td>
-                                        <td>Software</td>
-                                        <td>January 01, 2024</td>
-                                        <td>36.5°C</td> 
+                                    <tr v-for="dt in data.data" :key="dt.id">
+                                        <td class="sticky-column">{{ dt.empid }}</td>
+                                        <td class="sticky-column">{{ dt.fullname }}</td>
+                                        <td>{{ dt.bunits }}</td>
+                                        <td>{{ dt.date }}</td>
+                                        <td>{{ dt.temp }}°C</td> 
                                     </tr>
                                 </tbody>
                             </table>
@@ -130,12 +131,29 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/boxicons/2.1.0/css/boxicons.min.css" integrity="sha512-pVCM5+SN2+qwj36KonHToF2p1oIvoU3bsqxphdOIWMYmgr4ZqD3t5DjKvvetKhXGc/ZG5REYTT6ltKfExEei/Q==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
 <script setup>
-import { ref } from "vue";
+import { onMounted, ref } from "vue";
 import * as XLSX from "xlsx";
 // import jsPDF from "jspdf";  // Import jsPDF
 // import html2canvas from "html2canvas";  // Import html2canvas to capture HTML
 
+const data = ref([]);
+const isLoading = ref(false);
 const entriesPerPage = ref('10');
+
+async function getDailyTemp(params = {}) {
+    isLoading.value = true;
+
+    await axios.get("api/hr/dailyTemperature", { params }).then((res) => {
+        data.value = res.data.dailytemp;
+        // filterOptions.value = res.data.filter;
+        $("#searchFilter").modal("hide");
+        isLoading.value = false;
+    })
+}
+
+onMounted(async () => {
+    getDailyTemp();
+});
 
 const printTable = () => {
   const printContent = document.getElementById('printTable');
