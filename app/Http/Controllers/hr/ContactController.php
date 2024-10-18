@@ -30,6 +30,8 @@ class ContactController extends Controller
 
         $contacts = $query->paginate($entries);
 
+        $columnNames = ['empid', 'fullname', 'idlvl', 'unit_id', 'pos_id', 'address', 'contact_number', 'email'];
+
         $joblvl = GlobalController::getFilterJoblvl();
         $classifications = GlobalController::getFilterUnits();
         $positions = GlobalController::getFilterPosition();
@@ -54,6 +56,7 @@ class ContactController extends Controller
             'list' => $contacts->total(),
             'contact' => $contacts,
             'filter' => $filter,
+            'column' => count($columnNames),
         ]);
     }
 }

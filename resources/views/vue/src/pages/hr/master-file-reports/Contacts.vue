@@ -83,7 +83,6 @@
                             <table class="table table-hover">
                                 <thead>
                                     <tr>
-                                        <th class="custom-th sticky-column">#</th>
                                         <th class="custom-th sticky-column">EmpID</th>
                                         <th class="custom-th sticky-column">Employee Name</th>
                                         <th class="custom-th">Job Level</th>
@@ -94,9 +93,11 @@
                                         <th class="custom-th">Email</th>
                                     </tr>
                                 </thead>
-                                <tbody>
-                                    <tr v-for="(c, index) in data.data" :key="c.id">
-                                        <td class="sticky-column">{{ index + 1 }}</td>
+                                <tbody class="table-group-divider">
+                                    <tr v-if="totalItems == 0">
+                                        <td :colspan="columnCount" style="text-align: center">"No Data Found"</td>
+                                    </tr>
+                                    <tr v-for="c in data.data" :key="c.id">
                                         <td class="sticky-column">{{ c.empid }}</td>
                                         <td class="sticky-column">{{ c.fullname }}</td>
                                         <td>{{ c.joblvl }}</td>
@@ -223,6 +224,9 @@ const data = ref([]);
 const isLoading = ref(false);
 const entriesPerPage = ref('10');
 
+const totalItems = ref([]);
+const columnCount = ref([]);
+
 const filter = ref([]);
 const filterOptions = ref({
     employees : [],
@@ -236,6 +240,8 @@ async function fetchContacts(params = {}) {
     await axios.get("api/hr/contact", { params }).then((res) => {
         data.value = res.data.contact;
         filterOptions.value = res.data.filter;
+        totalItems.value = res.data.list;
+        columnCount.value = res.data.column;
         $("#searchFilter").modal("hide");
         isLoading.value = false;
     })

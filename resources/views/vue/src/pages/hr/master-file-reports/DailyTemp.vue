@@ -61,7 +61,9 @@
                                     <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printTable"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
                                     <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTable"><span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel</a>
                                     <!-- <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportToPDF"><span class="mdi mdi-file-pdf-box"></span> &nbsp; Export to PDF</a> -->
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><span class="mdi mdi-magnify"></span> &nbsp; Search</a>
+                                    <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#searchFilter">
+                                        <span class="mdi mdi-magnify"></span> &nbsp; Search
+                                    </a>
                                 </div>
                             </div>
                         </div>
@@ -89,6 +91,9 @@
                                     </tr>
                                 </thead>
                                 <tbody>
+                                    <tr v-if="totalItems == 0">
+                                        <td :colspan="columnCount" style="text-align: center">"No Data Found"</td>
+                                    </tr>
                                     <tr v-for="dt in data.data" :key="dt.id">
                                         <td class="sticky-column">{{ dt.empid }}</td>
                                         <td class="sticky-column">{{ dt.fullname }}</td>
@@ -103,27 +108,104 @@
                 </div>
             </div>
         </div>
-        <div class="row g-0 align-items-center pb-4">
-            <div class="col-sm-6">
-                <div><p class="mb-sm-0">Showing 1 to 10 of 57 entries</p></div>
-            </div>
-            <div class="col-sm-6">
-                <div class="float-sm-end">
-                    <ul class="pagination mb-sm-0">
-                        <li class="page-item disabled">
-                            <a href="#" class="page-link"><i class="mdi mdi-chevron-left"></i></a>
-                        </li>
-                        <li class="page-item active"><a href="#" class="page-link">1</a></li>
-                        <li class="page-item"><a href="#" class="page-link">2</a></li>
-                        <li class="page-item"><a href="#" class="page-link">3</a></li>
-                        <li class="page-item"><a href="#" class="page-link">4</a></li>
-                        <li class="page-item"><a href="#" class="page-link">5</a></li>
-                        <li class="page-item">
-                            <a href="#" class="page-link"><i class="mdi mdi-chevron-right"></i></a>
-                        </li>
-                    </ul>
+        
+        <!-- Pagination -->
+        <Pagination
+            :data="{ from: data.from, to: data.to, total: data.total }"
+            :currentPage="data.current_page || 1"
+            :totalPages="data.last_page || 1"
+            :limit="3"
+            :isLoading="isLoading"
+            @page-changed="changePage"
+        />
+
+        <!-- Search Modal -->
+        <div class="modal fade" id="searchFilter" tabindex="-1" aria-labelledby="searchFilterLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="searchFilterLabel">Search : Daily Temperature</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <div class="mb-3">
+                                    <custom-select :options="filterOptions.employees" v-model="filter.employee" :placeholder="'Select Employee'" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <custom-select :options="filterOptions.positions" v-model="filter.position" :placeholder="'Select Position'" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <custom-select :options="filterOptions.units" v-model="filter.units" :placeholder="'Select Classification'" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <flat-pickr type="text" v-model="filter.datefrom" class="form-control inline-bottom" :placeholder="'Date From'" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <flat-pickr type="text" v-model="filter.dateto" class="form-control inline-bottom" :placeholder="'Date To'" />
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary btn-icon-text btn-danger" @click="handleReset">
+                        <i class="btn-icon-prepend" data-feather="refresh-ccw"></i>
+                        Reset
+                    </button>
+                    <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="handleSearch">
+                        <i class="btn-icon-prepend" data-feather="search"></i>
+                        Search
+                    </button>
+                </div>
                 </div>
             </div>
+        </div>
+
+        <!-- For Print / Export / PDF -->
+        <div id="printTable" class="print-only">
+            <div style="font-family: Verdana, Geneva, Tahoma, sans-serif; border-bottom: 2px solid black;">
+                <p style="text-align: center; font-size: 20px; text-decoration: underline; font-weight: 600;">
+                    Start Up Builder Software Solutions Inc.
+                    <span style="font-size: 11px; font-weight: bold; text-align: left; text-decoration: none;"></span><br>
+                </p>
+                <p style="text-align: center; font-size: 16px;  margin-top: -21px;">
+                    Mandaue City Cebu
+                </p><br>
+                <p style="font-weight: 600; font-size: 16px;">
+                    Daily Temperature Report
+                </p>
+            </div><br>
+            <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
+                <thead>
+                    <tr>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 80px;">EmpID</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Employee Name</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Classification</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Date</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Temperature</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="dt in data.data" :key="dt.id">
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ dt.empid }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ dt.fullname }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ dt.bunits }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ dt.date }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ dt.temp }}</td>
+                    </tr>
+                </tbody>
+            </table>
         </div>
     </div>
 </template>
@@ -140,12 +222,26 @@ const data = ref([]);
 const isLoading = ref(false);
 const entriesPerPage = ref('10');
 
+const totalItems = ref([]);
+const columnCount = ref([]);
+const filter = ref({
+    datefrom : '',
+    dateto : '',
+});
+const filterOptions = ref({
+    employees : [],
+    positions : [],
+    units : [],
+});
+
 async function getDailyTemp(params = {}) {
     isLoading.value = true;
 
     await axios.get("api/hr/dailyTemperature", { params }).then((res) => {
         data.value = res.data.dailytemp;
-        // filterOptions.value = res.data.filter;
+        filterOptions.value = res.data.filter;
+        totalItems.value = res.data.list;
+        columnCount.value = res.data.column;
         $("#searchFilter").modal("hide");
         isLoading.value = false;
     })
@@ -199,4 +295,35 @@ const exportTable = () => {
 //     });
 // };
 
+async function handleSearch() {
+    const urlData = {
+        id: filter.value.employee,
+        position: filter.value.position,
+        units: filter.value.units,
+        datefrom: filter.value.datefrom,
+        dateto: filter.value.dateto
+    };
+    await getDailyTemp(urlData);
+}
+
+async function handleReset() {
+    filter.value.employee = '';
+    filter.value.position = '';
+    filter.value.units = '';
+    filter.value.datefrom = '';
+    filter.value.dateto = '';
+    await getDailyTemp();
+};
+
+async function changePage(page) {
+    let filterValue = filter.value;
+    const urlData = { page, entries : entriesPerPage.value , ...filterValue };
+    await getDailyTemp(urlData);
+}
+
+async function updateEntries() {
+    let filterValue = filter.value;
+    const urlData = { entries , ...filterValue };
+    await getDailyTemp(urlData);
+}
 </script>

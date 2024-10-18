@@ -165,6 +165,9 @@ class EmployeeController extends Controller
         
         $empmasterlists = $query->paginate($perPage);
 
+        $columnNames = ['empid', 'lname', 'fname', 'mname', 'contact_number', 'status', 'idlvl', 'idpaygrp', 'gender', 'pos_id', 'hire_date', 'regular_date',
+                        'separation_date', 'unit_id', 'years_of_service', 'tin_no', 'sss_no', 'philhealth_no', 'hdmf_no', 'bank_acc_no', 'emptype_id', 'status'];
+
         $joblvls = GlobalController::getFilterJoblvl();
         $positions = GlobalController::getFilterPosition();
         $classifications = GlobalController::getFilterUnits();
@@ -209,6 +212,7 @@ class EmployeeController extends Controller
             'list' => $empmasterlists->total(),
             'empmasterlists' => $empmasterlists,
             'filter' => $filter,
+            'column' => count($columnNames),
         ], 200);
     }
 

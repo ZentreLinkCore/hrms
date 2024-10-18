@@ -84,7 +84,6 @@
                             <table class="table table-hover">
                                 <thead>
                                     <tr>
-                                        <th class="custom-th sticky-column">#</th>
                                         <th class="custom-th sticky-column">EmpID</th>
                                         <th class="custom-th sticky-column">Employee Name</th>
                                         <th class="custom-th">Job Level</th>
@@ -93,9 +92,11 @@
                                         <th class="custom-th">Birth Date</th>
                                     </tr>
                                 </thead>
-                                <tbody v-for="(bd, index) in data.data" :key="bd.id">
-                                    <tr>
-                                        <td class="sticky-column">{{ index + 1 }}</td>
+                                <tbody class="table-group-divider">
+                                    <tr v-if="totalItems == 0">
+                                        <td :colspan="columnCount" style="text-align: center">"No Data Found"</td>
+                                    </tr>
+                                    <tr v-for="bd in data.data" :key="bd.id">
                                         <td class="sticky-column">{{ bd.empid }}</td>
                                         <td class="sticky-column">{{ bd.fullname }}</td>
                                         <td class="sticky-column">{{ bd.joblvl }}</td>
@@ -224,6 +225,9 @@ const data = ref([]);
 const isLoading = ref(false);
 const entriesPerPage = ref(10);
 
+const totalItems = ref([]);
+const columnCount = ref([]);
+
 const filter = ref({
     bdatefrom : '',
     bdateto : ''
@@ -240,6 +244,8 @@ async function fetchBirthDate(params = {}) {
     await axios.get("api/hr/birthdate", { params }).then((res) => {
         data.value = res.data.birthdate;
         filterOptions.value = res.data.filter;
+        totalItems.value = res.data.list;
+        columnCount.value = res.data.column;
 
         $("#searchFilter").modal("hide");
         isLoading.value = false;

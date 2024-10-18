@@ -35,6 +35,8 @@ class BirthdateController extends Controller
 
         $birthdates = $query->paginate($entries);
 
+        $columnNames = ['empid', 'fullname', 'idlvl', 'unit_id', 'pos_id', 'bdate'];
+
         $joblvl = GlobalController::getFilterJoblvl();
         $classifications = GlobalController::getFilterUnits();
         $positions = GlobalController::getFilterPosition();
@@ -59,6 +61,7 @@ class BirthdateController extends Controller
             'list' => $birthdates->total(),
             'birthdate' => $birthdates,
             'filter' => $filter,
+            'column' => count($columnNames),
         ]);
     }
 }

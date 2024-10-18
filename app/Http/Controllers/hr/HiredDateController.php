@@ -36,6 +36,8 @@ class HiredDateController extends Controller
 
         $hireddates = $query->paginate($entries);
 
+        $columnNames = ['empid', 'fullname', 'hire_date', 'idlvl', 'unit_id', 'pos_id'];
+
         $joblvl = GlobalController::getFilterJoblvl();
         $classifications = GlobalController::getFilterUnits();
         $positions = GlobalController::getFilterPosition();
@@ -60,6 +62,7 @@ class HiredDateController extends Controller
             'list' => $hireddates->total(),
             'hireddates' => $hireddates,
             'filter' => $filter,
+            'column' => count($columnNames),
         ], 200);
     }
 }
