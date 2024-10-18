@@ -15,8 +15,10 @@ class ContactController extends Controller
         $unit = $request->input('units');
         $entries = $request->input('entries', 10);
 
+        $selectedColumns = ['empid', 'fullname', 'idlvl', 'unit_id', 'pos_id', 'address', 'contact_number', 'email'];
+
         $query = DB::table('vw_users_details')
-                    ->select('empid', 'fullname', 'idlvl', 'unit_id', 'pos_id', 'address', 'contact_number', 'email')
+                    ->select($selectedColumns)
                     ->where('id', '!=', 1);;
         if (isset($id)) {
             $query->where('id', $id);
@@ -29,8 +31,6 @@ class ContactController extends Controller
         }
 
         $contacts = $query->paginate($entries);
-
-        $columnNames = ['empid', 'fullname', 'idlvl', 'unit_id', 'pos_id', 'address', 'contact_number', 'email'];
 
         $joblvl = GlobalController::getFilterJoblvl();
         $classifications = GlobalController::getFilterUnits();
@@ -56,7 +56,7 @@ class ContactController extends Controller
             'list' => $contacts->total(),
             'contact' => $contacts,
             'filter' => $filter,
-            'column' => count($columnNames),
+            'column' => count($selectedColumns),
         ]);
     }
 }

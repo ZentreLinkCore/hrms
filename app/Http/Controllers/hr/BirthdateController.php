@@ -17,9 +17,10 @@ class BirthdateController extends Controller
         $bdateto = $request->input('bdateto');
         $entries = $request->input('entries', 10);
 
+        $selectedColumns = ['empid', 'fullname', 'idlvl', 'unit_id', 'pos_id', 'bdate'];
+
         $query = DB::table('vw_users_details')
-                ->select('empid', 'fullname', 'idlvl', 'unit_id', 'pos_id', 'bdate')
-                ->where('id', '!=', 1);
+                ->select($selectedColumns)->where('id', '!=', 1);
         if (isset($id)) {
             $query->where('id', $id);
         }
@@ -34,8 +35,6 @@ class BirthdateController extends Controller
         }
 
         $birthdates = $query->paginate($entries);
-
-        $columnNames = ['empid', 'fullname', 'idlvl', 'unit_id', 'pos_id', 'bdate'];
 
         $joblvl = GlobalController::getFilterJoblvl();
         $classifications = GlobalController::getFilterUnits();
@@ -61,7 +60,7 @@ class BirthdateController extends Controller
             'list' => $birthdates->total(),
             'birthdate' => $birthdates,
             'filter' => $filter,
-            'column' => count($columnNames),
+            'column' => count($selectedColumns),
         ]);
     }
 }

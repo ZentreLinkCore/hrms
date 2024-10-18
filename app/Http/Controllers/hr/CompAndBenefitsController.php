@@ -15,8 +15,10 @@ class CompAndBenefitsController extends Controller
         $unit = $request->input('units');
         $entries = $request->input('entries', 10);
 
+        $selectedColumns = ['empid', 'fullname', 'idlvl', 'unit_id', 'pos_id', 'hire_date', 'regular_date', 'salary'];
+
         $query = DB::table('vw_users_details')
-                    ->select('empid', 'fullname', 'idlvl', 'unit_id', 'pos_id', 'hire_date', 'regular_date', 'salary')
+                    ->select($selectedColumns)
                     ->where('id', '!=', 1);
         if (isset($id)) {
             $query->where('id', $id);
@@ -54,6 +56,7 @@ class CompAndBenefitsController extends Controller
             'list' => $compbenefits->total(),
             'compbenefits' => $compbenefits,
             'filter' => $filter,
+            'column' => count($selectedColumns),
         ]);
     }
 }

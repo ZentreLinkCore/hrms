@@ -17,9 +17,10 @@ class HiredDateController extends Controller
         $hiredto = $request->input('hiredto');
         $entries = $request->input('entries', 10);
 
+        $selectedColumns = ['empid', 'fullname', 'hire_date', 'idlvl', 'unit_id', 'pos_id'];
+
         $query = DB::table('vw_users_details')
-                ->select('empid', 'fullname', 'hire_date', 'idlvl', 'unit_id', 'pos_id')
-                ->where('id', '!=', 1);
+                ->select($selectedColumns)->where('id', '!=', 1);
 
         if (isset($id)) {
             $query->where('id', $id);
@@ -35,8 +36,6 @@ class HiredDateController extends Controller
         }
 
         $hireddates = $query->paginate($entries);
-
-        $columnNames = ['empid', 'fullname', 'hire_date', 'idlvl', 'unit_id', 'pos_id'];
 
         $joblvl = GlobalController::getFilterJoblvl();
         $classifications = GlobalController::getFilterUnits();
@@ -62,7 +61,7 @@ class HiredDateController extends Controller
             'list' => $hireddates->total(),
             'hireddates' => $hireddates,
             'filter' => $filter,
-            'column' => count($columnNames),
+            'column' => count($selectedColumns),
         ], 200);
     }
 }

@@ -17,8 +17,10 @@ class ResignedController extends Controller
         $resignto = $request->input('resignto');
         $perPage = $request->input('per_page', 10);
 
+        $selectedColumns = ['empid', 'fullname', 'idlvl', 'unit_id', 'pos_id', 'hire_date', 'separation_date'];
+
         $query = DB::table('vw_users_details')
-                    ->select('empid', 'fullname', 'idlvl', 'unit_id', 'pos_id', 'hire_date', 'separation_date')
+                    ->select($selectedColumns)
                     ->where('status', 3)
                     ->where('id', '!=', 1);
         if (isset($id)) {
@@ -60,6 +62,7 @@ class ResignedController extends Controller
             'list' => $resigned->total(),
             'resigned' => $resigned,
             'filter' => $filter,
+            'column' => count($selectedColumns),
         ]);
     }
 }

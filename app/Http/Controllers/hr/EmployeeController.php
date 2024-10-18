@@ -142,10 +142,11 @@ class EmployeeController extends Controller
         $emptype = $request->input('emptype');
         $perPage = $request->input('per_page', 10);
 
+        $selectedColumn = ['empid', 'lname', 'fname', 'mname', 'contact_number', 'status', 'idlvl', 'idpaygrp', 'gender', 'pos_id', 'hire_date', 'regular_date',
+                            'separation_date', 'unit_id', 'years_of_service', 'tin_no', 'sss_no', 'philhealth_no', 'hdmf_no', 'bank_acc_no', 'emptype_id', 'status'];
+
         $query = DB::table('vw_users_details')
-                ->select('empid', 'lname', 'fname', 'mname', 'contact_number', 'status', 'idlvl', 'idpaygrp', 'gender', 'pos_id', 'hire_date', 'regular_date',
-                        'separation_date', 'unit_id', 'years_of_service', 'tin_no', 'sss_no', 'philhealth_no', 'hdmf_no', 'bank_acc_no', 'emptype_id', 'status')
-                        ->where('id', '!=', 1);;
+                ->select($selectedColumn)->where('id', '!=', 1);;
 
         if (isset($id)) {
             $query->where('id', $id);
@@ -164,9 +165,6 @@ class EmployeeController extends Controller
         }
         
         $empmasterlists = $query->paginate($perPage);
-
-        $columnNames = ['empid', 'lname', 'fname', 'mname', 'contact_number', 'status', 'idlvl', 'idpaygrp', 'gender', 'pos_id', 'hire_date', 'regular_date',
-                        'separation_date', 'unit_id', 'years_of_service', 'tin_no', 'sss_no', 'philhealth_no', 'hdmf_no', 'bank_acc_no', 'emptype_id', 'status'];
 
         $joblvls = GlobalController::getFilterJoblvl();
         $positions = GlobalController::getFilterPosition();
@@ -200,8 +198,6 @@ class EmployeeController extends Controller
             }
         }
 
-        // print_r($masterlists);
-
         $filter['employees'] = GlobalController::getFilterEmployees();
         $filter['positions'] = GlobalController::getFilterPosition();
         $filter['units'] = GlobalController::getFilterUnits();
@@ -212,7 +208,7 @@ class EmployeeController extends Controller
             'list' => $empmasterlists->total(),
             'empmasterlists' => $empmasterlists,
             'filter' => $filter,
-            'column' => count($columnNames),
+            'column' => count($selectedColumn),
         ], 200);
     }
 

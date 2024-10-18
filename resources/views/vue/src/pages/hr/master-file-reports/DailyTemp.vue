@@ -92,7 +92,7 @@
                                 </thead>
                                 <tbody>
                                     <tr v-if="totalItems == 0">
-                                        <td :colspan="columnCount" style="text-align: center">"No Data Found"</td>
+                                        <td :colspan="columnCount" style="text-align: center">"No Records Found,"</td>
                                     </tr>
                                     <tr v-for="dt in data.data" :key="dt.id">
                                         <td class="sticky-column">{{ dt.empid }}</td>

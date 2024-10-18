@@ -15,8 +15,10 @@ class UnitsController extends Controller
         $unit = $request->input('units');
         $entries = $request->input('entries', 10);
 
+        $seletedColumns = ['empid', 'fullname', 'idlvl', 'unit_id', 'pos_id'];
+
         $query = DB::table('vw_users_details')
-                    ->select('empid', 'fullname', 'idlvl', 'unit_id', 'pos_id')
+                    ->select($seletedColumns)
                     ->where('id', '!=', 1);
         if (isset($id)) {
             $query->where('id', $id);
@@ -54,6 +56,7 @@ class UnitsController extends Controller
             'list' => $bunits->total(),
             'bunits' => $bunits,
             'filter' => $filter,
+            'column' => count($seletedColumns),
         ]);
     }
 }
