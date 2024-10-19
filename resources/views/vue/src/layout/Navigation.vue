@@ -81,7 +81,7 @@
                         <div class="p-1">
                             <a href="javascript:;" class="dropdown-item d-flex align-items-center py-2">
                                 <div class="me-3">
-                                    <img class="w-30px h-30px rounded-circle" src="https://cdn.vuetifyjs.com/images/lists/1.jpg"
+                                    <img class="w-30px h-30px rounded-circle" src="/public/assets/images/default.webp"
                                         alt="userr">
                                 </div>
                                 <div class="d-flex justify-content-between flex-grow-1">
@@ -94,7 +94,7 @@
                             </a>
                             <a href="javascript:;" class="dropdown-item d-flex align-items-center py-2">
                                 <div class="me-3">
-                                    <img class="w-30px h-30px rounded-circle" src="https://cdn.vuetifyjs.com/images/lists/1.jpg"
+                                    <img class="w-30px h-30px rounded-circle" src="/public/assets/images/default.webp"
                                         alt="userr">
                                 </div>
                                 <div class="d-flex justify-content-between flex-grow-1">
@@ -107,7 +107,7 @@
                             </a>
                             <a href="javascript:;" class="dropdown-item d-flex align-items-center py-2">
                                 <div class="me-3">
-                                    <img class="w-30px h-30px rounded-circle" src="https://cdn.vuetifyjs.com/images/lists/1.jpg"
+                                    <img class="w-30px h-30px rounded-circle" src="/public/assets/images/default.webp"
                                         alt="userr">
                                 </div>
                                 <div class="d-flex justify-content-between flex-grow-1">
@@ -120,7 +120,7 @@
                             </a>
                             <a href="javascript:;" class="dropdown-item d-flex align-items-center py-2">
                                 <div class="me-3">
-                                    <img class="w-30px h-30px rounded-circle" src="https://cdn.vuetifyjs.com/images/lists/1.jpg"
+                                    <img class="w-30px h-30px rounded-circle" src="/public/assets/images/default.webp"
                                         alt="userr">
                                 </div>
                                 <div class="d-flex justify-content-between flex-grow-1">
@@ -133,7 +133,7 @@
                             </a>
                             <a href="javascript:;" class="dropdown-item d-flex align-items-center py-2">
                                 <div class="me-3">
-                                    <img class="w-30px h-30px rounded-circle" src="https://cdn.vuetifyjs.com/images/lists/1.jpg"
+                                    <img class="w-30px h-30px rounded-circle" src="/public/assets/images/default.webp"
                                         alt="userr">
                                 </div>
                                 <div class="d-flex justify-content-between flex-grow-1">
@@ -187,7 +187,7 @@
                             <a href="javascript:;" class="dropdown-item d-flex align-items-center py-2">
                                 <div
                                     class="w-30px h-30px d-flex align-items-center justify-content-center bg-primary rounded-circle me-3">
-                                    <img class="w-30px h-30px rounded-circle" src="https://cdn.vuetifyjs.com/images/lists/1.jpg"
+                                    <img class="w-30px h-30px rounded-circle" src="/public/assets/images/default.webp"
                                         alt="userr">
                                 </div>
                                 <div class="flex-grow-1 me-2">
@@ -224,13 +224,13 @@
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle" href="#" id="profileDropdown" role="button"
                         data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                        <img class="w-30px h-30px ms-1 rounded-circle" src="https://cdn.vuetifyjs.com/images/lists/1.jpg"
+                        <img class="w-30px h-30px ms-1 rounded-circle" :src="user.profile ? `/assets/images/profile/${user.profile}` : '/assets/images/default.webp'"
                             alt="profile">
                     </a>
                     <div class="dropdown-menu p-0" aria-labelledby="profileDropdown">
                         <div class="d-flex flex-column align-items-center border-bottom px-5 py-3">
                             <div class="mb-3">
-                                <img class="w-80px h-80px rounded-circle" src="https://cdn.vuetifyjs.com/images/lists/1.jpg" alt="">
+                                <img class="w-80px h-80px rounded-circle" :src="user.profile ? `/assets/images/profile/${user.profile}` : '/assets/images/default.webp'" alt="">
                             </div>
                             <div class="text-center">
                                 <p class="fs-16px fw-bolder">{{ user.fname }} {{ user.lname }}</p>

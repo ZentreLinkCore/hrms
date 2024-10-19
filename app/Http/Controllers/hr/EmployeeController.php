@@ -71,7 +71,8 @@ class EmployeeController extends Controller
                              'addr_street', 'addr_area', 'addr_city', 'addr_prov', 'addr_code', 'address',
                              'per_street', 'per_area', 'per_city', 'per_prov', 'per_code', 'addr_flag',
                              'email', 'contact_number', 'emergency_name', 'emergency_number', 'unit_id', 'pos_id', 'emptype_id', 
-                             'laborid', 'idlvl', 'wshift_id', 'wshifttype_id', 'hire_date', 'regular_date', 'separation_date', 'access_type_id', 'access_type', 'site', 'status')
+                             'laborid', 'idlvl', 'wshift_id', 'wshifttype_id', 'hire_date', 'regular_date', 'separation_date', 'access_type_id', 'access_type', 'site', 'status',
+                             'tin_no', 'tin_date', 'sss_no', 'sss_date', 'philhealth_no', 'philhealth_date', 'hdmf_no', 'pag_ibig_date', 'bank_acc_no', 'bankid', 'passport', 'driver_licence', 'prc_licence')
                     ->where('empid', $request->empid)->first();
         if (!$employee) {
             return response()->json(['error' => 'Employee not found'], 404);
@@ -96,6 +97,7 @@ class EmployeeController extends Controller
         $acctype = GlobalController::getFilterAccType();
         $laborTypes = config('const.labor_type');
         $shiftTypes = config('const.shift_type');
+        $bankTypes = config('const.bank_type');
 
         $unit = Unit::head($employee->unit_id);
 
@@ -127,6 +129,10 @@ class EmployeeController extends Controller
             $employee->labortype = $laborTypes[$employee->laborid];
         }
 
+        if (isset($employee->bankid)) {
+            $employee->banktype = $bankTypes[$employee->bankid];
+        }
+
         if (isset($employee->wshift_id)) {
             $employee->wshift = $wshift[$employee->wshift_id];
         }
@@ -150,6 +156,7 @@ class EmployeeController extends Controller
             'site' => $site,
             'nationality' => $nationality,
             'acctype' => $acctype,
+            'banktypes' => $bankTypes,
         );
 
         return response()->json([
@@ -361,6 +368,26 @@ class EmployeeController extends Controller
                     'rdate' => $request->regular_date,
                     'sdate' => $request->separation_date,
                     'site' => $request->site,
+                ]
+            );
+        }
+
+        if($request->currentTab === 'id_numbers'){
+            User::where('id', $request->id)->update(
+                [
+                    'tin'               => $request->tin_no,
+                    'sss'               => $request->sss_no,
+                    'philhealth'        => $request->philhealth_no,
+                    'pag_ibig'          => $request->hdmf_no,
+                    'tin_date'          => $request->tin_date,
+                    'sss_date'          => $request->sss_date,
+                    'philhealth_date'   => $request->philhealth_date,
+                    'pag_ibig_date'     => $request->pag_ibig_date,
+                    'bankid'            => $request->bankid,
+                    'bank_account'      => $request->bank_acc_no,
+                    'passport'          => $request->passport,
+                    'driver_licence'    => $request->driver_licence,
+                    'prc_licence'       => $request->prc_licence,
                 ]
             );
         }

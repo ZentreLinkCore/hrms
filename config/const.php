@@ -11,4 +11,8 @@ return [
         1=> 'Admin',
         2=> 'Operation',
     ),
+    'bank_type' => array(
+        1=> 'Security Bank',
+        2=> 'BDO',
+    ),
 ];
