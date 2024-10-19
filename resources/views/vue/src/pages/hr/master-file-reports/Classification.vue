@@ -93,7 +93,7 @@
                                 </thead>
                                 <tbody class="table-group-divider">
                                     <tr v-if="totalItems == 0">
-                                        <td :colspan="columnCount" style="text-align: center">"No Records Found,"</td>
+                                        <td :colspan="columnCount + 1" style="text-align: center">"No Records Found."</td>
                                     </tr>
                                     <tr v-for="bu in data.data" :key="bu.id">
                                         <td class="sticky-column">{{ bu.empid }}</td>
