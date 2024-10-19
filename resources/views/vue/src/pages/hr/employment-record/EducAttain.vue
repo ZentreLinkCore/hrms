@@ -198,12 +198,12 @@
             <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
                 <thead>
                     <tr>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 80px;">EmpID</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 50px;">EmpID</th>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Employee Name</th>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Attainment</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">School</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">From</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">To</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 300px;">School</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 100px;">From</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 100px;">To</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -211,22 +211,22 @@
                         <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ ea.empid }}</td>
                         <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ ea.fullname }}</td>
                         <td style="padding: 3px; text-align: center;border: 1px solid black;">
-                            <div v-for="at in ea.attain_data" :key="at.school">
+                            <div v-for="at in ea.attain_data" :key="at.school" style="padding-bottom: 10px;">
                                 {{ at.attainment }}
                             </div>
                         </td>
                         <td style="padding: 3px; text-align: center;border: 1px solid black;">
-                            <div v-for="at in ea.attain_data" :key="at.school">
+                            <div v-for="at in ea.attain_data" :key="at.school" style="padding-bottom: 10px;">
                                 {{ at.school }}
                             </div>
                         </td>
                         <td style="padding: 3px; text-align: center;border: 1px solid black;">
-                            <div v-for="at in ea.attain_data" :key="at.school">
+                            <div v-for="at in ea.attain_data" :key="at.school" style="padding-bottom: 10px;">
                                 {{ at.sy_from }}
                             </div>
                         </td>
                         <td style="padding: 3px; text-align: center;border: 1px solid black;">
-                            <div v-for="at in ea.attain_data" :key="at.school">
+                            <div v-for="at in ea.attain_data" :key="at.school" style="padding-bottom: 10px;">
                                 {{ at.sy_to }}
                             </div>
                         </td>
@@ -264,7 +264,6 @@ async function getEducAttain(params = {}) {
 
     await axios.get("api/hr/educAttainment", { params }).then((res) => {
         data.value = res.data.educattain;
-        console.log('test : ', data.value);
         filterOptions.value = res.data.filter;
         totalItems.value = res.data.list;
         columnCount.value = res.data.column;

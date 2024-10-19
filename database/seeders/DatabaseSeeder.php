@@ -16,7 +16,6 @@ use Database\Seeders\Company\Site;
 use Database\Seeders\Country\Municipality;
 use Database\Seeders\Country\Province;
 use Database\Seeders\Country\Region;
-use Database\Seeders\EducAttain\EducAttain as EducAttainEducAttain;
 use Database\Seeders\EmployeeStatus\EmployeeStatus;
 use Database\Seeders\Joblvl\Joblvl;
 use Database\Seeders\Position\Position;
@@ -26,6 +25,7 @@ use Database\Seeders\Labor\Labortype;
 use Database\Seeders\PayGroup\PayGroup;
 use Database\Seeders\Timesheet\Timesheet;
 use Database\Seeders\EducAttain\EducAttain;
+use Database\Seeders\EmploymentHistory\EmploymentHistory;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -57,6 +57,7 @@ class DatabaseSeeder extends Seeder
             PayGroup::class,
             Timesheet::class,
             EducAttain::class,
+            EmploymentHistory::class,
         ]);
     }
 }
