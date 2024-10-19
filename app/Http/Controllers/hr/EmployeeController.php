@@ -340,6 +340,10 @@ class EmployeeController extends Controller
                         'role_access' => $request->access_type_id,
                     ]
                 );
+
+                if($request->status !== 3){
+                    AccountJob::where('userid', $request->id)->update(['sdate' => null]);
+                }
             }
         }
 
