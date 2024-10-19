@@ -10,6 +10,7 @@ use App\Http\Controllers\hr\UnitsController;
 use App\Http\Controllers\hr\CompAndBenefitsController;
 use App\Http\Controllers\hr\ResignedController;
 use App\Http\Controllers\hr\DailyTemperatureController;
+use App\Http\Controllers\hr\EducAttainController;
 use App\Http\Controllers\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -48,5 +49,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::get('/resignee', [ResignedController::class, 'index']);
 
         Route::get('/dailyTemperature', [DailyTemperatureController::class, 'index']);
+
+        Route::get('/educAttainment', [EducAttainController::class, 'index']);
     });
 });
