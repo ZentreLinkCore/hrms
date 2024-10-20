@@ -317,11 +317,11 @@ const handleClick = () => {
 };
 
 const selectOption = (value, label) => {
-    const finalValue = typeof value === 'string' && !isNaN(value) ? parseInt(value, 10) : value;
+    const finalValue = value;
 
     if (props.multiple) {
         const newValue = props.modelValue.includes(finalValue)
-            ? props.modelValue.filter(v => Number(v) !== Number(finalValue))
+            ? props.modelValue.filter(v => v !== finalValue)
             : [...props.modelValue, finalValue];
 
         emit('update:modelValue', newValue);
@@ -336,10 +336,11 @@ const selectOption = (value, label) => {
 };
 
 const isSelected = (value) => {
+    const stringValue = String(value);
     if (props.multiple) {
-        return props.modelValue.some(v => Number(v) === Number(value));
+        return props.modelValue.some(v => String(v) === stringValue);
     }
-    return Number(props.modelValue) === Number(value);
+    return String(props.modelValue) === stringValue;
 };
 
 const removeSelection = (index) => {

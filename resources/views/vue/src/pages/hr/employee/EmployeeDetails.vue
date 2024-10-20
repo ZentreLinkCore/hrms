@@ -479,8 +479,7 @@
                                                     <flat-pickr v-else
                                                         type="text" 
                                                         v-model="edit.bdate" 
-                                                        :class="{'is-invalid': error.bdate, 'inline-bottom': true}" 
-                                                        class="form-control" 
+                                                        class="form-control inline-bottom" 
                                                         v-validate="{ required: 'Birthday is required' }"
                                                         @input="clearError('bdate')" 
                                                     />
@@ -742,6 +741,83 @@
                                                     <label for="emergency_contact" class="form-label">Emergency Contact No.</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.emergency_number || 'N/A' }}</p>
                                                     <input type="text" v-model="edit.emergency_number" class="form-control inline-bottom" v-else placeholder="Emergency Contact No.">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-12 mb-2" v-if="!isDisabled.personal">
+                                                <h4 class="card-title mt-3">Educational Background</h4>
+                                                <div class="row">
+
+                                                    <!-- <div v-if="Array.isArray(background.education) && background.education.length > 0">
+                                                        <ul class="list-unstyled work-activity mb-0" v-for="(field, index) in background.education" :key="index">
+                                                            <li class="work-item pb-3" :data-date="field.from + '-' + field.to.toString().slice(-2)">
+                                                                <h6 class="mb-2">{{ field.lvl }} – Graduated</h6>
+                                                                <p :class="{ 'mb-2': field.course }">{{ field.school }}</p>
+                                                                <p v-if="field.course">{{ field.course }}</p>
+                                                            </li>
+                                                        </ul>
+                                                    </div> -->
+
+                                                    <div class="col-md-12 mb-2" v-for="(field, index) in background.education" :key="index">
+                                                        <div class="row">
+                                                            <div class="col-md-6 mb-2">
+                                                                <div class="d-flex">
+                                                                    <div class="w-50 me-2">
+                                                                        <label for="from" class="form-label">From</label>
+                                                                        <input type="text" 
+                                                                                v-model="field.from" 
+                                                                                class="form-control inline-bottom" 
+                                                                                placeholder="From"
+                                                                        />
+                                                                    </div>
+                                                                    <div class="w-50">
+                                                                        <label for="to" class="form-label">To</label>
+                                                                        <input type="text" 
+                                                                                v-model="field.to" 
+                                                                                class="form-control inline-bottom" 
+                                                                                placeholder="To"
+                                                                        />
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-6 mb-2">
+                                                                <label for="lvl" class="form-label">School Level<span class="text-danger"> *</span></label>
+                                                                <custom-select
+                                                                    v-model="field.lvl"
+                                                                    :options="
+                                                                    { 'Primary' : 'Primary',
+                                                                      'Secondary' : 'Secondary',
+                                                                      'Tertiary' : 'Tertiary',
+                                                                    }"
+                                                                    :placeholder="'Select School Level'"
+                                                                    :validate="'School Level is required'"
+                                                                    @change="schoolLevel"
+                                                                    @clear-error="clearError('lvl')"
+                                                                />
+                                                            </div>
+                                                            <div :class="['mb-2', field.course ? 'col-md-6' : 'col-md-12']">
+                                                                <label for="lvl" class="form-label">School<span class="text-danger"> *</span></label>
+                                                                <input
+                                                                    type="text" 
+                                                                    v-model="field.school" 
+                                                                    class="form-control inline-bottom" 
+                                                                    placeholder="Enter School Name" 
+                                                                    v-validate="{ required: 'School Name is required' }"
+                                                                    @input="clearError('school')"
+                                                                />
+                                                            </div>
+                                                            <div v-if="field.course" class="col-md-6 mb-2">
+                                                                <label for="course" class="form-label">Course<span class="text-danger"> *</span></label>
+                                                                <input
+                                                                    type="text" 
+                                                                    v-model="field.course" 
+                                                                    class="form-control inline-bottom" 
+                                                                    placeholder="Enter Course" 
+                                                                    v-validate="{ required: 'Course is required' }"
+                                                                    @input="clearError('school')"
+                                                                />
+                                                            </div>
+                                                        </div>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
@@ -1410,69 +1486,68 @@
                 </div> -->
                 <div class="card">
                     <div class="card-body">
-                        <div class="pb-2">
-                            <div class="d-flex">
-                                <div class="flex-grow-1 align-items-start">
-                                    <h4 class="card-title mb-3">Educational Background</h4>
-                                </div>
-                                <div class="dropdown">
-                                    <a type="button" id="dropdownMenuButton2" data-bs-toggle="dropdown"
-                                        aria-haspopup="true" aria-expanded="false">
-                                        <i class="icon-lg mdi mdi-dots-horizontal"></i>
-                                    </a>
-                                    <div class="dropdown-menu" aria-labelledby="dropdownMenuButton7">
-                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;">
-                                            <i class="icon-sm me-2 mdi mdi-pencil-outline"></i> <span class="">Edit</span></a>
-                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;">
-                                            <i class="icon-sm me-2 mdi mdi-printer-outline"></i> <span class="">Print</span></a>
-                                    </div>
+                        <div class="d-flex">
+                            <div class="flex-grow-1 align-items-start">
+                                <h4 class="card-title mb-3">Educational Background</h4>
+                            </div>
+                            <div class="dropdown">
+                                <a type="button" id="dropdownMenuButton2" data-bs-toggle="dropdown"
+                                    aria-haspopup="true" aria-expanded="false">
+                                    <i class="icon-lg mdi mdi-dots-horizontal"></i>
+                                </a>
+                                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton7">
+                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;">
+                                        <i class="icon-sm me-2 mdi mdi-pencil-outline"></i> <span class="">Edit</span></a>
+                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;">
+                                        <i class="icon-sm me-2 mdi mdi-printer-outline"></i> <span class="">Print</span></a>
                                 </div>
                             </div>
-                            <ul class="list-unstyled work-activity mb-0">
-                                <li class="work-item" data-date="2006–12">
-                                    <h6 class="mb-2">Primary – Graduated</h6>
-                                    <p>Sandayong Sur Elementary School Sandayong Sur, Danao City.</p>
-                                </li>
-                                <li class="work-item" data-date="2012–18">
-                                    <h6 class="mb-2">Secondary – Graduated</h6>
-                                    <p>Northeastern Cebu Colleges Inc. P.G. Almendras St. Danao City</p>
-                                </li>
-                                <li class="work-item" data-date="2019–22">
-                                    <h6 class="mb-2">Tertiary – Graduated</h6>
-                                    <p class="mb-2">Northeastern Cebu Colleges Inc. Poblacion, Danao City, Cebu</p>
-                                    <p>Bachelor of Science in Information Technology</p>
+                        </div>
+                        <div v-if="Array.isArray(background.education) && background.education.length > 0">
+                            <ul class="list-unstyled work-activity mb-0" v-for="(field, index) in background.education" :key="index">
+                                <li class="work-item pb-3" :data-date="field.from + '-' + field.to.toString().slice(-2)">
+                                    <h6 class="mb-2">{{ field.lvl }} – Graduated</h6>
+                                    <p :class="{ 'mb-2': field.course }">{{ field.school }}</p>
+                                    <p v-if="field.course">{{ field.course }}</p>
                                 </li>
                             </ul>
                         </div>
+                        <div v-else class="pb-2">
+                            <p class="text-center text-muted">No educational background has been added yet.</p>
+                        </div>
                     </div>
                 </div>
+                
                 <div class="card">
                     <div class="card-body">
-                        <div>
-                            <div class="d-flex">
-                                <div class="flex-grow-1 align-items-start">
-                                    <h4 class="card-title mb-3">Work Experience</h4>
-                                </div>
-                                <div class="dropdown">
-                                    <a type="button" id="dropdownMenuButton2" data-bs-toggle="dropdown"
-                                        aria-haspopup="true" aria-expanded="false">
-                                        <i class="icon-lg mdi mdi-dots-horizontal"></i>
-                                    </a>
-                                    <div class="dropdown-menu" aria-labelledby="dropdownMenuButton7">
-                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;">
-                                            <i class="icon-sm me-2 mdi mdi-pencil-outline"></i> <span class="">Edit</span></a>
-                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;">
-                                            <i class="icon-sm me-2 mdi mdi-printer-outline"></i> <span class="">Print</span></a>
-                                    </div>
+                        <div class="d-flex">
+                            <div class="flex-grow-1 align-items-start">
+                                <h4 class="card-title mb-3">Work Experience</h4>
+                            </div>
+                            <div class="dropdown">
+                                <a type="button" id="dropdownMenuButton2" data-bs-toggle="dropdown"
+                                    aria-haspopup="true" aria-expanded="false">
+                                    <i class="icon-lg mdi mdi-dots-horizontal"></i>
+                                </a>
+                                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton7">
+                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;">
+                                        <i class="icon-sm me-2 mdi mdi-pencil-outline"></i> <span class="">Edit</span></a>
+                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;">
+                                        <i class="icon-sm me-2 mdi mdi-printer-outline"></i> <span class="">Print</span></a>
                                 </div>
                             </div>
-                            <ul class="list-unstyled work-activity mb-0">
-                                <li class="work-item" data-date="2022-24">
-                                    <h6 class="lh-base mb-2">Delsan Business Innovations Corporation</h6>
-                                    <p class="mb-2">Warehouse 9, The Green Strip, S.E. Jayme st., Paknaan, Mandaue City, 6014 Cebu</p>
-                                    <p>Software Developer</p>
+                        </div>
+                        <div v-if="Array.isArray(background.experience) && background.experience.length > 0">
+                            <ul class="list-unstyled work-activity mb-0" v-for="(field, index) in background.experience" :key="index">
+                                <li class="work-item pb-3" :data-date="field.to ? field.from + '-' + field.to.toString().slice(-2) : field.from">
+                                    <h6 class="lh-base mb-2">{{ field.company }}</h6>
+                                    <p class="mb-2">{{ field.address }}</p>
+                                    <p>{{ field.position }}</p>
                                 </li>
-                            </ul><!-- end ul -->
+                            </ul>
+                        </div>
+                        <div v-else class="pb-2">
+                            <p class="text-center text-muted">No work experience has been added yet.</p>
                         </div>
                     </div><!-- end card-body -->
                 </div><!-- end card -->
@@ -1494,12 +1569,16 @@ const isDisabled = ref({
     'assignment': true,
     'id_numbers': true,
 })
-const isDisabledAssignment = ref(true);
+
 const isLoading = ref(true);
 const addrFlag = ref(false);
 const emptyFields = ref([]);
 const display = ref({});
-const edit = ref({});
+const edit = ref({
+    to: null,
+    from: null,
+});
+const background = ref({});
 const error = ref({});
 const options = ref([]);
 const fileInput = ref(null);
@@ -1523,9 +1602,9 @@ const permanent_address = [
 ];
 
 async function fetchEmployeeDetails(){
-    if(route.query.empid == 'softdev'){
-        router.push({ name: 'hr_employees' });
-    }
+    // if(route.query.empid == 'softdev'){
+    //     router.push({ name: 'hr_employees' });
+    // }
 
     const params = {
         empid: route.query.empid,
@@ -1535,6 +1614,9 @@ async function fetchEmployeeDetails(){
 
         addrFlag.value = res.data.employee.addr_flag === 1 ? true : false;
         edit.value = res.data.employee;
+        background.value = res.data.background;
+
+        console.log(res.data.background);
         display.value = {
             'empid': res.data.employee.empid,
             'fname': res.data.employee.fname,
@@ -1545,7 +1627,7 @@ async function fetchEmployeeDetails(){
             'email': res.data.employee.email,
             'contact_number': res.data.employee.contact_number,
             'unit': res.data.employee.unit,
-            'status_str': res.data.employee.status_str
+            'status_str': res.data.employee.status_str,
         };
         options.value = res.data.options;
         isLoading.value = false;
@@ -1796,5 +1878,10 @@ const changeSite = (id) => {
         edit.value.site_info = res.data;
     });
 };
+
+// const setCourse = ref(false);
+// const schoolLevel = () => {
+    
+// };
 
 </script>

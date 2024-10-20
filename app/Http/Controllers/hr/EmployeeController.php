@@ -5,8 +5,10 @@ namespace App\Http\Controllers\hr;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\global\GlobalController;
 use App\Models\AccountJob;
+use App\Models\SchoolBackground;
 use App\Models\Unit;
 use App\Models\User;
+use App\Models\WorkExperience;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -86,6 +88,11 @@ class EmployeeController extends Controller
             $employee->status_str = 'resign';
         }
 
+        if(isset($employee->id)){
+            $background['experience'] = WorkExperience::experience($employee->id);
+            $background['education'] = SchoolBackground::education($employee->id);
+        }
+
         // Filter
         $positions = GlobalController::getFilterPosition();
         $classifications = GlobalController::getFilterUnits();
@@ -162,6 +169,7 @@ class EmployeeController extends Controller
         return response()->json([
             'employee' => $employee,
             'options' => !empty($options) ? $options : [], 
+            'background' => $background
         ]);
     }
 

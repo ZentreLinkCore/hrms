@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class WorkExperience extends Model
+{
+    use HasFactory;
+
+    protected $table = 'work_experience';
+    
+    protected $fillable = [
+        'userid',
+        'from',
+        'to',
+        'company',
+        'address',
+        'position'
+    ];
+
+    public static function experience($id){
+        $experience = self::where('userid', $id)->get();
+
+        $data = [];
+        foreach($experience as $item){
+            $data[] = array(
+                'from' => $item->from,
+                'to' => $item->to,
+                'company' => $item->company,
+                'address' => $item->address,
+                'position' => $item->position
+            );
+        }
+
+        return $data;
+    }
+}
