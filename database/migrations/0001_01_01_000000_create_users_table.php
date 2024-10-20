@@ -56,7 +56,7 @@ return new class extends Migration
             $table->date('sss_date')->nullable();
             $table->date('philhealth_date')->nullable();
             $table->date('pag_ibig_date')->nullable();
-            $table->string('bank_name')->nullable();
+            $table->integer('bankid')->nullable();
             $table->string('bank_account', 50)->nullable();
             $table->string('passport', 50)->nullable();
             $table->string('driver_licence', 50)->nullable();
