@@ -11,9 +11,9 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('educational_background', function (Blueprint $table) {
+        Schema::create('educational', function (Blueprint $table) {
             $table->id();
-            $table->integer('userid')->index('idx_educational_background_userid');
+            $table->integer('userid')->index('idx_educational_userid');
             $table->year('from')->nullable();
             $table->year('to')->nullable();
             $table->string('lvl');
@@ -28,6 +28,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('educational_background');
+        Schema::dropIfExists('educational');
     }
 };

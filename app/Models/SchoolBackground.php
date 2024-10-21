@@ -9,7 +9,7 @@ class SchoolBackground extends Model
 {
     use HasFactory;
 
-    protected $table = 'educational_background';
+    protected $table = 'educational';
 
     protected $fillable = [
         'userid',
