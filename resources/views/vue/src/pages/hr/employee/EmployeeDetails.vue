@@ -743,83 +743,6 @@
                                                     <input type="text" v-model="edit.emergency_number" class="form-control inline-bottom" v-else placeholder="Emergency Contact No.">
                                                 </div>
                                             </div>
-                                            <div class="col-md-12 mb-2" v-if="!isDisabled.personal">
-                                                <h4 class="card-title mt-3">Educational Background</h4>
-                                                <div class="row">
-
-                                                    <!-- <div v-if="Array.isArray(background.education) && background.education.length > 0">
-                                                        <ul class="list-unstyled work-activity mb-0" v-for="(field, index) in background.education" :key="index">
-                                                            <li class="work-item pb-3" :data-date="field.from + '-' + field.to.toString().slice(-2)">
-                                                                <h6 class="mb-2">{{ field.lvl }} – Graduated</h6>
-                                                                <p :class="{ 'mb-2': field.course }">{{ field.school }}</p>
-                                                                <p v-if="field.course">{{ field.course }}</p>
-                                                            </li>
-                                                        </ul>
-                                                    </div> -->
-
-                                                    <div class="col-md-12 mb-2" v-for="(field, index) in background.education" :key="index">
-                                                        <div class="row">
-                                                            <div class="col-md-6 mb-2">
-                                                                <div class="d-flex">
-                                                                    <div class="w-50 me-2">
-                                                                        <label for="from" class="form-label">From</label>
-                                                                        <input type="text" 
-                                                                                v-model="field.from" 
-                                                                                class="form-control inline-bottom" 
-                                                                                placeholder="From"
-                                                                        />
-                                                                    </div>
-                                                                    <div class="w-50">
-                                                                        <label for="to" class="form-label">To</label>
-                                                                        <input type="text" 
-                                                                                v-model="field.to" 
-                                                                                class="form-control inline-bottom" 
-                                                                                placeholder="To"
-                                                                        />
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-md-6 mb-2">
-                                                                <label for="lvl" class="form-label">School Level<span class="text-danger"> *</span></label>
-                                                                <custom-select
-                                                                    v-model="field.lvl"
-                                                                    :options="
-                                                                    { 'Primary' : 'Primary',
-                                                                      'Secondary' : 'Secondary',
-                                                                      'Tertiary' : 'Tertiary',
-                                                                    }"
-                                                                    :placeholder="'Select School Level'"
-                                                                    :validate="'School Level is required'"
-                                                                    @change="schoolLevel"
-                                                                    @clear-error="clearError('lvl')"
-                                                                />
-                                                            </div>
-                                                            <div :class="['mb-2', field.course ? 'col-md-6' : 'col-md-12']">
-                                                                <label for="lvl" class="form-label">School<span class="text-danger"> *</span></label>
-                                                                <input
-                                                                    type="text" 
-                                                                    v-model="field.school" 
-                                                                    class="form-control inline-bottom" 
-                                                                    placeholder="Enter School Name" 
-                                                                    v-validate="{ required: 'School Name is required' }"
-                                                                    @input="clearError('school')"
-                                                                />
-                                                            </div>
-                                                            <div v-if="field.course" class="col-md-6 mb-2">
-                                                                <label for="course" class="form-label">Course<span class="text-danger"> *</span></label>
-                                                                <input
-                                                                    type="text" 
-                                                                    v-model="field.course" 
-                                                                    class="form-control inline-bottom" 
-                                                                    placeholder="Enter Course" 
-                                                                    v-validate="{ required: 'Course is required' }"
-                                                                    @input="clearError('school')"
-                                                                />
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
                                         </div>
                                         <div v-if="!isDisabled.personal" class="d-flex flex-wrap justify-content-end gap-2 mt-3">
                                             <button type="button" class="btn btn-danger" @click="cancelEdit('personal')">Cancel</button>
@@ -1496,7 +1419,7 @@
                                     <i class="icon-lg mdi mdi-dots-horizontal"></i>
                                 </a>
                                 <div class="dropdown-menu" aria-labelledby="dropdownMenuButton7">
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;">
+                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" data-bs-toggle="modal" data-bs-target="#educationalModal">
                                         <i class="icon-sm me-2 mdi mdi-pencil-outline"></i> <span class="">Edit</span></a>
                                     <a class="dropdown-item d-flex align-items-center" href="javascript:;">
                                         <i class="icon-sm me-2 mdi mdi-printer-outline"></i> <span class="">Print</span></a>
@@ -1530,7 +1453,7 @@
                                     <i class="icon-lg mdi mdi-dots-horizontal"></i>
                                 </a>
                                 <div class="dropdown-menu" aria-labelledby="dropdownMenuButton7">
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;">
+                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" data-bs-toggle="modal" data-bs-target="#experienceModal">
                                         <i class="icon-sm me-2 mdi mdi-pencil-outline"></i> <span class="">Edit</span></a>
                                     <a class="dropdown-item d-flex align-items-center" href="javascript:;">
                                         <i class="icon-sm me-2 mdi mdi-printer-outline"></i> <span class="">Print</span></a>
@@ -1552,6 +1475,159 @@
                     </div><!-- end card-body -->
                 </div><!-- end card -->
             </div><!-- end col -->
+        </div>
+
+        <div class="modal fade" id="educationalModal" tabindex="-1" aria-labelledby="educationalModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-xl">
+                <div class="modal-content" style="margin-top: 0 !important">
+                <div class="modal-header">
+                    <h5 class="modal-title">Educational Attainment</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-2" v-for="(field, index) in background.education" :key="index">
+                        <div class="row">
+                            <div class="col-md-2 mb-2">
+                                <div class="d-flex">
+                                    <div class="w-50 me-2">
+                                        <label for="from" class="form-label">From</label>
+                                        <input type="text" 
+                                                v-model="field.from" 
+                                                class="form-control inline-bottom" 
+                                                placeholder="From"
+                                        />
+                                    </div>
+                                    <div class="w-50">
+                                        <label for="to" class="form-label">To</label>
+                                        <input type="text" 
+                                                v-model="field.to" 
+                                                class="form-control inline-bottom" 
+                                                placeholder="To"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-2 mb-2">
+                                <label for="lvl" class="form-label">School Level<span class="text-danger"> *</span></label>
+                                <custom-select
+                                    v-model="field.lvl"
+                                    :options="
+                                    { 'Primary' : 'Primary',
+                                      'Secondary' : 'Secondary',
+                                      'Tertiary' : 'Tertiary',
+                                    }"
+                                    :validate="'School Level is required'"
+                                    @change="schoolLevel"
+                                    @clear-error="clearError('lvl')"
+                                />
+                            </div>
+                            <div :class="['mb-2', field.course ? 'col-md-4' : 'col-md-8']">
+                                <label for="lvl" class="form-label">School<span class="text-danger"> *</span></label>
+                                <input
+                                    type="text" 
+                                    v-model="field.school" 
+                                    class="form-control inline-bottom" 
+                                    placeholder="Enter School Name" 
+                                    v-validate="{ required: 'School Name is required' }"
+                                    @input="clearError('school')"
+                                />
+                            </div>
+                            <div v-if="field.course" class="col-md-4 mb-2">
+                                <label for="course" class="form-label">Course<span class="text-danger"> *</span></label>
+                                <input
+                                    type="text" 
+                                    v-model="field.course" 
+                                    class="form-control inline-bottom" 
+                                    placeholder="Enter Course" 
+                                    v-validate="{ required: 'Course is required' }"
+                                    @input="clearError('school')"
+                                />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary btn-icon-text">
+                        Update
+                    </button>
+                </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="experienceModal" tabindex="-1" aria-labelledby="experienceModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-xl">
+                <div class="modal-content" style="margin-top: 0 !important">
+                <div class="modal-header">
+                    <h5 class="modal-title">Work History</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-2" v-for="(field, index) in background.experience" :key="index">
+                        <div class="row">
+                            <div class="col-md-2 mb-2">
+                                <div class="d-flex">
+                                    <div class="w-50 me-2">
+                                        <label for="from" class="form-label">From</label>
+                                        <input type="text" 
+                                                v-model="field.from" 
+                                                class="form-control inline-bottom" 
+                                                placeholder="From"
+                                        />
+                                    </div>
+                                    <div class="w-50">
+                                        <label for="to" class="form-label">To</label>
+                                        <input type="text" 
+                                                v-model="field.to" 
+                                                class="form-control inline-bottom" 
+                                                placeholder="To"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-2">
+                                <label for="lvl" class="form-label">Company<span class="text-danger"> *</span></label>
+                                <input
+                                    type="text" 
+                                    v-model="field.company" 
+                                    class="form-control inline-bottom" 
+                                    placeholder="Enter School Name" 
+                                    v-validate="{ required: 'School Name is required' }"
+                                    @input="clearError('school')"
+                                />
+                            </div>
+                            <div class="col-md-4 mb-2">
+                                <label for="lvl" class="form-label">Address<span class="text-danger"> *</span></label>
+                                <input
+                                    type="text" 
+                                    v-model="field.address" 
+                                    class="form-control inline-bottom" 
+                                    placeholder="Enter Address" 
+                                    v-validate="{ required: 'Address is required' }"
+                                    @input="clearError('address')"
+                                />
+                            </div>
+                            <div class="col-md-2 mb-2">
+                                <label for="course" class="form-label">Position<span class="text-danger"> *</span></label>
+                                <input
+                                    type="text" 
+                                    v-model="field.position" 
+                                    class="form-control inline-bottom" 
+                                    placeholder="Enter position" 
+                                    v-validate="{ required: 'Position is required' }"
+                                    @input="clearError('position')"
+                                />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary btn-icon-text">
+                        Update
+                    </button>
+                </div>
+                </div>
+            </div>
         </div>
     </div>
 </template>
@@ -1879,9 +1955,9 @@ const changeSite = (id) => {
     });
 };
 
-// const setCourse = ref(false);
-// const schoolLevel = () => {
+const setCourse = ref(false);
+const schoolLevel = () => {
     
-// };
+};
 
 </script>
