@@ -88,7 +88,7 @@
                                         <th class="custom-th sticky-column" style="text-align: center;">Employee Name</th>
                                         <th class="custom-th">Job Level</th>
                                         <th class="custom-th">Position</th>
-                                        <th class="custom-th">Comnpany</th>
+                                        <th class="custom-th">Company</th>
                                         <th class="custom-th">From</th>
                                         <th class="custom-th">To</th>
                                     </tr>
@@ -100,23 +100,24 @@
                                     <tr v-for="eh in data.data" :key="eh.id">
                                         <td class="sticky-column">{{ eh.empid }}</td>
                                         <td class="sticky-column">{{ eh.fullname }}</td>
+                                        <td class="sticky-column">{{ eh.joblvl }}</td>
                                         <td>
-                                            <div v-for="em in ea.emphist_data" :key="em.company">
+                                            <div v-for="em in eh.emphist_data" :key="em.company">
                                                 {{ em.position }}
                                             </div>
                                         </td>
                                         <td>
-                                            <div v-for="em in ea.emphist_data" :key="em.company">
+                                            <div v-for="em in eh.emphist_data" :key="em.company">
                                                 {{ em.company }}
                                             </div>
                                         </td>
                                         <td>
-                                            <div v-for="em in ea.emphist_data" :key="em.company">
+                                            <div v-for="em in eh.emphist_data" :key="em.company">
                                                 {{ em.from }}
                                             </div>
                                         </td>
                                         <td>
-                                            <div v-for="em in ea.emphist_data" :key="em.company">
+                                            <div v-for="em in eh.emphist_data" :key="em.company">
                                                 {{ em.to }}
                                             </div>
                                         </td>
@@ -194,39 +195,47 @@ onMounted(async () => {
 });
 
 const printTable = () => {
-    window.print();
+  const printContent = document.getElementById('printTable');
+  const newWindow = window.open('', '', 'width=1000,height=700');
+  const style = document.querySelector('style')?.outerHTML || '';
+  const link = document.querySelector('link')?.outerHTML || '';
+  
+  newWindow.document.write(`<html><head>${style}${link}</head><body>${printContent.outerHTML}</body></html>`);
+  newWindow.document.close();
+  newWindow.focus();
+  newWindow.print();
 };
 
 const exportTable = () => {
-    const table = document.getElementById("empHistoryTable");
+    const table = document.getElementById("printTable");
 
     if (table) {
-        const workbook = XLSX.utils.table_to_book(table, { sheet: "Employment History" });
+        const workbook = XLSX.utils.table_to_book(table, { sheet: "educ_attain" });
         
-        XLSX.writeFile(workbook, "employment_history.xlsx");
+        XLSX.writeFile(workbook, "educational_attainment.xlsx");
     } else {
         console.error("Table element not found!");
     }
 };
 
-const exportToPDF = () => {
-    const table = document.getElementById("empHistoryTable");
+// const exportToPDF = () => {
+//     const table = document.getElementById("empHistoryTable");
 
-    // Capture the table as an image using html2canvas
-    html2canvas(table).then(canvas => {
-        const imgData = canvas.toDataURL("image/png");
+//     // Capture the table as an image using html2canvas
+//     html2canvas(table).then(canvas => {
+//         const imgData = canvas.toDataURL("image/png");
 
-        const pdf = new jsPDF('p', 'pt', 'a4');
-        const pageWidth = pdf.internal.pageSize.getWidth();
-        const pageHeight = pdf.internal.pageSize.getHeight();
+//         const pdf = new jsPDF('p', 'pt', 'a4');
+//         const pageWidth = pdf.internal.pageSize.getWidth();
+//         const pageHeight = pdf.internal.pageSize.getHeight();
 
-        // Calculate dimensions to fit the image within PDF page
-        const imgWidth = pageWidth;
-        const imgHeight = (canvas.height * pageWidth) / canvas.width;
+//         // Calculate dimensions to fit the image within PDF page
+//         const imgWidth = pageWidth;
+//         const imgHeight = (canvas.height * pageWidth) / canvas.width;
 
-        pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
-        pdf.save("employment_history.pdf");
-    });
-};
+//         pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
+//         pdf.save("employment_history.pdf");
+//     });
+// };
 
 </script>

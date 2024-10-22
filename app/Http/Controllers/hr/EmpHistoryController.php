@@ -15,7 +15,7 @@ class EmpHistoryController extends Controller
         $unit = $request->input('units');
         $entries = $request->input('entries', 10);
 
-        $seletedColumns = ['id', 'empid', 'fullname'];
+        $seletedColumns = ['id', 'empid', 'fullname', 'idlvl'];
 
         $query = DB::table('vw_users_details')
                     ->select($seletedColumns)
@@ -32,7 +32,12 @@ class EmpHistoryController extends Controller
 
         $emphistory = $query->paginate($entries);
 
+        $joblvl = GlobalController::getFilterJoblvl();
+
         foreach($emphistory as $emphistorydata) {
+            if (isset($emphistorydata->idlvl)) {
+                $emphistorydata->joblvl = $joblvl[$emphistorydata->idlvl];
+            }
             if (isset($emphistorydata->id)) {
                 $empHistory = DB::table('emp_history')
                               ->select('position', 'company', 'from', 'to')
@@ -40,7 +45,7 @@ class EmpHistoryController extends Controller
                               ->get();
         
                 $emphistorydata->emphist_data = $empHistory->isNotEmpty() ? $empHistory : collect([]);
-            }else {
+            }else{
                 $emphistorydata->emphist_data = collect([]);
             }
         }
