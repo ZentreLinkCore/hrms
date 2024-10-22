@@ -24,7 +24,7 @@ use Database\Seeders\User\Users;
 use Database\Seeders\Labor\Labortype;
 use Database\Seeders\PayGroup\PayGroup;
 use Database\Seeders\Timesheet\Timesheet;
-use Database\Seeders\EducAttain\EducAttain;
+use Database\Seeders\Educational\Educational;
 use Database\Seeders\EmploymentHistory\EmploymentHistory;
 use Illuminate\Database\Seeder;
 
@@ -56,7 +56,7 @@ class DatabaseSeeder extends Seeder
             UpdateWshift::class,
             PayGroup::class,
             Timesheet::class,
-            EducAttain::class,
+            Educational::class,
             EmploymentHistory::class,
         ]);
     }

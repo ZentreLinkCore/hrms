@@ -88,6 +88,7 @@
                                         <th class="custom-th sticky-column" style="text-align: center; vertical-align: middle">Employee Name</th>
                                         <th class="custom-th">Attainment</th>
                                         <th class="custom-th">School</th>
+                                        <th class="custom-th">Course</th>
                                         <th class="custom-th">From</th>
                                         <th class="custom-th">To</th>
                                     </tr>
@@ -101,7 +102,7 @@
                                         <td class="sticky-column">{{ ea.fullname }}</td>
                                         <td>
                                             <div v-for="at in ea.attain_data" :key="at.school">
-                                                {{ at.attainment }}
+                                                {{ at.lvl }}
                                             </div>
                                         </td>
                                         <td>
@@ -111,12 +112,17 @@
                                         </td>
                                         <td>
                                             <div v-for="at in ea.attain_data" :key="at.school">
-                                                {{ at.sy_from }}
+                                                {{ at.course }}
                                             </div>
                                         </td>
                                         <td>
                                             <div v-for="at in ea.attain_data" :key="at.school">
-                                                {{ at.sy_to }}
+                                                {{ at.from }}
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div v-for="at in ea.attain_data" :key="at.school">
+                                                {{ at.to }}
                                             </div>
                                         </td>
                                     </tr>
@@ -150,8 +156,13 @@
                     <form>
                         <div class="row">
                             <div class="col-sm-12">
-                                <div class="mb-3">
+                                <div class="mb-3" style="text-align: center;">
                                     <custom-select :options="filterOptions.employees" v-model="filter.employee" :placeholder="'Select Employee'" />
+                                </div>
+                            </div>
+                            <div class="col-sm-12">
+                                <div class="mb-3" style="text-align: center;">
+                                    <input type="text" class="form-control"  v-model="filter.school" :placeholder="'Enter School'">
                                 </div>
                             </div>
                             <div class="col-sm-6">
@@ -202,6 +213,7 @@
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Employee Name</th>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Attainment</th>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 300px;">School</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Course</th>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 100px;">From</th>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 100px;">To</th>
                     </tr>
@@ -212,7 +224,7 @@
                         <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ ea.fullname }}</td>
                         <td style="padding: 3px; text-align: center;border: 1px solid black;">
                             <div v-for="at in ea.attain_data" :key="at.school" style="padding-bottom: 10px;">
-                                {{ at.attainment }}
+                                {{ at.lvl }}
                             </div>
                         </td>
                         <td style="padding: 3px; text-align: center;border: 1px solid black;">
@@ -222,12 +234,17 @@
                         </td>
                         <td style="padding: 3px; text-align: center;border: 1px solid black;">
                             <div v-for="at in ea.attain_data" :key="at.school" style="padding-bottom: 10px;">
-                                {{ at.sy_from }}
+                                {{ at.course }}
                             </div>
                         </td>
                         <td style="padding: 3px; text-align: center;border: 1px solid black;">
                             <div v-for="at in ea.attain_data" :key="at.school" style="padding-bottom: 10px;">
-                                {{ at.sy_to }}
+                                {{ at.from }}
+                            </div>
+                        </td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">
+                            <div v-for="at in ea.attain_data" :key="at.school" style="padding-bottom: 10px;">
+                                {{ at.to }}
                             </div>
                         </td>
                     </tr>
@@ -252,7 +269,10 @@ const entriesPerPage = ref('10');
 const totalItems = ref([]);
 const columnCount = ref([]);
 
-const filter = ref([]);
+const filter = ref({
+    school : '',
+});
+
 const filterOptions = ref({
     employees : [],
     positions : [],
@@ -325,6 +345,7 @@ async function handleSearch() {
         id: filter.value.employee,
         position: filter.value.position,
         units: filter.value.units,
+        school: filter.value.school,
     };
     await getEducAttain(urlData);
 }
@@ -333,6 +354,7 @@ async function handleReset() {
     filter.value.employee = '';
     filter.value.position = '';
     filter.value.units= '';
+    filter.value.school= '';
     await getEducAttain();
 };
 

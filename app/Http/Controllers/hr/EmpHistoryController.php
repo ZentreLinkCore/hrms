@@ -39,8 +39,8 @@ class EmpHistoryController extends Controller
                 $emphistorydata->joblvl = $joblvl[$emphistorydata->idlvl];
             }
             if (isset($emphistorydata->id)) {
-                $empHistory = DB::table('emp_history')
-                              ->select('position', 'company', 'from', 'to')
+                $empHistory = DB::table('work_experience')
+                              ->select('position', 'company', 'address', 'from', 'to')
                               ->where('userid', $emphistorydata->id)
                               ->get();
         

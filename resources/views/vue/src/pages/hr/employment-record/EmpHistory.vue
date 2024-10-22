@@ -89,6 +89,7 @@
                                         <th class="custom-th">Job Level</th>
                                         <th class="custom-th">Position</th>
                                         <th class="custom-th">Company</th>
+                                        <th class="custom-th">Address</th>
                                         <th class="custom-th">From</th>
                                         <th class="custom-th">To</th>
                                     </tr>
@@ -113,6 +114,11 @@
                                         </td>
                                         <td>
                                             <div v-for="em in eh.emphist_data" :key="em.company">
+                                                {{ em.address }}
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div v-for="em in eh.emphist_data" :key="em.company">
                                                 {{ em.from }}
                                             </div>
                                         </td>
@@ -129,27 +135,120 @@
                 </div>
             </div>
         </div>
-        <div class="row g-0 align-items-center pb-4">
-            <div class="col-sm-6">
-                <div><p class="mb-sm-0">Showing 1 to 10 of 57 entries</p></div>
-            </div>
-            <div class="col-sm-6">
-                <div class="float-sm-end">
-                    <ul class="pagination mb-sm-0">
-                        <li class="page-item disabled">
-                            <a href="#" class="page-link"><i class="mdi mdi-chevron-left"></i></a>
-                        </li>
-                        <li class="page-item active"><a href="#" class="page-link">1</a></li>
-                        <li class="page-item"><a href="#" class="page-link">2</a></li>
-                        <li class="page-item"><a href="#" class="page-link">3</a></li>
-                        <li class="page-item"><a href="#" class="page-link">4</a></li>
-                        <li class="page-item"><a href="#" class="page-link">5</a></li>
-                        <li class="page-item">
-                            <a href="#" class="page-link"><i class="mdi mdi-chevron-right"></i></a>
-                        </li>
-                    </ul>
+        
+        <!-- Pagination -->
+        <Pagination
+            :data="{ from: data.from, to: data.to, total: data.total }"
+            :currentPage="data.current_page || 1"
+            :totalPages="data.last_page || 1"
+            :limit="3"
+            :isLoading="isLoading"
+            @page-changed="changePage"
+        />
+
+        <!-- Search Modal -->
+        <div class="modal fade" id="searchFilter" tabindex="-1" aria-labelledby="searchFilterLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="searchFilterLabel">Search : Classification</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <div class="mb-3">
+                                    <custom-select :options="filterOptions.employees" v-model="filter.employee" :placeholder="'Select Employee'" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <custom-select :options="filterOptions.positions" v-model="filter.position" :placeholder="'Select Position'" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <custom-select :options="filterOptions.units" v-model="filter.units" :placeholder="'Select Classification'" />
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary btn-icon-text btn-danger" @click="handleReset">
+                        <i class="btn-icon-prepend" data-feather="refresh-ccw"></i>
+                        Reset
+                    </button>
+                    <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="handleSearch">
+                        <i class="btn-icon-prepend" data-feather="search"></i>
+                        Search
+                    </button>
+                </div>
                 </div>
             </div>
+        </div>
+
+        <!-- For Print / Export / PDF -->
+        <div id="printTable" class="print-only">
+            <div style="font-family: Verdana, Geneva, Tahoma, sans-serif; border-bottom: 2px solid black;">
+                <p style="text-align: center; font-size: 20px; text-decoration: underline; font-weight: 600;">
+                    Start Up Builder Software Solutions Inc.
+                    <span style="font-size: 11px; font-weight: bold; text-align: left; text-decoration: none;"></span><br>
+                </p>
+                <p style="text-align: center; font-size: 16px;  margin-top: -21px;">
+                    Mandaue City Cebu
+                </p><br>
+                <p style="font-weight: 600; font-size: 16px;">
+                    Employment History Report
+                </p>
+            </div><br>
+            <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
+                <thead>
+                    <tr>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 50px;">EmpID</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Employee Name</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 100px;">Job Level</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 100px;">Position</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Company</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 300px;">Address</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 100px;">From</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 100px;">To</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="eh in data.data" :key="eh.id">
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ eh.empid }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ eh.fullname }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ eh.joblvl }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">
+                            <div v-for="em in eh.emphist_data" :key="em.school" style="padding-bottom: 10px;">
+                                {{ em.position }}
+                            </div>
+                        </td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">
+                            <div v-for="em in eh.emphist_data" :key="em.school" style="padding-bottom: 10px;">
+                                {{ em.company }}
+                            </div>
+                        </td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">
+                            <div v-for="em in eh.emphist_data" :key="em.school" style="padding-bottom: 10px;">
+                                {{ em.address }}
+                            </div>
+                        </td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">
+                            <div v-for="em in eh.emphist_data" :key="em.school" style="padding-bottom: 10px;">
+                                {{ em.from }}
+                            </div>
+                        </td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">
+                            <div v-for="em in eh.emphist_data" :key="em.school" style="padding-bottom: 10px;">
+                                {{ em.to }}
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
         </div>
     </div>
 </template>
@@ -210,9 +309,9 @@ const exportTable = () => {
     const table = document.getElementById("printTable");
 
     if (table) {
-        const workbook = XLSX.utils.table_to_book(table, { sheet: "educ_attain" });
+        const workbook = XLSX.utils.table_to_book(table, { sheet: "emp_history" });
         
-        XLSX.writeFile(workbook, "educational_attainment.xlsx");
+        XLSX.writeFile(workbook, "employmenthistory.xlsx");
     } else {
         console.error("Table element not found!");
     }
@@ -238,4 +337,31 @@ const exportTable = () => {
 //     });
 // };
 
+async function handleSearch() {
+    const urlData = {
+        id: filter.value.employee,
+        position: filter.value.position,
+        units: filter.value.units,
+    };
+    await getEmpHistory(urlData);
+}
+
+async function handleReset() {
+    filter.value.employee = '';
+    filter.value.position = '';
+    filter.value.units= '';
+    await getEmpHistory();
+};
+
+async function changePage(page) {
+    let filterValue = filter.value;
+    const urlData = { page, entries : entriesPerPage.value , ...filterValue };
+    await getEmpHistory(urlData);
+}
+
+async function updateEntries(entries) {
+    let filterValue = filter.value;
+    const urlData = { entries , ...filterValue };
+    await getEmpHistory(urlData);
+}
 </script>

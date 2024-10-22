@@ -13,6 +13,7 @@ class EducAttainController extends Controller
         $id = $request->input('id');
         $position = $request->input('position');
         $unit = $request->input('units');
+        $school = $request->input('school');
         $entries = $request->input('entries', 10);
 
         $seletedColumns = ['id', 'empid', 'fullname'];
@@ -33,12 +34,15 @@ class EducAttainController extends Controller
         $educattain = $query->paginate($entries);
 
         foreach($educattain as $educdata) {
-            $educData = DB::table('educ_attain')
-                          ->select('attainment', 'school', 'sy_from', 'sy_to')
-                          ->where('userid', $educdata->id) 
-                          ->get();
+            $educData = DB::table('educational')
+                          ->select('lvl', 'school', 'course', 'from', 'to')
+                          ->where('userid', $educdata->id);
 
-            $educdata->attain_data = $educData;
+            if (isset($school)) {
+                $educData->where('school', 'like', '%' . $school . '%');
+            }
+
+            $educdata->attain_data = $educData->get();
         }
 
         // print_r($educdata);
