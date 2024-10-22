@@ -197,6 +197,11 @@
         animation: shake 0.3s ease;
     }
 
+    .trash-icon:hover {
+        animation: shake 0.3s ease;
+        animation-iteration-count: 1;
+    }
+
     @keyframes shake {
         0% { transform: translateX(0); }
         25% { transform: translateX(-5px); }
@@ -1479,9 +1484,9 @@
 
         <div class="modal fade" id="educationalModal" tabindex="-1" aria-labelledby="educationalModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-xl">
-                <div class="modal-content" style="margin-top: 0 !important">
+                <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Educational Attainment</h5>
+                    <h5 class="modal-title">Educational Background</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
                 </div>
                 <div class="modal-body">
@@ -1516,34 +1521,49 @@
                                       'Secondary' : 'Secondary',
                                       'Tertiary' : 'Tertiary',
                                     }"
+                                    :placeholder="'Empty'"
                                     :validate="'School Level is required'"
-                                    @change="schoolLevel"
+                                    @change="() => schoolLevel(field)"
                                     @clear-error="clearError('lvl')"
                                 />
                             </div>
                             <div :class="['mb-2', field.course ? 'col-md-4' : 'col-md-8']">
                                 <label for="lvl" class="form-label">School<span class="text-danger"> *</span></label>
-                                <input
-                                    type="text" 
-                                    v-model="field.school" 
-                                    class="form-control inline-bottom" 
-                                    placeholder="Enter School Name" 
-                                    v-validate="{ required: 'School Name is required' }"
-                                    @input="clearError('school')"
-                                />
+                                <div class="d-md-flex">
+                                    <input
+                                        type="text" 
+                                        v-model="field.school" 
+                                        :class="{'me-md-3 mb-1 mb-md-0': !field.course}"
+                                        class="form-control inline-bottom" 
+                                        placeholder="Enter School Name" 
+                                        v-validate="{ required: 'School Name is required' }"
+                                        @input="clearError('school')"
+                                    />
+                                    <div v-if="!field.course" class="trash-icon">
+                                        <i class="icon-xl mdi mdi-trash-can-outline cursor-pointer text-danger float-md-none float-end" @click="removeField(index)"></i>
+                                    </div>
+                                </div>
                             </div>
                             <div v-if="field.course" class="col-md-4 mb-2">
                                 <label for="course" class="form-label">Course<span class="text-danger"> *</span></label>
-                                <input
-                                    type="text" 
-                                    v-model="field.course" 
-                                    class="form-control inline-bottom" 
-                                    placeholder="Enter Course" 
-                                    v-validate="{ required: 'Course is required' }"
-                                    @input="clearError('school')"
-                                />
+                                <div class="d-md-flex">
+                                    <input
+                                        type="text" 
+                                        v-model="field.course" 
+                                        class="form-control inline-bottom me-md-3 mb-1 mb-md-0" 
+                                        placeholder="Enter Course" 
+                                        v-validate="{ required: 'Course is required' }"
+                                        @input="clearError('school')"
+                                    />
+                                    <div class="trash-icon">
+                                        <i class="icon-xl mdi mdi-trash-can-outline cursor-pointer text-danger float-md-none float-end" @click="removeField(index)"></i>
+                                    </div>
+                                </div>
                             </div>
                         </div>
+                    </div>
+                    <div class="text-right d-flex justify-content-end">
+                        <i class="icon-xl mdi mdi-plus-circle-outline cursor-pointer" @click="addNewField(index)"></i>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -1557,7 +1577,7 @@
 
         <div class="modal fade" id="experienceModal" tabindex="-1" aria-labelledby="experienceModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-xl">
-                <div class="modal-content" style="margin-top: 0 !important">
+                <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title">Work History</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
@@ -1677,6 +1697,7 @@ const permanent_address = [
     { class: 'col-md-4', name: 'Postal Code', model: 'per_code', label: 'Postal Code', placeholder: 'Enter Postal Code', requiredMessage: 'Postal Code is required' },
 ];
 
+
 async function fetchEmployeeDetails(){
     // if(route.query.empid == 'softdev'){
     //     router.push({ name: 'hr_employees' });
@@ -1722,6 +1743,14 @@ async function fetchEmployeeDetails(){
 onMounted(async () => {
     fetchEmployeeDetails();
 });
+
+const addNewField = () => {
+  background.value.education.push({ from: '', to: '', lvl: '', school: '', course: '' });
+};
+
+const removeField = (index) => {
+  background.value.education.splice(index, 1);
+};
 
 const profileImage = computed(() => 
   selectedFile.value 
@@ -1955,9 +1984,13 @@ const changeSite = (id) => {
     });
 };
 
-const setCourse = ref(false);
-const schoolLevel = () => {
-    
-};
+function schoolLevel(field) {
+
+    if (field.lvl === 'Tertiary') {
+        field.course = true || false;
+    } else {
+        field.course = false;
+    }
+}
 
 </script>
