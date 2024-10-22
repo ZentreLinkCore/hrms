@@ -88,15 +88,15 @@
 }
 
 .clear-icon {
-  position: absolute;
-  right: 35px;
-  cursor: pointer;
-  color: #888;
-  font-size: 10px
+    position: absolute;
+    right: 35px;
+    cursor: pointer;
+    color: #888;
+    font-size: 10px
 }
 
 .clear-icon:hover {
-  color: #333;
+    color: #333;
 }
 
 .scrollbar {
@@ -178,11 +178,25 @@
 }
 
 @keyframes shake {
-    0% { transform: translateX(0); }
-    25% { transform: translateX(-5px); }
-    50% { transform: translateX(5px); }
-    75% { transform: translateX(-5px); }
-    100% { transform: translateX(0); }
+    0% {
+        transform: translateX(0);
+    }
+
+    25% {
+        transform: translateX(-5px);
+    }
+
+    50% {
+        transform: translateX(5px);
+    }
+
+    75% {
+        transform: translateX(-5px);
+    }
+
+    100% {
+        transform: translateX(0);
+    }
 }
 
 @keyframes fadeIn {
@@ -199,41 +213,46 @@
 </style>
 
 <template>
-    <div class="custom-select">
-        <div ref="dropdown" class="select-box" :class="{ 'is-invalid': isError }" @click="handleClick">
-            <span v-if="multiple">
-                <span v-if="selectedLabels.length > 0" class="selected-tags">
-                    <span v-for="(label, index) in selectedLabels" :key="index" class="tag">
-                        {{ label }}
-                        <i class="mdi mdi-close tag-remove" @click.stop="removeSelection(index)"></i>
+    <div class="wrapper">
+        <div class="custom-select">
+            <div ref="dropdown" class="select-box" :class="{ 'is-invalid' : validateMessage }" @click="handleClick">
+                <span v-if="multiple">
+                    <span v-if="selectedLabels.length" class="selected-tags">
+                        <span v-for="(label, index) in selectedLabels" :key="index" class="tag">
+                            {{ label }}
+                            <i class="mdi mdi-close tag-remove" @click.stop="removeSelection(index)"></i>
+                        </span>
                     </span>
+                    <span v-else class="placeholder">{{ placeholder }}</span>
                 </span>
-                <span v-else class="placeholder">{{ placeholder }}</span>
-            </span>
-            <span v-else>
-                {{ selectedLabel || placeholder }}
-            </span>
-            <i v-if="selectedLabel" class="mdi mdi-close clear-icon" @click.stop="clearSelection"></i>
-            <i class="icon-lg mdi mdi-chevron-down arrow" :class="{ 'open': isOpen, 'text-danger': isError }"></i>
-        </div>
-        <transition name="fade">
-            <div :class="['options', { 'options-hidden': !isOpen }]">
-                <div class="select-search-input">
-                    <input ref="selectInput" class="select-search-field" v-model="searchTerm" type="text" placeholder="Search..."   />
-                </div>
-                <div class="scrollbar">
-                    <div v-for="([value, label]) in filteredOptions" :key="value" class="option"
-                        :class="{ 'selected-option': isSelected(value) }" @click="selectOption(value, label)">
-                        {{ label }}
-                        <i v-if="isSelected(value)" class="check-icon">✔</i>
-                    </div>
-                    <div v-if="filteredOptions.length === 0" class="no-options">
-                        No Result Found
-                    </div>
-                </div>
+                <span v-else>
+                    {{ selectedLabel || placeholder }}
+                </span>
+                <i v-if="selectedLabel" class="mdi mdi-close clear-icon" @click.stop="clearSelection"></i>
+                <i class="icon-lg mdi mdi-chevron-down arrow" :class="{ 'open': isOpen, 'text-danger': validateMessage }"></i>
             </div>
-        </transition>
-        <small v-if="isError" class="text-danger">{{ errorMessage }}</small>
+            <transition name="fade">
+                <div :class="['options', { 'options-hidden': !isOpen }]">
+                    <div class="select-search-input">
+                        <input ref="selectInput" class="select-search-field" v-model="searchTerm" type="text"
+                            placeholder="Search..." />
+                    </div>
+                    <div class="scrollbar">
+                        <div v-for="([value, label]) in filteredOptions" :key="value" class="option"
+                            :class="{ 'selected-option': isSelected(value) }" @click="selectOption(value, label)">
+                            {{ label }}
+                            <i v-if="isSelected(value)" class="check-icon">✔</i>
+                        </div>
+                        <div v-if="!filteredOptions.length" class="no-options">
+                            No Result Found
+                        </div>
+                    </div>
+                </div>
+            </transition>
+        </div>
+        <span :class="['text-danger', { 'error-message': validateMessage }]" v-if="validateMessage">
+            {{ validateMessage }}
+        </span>
     </div>
 </template>
 
@@ -257,10 +276,10 @@ const props = defineProps({
         type: String,
         default: ''
     },
-    error: { 
-        default: ''
-    }
-    
+    validate: {
+        type: String,
+        default: '',
+    },
 });
 
 const emit = defineEmits(['update:modelValue', 'change', 'clear-error']);
@@ -271,11 +290,21 @@ const selectedLabels = ref([]);
 const selectedLabel = ref('');
 const selectInput = ref(null);
 const dropdown = ref(null);
+const validateMessage = ref('');
 
-const isError = computed(() => !!props.error);
-const errorMessage = computed(() => props.error);
+const optionsObject = computed(() => (
+    typeof props.options === 'object' && !Array.isArray(props.options)
+        ? props.options
+        : {}
+));
 
-// Toggle dropdown visibility
+const filteredOptions = computed(() => {
+    const lowerCaseSearchTerm = searchTerm.value.toLowerCase();
+    return Object.entries(optionsObject.value).filter(([_, label]) =>
+        label.toLowerCase().includes(lowerCaseSearchTerm)
+    );
+});
+
 const toggleDropdown = () => {
     isOpen.value = !isOpen.value;
 };
@@ -283,23 +312,19 @@ const toggleDropdown = () => {
 const handleClick = () => {
     toggleDropdown();
     nextTick(() => {
-        if (isOpen.value) {
-            selectInput.value.focus();
-        }
+        if (isOpen.value) selectInput.value.focus();
     });
 };
 
-// Handle option selection
 const selectOption = (value, label) => {
-    const finalValue = (typeof value === 'string' && !isNaN(value)) ? parseInt(value, 10) : value;
+    const finalValue = value;
 
     if (props.multiple) {
-        const index = props.modelValue.findIndex(v => Number(v) === Number(finalValue));
-        if (index === -1) {
-            emit('update:modelValue', [...props.modelValue, finalValue]);
-        } else {
-            emit('update:modelValue', props.modelValue.filter(v => Number(v) !== Number(finalValue)));
-        }
+        const newValue = props.modelValue.includes(finalValue)
+            ? props.modelValue.filter(v => v !== finalValue)
+            : [...props.modelValue, finalValue];
+
+        emit('update:modelValue', newValue);
     } else {
         emit('update:modelValue', finalValue);
         selectedLabel.value = label;
@@ -310,67 +335,48 @@ const selectOption = (value, label) => {
     emit('change', props.modelValue);
 };
 
-// Check if option is selected
 const isSelected = (value) => {
+    const stringValue = String(value);
     if (props.multiple) {
-        return props.modelValue.some(v => {
-            return v === value || Number(v) === Number(value);
-        });
+        return props.modelValue.some(v => String(v) === stringValue);
     }
-    return props.modelValue === value || Number(props.modelValue) === Number(value);
+    return String(props.modelValue) === stringValue;
 };
 
-// Remove selection in multiple mode
 const removeSelection = (index) => {
     const newValue = [...props.modelValue];
     newValue.splice(index, 1);
     emit('update:modelValue', newValue);
 };
 
-// Clear Selection
 const clearSelection = () => {
-    if (props.multiple) {
-        emit('update:modelValue', []);
-        selectedLabels.value = [];
+    emit('update:modelValue', props.multiple ? [] : '');
+    selectedLabels.value = [];
+    selectedLabel.value = '';
+    validateMessage.value = 'Selection cleared!';
+};
+
+const validateField = () => {
+    if (!props.modelValue || (Array.isArray(props.modelValue) && !props.modelValue.length)) {
+        validateMessage.value = props.validate;
     } else {
-        emit('update:modelValue', '');
-        selectedLabel.value = '';
+        validateMessage.value = '';
     }
 };
 
-// Convert options object to an array for filtering and display
-const optionsObject = computed(() => {
-    return typeof props.options === 'object' && !Array.isArray(props.options)
-        ? props.options
-        : {};
-});
-
-// Filter options based on search term
-const filteredOptions = computed(() => {
-    const lowerCaseSearchTerm = searchTerm.value.toLowerCase();
-    return Object.entries(optionsObject.value).filter(([value, label]) =>
-        label.toLowerCase().includes(lowerCaseSearchTerm)
-    );
-});
-
-// Watch for changes to modelValue to update the selected labels
 watch(() => props.modelValue, (newValue) => {
-
+    validateField();
     if (props.multiple) {
-        if (newValue && newValue.length > 0) {
-            selectedLabels.value = Object.entries(optionsObject.value)
+        selectedLabels.value = newValue.length > 0
+            ? Object.entries(optionsObject.value)
                 .filter(([value]) => newValue.some(v => Number(v) === Number(value)))
-                .map(([, label]) => label);
-        } else {
-            selectedLabels.value = [];
-        }
+                .map(([, label]) => label)
+            : [];
     } else {
-        const selectedOption = optionsObject.value[props.modelValue];
-        selectedLabel.value = selectedOption || '';
+        selectedLabel.value = optionsObject.value[newValue] || '';
     }
 }, { immediate: true });
 
-// Close dropdown when clicking outside
 const handleClickOutside = (event) => {
     if (dropdown.value && !dropdown.value.contains(event.target)) {
         isOpen.value = false;

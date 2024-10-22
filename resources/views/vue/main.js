@@ -10,6 +10,7 @@ import CustomSelect from '@/src/components/select/Select.vue';
 import Pagination from '@/src/components/Pagination.vue';
 import Spinner from "@/src/components/Spinner.vue";
 import VueTheMask from 'vue-the-mask';
+import validate from '@/src/directives/validate.js';
 
 const app = createApp(App);
 
@@ -18,6 +19,8 @@ app.component('FlatPickr', FlatPickr);
 app.component('CustomSelect', CustomSelect);
 app.component('Pagination', Pagination);
 app.component('Spinner', Spinner);
+
+app.directive('validate', validate);
 
 app.use(PerfectScrollbarPlugin, {
     componentName: 'Scrollbar'

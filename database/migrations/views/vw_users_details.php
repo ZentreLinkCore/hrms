@@ -74,12 +74,20 @@ return new class extends Migration
                 b.site             AS site,
                 a.status           AS status,
                 a.addr_flag        AS addr_flag,
+                b.salary		   AS salary,
                 a.tin              AS tin_no,
+                a.tin_date         AS tin_date,
                 a.sss              AS sss_no,
+                a.sss_date         AS sss_date,
                 a.philhealth       AS philhealth_no,
+                a.philhealth_date  AS philhealth_date,
                 a.pag_ibig         AS hdmf_no,
+                a.pag_ibig_date    AS pag_ibig_date,
                 a.bank_account     AS bank_acc_no,
-                b.salary		   AS salary
+                a.bankid           AS bankid,
+                a.passport         AS passport,
+                a.driver_licence   AS driver_licence,
+                a.prc_licence      AS prc_licence
             FROM users a 
                 LEFT JOIN accountjob b ON a.id = b.userid
                 LEFT JOIN accesstype c ON a.role_access = c.id
