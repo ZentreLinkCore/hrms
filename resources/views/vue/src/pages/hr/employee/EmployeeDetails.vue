@@ -1424,7 +1424,9 @@
                                     <i class="icon-lg mdi mdi-dots-horizontal"></i>
                                 </a>
                                 <div class="dropdown-menu" aria-labelledby="dropdownMenuButton7">
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" data-bs-toggle="modal" data-bs-target="#educationalModal">
+                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" data-bs-toggle="modal" data-bs-target="#addEducationalModal">
+                                        <i class="icon-sm me-2 mdi mdi-plus-circle-outline"></i> <span class="">Add</span></a>
+                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" data-bs-toggle="modal" data-bs-target="#updateeducationalModal">
                                         <i class="icon-sm me-2 mdi mdi-pencil-outline"></i> <span class="">Edit</span></a>
                                     <a class="dropdown-item d-flex align-items-center" href="javascript:;">
                                         <i class="icon-sm me-2 mdi mdi-printer-outline"></i> <span class="">Print</span></a>
@@ -1482,95 +1484,98 @@
             </div><!-- end col -->
         </div>
 
-        <div class="modal fade" id="educationalModal" tabindex="-1" aria-labelledby="educationalModalLabel" aria-hidden="true">
+        <div class="modal fade" id="addEducationalModal" tabindex="-1" aria-labelledby="educationalModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-xl">
                 <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title">Educational Background</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
                 </div>
-                <div class="modal-body">
-                    <div class="mb-2" v-for="(field, index) in background.education" :key="index">
-                        <div class="row">
-                            <div class="col-md-2 mb-2">
-                                <div class="d-flex">
-                                    <div class="w-50 me-2">
-                                        <label for="from" class="form-label">From</label>
-                                        <input type="text" 
-                                                v-model="field.from" 
-                                                class="form-control inline-bottom" 
-                                                placeholder="From"
-                                        />
-                                    </div>
-                                    <div class="w-50">
-                                        <label for="to" class="form-label">To</label>
-                                        <input type="text" 
-                                                v-model="field.to" 
-                                                class="form-control inline-bottom" 
-                                                placeholder="To"
-                                        />
+                <form @submit.prevent="handleSubmitBackground">
+                    <div class="modal-body">
+                        <div class="mb-2">
+                            <div class="row" v-for="(form, index) in formFields" :key="index">
+                                <div class="col-md-2 mb-2">
+                                    <div class="d-flex">
+                                        <div class="w-50 me-2">
+                                            <label for="from" class="form-label">From</label>
+                                            <input type="text" 
+                                                    v-model="form.from" 
+                                                    class="form-control inline-bottom" 
+                                                    placeholder="From"
+                                            />
+                                        </div>
+                                        <div class="w-50">
+                                            <label for="to" class="form-label">To</label>
+                                            <input type="text" 
+                                                    v-model="form.to" 
+                                                    class="form-control inline-bottom" 
+                                                    placeholder="To"
+                                            />
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                            <div class="col-md-2 mb-2">
-                                <label for="lvl" class="form-label">School Level<span class="text-danger"> *</span></label>
-                                <custom-select
-                                    v-model="field.lvl"
-                                    :options="
-                                    { 'Primary' : 'Primary',
-                                      'Secondary' : 'Secondary',
-                                      'Tertiary' : 'Tertiary',
-                                    }"
-                                    :placeholder="'Empty'"
-                                    :validate="'School Level is required'"
-                                    @change="() => schoolLevel(field)"
-                                    @clear-error="clearError('lvl')"
-                                />
-                            </div>
-                            <div :class="['mb-2', field.course ? 'col-md-4' : 'col-md-8']">
-                                <label for="lvl" class="form-label">School<span class="text-danger"> *</span></label>
-                                <div class="d-md-flex">
-                                    <input
-                                        type="text" 
-                                        v-model="field.school" 
-                                        :class="{'me-md-3 mb-1 mb-md-0': !field.course}"
-                                        class="form-control inline-bottom" 
-                                        placeholder="Enter School Name" 
-                                        v-validate="{ required: 'School Name is required' }"
-                                        @input="clearError('school')"
+                                <div class="col-md-2 mb-2">
+                                    <label for="lvl" class="form-label">School Level<span class="text-danger"> *</span></label>
+                                    <custom-select
+                                        v-model="form.lvl"
+                                        :options="
+                                        { 'Primary' : 'Primary',
+                                        'Secondary' : 'Secondary',
+                                        'Tertiary' : 'Tertiary',
+                                        }"
+                                        :placeholder="'Empty'"
+                                        :validate="'School Level is required'"
+                                        @change="() => schoolLevel(form.lvl)"
+                                        @clear-error="clearError('lvl')"
                                     />
-                                    <div v-if="!field.course" class="trash-icon">
-                                        <i class="icon-xl mdi mdi-trash-can-outline cursor-pointer text-danger float-md-none float-end" @click="removeField(index)"></i>
+                                </div>
+                                <div :class="['mb-2', course ? 'col-md-4' : 'col-md-8']">
+                                    <label for="lvl" class="form-label">School<span class="text-danger"> *</span></label>
+                                    <div class="d-md-flex">
+                                        <input type="text" 
+                                            :ref="(el) => { emptyFields[index] = el }"
+                                            :class="{'me-md-3 mb-1 mb-md-0': !course}"
+                                            v-model="form.school" 
+                                            class="form-control inline-bottom" 
+                                            placeholder="Enter School Name" 
+                                            v-validate="{ required: 'School Name is required' }"
+                                            @input="clearError('school')"
+                                        />
+                                        <div v-if="!course" class="trash-icon">
+                                            <i class="icon-xl mdi mdi-trash-can-outline cursor-pointer text-danger float-md-none float-end" @click="removeField(index)"></i>
+                                        </div>
                                     </div>
+                                </div>
+                                <div v-if="course" class="col-md-3 mb-2">
+                                    <label for="course" class="form-label">Course<span class="text-danger"> *</span></label>
+                                    <div class="d-md-flex flex-column">
+                                        <input
+                                            type="text" 
+                                            v-model="form.course" 
+                                            class="form-control inline-bottom me-md-3 mb-1 mb-md-0" 
+                                            placeholder="Enter Course" 
+                                            v-validate="{ required: 'Course is required' }"
+                                            @input="clearError('school')"
+                                        />
+                                        
+                                    </div>
+                                </div>
+                                <div class="col-md-1 trash-icon">
+                                    <i class="icon-xl mdi mdi-trash-can-outline cursor-pointer text-danger float-md-none float-end" @click="removeField(index)"></i>
                                 </div>
                             </div>
-                            <div v-if="field.course" class="col-md-4 mb-2">
-                                <label for="course" class="form-label">Course<span class="text-danger"> *</span></label>
-                                <div class="d-md-flex">
-                                    <input
-                                        type="text" 
-                                        v-model="field.course" 
-                                        class="form-control inline-bottom me-md-3 mb-1 mb-md-0" 
-                                        placeholder="Enter Course" 
-                                        v-validate="{ required: 'Course is required' }"
-                                        @input="clearError('school')"
-                                    />
-                                    <div class="trash-icon">
-                                        <i class="icon-xl mdi mdi-trash-can-outline cursor-pointer text-danger float-md-none float-end" @click="removeField(index)"></i>
-                                    </div>
-                                </div>
+                            <div class="text-right d-flex justify-content-end">
+                                <i class="icon-xl mdi mdi-plus-circle-outline cursor-pointer" @click="addNewField(index)"></i>
                             </div>
                         </div>
                     </div>
-                    <div class="text-right d-flex justify-content-end">
-                        <i class="icon-xl mdi mdi-plus-circle-outline cursor-pointer" @click="addNewField(index)"></i>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-primary btn-icon-text">
+                            Add
+                        </button>
                     </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-primary btn-icon-text">
-                        Update
-                    </button>
-                </div>
+                </form>
                 </div>
             </div>
         </div>
@@ -1653,7 +1658,7 @@
 </template>
 
 <script setup>
-import { onMounted, ref, computed, watch } from 'vue';
+import { onMounted, ref, computed, watch, reactive } from 'vue';
 import { useRoute, useRouter } from "vue-router";
 import Spinner from "@/src/components/Spinner.vue";
 
@@ -1743,14 +1748,6 @@ async function fetchEmployeeDetails(){
 onMounted(async () => {
     fetchEmployeeDetails();
 });
-
-const addNewField = () => {
-  background.value.education.push({ from: '', to: '', lvl: '', school: '', course: '' });
-};
-
-const removeField = (index) => {
-  background.value.education.splice(index, 1);
-};
 
 const profileImage = computed(() => 
   selectedFile.value 
@@ -1984,13 +1981,58 @@ const changeSite = (id) => {
     });
 };
 
-function schoolLevel(field) {
+const course = ref(false);
+const formFields = reactive([
+    { from: '', to: '', lvl: '', school: '', course: '' }
+]);
 
-    if (field.lvl === 'Tertiary') {
-        field.course = true || false;
+function schoolLevel(form) {
+    console.log(form);
+    if (form === 'Tertiary') {
+        course.value = true || false;
     } else {
-        field.course = false;
+        course.value = false;
     }
+}
+
+const addNewField = () => {
+    course.value = false;
+    formFields.push({ from: '', to: '', lvl: '', school: '', course: '' });
+};
+
+const removeField = (index) => {
+    formFields.splice(index, 1);
+};
+
+const handleSubmitBackground = async () => {
+
+    let hasError = false;
+
+    const errorMessage = document.querySelector('.error-message');
+    if (errorMessage) {
+        hasError = true;
+    }
+
+    emptyFields.value.forEach((input, index) => {
+        if (input) {
+            input.dispatchEvent(new Event('input'));
+            const errorMessage = input.nextElementSibling;
+            if (errorMessage && errorMessage.classList.contains('error-message')) {
+                hasError = true;
+            }
+        }
+    });
+
+    if (hasError) {
+        Swal.fire({
+            title: 'Warning!',
+            text: 'Please fill in required fields.',
+            icon: 'warning',
+            confirmButtonText: 'OK',
+        });
+        return;
+    }
+    // console.log(formFields);
 }
 
 </script>
