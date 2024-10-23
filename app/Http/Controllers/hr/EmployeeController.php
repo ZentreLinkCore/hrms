@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\global\GlobalController;
 use App\Models\Unit;
 use App\Models\User;
+use App\Models\SchoolBackground;
+use App\Models\WorkExperience;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
