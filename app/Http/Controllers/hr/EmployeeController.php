@@ -4,12 +4,16 @@ namespace App\Http\Controllers\hr;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\global\GlobalController;
+use App\Models\AccountJob;
+use App\Models\SchoolBackground;
 use App\Models\Unit;
 use App\Models\User;
-use App\Models\SchoolBackground;
 use App\Models\WorkExperience;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 class EmployeeController extends Controller
 {
@@ -18,7 +22,12 @@ class EmployeeController extends Controller
         $position = $request->input('position');
         $unit = $request->input('unit');
 
-        $query = DB::table('vw_users_details')->select('access_type', 'empid', 'fullname', 'email', 'pos_id', 'contact_number', 'status');
+        $accesstype = !empty($request->input('accesstype')) ? $request->input('accesstype') : 1;
+
+        $query = DB::table('vw_users_details')
+                  ->select('access_type', 'profile', 'empid', 'fullname', 'email', 'pos_id', 'contact_number', 'status')
+                  ->where('id', '!=', 1)
+                  ->where('status', $accesstype);
 
         if (isset($id)) {
             $query->where('id', $id);
@@ -57,10 +66,9 @@ class EmployeeController extends Controller
         ], 200);
     }
 
-
     public function getEmployeeDetails(Request $request){
         $employee = DB::table('vw_users_details')
-                    ->select('empid', 'fname','lname','mname','suffix','nickname','gender','bdate','birth_place','civil_status',
+                    ->select('id','empid', 'fname','lname','mname','suffix','nickname','salutation','profile','gender','bdate','birth_place','civil_status',
                              'dependents', 'spouse', 'nationality', 'religion', 'bloodtype', 'height_ft', 'height_inch', 'weight',
                              'addr_street', 'addr_area', 'addr_city', 'addr_prov', 'addr_code', 'address',
                              'per_street', 'per_area', 'per_city', 'per_prov', 'per_code', 'addr_flag',
@@ -73,11 +81,11 @@ class EmployeeController extends Controller
         }
 
         if (!empty($employee->status) && $employee->status === 1) {
-            $employee->status = 'active';
+            $employee->status_str = 'active';
         } elseif (!empty($employee->status) && $employee->status === 2) {
-            $employee->status = 'inactive';
+            $employee->status_str = 'inactive';
         } else {
-            $employee->status = 'resign';
+            $employee->status_str = 'resign';
         }
 
         if(isset($employee->id)){
@@ -85,21 +93,24 @@ class EmployeeController extends Controller
             $background['education'] = SchoolBackground::education($employee->id);
         }
 
-        if(isset($employee->id)){
-            $background['experience'] = WorkExperience::experience($employee->id);
-            $background['education'] = SchoolBackground::education($employee->id);
-        }
-
+        // Filter
         $positions = GlobalController::getFilterPosition();
         $classifications = GlobalController::getFilterUnits();
         $empstat = GlobalController::getFilterEmployeeStatus();
         $joblvl = GlobalController::getFilterJoblvl();
         $wshift = GlobalController::getFilterShift();
+        $site = GlobalController::getFilterSite();
+        $nationality = GlobalController::getFilterNationality();
+        $acctype = GlobalController::getFilterAccType();
         $laborTypes = config('const.labor_type');
         $shiftTypes = config('const.shift_type');
         $bankTypes = config('const.bank_type');
 
-        // $unit = Unit::head($employee->unit_id);
+        $unit = Unit::head($employee->unit_id);
+
+        if(isset($employee->site)){
+            $employee->site_info = DB::table('vw_site')->where('id', $employee->site)->first();
+        }
         
         if(isset($unit->head)){
             $employee->head = $unit->head;
@@ -136,6 +147,10 @@ class EmployeeController extends Controller
         if ($employee->wshifttype_id) {
             $employee->wshifttype = $shiftTypes[$employee->wshifttype_id];
         }
+
+        if (isset($employee->nationality)) {
+            $employee->nationality_name = $nationality[$employee->nationality];
+        }
         
         $options = array(
             'position' => $positions,
@@ -158,20 +173,19 @@ class EmployeeController extends Controller
         ]);
     }
 
-
     public function getEmployeeMasterlist(Request $request) {
         $id = $request->input('id');
         $position = $request->input('position');
-        $unit = $request->input('units');
+        $unit = $request->input('unit');
         $joblvl = $request->input('joblvl');
+        $empstat = $request->input('empstat');
         $emptype = $request->input('emptype');
-        $perPage = $request->input('per_page', 10);
-
-        $selectedColumn = ['empid', 'lname', 'fname', 'mname', 'contact_number', 'status', 'idlvl', 'idpaygrp', 'gender', 'pos_id', 'hire_date', 'regular_date',
-                            'separation_date', 'unit_id', 'years_of_service', 'tin_no', 'sss_no', 'philhealth_no', 'hdmf_no', 'bank_acc_no', 'emptype_id', 'status'];
+        $entries = $request->input('entries', 10);
 
         $query = DB::table('vw_users_details')
-                ->select($selectedColumn)->where('id', '!=', 1);;
+                ->select('empid', 'lname', 'fname', 'mname', 'contact_number', 'status', 'idlvl', 'gender', 'pos_id', 'hire_date', 'regular_date',
+                        'separation_date', 'unit_id', 'years_of_service', 'tin_no', 'sss_no', 'philhealth_no', 'hdmf_no', 'bank_acc_no', 'emptype_id', 'status')
+                ->where('id', '!=', 1);
 
         if (isset($id)) {
             $query->where('id', $id);
@@ -183,19 +197,21 @@ class EmployeeController extends Controller
             $query->where('unit_id', $unit);
         }
         if (isset($joblvl)) {
-            $query->where('idlvl', operator: $joblvl);
+            $query->where('idlvl', $joblvl);
+        }
+        if (isset($empstat)) {
+            $query->where('status', $empstat);
         }
         if (isset($emptype)) {
             $query->where('emptype_id', $emptype);
         }
-        
-        $empmasterlists = $query->paginate($perPage);
+
+        $empmasterlists = $query->paginate($entries);
 
         $joblvls = GlobalController::getFilterJoblvl();
         $positions = GlobalController::getFilterPosition();
         $classifications = GlobalController::getFilterUnits();
         $emp_stat = GlobalController::getFilterEmployeeStatus();
-        $paygrp = GlobalController::getFilterPayGroup();
 
         foreach ($empmasterlists as $masterlists) {
             if (isset($masterlists->idlvl)) {
@@ -210,9 +226,6 @@ class EmployeeController extends Controller
             if (isset($masterlists->emptype_id)) {
                 $masterlists->emp_stat = $emp_stat[$masterlists->emptype_id];
             }
-            if (isset($masterlists->idpaygrp)) {
-                $masterlists->paygrp = $paygrp[$masterlists->idpaygrp];
-            }
 
             if ($masterlists->status == 1) {
                 $masterlists->acct_stat = 'Active';
@@ -222,6 +235,8 @@ class EmployeeController extends Controller
                 $masterlists->acct_stat = 'Resigned';
             }
         }
+
+        // print_r($masterlists);
 
         $filter['employees'] = GlobalController::getFilterEmployees();
         $filter['positions'] = GlobalController::getFilterPosition();
@@ -233,7 +248,6 @@ class EmployeeController extends Controller
             'list' => $empmasterlists->total(),
             'empmasterlists' => $empmasterlists,
             'filter' => $filter,
-            'column' => count($selectedColumn),
         ], 200);
     }
 
