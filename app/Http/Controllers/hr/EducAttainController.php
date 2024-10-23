@@ -4,8 +4,11 @@ namespace App\Http\Controllers\hr;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\global\GlobalController;
+use App\Models\SchoolBackground;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+
+use function PHPUnit\Framework\isNull;
 
 class EducAttainController extends Controller
 {
@@ -20,7 +23,15 @@ class EducAttainController extends Controller
 
         $query = DB::table('vw_users_details')
                     ->select($seletedColumns)
-                    ->where('id', '!=', 1);
+                    ->where('id', '!=', 1)
+                    ->whereExists(function ($subquery) use ($school) {
+                        $subquery->select(DB::raw(1))
+                                 ->from('educational')
+                                 ->whereColumn('educational.userid', 'vw_users_details.id');
+                                    if (isset($school)) {
+                                        $subquery->where('educational.school', 'like', "%{$school}%");
+                                    }
+                    });
         if (isset($id)) {
             $query->where('id', $id);
         }
@@ -34,18 +45,10 @@ class EducAttainController extends Controller
         $educattain = $query->paginate($entries);
 
         foreach($educattain as $educdata) {
-            $educData = DB::table('educational')
-                          ->select('lvl', 'school', 'course', 'from', 'to')
-                          ->where('userid', $educdata->id);
-
-            if (isset($school)) {
-                $educData->where('school', 'like', '%' . $school . '%');
+            if (isset($educdata->id)) {
+                $educdata->education = SchoolBackground::education($educdata->id);
             }
-
-            $educdata->attain_data = $educData->get();
         }
-
-        // print_r($educdata);
 
         $filter['employees'] = GlobalController::getFilterEmployees();
         $filter['positions'] = GlobalController::getFilterPosition();

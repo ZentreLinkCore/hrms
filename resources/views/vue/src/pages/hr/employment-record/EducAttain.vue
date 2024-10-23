@@ -101,27 +101,27 @@
                                         <td class="sticky-column">{{ ea.empid }}</td>
                                         <td class="sticky-column">{{ ea.fullname }}</td>
                                         <td>
-                                            <div v-for="at in ea.attain_data" :key="at.school">
+                                            <div v-for="at in ea.education" :key="at.school">
                                                 {{ at.lvl }}
                                             </div>
                                         </td>
                                         <td>
-                                            <div v-for="at in ea.attain_data" :key="at.school">
+                                            <div v-for="at in ea.education" :key="at.school">
                                                 {{ at.school }}
                                             </div>
                                         </td>
                                         <td>
-                                            <div v-for="at in ea.attain_data" :key="at.school">
+                                            <div v-for="at in ea.education" :key="at.school">
                                                 {{ at.course }}
                                             </div>
                                         </td>
                                         <td>
-                                            <div v-for="at in ea.attain_data" :key="at.school">
+                                            <div v-for="at in ea.education" :key="at.school">
                                                 {{ at.from }}
                                             </div>
                                         </td>
                                         <td>
-                                            <div v-for="at in ea.attain_data" :key="at.school">
+                                            <div v-for="at in ea.education" :key="at.school">
                                                 {{ at.to }}
                                             </div>
                                         </td>
@@ -160,11 +160,6 @@
                                     <custom-select :options="filterOptions.employees" v-model="filter.employee" :placeholder="'Select Employee'" />
                                 </div>
                             </div>
-                            <div class="col-sm-12">
-                                <div class="mb-3" style="text-align: center;">
-                                    <input type="text" class="form-control"  v-model="filter.school" :placeholder="'Enter School'">
-                                </div>
-                            </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
                                     <custom-select :options="filterOptions.positions" v-model="filter.position" :placeholder="'Select Position'" />
@@ -173,6 +168,11 @@
                             <div class="col-sm-6">
                                 <div class="mb-3">
                                     <custom-select :options="filterOptions.units" v-model="filter.units" :placeholder="'Select Classification'" />
+                                </div>
+                            </div>
+                            <div class="col-sm-12">
+                                <div class="mb-3" style="text-align: center;">
+                                    <input type="text" class="form-control"  v-model="filter.school" :placeholder="'Enter School'">
                                 </div>
                             </div>
                         </div>
@@ -211,11 +211,7 @@
                     <tr>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 50px;">EmpID</th>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Employee Name</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Attainment</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 300px;">School</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Course</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 100px;">From</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 100px;">To</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 1500px;" colspan="5">Educational Background</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -223,28 +219,23 @@
                         <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ ea.empid }}</td>
                         <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ ea.fullname }}</td>
                         <td style="padding: 3px; text-align: center;border: 1px solid black;">
-                            <div v-for="at in ea.attain_data" :key="at.school" style="padding-bottom: 10px;">
-                                {{ at.lvl }}
-                            </div>
-                        </td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">
-                            <div v-for="at in ea.attain_data" :key="at.school" style="padding-bottom: 10px;">
-                                {{ at.school }}
-                            </div>
-                        </td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">
-                            <div v-for="at in ea.attain_data" :key="at.school" style="padding-bottom: 10px;">
-                                {{ at.course }}
-                            </div>
-                        </td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">
-                            <div v-for="at in ea.attain_data" :key="at.school" style="padding-bottom: 10px;">
-                                {{ at.from }}
-                            </div>
-                        </td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">
-                            <div v-for="at in ea.attain_data" :key="at.school" style="padding-bottom: 10px;">
-                                {{ at.to }}
+                            <div>
+                                <table style="width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11px;">
+                                    <tr>
+                                        <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">Level</td>
+                                        <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">School</td>
+                                        <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">Course</td>
+                                        <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">From</td>
+                                        <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">To</td>
+                                    </tr>
+                                    <tr v-for="at in ea.education" :key="at.school">
+                                        <td style="padding: 3px; text-align: left;">{{ at.lvl }}</td>
+                                        <td style="padding: 3px; text-align: left;">{{ at.school }}</td>
+                                        <td style="padding: 3px; text-align: left;">{{ at.course }}</td>
+                                        <td style="padding: 3px; text-align: center;">{{ at.from }}</td>
+                                        <td style="padding: 3px; text-align: center;">{{ at.to }}</td>
+                                    </tr>
+                                </table>
                             </div>
                         </td>
                     </tr>
@@ -284,6 +275,7 @@ async function getEducAttain(params = {}) {
 
     await axios.get("api/hr/educAttainment", { params }).then((res) => {
         data.value = res.data.educattain;
+        console.log(data.value);
         filterOptions.value = res.data.filter;
         totalItems.value = res.data.list;
         columnCount.value = res.data.column;
