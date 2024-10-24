@@ -81,7 +81,7 @@
                             </div>
                         </div>
                         <div class="table-responsive">
-                            <table class="table table-striped">
+                            <table class="table table-hover">
                                 <thead>
                                     <tr>
                                         <th class="custom-th sticky-column" style="text-align: center;">EmpID</th>
@@ -103,27 +103,27 @@
                                         <td class="sticky-column">{{ eh.fullname }}</td>
                                         <td class="sticky-column">{{ eh.joblvl }}</td>
                                         <td>
-                                            <div v-for="em in eh.emphist_data" :key="em.company">
+                                            <div v-for="em in eh.experience" :key="em.company">
                                                 {{ em.position }}
                                             </div>
                                         </td>
                                         <td>
-                                            <div v-for="em in eh.emphist_data" :key="em.company">
+                                            <div v-for="em in eh.experience" :key="em.company">
                                                 {{ em.company }}
                                             </div>
                                         </td>
                                         <td>
-                                            <div v-for="em in eh.emphist_data" :key="em.company">
+                                            <div v-for="em in eh.experience" :key="em.company">
                                                 {{ em.address }}
                                             </div>
                                         </td>
                                         <td>
-                                            <div v-for="em in eh.emphist_data" :key="em.company">
+                                            <div v-for="em in eh.experience" :key="em.company">
                                                 {{ em.from }}
                                             </div>
                                         </td>
                                         <td>
-                                            <div v-for="em in eh.emphist_data" :key="em.company">
+                                            <div v-for="em in eh.experience" :key="em.company">
                                                 {{ em.to }}
                                             </div>
                                         </td>
@@ -172,6 +172,16 @@
                                     <custom-select :options="filterOptions.units" v-model="filter.units" :placeholder="'Select Classification'" />
                                 </div>
                             </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3" style="text-align: center;">
+                                    <input type="text" class="form-control"  v-model="filter.company" :placeholder="'Enter Company'">
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3" style="text-align: center;">
+                                    <input type="text" class="form-control"  v-model="filter.prev_position" :placeholder="'Enter Previous Position'">
+                                </div>
+                            </div>
                         </div>
                     </form>
                 </div>
@@ -209,11 +219,7 @@
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 50px;">EmpID</th>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Employee Name</th>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 100px;">Job Level</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 100px;">Position</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Company</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 300px;">Address</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 100px;">From</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 100px;">To</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 100px;" colspan="5">Employment History</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -222,28 +228,25 @@
                         <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ eh.fullname }}</td>
                         <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ eh.joblvl }}</td>
                         <td style="padding: 3px; text-align: center;border: 1px solid black;">
-                            <div v-for="em in eh.emphist_data" :key="em.school" style="padding-bottom: 10px;">
-                                {{ em.position }}
-                            </div>
-                        </td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">
-                            <div v-for="em in eh.emphist_data" :key="em.school" style="padding-bottom: 10px;">
-                                {{ em.company }}
-                            </div>
-                        </td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">
-                            <div v-for="em in eh.emphist_data" :key="em.school" style="padding-bottom: 10px;">
-                                {{ em.address }}
-                            </div>
-                        </td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">
-                            <div v-for="em in eh.emphist_data" :key="em.school" style="padding-bottom: 10px;">
-                                {{ em.from }}
-                            </div>
-                        </td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">
-                            <div v-for="em in eh.emphist_data" :key="em.school" style="padding-bottom: 10px;">
-                                {{ em.to }}
+                            <div>
+                                <table style="width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11px;">
+                                    <tbody>
+                                        <tr>
+                                            <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">Position</td>
+                                            <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">Company</td>
+                                            <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">Address</td>
+                                            <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">From</td>
+                                            <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">To</td>
+                                        </tr>
+                                        <tr v-for="em in eh.experience" :key="em.company" style="padding-bottom: 10px;">
+                                            <td style="padding: 3px; text-align: left;">{{ em.position }}</td>
+                                            <td style="padding: 3px; text-align: left;">{{ em.company }}</td>
+                                            <td style="padding: 3px; text-align: left;">{{ em.address }}</td>
+                                            <td style="padding: 3px; text-align: center;">{{ em.from }}</td>
+                                            <td style="padding: 3px; text-align: center;">{{ em.to }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
                             </div>
                         </td>
                     </tr>
@@ -268,7 +271,10 @@ const entriesPerPage = ref('10');
 const totalItems = ref([]);
 const columnCount = ref([]);
 
-const filter = ref([]);
+const filter = ref({
+    company : '',
+    prev_position : '',
+});
 const filterOptions = ref({
     employees : [],
     positions : [],
@@ -342,6 +348,8 @@ async function handleSearch() {
         id: filter.value.employee,
         position: filter.value.position,
         units: filter.value.units,
+        company: filter.value.company,
+        prev_position: filter.value.prev_position,
     };
     await getEmpHistory(urlData);
 }
@@ -349,7 +357,9 @@ async function handleSearch() {
 async function handleReset() {
     filter.value.employee = '';
     filter.value.position = '';
-    filter.value.units= '';
+    filter.value.units = '';
+    filter.value.company = '';
+    filter.value.prev_position = '';
     await getEmpHistory();
 };
 

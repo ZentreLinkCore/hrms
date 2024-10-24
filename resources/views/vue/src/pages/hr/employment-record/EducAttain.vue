@@ -221,20 +221,22 @@
                         <td style="padding: 3px; text-align: center;border: 1px solid black;">
                             <div>
                                 <table style="width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11px;">
-                                    <tr>
-                                        <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">Level</td>
-                                        <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">School</td>
-                                        <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">Course</td>
-                                        <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">From</td>
-                                        <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">To</td>
-                                    </tr>
-                                    <tr v-for="at in ea.education" :key="at.school">
-                                        <td style="padding: 3px; text-align: left;">{{ at.lvl }}</td>
-                                        <td style="padding: 3px; text-align: left;">{{ at.school }}</td>
-                                        <td style="padding: 3px; text-align: left;">{{ at.course }}</td>
-                                        <td style="padding: 3px; text-align: center;">{{ at.from }}</td>
-                                        <td style="padding: 3px; text-align: center;">{{ at.to }}</td>
-                                    </tr>
+                                    <tbody>
+                                        <tr>
+                                            <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">Level</td>
+                                            <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">School</td>
+                                            <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">Course</td>
+                                            <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">From</td>
+                                            <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">To</td>
+                                        </tr>
+                                        <tr v-for="at in ea.education" :key="at.school">
+                                            <td style="padding: 3px; text-align: left;">{{ at.lvl }}</td>
+                                            <td style="padding: 3px; text-align: left;">{{ at.school }}</td>
+                                            <td style="padding: 3px; text-align: left;">{{ at.course }}</td>
+                                            <td style="padding: 3px; text-align: center;">{{ at.from }}</td>
+                                            <td style="padding: 3px; text-align: center;">{{ at.to }}</td>
+                                        </tr>
+                                    </tbody>
                                 </table>
                             </div>
                         </td>
