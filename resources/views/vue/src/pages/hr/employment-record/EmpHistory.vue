@@ -101,7 +101,7 @@
                                     <tr v-for="eh in data.data" :key="eh.id">
                                         <td class="sticky-column">{{ eh.empid }}</td>
                                         <td class="sticky-column">{{ eh.fullname }}</td>
-                                        <td class="sticky-column">{{ eh.joblvl }}</td>
+                                        <td>{{ eh.joblvl }}</td>
                                         <td>
                                             <div v-for="em in eh.experience" :key="em.company">
                                                 {{ em.position }}
@@ -286,7 +286,6 @@ async function getEmpHistory(params = {}) {
 
     await axios.get("api/hr/employmentHistory", { params }).then((res) => {
         data.value = res.data.emphistory;
-        console.log('test : ', data.value);
         filterOptions.value = res.data.filter;
         totalItems.value = res.data.list;
         columnCount.value = res.data.column;
