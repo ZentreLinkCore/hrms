@@ -11,15 +11,16 @@ class BirthdateController extends Controller
 {
     public function index(Request $request) {
         $id = $request->input('id');
-        $position = $request->input('position');
-        $unit = $request->input('unit');
+        $position = $request->input(key: 'position');
+        $unit = $request->input('units');
         $bdatefrom = $request->input('bdatefrom');
         $bdateto = $request->input('bdateto');
         $entries = $request->input('entries', 10);
 
+        $selectedColumns = ['empid', 'fullname', 'idlvl', 'unit_id', 'pos_id', 'bdate'];
+
         $query = DB::table('vw_users_details')
-                ->select('empid', 'fullname', 'idlvl', 'unit_id', 'pos_id', 'bdate')
-                ->where('id', '!=', 1);
+                ->select($selectedColumns)->where('id', '!=', 1);
         if (isset($id)) {
             $query->where('id', $id);
         }
@@ -59,6 +60,7 @@ class BirthdateController extends Controller
             'list' => $birthdates->total(),
             'birthdate' => $birthdates,
             'filter' => $filter,
+            'column' => count($selectedColumns),
         ]);
     }
 }

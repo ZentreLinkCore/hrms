@@ -57,6 +57,7 @@ return new class extends Migration
                 b.empstat          AS emptype_id,
                 b.laborid          AS laborid,
                 b.joblvlid         AS idlvl,
+                b.paygrpid		   AS idpaygrp,
                 b.wshift           AS wshift_id,
                 b.wshifttype       AS wshifttype_id,
                 b.hdate            AS hire_date,
@@ -66,7 +67,7 @@ return new class extends Migration
                     WHEN DATE_FORMAT(`b`.`hdate`, '%m-%d') >= DATE_FORMAT(CURDATE(), '%m-%d')
                     THEN DATE(CONCAT(YEAR(CURDATE()), '-', DATE_FORMAT(`b`.`hdate`, '%m-%d')))
                     ELSE DATE(CONCAT(YEAR(CURDATE()) + 1, '-', DATE_FORMAT(`b`.`hdate`, '%m-%d')))
-                END) AS `a.date`,
+                END) AS `anniv_date`,
                 TIMESTAMPDIFF(YEAR, `b`.`hdate`, CURDATE()) AS `years_of_service`,
                 a.role_access      AS access_type_id,
                 c.type             AS access_type,

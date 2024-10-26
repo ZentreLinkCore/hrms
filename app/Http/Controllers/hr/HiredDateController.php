@@ -12,14 +12,15 @@ class HiredDateController extends Controller
     public function index(Request $request){
         $id = $request->input('id');
         $position = $request->input('position');
-        $unit = $request->input('unit');
+        $unit = $request->input('units');
         $hiredfrom = $request->input('hiredfrom');
         $hiredto = $request->input('hiredto');
         $entries = $request->input('entries', 10);
 
+        $selectedColumns = ['empid', 'fullname', 'hire_date', 'idlvl', 'unit_id', 'pos_id'];
+
         $query = DB::table('vw_users_details')
-                ->select('empid', 'fullname', 'hire_date', 'idlvl', 'unit_id', 'pos_id')
-                ->where('id', '!=', 1);
+                ->select($selectedColumns)->where('id', '!=', 1);
 
         if (isset($id)) {
             $query->where('id', $id);
@@ -60,6 +61,7 @@ class HiredDateController extends Controller
             'list' => $hireddates->total(),
             'hireddates' => $hireddates,
             'filter' => $filter,
+            'column' => count($selectedColumns),
         ], 200);
     }
 }

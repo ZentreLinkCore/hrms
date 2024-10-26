@@ -42,6 +42,7 @@
         <Spinner :isVisible="isLoading"/>
         <nav class="page-breadcrumb">
             <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="#">HR ACCESS</a></li>
                 <li class="breadcrumb-item"><a href="#">Reports</a></li>
                 <li class="breadcrumb-item"><a href="#">Masterfile Reports</a></li>
                 <li class="breadcrumb-item active" aria-current="page">Hired Dates</li>
@@ -84,7 +85,6 @@
                             <table class="table table-hover">
                                 <thead>
                                     <tr>
-                                        <th class="custom-th sticky-column">#</th>
                                         <th class="custom-th sticky-column">EmpID</th>
                                         <th class="custom-th sticky-column">Employee Name</th>
                                         <th class="custom-th">Job Level</th>
@@ -93,9 +93,11 @@
                                         <th class="custom-th">Hired Date</th>
                                     </tr>
                                 </thead>
-                                <tbody>
-                                    <tr v-for="(hd, index) in data.data" :key="hd.id">
-                                        <td class="sticky-column">{{ index + 1 }}</td>
+                                <tbody class="table-group-divider">
+                                    <tr v-if="totalItems == 0">
+                                        <td :colspan="columnCount" style="text-align: center">"No Records Found."</td>
+                                    </tr>
+                                    <tr v-for="hd in data.data" :key="hd.id">
                                         <td class="sticky-column">{{ hd.empid }}</td>
                                         <td class="sticky-column">{{ hd.fullname }}</td>
                                         <td>{{ hd.joblvl }}</td>
@@ -223,7 +225,10 @@ import * as XLSX from "xlsx";
 
 const data = ref([]);
 const isLoading = ref(false);
-const entriesPerPage = ref('10');
+const entriesPerPage = ref(10);
+
+const totalItems = ref([]);
+const columnCount = ref([]);
 
 const filter = ref({
     hiredfrom : '',
@@ -235,19 +240,21 @@ const filterOptions = ref({
     units : [],
 });
 
-async function getHiredDates(params = {}) {
+async function fetchHiredDates(params = {}) {
     isLoading.value = true;
 
     await axios.get("api/hr/hiredDate", { params }).then((res) => {
         data.value = res.data.hireddates;
         filterOptions.value = res.data.filter;
+        totalItems.value = res.data.list;
+        columnCount.value = res.data.column;
         $("#searchFilter").modal("hide");
         isLoading.value = false;
     })
 }
 
 onMounted(async () => {
-    getHiredDates();
+    fetchHiredDates();
 });
 
 const printTable = () => {
@@ -266,7 +273,7 @@ const exportTable = () => {
     const table = document.getElementById("printTable");
 
     if (table) {
-        const workbook = XLSX.utils.table_to_book(table, { sheet: "Hired Dates" });
+        const workbook = XLSX.utils.table_to_book(table, { sheet: "hired_dates" });
         
         XLSX.writeFile(workbook, "hireddate.xlsx");
     } else {
@@ -298,11 +305,11 @@ async function handleSearch() {
     const urlData = {
         id: filter.value.employee,
         position: filter.value.position,
-        unit: filter.value.units,
+        units: filter.value.units,
         hiredfrom: filter.value.hiredfrom,
         hiredto: filter.value.hiredto
     };
-    await getHiredDates(urlData);
+    await fetchHiredDates(urlData);
 }
 
 async function handleReset() {
@@ -311,16 +318,19 @@ async function handleReset() {
     filter.value.units= '';
     filter.value.hiredfrom= '';
     filter.value.hiredto= '';
-    await getHiredDates();
+    await fetchHiredDates();
 };
 
 async function changePage(page) {
-    if (isLoading.value) return;
-    await getHiredDates({ page, entries: entriesPerPage.value });
+    let filterValue = filter.value;
+    const urlData = { page, entries : entriesPerPage.value , ...filterValue };
+    await fetchHiredDates(urlData);
 }
 
 async function updateEntries(entries) {
-    await getHiredDates({ entries });
+    let filterValue = filter.value;
+    const urlData = { entries , ...filterValue };
+    await fetchHiredDates(urlData);
 }
 
 </script>

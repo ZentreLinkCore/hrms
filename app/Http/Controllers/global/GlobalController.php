@@ -71,6 +71,19 @@ class GlobalController extends Controller
         return $filterEmployees;
     }
 
+    public static function getFilterResignee() {
+        $resignee = DB::table('vw_users_details')->select('id', 'empid', 'fullname')->where('status', 3)->get();
+
+        $filterResignee = [];
+        if(!empty($resignee)){
+            foreach($resignee as $emp){
+                $filterResignee[$emp->id] = $emp->empid.' '.$emp->fullname;
+            }
+        }
+
+        return $filterResignee;
+    }
+
     public static function getFilterPosition(){
         $position = DB::table('positions')->select('id', 'name')->get();
 
@@ -173,5 +186,18 @@ class GlobalController extends Controller
         }
 
         return $FilterAccType;
+    }
+
+    public static function getFilterPayGroup(){
+        $paygrp = DB::table('paygroup')->select('id', 'group')->get();
+
+        $filterPayGroup = [];
+        if(!empty($paygrp)){
+            foreach($paygrp as $grp){
+                $filterPayGroup[$grp->id] = $grp->group;
+            }
+        }
+
+        return $filterPayGroup;
     }
 }

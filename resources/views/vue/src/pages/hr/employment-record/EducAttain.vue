@@ -33,31 +33,17 @@
 .resign-dot {
   color: red;
 }
-
-@media print {
-    body * {
-        visibility: hidden;
-    }
-    #educAttainTable, #educAttainTable * {
-        visibility: visible;
-    }
-    #educAttainTable {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-    }
-}
-
 </style>
 
 <template>
     <div class="page-content">
         <!-- Render Spinner while loading -->
+        <Spinner :isVisible="isLoading"/>
         <nav class="page-breadcrumb">
             <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="#">HR ACCESS</a></li>
                 <li class="breadcrumb-item"><a href="#">Reports</a></li>
-                <li class="breadcrumb-item active" aria-current="page">Employment Record</li>
+                <li class="breadcrumb-item"><a href="#">Employment Record</a></li>
                 <li class="breadcrumb-item active" aria-current="page">Educational Attainment</li>
             </ol>
         </nav>
@@ -74,119 +60,71 @@
                                 <div class="dropdown-menu" aria-labelledby="dropdownMenuButton3">
                                     <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printTable"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
                                     <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTable"><span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel</a>
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportToPDF"><span class="mdi mdi-file-pdf-box"></span> &nbsp; Export to PDF</a>
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><span class="mdi mdi-magnify"></span> &nbsp; Search</a>
-                                    <!-- <a class="dropdown-item d-flex align-items-center" href="javascript:;"><i data-feather="trash" class="icon-sm me-2"></i> <span class="">Delete</span></a> -->
+                                    <!-- <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportToPDF"><span class="mdi mdi-file-pdf-box"></span> &nbsp; Export to PDF</a> -->
+                                    <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#searchFilter">
+                                        <span class="mdi mdi-magnify"></span> &nbsp; Search
+                                    </a>
                                 </div>
                             </div>
                         </div>
                         <div class="d-flex">
                             <div class="d-flex align-items-center">
-                                <select v-model="entriesPerPage" @change="updateEntries" class="form-select form-select-sm">
+                                <select v-model="entriesPerPage" @change="updateEntries(entriesPerPage)" class="form-select form-select-sm">
                                     <option value="10">10</option>
                                     <option value="20">20</option>
                                     <option value="30">30</option>
                                     <option value="50">50</option>
-                                    <option value="all">All</option>
+                                    <option value="100">100</option>
+                                    <option value="500">500</option>
                                 </select>
                                 <label class="ms-2">entries</label>
                             </div>
                         </div>
                         <div class="table-responsive">
-                            <table class="table table-striped" id="educAttainTable">
+                            <table class="table table-hover">
                                 <thead>
                                     <tr>
-                                        <th rowspan="2" style="text-align: center; vertical-align: middle">EmpID</th>
-                                        <th rowspan="2" style="text-align: center; vertical-align: middle">Employee Name</th>
-                                        <th colspan="4" style="text-align: center;">Educational Attainment</th>
-                                    </tr>
-                                    <tr>
-                                        <th>Attainment</th>
-                                        <th>School</th>
-                                        <th>From</th>
-                                        <th>To</th>
+                                        <th class="custom-th sticky-column" style="text-align: center; vertical-align: middle">EmpID</th>
+                                        <th class="custom-th sticky-column" style="text-align: center; vertical-align: middle">Employee Name</th>
+                                        <th class="custom-th">Attainment</th>
+                                        <th class="custom-th">School</th>
+                                        <th class="custom-th">Course</th>
+                                        <th class="custom-th">From</th>
+                                        <th class="custom-th">To</th>
                                     </tr>
                                 </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>0001</td>
-                                        <td>Test, Admin D.</td>
-                                        <td>College</td>
-                                        <td>University of SUB</td>
-                                        <td>January 1, 2021</td>
-                                        <td>January 1, 2024</td>
+                                <tbody class="table-group-divider">
+                                    <tr v-if="totalItems == 0">
+                                        <td :colspan="columnCount + 4" style="text-align: center">"No Records Found."</td>
                                     </tr>
-                                    <tr>
-                                        <td>0001</td>
-                                        <td>Test, Admin D.</td>
-                                        <td>College</td>
-                                        <td>University of SUB</td>
-                                        <td>January 1, 2021</td>
-                                        <td>January 1, 2024</td>
-                                    </tr>
-                                    <tr>
-                                        <td>0001</td>
-                                        <td>Test, Admin D.</td>
-                                        <td>College</td>
-                                        <td>University of SUB</td>
-                                        <td>January 1, 2021</td>
-                                        <td>January 1, 2024</td>
-                                    </tr>
-                                    <tr>
-                                        <td>0001</td>
-                                        <td>Test, Admin D.</td>
-                                        <td>College</td>
-                                        <td>University of SUB</td>
-                                        <td>January 1, 2021</td>
-                                        <td>January 1, 2024</td>
-                                    </tr>
-                                    <tr>
-                                        <td>0001</td>
-                                        <td>Test, Admin D.</td>
-                                        <td>College</td>
-                                        <td>University of SUB</td>
-                                        <td>January 1, 2021</td>
-                                        <td>January 1, 2024</td>
-                                    </tr>
-                                    <tr>
-                                        <td>0001</td>
-                                        <td>Test, Admin D.</td>
-                                        <td>College</td>
-                                        <td>University of SUB</td>
-                                        <td>January 1, 2021</td>
-                                        <td>January 1, 2024</td>
-                                    </tr>
-                                    <tr>
-                                        <td>0001</td>
-                                        <td>Test, Admin D.</td>
-                                        <td>College</td>
-                                        <td>University of SUB</td>
-                                        <td>January 1, 2021</td>
-                                        <td>January 1, 2024</td>
-                                    </tr>
-                                    <tr>
-                                        <td>0001</td>
-                                        <td>Test, Admin D.</td>
-                                        <td>College</td>
-                                        <td>University of SUB</td>
-                                        <td>January 1, 2021</td>
-                                        <td>January 1, 2024</td>
-                                    </tr>
-                                    <tr>
-                                        <td>0001</td>
-                                        <td>Test, Admin D.</td>
-                                        <td>College</td>
-                                        <td>University of SUB</td>
-                                        <td>January 1, 2021</td>
-                                        <td>January 1, 2024</td>
-                                    </tr>
-                                    <tr>
-                                        <td>0001</td>
-                                        <td>Test, Admin D.</td>
-                                        <td>College</td>
-                                        <td>University of SUB</td>
-                                        <td>January 1, 2021</td>
-                                        <td>January 1, 2024</td>
+                                    <tr v-for="ea in data.data" :key="ea.id">
+                                        <td class="sticky-column">{{ ea.empid }}</td>
+                                        <td class="sticky-column">{{ ea.fullname }}</td>
+                                        <td>
+                                            <div v-for="at in ea.education" :key="at.school">
+                                                {{ at.lvl }}
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div v-for="at in ea.education" :key="at.school">
+                                                {{ at.school }}
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div v-for="at in ea.education" :key="at.school">
+                                                {{ at.course }}
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div v-for="at in ea.education" :key="at.school">
+                                                {{ at.from }}
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div v-for="at in ea.education" :key="at.school">
+                                                {{ at.to }}
+                                            </div>
+                                        </td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -195,27 +133,116 @@
                 </div>
             </div>
         </div>
-        <div class="row g-0 align-items-center pb-4">
-            <div class="col-sm-6">
-                <div><p class="mb-sm-0">Showing 1 to 10 of 57 entries</p></div>
-            </div>
-            <div class="col-sm-6">
-                <div class="float-sm-end">
-                    <ul class="pagination mb-sm-0">
-                        <li class="page-item disabled">
-                            <a href="#" class="page-link"><i class="mdi mdi-chevron-left"></i></a>
-                        </li>
-                        <li class="page-item active"><a href="#" class="page-link">1</a></li>
-                        <li class="page-item"><a href="#" class="page-link">2</a></li>
-                        <li class="page-item"><a href="#" class="page-link">3</a></li>
-                        <li class="page-item"><a href="#" class="page-link">4</a></li>
-                        <li class="page-item"><a href="#" class="page-link">5</a></li>
-                        <li class="page-item">
-                            <a href="#" class="page-link"><i class="mdi mdi-chevron-right"></i></a>
-                        </li>
-                    </ul>
+
+        <!-- Pagination -->
+        <Pagination
+            :data="{ from: data.from, to: data.to, total: data.total }"
+            :currentPage="data.current_page || 1"
+            :totalPages="data.last_page || 1"
+            :limit="3"
+            :isLoading="isLoading"
+            @page-changed="changePage"
+        />
+
+        <!-- Search Modal -->
+        <div class="modal fade" id="searchFilter" tabindex="-1" aria-labelledby="searchFilterLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="searchFilterLabel">Search : Classification</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <div class="mb-3" style="text-align: center;">
+                                    <custom-select :options="filterOptions.employees" v-model="filter.employee" :placeholder="'Select Employee'" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <custom-select :options="filterOptions.positions" v-model="filter.position" :placeholder="'Select Position'" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <custom-select :options="filterOptions.units" v-model="filter.units" :placeholder="'Select Classification'" />
+                                </div>
+                            </div>
+                            <div class="col-sm-12">
+                                <div class="mb-3" style="text-align: center;">
+                                    <input type="text" class="form-control"  v-model="filter.school" :placeholder="'Enter School'">
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary btn-icon-text btn-danger" @click="handleReset">
+                        <i class="btn-icon-prepend" data-feather="refresh-ccw"></i>
+                        Reset
+                    </button>
+                    <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="handleSearch">
+                        <i class="btn-icon-prepend" data-feather="search"></i>
+                        Search
+                    </button>
+                </div>
                 </div>
             </div>
+        </div>
+
+        <!-- For Print / Export / PDF -->
+        <div id="printTable" class="print-only">
+            <div style="font-family: Verdana, Geneva, Tahoma, sans-serif; border-bottom: 2px solid black;">
+                <p style="text-align: center; font-size: 20px; text-decoration: underline; font-weight: 600;">
+                    Start Up Builder Software Solutions Inc.
+                    <span style="font-size: 11px; font-weight: bold; text-align: left; text-decoration: none;"></span><br>
+                </p>
+                <p style="text-align: center; font-size: 16px;  margin-top: -21px;">
+                    Mandaue City Cebu
+                </p><br>
+                <p style="font-weight: 600; font-size: 16px;">
+                    Educational Attainment Report
+                </p>
+            </div><br>
+            <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
+                <thead>
+                    <tr>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 50px;">EmpID</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Employee Name</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 1500px;" colspan="5">Educational Background</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="ea in data.data" :key="ea.id">
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ ea.empid }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ ea.fullname }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">
+                            <div>
+                                <table style="width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11px;">
+                                    <tbody>
+                                        <tr>
+                                            <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">Level</td>
+                                            <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">School</td>
+                                            <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">Course</td>
+                                            <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">From</td>
+                                            <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">To</td>
+                                        </tr>
+                                        <tr v-for="at in ea.education" :key="at.school">
+                                            <td style="padding: 3px; text-align: left;">{{ at.lvl }}</td>
+                                            <td style="padding: 3px; text-align: left;">{{ at.school }}</td>
+                                            <td style="padding: 3px; text-align: left;">{{ at.course }}</td>
+                                            <td style="padding: 3px; text-align: center;">{{ at.from }}</td>
+                                            <td style="padding: 3px; text-align: center;">{{ at.to }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
         </div>
     </div>
 </template>
@@ -223,22 +250,63 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/boxicons/2.1.0/css/boxicons.min.css" integrity="sha512-pVCM5+SN2+qwj36KonHToF2p1oIvoU3bsqxphdOIWMYmgr4ZqD3t5DjKvvetKhXGc/ZG5REYTT6ltKfExEei/Q==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
 <script setup>
-import { ref } from "vue";
+import { onMounted, ref } from "vue";
 import * as XLSX from "xlsx";
-import jsPDF from "jspdf";  // Import jsPDF
-import html2canvas from "html2canvas";  // Import html2canvas to capture HTML
+// import jsPDF from "jspdf";  // Import jsPDF
+// import html2canvas from "html2canvas";  // Import html2canvas to capture HTML
 
+const data = ref([]);
+const isLoading = ref(false);
 const entriesPerPage = ref('10');
 
+const totalItems = ref([]);
+const columnCount = ref([]);
+
+const filter = ref({
+    school : '',
+});
+
+const filterOptions = ref({
+    employees : [],
+    positions : [],
+    units : [],
+});
+
+async function getEducAttain(params = {}) {
+    isLoading.value = true;
+
+    await axios.get("api/hr/educAttainment", { params }).then((res) => {
+        data.value = res.data.educattain;
+        console.log(data.value);
+        filterOptions.value = res.data.filter;
+        totalItems.value = res.data.list;
+        columnCount.value = res.data.column;
+        $("#searchFilter").modal("hide");
+        isLoading.value = false;
+    })
+}
+
+onMounted(async () => {
+    getEducAttain();
+});
+
 const printTable = () => {
-    window.print();
+  const printContent = document.getElementById('printTable');
+  const newWindow = window.open('', '', 'width=1000,height=700');
+  const style = document.querySelector('style')?.outerHTML || '';
+  const link = document.querySelector('link')?.outerHTML || '';
+  
+  newWindow.document.write(`<html><head>${style}${link}</head><body>${printContent.outerHTML}</body></html>`);
+  newWindow.document.close();
+  newWindow.focus();
+  newWindow.print();
 };
 
 const exportTable = () => {
-    const table = document.getElementById("educAttainTable");
+    const table = document.getElementById("printTable");
 
     if (table) {
-        const workbook = XLSX.utils.table_to_book(table, { sheet: "Educational Attainment" });
+        const workbook = XLSX.utils.table_to_book(table, { sheet: "educ_attain" });
         
         XLSX.writeFile(workbook, "educational_attainment.xlsx");
     } else {
@@ -246,24 +314,53 @@ const exportTable = () => {
     }
 };
 
-const exportToPDF = () => {
-    const table = document.getElementById("educAttainTable");
+// const exportToPDF = () => {
+//     const table = document.getElementById("educAttainTable");
 
-    // Capture the table as an image using html2canvas
-    html2canvas(table).then(canvas => {
-        const imgData = canvas.toDataURL("image/png");
+//     // Capture the table as an image using html2canvas
+//     html2canvas(table).then(canvas => {
+//         const imgData = canvas.toDataURL("image/png");
 
-        const pdf = new jsPDF('p', 'pt', 'a4');
-        const pageWidth = pdf.internal.pageSize.getWidth();
-        const pageHeight = pdf.internal.pageSize.getHeight();
+//         const pdf = new jsPDF('p', 'pt', 'a4');
+//         const pageWidth = pdf.internal.pageSize.getWidth();
+//         const pageHeight = pdf.internal.pageSize.getHeight();
 
-        // Calculate dimensions to fit the image within PDF page
-        const imgWidth = pageWidth;
-        const imgHeight = (canvas.height * pageWidth) / canvas.width;
+//         // Calculate dimensions to fit the image within PDF page
+//         const imgWidth = pageWidth;
+//         const imgHeight = (canvas.height * pageWidth) / canvas.width;
 
-        pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
-        pdf.save("educational_attainment.pdf");
-    });
+//         pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
+//         pdf.save("educational_attainment.pdf");
+//     });
+// };
+
+async function handleSearch() {
+    const urlData = {
+        id: filter.value.employee,
+        position: filter.value.position,
+        units: filter.value.units,
+        school: filter.value.school,
+    };
+    await getEducAttain(urlData);
+}
+
+async function handleReset() {
+    filter.value.employee = '';
+    filter.value.position = '';
+    filter.value.units= '';
+    filter.value.school= '';
+    await getEducAttain();
 };
 
+async function changePage(page) {
+    let filterValue = filter.value;
+    const urlData = { page, entries : entriesPerPage.value , ...filterValue };
+    await getEducAttain(urlData);
+}
+
+async function updateEntries(entries) {
+    let filterValue = filter.value;
+    const urlData = { entries , ...filterValue };
+    await getEducAttain(urlData);
+}
 </script>

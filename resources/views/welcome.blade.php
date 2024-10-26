@@ -7,7 +7,7 @@
         <link rel="icon" href="/SUB.png">
 
         <!-- <title>{{ config('app.name', 'hrms') }}</title> -->
-         <title>SUB HRIS</title>
+         <title>SUB HRMS</title>
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">

@@ -12,11 +12,13 @@ class ContactController extends Controller
     public function index(Request $request) {
         $id = $request->input('id');
         $position = $request->input('position');
-        $unit = $request->input('unit');
+        $unit = $request->input('units');
         $entries = $request->input('entries', 10);
 
+        $selectedColumns = ['empid', 'fullname', 'idlvl', 'unit_id', 'pos_id', 'address', 'contact_number', 'email'];
+
         $query = DB::table('vw_users_details')
-                    ->select('empid', 'fullname', 'idlvl', 'unit_id', 'pos_id', 'address', 'contact_number', 'email')
+                    ->select($selectedColumns)
                     ->where('id', '!=', 1);;
         if (isset($id)) {
             $query->where('id', $id);
@@ -54,6 +56,7 @@ class ContactController extends Controller
             'list' => $contacts->total(),
             'contact' => $contacts,
             'filter' => $filter,
+            'column' => count($selectedColumns),
         ]);
     }
 }
