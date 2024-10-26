@@ -2525,7 +2525,7 @@ progress {
 	width:5px;
 	border-radius: 4px;
 	background: #f1f1f1;
-	transition: all 0.3s ease;
+	transition: all .15s ease-in-out;
 }
 
 .table-responsive::-webkit-scrollbar:hover{

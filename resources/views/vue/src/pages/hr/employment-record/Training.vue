@@ -211,7 +211,7 @@
                     <tr>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 50px;">EmpID</th>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Employee Name</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 100px;" colspan="5">Employment History</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 100px;" colspan="5">Trainings Taken Summary</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -276,7 +276,6 @@ async function getTraining(params = {}) {
 
     await axios.get("api/hr/trainings", { params }).then((res) => {
         data.value = res.data.training;
-        console.log('test : ', data.value);
         filterOptions.value = res.data.filter;
         totalItems.value = res.data.list;
         columnCount.value = res.data.column;

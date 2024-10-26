@@ -5,6 +5,7 @@ use App\Http\Controllers\global\GlobalController;
 use App\Http\Controllers\hr\BirthdateController;
 use App\Http\Controllers\hr\ContactController;
 use App\Http\Controllers\hr\EmployeeController;
+use App\Http\Controllers\hr\ExamsTakenController;
 use App\Http\Controllers\hr\HiredDateController;
 use App\Http\Controllers\hr\UnitsController;
 use App\Http\Controllers\hr\CompAndBenefitsController;
@@ -55,6 +56,8 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::get('/educAttainment', [EducAttainController::class, 'index']);
 
         Route::get('/employmentHistory', [EmpHistoryController::class, 'index']);
+
+        Route::get('/examstaken', [ExamsTakenController::class, 'index']);
 
         Route::get('/trainings', [TrainingsController::class, 'index']);
     });
