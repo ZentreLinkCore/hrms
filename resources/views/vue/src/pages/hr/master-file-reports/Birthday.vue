@@ -41,6 +41,7 @@
         <Spinner :isVisible="isLoading"/>
         <nav class="page-breadcrumb">
             <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="#">HR ACCESS</a></li>
                 <li class="breadcrumb-item"><a href="#">Reports</a></li>
                 <li class="breadcrumb-item"><a href="#">Masterfile Reports</a></li>
                 <li class="breadcrumb-item active" aria-current="page">Birthday</li>
@@ -73,7 +74,8 @@
                                     <option value="20">20</option>
                                     <option value="30">30</option>
                                     <option value="50">50</option>
-                                    <option value="all">All</option>
+                                    <option value="100">100</option>
+                                    <option value="500">500</option>
                                 </select>
                                 <label class="ms-2">entries</label>
                             </div>
@@ -82,7 +84,6 @@
                             <table class="table table-hover">
                                 <thead>
                                     <tr>
-                                        <th class="custom-th sticky-column">#</th>
                                         <th class="custom-th sticky-column">EmpID</th>
                                         <th class="custom-th sticky-column">Employee Name</th>
                                         <th class="custom-th">Job Level</th>
@@ -91,9 +92,11 @@
                                         <th class="custom-th">Birth Date</th>
                                     </tr>
                                 </thead>
-                                <tbody v-for="(bd, index) in data.data" :key="bd.id">
-                                    <tr>
-                                        <td class="sticky-column">{{ index + 1 }}</td>
+                                <tbody class="table-group-divider">
+                                    <tr v-if="totalItems == 0">
+                                        <td :colspan="columnCount" style="text-align: center">"No Records Found."</td>
+                                    </tr>
+                                    <tr v-for="bd in data.data" :key="bd.id">
                                         <td class="sticky-column">{{ bd.empid }}</td>
                                         <td class="sticky-column">{{ bd.fullname }}</td>
                                         <td class="sticky-column">{{ bd.joblvl }}</td>
@@ -222,6 +225,9 @@ const data = ref([]);
 const isLoading = ref(false);
 const entriesPerPage = ref(10);
 
+const totalItems = ref([]);
+const columnCount = ref([]);
+
 const filter = ref({
     bdatefrom : '',
     bdateto : ''
@@ -232,12 +238,14 @@ const filterOptions = ref({
     units : [],
 });
 
-async function getBirthDate(params = {}) {
+async function fetchBirthDate(params = {}) {
     isLoading.value = true;
 
     await axios.get("api/hr/birthdate", { params }).then((res) => {
         data.value = res.data.birthdate;
         filterOptions.value = res.data.filter;
+        totalItems.value = res.data.list;
+        columnCount.value = res.data.column;
 
         $("#searchFilter").modal("hide");
         isLoading.value = false;
@@ -245,7 +253,7 @@ async function getBirthDate(params = {}) {
 }
 
 onMounted(async () => {
-    getBirthDate();
+    fetchBirthDate();
 });
 
 const printTable = () => {
@@ -264,7 +272,7 @@ const exportTable = () => {
     const table = document.getElementById("printTable");
 
     if (table) {
-        const workbook = XLSX.utils.table_to_book(table, { sheet: "Birthday" });
+        const workbook = XLSX.utils.table_to_book(table, { sheet: "birthdate" });
         
         XLSX.writeFile(workbook, "birthday.xlsx");
     } else {
@@ -296,11 +304,11 @@ async function handleSearch() {
     const urlData = {
         id: filter.value.employee,
         position: filter.value.position,
-        unit: filter.value.units,
+        units: filter.value.units,
         bdatefrom: filter.value.bdatefrom,
         bdateto: filter.value.bdateto
     };
-    await getBirthDate(urlData);
+    await fetchBirthDate(urlData);
 }
 
 async function handleReset() {
@@ -309,15 +317,18 @@ async function handleReset() {
     filter.value.units= '';
     filter.value.bdatefrom= '';
     filter.value.bdateto= '';
-    await getBirthDate();
+    await fetchBirthDate();
 };
 
 async function changePage(page) {
-    if (isLoading.value) return;
-    await getBirthDate({ page, entries: entriesPerPage.value });
+    let filterValue = filter.value;
+    const urlData = { page, entries : entriesPerPage.value , ...filterValue };
+    await fetchBirthDate(urlData);
 }
 
 async function updateEntries(entries) {
-    await getBirthDate({ entries });
+    let filterValue = filter.value;
+    const urlData = { entries , ...filterValue };
+    await fetchBirthDate(urlData);
 }
 </script>

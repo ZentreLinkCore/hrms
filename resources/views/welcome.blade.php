@@ -7,7 +7,7 @@
         <link rel="icon" href="/SUB.png">
 
         <!-- <title>{{ config('app.name', 'hrms') }}</title> -->
-         <title>SUB HRIS</title>
+         <title>SUB HRMS</title>
 
         <!-- Styles -->
         <link rel="stylesheet" href="{{asset('assets/vendors/core/core.css')}}">

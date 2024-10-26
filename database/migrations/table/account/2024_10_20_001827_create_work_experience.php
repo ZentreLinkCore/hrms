@@ -14,8 +14,8 @@ return new class extends Migration
         Schema::create('work_experience', function (Blueprint $table) {
             $table->id();
             $table->integer('userid')->index('idx_work_experience_userid');
-            $table->year('from')->nullable();
-            $table->year('to')->nullable();
+            $table->string('from', 150)->nullable();
+            $table->string('to', 150)->nullable();
             $table->string('company');
             $table->string('address');
             $table->string('position');

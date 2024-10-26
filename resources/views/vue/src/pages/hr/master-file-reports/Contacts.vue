@@ -38,10 +38,12 @@
 <template>
     <div class="page-content">
         <!-- Render Spinner while loading -->
+        <Spinner :isVisible="isLoading"/>
         <nav class="page-breadcrumb">
             <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="#">HR ACCESS</a></li>
                 <li class="breadcrumb-item"><a href="#">Reports</a></li>
-                <li class="breadcrumb-item active"><a href="#">Masterfile Reports</a></li>
+                <li class="breadcrumb-item"><a href="#">Masterfile Reports</a></li>
                 <li class="breadcrumb-item active" aria-current="page">Contacts</li>
             </ol>
         </nav>
@@ -81,7 +83,6 @@
                             <table class="table table-hover">
                                 <thead>
                                     <tr>
-                                        <th class="custom-th sticky-column">#</th>
                                         <th class="custom-th sticky-column">EmpID</th>
                                         <th class="custom-th sticky-column">Employee Name</th>
                                         <th class="custom-th">Job Level</th>
@@ -92,9 +93,11 @@
                                         <th class="custom-th">Email</th>
                                     </tr>
                                 </thead>
-                                <tbody>
-                                    <tr v-for="(c, index) in data.data" :key="c.id">
-                                        <td class="sticky-column">{{ index + 1 }}</td>
+                                <tbody class="table-group-divider">
+                                    <tr v-if="totalItems == 0">
+                                        <td :colspan="columnCount" style="text-align: center">"No Records Found."</td>
+                                    </tr>
+                                    <tr v-for="c in data.data" :key="c.id">
                                         <td class="sticky-column">{{ c.empid }}</td>
                                         <td class="sticky-column">{{ c.fullname }}</td>
                                         <td>{{ c.joblvl }}</td>
@@ -221,6 +224,9 @@ const data = ref([]);
 const isLoading = ref(false);
 const entriesPerPage = ref('10');
 
+const totalItems = ref([]);
+const columnCount = ref([]);
+
 const filter = ref([]);
 const filterOptions = ref({
     employees : [],
@@ -228,19 +234,21 @@ const filterOptions = ref({
     units : [],
 });
 
-async function getContacts(params = {}) {
+async function fetchContacts(params = {}) {
     isLoading.value = true;
 
     await axios.get("api/hr/contact", { params }).then((res) => {
         data.value = res.data.contact;
         filterOptions.value = res.data.filter;
+        totalItems.value = res.data.list;
+        columnCount.value = res.data.column;
         $("#searchFilter").modal("hide");
         isLoading.value = false;
     })
 }
 
 onMounted(async () => {
-    getContacts();
+    fetchContacts();
 });
 
 const printTable = () => {
@@ -259,7 +267,7 @@ const exportTable = () => {
     const table = document.getElementById("printTable");
 
     if (table) {
-        const workbook = XLSX.utils.table_to_book(table, { sheet: "Contacts" });
+        const workbook = XLSX.utils.table_to_book(table, { sheet: "contacts" });
         
         XLSX.writeFile(workbook, "contact.xlsx");
     } else {
@@ -291,24 +299,27 @@ async function handleSearch() {
     const urlData = {
         id: filter.value.employee,
         position: filter.value.position,
-        unit: filter.value.units,
+        units: filter.value.units,
     };
-    await getContacts(urlData);
+    await fetchContacts(urlData);
 }
 
 async function handleReset() {
     filter.value.employee = '';
     filter.value.position = '';
     filter.value.units= '';
-    await getContacts();
+    await fetchContacts();
 };
 
 async function changePage(page) {
-    if (isLoading.value) return;
-    await getContacts({ page, entries: entriesPerPage.value });
+    let filterValue = filter.value;
+    const urlData = { page, entries : entriesPerPage.value , ...filterValue };
+    await fetchContacts(urlData);
 }
 
 async function updateEntries(entries) {
-    await getContacts({ entries });
+    let filterValue = filter.value;
+    const urlData = { entries , ...filterValue };
+    await fetchContacts(urlData);
 }
 </script>
