@@ -27,6 +27,7 @@ use Database\Seeders\Timesheet\Timesheet;
 use Database\Seeders\Educational\Educational;
 use Database\Seeders\EmploymentHistory\EmploymentHistory;
 use Database\Seeders\TrainingsOrExam\TrainingsOrExam;
+use Database\Seeders\Licences\LicensesSeeder;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -60,6 +61,7 @@ class DatabaseSeeder extends Seeder
             Educational::class,
             EmploymentHistory::class,
             TrainingsOrExam::class,
+            LicensesSeeder::class,
         ]);
     }
 }
