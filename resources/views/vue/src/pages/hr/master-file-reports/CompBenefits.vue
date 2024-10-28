@@ -111,14 +111,16 @@
                                    <td>{{ cb.salary }}</td>
                                    <td>
                                         <table>
-                                            <tr>
-                                                <td>Type Of Allowance</td>
-                                                <td>Amount</td>
-                                            </tr>
-                                            <tr>
-                                                <td>OT Allowance</td>
-                                                <td>0.00</td>
-                                            </tr>
+                                            <tbody>
+                                                <tr>
+                                                    <td>Type Of Allowance</td>
+                                                    <td>Amount</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>OT Allowance</td>
+                                                    <td>0.00</td>
+                                                </tr>
+                                            </tbody>
                                         </table>
                                    </td>
                                    <td>65000</td>
@@ -227,14 +229,16 @@
                         <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ cb.salary }}</td>
                         <td style="padding: 3px; text-align: center;border: 1px solid black;">
                             <table style="font-size: 11px;">
-                                <tr>
-                                    <td>Type Of Allowance</td>
-                                    <td>Amount</td>
-                                </tr>
-                                <tr>
-                                    <td>OT Allowance</td>
-                                    <td>0.00</td>
-                                </tr>
+                                <tbody>
+                                    <tr>
+                                        <td>Type Of Allowance</td>
+                                        <td>Amount</td>
+                                    </tr>
+                                    <tr>
+                                        <td>OT Allowance</td>
+                                        <td>0.00</td>
+                                    </tr>
+                                </tbody>
                             </table>
                         </td>
                         <td style="padding: 3px; text-align: center;border: 1px solid black;">65000</td>

@@ -258,7 +258,6 @@ async function getLicenses(params = {}) {
 
     await axios.get("api/hr/licenses", { params }).then((res) => {
         data.value = res.data.licenses;
-        console.log('test : ', data.value);
         filterOptions.value = res.data.filter;
         totalItems.value = res.data.list;
         columnCount.value = res.data.column;
