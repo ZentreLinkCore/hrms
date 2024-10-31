@@ -287,7 +287,6 @@ async function getDiscipAction(params = {}) {
 
     await axios.get("api/hr/disciplinaryAction", { params }).then((res) => {
         data.value = res.data.d_action;
-        console.log('test : ', data.value);
         filterOptions.value = res.data.filter;
         totalItems.value = res.data.list;
         columnCount.value = res.data.column;

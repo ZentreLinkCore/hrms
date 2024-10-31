@@ -16,6 +16,7 @@ use App\Http\Controllers\hr\EmpHistoryController;
 use App\Http\Controllers\hr\LicensesController;
 use App\Http\Controllers\hr\TrainingsController;
 use App\Http\Controllers\hr\DisciplinaryActionController;
+use App\Http\Controllers\hr\TranslogController;
 use App\Http\Controllers\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -66,5 +67,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::get('/trainings', [TrainingsController::class, 'index']);
 
         Route::get('/disciplinaryAction', [DisciplinaryActionController::class, 'index']);
+
+        Route::get('/transLogs', [TranslogController::class, 'index']);
     });
 });

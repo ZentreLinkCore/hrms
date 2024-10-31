@@ -29,6 +29,7 @@ use Database\Seeders\EmploymentHistory\EmploymentHistory;
 use Database\Seeders\TrainingsOrExam\TrainingsOrExam;
 use Database\Seeders\Licences\LicensesSeeder;
 use Database\Seeders\DisciplinaryAction\DisciplinaryActionSeeder;
+use Database\Seeders\Translog\TranslogSeeder;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -64,6 +65,7 @@ class DatabaseSeeder extends Seeder
             TrainingsOrExam::class,
             LicensesSeeder::class,
             DisciplinaryActionSeeder::class,
+            TranslogSeeder::class,
         ]);
     }
 }
