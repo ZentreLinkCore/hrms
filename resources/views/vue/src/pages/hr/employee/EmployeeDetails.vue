@@ -1,224 +1,5 @@
-<style scoped>
-    .card {
-        margin-bottom: 20px;
-    }
-
-    .pb-0 {
-        padding-bottom: 0!important;
-    }
-
-    .font-size-16 {
-        font-size: 16px!important;
-    }
-    .avatar-title {
-        -webkit-box-align: center;
-        -ms-flex-align: center;
-        align-items: center;
-        background-color: #038edc;
-        color: #fff;
-        display: -webkit-box;
-        display: -ms-flexbox;
-        display: flex;
-        font-weight: 500;
-        height: 100%;
-        -webkit-box-pack: center;
-        -ms-flex-pack: center;
-        justify-content: center;
-        width: 100%;
-    }
-
-    .bg-soft-primary {
-        background-color: rgba(3,142,220,.15)!important;
-    }
-    
-    .rounded-circle {
-        border-radius: 50%!important;
-    }
-
-    .avatar-group {
-        display: -webkit-box;
-        display: -ms-flexbox;
-        display: flex;
-        -ms-flex-wrap: wrap;
-        flex-wrap: wrap;
-        padding-left: 12px;
-    }
-
-    .profile-container {
-        position: relative;
-        width: 100px;
-        height: 100px;
-    }
-
-    .profile-image {
-        width: 100%;
-        border-radius: 50%;
-    }
-
-    .camera-icon {
-        position: absolute;
-        bottom: 5px;
-        right: 5px;
-        background-color: rgba(0, 0, 0, 0.6);
-        border-radius: 50%;
-        width: 30px;  /* Fixed width */
-        height: 30px; /* Fixed height */
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: white;
-        font-size: 16px;
-        display: none;
-    }
-
-    .profile-container:hover .camera-icon {
-        display: flex;
-    }
-
-
-    .d-inline-block {
-        display: inline-block!important;
-    }
-
-    .badge-soft-danger {
-        color: #f34e4e;
-        background-color: rgba(243,78,78,.1);
-    }
-
-    .badge-soft-warning {
-        color: #f7cc53;
-        background-color: rgba(247,204,83,.1);
-    }
-
-    .badge-soft-success {
-        color: #51d28c;
-        background-color: rgba(81,210,140,.1);
-    }
-
-    .avatar-group .avatar-group-item {
-        margin-left: -14px;
-        border: 2px solid #fff;
-        border-radius: 50%;
-        -webkit-transition: all .2s;
-        transition: all .2s;
-    }
-
-    .avatar-sm {
-        height: 2rem;
-        width: 2rem;
-    }
-
-    .work-activity {
-        position: relative;
-        color: #74788d;
-        padding-left: 5.5rem
-    }
-
-    .work-activity::before {
-        content: "";
-        position: absolute;
-        height: 100%;
-        top: 0;
-        left: 66px;
-        border-left: 1px solid rgba(3,142,220,.25)
-    }
-
-    .work-activity .work-item {
-        position: relative;
-        margin-bottom: 14px
-    }
-
-    .work-activity .work-item:last-of-type {
-        padding-bottom: 0;
-        margin-bottom: 0;
-        border: none
-    }
-
-    .work-activity .work-item::after,.work-activity .work-item::before {
-        position: absolute;
-        display: block
-    }
-
-    .work-activity .work-item::before {
-        content: attr(data-date);
-        left: -157px;
-        top: -3px;
-        text-align: right;
-        font-weight: 500;
-        color: #74788d;
-        font-size: 12px;
-        min-width: 120px
-    }
-
-    .work-activity .work-item::after {
-        content: "";
-        width: 10px;
-        height: 10px;
-        border-radius: 50%;
-        left: -26px;
-        top: 3px;
-        background-color: #fff;
-        border: 2px solid #038edc
-    }
-
-    .border-custom {
-        border-right: var(--bs-border-width) var(--bs-border-style) var(--bs-border-color);
-    }
-
-    .bottom-border {
-        border-bottom: 1px solid #ccc;
-    }
-    
-    .inline-bottom {
-        border-top: none !important;
-        border-right: none !important;
-        border-left: none !important;
-        border-bottom: 1px solid #ccc !important;
-        background-color: transparent !important;
-        border-radius: 0 !important;
-        outline: none !important;
-        transition: border-color 0.3s ease;
-    }
-
-    .active-dot {
-        color: green;
-    }
-
-    .inactive-dot {
-        color: grey;
-    }
-
-    .resign-dot {
-        color: red;
-    }
-
-    .is-invalid {
-        border-bottom-color: rgba(var(--bs-danger-rgb)) !important;
-        animation: shake 0.3s ease;
-    }
-
-    .trash-icon:hover {
-        animation: shake 0.3s ease;
-        animation-iteration-count: 1;
-    }
-
-    @keyframes shake {
-        0% { transform: translateX(0); }
-        25% { transform: translateX(-5px); }
-        50% { transform: translateX(5px); }
-        75% { transform: translateX(-5px); }
-        100% { transform: translateX(0); }
-    }
-
-    @media (max-width: 768px) {
-        .border-custom {
-            border-right: none;
-        }
-        .text-custom {
-            margin-top: 1.5rem;
-        }
-    }
-    
+<style>
+@import '/public/assets/css/hr/employee_details.css';
 </style>
 
 <template>
@@ -350,7 +131,7 @@
                                                         v-validate="{ required: 'Empid is required', length: 5 }"
                                                         @input="clearError('empid')"
                                                     />
-                                                    <span v-if="error.empid" class="error-message text-danger">{{ error.empid }}</span>
+                                                    <span v-if="!edit.empid" class="error-message text-danger">{{ error.empid }}</span>
                                                 </div>
                                             </div>
                                             <div class="col-md-3 mb-2">
@@ -379,30 +160,24 @@
                                                         v-model="edit.access_type_id"
                                                         :options="options.acctype" 
                                                         :placeholder="'Select Account Type'"
-                                                        :validate="'Account Type is required'"
                                                         @clear-error="clearError('access_type_id')"
+                                                        :ref="(el) => { emptyFields['access_type_id'] = el }"
                                                     />
+                                                    <span v-if="!edit.access_type_id" class='text-danger error-message'>Account Type is required</span>
                                                 </div>
                                             </div>
                                             <div class="col-md-3 mb-2">
                                                 <div class="form-group">
-                                                    <label for="salutation" class="form-label">Salutation<span class="text-danger"> *</span></label>
+                                                    <label for="fname" class="form-label">Salutation<span class="text-danger"> *</span></label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.salutation || 'N/A' }}</p>
-                                                    <custom-select v-else
-                                                        v-model="edit.salutation"
-                                                        :options="
-                                                        { 'Mr.' : 'Mr.',
-                                                          'Ms.' : 'Ms.',
-                                                          'Dr.' : 'Dr.',
-                                                          'Engr.' : 'Engr.',
-                                                          'Attr.' : 'Attr.',
-                                                          'Hon.' : 'Hon.',
-                                                          'Sec.' : 'Sec.',
-                                                        }" 
-                                                        :placeholder="'Select Salutation'"
-                                                        :validate="'Salutation is required'"
-                                                        @clear-error="clearError('salutation')">
-                                                    </custom-select>
+                                                    <Select2 v-else
+                                                        v-model="edit.salutation" 
+                                                        :settings="{allowClear:true}"
+                                                        :options="['Mr.', 'Ms.', 'Dr.', 'Engr.', 'Attr.', 'Hon.', 'Sec.']" 
+                                                        @select="clearError('salutation')"
+                                                        placeholder="Select Salutation"
+                                                    />
+                                                    <span v-if="error.salutation" class='text-danger error-message'>{{ error.salutation }}</span>
                                                 </div>
                                             </div>
                                             <div class="col-md-3 mb-2">
@@ -481,13 +256,12 @@
                                                 <div class="form-group">
                                                     <label for="mname" class="form-label">Birthday<span class="text-danger"> *</span></label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.bdate || 'N/A' }}</p>
-                                                    <flat-pickr v-else
-                                                        type="text" 
-                                                        v-model="edit.bdate" 
-                                                        class="form-control inline-bottom" 
-                                                        v-validate="{ required: 'Birthday is required' }"
-                                                        @input="clearError('bdate')" 
+                                                    <DatePicker v-else style="width: 100% !important;"
+                                                        v-model="edit.bdate"
+                                                        :inputClass="[`form-control inline-bottom ${!edit.bdate ? 'is-invalid' :'' }`]"
+                                                        :invalid="!edit.bdate"
                                                     />
+                                                    <span v-if="!edit.bdate" class='text-danger error-message'>Birthday is Required</span>
                                                 </div>
                                             </div>
                                             <div class="col-md-3 mb-2">
@@ -1675,11 +1449,9 @@ const isDisabled = ref({
 const isLoading = ref(true);
 const addrFlag = ref(false);
 const emptyFields = ref([]);
+
 const display = ref({});
-const edit = ref({
-    to: null,
-    from: null,
-});
+const edit = ref({});
 const background = ref({});
 const error = ref({});
 const options = ref([]);
@@ -1702,7 +1474,6 @@ const permanent_address = [
     { class: 'col-md-4', name: 'Province', model: 'per_prov', label: 'Province', placeholder: 'Enter Province', requiredMessage: 'Province is required' },
     { class: 'col-md-4', name: 'Postal Code', model: 'per_code', label: 'Postal Code', placeholder: 'Enter Postal Code', requiredMessage: 'Postal Code is required' },
 ];
-
 
 async function fetchEmployeeDetails(){
     // if(route.query.empid == 'softdev'){
@@ -1839,82 +1610,98 @@ function clearError(field) {
     }
 }
 
+const validateForm = (formData) => {
+
+    const newErrors = {};
+    if (!formData.value.salutation) {
+        newErrors.salutation = 'Salutation is required';
+    }
+
+    return newErrors;
+}
+
 const onSubmit = async () => {
 
-    let hasError = false;
-
-    const errorMessage = document.querySelector('.error-message');
-    if (errorMessage) {
-        hasError = true;
-    }
-
-    emptyFields.value.forEach((input, index) => {
-        if (input) {
-            input.dispatchEvent(new Event('input'));
-            const errorMessage = input.nextElementSibling;
-            if (errorMessage && errorMessage.classList.contains('error-message')) {
-                hasError = true;
-            }
-        }
-    });
-
-    if (hasError) {
-        Swal.fire({
-            title: 'Warning!',
-            text: 'Please fill in required fields.',
-            icon: 'warning',
-            confirmButtonText: 'OK',
-        });
-        return;
-    }
+    const validationErrors = validateForm(edit);
     
-    Swal.fire({
-        title: 'Are you sure?',
-        text: "You really want to update the employee details?",
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#3085d6',
-        cancelButtonColor: '#d33',
-        confirmButtonText: 'Yes, update it!',
-        cancelButtonText: 'Cancel',
-    }).then((result) => {
-        if (result.isConfirmed) {
-            edit.value.currentTab = currentTab.value;
-            axios.post("api/hr/updateEmployeesDetails", edit.value).then((res) => {
-                Swal.fire({
-                    icon: 'success',
-                    title: 'Update Successful',
-                    text: 'Employee details have been updated!',
-                    confirmButtonText: 'OK',
-                }).then(() => {
-                    isLoading.value = true;
-                    fetchEmployeeDetails();
-                    currentTab.value = res.data.tab;
-                    isDisabled.value[res.data.tab] = true;
-                });
-            }).catch((e) => {
-                error.value.email = e.validation.email;
-                error.value.empid = e.validation.empid;
+    if (Object.keys(validationErrors).length > 0) {
+        error.value = validationErrors;
+    } else {
+        let hasError = false;
 
-                const obj = Object.keys(e.validation);
-                if (obj.length > 1) {
-                    Swal.fire({
-                        icon: 'warning',
-                        title: 'Field Already Taken',
-                        text: 'The specified field has already been taken. Please choose a different value.',
-                        confirmButtonText: 'Okay',
-                    });
-                } else {
-                    Swal.fire({
-                        icon: 'warning',
-                        title: 'Field Already Taken',
-                        text: e.validation[obj[0]],
-                        confirmButtonText: 'Okay',
-                    });
-                }
-            });
+        const errorMessage = document.querySelector('.error-message');
+        if (errorMessage) {
+            hasError = true;
         }
-    });
+
+        emptyFields.value.forEach((input, index) => {
+            if (input) {
+                input.dispatchEvent(new Event('input'));
+                const errorMessage = input.nextElementSibling;
+                if (errorMessage && errorMessage.classList.contains('error-message')) {
+                    hasError = true;
+                }
+            }
+        });
+
+        if (hasError) {
+            Swal.fire({
+                title: 'Warning!',
+                text: 'Please fill in required fields.',
+                icon: 'warning',
+                confirmButtonText: 'OK',
+            });
+            return;
+        }
+            
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "You really want to update the employee details?",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, update it!',
+            cancelButtonText: 'Cancel',
+        }).then((result) => {
+            if (result.isConfirmed) {
+                edit.value.currentTab = currentTab.value;
+                axios.post("api/hr/updateEmployeesDetails", edit.value).then((res) => {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Update Successful',
+                        text: 'Employee details have been updated!',
+                        confirmButtonText: 'OK',
+                    }).then(() => {
+                        isLoading.value = true;
+                        fetchEmployeeDetails();
+                        currentTab.value = res.data.tab;
+                        isDisabled.value[res.data.tab] = true;
+                    });
+                }).catch((e) => {
+                    error.value.email = e.validation.email;
+                    error.value.empid = e.validation.empid;
+
+                    const obj = Object.keys(e.validation);
+                    if (obj.length > 1) {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Field Already Taken',
+                            text: 'The specified field has already been taken. Please choose a different value.',
+                            confirmButtonText: 'Okay',
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Field Already Taken',
+                            text: e.validation[obj[0]],
+                            confirmButtonText: 'Okay',
+                        });
+                    }
+                });
+            }
+        });
+    }
 };
 
 const updateStatus = async () => {

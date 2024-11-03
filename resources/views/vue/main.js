@@ -12,6 +12,9 @@ import Spinner from "@/src/components/Spinner.vue";
 import VueTheMask from 'vue-the-mask';
 import validate from '@/src/directives/validate.js';
 import PrimeVue from 'primevue/config';
+import Aura from '@primevue/themes/aura';
+import DatePicker from 'primevue/datepicker';
+import Select2 from 'vue3-select2-component';
 
 const app = createApp(App);
 
@@ -20,6 +23,7 @@ app.component('FlatPickr', FlatPickr);
 app.component('CustomSelect', CustomSelect);
 app.component('Pagination', Pagination);
 app.component('Spinner', Spinner);
+app.component('Select2', Select2);
 
 app.directive('validate', validate);
 
@@ -27,7 +31,14 @@ app.use(PerfectScrollbarPlugin, {
     componentName: 'Scrollbar'
 });
 
-app.use(PrimeVue);
+app.use(PrimeVue, {
+    theme: {
+        preset: Aura
+    }
+});
+
+app.component('DatePicker', DatePicker);
+
 app.use(VueTheMask);
 app.use(router);
 app.use(store);

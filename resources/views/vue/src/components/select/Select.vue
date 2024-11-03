@@ -353,19 +353,10 @@ const clearSelection = () => {
     emit('update:modelValue', props.multiple ? [] : '');
     selectedLabels.value = [];
     selectedLabel.value = '';
-    validateMessage.value = 'Selection cleared!';
-};
-
-const validateField = () => {
-    if (!props.modelValue || (Array.isArray(props.modelValue) && !props.modelValue.length)) {
-        validateMessage.value = props.validate;
-    } else {
-        validateMessage.value = '';
-    }
+    validateMessage.value = props.validate;
 };
 
 watch(() => props.modelValue, (newValue) => {
-    validateField();
     if (props.multiple) {
         selectedLabels.value = newValue.length > 0
             ? Object.entries(optionsObject.value)

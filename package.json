@@ -29,12 +29,14 @@
         "primevue": "^4.1.1",
         "select2": "^4.1.0-rc.0",
         "sweetalert2": "^11.14.1",
+        "vee-validate": "^4.14.6",
         "vue": "^3.5.10",
         "vue-flatpickr-component": "^11.0.5",
         "vue-loader": "^17.3.1",
         "vue-router": "^4.4.5",
         "vue-the-mask": "^0.11.1",
         "vue3-perfect-scrollbar": "^2.0.0",
+        "vue3-select2-component": "^0.1.7",
         "vuex": "^4.1.0",
         "xlsx": "^0.18.5"
     }
