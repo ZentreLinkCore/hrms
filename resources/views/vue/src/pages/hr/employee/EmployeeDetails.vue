@@ -1562,6 +1562,7 @@
                                     </div>
                                 </div>
                                 <div class="col-md-1 trash-icon">
+                                    <label for="course" class="form-label">Course<span class="text-danger"> *</span></label>
                                     <i class="icon-xl mdi mdi-trash-can-outline cursor-pointer text-danger float-md-none float-end" @click="removeField(index)"></i>
                                 </div>
                             </div>

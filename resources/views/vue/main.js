@@ -11,6 +11,7 @@ import Pagination from '@/src/components/Pagination.vue';
 import Spinner from "@/src/components/Spinner.vue";
 import VueTheMask from 'vue-the-mask';
 import validate from '@/src/directives/validate.js';
+import PrimeVue from 'primevue/config';
 
 const app = createApp(App);
 
@@ -26,6 +27,7 @@ app.use(PerfectScrollbarPlugin, {
     componentName: 'Scrollbar'
 });
 
+app.use(PrimeVue);
 app.use(VueTheMask);
 app.use(router);
 app.use(store);
