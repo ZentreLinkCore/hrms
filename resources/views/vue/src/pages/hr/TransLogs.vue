@@ -237,7 +237,6 @@ async function getTransLogs(params = {}) {
 
     await axios.get("api/hr/transLogs", { params }).then((res) => {
         data.value = res.data.translog;
-        console.log('test : ', data.value);
         totalItems.value = res.data.list;
         columnCount.value = res.data.column;
         $("#searchFilter").modal("hide");

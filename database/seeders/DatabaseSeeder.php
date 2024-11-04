@@ -30,6 +30,8 @@ use Database\Seeders\TrainingsOrExam\TrainingsOrExam;
 use Database\Seeders\Licences\LicensesSeeder;
 use Database\Seeders\DisciplinaryAction\DisciplinaryActionSeeder;
 use Database\Seeders\Translog\TranslogSeeder;
+use Database\Seeders\Preferences\PreferencesSeeder;
+use Database\Seeders\PreferencesMeasure\PreferencesMeasure;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -66,6 +68,8 @@ class DatabaseSeeder extends Seeder
             LicensesSeeder::class,
             DisciplinaryActionSeeder::class,
             TranslogSeeder::class,
+            PreferencesSeeder::class,
+            PreferencesMeasure::class,
         ]);
     }
 }

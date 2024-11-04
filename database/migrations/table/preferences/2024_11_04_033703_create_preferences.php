@@ -16,7 +16,10 @@ return new class extends Migration
             $table->string('alias', 25)->index('idx_preferences_alias');
             $table->string('prefname', 150)->nullable();
             $table->text('remarks')->nullable();
-            $table->
+            $table->integer('idmeasure')->index('idx_preferences_idmeasure')->nullable();
+            $table->string('value', 200)->nullable();
+            $table->integer('createdby')->index('idx_preferences_createdby')->nullable();
+            $table->string('flags', 2)->comment('0 = Disable, 1 = Active');
             $table->timestamps();
         });
     }

@@ -200,4 +200,17 @@ class GlobalController extends Controller
 
         return $filterPayGroup;
     }
+
+    public static function getPreferencesMeasure(){
+        $prefmeasure = DB::table('prefmeasure')->select('id', 'measure')->get();
+
+        $filterPrefMeasure = [];
+        if(!empty($prefmeasure)){
+            foreach($prefmeasure as $pref){
+                $filterPrefMeasure[$pref->id] = $pref->measure;
+            }
+        }
+
+        return $filterPrefMeasure;
+    }
 }
