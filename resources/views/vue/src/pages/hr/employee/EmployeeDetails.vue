@@ -155,27 +155,28 @@
                                             <div class="col-md-3 mb-2">
                                                 <div class="form-group">
                                                     <label for="fname" class="form-label">Account Type<span class="text-danger"> *</span></label>
-                                                    <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.access_type || 'N/A' }}</p>
+                                                    <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.access_type || 'N/A' }}</p>                                                    
                                                     <custom-select v-else
                                                         v-model="edit.access_type_id"
-                                                        :options="options.acctype" 
+                                                        :options="options.acctype"
                                                         :placeholder="'Select Account Type'"
-                                                        @clear-error="clearError('access_type_id')"
-                                                        :ref="(el) => { emptyFields['access_type_id'] = el }"
+                                                        :validate="'Account Type is required'"
+                                                        @clear-error="clearError('salutation')"
                                                     />
-                                                    <span v-if="!edit.access_type_id" class='text-danger error-message'>Account Type is required</span>
+                                                    
+                                                    <span v-if="!error.access_type_id" class='text-danger error-message'>{{ error.access_type_id }}</span>
                                                 </div>
                                             </div>
                                             <div class="col-md-3 mb-2">
                                                 <div class="form-group">
                                                     <label for="fname" class="form-label">Salutation<span class="text-danger"> *</span></label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.salutation || 'N/A' }}</p>
-                                                    <Select2 v-else
-                                                        v-model="edit.salutation" 
-                                                        :settings="{allowClear:true}"
-                                                        :options="['Mr.', 'Ms.', 'Dr.', 'Engr.', 'Attr.', 'Hon.', 'Sec.']" 
-                                                        @select="clearError('salutation')"
-                                                        placeholder="Select Salutation"
+                                                    <custom-select v-else
+                                                        v-model="edit.salutation"
+                                                        :options="{'Mr.':'Mr.', 'Ms.':'Ms.', 'Dr.':'Dr.', 'Engr.':'Engr.', 'Attr.':'Attr.', 'Hon.':'Hon.', 'Sec.':'Sec.'}"
+                                                        :placeholder="'Select Salutation'"
+                                                        :validate="'Salutation is required'"
+                                                        @clear-error="clearError('salutation')"
                                                     />
                                                     <span v-if="error.salutation" class='text-danger error-message'>{{ error.salutation }}</span>
                                                 </div>
@@ -1616,6 +1617,9 @@ const validateForm = (formData) => {
     if (!formData.value.salutation) {
         newErrors.salutation = 'Salutation is required';
     }
+    if (!formData.value.access_type_id) {
+        newErrors.access_type_id = 'Account Type is required';
+    }
 
     return newErrors;
 }
@@ -1704,7 +1708,7 @@ const onSubmit = async () => {
     }
 };
 
-const updateStatus = async () => {
+const updateStatus = async (field) => {    
     if (edit.value.status === 3) {
         let selectedDate = null;
 

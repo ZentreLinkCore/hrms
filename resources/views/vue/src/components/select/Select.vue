@@ -19,7 +19,7 @@
     cursor: pointer;
     transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out;
     color: var(--bs-body-color);
-    word-wrap: normal;
+    white-space: nowrap;
 }
 
 .select-box:hover {
@@ -32,6 +32,12 @@
     align-items: center;
     gap: 5px;
     flex-grow: 1;
+}
+
+.placeholder {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #999;
 }
 
 .tag {
@@ -80,6 +86,7 @@
     box-sizing: border-box;
     border: 1px solid #aaa;
     background-color: var(--bs-body-bg);
+    color: var(--bs-body-color);
 }
 
 .select-search-field:focus {
@@ -130,12 +137,14 @@
     padding-inline: 10px;
     /* white-space: nowrap; */
     z-index: 1;
+    overflow-y: hidden;
 }
 
 .option:hover {
     background-color: #e0f7fa;
     color: #333;
     z-index: 0;
+    pointer-events: auto;
 }
 
 /* Highlight selected option */
@@ -225,7 +234,7 @@
                     </span>
                     <span v-else class="placeholder">{{ placeholder }}</span>
                 </span>
-                <span v-else>
+                <span v-else :class="{ 'placeholder': !selectedLabel }">
                     {{ selectedLabel || placeholder }}
                 </span>
                 <i v-if="selectedLabel" class="mdi mdi-close clear-icon" @click.stop="clearSelection"></i>
@@ -235,9 +244,9 @@
                 <div :class="['options', { 'options-hidden': !isOpen }]">
                     <div class="select-search-input">
                         <input ref="selectInput" class="select-search-field" v-model="searchTerm" type="text"
-                            placeholder="Search..." />
+                            placeholder="Search..." @click.stop="isOpen = true" />
                     </div>
-                    <div class="scrollbar">
+                    <div class="scrollbar" @wheel="handleScroll">
                         <div v-for="([value, label]) in filteredOptions" :key="value" class="option"
                             :class="{ 'selected-option': isSelected(value) }" @click="selectOption(value, label)">
                             {{ label }}
@@ -354,6 +363,20 @@ const clearSelection = () => {
     selectedLabels.value = [];
     selectedLabel.value = '';
     validateMessage.value = props.validate;
+    isOpen.value = true;
+    nextTick(() => {
+        if (isOpen.value) selectInput.value.focus();
+    });
+};
+
+const handleScroll = (event) => {
+    const container = event.currentTarget;
+    const atTop = container.scrollTop === 0;
+    const atBottom = container.scrollTop + container.clientHeight === container.scrollHeight;
+    
+    if ((atTop && event.deltaY < 0) || (atBottom && event.deltaY > 0)) {
+        event.preventDefault();
+    }
 };
 
 watch(() => props.modelValue, (newValue) => {
@@ -368,12 +391,6 @@ watch(() => props.modelValue, (newValue) => {
     }
 }, { immediate: true });
 
-const handleClickOutside = (event) => {
-    if (dropdown.value && !dropdown.value.contains(event.target)) {
-        isOpen.value = false;
-    }
-};
-
 onMounted(() => {
     document.addEventListener('click', handleClickOutside);
 });
@@ -381,4 +398,10 @@ onMounted(() => {
 onBeforeUnmount(() => {
     document.removeEventListener('click', handleClickOutside);
 });
+
+const handleClickOutside = (event) => {
+    if (dropdown.value && !dropdown.value.contains(event.target)) {
+        isOpen.value = false; // Close the dropdown if clicking outside
+    }
+};
 </script>
