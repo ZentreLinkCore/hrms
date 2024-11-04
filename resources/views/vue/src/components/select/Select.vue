@@ -1,5 +1,5 @@
 <style scoped>
-.custom-select {
+.select {
     position: relative;
     width: 100%;
     font-family: 'Arial', sans-serif;
@@ -223,7 +223,7 @@
 
 <template>
     <div class="wrapper">
-        <div class="custom-select">
+        <div class="select">
             <div ref="dropdown" class="select-box" :class="{ 'is-invalid' : validateMessage }" @click="handleClick">
                 <span v-if="multiple">
                     <span v-if="selectedLabels.length" class="selected-tags">
@@ -247,10 +247,10 @@
                             placeholder="Search..." @click.stop="isOpen = true" />
                     </div>
                     <div class="scrollbar" @wheel="handleScroll">
-                        <div v-for="([value, label]) in filteredOptions" :key="value" class="option"
-                            :class="{ 'selected-option': isSelected(value) }" @click="selectOption(value, label)">
-                            {{ label }}
-                            <i v-if="isSelected(value)" class="check-icon">✔</i>
+                        <div v-for="option in filteredOptions" :key="option.value" class="option"
+                            :class="{ 'selected-option': isSelected(option.value) }" @click="selectOption(option.value, option.label)">
+                            {{ option.label }}
+                            <i v-if="isSelected(option.value)" class="check-icon">✔</i>
                         </div>
                         <div v-if="!filteredOptions.length" class="no-options">
                             No Result Found
@@ -301,16 +301,22 @@ const selectInput = ref(null);
 const dropdown = ref(null);
 const validateMessage = ref('');
 
-const optionsObject = computed(() => (
-    typeof props.options === 'object' && !Array.isArray(props.options)
-        ? props.options
-        : {}
-));
+// Normalize options to an array of objects
+const normalizedOptions = computed(() => {
+    return props.options.map(option => {
+        if (typeof option === 'string') {
+            return { value: option, label: option }; // Use the string as both value and label
+        } else if (typeof option === 'object') {
+            return { value: option.value, label: option.label }; // Use the object's value and label
+        }
+        return { value: option, label: option }; // Fallback in case of unexpected types
+    });
+});
 
 const filteredOptions = computed(() => {
     const lowerCaseSearchTerm = searchTerm.value.toLowerCase();
-    return Object.entries(optionsObject.value).filter(([_, label]) =>
-        label.toLowerCase().includes(lowerCaseSearchTerm)
+    return normalizedOptions.value.filter(option =>
+        option.label.toLowerCase().includes(lowerCaseSearchTerm)
     );
 });
 
@@ -382,12 +388,12 @@ const handleScroll = (event) => {
 watch(() => props.modelValue, (newValue) => {
     if (props.multiple) {
         selectedLabels.value = newValue.length > 0
-            ? Object.entries(optionsObject.value)
-                .filter(([value]) => newValue.some(v => Number(v) === Number(value)))
-                .map(([, label]) => label)
+            ? normalizedOptions.value
+                .filter(option => newValue.some(v => String(v) === String(option.value)))
+                .map(option => option.label)
             : [];
     } else {
-        selectedLabel.value = optionsObject.value[newValue] || '';
+        selectedLabel.value = normalizedOptions.value.find(option => String(option.value) === String(newValue))?.label || '';
     }
 }, { immediate: true });
 
@@ -405,3 +411,4 @@ const handleClickOutside = (event) => {
     }
 };
 </script>
+

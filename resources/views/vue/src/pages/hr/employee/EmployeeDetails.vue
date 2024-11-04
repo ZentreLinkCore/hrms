@@ -140,11 +140,7 @@
                                                     <p class="text-muted fw-medium mb-2 bottom-border" style="text-transform: capitalize;" v-if="isDisabled.personal">{{ edit.status_str || 'N/A' }}</p>
                                                     <Select v-else
                                                         v-model="edit.status"
-                                                        :options="
-                                                        { 1 : 'Active',
-                                                          2 : 'Inactive',
-                                                          3 : 'Resign',
-                                                        }"
+                                                        :options="[{value:1, label:'Active'},{value:2, label:'Inactive'},{value:3, label:'Resign'}]"
                                                         :placeholder="'Select Employee Status'"
                                                         :validate="'Employee Status is required'"
                                                         @change="updateStatus()"
@@ -173,7 +169,7 @@
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.salutation || 'N/A' }}</p>
                                                     <Select v-else
                                                         v-model="edit.salutation"
-                                                        :options="{'Mr.':'Mr.', 'Ms.':'Ms.', 'Dr.':'Dr.', 'Engr.':'Engr.', 'Attr.':'Attr.', 'Hon.':'Hon.', 'Sec.':'Sec.'}"
+                                                        :options="['Mr.', 'Ms.', 'Dr.', 'Engr.', 'Attr.', 'Hon.', 'Sec.']"
                                                         :placeholder="'Select Salutation'"
                                                         :validate="'Salutation is required'"
                                                         @clear-error="clearError('salutation')"
@@ -221,16 +217,10 @@
                                                     <label for="Suffix" class="form-label">Suffix</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.suffix || 'N/A' }}</p>
                                                     <Select v-else
-                                                        :options="
-                                                         { 'Jr.' : 'Jr.',
-                                                           'Sr.' : 'Sr.',
-                                                           'III' : 'III',
-                                                           'IV' : 'IV',
-                                                           'V' : 'V' 
-                                                         }"
+                                                        :options="['Jr.','Sr.','III','IV','V']"
                                                         v-model="edit.suffix"
-                                                        :placeholder="'Select Suffix'">
-                                                    </Select>
+                                                        :placeholder="'Select Suffix'"
+                                                    />
                                                 </div>
                                             </div>
                                             <div class="col-md-3 mb-2">
@@ -246,7 +236,7 @@
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.gender || 'N/A' }}</p>
                                                     <Select v-else
                                                         v-model="edit.gender"
-                                                        :options="{ 'Male': 'Male', 'Female': 'Female' }"
+                                                        :options="['Male','Female']"
                                                         :placeholder="'Select Gender'"
                                                         :validate="'Gender is required'"
                                                         @clear-error="clearError('gender')"
@@ -285,14 +275,7 @@
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.civil_status || 'N/A' }}</p>
                                                     <Select v-else
                                                         v-model="edit.civil_status"
-                                                        :options="
-                                                        { 'Single' : 'Single',
-                                                          'Married' : 'Married',
-                                                          'Divorced' : 'Divorced',
-                                                          'Separated' : 'Separated',
-                                                          'Widowed' : 'Widowed',
-                                                          'Annulled' : 'Annulled' 
-                                                        }"
+                                                        :options="['Single','Married','Divorced','Separated','Widowed','Annulled']"
                                                         :placeholder="'Select Civil Status'"
                                                         :validate="'Civil Status is required'"
                                                         @clear-error="clearError('civil_status')"
@@ -332,19 +315,7 @@
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.religion || 'N/A' }}</p>
                                                     <Select v-else
                                                         v-model="edit.religion"
-                                                        :options="
-                                                         { 'Aglipayan' : 'Aglipayan',
-                                                           'Born Again Christian' : 'Born Again Christian',
-                                                           'Baptism' : 'Baptism',
-                                                           'Roman Catholic' : 'Roman Catholic',
-                                                           'Evangelical' : 'Evangelical',
-                                                           'Christian' : 'Christian',
-                                                           'Iglesia ni Cristo' : 'Iglesia ni Cristo',
-                                                           'Islam' : 'Islam',
-                                                           'Mormon' : 'Mormon',
-                                                           'Protestant' : 'Protestant',
-                                                           'Not Applicable' : 'Not Applicable' 
-                                                         }"
+                                                        :options="['Aglipayan','Born Again Christian','Baptism','Roman Catholic','Evangelical','Christian','Iglesia ni Cristo','Islam','Mormon','Protestant','Not Applicable']"
                                                         :placeholder="'Select Religion'"
                                                         :validate="'Religion is required'"
                                                         @clear-error="clearError('religion')"
@@ -356,19 +327,7 @@
                                                     <label for="mname" class="form-label">Blood Type</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.bloodtype || 'N/A' }}</p>
                                                     <Select v-else
-                                                        :options="
-                                                            { 'A' : 'A',
-                                                              'A+' : 'A+',
-                                                              'A-' : 'A-',
-                                                              'B' : 'B',
-                                                              'B+' : 'B+',
-                                                              'B-' : 'B-',
-                                                              'AB' : 'AB',
-                                                              'AB+' : 'AB+',
-                                                              'AB-' : 'AB-',
-                                                              'O' : 'O',
-                                                              'O+' : 'O+',
-                                                              'O-' : 'O-' }"
+                                                        :options="['A','A+','A-','B','B+','B-','AB','AB+','AB-','O','O+','O-']"
                                                         v-model="edit.bloodtype"
                                                         :placeholder="'Blood Type'"
                                                         >
@@ -381,38 +340,15 @@
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.height || 'N/A' }}</p>
                                                     <div class="d-flex" v-else>
                                                         <Select class="w-50 me-2"
-                                                            :options="
-                                                                  { 1 : '1ft',
-                                                                    2 : '2ft',
-                                                                    3 : '3ft',
-                                                                    4 : '4ft',
-                                                                    5 : '5ft',
-                                                                    6 : '6ft',
-                                                                    7 : '7ft',
-                                                                    8 : '8ft',
-                                                                    9 : '9ft',
-                                                                    10 : '10ft' 
-                                                                  }"
-                                                             v-model="edit.height_ft"
-                                                             :placeholder="'--Ft--'"
+                                                            v-model="edit.height_ft"
+                                                            :options="['1ft','2ft','3ft','4ft','5ft','6ft','7ft','8ft','9ft','10ft']"
+                                                            :placeholder="'--Ft--'"
                                                             >
                                                         </Select>
                                                         <Select class="w-50"
-                                                            :options="
-                                                             { 0 : '0in',
-                                                               1 : '1in',
-                                                               2 : '2in',
-                                                               3 : '3in',
-                                                               4 : '4in',
-                                                               5 : '5in',
-                                                               6 : '6in',
-                                                               7 : '7in',
-                                                               8 : '8in',
-                                                               9 : '9in',
-                                                               10 : '10in',
-                                                               11 : '11in' }"
-                                                             v-model="edit.height_inch"
-                                                             :placeholder="'--In--'"
+                                                            v-model="edit.height_inch"
+                                                            :options="['0in','1in','2in','3in','4in','5in','6in','7in','8in','9in','10in','11in']"
+                                                            :placeholder="'--In--'"
                                                             >
                                                         </Select>
                                                     </div>
@@ -1292,13 +1228,8 @@
                                 </div>
                                 <div class="col-md-2 mb-2">
                                     <label for="lvl" class="form-label">School Level<span class="text-danger"> *</span></label>
-                                    <Select
-                                        v-model="form.lvl"
-                                        :options="
-                                        { 'Primary' : 'Primary',
-                                        'Secondary' : 'Secondary',
-                                        'Tertiary' : 'Tertiary',
-                                        }"
+                                    <Select v-model="form.lvl"
+                                        :options="['Primary','Secondary','Tertiary']"
                                         :placeholder="'Empty'"
                                         :validate="'School Level is required'"
                                         @change="() => schoolLevel(form.lvl)"
@@ -1388,8 +1319,7 @@
                             </div>
                             <div class="col-md-4 mb-2">
                                 <label for="lvl" class="form-label">Company<span class="text-danger"> *</span></label>
-                                <input
-                                    type="text" 
+                                <input type="text" 
                                     v-model="field.company" 
                                     class="form-control inline-bottom" 
                                     placeholder="Enter School Name" 

@@ -54,7 +54,7 @@ class ResignedController extends Controller
             }
         }
 
-        $filter['employees'] = GlobalController::getFilterResignee();
+        $filter['employees'] = GlobalController::getFilterEmployees();
         $filter['positions'] = GlobalController::getFilterPosition();
         $filter['units'] = GlobalController::getFilterUnits();
 

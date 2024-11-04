@@ -64,24 +64,14 @@ class GlobalController extends Controller
         $filterEmployees = [];
         if(!empty($employees)){
             foreach($employees as $emp){
-                $filterEmployees[$emp->id] = $emp->empid.' '.$emp->fullname;
+                $filterEmployees[] = array(
+                    'value'=>$emp->id,
+                    'label'=>$emp->empid.' '.$emp->fullname
+                );
             }
         }
 
         return $filterEmployees;
-    }
-
-    public static function getFilterResignee() {
-        $resignee = DB::table('vw_users_details')->select('id', 'empid', 'fullname')->where('status', 3)->get();
-
-        $filterResignee = [];
-        if(!empty($resignee)){
-            foreach($resignee as $emp){
-                $filterResignee[$emp->id] = $emp->empid.' '.$emp->fullname;
-            }
-        }
-
-        return $filterResignee;
     }
 
     public static function getFilterPosition(){
@@ -90,7 +80,10 @@ class GlobalController extends Controller
         $filterPosition = [];
         if(!empty($position)){
             foreach($position as $pos){
-                $filterPosition[$pos->id] = $pos->name;
+                $filterPosition[] = array(
+                    'value' => $pos->id,
+                    'label' => $pos->name
+                );
             }
         }
 
@@ -103,7 +96,10 @@ class GlobalController extends Controller
         $filterUnits = [];
         if(!empty($units)){
             foreach($units as $unit){
-                $filterUnits[$unit->id] = $unit->name;
+                $filterUnits[] = array(
+                    'value' => $unit->id,
+                    'label' => $unit->name
+                );
             }
         }
 
@@ -116,7 +112,10 @@ class GlobalController extends Controller
         $filterEmpstat = [];
         if(!empty($empstat)){
             foreach($empstat as $stat){
-                $filterEmpstat[$stat->id] = $stat->type;
+                $filterEmpstat[] = array(
+                    'value' => $stat->id,
+                    'label' => $stat->type
+                );
             }
         }
 
@@ -129,7 +128,10 @@ class GlobalController extends Controller
         $filterJoblvl = [];
         if(!empty($joblvl)){
             foreach($joblvl as $lvl){
-                $filterJoblvl[$lvl->id] = $lvl->type;
+                $filterJoblvl[] = array(
+                    'value' => $lvl->id,
+                    'label' => $lvl->type
+                );
             }
         }
 
@@ -142,7 +144,10 @@ class GlobalController extends Controller
         $filterShift = [];
         if(!empty($shift)){
             foreach($shift as $type){
-                $filterShift[$type->id] = $type->type;
+                $filterShift[] = array(
+                    'value' => $type->id,
+                    'label' => $type->type
+                );
             }
         }
 
@@ -155,7 +160,10 @@ class GlobalController extends Controller
         $filterSite = [];
         if(!empty($site)){
             foreach($site as $type){
-                $filterSite[$type->id] = $type->name;
+                $filterSite[] = array(
+                    'value' => $type->id,
+                    'label' => $type->name
+                );
             }
         }
 
@@ -168,7 +176,10 @@ class GlobalController extends Controller
         $filterNationality = [];
         if(!empty($nationality)){
             foreach($nationality as $type){
-                $filterNationality[$type->id] = $type->name;
+                $filterNationality[] = array(
+                    'value' => $type->id,
+                    'label' => $type->name
+                );
             }
         }
 
@@ -181,7 +192,10 @@ class GlobalController extends Controller
         $FilterAccType = [];
         if(!empty($acctype)){
             foreach($acctype as $type){
-                $FilterAccType[$type->id] = $type->type;
+                $FilterAccType[] = array(
+                    'value' => $type->id,
+                    'label' => $type->type
+                );
             }
         }
 
@@ -194,7 +208,10 @@ class GlobalController extends Controller
         $filterPayGroup = [];
         if(!empty($paygrp)){
             foreach($paygrp as $grp){
-                $filterPayGroup[$grp->id] = $grp->group;
+                $filterPayGroup[] = array(
+                    'value' => $grp->id,
+                    'label' => $grp->group
+                );
             }
         }
 

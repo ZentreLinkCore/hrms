@@ -132,21 +132,23 @@ class EmployeeController extends Controller
             $employee->joblvltype = $joblvl[$employee->idlvl];
         }
 
-        if (isset($employee->laborid)) {
-            $employee->labortype = $laborTypes[$employee->laborid];
-        }
+        // if (isset($employee->laborid)) {
 
-        if (isset($employee->bankid)) {
-            $employee->banktype = $bankTypes[$employee->bankid];
-        }
+        //     dd($employee->laborid);
+        //     // $employee->labortype = $laborTypes[$employee->laborid];
+        // }
+
+        // if (isset($employee->bankid)) {
+        //     $employee->banktype = $bankTypes[$employee->bankid];
+        // }
 
         if (isset($employee->wshift_id)) {
             $employee->wshift = $wshift[$employee->wshift_id];
         }
 
-        if ($employee->wshifttype_id) {
-            $employee->wshifttype = $shiftTypes[$employee->wshifttype_id];
-        }
+        // if ($employee->wshifttype_id) {
+        //     $employee->wshifttype = $shiftTypes[$employee->wshifttype_id];
+        // }
 
         if (isset($employee->nationality)) {
             $employee->nationality_name = $nationality[$employee->nationality];
