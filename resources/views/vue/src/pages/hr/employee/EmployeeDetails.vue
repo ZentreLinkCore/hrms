@@ -138,7 +138,7 @@
                                                 <div class="form-group">
                                                     <label for="fname" class="form-label">Employee Status<span class="text-danger"> *</span></label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" style="text-transform: capitalize;" v-if="isDisabled.personal">{{ edit.status_str || 'N/A' }}</p>
-                                                    <custom-select v-else
+                                                    <Select v-else
                                                         v-model="edit.status"
                                                         :options="
                                                         { 1 : 'Active',
@@ -156,7 +156,7 @@
                                                 <div class="form-group">
                                                     <label for="fname" class="form-label">Account Type<span class="text-danger"> *</span></label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.access_type || 'N/A' }}</p>                                                    
-                                                    <custom-select v-else
+                                                    <Select v-else
                                                         v-model="edit.access_type_id"
                                                         :options="options.acctype"
                                                         :placeholder="'Select Account Type'"
@@ -171,7 +171,7 @@
                                                 <div class="form-group">
                                                     <label for="fname" class="form-label">Salutation<span class="text-danger"> *</span></label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.salutation || 'N/A' }}</p>
-                                                    <custom-select v-else
+                                                    <Select v-else
                                                         v-model="edit.salutation"
                                                         :options="{'Mr.':'Mr.', 'Ms.':'Ms.', 'Dr.':'Dr.', 'Engr.':'Engr.', 'Attr.':'Attr.', 'Hon.':'Hon.', 'Sec.':'Sec.'}"
                                                         :placeholder="'Select Salutation'"
@@ -220,7 +220,7 @@
                                                 <div class="form-group">
                                                     <label for="Suffix" class="form-label">Suffix</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.suffix || 'N/A' }}</p>
-                                                    <custom-select v-else
+                                                    <Select v-else
                                                         :options="
                                                          { 'Jr.' : 'Jr.',
                                                            'Sr.' : 'Sr.',
@@ -230,7 +230,7 @@
                                                          }"
                                                         v-model="edit.suffix"
                                                         :placeholder="'Select Suffix'">
-                                                    </custom-select>
+                                                    </Select>
                                                 </div>
                                             </div>
                                             <div class="col-md-3 mb-2">
@@ -244,7 +244,7 @@
                                                 <div class="form-group">
                                                     <label for="Gender" class="form-label">Gender<span class="text-danger"> *</span></label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.gender || 'N/A' }}</p>
-                                                    <custom-select v-else
+                                                    <Select v-else
                                                         v-model="edit.gender"
                                                         :options="{ 'Male': 'Male', 'Female': 'Female' }"
                                                         :placeholder="'Select Gender'"
@@ -283,7 +283,7 @@
                                                 <div class="form-group">
                                                     <label for="Civil Status" class="form-label">Civil Status<span class="text-danger"> *</span></label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.civil_status || 'N/A' }}</p>
-                                                    <custom-select v-else
+                                                    <Select v-else
                                                         v-model="edit.civil_status"
                                                         :options="
                                                         { 'Single' : 'Single',
@@ -317,7 +317,7 @@
                                                 <div class="form-group">
                                                     <label for="Nationality" class="form-label">Nationality<span class="text-danger"> *</span></label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.nationality_name || 'N/A' }}</p>
-                                                    <custom-select v-else
+                                                    <Select v-else
                                                         v-model="edit.nationality"
                                                         :options="options.nationality"
                                                         :placeholder="'Select Nationality'"
@@ -330,7 +330,7 @@
                                                 <div class="form-group">
                                                     <label for="Religion" class="form-label">Religion<span class="text-danger"> *</span></label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.religion || 'N/A' }}</p>
-                                                    <custom-select v-else
+                                                    <Select v-else
                                                         v-model="edit.religion"
                                                         :options="
                                                          { 'Aglipayan' : 'Aglipayan',
@@ -355,7 +355,7 @@
                                                 <div class="form-group">
                                                     <label for="mname" class="form-label">Blood Type</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.bloodtype || 'N/A' }}</p>
-                                                    <custom-select v-else
+                                                    <Select v-else
                                                         :options="
                                                             { 'A' : 'A',
                                                               'A+' : 'A+',
@@ -372,7 +372,7 @@
                                                         v-model="edit.bloodtype"
                                                         :placeholder="'Blood Type'"
                                                         >
-                                                    </custom-select>
+                                                    </Select>
                                                 </div>
                                             </div>
                                             <div class="col-md-4 mb-2">
@@ -380,7 +380,7 @@
                                                     <label for="mname" class="form-label">Height</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.height || 'N/A' }}</p>
                                                     <div class="d-flex" v-else>
-                                                        <custom-select class="w-50 me-2"
+                                                        <Select class="w-50 me-2"
                                                             :options="
                                                                   { 1 : '1ft',
                                                                     2 : '2ft',
@@ -396,8 +396,8 @@
                                                              v-model="edit.height_ft"
                                                              :placeholder="'--Ft--'"
                                                             >
-                                                        </custom-select>
-                                                        <custom-select class="w-50"
+                                                        </Select>
+                                                        <Select class="w-50"
                                                             :options="
                                                              { 0 : '0in',
                                                                1 : '1in',
@@ -414,7 +414,7 @@
                                                              v-model="edit.height_inch"
                                                              :placeholder="'--In--'"
                                                             >
-                                                        </custom-select>
+                                                        </Select>
                                                     </div>
                                                 </div>
                                             </div>
@@ -644,7 +644,7 @@
                                         <div class="form-group">
                                             <label for="tin" class="form-label">Bank<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.id_numbers">{{ edit.banktype || 'N/A' }}</p>
-                                            <custom-select v-else
+                                            <Select v-else
                                                 v-model="edit.bankid"
                                                 :options="options.banktypes"
                                                 :placeholder="'Select Bank'"
@@ -735,7 +735,7 @@
                                         <div class="form-group">
                                             <label for="units" class="form-label">Classification<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.assignment">{{ edit.unit || 'N/A' }}</p>
-                                            <custom-select v-else
+                                            <Select v-else
                                                 v-model="edit.unit_id"
                                                 :options="options.classification" 
                                                 :placeholder="'Select Classification'"
@@ -749,7 +749,7 @@
                                         <div class="form-group">
                                             <label for="position" class="form-label">Position<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.assignment">{{ edit.position || 'N/A' }}</p>
-                                            <custom-select v-else
+                                            <Select v-else
                                                 v-model="edit.pos_id"
                                                 :options="options.position" 
                                                 :placeholder="'Select Position'"
@@ -769,7 +769,7 @@
                                         <div class="form-group">
                                             <label for="emptype" class="form-label">Employment Type<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.assignment">{{ edit.emptype || 'N/A' }}</p>
-                                            <custom-select v-else
+                                            <Select v-else
                                                 v-model="edit.emptype_id"
                                                 :options="options.empstat" 
                                                 :placeholder="'Select Type'"
@@ -782,7 +782,7 @@
                                         <div class="form-group">
                                             <label for="joblvl" class="form-label">Job Level<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.assignment">{{ edit.joblvltype || 'N/A' }}</p>
-                                            <custom-select v-else
+                                            <Select v-else
                                                 v-model="edit.idlvl"
                                                 :options="options.joblvl"
                                                 :placeholder="'Select Job Level'"
@@ -795,7 +795,7 @@
                                         <div class="form-group">
                                             <label for="workshift" class="form-label">Work Shift<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.assignment">{{ edit.wshift || 'N/A' }}</p>
-                                            <custom-select v-else
+                                            <Select v-else
                                                 v-model="edit.wshift_id"
                                                 :options="options.wshift"
                                                 :placeholder="'Select Work Shift'"
@@ -808,7 +808,7 @@
                                         <div class="form-group">
                                             <label for="labortype" class="form-label">Labor Type<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.assignment">{{ edit.labortype || 'N/A' }}</p>
-                                            <custom-select v-else
+                                            <Select v-else
                                                 v-model="edit.laborid"
                                                 :options="options.labortypes"
                                                 :placeholder="'Select Labor'"
@@ -821,7 +821,7 @@
                                         <div class="form-group">
                                             <label for="shifttype" class="form-label">Shift Type<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.assignment">{{ edit.wshifttype ||'N/A' }}</p>
-                                            <custom-select v-else
+                                            <Select v-else
                                                 v-model="edit.wshifttype_id"
                                                 :options="options.shifttype"
                                                 :placeholder="'Select Shift Type'"
@@ -870,7 +870,7 @@
                                         <div class="form-group">
                                             <label for="company" class="form-label">Company<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.assignment">{{ edit.site_info.name }}</p>
-                                            <custom-select v-else
+                                            <Select v-else
                                                 v-model="edit.site"
                                                 :options="options.site"
                                                 :placeholder="'Select Site'"
@@ -1292,7 +1292,7 @@
                                 </div>
                                 <div class="col-md-2 mb-2">
                                     <label for="lvl" class="form-label">School Level<span class="text-danger"> *</span></label>
-                                    <custom-select
+                                    <Select
                                         v-model="form.lvl"
                                         :options="
                                         { 'Primary' : 'Primary',
