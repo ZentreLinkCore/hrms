@@ -91,10 +91,13 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-if="totalItems == 0">
+                                    <tr v-if="isLoading">
+                                        <td style="text-align: center"></td>
+                                    </tr>
+                                    <tr v-else-if="totalItems == 0">
                                         <td :colspan="columnCount + 2" style="text-align: center">"No Records Found."</td>
                                     </tr>
-                                    <tr v-for="l in data.data" :key="l.id">
+                                    <tr v-else v-for="l in data.data" :key="l.id">
                                         <td class="sticky-column">{{ l.empid }}</td>
                                         <td class="sticky-column">{{ l.fullname }}</td>
                                         <td>
