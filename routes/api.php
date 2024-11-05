@@ -73,7 +73,10 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
         Route::get('/preferences', [PreferencesController::class, 'index']);
 
-        // ADD Lines
+        // Add
         Route::post('/preferences', [PreferencesController::class, 'store']);
+
+        // Update
+        Route::put('/preferences/{id}', [PreferencesController::class, 'update']);
     });
 });

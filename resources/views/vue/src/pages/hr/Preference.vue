@@ -110,7 +110,7 @@
                                         <td>{{ p.value }}</td>
                                         <td style="display: flex; justify-content: center; text-align: center; align-items: center;">
                                             <div class="action-buttons">
-                                                <a class="edit" href="javascript:;" data-bs-toggle="modal"  data-bs-target="#editPreference" title="Update">
+                                                <a class="edit" href="javascript:;" @click="populateEditPreference(p)" data-bs-toggle="modal"  data-bs-target="#editPreference" title="Update">
                                                     <i class="mdi mdi-pencil"></i>
                                                 </a>
                                                 <a class="delete" href="javascript:;" title="Delete"><i class="mdi mdi-delete"></i></a>
@@ -205,7 +205,7 @@
                                 </div>
                             </div>
                             <div class="col-sm-6">
-                                <div class="mb-3" style="text-align: center;">
+                                <div class="mb-3">
                                     <custom-select :options="filterOptions.measure" v-model="add.measure" :placeholder="'Select Measure'" />
                                 </div>
                             </div>
@@ -232,40 +232,50 @@
         </div>
 
         <!-- Update Modal -->
-        <div class="modal fade" id="editPreference" tabindex="-1" aria-labelledby="addPreferenceLabel" aria-hidden="true">
+        <div class="modal fade" id="editPreference" tabindex="-1" aria-labelledby="editPreferenceLabel" aria-hidden="true">
             <div class="modal-dialog">
                 <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="addPreferenceLabel">Update Preferences</h5>
+                    <h5 class="modal-title" id="editPreferenceLabel">Update Preferences</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
                 </div>
                 <div class="modal-body">
-                    <form @submit.prevent="handleAddPreference">
+                    <form>
                         <div class="row">
                             <div class="col-sm-6">
-                                <div class="mb-3" style="text-align: center;">
-                                    <input type="text" class="form-control" v-model="add.code" :placeholder="'Enter Code'">
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="mb-3" style="text-align: center;">
-                                    <input type="text" class="form-control" v-model="add.name" :placeholder="'Enter Name'">
-                                </div>
-                            </div>
-                            <div class="col-sm-12">
                                 <div class="mb-3">
-                                    <input type="text" class="form-control" v-model="add.description" :placeholder="'Enter Description'" />
+                                    <label for="code">Code</label>
+                                    <input id="code" type="text" class="form-control" v-model="edit.code">
                                 </div>
                             </div>
                             <div class="col-sm-6">
-                                <div class="mb-3" style="text-align: center;">
-                                    <custom-select :options="filterOptions.measure" v-model="add.measure" :placeholder="'Select Measure'" />
+                                <div class="mb-3">
+                                    <label for="name">Name</label>
+                                    <input id="name" type="text" class="form-control" v-model="edit.name">
                                 </div>
                             </div>
                             <div class="col-sm-6">
-                                <div class="mb-3" style="text-align: center;">
-                                    <input type="text" class="form-control" v-model="add.value" :placeholder="'Enter Value'" />
-                                    <div v-if="errors.value" class="text-danger">{{ errors.value }}</div>
+                                <div class="mb-3">
+                                    <label for="description">Description</label>
+                                    <input id="description" type="text" class="form-control" v-model="edit.description">
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <label for="measure">Measure</label>
+                                    <custom-select id="measure" :options="filterOptions.measure" v-model="edit.measure" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <label for="value">Value</label>
+                                    <input id="value" type="text" class="form-control" v-model="edit.value" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <label for="status">Status</label>
+                                    <input id="status" type="text" class="form-control" v-model="edit.status" />
                                 </div>
                             </div>
                         </div>
@@ -276,9 +286,9 @@
                         <i class="mdi mdi-cancel"></i>
                         Cancel
                     </button>
-                    <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="handleAddPreference">
-                        <i class="mdi mdi-plus-thick"></i>
-                        Add
+                    <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="handleUpdatePreference">
+                        <i class="mdi mdi-content-save-outline"></i>
+                        Save
                     </button>
                 </div>
                 </div>
@@ -347,7 +357,7 @@ const add = ref({
     value : ''
 });
 
-const update = ref({
+const edit = ref({
     code : '',
     name : '',
     description : '',
@@ -447,54 +457,48 @@ const handleAddPreference = async () => {
     const fields = ['code', 'name', 'measure', 'value'];
     errors.value = Object.fromEntries(fields.map(f => [f, '']));
 
-    // Validate fields
     const valid = fields.every(field => {
         if (!add.value[field]) errors.value[field] = `${field.charAt(0).toUpperCase() + field.slice(1)} is required.`;
         return !!add.value[field];
     });
 
-    if (!valid) {
-        const errorMessages = Object.values(errors.value).filter(error => error).join('\n');
+    const showAlert = (icon, title, text) => {
         Swal.fire({
-            icon: 'error',
-            title: 'Validation Error',
-            text: errorMessages,
+            icon,
+            title,
+            text,
+            width: '250px',
+            timer: 3000,
+            didOpen: () => Object.assign(Swal.getPopup().style, {
+                position: 'fixed',
+                top: '175px',
+                borderRadius: '8px',
+                fontSize: '12px',
+                zIndex: '9999'
+            })
         });
+    };
+
+    if (!valid) {
+        showAlert('error', 'Validation Error', Object.values(errors.value).filter(Boolean).join('\n'));
         return;
     }
 
     try {
-        const response = await axios.post("api/hr/preferences", add.value);
-
-        if (response.data.success) {
-            add.value = { code: '', name: '', description: '', measure: '', value: '' };
+        const { data } = await axios.post("api/hr/preferences", add.value);
+        if (data.success) {
+            add.value = { code: '', name: '', measure: '', value: '' };
             await getPreference();
             $("#addPreference").modal("hide");
-
-            Swal.fire('Success!', response.data.message, 'success');
+            showAlert('success', 'Success!', data.message);
         } else {
-            Swal.fire('Error!', response.data.message, 'error');
+            showAlert('error', 'Error!', data.message);
         }
     } catch (error) {
-        let errorTitle = 'Validation Error';
-
-        if (error.response) {
-            if (error.response.status === 422) {
-                errorTitle = 'Validation Error';
-            } else {
-                errorTitle = 'Server Error';
-            }
-        } else if (error.request) {
-            errorTitle = 'Network Error';
-        }
-
-        Swal.fire({
-            icon: 'error',
-            title: errorTitle,
-            text: error.response?.data?.message || 'An error occurred while adding the preference. Please try again.',
-    });
-}
+        showAlert('error', error.response?.status === 422 ? 'Validation Error' : error.response ? 'Server Error' : 'Network Error', error.response?.data?.message || 'An error occurred while adding the preference. Please try again.');
+    }
 };
+
 
 async function handleReset() {
     filter.value.code = '';
@@ -514,5 +518,72 @@ async function updateEntries(entries) {
     const urlData = { entries , ...filterValue };
     await getPreference(urlData);
 }
+
+const populateEditPreference = (preference) => {
+    console.log(preference);
+
+    edit.value = {
+        code: preference.alias,
+        name: preference.prefname,
+        description: preference.remarks,
+        measure: preference.measure,
+        value: preference.value,
+        status: preference.flags,
+    };
+};
+
+const handleUpdatePreference = async () => {
+    const trimmedEdit = {
+        code: edit.value.code.trim(),
+        name: edit.value.name.trim(),
+        measure: edit.value.measure,
+        value: edit.value.value.trim(),
+        description: edit.value.description ? edit.value.description.trim() : '',
+        status: edit.value.status.trim(),
+    };
+
+    const fields = ['code', 'name', 'measure', 'value'];
+    errors.value = Object.fromEntries(fields.map(f => [f, '']));
+
+    const valid = fields.every(field => {
+        if (!trimmedEdit[field]) errors.value[field] = `${field.charAt(0).toUpperCase() + field.slice(1)} is required.`;
+        return !!trimmedEdit[field];
+    });
+
+    const showAlert = (icon, title, text) => {
+        Swal.fire({
+            icon,
+            title,
+            text,
+            width: '250px',
+            timer: 3000,
+            didOpen: () => Object.assign(Swal.getPopup().style, {
+                position: 'fixed',
+                top: '175px',
+                borderRadius: '8px',
+                fontSize: '12px',
+                zIndex: '9999'
+            })
+        });
+    };
+
+    if (!valid) {
+        showAlert('error', 'Validation Error', Object.values(errors.value).filter(Boolean).join('\n'));
+        return;
+    }
+
+    try {
+        const response = await axios.put(`api/hr/preferences/${edit.value.code}`, trimmedEdit);
+        if (response.data.success) {
+            await getPreference();
+            $("#editPreference").modal("hide");
+            showAlert('success', 'Updated!', response.data.message);
+        } else {
+            showAlert('error', 'Error!', response.data.message);
+        }
+    } catch (error) {
+        showAlert('error', error.response?.status === 422 ? 'Validation Error' : error.response ? 'Server Error' : 'Network Error', error.response?.data?.message || 'An error occurred while updating the preference. Please try again.');
+    }
+};
 
 </script>
