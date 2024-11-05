@@ -21,8 +21,7 @@ return new class extends Migration
             $table->string('newvalue');
             $table->integer('createdby')->index('idx_translog_createdby');
             $table->string('ip_address');
-            $table->string('mac_address');
-            $table->timestamps();
+            $table->string('mac_address')->nullable();
         });
     }
 

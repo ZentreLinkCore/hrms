@@ -72,5 +72,8 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::get('/transLogs', [TranslogController::class, 'index']);
 
         Route::get('/preferences', [PreferencesController::class, 'index']);
+
+        // ADD Lines
+        Route::post('/preferences', [PreferencesController::class, 'store']);
     });
 });

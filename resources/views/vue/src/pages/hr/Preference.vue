@@ -58,7 +58,9 @@
                                     <i class="icon-lg text-muted pb-3px mdi mdi-dots-horizontal"></i>
                                 </button>
                                 <div class="dropdown-menu" aria-labelledby="dropdownMenuButton3">
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="add"><span class="mdi mdi-plus"></span> &nbsp; Add</a>
+                                    <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#addPreference">
+                                        <span class="mdi mdi-plus"></span> &nbsp; Add
+                                    </a>
                                     <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printTable"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
                                     <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTable"><span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel</a>
                                     <!-- <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportToPDF"><span class="mdi mdi-file-pdf-box"></span> &nbsp; Export to PDF</a> -->
@@ -90,7 +92,7 @@
                                         <th class="custom-th">Remarks</th>
                                         <th class="custom-th">Measure</th>
                                         <th class="custom-th">Value</th>
-                                        <th class="custom-th">Actions</th>
+                                        <th class="custom-th" style="text-align: center;">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -106,9 +108,11 @@
                                         <td>{{ p.remarks }}</td>
                                         <td>{{ p.measure }}</td>
                                         <td>{{ p.value }}</td>
-                                        <td>
+                                        <td style="display: flex; justify-content: center; text-align: center; align-items: center;">
                                             <div class="action-buttons">
-                                                <a class="edit" href="javascript:;" title="Update"><i class="mdi mdi-pencil"></i></a>
+                                                <a class="edit" href="javascript:;" data-bs-toggle="modal"  data-bs-target="#editPreference" title="Update">
+                                                    <i class="mdi mdi-pencil"></i>
+                                                </a>
                                                 <a class="delete" href="javascript:;" title="Delete"><i class="mdi mdi-delete"></i></a>
                                             </div>
                                         </td>
@@ -174,6 +178,113 @@
             </div>
         </div>
 
+        <!-- Add Modal -->
+        <div class="modal fade" id="addPreference" tabindex="-1" aria-labelledby="addPreferenceLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addPreferenceLabel">Add Preferences</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                </div>
+                <div class="modal-body">
+                    <form @submit.prevent="handleAddPreference">
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <div class="mb-3" style="text-align: center;">
+                                    <input type="text" class="form-control" v-model="add.code" :placeholder="'Enter Code'">
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3" style="text-align: center;">
+                                    <input type="text" class="form-control" v-model="add.name" :placeholder="'Enter Name'">
+                                </div>
+                            </div>
+                            <div class="col-sm-12">
+                                <div class="mb-3">
+                                    <input type="text" class="form-control" v-model="add.description" :placeholder="'Enter Description'" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3" style="text-align: center;">
+                                    <custom-select :options="filterOptions.measure" v-model="add.measure" :placeholder="'Select Measure'" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3" style="text-align: center;">
+                                    <input type="text" class="form-control" v-model="add.value" :placeholder="'Enter Value'" />
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary btn-icon-text btn-danger" data-bs-dismiss="modal">
+                        <i class="mdi mdi-cancel"></i>
+                        Cancel
+                    </button>
+                    <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="handleAddPreference">
+                        <i class="mdi mdi-plus-thick"></i>
+                        Add
+                    </button>
+                </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Update Modal -->
+        <div class="modal fade" id="editPreference" tabindex="-1" aria-labelledby="addPreferenceLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addPreferenceLabel">Update Preferences</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                </div>
+                <div class="modal-body">
+                    <form @submit.prevent="handleAddPreference">
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <div class="mb-3" style="text-align: center;">
+                                    <input type="text" class="form-control" v-model="add.code" :placeholder="'Enter Code'">
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3" style="text-align: center;">
+                                    <input type="text" class="form-control" v-model="add.name" :placeholder="'Enter Name'">
+                                </div>
+                            </div>
+                            <div class="col-sm-12">
+                                <div class="mb-3">
+                                    <input type="text" class="form-control" v-model="add.description" :placeholder="'Enter Description'" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3" style="text-align: center;">
+                                    <custom-select :options="filterOptions.measure" v-model="add.measure" :placeholder="'Select Measure'" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3" style="text-align: center;">
+                                    <input type="text" class="form-control" v-model="add.value" :placeholder="'Enter Value'" />
+                                    <div v-if="errors.value" class="text-danger">{{ errors.value }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary btn-icon-text btn-danger" @click="handleReset">
+                        <i class="mdi mdi-cancel"></i>
+                        Cancel
+                    </button>
+                    <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="handleAddPreference">
+                        <i class="mdi mdi-plus-thick"></i>
+                        Add
+                    </button>
+                </div>
+                </div>
+            </div>
+        </div>
+
         <!-- For Print / Export / PDF -->
         <div id="printTable" class="print-only">
             <div style="font-family: Verdana, Geneva, Tahoma, sans-serif; border-bottom: 2px solid black;">
@@ -217,6 +328,7 @@
 <script setup>
 import { onMounted, ref } from "vue";
 import * as XLSX from "xlsx";
+import Swal from 'sweetalert2';
 import jsPDF from "jspdf";  // Import jsPDF
 import html2canvas from "html2canvas";  // Import html2canvas to capture HTML
 
@@ -226,6 +338,30 @@ const entriesPerPage = ref('10');
 
 const totalItems = ref([]);
 const columnCount = ref([]);
+
+const add = ref({
+    code : '',
+    name : '',
+    description : '',
+    measure : '',
+    value : ''
+});
+
+const update = ref({
+    code : '',
+    name : '',
+    description : '',
+    measure : '',
+    value : '',
+    status : ''
+});
+
+const errors = ref({
+    code: '',
+    name: '',
+    measure: '',
+    value: ''
+});
 
 const filter = ref({
     code : '',
@@ -242,7 +378,6 @@ async function getPreference(params = {}) {
 
     await axios.get("api/hr/preferences", { params }).then((res) => {
         data.value = res.data.preferences;
-        console.log('test : ', data.value);
         filterOptions.value = res.data.filter;
         totalItems.value = res.data.list;
         columnCount.value = res.data.column;
@@ -307,6 +442,59 @@ async function handleSearch() {
     };
     await getPreference(urlData);
 }
+
+const handleAddPreference = async () => {
+    const fields = ['code', 'name', 'measure', 'value'];
+    errors.value = Object.fromEntries(fields.map(f => [f, '']));
+
+    // Validate fields
+    const valid = fields.every(field => {
+        if (!add.value[field]) errors.value[field] = `${field.charAt(0).toUpperCase() + field.slice(1)} is required.`;
+        return !!add.value[field];
+    });
+
+    if (!valid) {
+        const errorMessages = Object.values(errors.value).filter(error => error).join('\n');
+        Swal.fire({
+            icon: 'error',
+            title: 'Validation Error',
+            text: errorMessages,
+        });
+        return;
+    }
+
+    try {
+        const response = await axios.post("api/hr/preferences", add.value);
+
+        if (response.data.success) {
+            add.value = { code: '', name: '', description: '', measure: '', value: '' };
+            await getPreference();
+            $("#addPreference").modal("hide");
+
+            Swal.fire('Success!', response.data.message, 'success');
+        } else {
+            Swal.fire('Error!', response.data.message, 'error');
+        }
+    } catch (error) {
+        let errorTitle = 'Validation Error';
+
+        if (error.response) {
+            if (error.response.status === 422) {
+                errorTitle = 'Validation Error';
+            } else {
+                errorTitle = 'Server Error';
+            }
+        } else if (error.request) {
+            errorTitle = 'Network Error';
+        }
+
+        Swal.fire({
+            icon: 'error',
+            title: errorTitle,
+            text: error.response?.data?.message || 'An error occurred while adding the preference. Please try again.',
+    });
+}
+};
 
 async function handleReset() {
     filter.value.code = '';
