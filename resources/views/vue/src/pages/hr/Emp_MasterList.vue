@@ -177,7 +177,13 @@
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3"> 
-                                    <Select :options="{1:'Active', 2:'Inactive', 3:'Resign'}" v-model="filter.empstat" :placeholder="'Select Account Status'" />
+                                    <Select v-model="filter.empstat"
+                                        :options="[
+                                            {value :1, label:'Active'}, 
+                                            {value :2, label:'Inactive'}, 
+                                            {value :3, label:'Resign'}
+                                        ]" 
+                                        :placeholder="'Select Account Status'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">

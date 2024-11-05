@@ -299,17 +299,20 @@ const selectedLabels = ref([]);
 const selectedLabel = ref('');
 const selectInput = ref(null);
 const dropdown = ref(null);
-const validateMessage = ref('');
+const validateMessage = ref(props.validate);
 
-// Normalize options to an array of objects
+watch(() => props.validate, (newMessage) => {
+    validateMessage.value = newMessage;
+});
+
 const normalizedOptions = computed(() => {
     return props.options.map(option => {
         if (typeof option === 'string') {
-            return { value: option, label: option }; // Use the string as both value and label
+            return { value: option, label: option };
         } else if (typeof option === 'object') {
-            return { value: option.value, label: option.label }; // Use the object's value and label
+            return { value: option.value, label: option.label };
         }
-        return { value: option, label: option }; // Fallback in case of unexpected types
+        return { value: option, label: option };
     });
 });
 
@@ -348,6 +351,7 @@ const selectOption = (value, label) => {
 
     emit('clear-error');
     emit('change', props.modelValue);
+    validateMessage.value = '';
 };
 
 const isSelected = (value) => {

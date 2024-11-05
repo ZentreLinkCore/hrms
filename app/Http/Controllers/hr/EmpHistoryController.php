@@ -47,19 +47,20 @@ class EmpHistoryController extends Controller
         $emphistory = $query->paginate($entries);
 
         $joblvl = GlobalController::getFilterJoblvl();
+        $filter['employees'] = GlobalController::getFilterEmployees();
+        $filter['positions'] = GlobalController::getFilterPosition();
+        $filter['units'] = GlobalController::getFilterUnits();
 
         foreach($emphistory as $history) {
             if (isset($history->id)) {
                 $history->experience = WorkExperience::experience($history->id);
             }
             if (isset($history->idlvl)) {
-                $history->joblvl = $joblvl[$history->idlvl];
+                $values = array_column($joblvl, 'value');
+                $index = array_search($history->idlvl, $values);
+                $history->joblvl = $joblvl[$index]['label'];
             }
         }
-
-        $filter['employees'] = GlobalController::getFilterEmployees();
-        $filter['positions'] = GlobalController::getFilterPosition();
-        $filter['units'] = GlobalController::getFilterUnits();
 
         return response()->json([
             'list' => $emphistory->total(),

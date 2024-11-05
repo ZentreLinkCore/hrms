@@ -142,7 +142,7 @@
                                                         v-model="edit.status"
                                                         :options="[{value:1, label:'Active'},{value:2, label:'Inactive'},{value:3, label:'Resign'}]"
                                                         :placeholder="'Select Employee Status'"
-                                                        :validate="'Employee Status is required'"
+                                                        :validate="error.status"
                                                         @change="updateStatus()"
                                                         @clear-error="clearError('status')"
                                                     />
@@ -156,11 +156,10 @@
                                                         v-model="edit.access_type_id"
                                                         :options="options.acctype"
                                                         :placeholder="'Select Account Type'"
-                                                        :validate="'Account Type is required'"
-                                                        @clear-error="clearError('salutation')"
+                                                        :validate="error.access_type_id"
+                                                        @clear-error="clearError('access_type_id')"
                                                     />
-                                                    
-                                                    <span v-if="!error.access_type_id" class='text-danger error-message'>{{ error.access_type_id }}</span>
+                                                    <span v-if="error.access_type_id" class='text-danger error-message'>{{ error.access_type_id }}</span>
                                                 </div>
                                             </div>
                                             <div class="col-md-3 mb-2">
@@ -171,10 +170,9 @@
                                                         v-model="edit.salutation"
                                                         :options="['Mr.', 'Ms.', 'Dr.', 'Engr.', 'Attr.', 'Hon.', 'Sec.']"
                                                         :placeholder="'Select Salutation'"
-                                                        :validate="'Salutation is required'"
+                                                        :validate="error.salutation"
                                                         @clear-error="clearError('salutation')"
                                                     />
-                                                    <span v-if="error.salutation" class='text-danger error-message'>{{ error.salutation }}</span>
                                                 </div>
                                             </div>
                                             <div class="col-md-3 mb-2">
@@ -238,7 +236,7 @@
                                                         v-model="edit.gender"
                                                         :options="['Male','Female']"
                                                         :placeholder="'Select Gender'"
-                                                        :validate="'Gender is required'"
+                                                        :validate="error.gender"
                                                         @clear-error="clearError('gender')"
                                                     />
                                                 </div>
@@ -277,7 +275,7 @@
                                                         v-model="edit.civil_status"
                                                         :options="['Single','Married','Divorced','Separated','Widowed','Annulled']"
                                                         :placeholder="'Select Civil Status'"
-                                                        :validate="'Civil Status is required'"
+                                                        :validate="error.civil_status"
                                                         @clear-error="clearError('civil_status')"
                                                     />
                                                 </div>
@@ -304,7 +302,7 @@
                                                         v-model="edit.nationality"
                                                         :options="options.nationality"
                                                         :placeholder="'Select Nationality'"
-                                                        :validate="'Nationality is required'"
+                                                        :validate="error.nationality"
                                                         @clear-error="clearError('nationality')"
                                                     />
                                                 </div>
@@ -317,7 +315,7 @@
                                                         v-model="edit.religion"
                                                         :options="['Aglipayan','Born Again Christian','Baptism','Roman Catholic','Evangelical','Christian','Iglesia ni Cristo','Islam','Mormon','Protestant','Not Applicable']"
                                                         :placeholder="'Select Religion'"
-                                                        :validate="'Religion is required'"
+                                                        :validate="error.religion"
                                                         @clear-error="clearError('religion')"
                                                     />
                                                 </div>
@@ -347,7 +345,7 @@
                                                         </Select>
                                                         <Select class="w-50"
                                                             v-model="edit.height_inch"
-                                                            :options="['0in','1in','2in','3in','4in','5in','6in','7in','8in','9in','10in','11in']"
+                                                            :options="['0inch','1inch','2inch','3inch','4inch','5inch','6inch','7inch','8inch','9inch','10inch','11inch']"
                                                             :placeholder="'--In--'"
                                                             >
                                                         </Select>
@@ -584,7 +582,7 @@
                                                 v-model="edit.bankid"
                                                 :options="options.banktypes"
                                                 :placeholder="'Select Bank'"
-                                                :validate="'Bank is required'"
+                                                :validate="error.bankid"
                                                 @clear-error="clearError('bank_name')"
                                             />
                                         </div>
@@ -675,7 +673,7 @@
                                                 v-model="edit.unit_id"
                                                 :options="options.classification" 
                                                 :placeholder="'Select Classification'"
-                                                :validate="'Classification is required'"
+                                                :validate="error.unit_id"
                                                 @change="changeUnit(edit.unit_id)"
                                                 @clear-error="clearError('unit_id')"
                                             />
@@ -1508,6 +1506,7 @@ watch(addrFlag, (newValue) => {
 const changeTab = (tab) => {
     currentTab.value = tab;
     isDisabled.value[tab] = true;
+    error.value = {};
 }
 
 const toggleEdit = (tab) => {
@@ -1544,11 +1543,33 @@ function clearError(field) {
 const validateForm = (formData) => {
 
     const newErrors = {};
+    
+    if (!formData.value.status) {
+        newErrors.status = 'Employee Status is required';
+    }
     if (!formData.value.salutation) {
         newErrors.salutation = 'Salutation is required';
     }
     if (!formData.value.access_type_id) {
         newErrors.access_type_id = 'Account Type is required';
+    }
+    if (!formData.value.gender) {
+        newErrors.gender = 'Gender is required';
+    }
+    if (!formData.value.civil_status) {
+        newErrors.civil_status = 'Civil Status is required';
+    }
+    if (!formData.value.nationality) {
+        newErrors.nationality = 'Nationality is required';
+    }
+    if (!formData.value.religion) {
+        newErrors.religion = 'Religion is required';
+    }
+    if (!formData.value.bankid) {
+        newErrors.bankid = 'Bank Name is required';
+    }
+    if (!formData.value.unit_id) {
+        newErrors.unit_id = 'Classification is required';
     }
 
     return newErrors;

@@ -38,24 +38,28 @@ class HiredDateController extends Controller
         $hireddates = $query->paginate($entries);
 
         $joblvl = GlobalController::getFilterJoblvl();
-        $classifications = GlobalController::getFilterUnits();
-        $positions = GlobalController::getFilterPosition();
+        $filter['units'] = GlobalController::getFilterUnits();
+        $filter['positions'] = GlobalController::getFilterPosition();
+        $filter['employees'] = GlobalController::getFilterEmployees();
 
         foreach ($hireddates as $hireddate) {
             if (isset($hireddate->idlvl)) {
-                $hireddate->joblvl = $joblvl[$hireddate->idlvl];
+                $values = array_column($joblvl, 'value');
+                $index = array_search($hireddate->idlvl, $values);
+                $hireddate->joblvl = $joblvl[$index]['label'];
             }
             if (isset($hireddate->unit_id)) {
-                $hireddate->unit = $classifications[$hireddate->unit_id];
+                $values = array_column($filter['units'], 'value');
+                $index = array_search($hireddate->unit_id, $values);
+                $hireddate->unit = $filter['units'][$index]['label'];
+
             }
             if (isset($hireddate->pos_id)) {
-                $hireddate->position = $positions[$hireddate->pos_id];
+                $values = array_column($filter['positions'], 'value');
+                $index = array_search($hireddate->pos_id, $values);
+                $hireddate->position = $filter['positions'][$index]['label'];
             }
         }
-
-        $filter['employees'] = GlobalController::getFilterEmployees();
-        $filter['positions'] = GlobalController::getFilterPosition();
-        $filter['units'] = GlobalController::getFilterUnits();
         
         return response()->json([
             'list' => $hireddates->total(),
