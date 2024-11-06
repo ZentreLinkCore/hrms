@@ -247,6 +247,7 @@
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.bdate || 'N/A' }}</p>
                                                     <DatePicker v-else style="width: 100% !important;"
                                                         v-model="edit.bdate"
+                                                        dateFormat="yy-mm-dd"
                                                         :inputClass="[`form-control inline-bottom ${!edit.bdate ? 'is-invalid' :'' }`]"
                                                         :invalid="!edit.bdate"
                                                     />
@@ -508,7 +509,12 @@
                                         <div class="form-group">
                                             <label for="mname" class="form-label">Member Since</label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.id_numbers">{{ edit.tin_date || 'N/A' }}</p>
-                                            <flat-pickr v-else type="text" v-model="edit.tin_date" class="form-control inline-bottom" placeholder="Select Date" />
+                                            <DatePicker v-else style="width: 100% !important;"
+                                                v-model="edit.tin_date"
+                                                dateFormat="yy-mm-dd"
+                                                placeholder="yy-mm-dd"
+                                                :inputClass="'form-control inline-bottom'"
+                                            />
                                         </div>
                                     </div>
                                     <div class="col-md-6 mb-2">
@@ -529,7 +535,12 @@
                                         <div class="form-group">
                                             <label for="mname" class="form-label">Member Since</label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.id_numbers">{{ edit.sss_date || 'N/A' }}</p>
-                                            <flat-pickr v-else type="text" v-model="edit.sss_date" class="form-control inline-bottom" placeholder="Select Date" />
+                                            <DatePicker v-else style="width: 100% !important;"
+                                                v-model="edit.sss_date"
+                                                dateFormat="yy-mm-dd"
+                                                placeholder="yy-mm-dd"
+                                                :inputClass="'form-control inline-bottom'"
+                                            />
                                         </div>
                                     </div>
                                     <div class="col-md-6 mb-2">
@@ -550,7 +561,12 @@
                                         <div class="form-group">
                                             <label for="mname" class="form-label">Member Since</label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.id_numbers">{{ edit.pag_ibig_date || 'N/A' }}</p>
-                                            <flat-pickr v-else type="text" v-model="edit.pag_ibig_date" class="form-control inline-bottom" placeholder="Select Date" />
+                                            <DatePicker v-else style="width: 100% !important;"
+                                                v-model="edit.pag_ibig_date"
+                                                dateFormat="yy-mm-dd"
+                                                placeholder="yy-mm-dd"
+                                                :inputClass="'form-control inline-bottom'"
+                                            />
                                         </div>
                                     </div>
                                     <div class="col-md-6 mb-2">
@@ -571,7 +587,12 @@
                                         <div class="form-group">
                                             <label for="mname" class="form-label">Member Since</label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.id_numbers">{{ edit.philhealth_date || 'N/A' }}</p>
-                                            <flat-pickr v-else type="text" v-model="edit.philhealth_date" class="form-control inline-bottom" placeholder="Select Date" />
+                                            <DatePicker v-else style="width: 100% !important;"
+                                                v-model="edit.philhealth_date"
+                                                dateFormat="yy-mm-dd"
+                                                placeholder="yy-mm-dd"
+                                                :inputClass="'form-control inline-bottom'"
+                                            />
                                         </div>
                                     </div>
                                     <div class="col-md-6 mb-2">
@@ -687,7 +708,7 @@
                                                 v-model="edit.pos_id"
                                                 :options="options.position" 
                                                 :placeholder="'Select Position'"
-                                                :validate="'Position is required'"
+                                                :validate="error.pos_id"
                                                 @clear-error="clearError('pos_id')"
                                             />
                                         </div>
@@ -707,7 +728,7 @@
                                                 v-model="edit.emptype_id"
                                                 :options="options.empstat" 
                                                 :placeholder="'Select Type'"
-                                                :validate="'Employment Type is required'"
+                                                :validate="error.emptype_id"
                                                 @clear-error="clearError('emptype_id')"
                                             />
                                         </div>
@@ -720,7 +741,7 @@
                                                 v-model="edit.idlvl"
                                                 :options="options.joblvl"
                                                 :placeholder="'Select Job Level'"
-                                                :validate="'Job Level is required'"
+                                                :validate="error.idlvl"
                                                 @clear-error="clearError('idlvl')"
                                             />
                                         </div>
@@ -733,7 +754,7 @@
                                                 v-model="edit.wshift_id"
                                                 :options="options.wshift"
                                                 :placeholder="'Select Work Shift'"
-                                                :validate="'Work Shift is required'"
+                                                :validate="error.wshift_id"
                                                 @clear-error="clearError('wshift_id')"
                                             />
                                         </div>
@@ -746,7 +767,7 @@
                                                 v-model="edit.laborid"
                                                 :options="options.labortypes"
                                                 :placeholder="'Select Labor'"
-                                                :validate="'Labor Type is required'"
+                                                :validate="error.laborid"
                                                 @clear-error="clearError('laborid')"
                                             />                                         
                                         </div>
@@ -759,7 +780,7 @@
                                                 v-model="edit.wshifttype_id"
                                                 :options="options.shifttype"
                                                 :placeholder="'Select Shift Type'"
-                                                :validate="'Shift Type is required'"
+                                                :validate="error.wshifttype_id"
                                                 @clear-error="clearError('wshifttype_id')"
                                             />
                                         </div>
@@ -808,7 +829,7 @@
                                                 v-model="edit.site"
                                                 :options="options.site"
                                                 :placeholder="'Select Site'"
-                                                :validate="'Company is required'"
+                                                :validate="error.site"
                                                 @change="changeSite(edit.site)"
                                                 @clear-error="clearError('site')"
                                             />
@@ -1543,33 +1564,62 @@ function clearError(field) {
 const validateForm = (formData) => {
 
     const newErrors = {};
-    
-    if (!formData.value.status) {
-        newErrors.status = 'Employee Status is required';
+
+    if(currentTab.value == 'personal'){
+        if (!formData.value.status) {
+            newErrors.status = 'Employee Status is required';
+        }
+        if (!formData.value.salutation) {
+            newErrors.salutation = 'Salutation is required';
+        }
+        if (!formData.value.access_type_id) {
+            newErrors.access_type_id = 'Account Type is required';
+        }
+        if (!formData.value.gender) {
+            newErrors.gender = 'Gender is required';
+        }
+        if (!formData.value.civil_status) {
+            newErrors.civil_status = 'Civil Status is required';
+        }
+        if (!formData.value.nationality) {
+            newErrors.nationality = 'Nationality is required';
+        }
+        if (!formData.value.religion) {
+            newErrors.religion = 'Religion is required';
+        }
     }
-    if (!formData.value.salutation) {
-        newErrors.salutation = 'Salutation is required';
+
+    if(currentTab.value == 'id_numbers'){
+        if (!formData.value.bankid) {
+            newErrors.bankid = 'Bank Name is required';
+        }
     }
-    if (!formData.value.access_type_id) {
-        newErrors.access_type_id = 'Account Type is required';
-    }
-    if (!formData.value.gender) {
-        newErrors.gender = 'Gender is required';
-    }
-    if (!formData.value.civil_status) {
-        newErrors.civil_status = 'Civil Status is required';
-    }
-    if (!formData.value.nationality) {
-        newErrors.nationality = 'Nationality is required';
-    }
-    if (!formData.value.religion) {
-        newErrors.religion = 'Religion is required';
-    }
-    if (!formData.value.bankid) {
-        newErrors.bankid = 'Bank Name is required';
-    }
-    if (!formData.value.unit_id) {
-        newErrors.unit_id = 'Classification is required';
+
+    if(currentTab.value == 'assignment'){
+        if (!formData.value.unit_id) {
+            newErrors.unit_id = 'Classification is required';
+        }
+        if (!formData.value.pos_id) {
+            newErrors.pos_id = 'Position is required';
+        }
+        if (!formData.value.emptype_id) {
+            newErrors.emptype_id = 'Employment Type is required';
+        }
+        if (!formData.value.idlvl) {
+            newErrors.idlvl = 'Job Level is required';
+        }
+        if (!formData.value.wshift_id) {
+            newErrors.wshift_id = 'Work Shift is required';
+        }
+        if (!formData.value.laborid) {
+            newErrors.laborid = 'Labor Type is required';
+        }
+        if (!formData.value.wshifttype_id) {
+            newErrors.wshifttype_id = 'Shift Type is required';
+        }
+        if (!formData.value.site) {
+            newErrors.site = 'Company is required';
+        }
     }
 
     return newErrors;
@@ -1584,78 +1634,80 @@ const onSubmit = async () => {
     } else {
         let hasError = false;
 
-        const errorMessage = document.querySelector('.error-message');
-        if (errorMessage) {
-            hasError = true;
-        }
+        console.log(edit.value);
 
-        emptyFields.value.forEach((input, index) => {
-            if (input) {
-                input.dispatchEvent(new Event('input'));
-                const errorMessage = input.nextElementSibling;
-                if (errorMessage && errorMessage.classList.contains('error-message')) {
-                    hasError = true;
-                }
-            }
-        });
+        // const errorMessage = document.querySelector('.error-message');
+        // if (errorMessage) {
+        //     hasError = true;
+        // }
 
-        if (hasError) {
-            Swal.fire({
-                title: 'Warning!',
-                text: 'Please fill in required fields.',
-                icon: 'warning',
-                confirmButtonText: 'OK',
-            });
-            return;
-        }
+        // emptyFields.value.forEach((input, index) => {
+        //     if (input) {
+        //         input.dispatchEvent(new Event('input'));
+        //         const errorMessage = input.nextElementSibling;
+        //         if (errorMessage && errorMessage.classList.contains('error-message')) {
+        //             hasError = true;
+        //         }
+        //     }
+        // });
+
+        // if (hasError) {
+        //     Swal.fire({
+        //         title: 'Warning!',
+        //         text: 'Please fill in required fields.',
+        //         icon: 'warning',
+        //         confirmButtonText: 'OK',
+        //     });
+        //     return;
+        // }
             
-        Swal.fire({
-            title: 'Are you sure?',
-            text: "You really want to update the employee details?",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, update it!',
-            cancelButtonText: 'Cancel',
-        }).then((result) => {
-            if (result.isConfirmed) {
-                edit.value.currentTab = currentTab.value;
-                axios.post("api/hr/updateEmployeesDetails", edit.value).then((res) => {
-                    Swal.fire({
-                        icon: 'success',
-                        title: 'Update Successful',
-                        text: 'Employee details have been updated!',
-                        confirmButtonText: 'OK',
-                    }).then(() => {
-                        isLoading.value = true;
-                        fetchEmployeeDetails();
-                        currentTab.value = res.data.tab;
-                        isDisabled.value[res.data.tab] = true;
-                    });
-                }).catch((e) => {
-                    error.value.email = e.validation.email;
-                    error.value.empid = e.validation.empid;
+        // Swal.fire({
+        //     title: 'Are you sure?',
+        //     text: "You really want to update the employee details?",
+        //     icon: 'warning',
+        //     showCancelButton: true,
+        //     confirmButtonColor: '#3085d6',
+        //     cancelButtonColor: '#d33',
+        //     confirmButtonText: 'Yes, update it!',
+        //     cancelButtonText: 'Cancel',
+        // }).then((result) => {
+        //     if (result.isConfirmed) {
+        //         edit.value.currentTab = currentTab.value;
+        //         axios.post("api/hr/updateEmployeesDetails", edit.value).then((res) => {
+        //             Swal.fire({
+        //                 icon: 'success',
+        //                 title: 'Update Successful',
+        //                 text: 'Employee details have been updated!',
+        //                 confirmButtonText: 'OK',
+        //             }).then(() => {
+        //                 isLoading.value = true;
+        //                 fetchEmployeeDetails();
+        //                 currentTab.value = res.data.tab;
+        //                 isDisabled.value[res.data.tab] = true;
+        //             });
+        //         }).catch((e) => {
+        //             error.value.email = e.validation.email;
+        //             error.value.empid = e.validation.empid;
 
-                    const obj = Object.keys(e.validation);
-                    if (obj.length > 1) {
-                        Swal.fire({
-                            icon: 'warning',
-                            title: 'Field Already Taken',
-                            text: 'The specified field has already been taken. Please choose a different value.',
-                            confirmButtonText: 'Okay',
-                        });
-                    } else {
-                        Swal.fire({
-                            icon: 'warning',
-                            title: 'Field Already Taken',
-                            text: e.validation[obj[0]],
-                            confirmButtonText: 'Okay',
-                        });
-                    }
-                });
-            }
-        });
+        //             const obj = Object.keys(e.validation);
+        //             if (obj.length > 1) {
+        //                 Swal.fire({
+        //                     icon: 'warning',
+        //                     title: 'Field Already Taken',
+        //                     text: 'The specified field has already been taken. Please choose a different value.',
+        //                     confirmButtonText: 'Okay',
+        //                 });
+        //             } else {
+        //                 Swal.fire({
+        //                     icon: 'warning',
+        //                     title: 'Field Already Taken',
+        //                     text: e.validation[obj[0]],
+        //                     confirmButtonText: 'Okay',
+        //                 });
+        //             }
+        //         });
+        //     }
+        // });
     }
 };
 
