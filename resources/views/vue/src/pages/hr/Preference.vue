@@ -113,7 +113,7 @@
                                                 <a class="edit" href="javascript:;" @click="editPreference(p)" data-bs-toggle="modal" data-bs-target="#editPreference" title="Update">
                                                     <i class="mdi mdi-pencil"></i>
                                                 </a>
-                                                <a class="delete" href="javascript:;" title="Delete"><i class="mdi mdi-delete"></i></a>
+                                                <a class="delete" href="javascript:;" @click="deletePreference(p)" title="Delete"><i class="mdi mdi-delete"></i></a>
                                             </div>
                                         </td>
                                     </tr>
@@ -146,7 +146,7 @@
                 <div class="modal-body">
                     <form>
                         <div class="row">
-                            <div class="col-sm-12">
+                            <div class="col-sm-6">
                                 <div class="mb-3" style="text-align: center;">
                                     <input type="text" class="form-control"  v-model="filter.description" :placeholder="'Enter Description Keyword'">
                                 </div>
@@ -159,6 +159,11 @@
                             <div class="col-sm-6">
                                 <div class="mb-3">
                                     <custom-select :options="filterOptions.measure" v-model="filter.measure" :placeholder="'Select Measure'" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <custom-select :options="{0:'Disable', 1:'Active'}" v-model="filter.status" :placeholder="'Select Status'" />
                                 </div>
                             </div>
                         </div>
@@ -201,7 +206,7 @@
                             </div>
                             <div class="col-sm-12">
                                 <div class="mb-3">
-                                    <input type="text" class="form-control" v-model="add.description" :placeholder="'Enter Description'" />
+                                    <input type="text" class="form-control" v-model="add.remarks" :placeholder="'Enter Remarks'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
@@ -256,14 +261,8 @@
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <label for="description">Description</label>
-                                    <input id="description" type="text" class="form-control" v-model="edit.description">
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="mb-3">
-                                    <label for="measure">Measure</label>
-                                    <custom-select class="form-control" id="measure" :options="filterOptions.measure" v-model="edit.measure" />
+                                    <label for="remarks">Remarks</label>
+                                    <input id="remarks" type="text" class="form-control" v-model="edit.remarks">
                                 </div>
                             </div>
                             <div class="col-sm-6">
@@ -274,15 +273,21 @@
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
+                                    <label for="measure">Measure</label>
+                                    <custom-select id="measure" :options="filterOptions.measure" v-model="edit.measure" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
                                     <label for="status">Status</label>
-                                    <custom-select id="status" class="form-control" :options="{0:'Disable', 1:'Active'}" v-model="edit.status" />
+                                    <custom-select id="status" :options="{0:'Disable', 1:'Active'}" v-model="edit.status" />
                                 </div>
                             </div>
                         </div>
                     </form>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-primary btn-icon-text btn-danger" @click="handleReset">
+                    <button type="button" class="btn btn-primary btn-icon-text btn-danger" data-bs-dismiss="modal" @click="handleReset">
                         <i class="mdi mdi-cancel"></i>
                         Cancel
                     </button>
@@ -352,7 +357,7 @@ const columnCount = ref([]);
 const add = ref({
     code : '',
     name : '',
-    description : '',
+    remarks : '',
     measure : '',
     value : ''
 });
@@ -361,7 +366,7 @@ const edit = ref({
   id: '',
   code: '',
   name: '',
-  description: '',
+  remarks: '',
   measure: '',
   value: '',
   status: ''
@@ -378,6 +383,7 @@ const filter = ref({
     code : '',
     description : '',
     measure : '',
+    status : ''
 });
 
 const filterOptions = ref({
@@ -387,7 +393,7 @@ const filterOptions = ref({
 async function getPreference(params = {}) {
     isLoading.value = true;
 
-    await axios.get("api/hr/preferences", { params }).then((res) => {
+    await axios.get("api/hr/preference/preferences", { params }).then((res) => {
         data.value = res.data.preferences;
         filterOptions.value = res.data.filter;
         totalItems.value = res.data.list;
@@ -450,6 +456,7 @@ async function handleSearch() {
         code: filter.value.code,
         description: filter.value.description,
         measure: filter.value.measure,
+        status: filter.value.status,
     };
     await getPreference(urlData);
 }
@@ -463,30 +470,13 @@ const handleAddPreference = async () => {
         return !!add.value[field];
     });
 
-    const showAlert = (icon, title, text) => {
-        Swal.fire({
-            icon,
-            title,
-            text,
-            width: '250px',
-            timer: 3000,
-            didOpen: () => Object.assign(Swal.getPopup().style, {
-                position: 'fixed',
-                top: '175px',
-                borderRadius: '8px',
-                fontSize: '12px',
-                zIndex: '9999'
-            })
-        });
-    };
-
     if (!valid) {
         showAlert('error', 'Validation Error', Object.values(errors.value).filter(Boolean).join('\n'));
         return;
     }
 
     try {
-        const { data } = await axios.post("api/hr/preferences", add.value);
+        const { data } = await axios.post("api/hr/preference/addPreferences", add.value);
         if (data.success) {
             add.value = { code: '', name: '', measure: '', value: '' };
             await getPreference();
@@ -505,6 +495,7 @@ async function handleReset() {
     filter.value.code = '';
     filter.value.description = '';
     filter.value.measure = '';
+    filter.value.status = '';
     await getPreference();
 };
 
@@ -524,7 +515,7 @@ const editPreference = (preference) => {
     edit.value.id = preference.id;
     edit.value.code = preference.alias;
     edit.value.name = preference.prefname;
-    edit.value.description = preference.remarks;
+    edit.value.remarks = preference.remarks;
     edit.value.measure = preference.idmeasure;
     edit.value.value = preference.value;
     edit.value.status = preference.flags;
@@ -533,30 +524,27 @@ const editPreference = (preference) => {
 };
 
 const savePreference = async () => {
-    isLoading.value = true;
     try {
-        const response = await axios.post('/api/hr/preferences', {
+        const response = await axios.post('/api/hr/preference/updatePreferences', {
             id: edit.value.id,
             code: edit.value.code,
             name: edit.value.name,
-            description: edit.value.description,
+            remarks: edit.value.remarks,
             measure: edit.value.measure,
             value: edit.value.value,
             status: edit.value.status
         });
 
         if (response.data.success) {
-            showAlert('success', 'Preferences Updated', response.data.message);
-            $('#editPreference').modal('hide');
             await getPreference();
+            $('#editPreference').modal('hide');
+            showAlert('success', 'Preferences Updated', response.data.message);
         } else {
             showAlert('error', 'Error', response.data.message);
         }
     } catch (error) {
         console.error('Error updating preference:', error);
-        showAlert('error', 'Error', 'An error occurred while updating the preference. Please try again later.');
-    } finally {
-        isLoading.value = false;
+        showAlert('error', 'Error', 'An error occurred while updating the preference.');
     }
 };
 
@@ -576,6 +564,37 @@ const showAlert = (icon, title, text) => {
             zIndex: '9999'
         })
     });
+};
+
+const deletePreference = async (preference) => {
+    const confirmDelete = await Swal.fire({
+        title: 'Are you sure?',
+        text: "You won't be able to revert this!",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes, delete it!'
+    });
+
+    if (confirmDelete.isConfirmed) {
+        try {
+            const response = await axios.post('/api/hr/preference/deletePreferences', {
+                id: preference.id,
+                name: preference.prefname
+            });
+
+            if (response.data.success) {
+                await getPreference();
+                showAlert('success', 'Deleted!', response.data.message);
+            } else {
+                showAlert('error', 'Error!', response.data.message);
+            }
+        } catch (error) {
+            console.error('Error deleting preference:', error);
+            showAlert('error', 'Error', 'An error occurred while deleting the preference.');
+        }
+    }
 };
 
 </script>

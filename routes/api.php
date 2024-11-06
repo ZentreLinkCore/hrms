@@ -17,8 +17,10 @@ use App\Http\Controllers\hr\LicensesController;
 use App\Http\Controllers\hr\TrainingsController;
 use App\Http\Controllers\hr\DisciplinaryActionController;
 use App\Http\Controllers\hr\TranslogController;
-use App\Http\Controllers\hr\PreferencesController;
-use App\Http\Controllers\hr\UpdatePreferencesController;
+use App\Http\Controllers\hr\preference\PreferencesController;
+use App\Http\Controllers\hr\preference\AddPreferenceController;
+use App\Http\Controllers\hr\preference\UpdatePreferenceController;
+use App\Http\Controllers\hr\preference\DeletePreferenceController;
 use App\Http\Controllers\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -72,12 +74,19 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
         Route::get('/transLogs', [TranslogController::class, 'index']);
 
-        Route::get('/preferences', [PreferencesController::class, 'index']);
+            Route::prefix('preference')->group(function(){
 
-        // Add
-        Route::post('/preferences', [PreferencesController::class, 'store']);
+                Route::get('/preferences', [PreferencesController::class, 'index']);
         
-        // Update
-        Route::post('/preferences', [PreferencesController::class, 'update']);
+                // Add
+                Route::post('/addPreferences', [AddPreferenceController::class, 'store']);
+                
+                // Update
+                Route::post('/updatePreferences', [UpdatePreferenceController::class, 'update']);
+
+                // Update
+                Route::post('/deletePreferences', [DeletePreferenceController::class, 'delete']);
+                
+            });
     });
 });
