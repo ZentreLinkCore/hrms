@@ -18,6 +18,7 @@ use App\Http\Controllers\hr\TrainingsController;
 use App\Http\Controllers\hr\DisciplinaryActionController;
 use App\Http\Controllers\hr\TranslogController;
 use App\Http\Controllers\hr\PreferencesController;
+use App\Http\Controllers\hr\UpdatePreferencesController;
 use App\Http\Controllers\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -75,8 +76,8 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
         // Add
         Route::post('/preferences', [PreferencesController::class, 'store']);
-
+        
         // Update
-        Route::put('/preferences/{id}', [PreferencesController::class, 'update']);
+        Route::post('/preferences', [PreferencesController::class, 'update']);
     });
 });

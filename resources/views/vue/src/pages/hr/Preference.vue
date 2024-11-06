@@ -110,7 +110,7 @@
                                         <td>{{ p.value }}</td>
                                         <td style="display: flex; justify-content: center; text-align: center; align-items: center;">
                                             <div class="action-buttons">
-                                                <a class="edit" href="javascript:;" @click="populateEditPreference(p)" data-bs-toggle="modal"  data-bs-target="#editPreference" title="Update">
+                                                <a class="edit" href="javascript:;" @click="editPreference(p)" data-bs-toggle="modal" data-bs-target="#editPreference" title="Update">
                                                     <i class="mdi mdi-pencil"></i>
                                                 </a>
                                                 <a class="delete" href="javascript:;" title="Delete"><i class="mdi mdi-delete"></i></a>
@@ -263,7 +263,7 @@
                             <div class="col-sm-6">
                                 <div class="mb-3">
                                     <label for="measure">Measure</label>
-                                    <custom-select id="measure" :options="filterOptions.measure" v-model="edit.measure" />
+                                    <custom-select class="form-control" id="measure" :options="filterOptions.measure" v-model="edit.measure" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
@@ -275,7 +275,7 @@
                             <div class="col-sm-6">
                                 <div class="mb-3">
                                     <label for="status">Status</label>
-                                    <input id="status" type="text" class="form-control" v-model="edit.status" />
+                                    <custom-select id="status" class="form-control" :options="{0:'Disable', 1:'Active'}" v-model="edit.status" />
                                 </div>
                             </div>
                         </div>
@@ -286,7 +286,7 @@
                         <i class="mdi mdi-cancel"></i>
                         Cancel
                     </button>
-                    <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="handleUpdatePreference">
+                    <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="savePreference">
                         <i class="mdi mdi-content-save-outline"></i>
                         Save
                     </button>
@@ -358,12 +358,13 @@ const add = ref({
 });
 
 const edit = ref({
-    code : '',
-    name : '',
-    description : '',
-    measure : '',
-    value : '',
-    status : ''
+  id: '',
+  code: '',
+  name: '',
+  description: '',
+  measure: '',
+  value: '',
+  status: ''
 });
 
 const errors = ref({
@@ -519,71 +520,62 @@ async function updateEntries(entries) {
     await getPreference(urlData);
 }
 
-const populateEditPreference = (preference) => {
-    console.log(preference);
+const editPreference = (preference) => {
+    edit.value.id = preference.id;
+    edit.value.code = preference.alias;
+    edit.value.name = preference.prefname;
+    edit.value.description = preference.remarks;
+    edit.value.measure = preference.idmeasure;
+    edit.value.value = preference.value;
+    edit.value.status = preference.flags;
 
-    edit.value = {
-        code: preference.alias,
-        name: preference.prefname,
-        description: preference.remarks,
-        measure: preference.measure,
-        value: preference.value,
-        status: preference.flags,
-    };
+    console.log(edit.value);
 };
 
-const handleUpdatePreference = async () => {
-    const trimmedEdit = {
-        code: edit.value.code.trim(),
-        name: edit.value.name.trim(),
-        measure: edit.value.measure,
-        value: edit.value.value.trim(),
-        description: edit.value.description ? edit.value.description.trim() : '',
-        status: edit.value.status.trim(),
-    };
-
-    const fields = ['code', 'name', 'measure', 'value'];
-    errors.value = Object.fromEntries(fields.map(f => [f, '']));
-
-    const valid = fields.every(field => {
-        if (!trimmedEdit[field]) errors.value[field] = `${field.charAt(0).toUpperCase() + field.slice(1)} is required.`;
-        return !!trimmedEdit[field];
-    });
-
-    const showAlert = (icon, title, text) => {
-        Swal.fire({
-            icon,
-            title,
-            text,
-            width: '250px',
-            timer: 3000,
-            didOpen: () => Object.assign(Swal.getPopup().style, {
-                position: 'fixed',
-                top: '175px',
-                borderRadius: '8px',
-                fontSize: '12px',
-                zIndex: '9999'
-            })
-        });
-    };
-
-    if (!valid) {
-        showAlert('error', 'Validation Error', Object.values(errors.value).filter(Boolean).join('\n'));
-        return;
-    }
-
+const savePreference = async () => {
+    isLoading.value = true;
     try {
-        const response = await axios.put(`api/hr/preferences/${edit.value.code}`, trimmedEdit);
+        const response = await axios.post('/api/hr/preferences', {
+            id: edit.value.id,
+            code: edit.value.code,
+            name: edit.value.name,
+            description: edit.value.description,
+            measure: edit.value.measure,
+            value: edit.value.value,
+            status: edit.value.status
+        });
+
         if (response.data.success) {
+            showAlert('success', 'Preferences Updated', response.data.message);
+            $('#editPreference').modal('hide');
             await getPreference();
-            $("#editPreference").modal("hide");
-            showAlert('success', 'Updated!', response.data.message);
         } else {
-            showAlert('error', 'Error!', response.data.message);
+            showAlert('error', 'Error', response.data.message);
         }
     } catch (error) {
-        showAlert('error', error.response?.status === 422 ? 'Validation Error' : error.response ? 'Server Error' : 'Network Error', error.response?.data?.message || 'An error occurred while updating the preference. Please try again.');
+        console.error('Error updating preference:', error);
+        showAlert('error', 'Error', 'An error occurred while updating the preference. Please try again later.');
+    } finally {
+        isLoading.value = false;
     }
+};
+
+// Move the showAlert function outside of handleAddPreference if it's not already
+const showAlert = (icon, title, text) => {
+    Swal.fire({
+        icon,
+        title,
+        text,
+        width: '250px',
+        timer: 3000,
+        didOpen: () => Object.assign(Swal.getPopup().style, {
+            position: 'fixed',
+            top: '175px',
+            borderRadius: '8px',
+            fontSize: '12px',
+            zIndex: '9999'
+        })
+    });
 };
 
 </script>

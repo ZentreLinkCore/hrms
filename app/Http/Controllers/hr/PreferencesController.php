@@ -16,7 +16,7 @@ class PreferencesController extends Controller
         $measure = $request->input('measure');
         $entries = $request->input('entries', 10);
 
-        $selectedColumns = ['p.alias', 'p.prefname', 'p.remarks', 'pm.measure', 'p.value', 'p.flags'];
+        $selectedColumns = ['p.id', 'p.alias', 'p.prefname', 'p.remarks', 'pm.measure', 'p.idmeasure', 'p.value', 'p.flags'];
 
         $query = DB::table('preferences as p')
                 ->leftJoin('prefmeasure as pm', 'p.idmeasure', '=', 'pm.id')
@@ -34,6 +34,14 @@ class PreferencesController extends Controller
         }
 
         $pref = $query->paginate($entries);
+
+        foreach ($pref as $prefdata) {
+            if ($prefdata->flags == 1) {
+                $prefdata->status = 'Active';
+            }else{
+                $prefdata->status = 'Disable';
+            }
+        }
 
         $filter['measure'] = GlobalController::getPreferencesMeasure();
 
@@ -78,7 +86,6 @@ class PreferencesController extends Controller
             'updated_at' => now(),
         ]);
     
-        // return the newly created preference
         $newPreference = DB::table('preferences')->where('id', $preferenceId)->first();
 
         $measureName = $measure ? $measure->measure : 'Unknown Measure';
@@ -105,65 +112,72 @@ class PreferencesController extends Controller
         ], 201);
     }
 
-    public function update(Request $request, $id) {
-        // Validate the incoming request
-        $validator = Validator::make($request->all(), [
+    public function update(Request $request)
+    {
+        $rules = [
+            'id' => 'required|exists:preferences,id',
             'code' => 'required|string|max:255',
             'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'measure' => 'required|integer|exists:prefmeasure,id',
-            'value' => 'required|string|max:255',
-            'status' => 'required|string|max:255',
-        ]);
-    
+            'description' => 'nullable|string|max:255',
+            'measure' => 'nullable|string|max:255',
+            'value' => 'nullable|numeric',
+            'status' => 'required|boolean'
+        ];
+
+        $validator = Validator::make($request->all(), $rules);
+
         if ($validator->fails()) {
             return response()->json([
                 'success' => false,
-                'message' => $validator->errors()
+                'message' => 'Validation failed',
+                'errors' => $validator->errors()
             ], 422);
         }
-    
-        // Check if the preference exists
-        $preference = DB::table('preferences')->where('id', $id)->first();
-        if (!$preference) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Preference not found.'
-            ], 404);
-        }
-    
-        // Update the preference
-        DB::table('preferences')->where('id', $id)->update([
-            'alias' => $request->input('code'),
-            'prefname' => $request->input('name'),
-            'remarks' => $request->input('description'),
-            'idmeasure' => $request->input('measure'),
-            'value' => $request->input('value'),
-            'flags' => $request->input('status'),
-            'updated_at' => now(),
-        ]);
-    
-        // Optionally log the update action
+
         $createdBy = auth()->id();
         $ipAddress = $request->ip();
-        $actionString = 'Update Preference - Code : ' . $request->input('code') . 
-                        ', Preference Name : ' . $request->input('name');
+
+        $measure = DB::table('prefmeasure')->where('id', $request->input('measure'))->first();
+
+        $updated = DB::table('preferences')
+            ->where('id', $request->id)
+            ->update([
+                'alias' => $request->code,
+                'prefname' => $request->name,
+                'remarks' => $request->description,
+                'idmeasure' => $request->measure,
+                'value' => $request->value,
+                'flags' => $request->status
+            ]);
+
+            $measureName = $measure ? $measure->measure : 'Unknown Measure';
+            $actionString = 'Update Preference - Code : ' . $request->input('code') . 
+                            ', Preference Name : ' . $request->input('name') . 
+                            ', Measure : ' . $measureName;
+            $actionString = 'Update Preference - Preference Name : ' . $request->input('name');
     
-        DB::table('translog')->insert([
-            'date' => now()->toDateString(),
-            'time' => now()->toTimeString(),
-            'module' => 'HR Access',
-            'action' => $actionString,
-            'oldvalue' => json_encode($preference),
-            'newvalue' => 'Code : ' . $request->input('code'),
-            'createdby' => $createdBy,
-            'ip_address' => $ipAddress,
-            'mac_address' => null,
-        ]);
-    
-        return response()->json([
-            'success' => true,
-            'message' => 'Preference updated successfully.',
-        ]);
+            DB::table('translog')->insert([
+                'date' => now()->toDateString(),
+                'time' => now()->toTimeString(),
+                'module' => 'HR Access',
+                'action' => $actionString,
+                'oldvalue' => '',
+                'newvalue' => 'Code : ' . $request->input('code'),
+                'createdby' => $createdBy,
+                'ip_address' => $ipAddress,
+                'mac_address' => null,
+            ]); 
+
+        if ($updated) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Preference updated successfully.'
+            ]);
+        } else {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to update preference. Please try again.'
+            ], 500);
+        }
     }
 }
