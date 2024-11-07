@@ -114,7 +114,6 @@ class UpdatePreferenceController extends Controller
                 'ip_address' => $ipAddress,
                 'mac_address' => null,
             ]);
-            // die($newValue);
 
             return response()->json([
                 'success' => true,

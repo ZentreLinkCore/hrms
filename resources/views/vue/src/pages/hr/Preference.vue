@@ -548,7 +548,7 @@ const savePreference = async () => {
     }
 };
 
-// Move the showAlert function outside of handleAddPreference if it's not already
+// Alert for add and update
 const showAlert = (icon, title, text) => {
     Swal.fire({
         icon,
@@ -569,7 +569,7 @@ const showAlert = (icon, title, text) => {
 const deletePreference = async (preference) => {
     const confirmDelete = await Swal.fire({
         title: 'Are you sure?',
-        text: "You won't be able to revert this!",
+        text: `You want to delete the "${preference.prefname}" preference?`,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#3085d6',

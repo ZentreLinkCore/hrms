@@ -166,10 +166,10 @@
                         <span class="link-title">Company</span>
                     </router-link>
                 </li>
-                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/hr/org_data/classification') }">
-                    <router-link class="nav-link" to="/hr/org_data/classification">
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/hr/org_data/business-units') }">
+                    <router-link class="nav-link" to="/hr/org_data/business-units">
                         <i class="link-icon" data-feather="layers"></i>
-                        <span class="link-title">Classification</span>
+                        <span class="link-title">Business Units</span>
                     </router-link>
                 </li>
                 <li class="nav-item" :class="{ 'active': $route.path.startsWith('/hr/org_data/position') }">
