@@ -519,8 +519,6 @@ const editPreference = (preference) => {
     edit.value.measure = preference.idmeasure;
     edit.value.value = preference.value;
     edit.value.status = preference.flags;
-
-    console.log(edit.value);
 };
 
 const savePreference = async () => {

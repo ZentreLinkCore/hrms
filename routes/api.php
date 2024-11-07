@@ -23,6 +23,8 @@ use App\Http\Controllers\hr\preference\UpdatePreferenceController;
 use App\Http\Controllers\hr\preference\DeletePreferenceController;
 use App\Http\Controllers\hr\businessunit\BusinessUnitController;
 use App\Http\Controllers\hr\businessunit\UpdateBusinessUnitController;
+use App\Http\Controllers\hr\businessunit\AddBusinessUnitController;
+use App\Http\Controllers\hr\businessunit\DeleteBusinessUnitController;
 use App\Http\Controllers\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -92,8 +94,12 @@ Route::middleware(['auth:sanctum'])->group(function () {
             Route::prefix('businessunit')->group(function(){
 
                 Route::get('/bunit', [BusinessUnitController::class, 'index']);
+                // Add
+                Route::post('/addBusinessUnit', [AddBusinessUnitController::class, 'store']);
                 // Update
                 Route::post('/updateBusinessUnit', [UpdateBusinessUnitController::class, 'update']);
+                // Delete a
+                Route::post('/deleteBusinessUnit', [DeleteBusinessUnitController::class, 'delete']);
                 
             });
     });

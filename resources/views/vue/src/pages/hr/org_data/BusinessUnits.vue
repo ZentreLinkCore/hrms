@@ -58,7 +58,7 @@
                                     <i class="icon-lg text-muted pb-3px mdi mdi-dots-horizontal"></i>
                                 </button>
                                 <div class="dropdown-menu" aria-labelledby="dropdownMenuButton3">
-                                    <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#addPreference">
+                                    <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#addBusinessUnit">
                                         <span class="mdi mdi-plus"></span> &nbsp; Add
                                     </a>
                                     <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printTable"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
@@ -113,7 +113,7 @@
                                                 <a class="edit" href="javascript:;" @click="editBusinessUnit(bu)" data-bs-toggle="modal" data-bs-target="#editBusinessUnit" title="Update">
                                                     <i class="mdi mdi-pencil"></i>
                                                 </a>
-                                                <a class="delete" href="javascript:;" @click="deletePreference(p)" title="Delete"><i class="mdi mdi-delete"></i></a>
+                                                <a class="delete" href="javascript:;" @click="deleteBusinessUnit(bu)" title="Delete"><i class="mdi mdi-delete"></i></a>
                                             </div>
                                         </td>
                                     </tr>
@@ -179,39 +179,39 @@
         </div>
 
         <!-- Add Modal -->
-        <div class="modal fade" id="addPreference" tabindex="-1" aria-labelledby="addPreferenceLabel" aria-hidden="true">
+        <div class="modal fade" id="addBusinessUnit" tabindex="-1" aria-labelledby="addBusinessUnitLabel" aria-hidden="true">
             <div class="modal-dialog">
                 <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="addPreferenceLabel">Add Preferences</h5>
+                    <h5 class="modal-title" id="addBusinessUnitLabel">Add Business Unit</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
                 </div>
                 <div class="modal-body">
-                    <form @submit.prevent="handleAddPreference">
+                    <form @submit.prevent="handleAddBusinessUnit">
                         <div class="row">
-                            <div class="col-sm-6">
-                                <div class="mb-3" style="text-align: center;">
-                                    <input type="text" class="form-control" v-model="add.code" :placeholder="'Enter Code'">
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="mb-3" style="text-align: center;">
-                                    <input type="text" class="form-control" v-model="add.name" :placeholder="'Enter Name'">
-                                </div>
-                            </div>
                             <div class="col-sm-12">
-                                <div class="mb-3">
-                                    <input type="text" class="form-control" v-model="add.remarks" :placeholder="'Enter Remarks'" />
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="mb-3">
-                                    <custom-select :options="filterOptions.measure" v-model="add.measure" :placeholder="'Select Measure'" />
+                                <div class="mb-3" style="text-align: center;">
+                                    <input type="text" class="form-control" v-model="add.class_name" :placeholder="'Enter Classification Name'">
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3" style="text-align: center;">
-                                    <input type="text" class="form-control" v-model="add.value" :placeholder="'Enter Value'" />
+                                    <custom-select :options="filterOptions.unittype" v-model="add.unittype" :placeholder="'Enter Unit Type'" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <custom-select :options="filterOptions.empname" v-model="add.idhead" :placeholder="'Enter Head'" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <custom-select id="units" :options="filterOptions.units" v-model="add.units" :placeholder="'Enter Classification Under'" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3" style="text-align: center;">
+                                    <custom-select id="site" :options="filterOptions.site" v-model="add.site" :placeholder="'Enter Site'" />
                                 </div>
                             </div>
                         </div>
@@ -222,7 +222,7 @@
                         <i class="mdi mdi-cancel"></i>
                         Cancel
                     </button>
-                    <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="handleAddPreference">
+                    <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="handleAddBusinessUnit">
                         <i class="mdi mdi-plus-thick"></i>
                         Add
                     </button>
@@ -306,26 +306,26 @@
                     Mandaue City Cebu
                 </p><br>
                 <p style="font-weight: 600; font-size: 16px;">
-                    HR Access - Preferences
+                    Business Unit
                 </p>
             </div><br>
             <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
                 <thead>
                     <tr>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 8cqi">Code</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 90px;">Description</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Remarks</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 300px;">Measure</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Value</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 8cqi">Type</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 90px;">Location</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Classification</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 300px;">Head</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Status</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="p in data.data" :key="p.alias">
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ p.alias }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ p.prefname }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ p.remarks }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ p.measure }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ p.value }}</td>
+                    <tr v-for="bu in data.data" :key="bu.classification">
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ bu.type }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ bu.sitename }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ bu.classification }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ bu.idheadname }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ bu.statusname }}</td>
                     </tr>
                 </tbody>
             </table>
@@ -350,11 +350,11 @@ const totalItems = ref([]);
 const columnCount = ref([]);
 
 const add = ref({
-    code : '',
-    name : '',
-    remarks : '',
-    measure : '',
-    value : ''
+    class_name : '',
+    unittype : '',
+    idhead : '',
+    units : '',
+    site : ''
 });
 
 const edit = ref({
@@ -454,8 +454,8 @@ async function handleSearch() {
     await getBusinessUnit(urlData);
 }
 
-const handleAddPreference = async () => {
-    const fields = ['code', 'name', 'measure', 'value'];
+const handleAddBusinessUnit = async () => {
+    const fields = ['class_name', 'unittype', 'idhead', 'units', 'site'];
     errors.value = Object.fromEntries(fields.map(f => [f, '']));
 
     const valid = fields.every(field => {
@@ -469,17 +469,22 @@ const handleAddPreference = async () => {
     }
 
     try {
-        const { data } = await axios.post("api/hr/preference/addPreferences", add.value);
+        const { data } = await axios.post("api/hr/businessunit/addBusinessUnit", add.value);
         if (data.success) {
-            add.value = { code: '', name: '', measure: '', value: '' };
+            add.value = { class_name: '',
+                          unittype: '',
+                          idhead: '',
+                          units: '',
+                          site: ''
+                        };
             await getBusinessUnit();
-            $("#addPreference").modal("hide");
+            $("#addBusinessUnit").modal("hide");
             showAlert('success', 'Success!', data.message);
         } else {
             showAlert('error', 'Error!', data.message);
         }
     } catch (error) {
-        showAlert('error', error.response?.status === 422 ? 'Validation Error' : error.response ? 'Server Error' : 'Network Error', error.response?.data?.message || 'An error occurred while adding the preference. Please try again.');
+        showAlert('error', error.response?.status === 422 ? 'Validation Error' : error.response ? 'Server Error' : 'Network Error', error.response?.data?.message || 'An error occurred while adding the business unit. Please try again.');
     }
 };
 
@@ -511,8 +516,6 @@ const editBusinessUnit = (businessunit) => {
     edit.value.class_name = businessunit.classification;
     edit.value.site = businessunit.site;
     edit.value.status = businessunit.status;
-
-    console.log(edit.value);
 };
 
 const saveBusinessUnit = async () => {
@@ -558,10 +561,10 @@ const showAlert = (icon, title, text) => {
     });
 };
 
-const deletePreference = async (preference) => {
+const deleteBusinessUnit = async (businessunit) => {
     const confirmDelete = await Swal.fire({
         title: 'Are you sure?',
-        text: `You want to delete the "${preference.prefname}" preference?`,
+        text: `You want to delete the "${businessunit.classification}" business unit?`,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#3085d6',
@@ -571,9 +574,9 @@ const deletePreference = async (preference) => {
 
     if (confirmDelete.isConfirmed) {
         try {
-            const response = await axios.post('/api/hr/preference/deletePreferences', {
-                id: preference.id,
-                name: preference.prefname
+            const response = await axios.post('/api/hr/businessunit/deleteBusinessUnit', {
+                id: businessunit.id,
+                class_name: businessunit.classification
             });
 
             if (response.data.success) {
@@ -583,8 +586,8 @@ const deletePreference = async (preference) => {
                 showAlert('error', 'Error!', response.data.message);
             }
         } catch (error) {
-            console.error('Error deleting preference:', error);
-            showAlert('error', 'Error', 'An error occurred while deleting the preference.');
+            console.error('Error deleting business unit:', error);
+            showAlert('error', 'Error', 'An error occurred while deleting the business unit.');
         }
     }
 };
