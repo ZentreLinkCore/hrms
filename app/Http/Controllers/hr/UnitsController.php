@@ -19,7 +19,8 @@ class UnitsController extends Controller
 
         $query = DB::table('vw_users_details')
                     ->select($seletedColumns)
-                    ->where('id', '!=', 1);
+                    ->where('id', '!=', 1)
+                    ->orderBy('fullname', 'asc');
         if (isset($id)) {
             $query->where('id', $id);
         }

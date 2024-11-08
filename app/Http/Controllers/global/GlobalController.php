@@ -71,6 +71,22 @@ class GlobalController extends Controller
         return $filterEmployees;
     }
 
+    public static function getFilterEmpname() {
+        $empname = DB::table('users')
+                      ->select('id', DB::raw("CONCAT(fname, ' ', LEFT(mname, 1), '. ', lname) AS empname"))
+                      ->where('id', '!=', 1)
+                      ->get();
+
+        $filterEmpname = [];
+        if(!empty($empname)){
+            foreach($empname as $empitem){
+                $filterEmpname[$empitem->id] = $empitem->empname;
+            }
+        }
+
+        return $filterEmpname;
+    }
+
     public static function getFilterResignee() {
         $resignee = DB::table('vw_users_details')->select('id', 'empid', 'fullname')->where('status', 3)->get();
 
@@ -108,6 +124,19 @@ class GlobalController extends Controller
         }
 
         return $filterUnits;
+    }
+
+    public static function getFilterUnitType(){
+        $unitypes = DB::table('unittype')->select('id', 'type')->get();
+
+        $filterUnitTypes = [];
+        if(!empty($unitypes)){
+            foreach($unitypes as $unittype){
+                $filterUnitTypes[$unittype->id] = $unittype->type;
+            }
+        }
+
+        return $filterUnitTypes;
     }
 
     public static function getFilterEmployeeStatus(){
@@ -199,5 +228,18 @@ class GlobalController extends Controller
         }
 
         return $filterPayGroup;
+    }
+
+    public static function getPreferencesMeasure(){
+        $prefmeasure = DB::table('prefmeasure')->select('id', 'measure')->get();
+
+        $filterPrefMeasure = [];
+        if(!empty($prefmeasure)){
+            foreach($prefmeasure as $pref){
+                $filterPrefMeasure[$pref->id] = $pref->measure;
+            }
+        }
+
+        return $filterPrefMeasure;
     }
 }

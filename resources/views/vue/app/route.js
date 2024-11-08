@@ -213,6 +213,11 @@ const router = createRouter({
               component: () => import('@/src/pages/hr/employment-record/Training.vue'),
             },
             {
+              path: 'hr/reports/employment-record/disciplinary-action',
+              name: 'hr_disciplinary_action',
+              component: () => import('@/src/pages/hr/employment-record/DiscipAction.vue'),
+            },
+            {
               path: 'hr/transaction-logs',
               name: 'hr_trans_logs',
               component: () => import('@/src/pages/hr/TransLogs.vue'),
@@ -236,6 +241,16 @@ const router = createRouter({
               path: 'hr/employees/details',
               name: 'hr_employee_details',
               component: () => import('@/src/pages/hr/employee/EmployeeDetails.vue'),
+            },
+            {
+              path: 'hr/org_data/business-units',
+              name: 'hr_bunits',
+              component: () => import('@/src/pages/hr/org_data/BusinessUnits.vue'),
+            },
+            {
+              path: 'hr/org_data/position',
+              name: 'hr_position',
+              component: () => import('@/src/pages/hr/org_data/Position.vue'),
             },
           ],
         },

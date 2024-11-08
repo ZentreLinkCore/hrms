@@ -23,6 +23,7 @@ class EmpHistoryController extends Controller
         $query = DB::table('vw_users_details')
                     ->select($seletedColumns)
                     ->where('id', '!=', 1)
+                    ->orderBy('fullname', 'asc')
                     ->whereExists(function ($subquery) use ($company, $prev_position) {
                         $subquery->select(DB::raw(1))
                                  ->from('work_experience')

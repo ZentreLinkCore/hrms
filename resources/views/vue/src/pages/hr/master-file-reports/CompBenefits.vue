@@ -97,10 +97,13 @@
                                 </tr>
                             </thead>
                             <tbody class="table-group-divider">
-                                <tr v-if="totalItems == 0">
+                                <tr v-if="isLoading">
+                                    <td style="text-align: center"></td>
+                                </tr>
+                                <tr v-else-if="totalItems == 0">
                                     <td :colspan="columnCount + 3" style="text-align: center">"No Records Found."</td>
                                 </tr>
-                                <tr v-for="cb in data.data" :key="cb.id">
+                                <tr v-else v-for="cb in data.data" :key="cb.id">
                                    <td class="sticky-column">{{ cb.empid }}</td>
                                    <td class="sticky-column">{{ cb.fullname }}</td>
                                    <td>{{ cb.joblvl }}</td>
@@ -111,14 +114,16 @@
                                    <td>{{ cb.salary }}</td>
                                    <td>
                                         <table>
-                                            <tr>
-                                                <td>Type Of Allowance</td>
-                                                <td>Amount</td>
-                                            </tr>
-                                            <tr>
-                                                <td>OT Allowance</td>
-                                                <td>0.00</td>
-                                            </tr>
+                                            <tbody>
+                                                <tr>
+                                                    <td>Type Of Allowance</td>
+                                                    <td>Amount</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>OT Allowance</td>
+                                                    <td>0.00</td>
+                                                </tr>
+                                            </tbody>
                                         </table>
                                    </td>
                                    <td>65000</td>
@@ -227,14 +232,16 @@
                         <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ cb.salary }}</td>
                         <td style="padding: 3px; text-align: center;border: 1px solid black;">
                             <table style="font-size: 11px;">
-                                <tr>
-                                    <td>Type Of Allowance</td>
-                                    <td>Amount</td>
-                                </tr>
-                                <tr>
-                                    <td>OT Allowance</td>
-                                    <td>0.00</td>
-                                </tr>
+                                <tbody>
+                                    <tr>
+                                        <td>Type Of Allowance</td>
+                                        <td>Amount</td>
+                                    </tr>
+                                    <tr>
+                                        <td>OT Allowance</td>
+                                        <td>0.00</td>
+                                    </tr>
+                                </tbody>
                             </table>
                         </td>
                         <td style="padding: 3px; text-align: center;border: 1px solid black;">65000</td>
