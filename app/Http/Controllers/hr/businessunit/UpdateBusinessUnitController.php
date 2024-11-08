@@ -41,12 +41,12 @@ class UpdateBusinessUnitController extends Controller
             'unittype' => [
                 'current' => DB::table('unittype')->where('id', $currentData->unittype)->value('type') ?? 'Unknown Type',
                 'new' => DB::table('unittype')->where('id', $request->unittype)->value('type') ?? 'Unknown Type',
-                'action' => 'Business Unit Update: Update Type for ' . $request->class_name
+                'action' => 'Unit Type for Business Unit Name "' . $request->class_name . '" Updated.'
             ],
             'class_name' => [
                 'current' => $currentData->name,
                 'new' => $request->class_name,
-                'action' => 'Business Unit Update: Update Classification Name for ' . $request->class_name
+                'action' => 'Business Unit Name "' . $request->class_name . '" Updated.'
             ],
             'idhead' => [
                 'current' => DB::table('users')
@@ -57,22 +57,22 @@ class UpdateBusinessUnitController extends Controller
                         ->where('id', $request->idhead)
                         ->selectRaw("CONCAT(fname, ' ', LEFT(mname, 1), '. ', lname)")
                         ->value('CONCAT(fname, \' \', LEFT(mname, 1), \'. \', lname)') ?? 'Unknown Head Name',
-                'action' => 'Business Unit Update: Update Head Name for ' . $request->class_name
+                'action' => 'Head for Business Unit Name "' . $request->class_name . '" Updated.'
             ],
             'units' => [
                 'current' => DB::table('units')->where('id', $currentData->idunder)->value('name') ?? 'Unknown Department Under',
                 'new' => DB::table('units')->where('id', $request->units)->value('name') ?? 'Unknown Department Under',
-                'action' => 'Business Unit Update: Update Department Under for ' . $request->class_name
+                'action' => 'Department Under for Business Unit Name "' . $request->class_name . '" Updated.'
             ],
             'status' => [
                 'current' => $currentData->status == 1 ? 'Active' : 'Disable',
                 'new' => $request->status == 1 ? 'Active' : 'Disable',
-                'action' => 'Business Unit Update: Update Status for ' . $request->class_name
+                'action' => 'Status for Business Unit Name "' . $request->class_name . '" Updated.'
             ],
             'site' => [
                 'current' => DB::table('site')->where('id', $currentData->site)->value('name') ?? 'Unknown Site',
                 'new' => DB::table('site')->where('id', $request->site)->value('name') ?? 'Unknown Site',
-                'action' => 'Business Unit Update: Update Site for ' . $request->class_name
+                'action' => 'Site for Business Unit Name "' . $request->class_name . '" Updated.'
             ]
         ];
 

@@ -1,39 +1,11 @@
 <style scoped>
-.avatar-md {
-    height: 5rem;
-    width: 5rem;
+.status-circle {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 5px;
 }
-
-.img-thumbnail {
-    padding: 0.25rem;
-    background-color: #f1f3f7;
-    border: 1px solid #eff0f2;
-    border-radius: 0.75rem;
-}
-
-.avatar-title {
-    align-items: center;
-    background-color: #3b76e1;
-    color: #fff;
-    display: flex;
-    font-weight: 500;
-    height: 100%;
-    justify-content: center;
-    width: 100%;
-}
-
-.active-dot {
-  color: green;
-}
-
-.inactive-dot {
-  color: grey;
-}
-
-.resign-dot {
-  color: red;
-}
-
 </style>
 
 <template>
@@ -107,7 +79,11 @@
                                         <td class="sticky-column">{{ bu.sitename }}</td>
                                         <td>{{ bu.classification }}</td>
                                         <td>{{ bu.idheadname }}</td>
-                                        <td>{{ bu.statusname }}</td>
+                                        <td>
+                                            <span class="status-circle" 
+                                                :style="{ backgroundColor: getStatusColor(bu.statusname) }">
+                                            </span>{{ bu.statusname }}
+                                        </td>
                                         <td style="display: flex; justify-content: center; text-align: center; align-items: center;">
                                             <div class="action-buttons">
                                                 <a class="edit" href="javascript:;" @click="editBusinessUnit(bu)" data-bs-toggle="modal" data-bs-target="#editBusinessUnit" title="Update">
@@ -312,11 +288,10 @@
             <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
                 <thead>
                     <tr>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 8cqi">Type</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 90px;">Location</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Classification</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 100px">Type</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 300px;">Location</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 300px;">Classification</th>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 300px;">Head</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Status</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -325,7 +300,6 @@
                         <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ bu.sitename }}</td>
                         <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ bu.classification }}</td>
                         <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ bu.idheadname }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ bu.statusname }}</td>
                     </tr>
                 </tbody>
             </table>
@@ -368,10 +342,11 @@ const edit = ref({
 });
 
 const errors = ref({
-    code: '',
-    name: '',
-    measure: '',
-    value: ''
+    class_name: '',
+    unittype: '',
+    idhead: '',
+    units: '',
+    site: '',
 });
 
 const filter = ref([]);
@@ -388,13 +363,22 @@ async function getBusinessUnit(params = {}) {
 
     await axios.get("api/hr/businessunit/bunit", { params }).then((res) => {
         data.value = res.data.businessunit;
-        console.log(data.value);
         filterOptions.value = res.data.filter;
         totalItems.value = res.data.list;
         columnCount.value = res.data.column;
         $("#searchFilter").modal("hide");
         isLoading.value = false;
     })
+}
+
+function getStatusColor(statusname) {
+    if (statusname === "Active") {
+        return "green";
+    } else if (statusname === "Disable") {
+        return "red";
+    } else {
+        return "gray";
+    }
 }
 
 onMounted(async () => {

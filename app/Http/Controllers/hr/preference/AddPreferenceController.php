@@ -45,9 +45,10 @@ class AddPreferenceController extends Controller
         $newPreference = DB::table('preferences')->where('id', $preferenceId)->first();
 
         $measureName = $measure ? $measure->measure : 'Unknown Measure';
-        $actionString = 'Add Preference - Code : ' . $request->input('code') . 
-                        ', Preference Name : ' . $request->input('name') . 
-                        ', Measure : ' . $measureName;
+            
+        $actionString = 'Preference w/ Code : ' . $request->input('code') . 
+                        ', Name : ' . $request->input('name') . 
+                        ', Measure : ' . $measureName. ' Added.';
 
         DB::table('translog')->insert([
             'date' => now()->toDateString(),

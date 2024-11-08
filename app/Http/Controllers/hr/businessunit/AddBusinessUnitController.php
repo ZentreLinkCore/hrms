@@ -41,19 +41,17 @@ class AddBusinessUnitController extends Controller
 
         $newbusinessUnit = DB::table('units')->where('id', $businessUnitID)->first();
 
-        $actionString = 'Add Business Units - Name : ' . $request->input('class_name');
-
         DB::table('translog')->insert([
             'date' => now()->toDateString(),
             'time' => now()->toTimeString(),
             'module' => 'HR Access',
-            'action' => $actionString,
+            'action' => 'Business Unit Added.',
             'oldvalue' => '',
             'newvalue' => 'Name : ' . $request->input('class_name'),
             'createdby' => $createdBy,
             'ip_address' => $ipAddress,
             'mac_address' => null,
-        ]); 
+        ]);
 
         Return response()->json([
             'success' => true,

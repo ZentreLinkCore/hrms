@@ -238,14 +238,19 @@ const router = createRouter({
               component: () => import('@/src/pages/hr/Uploader.vue'),
             },
             {
+              path: 'hr/employees/details',
+              name: 'hr_employee_details',
+              component: () => import('@/src/pages/hr/employee/EmployeeDetails.vue'),
+            },
+            {
               path: 'hr/org_data/business-units',
               name: 'hr_bunits',
               component: () => import('@/src/pages/hr/org_data/BusinessUnits.vue'),
             },
             {
-              path: 'hr/employees/details',
-              name: 'hr_employee_details',
-              component: () => import('@/src/pages/hr/employee/EmployeeDetails.vue'),
+              path: 'hr/org_data/position',
+              name: 'hr_position',
+              component: () => import('@/src/pages/hr/org_data/Position.vue'),
             },
           ],
         },

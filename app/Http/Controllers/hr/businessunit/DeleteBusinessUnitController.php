@@ -24,7 +24,6 @@ class DeleteBusinessUnitController extends Controller
 
         $createdBy = auth()->id();
         $ipAddress = $request->ip();
-        $actionString = 'Delete Business Unit Name: ' . $request->input('class_name');
 
         $deleted = DB::table('units')->where('id', $request->id)->delete();
 
@@ -32,7 +31,7 @@ class DeleteBusinessUnitController extends Controller
             'date' => now()->toDateString(),
             'time' => now()->toTimeString(),
             'module' => 'HR Access',
-            'action' => $actionString,
+            'action' => 'Business Unit Name "' . $request->input('class_name') . '" Deleted.',
             'oldvalue' => '',
             'newvalue' => '',
             'createdby' => $createdBy,

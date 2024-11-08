@@ -25,7 +25,6 @@ class DeletePreferenceController extends Controller
 
         $createdBy = auth()->id();
         $ipAddress = $request->ip();
-        $actionString = 'Delete Preference Name: ' . $request->input('name');
 
         $deleted = DB::table('preferences')->where('id', $request->id)->delete();
 
@@ -33,7 +32,7 @@ class DeletePreferenceController extends Controller
             'date' => now()->toDateString(),
             'time' => now()->toTimeString(),
             'module' => 'HR Access',
-            'action' => $actionString,
+            'action' => 'Preference Name "' . $request->input('name') . '" Deleted.',
             'oldvalue' => '',
             'newvalue' => '',
             'createdby' => $createdBy,

@@ -126,12 +126,6 @@
                         </ul>
                     </div>
                 </li>
-                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/hr/transaction-logs') }">
-                    <router-link class="nav-link" to="/hr/transaction-logs">
-                        <i class="link-icon" data-feather="file-text"></i>
-                        <span class="link-title">Transaction Logs</span>
-                    </router-link>
-                </li>
                 <li class="nav-item nav-category">SETTINGS</li>
                 <li class="nav-item" :class="{ 'active': $route.path.startsWith('/hr/preference') }">
                     <router-link class="nav-link" to="/hr/preference">
@@ -143,7 +137,7 @@
                 <li class="nav-item" :class="{ 'active': $route.path.startsWith('/hr/device') }">
                     <router-link class="nav-link" to="/hr/device">
                         <i class="link-icon" data-feather="smartphone"></i>
-                        <span class="link-title">Device List</span>
+                        <span class="link-title">Device</span>
                     </router-link>
                 </li>
                 <li class="nav-item nav-category">UPLOADER</li>
@@ -174,14 +168,8 @@
                 </li>
                 <li class="nav-item" :class="{ 'active': $route.path.startsWith('/hr/org_data/position') }">
                     <router-link class="nav-link" to="/hr/org_data/position">
-                        <i class="link-icon" data-feather="arrow-up-left"></i>
+                        <i class="link-icon" data-feather="user-plus"></i>
                         <span class="link-title">Position</span>
-                    </router-link>
-                </li>
-                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/hr/org_data/labor-types') }">
-                    <router-link class="nav-link" to="/hr/org_data/labor-types">
-                        <i class="link-icon" data-feather="briefcase"></i>
-                        <span class="link-title">Labor Types</span>
                     </router-link>
                 </li>
                 <li class="nav-item" :class="{ 'active': $route.path.startsWith('/hr/org_data/approver-matrix') }">
@@ -194,6 +182,26 @@
                     <router-link class="nav-link" to="/hr/org_data/company-activities">
                         <i class="link-icon" data-feather="calendar"></i>
                         <span class="link-title">Company Activities/Events</span>
+                    </router-link>
+                </li>
+                <li class="nav-item nav-category">TRANSACTION</li>
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/hr/transaction-logs') }">
+                    <router-link class="nav-link" to="/hr/transaction-logs">
+                        <i class="link-icon" data-feather="file-text"></i>
+                        <span class="link-title">Transaction Logs</span>
+                    </router-link>
+                </li>
+                <li class="nav-item nav-category">HEALTH & SAFETY</li>
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/hr/health-safety/sick-leave-monitoring') }">
+                    <router-link class="nav-link" to="/hr/health-safety/sick-leave-monitoring">
+                        <i class="link-icon" data-feather="monitor"></i>
+                        <span class="link-title">Sick Leave Monitoring</span>
+                    </router-link>
+                </li>
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/hr/health-safety/incident-reporting') }">
+                    <router-link class="nav-link" to="/hr/health-safety/incident-reporting">
+                        <i class="link-icon" data-feather="activity"></i>
+                        <span class="link-title">Incident Report</span>
                     </router-link>
                 </li>
             </ul>
