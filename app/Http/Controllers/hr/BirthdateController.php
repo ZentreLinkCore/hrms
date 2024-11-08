@@ -39,24 +39,28 @@ class BirthdateController extends Controller
         $birthdates = $query->paginate($entries);
 
         $joblvl = GlobalController::getFilterJoblvl();
-        $classifications = GlobalController::getFilterUnits();
-        $positions = GlobalController::getFilterPosition();
+        $filter['units'] = GlobalController::getFilterUnits();
+        $filter['positions'] = GlobalController::getFilterPosition();
+        $filter['employees'] = GlobalController::getFilterEmployees();
 
-        foreach($birthdates as $birthdate) {
+        foreach ($birthdates as $birthdate) {
             if (isset($birthdate->idlvl)) {
-                $birthdate->joblvl = $joblvl[$birthdate->idlvl];
+                $values = array_column($joblvl, 'value');
+                $index = array_search($birthdate->idlvl, $values);
+                $birthdate->joblvl = $joblvl[$index]['label'];
             }
             if (isset($birthdate->unit_id)) {
-                $birthdate->bunit = $classifications[$birthdate->unit_id];
+                $values = array_column($filter['units'], 'value');
+                $index = array_search($birthdate->unit_id, $values);
+                $birthdate->unit = $filter['units'][$index]['label'];
+
             }
             if (isset($birthdate->pos_id)) {
-                $birthdate->position = $positions[$birthdate->pos_id];
+                $values = array_column($filter['positions'], 'value');
+                $index = array_search($birthdate->pos_id, $values);
+                $birthdate->position = $filter['positions'][$index]['label'];
             }
         }
-
-        $filter['employees'] = GlobalController::getFilterEmployees();
-        $filter['positions'] = GlobalController::getFilterPosition();
-        $filter['units'] = GlobalController::getFilterUnits();
 
         return response()->json([
             'list' => $birthdates->total(),

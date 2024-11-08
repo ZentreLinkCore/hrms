@@ -120,12 +120,18 @@
                         <div class="row">
                             <div class="col-sm-6">
                                 <div class="mb-3" style="text-align: center;">
-                                    <custom-select :options="filterOptions.position" v-model="filter.position" :placeholder="'Select Position'" />
+                                    <Select :options="filterOptions.position" v-model="filter.position" :placeholder="'Select Position'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <custom-select :options="{1:'Active', 2:'Disable'}" v-model="filter.status" :placeholder="'Select Status'" />
+                                    <Select 
+                                        v-model="edit.status"
+                                        :options="[
+                                            {value: 1, label: 'Active'}, 
+                                            {value: 2, label: 'Disable'}]" 
+                                        :placeholder="'Select Status'" 
+                                    />
                                 </div>
                             </div>
                         </div>
@@ -163,7 +169,7 @@
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <custom-select :options="filterOptions.units" v-model="add.units" :placeholder="'Enter Business Unit'" />
+                                    <Select :options="filterOptions.units" v-model="add.units" :placeholder="'Enter Business Unit'" />
                                 </div>
                             </div>
                         </div>
@@ -203,13 +209,19 @@
                             <div class="col-sm-4">
                                 <div class="mb-3">
                                     <label for="idheadname">Status</label>
-                                    <custom-select id="status" :options="{1:'Active', 2:'Disable'}" v-model="edit.status" />
+                                    <Select 
+                                        v-model="edit.status"
+                                        :options="[
+                                            {value: 1, label: 'Active'}, 
+                                            {value: 2, label: 'Disable'}]" 
+                                        :placeholder="'Select Status'" 
+                                    />
                                 </div>
                             </div>
                             <div class="col-sm-8">
                                 <div class="mb-3">
                                     <label for="units">position</label>
-                                    <custom-select :options="filterOptions.units" v-model="edit.units" />
+                                    <Select :options="filterOptions.units" v-model="edit.units" />
                                 </div>
                             </div>
                         </div>
@@ -261,14 +273,9 @@
     </div>
 </template>
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/boxicons/2.1.0/css/boxicons.min.css" integrity="sha512-pVCM5+SN2+qwj36KonHToF2p1oIvoU3bsqxphdOIWMYmgr4ZqD3t5DjKvvetKhXGc/ZG5REYTT6ltKfExEei/Q==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-
 <script setup>
 import { onMounted, ref } from "vue";
 import * as XLSX from "xlsx";
-import Swal from 'sweetalert2';
-// import jsPDF from "jspdf";  // Import jsPDF
-// import html2canvas from "html2canvas";  // Import html2canvas to capture HTML
 
 const data = ref([]);
 const isLoading = ref(false);
@@ -305,7 +312,7 @@ const filterOptions = ref({
 async function getPosition(params = {}) {
     isLoading.value = true;
 
-    await axios.get("api/hr/position/position", { params }).then((res) => {
+    await axios.get("api/hr/position", { params }).then((res) => {
         data.value = res.data.position;
         console.log(data.value);
         filterOptions.value = res.data.filter;
@@ -355,26 +362,6 @@ const exportTable = () => {
     }
 };
 
-// const exportToPDF = () => {
-//     const table = document.getElementById("preferenceTable");
-
-//     // Capture the table as an image using html2canvas
-//     html2canvas(table).then(canvas => {
-//         const imgData = canvas.toDataURL("image/png");
-
-//         const pdf = new jsPDF('p', 'pt', 'a4');
-//         const pageWidth = pdf.internal.pageSize.getWidth();
-//         const pageHeight = pdf.internal.pageSize.getHeight();
-
-//         // Calculate dimensions to fit the image within PDF page
-//         const imgWidth = pageWidth;
-//         const imgHeight = (canvas.height * pageWidth) / canvas.width;
-
-//         pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
-//         pdf.save("preferences.pdf");
-//     });
-// };
-
 async function handleSearch() {
     const urlData = {
         position: filter.value.position,
@@ -398,7 +385,7 @@ const handleAddPosition = async () => {
     }
 
     try {
-        const { data } = await axios.post("api/hr/position/addPosition", add.value);
+        const { data } = await axios.post("api/hr/addPosition", add.value);
         if (data.success) {
             add.value = { position: '',
                           units: '',
@@ -444,7 +431,7 @@ const editPosition = (position) => {
 
 const savePosition = async () => {
     try {
-        const response = await axios.post('/api/hr/position/updatePosition', {
+        const response = await axios.post('/api/hr/updatePosition', {
             id: edit.value.id,
             position: edit.value.position,
             units: edit.value.units,
@@ -495,7 +482,7 @@ const deletePosition = async (position) => {
 
     if (confirmDelete.isConfirmed) {
         try {
-            const response = await axios.post('/api/hr/position/deletePosition', {
+            const response = await axios.post('/api/hr/deletePosition', {
                 id: position.id,
                 position: position.name
             });

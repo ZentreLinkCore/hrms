@@ -17,18 +17,9 @@ use App\Http\Controllers\hr\LicensesController;
 use App\Http\Controllers\hr\TrainingsController;
 use App\Http\Controllers\hr\DisciplinaryActionController;
 use App\Http\Controllers\hr\TranslogController;
-use App\Http\Controllers\hr\preference\PreferencesController;
-use App\Http\Controllers\hr\preference\AddPreferenceController;
-use App\Http\Controllers\hr\preference\UpdatePreferenceController;
-use App\Http\Controllers\hr\preference\DeletePreferenceController;
-use App\Http\Controllers\hr\businessunit\BusinessUnitController;
-use App\Http\Controllers\hr\businessunit\UpdateBusinessUnitController;
-use App\Http\Controllers\hr\businessunit\AddBusinessUnitController;
-use App\Http\Controllers\hr\businessunit\DeleteBusinessUnitController;
-use App\Http\Controllers\hr\position\PositionController;
-use App\Http\Controllers\hr\position\AddPositionController;
-use App\Http\Controllers\hr\position\UpdatePositionController;
-use App\Http\Controllers\hr\position\DeletePositionController;
+use App\Http\Controllers\hr\PreferencesController;
+use App\Http\Controllers\hr\BusinessUnitController;
+use App\Http\Controllers\hr\PositionController;
 use App\Http\Controllers\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -82,30 +73,22 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
         Route::get('/transLogs', [TranslogController::class, 'index']);
 
-        Route::prefix('preference')->group(function(){
-            Route::get('/preferences', [PreferencesController::class, 'index']);
-    
-            Route::post('/addPreferences', [AddPreferenceController::class, 'store']); // Add
-            Route::post('/updatePreferences', [UpdatePreferenceController::class, 'update']); // Update
-            Route::post('/deletePreferences', [DeletePreferenceController::class, 'delete']); // Delete
-             
-        });
+        // preferences
+        Route::get('/preferences', [PreferencesController::class, 'index']);
+        Route::post('/addPreferences', [PreferencesController::class, 'store']);
+        Route::post('/updatePreferences', [PreferencesController::class, 'update']);
+        Route::post('/deletePreferences', [PreferencesController::class, 'delete']);
 
-        Route::prefix('businessunit')->group(function(){
-            Route::get('/bunit', [BusinessUnitController::class, 'index']);
+        // business unit
+        Route::get('/businessunit', [BusinessUnitController::class, 'index']);
+        Route::post('/addBusinessUnit', [BusinessUnitController::class, 'store']); // Add
+        Route::post('/updateBusinessUnit', [BusinessUnitController::class, 'update']); // Update
+        Route::post('/deleteBusinessUnit', [BusinessUnitController::class, 'delete']); // Delete
 
-            Route::post('/addBusinessUnit', [AddBusinessUnitController::class, 'store']); // Add
-            Route::post('/updateBusinessUnit', [UpdateBusinessUnitController::class, 'update']); // Update
-            Route::post('/deleteBusinessUnit', [DeleteBusinessUnitController::class, 'delete']); // Delete
-            
-        });
-
-        Route::prefix('position')->group(function(){
-            Route::get('/position', [PositionController::class, 'index']);
-
-            Route::post('/addPosition', [AddPositionController::class, 'store']); // Add
-            Route::post('/updatePosition', [UpdatePositionController::class, 'update']); // Update
-            Route::post('/deletePosition', [DeletePositionController::class, 'delete']); // Delete
-        });
+        // position
+        Route::get('/position', [PositionController::class, 'index']);
+        Route::post('/addPosition', [PositionController::class, 'store']); // Add
+        Route::post('/updatePosition', [PositionController::class, 'update']); // Update
+        Route::post('/deletePosition', [PositionController::class, 'delete']); // Delete
     });
 });

@@ -43,8 +43,8 @@ return new class extends Migration
             $table->integer('nationality')->nullable();
             $table->string('religion')->nullable();
             $table->string('bloodtype')->nullable();
-            $table->integer('height_ft')->nullable();
-            $table->integer('height_inch')->nullable();
+            $table->string('height_ft', 11)->nullable();
+            $table->string('height_inch', 11)->nullable();
             $table->string('weight')->nullable();
             $table->string('region')->nullable();
             $table->string('pic')->nullable();

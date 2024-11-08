@@ -9,10 +9,6 @@
         <!-- <title>{{ config('app.name', 'hrms') }}</title> -->
          <title>SUB HRMS</title>
 
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,600&display=swap" rel="stylesheet" />
-
         <!-- Styles -->
         <link rel="stylesheet" href="{{asset('assets/vendors/core/core.css')}}">
         @vite('resources/css/app.css')
