@@ -22,7 +22,8 @@ class ResignedController extends Controller
         $query = DB::table('vw_users_details')
                     ->select($selectedColumns)
                     ->where('status', 3)
-                    ->where('id', '!=', 1);
+                    ->where('id', '!=', 1)
+                    ->orderBy('fullname', 'asc');
         if (isset($id)) {
             $query->where('id', $id);
         }

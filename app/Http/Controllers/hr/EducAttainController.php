@@ -24,6 +24,7 @@ class EducAttainController extends Controller
         $query = DB::table('vw_users_details')
                     ->select($seletedColumns)
                     ->where('id', '!=', 1)
+                    ->orderBy('fullname', 'asc')
                     ->whereExists(function ($subquery) use ($school) {
                         $subquery->select(DB::raw(1))
                                  ->from('educational')

@@ -94,10 +94,13 @@
                                     </tr>
                                 </thead>
                                 <tbody class="table-group-divider">
-                                    <tr v-if="totalItems == 0">
+                                    <tr v-if="isLoading">
+                                        <td style="text-align: center"></td>
+                                    </tr>
+                                    <tr v-else-if="totalItems == 0">
                                         <td :colspan="columnCount + 4" style="text-align: center">"No Records Found."</td>
                                     </tr>
-                                    <tr v-for="t in data.data" :key="t.id">
+                                    <tr v-else v-for="t in data.data" :key="t.id">
                                         <td class="sticky-column">{{ t.empid }}</td>
                                         <td class="sticky-column">{{ t.fullname }}</td>
                                         <td>
@@ -149,7 +152,7 @@
             <div class="modal-dialog">
                 <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="searchFilterLabel">Search : Classification</h5>
+                    <h5 class="modal-title" id="searchFilterLabel">Search</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
                 </div>
                 <div class="modal-body">

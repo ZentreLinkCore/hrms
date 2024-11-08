@@ -205,7 +205,8 @@ class EmployeeController extends Controller
         $query = DB::table('vw_users_details')
                 ->select('empid', 'lname', 'fname', 'mname', 'contact_number', 'status', 'idlvl', 'gender', 'pos_id', 'hire_date', 'regular_date',
                         'separation_date', 'unit_id', 'years_of_service', 'tin_no', 'sss_no', 'philhealth_no', 'hdmf_no', 'bank_acc_no', 'emptype_id', 'status')
-                ->where('id', '!=', 1);
+                ->where('id', '!=', 1)
+                ->orderBy('fullname', 'asc');
 
         if (isset($id)) {
             $query->where('id', $id);

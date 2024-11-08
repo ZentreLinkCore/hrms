@@ -94,10 +94,13 @@
                                     </tr>
                                 </thead>
                                 <tbody class="table-group-divider">
-                                    <tr v-if="totalItems == 0">
+                                    <tr v-if="isLoading">
+                                        <td style="text-align: center"></td>
+                                    </tr>
+                                    <tr v-else-if="totalItems == 0">
                                         <td :colspan="columnCount" style="text-align: center">"No Records Found."</td>
                                     </tr>
-                                    <tr v-for="c in data.data" :key="c.id">
+                                    <tr v-else v-for="c in data.data" :key="c.id">
                                         <td class="sticky-column">{{ c.empid }}</td>
                                         <td class="sticky-column">{{ c.fullname }}</td>
                                         <td>{{ c.joblvl }}</td>

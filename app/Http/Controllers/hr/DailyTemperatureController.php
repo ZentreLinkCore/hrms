@@ -21,7 +21,8 @@ class DailyTemperatureController extends Controller
         $query = DB::table('timesheet as ts')
                 ->leftJoin('vw_users_details as u', 'ts.userid', '=', 'u.id')
                 ->select('u.empid', 'u.fullname', 'u.unit_id', 'ts.date', 'ts.temp', 'u.pos_id')
-                ->where('u.id', '!=', 1);
+                ->where('u.id', '!=', 1)
+                ->orderBy('fullname', 'asc');
 
         if (isset($datefrom) && isset($dateto)) {
             // gamit para filtering
