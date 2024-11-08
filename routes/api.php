@@ -29,6 +29,7 @@ use App\Http\Controllers\hr\position\PositionController;
 use App\Http\Controllers\hr\position\AddPositionController;
 use App\Http\Controllers\hr\position\UpdatePositionController;
 use App\Http\Controllers\hr\position\DeletePositionController;
+use App\Http\Controllers\hr\appmatrix\ApproverMatrixController;
 use App\Http\Controllers\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -106,6 +107,10 @@ Route::middleware(['auth:sanctum'])->group(function () {
             Route::post('/addPosition', [AddPositionController::class, 'store']); // Add
             Route::post('/updatePosition', [UpdatePositionController::class, 'update']); // Update
             Route::post('/deletePosition', [DeletePositionController::class, 'delete']); // Delete
+        });
+
+        Route::prefix('appmatrix')->group(function(){
+            Route::get('/approverMatrix', [ApproverMatrixController::class, 'index']);
         });
     });
 });

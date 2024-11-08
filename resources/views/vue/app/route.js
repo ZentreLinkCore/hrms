@@ -252,6 +252,11 @@ const router = createRouter({
               name: 'hr_position',
               component: () => import('@/src/pages/hr/org_data/Position.vue'),
             },
+            {
+              path: 'hr/org_data/approver-matrix',
+              name: 'hr_approver_matrix',
+              component: () => import('@/src/pages/hr/org_data/ApproverMatrix.vue'),
+            },
           ],
         },
         {
