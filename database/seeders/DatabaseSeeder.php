@@ -67,7 +67,6 @@ class DatabaseSeeder extends Seeder
             TrainingsOrExam::class,
             LicensesSeeder::class,
             DisciplinaryActionSeeder::class,
-            TranslogSeeder::class,
             PreferencesSeeder::class,
             PreferencesMeasure::class,
         ]);

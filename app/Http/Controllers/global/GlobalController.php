@@ -131,7 +131,10 @@ class GlobalController extends Controller
         $filterUnitTypes = [];
         if(!empty($unitypes)){
             foreach($unitypes as $unittype){
-                $filterUnitTypes[$unittype->id] = $unittype->type;
+                $filterUnitTypes[] = array(
+                    'value' => $unittype->id,
+                    'label' => $unittype->type
+                );
             }
         }
 
@@ -256,7 +259,10 @@ class GlobalController extends Controller
         $filterPrefMeasure = [];
         if(!empty($prefmeasure)){
             foreach($prefmeasure as $pref){
-                $filterPrefMeasure[$pref->id] = $pref->measure;
+                $filterPrefMeasure[] = array(
+                    'value' => $pref->id,
+                    'label' => $pref->measure
+                );
             }
         }
 

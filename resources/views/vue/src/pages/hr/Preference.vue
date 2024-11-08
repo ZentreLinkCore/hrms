@@ -158,12 +158,18 @@
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <custom-select :options="filterOptions.measure" v-model="filter.measure" :placeholder="'Select Measure'" />
+                                    <Select :options="filterOptions.measure" v-model="filter.measure" :placeholder="'Select Measure'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <custom-select :options="{0:'Disable', 1:'Active'}" v-model="filter.status" :placeholder="'Select Status'" />
+                                    <Select id="status" 
+                                        v-model="filter.status"
+                                        :options="[
+                                            {value: 0, label: 'Disable'}, 
+                                            {value: 1, label: 'Active'}]" 
+                                        :placeholder="'Select Status'"
+                                    />
                                 </div>
                             </div>
                         </div>
@@ -211,7 +217,7 @@
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <custom-select :options="filterOptions.measure" v-model="add.measure" :placeholder="'Select Measure'" />
+                                    <Select :options="filterOptions.measure" v-model="add.measure" :placeholder="'Select Measure'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
@@ -274,13 +280,19 @@
                             <div class="col-sm-6">
                                 <div class="mb-3">
                                     <label for="measure">Measure</label>
-                                    <custom-select id="measure" :options="filterOptions.measure" v-model="edit.measure" />
+                                    <Select id="measure" :options="filterOptions.measure" v-model="edit.measure" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
                                     <label for="status">Status</label>
-                                    <custom-select id="status" :options="{0:'Disable', 1:'Active'}" v-model="edit.status" />
+                                    <Select id="status" 
+                                        v-model="edit.status"
+                                        :options="[
+                                            {value: 0, label: 'Disable'}, 
+                                            {value: 1, label: 'Active'}]" 
+                                        :placeholder="'Select Status'"
+                                    />
                                 </div>
                             </div>
                         </div>
@@ -343,9 +355,6 @@
 <script setup>
 import { onMounted, ref } from "vue";
 import * as XLSX from "xlsx";
-import Swal from 'sweetalert2';
-import jsPDF from "jspdf";  // Import jsPDF
-import html2canvas from "html2canvas";  // Import html2canvas to capture HTML
 
 const data = ref([]);
 const isLoading = ref(false);
@@ -392,8 +401,7 @@ const filterOptions = ref({
 
 async function getPreference(params = {}) {
     isLoading.value = true;
-
-    await axios.get("api/hr/preference/preferences", { params }).then((res) => {
+    await axios.get("api/hr/preferences", { params }).then((res) => {
         data.value = res.data.preferences;
         filterOptions.value = res.data.filter;
         totalItems.value = res.data.list;
@@ -431,26 +439,6 @@ const exportTable = () => {
     }
 };
 
-// const exportToPDF = () => {
-//     const table = document.getElementById("preferenceTable");
-
-//     // Capture the table as an image using html2canvas
-//     html2canvas(table).then(canvas => {
-//         const imgData = canvas.toDataURL("image/png");
-
-//         const pdf = new jsPDF('p', 'pt', 'a4');
-//         const pageWidth = pdf.internal.pageSize.getWidth();
-//         const pageHeight = pdf.internal.pageSize.getHeight();
-
-//         // Calculate dimensions to fit the image within PDF page
-//         const imgWidth = pageWidth;
-//         const imgHeight = (canvas.height * pageWidth) / canvas.width;
-
-//         pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
-//         pdf.save("preferences.pdf");
-//     });
-// };
-
 async function handleSearch() {
     const urlData = {
         code: filter.value.code,
@@ -476,7 +464,7 @@ const handleAddPreference = async () => {
     }
 
     try {
-        const { data } = await axios.post("api/hr/preference/addPreferences", add.value);
+        const { data } = await axios.post("api/hr/addPreferences", add.value);
         if (data.success) {
             add.value = { code: '', name: '', measure: '', value: '' };
             await getPreference();
@@ -523,7 +511,7 @@ const editPreference = (preference) => {
 
 const savePreference = async () => {
     try {
-        const response = await axios.post('/api/hr/preference/updatePreferences', {
+        const response = await axios.post('/api/hr/updatePreferences', {
             id: edit.value.id,
             code: edit.value.code,
             name: edit.value.name,
@@ -577,7 +565,7 @@ const deletePreference = async (preference) => {
 
     if (confirmDelete.isConfirmed) {
         try {
-            const response = await axios.post('/api/hr/preference/deletePreferences', {
+            const response = await axios.post('/api/hr/deletePreferences', {
                 id: preference.id,
                 name: preference.prefname
             });
