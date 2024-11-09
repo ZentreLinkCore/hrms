@@ -34,24 +34,28 @@ class CompAndBenefitsController extends Controller
         $compbenefits = $query->paginate($entries);
 
         $joblvl = GlobalController::getFilterJoblvl();
-        $classifications = GlobalController::getFilterUnits();
-        $positions = GlobalController::getFilterPosition();
+        $filter['units'] = GlobalController::getFilterUnits();
+        $filter['positions'] = GlobalController::getFilterPosition();
+        $filter['employees'] = GlobalController::getFilterEmployees();
 
-        foreach($compbenefits as $compben) {
-            if (isset($compben->idlvl)) {
-                $compben->joblvl = $joblvl[$compben->idlvl];
+        foreach ($compbenefits as $benefits) {
+            if (isset($benefits->idlvl)) {
+                $values = array_column($joblvl, 'value');
+                $index = array_search($benefits->idlvl, $values);
+                $benefits->joblvl = $joblvl[$index]['label'];
             }
-            if (isset($compben->unit_id)) {
-                $compben->bunits = $classifications[$compben->unit_id];
+            if (isset($benefits->unit_id)) {
+                $values = array_column($filter['units'], 'value');
+                $index = array_search($benefits->unit_id, $values);
+                $benefits->unit = $filter['units'][$index]['label'];
+
             }
-            if (isset($compben->pos_id)) {
-                $compben->position = $positions[$compben->pos_id];
+            if (isset($benefits->pos_id)) {
+                $values = array_column($filter['positions'], 'value');
+                $index = array_search($benefits->pos_id, $values);
+                $benefits->position = $filter['positions'][$index]['label'];
             }
         }
-
-        $filter['employees'] = GlobalController::getFilterEmployees();
-        $filter['positions'] = GlobalController::getFilterPosition();
-        $filter['units'] = GlobalController::getFilterUnits();
 
         return response()->json([
             'list' => $compbenefits->total(),

@@ -123,18 +123,24 @@
                     <form>
                         <div class="row">
                             <div class="col-sm-12">
-                                <div class="mb-3" style="text-align: center;">
-                                    <custom-select :options="filterOptions.units" v-model="filter.units" :placeholder="'Select Classification'" />
+                                <div class="mb-3">
+                                    <Select :options="filterOptions.units" v-model="filter.units" :placeholder="'Select Classification'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <custom-select :options="filterOptions.unittype" v-model="filter.unittype" :placeholder="'Select Type'" />
+                                    <Select :options="filterOptions.unittype" v-model="filter.unittype" :placeholder="'Select Type'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <custom-select :options="{1:'Active', 2:'Disable'}" v-model="filter.status" :placeholder="'Select Status'" />
+                                    <Select 
+                                        v-model="filter.status"
+                                        :options="[
+                                            {value: 1, label: 'Active'}, 
+                                            {value: 2, label: 'Disable'}]" 
+                                        :placeholder="'Select Status'" 
+                                    />
                                 </div>
                             </div>
                         </div>
@@ -172,22 +178,22 @@
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3" style="text-align: center;">
-                                    <custom-select :options="filterOptions.unittype" v-model="add.unittype" :placeholder="'Enter Unit Type'" />
+                                    <Select :options="filterOptions.unittype" v-model="add.unittype" :placeholder="'Enter Unit Type'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <custom-select :options="filterOptions.empname" v-model="add.idhead" :placeholder="'Enter Head'" />
+                                    <Select :options="filterOptions.empname" v-model="add.idhead" :placeholder="'Enter Head'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <custom-select id="units" :options="filterOptions.units" v-model="add.units" :placeholder="'Enter Classification Under'" />
+                                    <Select id="units" :options="filterOptions.units" v-model="add.units" :placeholder="'Enter Classification Under'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3" style="text-align: center;">
-                                    <custom-select id="site" :options="filterOptions.site" v-model="add.site" :placeholder="'Enter Site'" />
+                                    <Select id="site" :options="filterOptions.site" v-model="add.site" :placeholder="'Enter Site'" />
                                 </div>
                             </div>
                         </div>
@@ -221,7 +227,11 @@
                             <div class="col-sm-6">
                                 <div class="mb-3">
                                     <label for="type">Type</label>
-                                    <custom-select id="type" :options="filterOptions.unittype" v-model="edit.unittype" />
+                                    <Select
+                                        v-model="edit.unittype" 
+                                        :options="filterOptions.unittype" 
+                                        :placeholder="'Select Unit Type'" 
+                                    />
                                 </div>
                             </div>
                             <div class="col-sm-6">
@@ -233,25 +243,43 @@
                             <div class="col-sm-6">
                                 <div class="mb-3">
                                     <label for="idheadname">Head</label>
-                                    <custom-select id="idheadname" :options="filterOptions.empname" v-model="edit.idhead" />
+                                    <Select
+                                        v-model="edit.idhead" 
+                                        :options="filterOptions.empname" 
+                                        :placeholder="'Select Employee'" 
+                                    />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
                                     <label for="units">Classification Under</label>
-                                    <custom-select id="units" :options="filterOptions.units" v-model="edit.units" />
+                                    <Select
+                                        v-model="edit.units" 
+                                        :options="filterOptions.units" 
+                                        :placeholder="'Select Classification'" 
+                                    />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
                                     <label for="site">Site</label>
-                                    <custom-select id="site" :options="filterOptions.site" v-model="edit.site" />
+                                    <Select
+                                        v-model="edit.site" 
+                                        :options="filterOptions.site" 
+                                        :placeholder="'Select Site'" 
+                                    />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
                                     <label for="status">Status</label>
-                                    <custom-select id="status" :options="{1:'Active', 2:'Disable'}" v-model="edit.status" />
+                                    <Select 
+                                        v-model="edit.status"
+                                        :options="[
+                                            {value: 1, label: 'Active'}, 
+                                            {value: 2, label: 'Disable'}]" 
+                                        :placeholder="'Select Status'" 
+                                    />
                                 </div>
                             </div>
                         </div>
@@ -312,9 +340,6 @@
 <script setup>
 import { onMounted, ref } from "vue";
 import * as XLSX from "xlsx";
-import Swal from 'sweetalert2';
-import jsPDF from "jspdf";  // Import jsPDF
-import html2canvas from "html2canvas";  // Import html2canvas to capture HTML
 
 const data = ref([]);
 const isLoading = ref(false);
@@ -361,7 +386,7 @@ const filterOptions = ref({
 async function getBusinessUnit(params = {}) {
     isLoading.value = true;
 
-    await axios.get("api/hr/businessunit/bunit", { params }).then((res) => {
+    await axios.get("api/hr/businessunit", { params }).then((res) => {
         data.value = res.data.businessunit;
         filterOptions.value = res.data.filter;
         totalItems.value = res.data.list;
@@ -409,26 +434,6 @@ const exportTable = () => {
     }
 };
 
-// const exportToPDF = () => {
-//     const table = document.getElementById("preferenceTable");
-
-//     // Capture the table as an image using html2canvas
-//     html2canvas(table).then(canvas => {
-//         const imgData = canvas.toDataURL("image/png");
-
-//         const pdf = new jsPDF('p', 'pt', 'a4');
-//         const pageWidth = pdf.internal.pageSize.getWidth();
-//         const pageHeight = pdf.internal.pageSize.getHeight();
-
-//         // Calculate dimensions to fit the image within PDF page
-//         const imgWidth = pageWidth;
-//         const imgHeight = (canvas.height * pageWidth) / canvas.width;
-
-//         pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
-//         pdf.save("preferences.pdf");
-//     });
-// };
-
 async function handleSearch() {
     const urlData = {
         units: filter.value.units,
@@ -453,7 +458,7 @@ const handleAddBusinessUnit = async () => {
     }
 
     try {
-        const { data } = await axios.post("api/hr/businessunit/addBusinessUnit", add.value);
+        const { data } = await axios.post("api/hr/addBusinessUnit", add.value);
         if (data.success) {
             add.value = { class_name: '',
                           unittype: '',
@@ -504,7 +509,7 @@ const editBusinessUnit = (businessunit) => {
 
 const saveBusinessUnit = async () => {
     try {
-        const response = await axios.post('/api/hr/businessunit/updateBusinessUnit', {
+        const response = await axios.post('/api/hr/updateBusinessUnit', {
             id: edit.value.id,
             unittype: edit.value.unittype,
             units: edit.value.units,
@@ -558,7 +563,7 @@ const deleteBusinessUnit = async (businessunit) => {
 
     if (confirmDelete.isConfirmed) {
         try {
-            const response = await axios.post('/api/hr/businessunit/deleteBusinessUnit', {
+            const response = await axios.post('/api/hr/deleteBusinessUnit', {
                 id: businessunit.id,
                 class_name: businessunit.classification
             });

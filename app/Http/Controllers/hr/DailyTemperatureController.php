@@ -50,24 +50,28 @@ class DailyTemperatureController extends Controller
         $columnNames = ['empid', 'fullname', 'unit_id', 'date', 'temp', 'pos_id'];
 
         $joblvl = GlobalController::getFilterJoblvl();
-        $classifications = GlobalController::getFilterUnits();
-        $positions = GlobalController::getFilterPosition();
+        $filter['units'] = GlobalController::getFilterUnits();
+        $filter['positions'] = GlobalController::getFilterPosition();
+        $filter['employees'] = GlobalController::getFilterEmployees();
 
-        foreach ($dailytemp as $dailytemperature) {
-            if (isset($dailytemperature->idlvl)) {
-                $dailytemperature->joblvl = $joblvl[$dailytemperature->idlvl];
+        foreach ($dailytemp as $temp) {
+            if (isset($temp->idlvl)) {
+                $values = array_column($joblvl, 'value');
+                $index = array_search($temp->idlvl, $values);
+                $temp->joblvl = $joblvl[$index]['label'];
             }
-            if (isset($dailytemperature->unit_id)) {
-                $dailytemperature->bunits = $classifications[$dailytemperature->unit_id];
+            if (isset($temp->unit_id)) {
+                $values = array_column($filter['units'], 'value');
+                $index = array_search($temp->unit_id, $values);
+                $temp->unit = $filter['units'][$index]['label'];
+
             }
-            if (isset($dailytemperature->pos_id)) {
-                $dailytemperature->position = $positions[$dailytemperature->pos_id];
+            if (isset($temp->pos_id)) {
+                $values = array_column($filter['positions'], 'value');
+                $index = array_search($temp->pos_id, $values);
+                $temp->position = $filter['positions'][$index]['label'];
             }
         }
-
-        $filter['employees'] = GlobalController::getFilterEmployees();
-        $filter['positions'] = GlobalController::getFilterPosition();
-        $filter['units'] = GlobalController::getFilterUnits();
         
         return response()->json([
             'list' => $dailytemp->total(),

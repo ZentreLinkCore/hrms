@@ -41,11 +41,17 @@ class EmployeeController extends Controller
 
         $employees = $query->paginate(20);
         
-        $position = GlobalController::getFilterPosition();
+        $filter['employees'] = GlobalController::getFilterEmployees();
+        $filter['positions'] = GlobalController::getFilterPosition();
+        $filter['units'] = GlobalController::getFilterUnits();
+
         foreach ($employees as $employee) {
             if (isset($employee->pos_id)) {
-                $employee->position = $position[$employee->pos_id];
+                $values = array_column($filter['positions'], 'value');
+                $index = array_search($employee->pos_id, $values);
+                $employee->position = $filter['positions'][$index]['label'];
             }
+
             if ($employee->status === 1) {
                 $employee->status = 'active';
             } elseif ($employee->status === 2) {
@@ -54,11 +60,7 @@ class EmployeeController extends Controller
                 $employee->status = 'resign';
             }
         }
-
-        $filter['employees'] = GlobalController::getFilterEmployees();
-        $filter['positions'] = GlobalController::getFilterPosition();
-        $filter['units'] = GlobalController::getFilterUnits();
-        
+                
         return response()->json([
             'list' => $employees->total(),
             'employees' => $employees,
@@ -96,7 +98,7 @@ class EmployeeController extends Controller
         // Filter
         $positions = GlobalController::getFilterPosition();
         $classifications = GlobalController::getFilterUnits();
-        $empstat = GlobalController::getFilterEmployeeStatus();
+        $empstatus = GlobalController::getFilterEmployeeStatus();
         $joblvl = GlobalController::getFilterJoblvl();
         $wshift = GlobalController::getFilterShift();
         $site = GlobalController::getFilterSite();
@@ -117,45 +119,63 @@ class EmployeeController extends Controller
         }
 
         if (isset($employee->pos_id)) {
-            $employee->position = $positions[$employee->pos_id];
+            $values = array_column($positions, 'value');
+            $index = array_search($employee->pos_id, $values);
+            $employee->position = $positions[$index]['label'];
         }
 
         if (isset($employee->unit_id)) {
-            $employee->unit = $classifications[$employee->unit_id];
+            $values = array_column($classifications, 'value');
+            $index = array_search($employee->unit_id, $values);
+            $employee->unit = $classifications[$index]['label'];
         }
 
         if (isset($employee->emptype_id)) {
-            $employee->emptype = $empstat[$employee->emptype_id];
+            $values = array_column($empstatus, 'value');
+            $index = array_search($employee->emptype_id, $values);
+            $employee->emptype = $empstatus[$index]['label'];
         }
 
         if (isset($employee->idlvl)) {
-            $employee->joblvltype = $joblvl[$employee->idlvl];
+            $values = array_column($joblvl, 'value');
+            $index = array_search($employee->idlvl, $values);
+            $employee->joblvltype = $joblvl[$index]['label'];
         }
 
         if (isset($employee->laborid)) {
-            $employee->labortype = $laborTypes[$employee->laborid];
+            $values = array_column($laborTypes, 'value');
+            $index = array_search($employee->laborid, $values);
+            $employee->labortype = $laborTypes[$index]['label'];
         }
 
         if (isset($employee->bankid)) {
-            $employee->banktype = $bankTypes[$employee->bankid];
+            $values = array_column($bankTypes, 'value');
+            $index = array_search($employee->bankid, $values);
+            $employee->banktype = $bankTypes[$index]['label'];
         }
 
         if (isset($employee->wshift_id)) {
-            $employee->wshift = $wshift[$employee->wshift_id];
+            $values = array_column($wshift, 'value');
+            $index = array_search($employee->wshift_id, $values);
+            $employee->wshift = $wshift[$index]['label'];
         }
 
         if ($employee->wshifttype_id) {
-            $employee->wshifttype = $shiftTypes[$employee->wshifttype_id];
+            $values = array_column($shiftTypes, 'value');
+            $index = array_search($employee->wshifttype_id, $values);
+            $employee->wshifttype = $shiftTypes[$index]['label'];
         }
 
         if (isset($employee->nationality)) {
-            $employee->nationality_name = $nationality[$employee->nationality];
+            $values = array_column($nationality, 'value');
+            $index = array_search($employee->nationality, $values);
+            $employee->nationality_name = $nationality[$index]['label'];
         }
         
         $options = array(
             'position' => $positions,
             'classification' => $classifications,
-            'empstat' => $empstat,
+            'empstat' => $empstatus,
             'joblvl' => $joblvl,
             'wshift' => $wshift,
             'shifttype' => $shiftTypes,
@@ -209,23 +229,33 @@ class EmployeeController extends Controller
 
         $empmasterlists = $query->paginate($entries);
 
-        $joblvls = GlobalController::getFilterJoblvl();
-        $positions = GlobalController::getFilterPosition();
-        $classifications = GlobalController::getFilterUnits();
-        $emp_stat = GlobalController::getFilterEmployeeStatus();
+        $filter['employees'] = GlobalController::getFilterEmployees();
+        $filter['joblvl'] = GlobalController::getFilterJoblvl();
+        $filter['positions'] = GlobalController::getFilterPosition();
+        $filter['units'] = GlobalController::getFilterUnits();
+        $filter['emptype'] = GlobalController::getFilterEmployeeStatus();
 
         foreach ($empmasterlists as $masterlists) {
             if (isset($masterlists->idlvl)) {
-                $masterlists->joblvl = $joblvls[$masterlists->idlvl];
+                $values = array_column($filter['joblvl'], 'value');
+                $index = array_search($masterlists->idlvl, $values);
+                $masterlists->joblvl = $filter['joblvl'][$index]['label'];
             }
             if (isset($masterlists->pos_id)) {
-                $masterlists->position = $positions[$masterlists->pos_id];
+                $values = array_column($filter['positions'], 'value');
+                $index = array_search($masterlists->pos_id, $values);
+                $masterlists->position = $filter['positions'][$index]['label'];
+
             }
             if (isset($masterlists->unit_id)) {
-                $masterlists->unit = $classifications[$masterlists->unit_id];
+                $values = array_column($filter['units'], 'value');
+                $index = array_search($masterlists->unit_id, $values);
+                $masterlists->unit = $filter['units'][$index]['label'];
             }
             if (isset($masterlists->emptype_id)) {
-                $masterlists->emp_stat = $emp_stat[$masterlists->emptype_id];
+                $values = array_column($filter['emptype'], 'value');
+                $index = array_search($masterlists->emptype_id, $values);
+                $masterlists->emp_stat = $filter['emptype'][$index]['label'];
             }
 
             if ($masterlists->status == 1) {
@@ -236,14 +266,6 @@ class EmployeeController extends Controller
                 $masterlists->acct_stat = 'Resigned';
             }
         }
-
-        // print_r($masterlists);
-
-        $filter['employees'] = GlobalController::getFilterEmployees();
-        $filter['positions'] = GlobalController::getFilterPosition();
-        $filter['units'] = GlobalController::getFilterUnits();
-        $filter['joblvl'] = GlobalController::getFilterJoblvl();
-        $filter['emptype'] = GlobalController::getFilterEmployeeStatus();
     
         return response()->json([
             'list' => $empmasterlists->total(),

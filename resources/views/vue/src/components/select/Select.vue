@@ -1,5 +1,5 @@
 <style scoped>
-.custom-select {
+.select {
     position: relative;
     width: 100%;
     font-family: 'Arial', sans-serif;
@@ -19,7 +19,7 @@
     cursor: pointer;
     transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out;
     color: var(--bs-body-color);
-    word-wrap: normal;
+    white-space: nowrap;
 }
 
 .select-box:hover {
@@ -32,6 +32,12 @@
     align-items: center;
     gap: 5px;
     flex-grow: 1;
+}
+
+.placeholder {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #999;
 }
 
 .tag {
@@ -80,6 +86,7 @@
     box-sizing: border-box;
     border: 1px solid #aaa;
     background-color: var(--bs-body-bg);
+    color: var(--bs-body-color);
 }
 
 .select-search-field:focus {
@@ -130,12 +137,14 @@
     padding-inline: 10px;
     /* white-space: nowrap; */
     z-index: 1;
+    overflow-y: hidden;
 }
 
 .option:hover {
     background-color: #e0f7fa;
     color: #333;
     z-index: 0;
+    pointer-events: auto;
 }
 
 /* Highlight selected option */
@@ -214,7 +223,7 @@
 
 <template>
     <div class="wrapper">
-        <div class="custom-select">
+        <div class="select">
             <div ref="dropdown" class="select-box" :class="{ 'is-invalid' : validateMessage }" @click="handleClick">
                 <span v-if="multiple">
                     <span v-if="selectedLabels.length" class="selected-tags">
@@ -225,7 +234,7 @@
                     </span>
                     <span v-else class="placeholder">{{ placeholder }}</span>
                 </span>
-                <span v-else>
+                <span v-else :class="{ 'placeholder': !selectedLabel }">
                     {{ selectedLabel || placeholder }}
                 </span>
                 <i v-if="selectedLabel" class="mdi mdi-close clear-icon" @click.stop="clearSelection"></i>
@@ -235,13 +244,13 @@
                 <div :class="['options', { 'options-hidden': !isOpen }]">
                     <div class="select-search-input">
                         <input ref="selectInput" class="select-search-field" v-model="searchTerm" type="text"
-                            placeholder="Search..." />
+                            placeholder="Search..." @click.stop="isOpen = true" />
                     </div>
-                    <div class="scrollbar">
-                        <div v-for="([value, label]) in filteredOptions" :key="value" class="option"
-                            :class="{ 'selected-option': isSelected(value) }" @click="selectOption(value, label)">
-                            {{ label }}
-                            <i v-if="isSelected(value)" class="check-icon">✔</i>
+                    <div class="scrollbar" @wheel="handleScroll">
+                        <div v-for="option in filteredOptions" :key="option.value" class="option"
+                            :class="{ 'selected-option': isSelected(option.value) }" @click="selectOption(option.value, option.label)">
+                            {{ option.label }}
+                            <i v-if="isSelected(option.value)" class="check-icon">✔</i>
                         </div>
                         <div v-if="!filteredOptions.length" class="no-options">
                             No Result Found
@@ -290,18 +299,27 @@ const selectedLabels = ref([]);
 const selectedLabel = ref('');
 const selectInput = ref(null);
 const dropdown = ref(null);
-const validateMessage = ref('');
+const validateMessage = ref(props.validate);
 
-const optionsObject = computed(() => (
-    typeof props.options === 'object' && !Array.isArray(props.options)
-        ? props.options
-        : {}
-));
+watch(() => props.validate, (newMessage) => {
+    validateMessage.value = newMessage;
+});
+
+const normalizedOptions = computed(() => {
+    return props.options.map(option => {
+        if (typeof option === 'string') {
+            return { value: option, label: option };
+        } else if (typeof option === 'object') {
+            return { value: option.value, label: option.label };
+        }
+        return { value: option, label: option };
+    });
+});
 
 const filteredOptions = computed(() => {
     const lowerCaseSearchTerm = searchTerm.value.toLowerCase();
-    return Object.entries(optionsObject.value).filter(([_, label]) =>
-        label.toLowerCase().includes(lowerCaseSearchTerm)
+    return normalizedOptions.value.filter(option =>
+        option.label.toLowerCase().includes(lowerCaseSearchTerm)
     );
 });
 
@@ -333,6 +351,7 @@ const selectOption = (value, label) => {
 
     emit('clear-error');
     emit('change', props.modelValue);
+    validateMessage.value = '';
 };
 
 const isSelected = (value) => {
@@ -353,35 +372,34 @@ const clearSelection = () => {
     emit('update:modelValue', props.multiple ? [] : '');
     selectedLabels.value = [];
     selectedLabel.value = '';
-    validateMessage.value = 'Selection cleared!';
+    validateMessage.value = props.validate;
+    isOpen.value = true;
+    nextTick(() => {
+        if (isOpen.value) selectInput.value.focus();
+    });
 };
 
-const validateField = () => {
-    if (!props.modelValue || (Array.isArray(props.modelValue) && !props.modelValue.length)) {
-        validateMessage.value = props.validate;
-    } else {
-        validateMessage.value = '';
+const handleScroll = (event) => {
+    const container = event.currentTarget;
+    const atTop = container.scrollTop === 0;
+    const atBottom = container.scrollTop + container.clientHeight === container.scrollHeight;
+    
+    if ((atTop && event.deltaY < 0) || (atBottom && event.deltaY > 0)) {
+        event.preventDefault();
     }
 };
 
 watch(() => props.modelValue, (newValue) => {
-    validateField();
     if (props.multiple) {
         selectedLabels.value = newValue.length > 0
-            ? Object.entries(optionsObject.value)
-                .filter(([value]) => newValue.some(v => Number(v) === Number(value)))
-                .map(([, label]) => label)
+            ? normalizedOptions.value
+                .filter(option => newValue.some(v => String(v) === String(option.value)))
+                .map(option => option.label)
             : [];
     } else {
-        selectedLabel.value = optionsObject.value[newValue] || '';
+        selectedLabel.value = normalizedOptions.value.find(option => String(option.value) === String(newValue))?.label || '';
     }
 }, { immediate: true });
-
-const handleClickOutside = (event) => {
-    if (dropdown.value && !dropdown.value.contains(event.target)) {
-        isOpen.value = false;
-    }
-};
 
 onMounted(() => {
     document.addEventListener('click', handleClickOutside);
@@ -390,4 +408,11 @@ onMounted(() => {
 onBeforeUnmount(() => {
     document.removeEventListener('click', handleClickOutside);
 });
+
+const handleClickOutside = (event) => {
+    if (dropdown.value && !dropdown.value.contains(event.target)) {
+        isOpen.value = false; // Close the dropdown if clicking outside
+    }
+};
 </script>
+

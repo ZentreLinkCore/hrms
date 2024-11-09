@@ -40,24 +40,28 @@ class ResignedController extends Controller
         $resigned = $query->paginate($perPage);
 
         $joblvl = GlobalController::getFilterJoblvl();
-        $classifications = GlobalController::getFilterUnits();
-        $positions = GlobalController::getFilterPosition();
+        $filter['units'] = GlobalController::getFilterUnits();
+        $filter['positions'] = GlobalController::getFilterPosition();
+        $filter['employees'] = GlobalController::getFilterEmployees();
 
-        foreach($resigned as $resignee) {
-            if (isset($resignee->idlvl)) {
-                $resignee->joblvl = $joblvl[$resignee->idlvl];
+        foreach ($resigned as $resign) {
+            if (isset($resign->idlvl)) {
+                $values = array_column($joblvl, 'value');
+                $index = array_search($resign->idlvl, $values);
+                $resign->joblvl = $joblvl[$index]['label'];
             }
-            if (isset($resignee->unit_id)) {
-                $resignee->bunits = $classifications[$resignee->unit_id];
+            if (isset($resign->unit_id)) {
+                $values = array_column($filter['units'], 'value');
+                $index = array_search($resign->unit_id, $values);
+                $resign->unit = $filter['units'][$index]['label'];
+
             }
-            if (isset($resignee->pos_id)) {
-                $resignee->position = $positions[$resignee->pos_id];
+            if (isset($resign->pos_id)) {
+                $values = array_column($filter['positions'], 'value');
+                $index = array_search($resign->pos_id, $values);
+                $resign->position = $filter['positions'][$index]['label'];
             }
         }
-
-        $filter['employees'] = GlobalController::getFilterResignee();
-        $filter['positions'] = GlobalController::getFilterPosition();
-        $filter['units'] = GlobalController::getFilterUnits();
 
         return response()->json([
             'list' => $resigned->total(),

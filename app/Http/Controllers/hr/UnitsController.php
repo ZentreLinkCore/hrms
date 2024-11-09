@@ -34,24 +34,28 @@ class UnitsController extends Controller
         $bunits = $query->paginate($entries);
 
         $joblvl = GlobalController::getFilterJoblvl();
-        $classifications = GlobalController::getFilterUnits();
-        $positions = GlobalController::getFilterPosition();
+        $filter['units'] = GlobalController::getFilterUnits();
+        $filter['positions'] = GlobalController::getFilterPosition();
+        $filter['employees'] = GlobalController::getFilterEmployees();
 
-        foreach($bunits as $bunit) {
+        foreach ($bunits as $bunit) {
             if (isset($bunit->idlvl)) {
-                $bunit->joblvl = $joblvl[$bunit->idlvl];
+                $values = array_column($joblvl, 'value');
+                $index = array_search($bunit->idlvl, $values);
+                $bunit->joblvl = $joblvl[$index]['label'];
             }
             if (isset($bunit->unit_id)) {
-                $bunit->bunit = $classifications[$bunit->unit_id];
+                $values = array_column($filter['units'], 'value');
+                $index = array_search($bunit->unit_id, $values);
+                $bunit->unit = $filter['units'][$index]['label'];
+
             }
             if (isset($bunit->pos_id)) {
-                $bunit->position = $positions[$bunit->pos_id];
+                $values = array_column($filter['positions'], 'value');
+                $index = array_search($bunit->pos_id, $values);
+                $bunit->position = $filter['positions'][$index]['label'];
             }
         }
-
-        $filter['employees'] = GlobalController::getFilterEmployees();
-        $filter['positions'] = GlobalController::getFilterPosition();
-        $filter['units'] = GlobalController::getFilterUnits();
 
         return response()->json([
             'list' => $bunits->total(),

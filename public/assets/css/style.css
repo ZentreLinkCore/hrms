@@ -6786,7 +6786,6 @@ div.tox .tox-button .badge {
     border-radius: var(--bs-modal-border-radius); */
     box-shadow: var(--bs-modal-box-shadow);
     outline: 0;
-    margin-top: 153px
 }
 
 .modal-backdrop {

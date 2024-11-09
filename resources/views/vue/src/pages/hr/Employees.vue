@@ -120,29 +120,29 @@
                     <div class="row">
                         <div class="col-md-12 mb-3">
                             <div class="form-group">
-                                <custom-select
+                                <Select
                                     :options="filterEmployees" 
                                     v-model="filter.employee"
                                     :placeholder="'Select Employees'">
-                                </custom-select>
+                                </Select>
                             </div>
                         </div>
                         <div class="col-md-6 mb-3">
                             <div class="form-group">
-                                <custom-select
+                                <Select
                                     :options="filterPosition" 
                                     v-model="filter.position"
                                     :placeholder="'Select Position'">
-                                </custom-select>
+                                </Select>
                             </div>
                         </div>
                         <div class="col-md-6 mb-3">
                             <div class="form-group">
-                                <custom-select
+                                <Select
                                     :options="filterUnits" 
                                     v-model="filter.units"
                                     :placeholder="'Select Classification'">
-                                </custom-select>
+                                </Select>
                             </div>
                         </div>
                     </div>
