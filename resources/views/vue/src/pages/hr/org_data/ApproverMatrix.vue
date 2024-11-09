@@ -6,6 +6,10 @@
     border-radius: 50%;
     margin-right: 5px;
 }
+
+.modal-content {
+    margin-top: 150px;
+}
 </style>
 
 <template>
@@ -255,7 +259,7 @@ const filterOptions = ref({
 async function getApproverMatrix(params = {}) {
     isLoading.value = true;
 
-    await axios.get("api/hr/appmatrix/approverMatrix", { params }).then((res) => {
+    await axios.get("api/hr/approverMatrix", { params }).then((res) => {
         data.value = res.data.businessunit;
         filterOptions.value = res.data.filter;
         totalItems.value = res.data.list;

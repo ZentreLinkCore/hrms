@@ -6,6 +6,10 @@
     border-radius: 50%;
     margin-right: 5px;
 }
+
+.modal-content {
+    margin-top: 150px;
+}
 </style>
 
 <template>
@@ -173,7 +177,11 @@
                         <div class="row">
                             <div class="col-sm-12">
                                 <div class="mb-3" style="text-align: center;">
-                                    <input type="text" class="form-control" v-model="add.class_name" :placeholder="'Enter Classification Name'">
+                                    <input type="text"
+                                        class="form-control"
+                                        v-model="add.class_name"
+                                        :placeholder="'Enter Classification Name'"
+                                    />
                                 </div>
                             </div>
                             <div class="col-sm-6">
@@ -448,7 +456,14 @@ const handleAddBusinessUnit = async () => {
     errors.value = Object.fromEntries(fields.map(f => [f, '']));
 
     const valid = fields.every(field => {
-        if (!add.value[field]) errors.value[field] = `${field.charAt(0).toUpperCase() + field.slice(1)} is required.`;
+        if (!add.value[field]) {
+            // Set custom error messages for each field
+            if (field === 'class_name') errors.value[field] = 'Class Name is required.';
+            if (field === 'unittype') errors.value[field] = 'Unit Type is required.';
+            if (field === 'idhead') errors.value[field] = 'Head is required.';
+            if (field === 'units') errors.value[field] = 'Business Unit Under is required.';
+            if (field === 'site') errors.value[field] = 'Site is required.';
+        }
         return !!add.value[field];
     });
 

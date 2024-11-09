@@ -6,6 +6,10 @@
     border-radius: 50%;
     margin-right: 5px;
 }
+
+.modal-content {
+    margin-top: 150px;
+}
 </style>
 
 <template>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\hr;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\global\GlobalController;
+use App\Models\Unit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -73,22 +74,7 @@ class BusinessUnitController extends Controller
     }
 
     public function store(Request $request) {
-        $validator = Validator::make($request->all(), [
-            'class_name' => 'required|string|max:255',
-            'unittype' => 'required|integer|exists:unittype,id',
-            'idhead' => 'nullable|integer|exists:users,id',
-            'units' => 'required|integer',
-            'site' => 'required|integer|exists:site,id',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'message' => $validator->errors()
-            ], 422);
-        }
-
-        $createdBy = auth()->id;
+        $createdBy = auth()->id();
         $ipAddress = $request->ip();
 
         $businessUnitID = DB::table('units')->insertGetId([
@@ -102,7 +88,7 @@ class BusinessUnitController extends Controller
             'updated_at' => now(),
         ]);
 
-        $newbusinessUnit = DB::table('units')->where('id', $businessUnitID)->first();
+        $newbusinessUnit = Unit::where('id', $businessUnitID)->first();
 
         DB::table('translog')->insert([
             'date' => now()->toDateString(),
@@ -144,7 +130,7 @@ class BusinessUnitController extends Controller
             ], 422);
         }
 
-        $createdBy = auth()->id;
+        $createdBy = auth()->id();
         $ipAddress = $request->ip();
 
         $currentData = DB::table('units')->where('id', $request->id)->first();
@@ -246,7 +232,7 @@ class BusinessUnitController extends Controller
             ], 422);
         }
 
-        $createdBy = auth()->id;
+        $createdBy = auth()->id();
         $ipAddress = $request->ip();
 
         $deleted = DB::table('units')->where('id', $request->id)->delete();

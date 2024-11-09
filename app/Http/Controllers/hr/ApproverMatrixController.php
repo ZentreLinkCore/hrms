@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\hr\appmatrix;
+namespace App\Http\Controllers\hr;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\global\GlobalController;
@@ -44,17 +44,11 @@ class ApproverMatrixController extends Controller
         
         $bunit = $query->paginate($entries);
 
-        $site = GlobalController::getFilterSite();
-
         foreach ($bunit as $buniitem) {
             if ($buniitem->status == 1) {
                 $buniitem->statusname = 'Active';
             }else{
                 $buniitem->statusname = 'Disable';
-            }
-
-            if (isset($buniitem->site)) {
-                $buniitem->sitename = $site[$buniitem->site];
             }
         }
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\hr;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\global\GlobalController;
+use App\Models\Preference;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -58,22 +59,7 @@ class PreferencesController extends Controller
     }
 
     public function store(Request $request) {
-        $validator = Validator::make($request->all(), [
-            'code' => 'required|string|max:255',
-            'name' => 'required|string|max:255',
-            'remarks' => 'nullable|string',
-            'measure' => 'required|integer|exists:prefmeasure,id',
-            'value' => 'required|string|max:255',
-        ]);
-    
-        if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'message' => $validator->errors()
-            ], 422);
-        }
-
-        $createdBy = auth()->id;
+        $createdBy = auth()->id();
         $ipAddress = $request->ip();
 
         $measure = DB::table('prefmeasure')->where('id', $request->input('measure'))->first();
@@ -90,7 +76,7 @@ class PreferencesController extends Controller
             'updated_at' => now(),
         ]);
     
-        $newPreference = DB::table('preferences')->where('id', $preferenceId)->first();
+        $newPreference = Preference::where('id', $preferenceId)->first();
 
         $measureName = $measure ? $measure->measure : 'Unknown Measure';
             
@@ -138,7 +124,7 @@ class PreferencesController extends Controller
             ], 422);
         }
 
-        $createdBy = auth()->id;
+        $createdBy = auth()->id();
         $ipAddress = $request->ip();
 
         // Retrieve the current values before update
@@ -247,7 +233,7 @@ class PreferencesController extends Controller
             ], 422);
         }
 
-        $createdBy = auth()->id;
+        $createdBy = auth()->id();
         $ipAddress = $request->ip();
 
         $deleted = DB::table('preferences')->where('id', $request->id)->delete();

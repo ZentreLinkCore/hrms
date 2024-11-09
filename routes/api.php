@@ -20,6 +20,7 @@ use App\Http\Controllers\hr\TranslogController;
 use App\Http\Controllers\hr\PreferencesController;
 use App\Http\Controllers\hr\BusinessUnitController;
 use App\Http\Controllers\hr\PositionController;
+use App\Http\Controllers\hr\ApproverMatrixController;
 use App\Http\Controllers\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -90,5 +91,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/addPosition', [PositionController::class, 'store']); // Add
         Route::post('/updatePosition', [PositionController::class, 'update']); // Update
         Route::post('/deletePosition', [PositionController::class, 'delete']); // Delete
+
+        Route::get('/approverMatrix', [ApproverMatrixController::class, 'index']);
     });
 });
