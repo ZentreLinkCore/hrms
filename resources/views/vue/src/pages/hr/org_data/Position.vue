@@ -1,10 +1,18 @@
 <style scoped>
-.status-circle {
+.status-indicator {
     display: inline-block;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    margin-right: 5px;
+    padding: 5px 10px;
+    border-radius: 15px;
+    color: white;
+    font-weight: bold;
+}
+
+.status-active {
+    background-color: green;
+}
+
+.status-disabled {
+    background-color: red;
 }
 
 .modal-content {
@@ -12,7 +20,7 @@
 }
 
 .table-responsive {
-    height: 1000px;
+    height: 740px;
 }
 
 .action-button {
@@ -54,10 +62,19 @@
 }
 
 .save {
+    color: rgb(234, 241, 234);
   background-color: rgb(48, 198, 48);
 }
 .save::before {
   content: "Save";
+}
+
+.cancel {
+    color: rgb(234, 241, 234);
+  background-color: rgb(232, 97, 63);
+}
+.cancel::before {
+  content: "Cancel";
 }
 
 .edit:hover {
@@ -68,8 +85,13 @@
 }
 
 .delete {
+    color: rgb(232, 97, 63);
+}
+
+.delete:hover {
   background-color: rgb(232, 97, 63);
 }
+
 .delete::before {
   content: "Delete";
 }
@@ -81,6 +103,9 @@
     color: rgb(234, 241, 234);
 }
 .action-buttons a.save:hover i {
+    color: rgb(234, 241, 234);
+}
+.action-buttons a.cancel:hover i {
     color: rgb(234, 241, 234);
 }
 </style>
@@ -167,9 +192,13 @@
                                         </td>
                                         <td>
                                             <div v-if="edit.id !== p.id">
-                                                <span class="status-circle" 
-                                                    :style="{ backgroundColor: getStatusColor(p.statusname) }">
-                                                </span>{{ p.statusname }}
+                                                <span class="status-indicator" 
+                                                    :class="{
+                                                        'status-active': p.statusname === 'Active',
+                                                        'status-disabled': p.statusname === 'Disable'
+                                                    }">
+                                                    {{ p.statusname }}
+                                                </span>
                                             </div>
                                             <div v-else>
                                                 <Select 
@@ -384,16 +413,6 @@ async function getPosition(params = {}) {
     })
 }
 
-function getStatusColor(statusname) {
-    if (statusname === "Active") {
-        return "green";
-    } else if (statusname === "Disable") {
-        return "red";
-    } else {
-        return "gray";
-    }
-}
-
 onMounted(async () => {
     getPosition();
 });
@@ -510,6 +529,12 @@ const savePosition = async () => {
         });
 
         if (response.data.success) {
+            edit.value = {
+                id: '',
+                position: '',
+                units: '',
+                status: ''
+            };
             await getPosition();
             $('#editPosition').modal('hide');
             showAlert('success', 'Success', response.data.message);
