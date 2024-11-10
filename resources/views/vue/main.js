@@ -8,12 +8,11 @@ import FlatPickr from 'vue-flatpickr-component';
 import { PerfectScrollbarPlugin } from 'vue3-perfect-scrollbar';
 import CSelect from '@/src/components/select/CSelect.vue';
 import Pagination from '@/src/components/Pagination.vue';
-import Spinner from "@/src/components/Spinner.vue";
-import VueTheMask from 'vue-the-mask';
+import Spinner from "@/src/components/Preloader/Spinner.vue";
+import Loading from "@/src/components/Preloader/Loading.vue";
 import validate from '@/src/directives/validate.js';
 import PrimeVue from 'primevue/config';
 import Aura from '@primevue/themes/aura';
-import Select2 from 'vue3-select2-component';
 
 const app = createApp(App);
 
@@ -22,7 +21,7 @@ app.component('FlatPickr', FlatPickr);
 app.component('CSelect', CSelect);
 app.component('Pagination', Pagination);
 app.component('Spinner', Spinner);
-app.component('Select2', Select2);
+app.component('Loading', Loading);
 
 app.directive('validate', validate);
 
@@ -36,7 +35,6 @@ app.use(PrimeVue, {
     }
 });
 
-app.use(VueTheMask);
 app.use(router);
 app.use(store);
 app.mount('#app');

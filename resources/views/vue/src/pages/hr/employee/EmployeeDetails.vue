@@ -4,7 +4,7 @@
 
 <template>
     <div class="page-content">
-        <Spinner :isVisible="isLoading"/>
+        <Spinner :isVisible="isSpinner"/>
         <nav class="page-breadcrumb">
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="#">Pages</a></li>
@@ -1257,7 +1257,8 @@
                 </div>
                 <form @submit.prevent="updateBackground">
                     <div class="modal-body">
-                        <div class="mb-2">
+                        <Loading :isVisible="isLoading"/>
+                        <div class="mb-2" v-if="Array.isArray(background.education) && background.education.length > 0">
                             <div class="row" v-for="(form, index) in background.education" :key="index">
                                 <div class="col-md-7 mb-2">
                                     <div class="d-flex">
@@ -1269,6 +1270,7 @@
                                                 dateFormat="yy"
                                                 placeholder="YYYY"
                                                 inputClass="form-control inline-bottom"
+                                                @update:modelValue="handleDateChange(index, 'from')"
                                             />
                                         </div>
                                         <div>
@@ -1279,6 +1281,7 @@
                                                 dateFormat="yy"
                                                 placeholder="YYYY"
                                                 inputClass="form-control inline-bottom"
+                                                @update:modelValue="handleDateChange(index, 'to')"
                                             />
                                         </div>
                                     </div>
@@ -1306,6 +1309,9 @@
                                     <i class="icon-xl mdi mdi-trash-can-outline cursor-pointer text-danger" @click="removeField('update', form.id)"></i>
                                 </div>
                             </div>
+                        </div>
+                        <div class="mb-2" v-else>
+                            <p class="text-center text-muted">No work experience has been added yet.</p>
                         </div>
                     </div>
                     <div class="modal-footer">
@@ -1397,7 +1403,6 @@
 <script setup>
 import { onMounted, ref, computed, watch, reactive } from 'vue';
 import { useRoute, useRouter } from "vue-router";
-import Spinner from "@/src/components/Spinner.vue";
 
 const route = useRoute();
 const router = useRouter();
@@ -1408,7 +1413,8 @@ const isDisabled = ref({
     'id_numbers': true,
 })
 
-const isLoading = ref(true);
+const isSpinner = ref(true);
+const isLoading = ref(false);
 const addrFlag = ref(false);
 const emptyFields = ref([]);
 
@@ -1465,7 +1471,7 @@ async function fetchEmployeeDetails(){
             'status_str': res.data.employee.status_str,
         };
         options.value = res.data.options;
-        isLoading.value = false;
+        isSpinner.value = false;
 
     }, function(error){
         if(error.status === 404){
@@ -1512,7 +1518,7 @@ const changeProfile = async () => {
         text: 'Employee details have been updated!',
         confirmButtonText: 'OK',
     }).then(() => {
-        isLoading.value = true;
+        isSpinner.value = true;
         fetchEmployeeDetails();
         isEditingProfile.value = false;
         selectedFile.value = null;
@@ -1670,7 +1676,7 @@ const onSubmit = async () => {
                         text: 'Employee details have been updated!',
                         confirmButtonText: 'OK',
                     }).then(() => {
-                        isLoading.value = true;
+                        isSpinner.value = true;
                         fetchEmployeeDetails();
                         currentTab.value = res.data.tab;
                         isDisabled.value[res.data.tab] = true;
@@ -1740,7 +1746,7 @@ const updateStatus = async (field) => {
                     text: 'Separation Date is '+confirmed,
                     confirmButtonText: 'OK',
                 }).then(() => {
-                    isLoading.value = true;
+                    isSpinner.value = true;
                     fetchEmployeeDetails();
                 });
             });
@@ -1789,43 +1795,31 @@ const removeField = (form, index) => {
             cancelButtonText: 'Cancel',
         }).then((result) => {
             if (result.isConfirmed) {
+                isLoading.value = true;
                 axios.delete("api/hr/employeeDetails/deleteSchoolBackground/"+index).then((res) => {
-                    fetchEmployeeDetails();
+                    fetchEmployeeDetails().then(() => {
+                        isLoading.value = false;
+                    })
                 });
             }
         });
     }
 };
 
+const handleDateChange = (index, field) => {
+  const selectedDate = formFields[index][field];
+
+  console.log(field);
+
+  if (selectedDate) {
+    const year = selectedDate.getFullYear();
+    formFields[index][field] = year;
+  }
+};
+
 const handleSubmitBackground = async () => {
-
-    let hasError = false;
-
-    const errorMessage = document.querySelector('.error-message');
-    if (errorMessage) {
-        hasError = true;
-    }
-
-    emptyFields.value.forEach((input, index) => {
-        if (input) {
-            input.dispatchEvent(new Event('input'));
-            const errorMessage = input.nextElementSibling;
-            if (errorMessage && errorMessage.classList.contains('error-message')) {
-                hasError = true;
-            }
-        }
-    });
-
-    if (hasError) {
-        Swal.fire({
-            title: 'Warning!',
-            text: 'Please fill in required fields.',
-            icon: 'warning',
-            confirmButtonText: 'OK',
-        });
-        return;
-    }
-    // console.log(formFields);
+    console.log(formFields);
+    
 }
 
 onMounted(async () => {
