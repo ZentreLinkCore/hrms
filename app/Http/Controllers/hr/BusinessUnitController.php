@@ -116,26 +116,6 @@ class BusinessUnitController extends Controller
     }
 
     public function update(Request $request) {
-        $rules = [
-            'id' => 'required|exists:units,id',
-            'unittype' => 'required|numeric',
-            'units' => 'nullable|string|max:255',
-            'idheadname' => 'nullable|string|max:255',
-            'class_name' => 'nullable|string|max:255',
-            'site' => 'nullable|string|max:255',
-            'status' => 'required|numeric'
-        ];
-
-        $validator = Validator::make($request->all(), $rules);
-
-        if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Validation failed',
-                'errors' => $validator->errors()
-            ], 422);
-        }
-
         $createdBy = auth()->id();
         $ipAddress = $request->ip();
 
@@ -226,18 +206,6 @@ class BusinessUnitController extends Controller
     }
 
     public function delete(Request $request) {
-        $validator = Validator::make($request->all(), [
-            'id' => 'required|integer|exists:units,id',
-            'class_name' => 'required|string',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'message' => $validator->errors()->first(),
-            ], 422);
-        }
-
         $createdBy = auth()->id();
         $ipAddress = $request->ip();
 

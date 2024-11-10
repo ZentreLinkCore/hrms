@@ -337,7 +337,7 @@
             <div class="modal-dialog">
                 <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="addBusinessUnitLabel">Add Business Unit</h5>
+                    <h5 class="modal-title" id="addBusinessUnitLabel">Create Business Unit</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
                 </div>
                 <div class="modal-body">
@@ -382,98 +382,12 @@
                     </button>
                     <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="handleAddBusinessUnit">
                         <i class="mdi mdi-plus-thick"></i>
-                        Add
+                        Create
                     </button>
                 </div>
                 </div>
             </div>
         </div>
-
-        <!-- Update Modal -->
-        <!-- <div class="modal fade" id="editBusinessUnit" tabindex="-1" aria-labelledby="editBusinessUnitLabel" aria-hidden="true">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="editBusinessUnitLabel">Update Business Unit</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
-                </div>
-                <div class="modal-body">
-                    <form>
-                        <div class="row">
-                            <div class="col-sm-6">
-                                <div class="mb-3">
-                                    <label for="type">Type</label>
-                                    <Select
-                                        v-model="edit.unittype" 
-                                        :options="filterOptions.unittype" 
-                                        :placeholder="'Select Unit Type'" 
-                                    />
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="mb-3">
-                                    <label for="units">Classification Name</label>
-                                    <input id="units" type="text" class="form-control" v-model="edit.class_name" />
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="mb-3">
-                                    <label for="idheadname">Head</label>
-                                    <Select
-                                        v-model="edit.idhead" 
-                                        :options="filterOptions.empname" 
-                                        :placeholder="'Select Employee'" 
-                                    />
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="mb-3">
-                                    <label for="units">Classification Under</label>
-                                    <Select
-                                        v-model="edit.units" 
-                                        :options="filterOptions.units" 
-                                        :placeholder="'Select Classification'" 
-                                    />
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="mb-3">
-                                    <label for="site">Site</label>
-                                    <Select
-                                        v-model="edit.site" 
-                                        :options="filterOptions.site" 
-                                        :placeholder="'Select Site'" 
-                                    />
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="mb-3">
-                                    <label for="status">Status</label>
-                                    <Select 
-                                        v-model="edit.status"
-                                        :options="[
-                                            {value: 1, label: 'Active'}, 
-                                            {value: 2, label: 'Disable'}]" 
-                                        :placeholder="'Select Status'" 
-                                    />
-                                </div>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-primary btn-icon-text btn-danger" data-bs-dismiss="modal" @click="handleReset">
-                        <i class="mdi mdi-cancel"></i>
-                        Cancel
-                    </button>
-                    <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="saveBusinessUnit">
-                        <i class="mdi mdi-content-save-outline"></i>
-                        Save
-                    </button>
-                </div>
-                </div>
-            </div>
-        </div> -->
 
         <!-- For Print / Export / PDF -->
         <div id="printTable" class="print-only">

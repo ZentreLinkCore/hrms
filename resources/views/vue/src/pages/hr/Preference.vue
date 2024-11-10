@@ -1,10 +1,112 @@
 <style scoped>
-.status-circle {
+.status-indicator {
     display: inline-block;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    margin-right: 5px;
+    padding: 5px 10px;
+    border-radius: 15px;
+    color: white;
+    font-weight: bold;
+}
+
+.status-active {
+    background-color: green;
+}
+
+.status-disabled {
+    background-color: red;
+}
+
+.modal-content {
+    margin-top: 150px;
+}
+
+.table-responsive {
+    height: 740px;
+}
+
+.action-button {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: transparent;
+  border: none;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.164);
+  cursor: pointer;
+  transition: 0.3s;
+  overflow: hidden;
+  position: relative;
+  text-decoration: none !important;
+}
+
+.action-button:hover {
+  width: 90px;
+  border-radius: 50px;
+}
+
+.action-button::before {
+  display: none;
+  color: white;
+  transition: 0.3s;
+  font-size: 2px;
+}
+
+.action-button:hover::before {
+  display: block;
+  padding-right: 10px;
+  font-size: 13px;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.save {
+    color: rgb(234, 241, 234);
+  background-color: rgb(48, 198, 48);
+}
+.save::before {
+  content: "Save";
+}
+
+.cancel {
+    color: rgb(234, 241, 234);
+  background-color: rgb(232, 97, 63);
+}
+.cancel::before {
+  content: "Cancel";
+}
+
+.edit:hover {
+  background-color: rgb(74, 120, 218);
+}
+.edit::before {
+  content: "Edit";
+}
+
+.delete {
+    color: rgb(232, 97, 63);
+}
+
+.delete:hover {
+  background-color: rgb(232, 97, 63);
+}
+
+.delete::before {
+  content: "Delete";
+}
+
+.action-buttons a.edit:hover i {
+    color: rgb(234, 241, 234);
+}
+.action-buttons a.delete:hover i {
+    color: rgb(234, 241, 234);
+}
+.action-buttons a.save:hover i {
+    color: rgb(234, 241, 234);
+}
+.action-buttons a.cancel:hover i {
+    color: rgb(234, 241, 234);
 }
 </style>
 
@@ -59,11 +161,12 @@
                             <table class="table table-hover">
                                 <thead>
                                     <tr>
-                                        <th class="custom-th sticky-column">Code</th>
-                                        <th class="custom-th sticky-column">Description</th>
+                                        <th class="custom-th">Code</th>
+                                        <th class="custom-th">Description</th>
                                         <th class="custom-th">Remarks</th>
                                         <th class="custom-th">Measure</th>
                                         <th class="custom-th">Value</th>
+                                        <th class="custom-th" style="text-align: center;">Status</th>
                                         <th class="custom-th" style="text-align: center;">Actions</th>
                                     </tr>
                                 </thead>
@@ -75,21 +178,72 @@
                                         <td :colspan="columnCount + 1" style="text-align: center">"No Records Found."</td>
                                     </tr>
                                     <tr v-else v-for="p in data.data" :key="p.alias">
-                                        <td class="sticky-column">
-                                            <span class="status-circle" 
-                                                :style="{ backgroundColor: getStatusColor(p.status) }">
-                                            </span>{{ p.alias }}
+                                        <td>
+                                            <div v-if="edit.id !== p.id">{{ p.alias }}</div>
+                                            <div v-else>
+                                                <input type="text" class="form-control" v-model="edit.code">
+                                            </div>
                                         </td>
-                                        <td class="sticky-column">{{ p.prefname }}</td>
-                                        <td>{{ p.remarks }}</td>
-                                        <td>{{ p.measure }}</td>
-                                        <td>{{ p.value }}</td>
+                                        <td>
+                                            <div v-if="edit.id !== p.id">{{ p.prefname }}</div>
+                                            <div v-else>
+                                                <input type="text" class="form-control" v-model="edit.name">
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div v-if="edit.id !== p.id">{{ p.remarks }}</div>
+                                            <div v-else>
+                                                <input type="text" class="form-control" v-model="edit.remarks">
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div v-if="edit.id !== p.id">{{ p.measure }}</div>
+                                            <div v-else>
+                                                <Select id="measure" :options="filterOptions.measure" v-model="edit.measure" />
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div v-if="edit.id !== p.id">{{ p.value }}</div>
+                                            <div v-else>
+                                                <input type="text" class="form-control" v-model="edit.value">
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div v-if="edit.id !== p.id" style="text-align: center;">
+                                                <span class="status-indicator" 
+                                                    :class="{
+                                                        'status-active': p.status === 'Active',
+                                                        'status-disabled': p.status === 'Disable'
+                                                    }">
+                                                    {{ p.status }}
+                                                </span>
+                                            </div>
+                                            <div v-else>
+                                                <Select id="status" 
+                                                    v-model="edit.status"
+                                                    :options="[
+                                                        {value: 0, label: 'Disable'}, 
+                                                        {value: 1, label: 'Active'}]" 
+                                                    :placeholder="'Select Status'"
+                                                />
+                                            </div>
+                                        </td>
                                         <td style="display: flex; justify-content: center; text-align: center; align-items: center;">
                                             <div class="action-buttons">
-                                                <a class="edit" href="javascript:;" @click="editPreference(p)" data-bs-toggle="modal" data-bs-target="#editPreference" title="Update">
+                                                <template v-if="edit.id === p.id">
+                                                    <a class="action-button save" href="javascript:;" @click="savePreference" title="Save">
+                                                        <i class="mdi mdi-check"></i>
+                                                    </a>
+                                                    <a class="action-button cancel" href="javascript:;" @click="cancelEdit" title="Cancel">
+                                                        <i class="mdi mdi-close"></i>
+                                                    </a>
+                                                </template>
+                                                <template v-else>
+                                                    <a class="action-button edit" href="javascript:;" @click="edit.id === p.id ? savePreference() : editPreference(p)" title="Update">
                                                     <i class="mdi mdi-pencil"></i>
                                                 </a>
-                                                <a class="delete" href="javascript:;" @click="deletePreference(p)" title="Delete"><i class="mdi mdi-delete"></i></a>
+                                                <a class="action-button delete" href="javascript:;" @click="deletePreference(p)" title="Delete"><i class="mdi mdi-delete"></i></a>
+                                                </template>
                                             </div>
                                         </td>
                                     </tr>
@@ -218,76 +372,6 @@
             </div>
         </div>
 
-        <!-- Update Modal -->
-        <div class="modal fade" id="editPreference" tabindex="-1" aria-labelledby="editPreferenceLabel" aria-hidden="true">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="editPreferenceLabel">Update Preferences</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
-                </div>
-                <div class="modal-body">
-                    <form>
-                        <div class="row">
-                            <div class="col-sm-6">
-                                <div class="mb-3">
-                                    <label for="code">Code</label>
-                                    <input id="code" type="text" class="form-control" v-model="edit.code">
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="mb-3">
-                                    <label for="name">Name</label>
-                                    <input id="name" type="text" class="form-control" v-model="edit.name">
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="mb-3">
-                                    <label for="remarks">Remarks</label>
-                                    <input id="remarks" type="text" class="form-control" v-model="edit.remarks">
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="mb-3">
-                                    <label for="value">Value</label>
-                                    <input id="value" type="text" class="form-control" v-model="edit.value" />
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="mb-3">
-                                    <label for="measure">Measure</label>
-                                    <Select id="measure" :options="filterOptions.measure" v-model="edit.measure" />
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="mb-3">
-                                    <label for="status">Status</label>
-                                    <Select id="status" 
-                                        v-model="edit.status"
-                                        :options="[
-                                            {value: 0, label: 'Disable'}, 
-                                            {value: 1, label: 'Active'}]" 
-                                        :placeholder="'Select Status'"
-                                    />
-                                </div>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-primary btn-icon-text btn-danger" data-bs-dismiss="modal" @click="handleReset">
-                        <i class="mdi mdi-cancel"></i>
-                        Cancel
-                    </button>
-                    <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="savePreference">
-                        <i class="mdi mdi-content-save-outline"></i>
-                        Save
-                    </button>
-                </div>
-                </div>
-            </div>
-        </div>
-
         <!-- For Print / Export / PDF -->
         <div id="printTable" class="print-only">
             <div style="font-family: Verdana, Geneva, Tahoma, sans-serif; border-bottom: 2px solid black;">
@@ -387,16 +471,6 @@ async function getPreference(params = {}) {
     })
 }
 
-function getStatusColor(statusname) {
-    if (statusname === "Active") {
-        return "green";
-    } else if (statusname === "Disable") {
-        return "red";
-    } else {
-        return "gray";
-    }
-}
-
 onMounted(async () => {
     getPreference();
 });
@@ -485,7 +559,11 @@ async function updateEntries(entries) {
     await getPreference(urlData);
 }
 
+let originalData = {};
+
 const editPreference = (preference) => {
+    originalData = { ...preference };
+
     edit.value.id = preference.id;
     edit.value.code = preference.alias;
     edit.value.name = preference.prefname;
@@ -493,8 +571,18 @@ const editPreference = (preference) => {
     edit.value.measure = preference.idmeasure;
     edit.value.value = preference.value;
     edit.value.status = preference.flags;
+};
 
-    console.log(preference);
+const cancelEdit = () => {
+    edit.value = {
+        id: '',
+        code: '',
+        name: '',
+        remarks: '',
+        measure: '',
+        value: '',
+        status: ''
+    };
 };
 
 const savePreference = async () => {
@@ -510,6 +598,15 @@ const savePreference = async () => {
         });
 
         if (response.data.success) {
+            edit.value = {
+                id: '',
+                code: '',
+                name: '',
+                remarks: '',
+                measure: '',
+                value: '',
+                status: ''
+            };
             await getPreference();
             $('#editPreference').modal('hide');
             showAlert('success', 'Preferences Updated', response.data.message);

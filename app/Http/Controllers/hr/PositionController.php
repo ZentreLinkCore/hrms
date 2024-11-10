@@ -95,23 +95,6 @@ class PositionController extends Controller
     }
 
     public function update(Request $request) {
-        $rules = [
-            'id' => 'required|exists:positions,id',
-            'position' => 'required|string|max:255',
-            'units' => 'nullable|numeric',
-            'status' => 'required|numeric'
-        ];
-        
-        $validator = Validator::make($request->all(), $rules);
-
-        if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Validation failed',
-                'errors' => $validator->errors()
-            ], 422);
-        }
-
         $createdBy = auth()->id();
         $ipAddress = $request->ip();
 
@@ -178,18 +161,6 @@ class PositionController extends Controller
     }
 
     public function delete(Request $request) {
-        $validator = Validator::make($request->all(), [
-            'id' => 'required|integer|exists:positions,id',
-            'position' => 'required|string',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'message' => $validator->errors()->first(),
-            ], 422);
-        }
-
         $createdBy = auth()->id();
         $ipAddress = $request->ip();
 

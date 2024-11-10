@@ -109,26 +109,6 @@ class PreferencesController extends Controller
     }
 
     public function update(Request $request) {
-        $rules = [
-            'id' => 'required|exists:preferences,id',
-            'code' => 'required|string|max:255',
-            'name' => 'required|string|max:255',
-            'remarks' => 'nullable|string|max:255',
-            'measure' => 'nullable|string|max:255',
-            'value' => 'nullable|numeric',
-            'status' => 'required|numeric'
-        ];
-
-        $validator = Validator::make($request->all(), $rules);
-
-        if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Validation failed',
-                'errors' => $validator->errors()
-            ], 422);
-        }
-
         $createdBy = auth()->id();
         $ipAddress = $request->ip();
 
@@ -226,18 +206,6 @@ class PreferencesController extends Controller
     }
 
     public function delete(Request $request) {
-        $validator = Validator::make($request->all(), [
-            'id' => 'required|integer|exists:preferences,id',
-            'name' => 'required|string',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'message' => $validator->errors()->first(),
-            ], 422);
-        }
-
         $createdBy = auth()->id();
         $ipAddress = $request->ip();
 
