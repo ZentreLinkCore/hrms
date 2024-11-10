@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('accountdiscipaction', function (Blueprint $table) {
             $table->id();
-            $table->integer('userid')->index('idx_discipaction_userid');
+            $table->integer('idacct')->index('idx_discipaction_idacct');
             $table->string('discip_action');
             $table->string('penalty');
             $table->date('sdate')->nullable();

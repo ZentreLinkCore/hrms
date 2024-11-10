@@ -15,7 +15,7 @@ class LicensesSeeder extends Seeder
     {
         DB::table('licenses')->insert([
             [
-                'userid' => '2',
+                'idacct' => '2',
                 'type' => fake()->randomElement([
                     'Passport', 
                     'Driving License', 
@@ -28,7 +28,7 @@ class LicensesSeeder extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '2',
+                'idacct' => '2',
                 'type' => fake()->randomElement([
                     'Passport', 
                     'Driving License', 
@@ -41,7 +41,7 @@ class LicensesSeeder extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '3',
+                'idacct' => '3',
                 'type' => fake()->randomElement([
                     'Passport', 
                     'Driving License', 
@@ -54,7 +54,7 @@ class LicensesSeeder extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '3',
+                'idacct' => '3',
                 'type' => fake()->randomElement([
                     'Passport', 
                     'Driving License', 
@@ -67,7 +67,7 @@ class LicensesSeeder extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '4',
+                'idacct' => '4',
                 'type' => fake()->randomElement([
                     'Passport', 
                     'Driving License', 
@@ -80,7 +80,7 @@ class LicensesSeeder extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '4',
+                'idacct' => '4',
                 'type' => fake()->randomElement([
                     'Passport', 
                     'Driving License', 
@@ -93,7 +93,7 @@ class LicensesSeeder extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '5',
+                'idacct' => '5',
                 'type' => fake()->randomElement([
                     'Passport', 
                     'Driving License', 
@@ -106,7 +106,7 @@ class LicensesSeeder extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '5',
+                'idacct' => '5',
                 'type' => fake()->randomElement([
                     'Passport', 
                     'Driving License', 
@@ -119,7 +119,7 @@ class LicensesSeeder extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '6',
+                'idacct' => '6',
                 'type' => fake()->randomElement([
                     'Passport', 
                     'Driving License', 
@@ -132,7 +132,7 @@ class LicensesSeeder extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '6',
+                'idacct' => '6',
                 'type' => fake()->randomElement([
                     'Passport', 
                     'Driving License', 
@@ -145,7 +145,7 @@ class LicensesSeeder extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '7',
+                'idacct' => '7',
                 'type' => fake()->randomElement([
                     'Passport', 
                     'Driving License', 
@@ -158,7 +158,7 @@ class LicensesSeeder extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '7',
+                'idacct' => '7',
                 'type' => fake()->randomElement([
                     'Passport', 
                     'Driving License', 
@@ -171,7 +171,7 @@ class LicensesSeeder extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '8',
+                'idacct' => '8',
                 'type' => fake()->randomElement([
                     'Passport', 
                     'Driving License', 
@@ -184,7 +184,7 @@ class LicensesSeeder extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '8',
+                'idacct' => '8',
                 'type' => fake()->randomElement([
                     'Passport', 
                     'Driving License', 
@@ -197,7 +197,7 @@ class LicensesSeeder extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '9',
+                'idacct' => '9',
                 'type' => fake()->randomElement([
                     'Passport', 
                     'Driving License', 
@@ -210,7 +210,7 @@ class LicensesSeeder extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '9',
+                'idacct' => '9',
                 'type' => fake()->randomElement([
                     'Passport', 
                     'Driving License', 
@@ -223,7 +223,7 @@ class LicensesSeeder extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '10',
+                'idacct' => '10',
                 'type' => fake()->randomElement([
                     'Passport', 
                     'Driving License', 
@@ -236,7 +236,7 @@ class LicensesSeeder extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '10',
+                'idacct' => '10',
                 'type' => fake()->randomElement([
                     'Passport', 
                     'Driving License', 
@@ -249,7 +249,7 @@ class LicensesSeeder extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '11',
+                'idacct' => '11',
                 'type' => fake()->randomElement([
                     'Passport', 
                     'Driving License', 
@@ -262,7 +262,7 @@ class LicensesSeeder extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '11',
+                'idacct' => '11',
                 'type' => fake()->randomElement([
                     'Passport', 
                     'Driving License', 
@@ -275,7 +275,7 @@ class LicensesSeeder extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '12',
+                'idacct' => '12',
                 'type' => fake()->randomElement([
                     'Passport', 
                     'Driving License', 
@@ -288,7 +288,7 @@ class LicensesSeeder extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '12',
+                'idacct' => '12',
                 'type' => fake()->randomElement([
                     'Passport', 
                     'Driving License', 

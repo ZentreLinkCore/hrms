@@ -124,17 +124,17 @@
                         <div class="row">
                             <div class="col-sm-12">
                                 <div class="mb-3">
-                                    <Select :options="filterOptions.units" v-model="filter.units" :placeholder="'Select Classification'" />
+                                    <CSelect :options="filterOptions.units" v-model="filter.units" :placeholder="'Select Classification'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <Select :options="filterOptions.unittype" v-model="filter.unittype" :placeholder="'Select Type'" />
+                                    <CSelect :options="filterOptions.unittype" v-model="filter.unittype" :placeholder="'Select Type'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <Select 
+                                    <CSelect 
                                         v-model="filter.status"
                                         :options="[
                                             {value: 1, label: 'Active'}, 
@@ -178,22 +178,22 @@
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3" style="text-align: center;">
-                                    <Select :options="filterOptions.unittype" v-model="add.unittype" :placeholder="'Enter Unit Type'" />
+                                    <CSelect :options="filterOptions.unittype" v-model="add.unittype" :placeholder="'Enter Unit Type'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <Select :options="filterOptions.empname" v-model="add.idhead" :placeholder="'Enter Head'" />
+                                    <CSelect :options="filterOptions.empname" v-model="add.idhead" :placeholder="'Enter Head'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <Select id="units" :options="filterOptions.units" v-model="add.units" :placeholder="'Enter Classification Under'" />
+                                    <CSelect id="units" :options="filterOptions.units" v-model="add.units" :placeholder="'Enter Classification Under'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3" style="text-align: center;">
-                                    <Select id="site" :options="filterOptions.site" v-model="add.site" :placeholder="'Enter Site'" />
+                                    <CSelect id="site" :options="filterOptions.site" v-model="add.site" :placeholder="'Enter Site'" />
                                 </div>
                             </div>
                         </div>
@@ -227,7 +227,7 @@
                             <div class="col-sm-6">
                                 <div class="mb-3">
                                     <label for="type">Type</label>
-                                    <Select
+                                    <CSelect
                                         v-model="edit.unittype" 
                                         :options="filterOptions.unittype" 
                                         :placeholder="'Select Unit Type'" 
@@ -243,7 +243,7 @@
                             <div class="col-sm-6">
                                 <div class="mb-3">
                                     <label for="idheadname">Head</label>
-                                    <Select
+                                    <CSelect
                                         v-model="edit.idhead" 
                                         :options="filterOptions.empname" 
                                         :placeholder="'Select Employee'" 
@@ -253,7 +253,7 @@
                             <div class="col-sm-6">
                                 <div class="mb-3">
                                     <label for="units">Classification Under</label>
-                                    <Select
+                                    <CSelect
                                         v-model="edit.units" 
                                         :options="filterOptions.units" 
                                         :placeholder="'Select Classification'" 
@@ -263,7 +263,7 @@
                             <div class="col-sm-6">
                                 <div class="mb-3">
                                     <label for="site">Site</label>
-                                    <Select
+                                    <CSelect
                                         v-model="edit.site" 
                                         :options="filterOptions.site" 
                                         :placeholder="'Select Site'" 
@@ -273,7 +273,7 @@
                             <div class="col-sm-6">
                                 <div class="mb-3">
                                     <label for="status">Status</label>
-                                    <Select 
+                                    <CSelect 
                                         v-model="edit.status"
                                         :options="[
                                             {value: 1, label: 'Active'}, 

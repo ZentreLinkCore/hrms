@@ -21,14 +21,14 @@ class DisciplinaryActionController extends Controller
 
         $seletedColumns = ['id', 'empid', 'fullname'];
 
-        $query = DB::table('vw_users_details')
+        $query = DB::table('vw_accounts_details')
                 ->select($seletedColumns)
                 ->where('id', '!=', 1)
                 ->orderBy('fullname', 'asc')
                 ->whereExists(function ($subquery) use ($type, $from, $to) {
                     $subquery->select(DB::raw(1))
                              ->from('accountdiscipaction')
-                             ->whereColumn('accountdiscipaction.userid', 'vw_users_details.id');
+                             ->whereColumn('accountdiscipaction.idacct', 'vw_accounts_details.id');
                              if (isset($type)) {
                                 $subquery->where('accountdiscipaction.discip_action', 'like', "%{$type}%");
                              };

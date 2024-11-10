@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AccountJob;
-use App\Models\User;
+use App\Models\Account;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -13,7 +13,7 @@ class AuthController extends Controller
 {
     public function register(Request $request) {        
         $validator = Validator::make($request->all(),[
-            'email' => ['unique:'.User::class],
+            'email' => ['unique:'.Account::class],
         ]);
         
         if($validator->fails()){
@@ -29,7 +29,7 @@ class AuthController extends Controller
                 $newEmpID = '00000';
             }
 
-            $users = User::create([
+            $account = Account::create([
                 'empid'=>$newEmpID,
                 'fname'=>$request->fname,
                 'lname'=>$request->lname,
@@ -38,10 +38,10 @@ class AuthController extends Controller
                 'role_access'=>2,
             ]);
             
-            if(!empty($users)){
-                $lastInsertedId = $users->id;
+            if(!empty($account)){
+                $lastInsertedId = $account->id;
                 AccountJob::create([
-                    'userid' => $lastInsertedId,
+                    'idacct' => $lastInsertedId,
                 ]);   
             }else{
                 return response()->json([
@@ -50,13 +50,13 @@ class AuthController extends Controller
                 ], 500);
             }
 
-            $token = $users->createToken($users->email.'_Token')->plainTextToken;
+            $token = $account->createToken($account->email.'_Token')->plainTextToken;
 
             return response()->json([
                 'status' => 200,
-                'email' => $users->email,
+                'email' => $account->email,
                 'token' => $token,
-                'role' => $users->role_access,
+                'role' => $account->role_access,
                 'message' => 'Registered Successfully',
             ], 200);
         }
@@ -73,21 +73,21 @@ class AuthController extends Controller
                 'validation_errors'=>$validator->messages(),
             ], 422);
         }else{
-            $users = User::where('email', $request->email)->first();
+            $account = Account::where('email', $request->email)->first();
             
-            if(!$users || !Hash::check($request->password, $users->password)) {
+            if(!$account || !Hash::check($request->password, $account->password)) {
                 return response()->json([
                     'status'=>401,
                     'message'=>'Invalid Credentials',
                 ], 401);
             }else{
-                $token = $users->createToken($users->email.'_Token')->plainTextToken;
+                $token = $account->createToken($account->email.'_Token')->plainTextToken;
 
                 return response()->json([
                     'status' => 200,
-                    'email' => $users->email,
+                    'email' => $account->email,
                     'token' => $token,
-                    'role' => $users->role_access,
+                    'role' => $account->role_access,
                     'message' => 'Logged In Successfully',
                 ], 200);
             }
@@ -104,7 +104,7 @@ class AuthController extends Controller
     }
 
     private function getLastEmpid(){
-        $lastEmpid = User::max('empid');
+        $lastEmpid = Account::max('empid');
         return $lastEmpid;
     }
 }

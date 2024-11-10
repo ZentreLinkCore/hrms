@@ -19,7 +19,7 @@ class DailyTemperatureController extends Controller
         $entries = $request->input('entries', 10);
 
         $query = DB::table('timesheet as ts')
-                ->leftJoin('vw_users_details as u', 'ts.userid', '=', 'u.id')
+                ->leftJoin('vw_accounts_details as u', 'ts.idacct', '=', 'u.id')
                 ->select('u.empid', 'u.fullname', 'u.unit_id', 'ts.date', 'ts.temp', 'u.pos_id')
                 ->where('u.id', '!=', 1)
                 ->orderBy('fullname', 'asc');

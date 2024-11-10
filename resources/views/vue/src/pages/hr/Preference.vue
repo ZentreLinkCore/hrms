@@ -158,12 +158,12 @@
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <Select :options="filterOptions.measure" v-model="filter.measure" :placeholder="'Select Measure'" />
+                                    <CSelect :options="filterOptions.measure" v-model="filter.measure" :placeholder="'Select Measure'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <Select id="status" 
+                                    <CSelect id="status" 
                                         v-model="filter.status"
                                         :options="[
                                             {value: 0, label: 'Disable'}, 
@@ -217,7 +217,7 @@
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <Select :options="filterOptions.measure" v-model="add.measure" :placeholder="'Select Measure'" />
+                                    <CSelect :options="filterOptions.measure" v-model="add.measure" :placeholder="'Select Measure'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
@@ -280,13 +280,13 @@
                             <div class="col-sm-6">
                                 <div class="mb-3">
                                     <label for="measure">Measure</label>
-                                    <Select id="measure" :options="filterOptions.measure" v-model="edit.measure" />
+                                    <CSelect id="measure" :options="filterOptions.measure" v-model="edit.measure" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
                                     <label for="status">Status</label>
-                                    <Select id="status" 
+                                    <CSelect id="status" 
                                         v-model="edit.status"
                                         :options="[
                                             {value: 0, label: 'Disable'}, 

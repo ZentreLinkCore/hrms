@@ -254,6 +254,10 @@
     scrollbar-color: #007BFF transparent;
 }
 
+.p-datepicker-panel {
+    z-index: 9999 !important;
+}
+
 @keyframes shake {
     0% { transform: translateX(0); }
     25% { transform: translateX(-5px); }

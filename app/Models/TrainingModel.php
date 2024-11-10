@@ -12,7 +12,7 @@ class TrainingModel extends Model
     protected $table = 'trainings_or_exam';
 
     protected $fillable = [
-        'userid',
+        'idacct',
         'date',
         'issueorg',
         'description',
@@ -21,7 +21,7 @@ class TrainingModel extends Model
     ];
 
     public static function training($id){
-        $training = self::where('userid', $id)->where('type', 'training')->get();
+        $training = self::where('idacct', $id)->where('type', 'training')->get();
 
         $data = [];
         foreach($training as $item){

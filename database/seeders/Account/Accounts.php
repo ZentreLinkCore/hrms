@@ -1,21 +1,21 @@
 <?php
 
-namespace Database\Seeders\User;
+namespace Database\Seeders\Account;
 
 use App\Models\AccountJob;
-use App\Models\User;
+use App\Models\Account;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
-class Users extends Seeder
+class Accounts extends Seeder
 {
     /**
      * Run the database seeds.
      */
     public function run(): void
     {
-        $softdev = User::create([
+        $softdev = Account::create([
             'empid' => 'softdev',
             'fname' => 'Software',
             'lname' => 'Developer',
@@ -60,12 +60,12 @@ class Users extends Seeder
         ]);
 
         AccountJob::create([
-            'userid' => $softdev->id,
+            'idacct' => $softdev->id,
             'posid' => 84,
             'unitid' => 26,
         ]);
 
-        $user00005 = User::create([
+        $account00005 = Account::create([
                 'empid' => '00005',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -108,7 +108,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00005->id,
+            'idacct' => $account00005->id,
             'posid' => 9,
             'unitid' => 10,
             'joblvlid' => 5,
@@ -120,7 +120,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00022 = User::create([
+        $account00022 = Account::create([
                 'empid' => '00022',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -163,7 +163,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00022->id,
+            'idacct' => $account00022->id,
             'posid' => 19,
             'unitid' => 6,
             'joblvlid' => 5,
@@ -175,7 +175,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00037 = User::create([
+        $account00037 = Account::create([
                 'empid' => '00037',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -218,7 +218,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00037->id,
+            'idacct' => $account00037->id,
             'posid' => 36,
             'unitid' => 22,
             'joblvlid' => 7,
@@ -230,7 +230,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00048 = User::create([
+        $account00048 = Account::create([
                 'empid' => '00048',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -273,7 +273,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00048->id,
+            'idacct' => $account00048->id,
             'posid' => 48,
             'unitid' => 13,
             'joblvlid' => 8,
@@ -285,7 +285,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00054 = User::create([
+        $account00054 = Account::create([
                 'empid' => '00054',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -328,7 +328,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00054->id,
+            'idacct' => $account00054->id,
             'posid' => 22,
             'unitid' => 24,
             'joblvlid' => 7,
@@ -340,7 +340,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00067 = User::create([
+        $account00067 = Account::create([
                 'empid' => '00067',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -383,7 +383,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00067->id,
+            'idacct' => $account00067->id,
             'posid' => 83,
             'unitid' => 12,
             'joblvlid' => 5,
@@ -395,7 +395,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00071 = User::create([
+        $account00071 = Account::create([
                 'empid' => '00071',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -438,7 +438,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00071->id,
+            'idacct' => $account00071->id,
             'posid' => 15,
             'unitid' => 16,
             'joblvlid' => 8,
@@ -450,7 +450,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00091 = User::create([
+        $account00091 = Account::create([
                 'empid' => '00091',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -493,7 +493,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00091->id,
+            'idacct' => $account00091->id,
             'posid' => 54,
             'unitid' => 25,
             'joblvlid' => 5,
@@ -505,7 +505,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00093 = User::create([
+        $account00093 = Account::create([
                 'empid' => '00093',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -548,7 +548,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00093->id,
+            'idacct' => $account00093->id,
             'posid' => 14,
             'unitid' => 20,
             'joblvlid' => 7,
@@ -560,7 +560,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00097 = User::create([
+        $account00097 = Account::create([
                 'empid' => '00097',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -603,7 +603,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00097->id,
+            'idacct' => $account00097->id,
             'posid' => 50,
             'unitid' => 3,
             'joblvlid' => 8,
@@ -615,7 +615,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00102 = User::create([
+        $account00102 = Account::create([
                 'empid' => '00102',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -658,7 +658,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00102->id,
+            'idacct' => $account00102->id,
             'posid' => 53,
             'unitid' => 25,
             'joblvlid' => 5,
@@ -670,7 +670,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00106 = User::create([
+        $account00106 = Account::create([
                 'empid' => '00106',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -713,7 +713,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00106->id,
+            'idacct' => $account00106->id,
             'posid' => 8,
             'unitid' => 9,
             'joblvlid' => 4,
@@ -725,7 +725,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00111 = User::create([
+        $account00111 = Account::create([
                 'empid' => '00111',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -768,7 +768,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00111->id,
+            'idacct' => $account00111->id,
             'posid' => 25,
             'unitid' => 25,
             'joblvlid' => 7,
@@ -780,7 +780,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00115 = User::create([
+        $account00115 = Account::create([
                 'empid' => '00115',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -823,7 +823,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00115->id,
+            'idacct' => $account00115->id,
             'posid' => 45,
             'unitid' => 2,
             'joblvlid' => 7,
@@ -835,7 +835,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00120 = User::create([
+        $account00120 = Account::create([
                 'empid' => '00120',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -878,7 +878,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00120->id,
+            'idacct' => $account00120->id,
             'posid' => 1,
             'unitid' => 24,
             'joblvlid' => 8,
@@ -890,7 +890,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00133 = User::create([
+        $account00133 = Account::create([
                 'empid' => '00133',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -933,7 +933,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00133->id,
+            'idacct' => $account00133->id,
             'posid' => 5,
             'unitid' => 4,
             'joblvlid' => 5,
@@ -945,7 +945,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00135 = User::create([
+        $account00135 = Account::create([
                 'empid' => '00135',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -988,7 +988,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00135->id,
+            'idacct' => $account00135->id,
             'posid' => 18,
             'unitid' => 25,
             'joblvlid' => 7,
@@ -1000,7 +1000,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00138 = User::create([
+        $account00138 = Account::create([
                 'empid' => '00138',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -1043,7 +1043,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00138->id,
+            'idacct' => $account00138->id,
             'posid' => 63,
             'unitid' => 4,
             'joblvlid' => 6,
@@ -1055,7 +1055,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00146 = User::create([
+        $account00146 = Account::create([
                 'empid' => '00146',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -1098,7 +1098,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00146->id,
+            'idacct' => $account00146->id,
             'posid' => 1,
             'unitid' => 24,
             'joblvlid' => 8,
@@ -1110,7 +1110,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00149 = User::create([
+        $account00149 = Account::create([
                 'empid' => '00149',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -1153,7 +1153,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00149->id,
+            'idacct' => $account00149->id,
             'posid' => 35,
             'unitid' => 14,
             'joblvlid' => 5,
@@ -1165,7 +1165,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00157 = User::create([
+        $account00157 = Account::create([
                 'empid' => '00157',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -1208,7 +1208,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00157->id,
+            'idacct' => $account00157->id,
             'posid' => 16,
             'unitid' => 12,
             'joblvlid' => 6,
@@ -1220,7 +1220,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00158 = User::create([
+        $account00158 = Account::create([
                 'empid' => '00158',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -1263,7 +1263,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00158->id,
+            'idacct' => $account00158->id,
             'posid' => 45,
             'unitid' => 2,
             'joblvlid' => 7,
@@ -1275,7 +1275,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00162 = User::create([
+        $account00162 = Account::create([
                 'empid' => '00162',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -1318,7 +1318,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00162->id,
+            'idacct' => $account00162->id,
             'posid' => 33,
             'unitid' => 2,
             'joblvlid' => 4,
@@ -1330,7 +1330,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00164 = User::create([
+        $account00164 = Account::create([
                 'empid' => '00164',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -1373,7 +1373,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00164->id,
+            'idacct' => $account00164->id,
             'posid' => 45,
             'unitid' => 2,
             'joblvlid' => 7,
@@ -1385,7 +1385,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00176 = User::create([
+        $account00176 = Account::create([
                 'empid' => '00176',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -1428,7 +1428,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00176->id,
+            'idacct' => $account00176->id,
             'posid' => 40,
             'unitid' => 9,
             'joblvlid' => 4,
@@ -1440,7 +1440,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00180 = User::create([
+        $account00180 = Account::create([
                 'empid' => '00180',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -1483,7 +1483,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00180->id,
+            'idacct' => $account00180->id,
             'posid' => 72,
             'unitid' => 2,
             'joblvlid' => 5,
@@ -1495,7 +1495,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00183 = User::create([
+        $account00183 = Account::create([
                 'empid' => '00183',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -1538,7 +1538,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00183->id,
+            'idacct' => $account00183->id,
             'posid' => 38,
             'unitid' => 6,
             'joblvlid' => 7,
@@ -1550,7 +1550,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00184 = User::create([
+        $account00184 = Account::create([
                 'empid' => '00184',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -1593,7 +1593,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00184->id,
+            'idacct' => $account00184->id,
             'posid' => 6,
             'unitid' => 23,
             'joblvlid' => 6,
@@ -1605,7 +1605,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00191 = User::create([
+        $account00191 = Account::create([
                 'empid' => '00191',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -1648,7 +1648,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00191->id,
+            'idacct' => $account00191->id,
             'posid' => 29,
             'unitid' => 4,
             'joblvlid' => 7,
@@ -1660,7 +1660,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00193 = User::create([
+        $account00193 = Account::create([
                 'empid' => '00193',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -1703,7 +1703,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00193->id,
+            'idacct' => $account00193->id,
             'posid' => 16,
             'unitid' => 27,
             'joblvlid' => 6,
@@ -1715,7 +1715,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00194 = User::create([
+        $account00194 = Account::create([
                 'empid' => '00194',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -1758,7 +1758,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00194->id,
+            'idacct' => $account00194->id,
             'posid' => 18,
             'unitid' => 25,
             'joblvlid' => 7,
@@ -1770,7 +1770,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00198 = User::create([
+        $account00198 = Account::create([
                 'empid' => '00198',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -1813,7 +1813,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00198->id,
+            'idacct' => $account00198->id,
             'posid' => 37,
             'unitid' => 6,
             'joblvlid' => 7,
@@ -1825,7 +1825,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00200 = User::create([
+        $account00200 = Account::create([
                 'empid' => '00200',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -1868,7 +1868,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00200->id,
+            'idacct' => $account00200->id,
             'posid' => 3,
             'unitid' => 10,
             'joblvlid' => 3,
@@ -1880,7 +1880,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00207 = User::create([
+        $account00207 = Account::create([
                 'empid' => '00207',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -1923,7 +1923,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00207->id,
+            'idacct' => $account00207->id,
             'posid' => 2,
             'unitid' => 6,
             'joblvlid' => 3,
@@ -1935,7 +1935,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00212 = User::create([
+        $account00212 = Account::create([
                 'empid' => '00212',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -1978,7 +1978,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00212->id,
+            'idacct' => $account00212->id,
             'posid' => 49,
             'unitid' => 10,
             'joblvlid' => 4,
@@ -1990,7 +1990,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00215 = User::create([
+        $account00215 = Account::create([
                 'empid' => '00215',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -2033,7 +2033,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00215->id,
+            'idacct' => $account00215->id,
             'posid' => 56,
             'unitid' => 6,
             'joblvlid' => 8,
@@ -2045,7 +2045,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00220 = User::create([
+        $account00220 = Account::create([
                 'empid' => '00220',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -2088,7 +2088,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00220->id,
+            'idacct' => $account00220->id,
             'posid' => 83,
             'unitid' => 6,
             'joblvlid' => 6,
@@ -2100,7 +2100,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00226 = User::create([
+        $account00226 = Account::create([
                 'empid' => '00226',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -2143,7 +2143,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00226->id,
+            'idacct' => $account00226->id,
             'posid' => 24,
             'unitid' => 25,
             'joblvlid' => 7,
@@ -2155,7 +2155,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00228 = User::create([
+        $account00228 = Account::create([
                 'empid' => '00228',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -2198,7 +2198,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00228->id,
+            'idacct' => $account00228->id,
             'posid' => 4,
             'unitid' => 12,
             'joblvlid' => 3,
@@ -2210,7 +2210,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00235 = User::create([
+        $account00235 = Account::create([
                 'empid' => '00235',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -2253,7 +2253,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00235->id,
+            'idacct' => $account00235->id,
             'posid' => 24,
             'unitid' => 25,
             'joblvlid' => 7,
@@ -2265,7 +2265,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00236 = User::create([
+        $account00236 = Account::create([
                 'empid' => '00236',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -2308,7 +2308,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00236->id,
+            'idacct' => $account00236->id,
             'posid' => 48,
             'unitid' => 13,
             'joblvlid' => 8,
@@ -2320,7 +2320,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00237 = User::create([
+        $account00237 = Account::create([
                 'empid' => '00237',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -2363,7 +2363,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00237->id,
+            'idacct' => $account00237->id,
             'posid' => 41,
             'unitid' => 5,
             'joblvlid' => 1,
@@ -2375,7 +2375,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00242 = User::create([
+        $account00242 = Account::create([
                 'empid' => '00242',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -2418,7 +2418,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00242->id,
+            'idacct' => $account00242->id,
             'posid' => 48,
             'unitid' => 13,
             'joblvlid' => 8,
@@ -2430,7 +2430,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00244 = User::create([
+        $account00244 = Account::create([
                 'empid' => '00244',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -2473,7 +2473,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00244->id,
+            'idacct' => $account00244->id,
             'posid' => 59,
             'unitid' => 11,
             'joblvlid' => 4,
@@ -2485,7 +2485,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00245 = User::create([
+        $account00245 = Account::create([
                 'empid' => '00245',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -2528,7 +2528,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00245->id,
+            'idacct' => $account00245->id,
             'posid' => 16,
             'unitid' => 12,
             'joblvlid' => 6,
@@ -2540,7 +2540,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00248 = User::create([
+        $account00248 = Account::create([
                 'empid' => '00248',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -2583,7 +2583,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00248->id,
+            'idacct' => $account00248->id,
             'posid' => 82,
             'unitid' => 12,
             'joblvlid' => 4,
@@ -2595,7 +2595,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00250 = User::create([
+        $account00250 = Account::create([
                 'empid' => '00250',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -2638,7 +2638,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00250->id,
+            'idacct' => $account00250->id,
             'posid' => 73,
             'unitid' => 6,
             'joblvlid' => 4,
@@ -2650,7 +2650,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00254 = User::create([
+        $account00254 = Account::create([
                 'empid' => '00254',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -2693,7 +2693,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00254->id,
+            'idacct' => $account00254->id,
             'posid' => 36,
             'unitid' => 8,
             'joblvlid' => 7,
@@ -2705,7 +2705,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00258 = User::create([
+        $account00258 = Account::create([
                 'empid' => '00258',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -2748,7 +2748,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00258->id,
+            'idacct' => $account00258->id,
             'posid' => 62,
             'unitid' => 13,
             'joblvlid' => 4,
@@ -2760,7 +2760,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00263 = User::create([
+        $account00263 = Account::create([
                 'empid' => '00263',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -2803,7 +2803,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00263->id,
+            'idacct' => $account00263->id,
             'posid' => 47,
             'unitid' => 26,
             'joblvlid' => 7,
@@ -2815,7 +2815,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00268 = User::create([
+        $account00268 = Account::create([
                 'empid' => '00268',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -2858,7 +2858,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00268->id,
+            'idacct' => $account00268->id,
             'posid' => 58,
             'unitid' => 21,
             'joblvlid' => 7,
@@ -2870,7 +2870,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00272 = User::create([
+        $account00272 = Account::create([
                 'empid' => '00272',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -2913,7 +2913,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00272->id,
+            'idacct' => $account00272->id,
             'posid' => 1,
             'unitid' => 24,
             'joblvlid' => 8,
@@ -2925,7 +2925,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00275 = User::create([
+        $account00275 = Account::create([
                 'empid' => '00275',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -2968,7 +2968,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00275->id,
+            'idacct' => $account00275->id,
             'posid' => 45,
             'unitid' => 2,
             'joblvlid' => 7,
@@ -2980,7 +2980,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00276 = User::create([
+        $account00276 = Account::create([
                 'empid' => '00276',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -3023,7 +3023,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00276->id,
+            'idacct' => $account00276->id,
             'posid' => 43,
             'unitid' => 9,
             'joblvlid' => 8,
@@ -3035,7 +3035,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00277 = User::create([
+        $account00277 = Account::create([
                 'empid' => '00277',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -3078,7 +3078,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00277->id,
+            'idacct' => $account00277->id,
             'posid' => 42,
             'unitid' => 9,
             'joblvlid' => 8,
@@ -3090,7 +3090,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00281 = User::create([
+        $account00281 = Account::create([
                 'empid' => '00281',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -3133,7 +3133,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00281->id,
+            'idacct' => $account00281->id,
             'posid' => 15,
             'unitid' => 16,
             'joblvlid' => 8,
@@ -3145,7 +3145,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00282 = User::create([
+        $account00282 = Account::create([
                 'empid' => '00282',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -3188,7 +3188,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00282->id,
+            'idacct' => $account00282->id,
             'posid' => 15,
             'unitid' => 8,
             'joblvlid' => 8,
@@ -3200,7 +3200,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00283 = User::create([
+        $account00283 = Account::create([
                 'empid' => '00283',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -3243,7 +3243,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00283->id,
+            'idacct' => $account00283->id,
             'posid' => 36,
             'unitid' => 19,
             'joblvlid' => 7,
@@ -3255,7 +3255,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00286 = User::create([
+        $account00286 = Account::create([
                 'empid' => '00286',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -3298,7 +3298,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00286->id,
+            'idacct' => $account00286->id,
             'posid' => 61,
             'unitid' => 12,
             'joblvlid' => 6,
@@ -3310,7 +3310,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00287 = User::create([
+        $account00287 = Account::create([
                 'empid' => '00287',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -3353,7 +3353,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00287->id,
+            'idacct' => $account00287->id,
             'posid' => 24,
             'unitid' => 25,
             'joblvlid' => 7,
@@ -3365,7 +3365,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00288 = User::create([
+        $account00288 = Account::create([
                 'empid' => '00288',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -3408,7 +3408,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00288->id,
+            'idacct' => $account00288->id,
             'posid' => 66,
             'unitid' => 9,
             'joblvlid' => 7,
@@ -3420,7 +3420,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00289 = User::create([
+        $account00289 = Account::create([
                 'empid' => '00289',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -3463,7 +3463,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00289->id,
+            'idacct' => $account00289->id,
             'posid' => 26,
             'unitid' => 15,
             'joblvlid' => 7,
@@ -3475,7 +3475,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00290 = User::create([
+        $account00290 = Account::create([
                 'empid' => '00290',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -3518,7 +3518,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00290->id,
+            'idacct' => $account00290->id,
             'posid' => 52,
             'unitid' => 15,
             'joblvlid' => 7,
@@ -3530,7 +3530,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00293 = User::create([
+        $account00293 = Account::create([
                 'empid' => '00293',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -3573,7 +3573,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00293->id,
+            'idacct' => $account00293->id,
             'posid' => 64,
             'unitid' => 2,
             'joblvlid' => 8,
@@ -3585,7 +3585,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00294 = User::create([
+        $account00294 = Account::create([
                 'empid' => '00294',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -3628,7 +3628,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00294->id,
+            'idacct' => $account00294->id,
             'posid' => 60,
             'unitid' => 12,
             'joblvlid' => 8,
@@ -3640,7 +3640,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00296 = User::create([
+        $account00296 = Account::create([
                 'empid' => '00296',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -3683,7 +3683,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00296->id,
+            'idacct' => $account00296->id,
             'posid' => 55,
             'unitid' => 7,
             'joblvlid' => 8,
@@ -3695,7 +3695,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00299 = User::create([
+        $account00299 = Account::create([
                 'empid' => '00299',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -3738,7 +3738,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00299->id,
+            'idacct' => $account00299->id,
             'posid' => 61,
             'unitid' => 12,
             'joblvlid' => 6,
@@ -3750,7 +3750,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00301 = User::create([
+        $account00301 = Account::create([
                 'empid' => '00301',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -3793,7 +3793,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00301->id,
+            'idacct' => $account00301->id,
             'posid' => 40,
             'unitid' => 9,
             'joblvlid' => 4,
@@ -3805,7 +3805,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00302 = User::create([
+        $account00302 = Account::create([
                 'empid' => '00302',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -3848,7 +3848,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00302->id,
+            'idacct' => $account00302->id,
             'posid' => 69,
             'unitid' => 12,
             'joblvlid' => 7,
@@ -3860,7 +3860,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00304 = User::create([
+        $account00304 = Account::create([
                 'empid' => '00304',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -3903,7 +3903,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00304->id,
+            'idacct' => $account00304->id,
             'posid' => 27,
             'unitid' => 15,
             'joblvlid' => 4,
@@ -3915,7 +3915,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00305 = User::create([
+        $account00305 = Account::create([
                 'empid' => '00305',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -3958,7 +3958,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00305->id,
+            'idacct' => $account00305->id,
             'posid' => 45,
             'unitid' => 2,
             'joblvlid' => 7,
@@ -3970,7 +3970,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00306 = User::create([
+        $account00306 = Account::create([
                 'empid' => '00306',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -4013,7 +4013,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00306->id,
+            'idacct' => $account00306->id,
             'posid' => 12,
             'unitid' => 13,
             'joblvlid' => 5,
@@ -4025,7 +4025,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00309 = User::create([
+        $account00309 = Account::create([
                 'empid' => '00309',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -4068,7 +4068,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00309->id,
+            'idacct' => $account00309->id,
             'posid' => 31,
             'unitid' => 4,
             'joblvlid' => 4,
@@ -4080,7 +4080,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00310 = User::create([
+        $account00310 = Account::create([
                 'empid' => '00310',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -4123,7 +4123,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00310->id,
+            'idacct' => $account00310->id,
             'posid' => 43,
             'unitid' => 9,
             'joblvlid' => 8,
@@ -4135,7 +4135,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00311 = User::create([
+        $account00311 = Account::create([
                 'empid' => '00311',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -4178,7 +4178,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00311->id,
+            'idacct' => $account00311->id,
             'posid' => 29,
             'unitid' => 4,
             'joblvlid' => 7,
@@ -4190,7 +4190,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00313 = User::create([
+        $account00313 = Account::create([
                 'empid' => '00313',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -4233,7 +4233,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00313->id,
+            'idacct' => $account00313->id,
             'posid' => 57,
             'unitid' => 21,
             'joblvlid' => 8,
@@ -4245,7 +4245,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00314 = User::create([
+        $account00314 = Account::create([
                 'empid' => '00314',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -4288,7 +4288,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00314->id,
+            'idacct' => $account00314->id,
             'posid' => 30,
             'unitid' => 9,
             'joblvlid' => 5,
@@ -4300,7 +4300,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00315 = User::create([
+        $account00315 = Account::create([
                 'empid' => '00315',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -4343,7 +4343,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00315->id,
+            'idacct' => $account00315->id,
             'posid' => 43,
             'unitid' => 9,
             'joblvlid' => 8,
@@ -4355,7 +4355,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00316 = User::create([
+        $account00316 = Account::create([
                 'empid' => '00316',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -4398,7 +4398,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00316->id,
+            'idacct' => $account00316->id,
             'posid' => 42,
             'unitid' => 9,
             'joblvlid' => 8,
@@ -4410,7 +4410,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00317 = User::create([
+        $account00317 = Account::create([
                 'empid' => '00317',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -4453,7 +4453,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00317->id,
+            'idacct' => $account00317->id,
             'posid' => 57,
             'unitid' => 21,
             'joblvlid' => 8,
@@ -4465,7 +4465,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00318 = User::create([
+        $account00318 = Account::create([
                 'empid' => '00318',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -4508,7 +4508,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00318->id,
+            'idacct' => $account00318->id,
             'posid' => 30,
             'unitid' => 9,
             'joblvlid' => 5,
@@ -4520,7 +4520,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00319 = User::create([
+        $account00319 = Account::create([
                 'empid' => '00319',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -4563,7 +4563,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00319->id,
+            'idacct' => $account00319->id,
             'posid' => 28,
             'unitid' => 12,
             'joblvlid' => 4,
@@ -4575,7 +4575,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00320 = User::create([
+        $account00320 = Account::create([
                 'empid' => '00320',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -4618,7 +4618,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00320->id,
+            'idacct' => $account00320->id,
             'posid' => 43,
             'unitid' => 9,
             'joblvlid' => 8,
@@ -4630,7 +4630,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00321 = User::create([
+        $account00321 = Account::create([
                 'empid' => '00321',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -4673,7 +4673,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00321->id,
+            'idacct' => $account00321->id,
             'posid' => 46,
             'unitid' => 6,
             'joblvlid' => 7,
@@ -4685,7 +4685,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00322 = User::create([
+        $account00322 = Account::create([
                 'empid' => '00322',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -4728,7 +4728,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00322->id,
+            'idacct' => $account00322->id,
             'posid' => 21,
             'unitid' => 25,
             'joblvlid' => 8,
@@ -4740,7 +4740,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00323 = User::create([
+        $account00323 = Account::create([
                 'empid' => '00323',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -4783,7 +4783,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00323->id,
+            'idacct' => $account00323->id,
             'posid' => 81,
             'unitid' => 7,
             'joblvlid' => 4,
@@ -4795,7 +4795,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00324 = User::create([
+        $account00324 = Account::create([
                 'empid' => '00324',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -4838,7 +4838,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00324->id,
+            'idacct' => $account00324->id,
             'posid' => 71,
             'unitid' => 26,
             'joblvlid' => 4,
@@ -4850,7 +4850,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00325 = User::create([
+        $account00325 = Account::create([
                 'empid' => '00325',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -4893,7 +4893,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00325->id,
+            'idacct' => $account00325->id,
             'posid' => 20,
             'unitid' => 18,
             'joblvlid' => 4,
@@ -4905,7 +4905,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00326 = User::create([
+        $account00326 = Account::create([
                 'empid' => '00326',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -4948,7 +4948,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00326->id,
+            'idacct' => $account00326->id,
             'posid' => 34,
             'unitid' => 8,
             'joblvlid' => 4,
@@ -4960,7 +4960,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00327 = User::create([
+        $account00327 = Account::create([
                 'empid' => '00327',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -5003,7 +5003,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00327->id,
+            'idacct' => $account00327->id,
             'posid' => 59,
             'unitid' => 12,
             'joblvlid' => 4,
@@ -5015,7 +5015,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00328 = User::create([
+        $account00328 = Account::create([
                 'empid' => '00328',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -5058,7 +5058,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00328->id,
+            'idacct' => $account00328->id,
             'posid' => 17,
             'unitid' => 12,
             'joblvlid' => 8,
@@ -5070,7 +5070,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00329 = User::create([
+        $account00329 = Account::create([
                 'empid' => '00329',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -5113,7 +5113,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00329->id,
+            'idacct' => $account00329->id,
             'posid' => 21,
             'unitid' => 25,
             'joblvlid' => 8,
@@ -5125,7 +5125,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00330 = User::create([
+        $account00330 = Account::create([
                 'empid' => '00330',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -5168,7 +5168,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00330->id,
+            'idacct' => $account00330->id,
             'posid' => 15,
             'unitid' => 17,
             'joblvlid' => 8,
@@ -5180,7 +5180,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00331 = User::create([
+        $account00331 = Account::create([
                 'empid' => '00331',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -5223,7 +5223,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00331->id,
+            'idacct' => $account00331->id,
             'posid' => 46,
             'unitid' => 6,
             'joblvlid' => 7,
@@ -5235,7 +5235,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00332 = User::create([
+        $account00332 = Account::create([
                 'empid' => '00332',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -5278,7 +5278,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00332->id,
+            'idacct' => $account00332->id,
             'posid' => 18,
             'unitid' => 25,
             'joblvlid' => 7,
@@ -5290,7 +5290,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00333 = User::create([
+        $account00333 = Account::create([
                 'empid' => '00333',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -5333,7 +5333,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00333->id,
+            'idacct' => $account00333->id,
             'posid' => 74,
             'unitid' => 24,
             'joblvlid' => 8,
@@ -5345,7 +5345,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00334 = User::create([
+        $account00334 = Account::create([
                 'empid' => '00334',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -5388,7 +5388,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00334->id,
+            'idacct' => $account00334->id,
             'posid' => 74,
             'unitid' => 24,
             'joblvlid' => 8,
@@ -5400,7 +5400,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00335 = User::create([
+        $account00335 = Account::create([
                 'empid' => '00335',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -5443,7 +5443,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00335->id,
+            'idacct' => $account00335->id,
             'posid' => 30,
             'unitid' => 9,
             'joblvlid' => 5,
@@ -5455,7 +5455,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00336 = User::create([
+        $account00336 = Account::create([
                 'empid' => '00336',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -5498,7 +5498,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00336->id,
+            'idacct' => $account00336->id,
             'posid' => 75,
             'unitid' => 6,
             'joblvlid' => 6,
@@ -5510,7 +5510,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00337 = User::create([
+        $account00337 = Account::create([
                 'empid' => '00337',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -5553,7 +5553,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00337->id,
+            'idacct' => $account00337->id,
             'posid' => 30,
             'unitid' => 9,
             'joblvlid' => 5,
@@ -5565,7 +5565,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00338 = User::create([
+        $account00338 = Account::create([
                 'empid' => '00338',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -5608,7 +5608,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00338->id,
+            'idacct' => $account00338->id,
             'posid' => 76,
             'unitid' => 7,
             'joblvlid' => 7,
@@ -5620,7 +5620,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00339 = User::create([
+        $account00339 = Account::create([
                 'empid' => '00339',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -5663,7 +5663,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00339->id,
+            'idacct' => $account00339->id,
             'posid' => 43,
             'unitid' => 9,
             'joblvlid' => 8,
@@ -5675,7 +5675,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00340 = User::create([
+        $account00340 = Account::create([
                 'empid' => '00340',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -5718,7 +5718,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00340->id,
+            'idacct' => $account00340->id,
             'posid' => 43,
             'unitid' => 9,
             'joblvlid' => 8,
@@ -5730,7 +5730,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00341 = User::create([
+        $account00341 = Account::create([
                 'empid' => '00341',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -5773,7 +5773,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00341->id,
+            'idacct' => $account00341->id,
             'posid' => 77,
             'unitid' => 28,
             'joblvlid' => 8,
@@ -5785,7 +5785,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00342 = User::create([
+        $account00342 = Account::create([
                 'empid' => '00342',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -5828,7 +5828,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00342->id,
+            'idacct' => $account00342->id,
             'posid' => 79,
             'unitid' => 4,
             'joblvlid' => 4,
@@ -5840,7 +5840,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00343 = User::create([
+        $account00343 = Account::create([
                 'empid' => '00343',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -5883,7 +5883,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00343->id,
+            'idacct' => $account00343->id,
             'posid' => 78,
             'unitid' => 14,
             'joblvlid' => 3,
@@ -5895,7 +5895,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00344 = User::create([
+        $account00344 = Account::create([
                 'empid' => '00344',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -5938,7 +5938,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00344->id,
+            'idacct' => $account00344->id,
             'posid' => 80,
             'unitid' => 4,
             'joblvlid' => 8,
@@ -5950,7 +5950,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00345 = User::create([
+        $account00345 = Account::create([
                 'empid' => '00345',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -5993,7 +5993,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00345->id,
+            'idacct' => $account00345->id,
             'posid' => 80,
             'unitid' => 4,
             'joblvlid' => 8,
@@ -6005,7 +6005,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00346 = User::create([
+        $account00346 = Account::create([
                 'empid' => '00346',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -6048,7 +6048,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00346->id,
+            'idacct' => $account00346->id,
             'posid' => 80,
             'unitid' => 4,
             'joblvlid' => 8,
@@ -6060,7 +6060,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00347 = User::create([
+        $account00347 = Account::create([
                 'empid' => '00347',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -6103,7 +6103,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00347->id,
+            'idacct' => $account00347->id,
             'posid' => 50,
             'unitid' => 3,
             'joblvlid' => 8,
@@ -6115,7 +6115,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00349 = User::create([
+        $account00349 = Account::create([
                 'empid' => '00349',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -6158,7 +6158,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00349->id,
+            'idacct' => $account00349->id,
             'posid' => 30,
             'unitid' => 9,
             'joblvlid' => 5,
@@ -6170,7 +6170,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00348 = User::create([
+        $account00348 = Account::create([
                 'empid' => '00348',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -6213,7 +6213,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00348->id,
+            'idacct' => $account00348->id,
             'posid' => 30,
             'unitid' => 9,
             'joblvlid' => 5,
@@ -6225,7 +6225,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00352 = User::create([
+        $account00352 = Account::create([
                 'empid' => '00352',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -6268,7 +6268,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00352->id,
+            'idacct' => $account00352->id,
             'posid' => 15,
             'unitid' => 19,
             'joblvlid' => 8,
@@ -6280,7 +6280,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00351 = User::create([
+        $account00351 = Account::create([
                 'empid' => '00351',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -6323,7 +6323,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00351->id,
+            'idacct' => $account00351->id,
             'posid' => 29,
             'unitid' => 4,
             'joblvlid' => 7,
@@ -6335,7 +6335,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00350 = User::create([
+        $account00350 = Account::create([
                 'empid' => '00350',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -6378,7 +6378,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00350->id,
+            'idacct' => $account00350->id,
             'posid' => 46,
             'unitid' => 6,
             'joblvlid' => 7,
@@ -6390,7 +6390,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00353 = User::create([
+        $account00353 = Account::create([
                 'empid' => '00353',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -6433,7 +6433,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00353->id,
+            'idacct' => $account00353->id,
             'posid' => 42,
             'unitid' => 18,
             'joblvlid' => 8,
@@ -6445,7 +6445,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00354 = User::create([
+        $account00354 = Account::create([
                 'empid' => '00354',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -6488,7 +6488,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00354->id,
+            'idacct' => $account00354->id,
             'posid' => 46,
             'unitid' => 6,
             'joblvlid' => 7,
@@ -6500,7 +6500,7 @@ class Users extends Seeder
             'rdate' => $hdate->modify('+' . fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
-        $user00355 = User::create([
+        $account00355 = Account::create([
                 'empid' => '00355',
                 'fname' => $firstName = fake()->firstName(),
                 'lname' => $lastName = fake()->lastName(),
@@ -6543,7 +6543,7 @@ class Users extends Seeder
 
         $hdate = fake()->dateTimeBetween('2014-01-01', '2024-01-01');
         AccountJob::create([
-            'userid' => $user00355->id,
+            'idacct' => $account00355->id,
             'posid' => 57,
             'unitid' => 11,
             'joblvlid' => 8,

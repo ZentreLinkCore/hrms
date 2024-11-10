@@ -4,7 +4,7 @@ namespace Database\Seeders;
 
 
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use App\Models\User;
+use App\Models\Account;
 use Database\Seeders\Access\AccType;
 use Database\Seeders\Accounjob\UpdateWshift;
 use Database\Seeders\Classification\Units;
@@ -20,7 +20,7 @@ use Database\Seeders\EmployeeStatus\EmployeeStatus;
 use Database\Seeders\Joblvl\Joblvl;
 use Database\Seeders\Position\Position;
 use Database\Seeders\Shift\Shift;
-use Database\Seeders\User\Users;
+use Database\Seeders\Account\Accounts;
 use Database\Seeders\Labor\Labortype;
 use Database\Seeders\PayGroup\PayGroup;
 use Database\Seeders\Timesheet\Timesheet;
@@ -41,7 +41,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        // Account::factory(10)->create();
 
         $this->call([
             AccType::class,
@@ -50,7 +50,7 @@ class DatabaseSeeder extends Seeder
             EmployeeStatus::class,
             Joblvl::class,
             Position::class,
-            Users::class,
+            Accounts::class,
             Shift::class,
             Company::class,
             Industry::class,

@@ -23,7 +23,7 @@ class BusinessUnitController extends Controller
         $query = DB::table('units as u')
                 ->leftJoin('unittype as ut', 'u.unittype', '=', 'ut.id')
                 ->leftJoin('site as s', 'u.site', '=', 's.id')
-                ->leftJoin('users as us', 'u.idhead', '=', 'us.id')
+                ->leftJoin('accounts as us', 'u.idhead', '=', 'us.id')
                 ->select($selectedColumns, 'u.idhead')
                 ->where('u.idhead', '!=', 0)
                 ->orderBy('u.id', 'asc');
@@ -76,7 +76,7 @@ class BusinessUnitController extends Controller
         $validator = Validator::make($request->all(), [
             'class_name' => 'required|string|max:255',
             'unittype' => 'required|integer|exists:unittype,id',
-            'idhead' => 'nullable|integer|exists:users,id',
+            'idhead' => 'nullable|integer|exists:accounts,id',
             'units' => 'required|integer',
             'site' => 'required|integer|exists:site,id',
         ]);
@@ -163,11 +163,11 @@ class BusinessUnitController extends Controller
                 'action' => 'Business Unit Name "' . $request->class_name . '" Updated.'
             ],
             'idhead' => [
-                'current' => DB::table('users')
+                'current' => DB::table('accounts')
                             ->where('id', $currentData->idhead)
                             ->selectRaw("CONCAT(fname, ' ', LEFT(mname, 1), '. ', lname)")
                             ->value('CONCAT(fname, \' \', LEFT(mname, 1), \'. \', lname)') ?? 'Unknown Head Name',
-                'new' => DB::table('users')
+                'new' => DB::table('accounts')
                         ->where('id', $request->idhead)
                         ->selectRaw("CONCAT(fname, ' ', LEFT(mname, 1), '. ', lname)")
                         ->value('CONCAT(fname, \' \', LEFT(mname, 1), \'. \', lname)') ?? 'Unknown Head Name',

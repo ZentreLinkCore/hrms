@@ -17,7 +17,7 @@ class Timesheet extends Seeder
         DB::table('timesheet')->insert([
             [
                 'temp' => fake()->randomFloat(2, 36.5, 38.5),
-                'userid' => 2,
+                'idacct' => 2,
                 'day' => Carbon::now()->subDay()->format('l'),
                 'date' => now()->subDay(),
                 'idshift' => 86,
@@ -51,7 +51,7 @@ class Timesheet extends Seeder
             ],
             [
                 'temp' => fake()->randomFloat(2, 36.5, 38.5),
-                'userid' => 2,
+                'idacct' => 2,
                 'day' => Carbon::now()->format('l'),
                 'date' => now(),
                 'idshift' => 86,

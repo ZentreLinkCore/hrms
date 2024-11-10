@@ -120,12 +120,12 @@
                         <div class="row">
                             <div class="col-sm-6">
                                 <div class="mb-3" style="text-align: center;">
-                                    <Select :options="filterOptions.position" v-model="filter.position" :placeholder="'Select Position'" />
+                                    <CSelect :options="filterOptions.position" v-model="filter.position" :placeholder="'Select Position'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <Select 
+                                    <CSelect 
                                         v-model="edit.status"
                                         :options="[
                                             {value: 1, label: 'Active'}, 
@@ -169,7 +169,7 @@
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <Select :options="filterOptions.units" v-model="add.units" :placeholder="'Enter Business Unit'" />
+                                    <CSelect :options="filterOptions.units" v-model="add.units" :placeholder="'Enter Business Unit'" />
                                 </div>
                             </div>
                         </div>
@@ -209,7 +209,7 @@
                             <div class="col-sm-4">
                                 <div class="mb-3">
                                     <label for="idheadname">Status</label>
-                                    <Select 
+                                    <CSelect 
                                         v-model="edit.status"
                                         :options="[
                                             {value: 1, label: 'Active'}, 
@@ -221,7 +221,7 @@
                             <div class="col-sm-8">
                                 <div class="mb-3">
                                     <label for="units">position</label>
-                                    <Select :options="filterOptions.units" v-model="edit.units" />
+                                    <CSelect :options="filterOptions.units" v-model="edit.units" />
                                 </div>
                             </div>
                         </div>

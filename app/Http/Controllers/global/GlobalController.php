@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\global;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
+use App\Models\Account;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -11,9 +11,9 @@ use Illuminate\Support\Facades\DB;
 class GlobalController extends Controller
 {
     public static function portalAccess(){
-        $user = User::where('id', Auth::id())->first();
+        $account = Account::where('id', Auth::id())->first();
 
-        if (isset($user->role_access)) {
+        if (isset($account->role_access)) {
             $access = DB::table('accesstype')
             ->select('id',
                      'employees_portal_access',
@@ -23,7 +23,7 @@ class GlobalController extends Controller
                      'payroll_portal_access',
                      'adm_portal_access',
                      DB::raw('(SELECT MAX(id) FROM accesstype) AS last_id'))
-            ->where('id', $user->role_access)
+            ->where('id', $account->role_access)
             ->first();
         };
 
@@ -56,7 +56,7 @@ class GlobalController extends Controller
     
     // For Search/Filtering
     public static function getFilterEmployees() {
-        $employees = DB::table('vw_users_details')
+        $employees = DB::table('vw_accounts_details')
                       ->select('id', 'empid', 'fullname')
                       ->where('id', '!=', 1)
                       ->get();
@@ -75,7 +75,7 @@ class GlobalController extends Controller
     }
 
     public static function getFilterEmpname() {
-        $empname = DB::table('users')
+        $empname = DB::table('accounts')
                       ->select('id', DB::raw("CONCAT(fname, ' ', LEFT(mname, 1), '. ', lname) AS empname"))
                       ->where('id', '!=', 1)
                       ->get();
