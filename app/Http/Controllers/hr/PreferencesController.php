@@ -25,6 +25,14 @@ class PreferencesController extends Controller
                 ->select($selectedColumns)
                 ->orderBy('p.id', 'asc');
 
+        if (isset($status)) {
+            // gamit para filtering
+            $query->where('p.flags', '=', $status);
+        } else {
+            // default
+            $query->where('p.flags', '=', 1);
+        }
+
         if (isset($description)) {
             $query->where('p.prefname', 'like', "%{$description}%");
         }
@@ -33,9 +41,6 @@ class PreferencesController extends Controller
         }
         if (isset($measure)) {
             $query->where('p.idmeasure', '=', $measure);
-        }
-        if (isset($status)) {
-            $query->where('p.flags', '=', $status);
         }
 
         $pref = $query->paginate($entries);

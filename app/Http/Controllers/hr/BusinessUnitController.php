@@ -63,6 +63,12 @@ class BusinessUnitController extends Controller
                 $index = array_search($buniitem->site, $values);
                 $buniitem->sitename = $filter['site'][$index]['label'];
             }
+
+            if (isset($buniitem->idunder)) {
+                $values = array_column($filter['units'], 'value');
+                $index = array_search($buniitem->idunder, $values);
+                $buniitem->undername = $filter['units'][$index]['label'];
+            }
         }
 
         return response()->json([

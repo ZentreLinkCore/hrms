@@ -1,6 +1,10 @@
 <style scoped>
-.modal-content {
-    margin-top: 150px;
+.status-circle {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 5px;
 }
 </style>
 
@@ -71,7 +75,11 @@
                                         <td :colspan="columnCount + 1" style="text-align: center">"No Records Found."</td>
                                     </tr>
                                     <tr v-else v-for="p in data.data" :key="p.alias">
-                                        <td class="sticky-column">{{ p.alias }}</td>
+                                        <td class="sticky-column">
+                                            <span class="status-circle" 
+                                                :style="{ backgroundColor: getStatusColor(p.status) }">
+                                            </span>{{ p.alias }}
+                                        </td>
                                         <td class="sticky-column">{{ p.prefname }}</td>
                                         <td>{{ p.remarks }}</td>
                                         <td>{{ p.measure }}</td>
@@ -377,6 +385,16 @@ async function getPreference(params = {}) {
         $("#searchFilter").modal("hide");
         isLoading.value = false;
     })
+}
+
+function getStatusColor(statusname) {
+    if (statusname === "Active") {
+        return "green";
+    } else if (statusname === "Disable") {
+        return "red";
+    } else {
+        return "gray";
+    }
 }
 
 onMounted(async () => {

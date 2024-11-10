@@ -15,6 +15,7 @@ class Preference extends Model
         'alias',
         'prefname',
         'idmeasure',
+        'remarks',
         'value',
         'createdby',
         'flags'
