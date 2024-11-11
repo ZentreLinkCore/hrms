@@ -228,11 +228,6 @@ const router = createRouter({
               component: () => import('@/src/pages/hr/Preference.vue'),
             },
             {
-              path: 'hr/device',
-              name: 'hr_device',
-              component: () => import('@/src/pages/hr/DeviceList.vue'),
-            },
-            {
               path: 'hr/uploader',
               name: 'hr_uploader',
               component: () => import('@/src/pages/hr/Uploader.vue'),
