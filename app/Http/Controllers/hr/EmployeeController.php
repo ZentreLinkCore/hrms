@@ -4,20 +4,33 @@ namespace App\Http\Controllers\hr;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\global\GlobalController;
+use App\Models\AccountJob;
+use App\Models\SchoolBackground;
+use App\Models\Unit;
+use App\Models\User;
+use App\Models\WorkExperience;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 class EmployeeController extends Controller
 {
     public function index(Request $request){
-        $empid = $request->input('empid');
+        $id = $request->input('id');
         $position = $request->input('position');
         $unit = $request->input('unit');
 
-        $query = DB::table('vw_users_details')->select('access_type', 'empid', 'fullname', 'email', 'position', 'contact_number', 'status');
+        $accesstype = !empty($request->input('accesstype')) ? $request->input('accesstype') : 1;
 
-        if (isset($empid)) {
-            $query->where('empid', $empid);
+        $query = DB::table('vw_users_details')
+                  ->select('access_type', 'profile', 'empid', 'fullname', 'email', 'pos_id', 'contact_number', 'status')
+                  ->where('id', '!=', 1)
+                  ->where('status', $accesstype);
+
+        if (isset($id)) {
+            $query->where('id', $id);
         }
         if (isset($position)) {
             $query->where('pos_id', $position);
@@ -27,8 +40,18 @@ class EmployeeController extends Controller
         }
 
         $employees = $query->paginate(20);
+        
+        $filter['employees'] = GlobalController::getFilterEmployees();
+        $filter['positions'] = GlobalController::getFilterPosition();
+        $filter['units'] = GlobalController::getFilterUnits();
 
         foreach ($employees as $employee) {
+            if (isset($employee->pos_id)) {
+                $values = array_column($filter['positions'], 'value');
+                $index = array_search($employee->pos_id, $values);
+                $employee->position = $filter['positions'][$index]['label'];
+            }
+
             if ($employee->status === 1) {
                 $employee->status = 'active';
             } elseif ($employee->status === 2) {
@@ -37,11 +60,7 @@ class EmployeeController extends Controller
                 $employee->status = 'resign';
             }
         }
-
-        $filter['employees'] = GlobalController::getFilterEmployees();
-        $filter['positions'] = GlobalController::getFilterPosition();
-        $filter['units'] = GlobalController::getFilterUnits();
-        
+                
         return response()->json([
             'list' => $employees->total(),
             'employees' => $employees,
@@ -51,73 +70,363 @@ class EmployeeController extends Controller
 
     public function getEmployeeDetails(Request $request){
         $employee = DB::table('vw_users_details')
-                    ->select('empid', 'fname','lname','mname','suffix','nickname','gender','bdate','birth_place','civil_status',
+                    ->select('id','empid', 'fname','lname','mname','suffix','nickname','salutation','profile','gender','bdate','birth_place','civil_status',
                              'dependents', 'spouse', 'nationality', 'religion', 'bloodtype', 'height_ft', 'height_inch', 'weight',
                              'addr_street', 'addr_area', 'addr_city', 'addr_prov', 'addr_code', 'address',
                              'per_street', 'per_area', 'per_city', 'per_prov', 'per_code', 'addr_flag',
-                             'email', 'contact_number', 'emergency_name', 'emergency_number', 'unit', 'unit_id', 'position', 'pos_id',
-                             'status')
+                             'email', 'contact_number', 'emergency_name', 'emergency_number', 'unit_id', 'pos_id', 'emptype_id', 
+                             'laborid', 'idlvl', 'wshift_id', 'wshifttype_id', 'hire_date', 'regular_date', 'separation_date', 'access_type_id', 'access_type', 'site', 'status',
+                             'tin_no', 'tin_date', 'sss_no', 'sss_date', 'philhealth_no', 'philhealth_date', 'hdmf_no', 'pag_ibig_date', 'bank_acc_no', 'bankid', 'passport', 'driver_licence', 'prc_licence')
                     ->where('empid', $request->empid)->first();
         if (!$employee) {
             return response()->json(['error' => 'Employee not found'], 404);
         }
 
         if (!empty($employee->status) && $employee->status === 1) {
-            $employee->status = 'active';
+            $employee->status_str = 'active';
         } elseif (!empty($employee->status) && $employee->status === 2) {
-            $employee->status = 'inactive';
+            $employee->status_str = 'inactive';
         } else {
-            $employee->status = 'resign';
+            $employee->status_str = 'resign';
         }
 
+        if(isset($employee->id)){
+            $background['experience'] = WorkExperience::experience($employee->id);
+            $background['education'] = SchoolBackground::education($employee->id);
+        }
+
+        // Filter
         $positions = GlobalController::getFilterPosition();
         $classifications = GlobalController::getFilterUnits();
+        $empstatus = GlobalController::getFilterEmployeeStatus();
+        $joblvl = GlobalController::getFilterJoblvl();
+        $wshift = GlobalController::getFilterShift();
+        $site = GlobalController::getFilterSite();
+        $nationality = GlobalController::getFilterNationality();
+        $acctype = GlobalController::getFilterAccType();
+        $laborTypes = config('const.labor_type');
+        $shiftTypes = config('const.shift_type');
+        $bankTypes = config('const.bank_type');
+
+        $unit = Unit::head($employee->unit_id);
+
+        if(isset($employee->site)){
+            $employee->site_info = DB::table('vw_site')->where('id', $employee->site)->first();
+        }
+        
+        if(isset($unit->head)){
+            $employee->head = $unit->head;
+        }
+
+        if (isset($employee->pos_id)) {
+            $values = array_column($positions, 'value');
+            $index = array_search($employee->pos_id, $values);
+            $employee->position = $positions[$index]['label'];
+        }
+
+        if (isset($employee->unit_id)) {
+            $values = array_column($classifications, 'value');
+            $index = array_search($employee->unit_id, $values);
+            $employee->unit = $classifications[$index]['label'];
+        }
+
+        if (isset($employee->emptype_id)) {
+            $values = array_column($empstatus, 'value');
+            $index = array_search($employee->emptype_id, $values);
+            $employee->emptype = $empstatus[$index]['label'];
+        }
+
+        if (isset($employee->idlvl)) {
+            $values = array_column($joblvl, 'value');
+            $index = array_search($employee->idlvl, $values);
+            $employee->joblvltype = $joblvl[$index]['label'];
+        }
+
+        if (isset($employee->laborid)) {
+            $values = array_column($laborTypes, 'value');
+            $index = array_search($employee->laborid, $values);
+            $employee->labortype = $laborTypes[$index]['label'];
+        }
+
+        if (isset($employee->bankid)) {
+            $values = array_column($bankTypes, 'value');
+            $index = array_search($employee->bankid, $values);
+            $employee->banktype = $bankTypes[$index]['label'];
+        }
+
+        if (isset($employee->wshift_id)) {
+            $values = array_column($wshift, 'value');
+            $index = array_search($employee->wshift_id, $values);
+            $employee->wshift = $wshift[$index]['label'];
+        }
+
+        if ($employee->wshifttype_id) {
+            $values = array_column($shiftTypes, 'value');
+            $index = array_search($employee->wshifttype_id, $values);
+            $employee->wshifttype = $shiftTypes[$index]['label'];
+        }
+
+        if (isset($employee->nationality)) {
+            $values = array_column($nationality, 'value');
+            $index = array_search($employee->nationality, $values);
+            $employee->nationality_name = $nationality[$index]['label'];
+        }
+        
+        $options = array(
+            'position' => $positions,
+            'classification' => $classifications,
+            'empstat' => $empstatus,
+            'joblvl' => $joblvl,
+            'wshift' => $wshift,
+            'shifttype' => $shiftTypes,
+            'labortypes' => $laborTypes,
+            'site' => $site,
+            'nationality' => $nationality,
+            'acctype' => $acctype,
+            'banktypes' => $bankTypes,
+        );
 
         return response()->json([
             'employee' => $employee,
-            'position' => isset($positions) ? $positions : [],
-            'classification' => isset($classifications) ? $classifications : [],
+            'options' => !empty($options) ? $options : [], 
+            'background' => $background
         ]);
     }
 
     public function getEmployeeMasterlist(Request $request) {
-        $limit = $request->input('limit', 10);
-        $offset = $request->input('offset', 0);
-        $searchEmployee = $request->input('searchEmployee', '');
-        $searchPosition = $request->input('searchPosition', '');
-        $searchClassification = $request->input('searchClassification', '');
-        // $searchJoblvl = $request->input('searchJoblvl', '');
-        // $searchAccountStat = $request->input('searchAccountStat', '');
-        $searchEmpType = $request->input('searchEmpType', '');
-    
-        $empmasterlists = DB::table('vw_users_details')
-            ->where(function ($query) use ($searchEmployee) {
-                if ($searchEmployee) {
-                    $query->where('id',  $searchEmployee );
-                }
-            })
-            ->where(function ($query) use ($searchPosition) {
-                if ($searchPosition) {
-                    $query->where('pos_id', $searchPosition);
-                }
-            })
-            ->where(function ($query) use ($searchClassification) {
-                if ($searchClassification) {
-                    $query->where('unit_id', $searchClassification);
-                }
-            })
-            ->where(function ($query) use ($searchEmpType) {
-                if ($searchEmpType) {
-                    $query->where('status', $searchEmpType);
-                }
-            })
-            ->skip($offset)
-            ->take($limit)
-            ->get();
+        $id = $request->input('id');
+        $position = $request->input('position');
+        $unit = $request->input('unit');
+        $joblvl = $request->input('joblvl');
+        $empstat = $request->input('empstat');
+        $emptype = $request->input('emptype');
+        $entries = $request->input('entries', 10);
+
+        $query = DB::table('vw_users_details')
+                ->select('empid', 'lname', 'fname', 'mname', 'contact_number', 'status', 'idlvl', 'gender', 'pos_id', 'hire_date', 'regular_date',
+                        'separation_date', 'unit_id', 'years_of_service', 'tin_no', 'sss_no', 'philhealth_no', 'hdmf_no', 'bank_acc_no', 'emptype_id', 'status')
+                ->where('id', '!=', 1)
+                ->orderBy('fullname', 'asc');
+
+        if (isset($id)) {
+            $query->where('id', $id);
+        }
+        if (isset($position)) {
+            $query->where('pos_id', $position);
+        }
+        if (isset($unit)) {
+            $query->where('unit_id', $unit);
+        }
+        if (isset($joblvl)) {
+            $query->where('idlvl', $joblvl);
+        }
+        if (isset($empstat)) {
+            $query->where('status', $empstat);
+        }
+        if (isset($emptype)) {
+            $query->where('emptype_id', $emptype);
+        }
+
+        $empmasterlists = $query->paginate($entries);
+
+        $filter['employees'] = GlobalController::getFilterEmployees();
+        $filter['joblvl'] = GlobalController::getFilterJoblvl();
+        $filter['positions'] = GlobalController::getFilterPosition();
+        $filter['units'] = GlobalController::getFilterUnits();
+        $filter['emptype'] = GlobalController::getFilterEmployeeStatus();
+
+        foreach ($empmasterlists as $masterlists) {
+            if (isset($masterlists->idlvl)) {
+                $values = array_column($filter['joblvl'], 'value');
+                $index = array_search($masterlists->idlvl, $values);
+                $masterlists->joblvl = $filter['joblvl'][$index]['label'];
+            }
+            if (isset($masterlists->pos_id)) {
+                $values = array_column($filter['positions'], 'value');
+                $index = array_search($masterlists->pos_id, $values);
+                $masterlists->position = $filter['positions'][$index]['label'];
+
+            }
+            if (isset($masterlists->unit_id)) {
+                $values = array_column($filter['units'], 'value');
+                $index = array_search($masterlists->unit_id, $values);
+                $masterlists->unit = $filter['units'][$index]['label'];
+            }
+            if (isset($masterlists->emptype_id)) {
+                $values = array_column($filter['emptype'], 'value');
+                $index = array_search($masterlists->emptype_id, $values);
+                $masterlists->emp_stat = $filter['emptype'][$index]['label'];
+            }
+
+            if ($masterlists->status == 1) {
+                $masterlists->acct_stat = 'Active';
+            } elseif ($masterlists->status == 2) {
+                $masterlists->acct_stat = 'Inactive';
+            } else {
+                $masterlists->acct_stat = 'Resigned';
+            }
+        }
     
         return response()->json([
-            'empmasterlist' => $empmasterlists,
+            'list' => $empmasterlists->total(),
+            'empmasterlists' => $empmasterlists,
+            'filter' => $filter,
         ], 200);
     }
-    
+
+    public function getHead(Request $request){
+        $head = Unit::selectRaw("CONCAT(users.fname, ' ', users.lname) as head")
+                    ->leftJoin('users', 'units.idhead', '=', 'users.id')
+                    ->where('units.id', $request->id)
+                    ->first();
+        return response()->json($head);
+    }
+
+    public function site(Request $request){
+        $site = DB::table('vw_site')->where('id', $request->id)->first();
+        return response()->json($site);
+    }
+
+    public function updateProfile(Request $request){
+        $request->validate([
+            'empid' => 'required|string',
+            'profile_image' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+        ]);
+
+        if ($request->hasFile('profile_image')) {
+            $empid = $request->empid;
+
+            $file = $request->file('profile_image');
+
+            $path = 'assets/images/profile/';
+
+            $filename = $empid . '.' . $file->getClientOriginalExtension();
+
+            $file->move(public_path($path), $filename);
+
+            $user = User::where('empid', $empid)->first();
+
+            if ($user) {
+                $user->pic = $filename;
+                $user->save();
+                
+                return response()->json(['success' => true, 'filename' => $filename], 200);
+            } else {
+                return response()->json(['success' => false, 'message' => 'Employee not found'], 404);
+            }
+        }
+
+        return response()->json(['success' => false, 'message' => 'No file uploaded'], 400);
+    }
+
+    public function updateEmployee(Request $request){
+        if(isset($request->status) && $request->status == 3){
+           $status = User::where('id', $request->id)->update(['status' => $request->status]);
+           if($status){
+                AccountJob::where('userid', $request->id)->update(['sdate' => $request->sdate]);
+           }
+        }
+
+        if($request->currentTab === 'personal'){
+            $validator = Validator::make($request->all(), [
+                'email' => ['required', 'email', Rule::unique('users', 'email')->ignore($request->id),],
+                'empid' => ['required', 'string', Rule::unique('users', 'empid')->ignore($request->id),],
+            ]);
+
+            if($validator->fails()){
+                return response()->json([
+                    'validation_errors'=>$validator->messages(),
+                ], 422);
+            }else{
+                User::where('id', $request->id)->update(
+                    [
+                        'empid' => $request->empid, 
+                        'fname' => $request->fname, 
+                        'lname' => $request->lname,
+                        'mname' => $request->mname,
+                        'suffix' => $request->suffix,
+                        'nickname' => $request->nickname,
+                        'salutation' => $request->salutation,
+                        'gender' => $request->gender,
+                        'bdate' => $request->bdate,
+                        'birth_place' => $request->birth_place,
+                        'civil_status' => $request->civil_status,
+                        'dependents' => $request->dependents,
+                        'spouse' => $request->spouse,
+                        'nationality' => $request->nationality,
+                        'religion' => $request->religion,
+                        'bloodtype' => $request->bloodtype,
+                        'height_ft' => $request->height_ft,
+                        'height_inch' => $request->height_inch,
+                        'weight' => $request->weight,
+                        'addr_street' => $request->addr_street,
+                        'addr_area' => $request->addr_area,
+                        'addr_city' => $request->addr_city,
+                        'addr_prov' => $request->addr_prov,
+                        'addr_code' => $request->addr_code,
+                        'addr_flag' => $request->addr_flag,
+                        'per_street' => $request->addr_flag ? $request->addr_street : $request->per_street,
+                        'per_area' => $request->addr_flag ? $request->addr_area : $request->per_area,
+                        'per_city' => $request->addr_flag ? $request->addr_city : $request->per_city,
+                        'per_prov' => $request->addr_flag ? $request->addr_prov : $request->per_prov,
+                        'per_code' => $request->addr_flag ? $request->addr_code : $request->per_code,
+                        'email' => $request->email,
+                        'cnumber' => $request->contact_number,
+                        'emergency_number' => $request->emergency_number,
+                        'emergency_name' => $request->emergency_name,
+                        'status' => $request->status,
+                        'role_access' => $request->access_type_id,
+                    ]
+                );
+
+                if($request->status !== 3){
+                    AccountJob::where('userid', $request->id)->update(['sdate' => null]);
+                }
+            }
+        }
+
+        if($request->currentTab === 'assignment'){
+            AccountJob::where('userid', $request->id)->update(
+                [
+                    'unitid' => $request->unit_id,
+                    'posid' => $request->pos_id,
+                    'empstat' => $request->emptype_id,
+                    'joblvlid' => $request->idlvl,
+                    'wshift' => $request->wshift_id,
+                    'laborid' => $request->laborid,
+                    'wshifttype' => $request->wshifttype_id,
+                    'hdate' => $request->hire_date,
+                    'rdate' => $request->regular_date,
+                    'sdate' => $request->separation_date,
+                    'site' => $request->site,
+                ]
+            );
+        }
+
+        if($request->currentTab === 'id_numbers'){
+            User::where('id', $request->id)->update(
+                [
+                    'tin'               => $request->tin_no,
+                    'sss'               => $request->sss_no,
+                    'philhealth'        => $request->philhealth_no,
+                    'pag_ibig'          => $request->hdmf_no,
+                    'tin_date'          => $request->tin_date,
+                    'sss_date'          => $request->sss_date,
+                    'philhealth_date'   => $request->philhealth_date,
+                    'pag_ibig_date'     => $request->pag_ibig_date,
+                    'bankid'            => $request->bankid,
+                    'bank_account'      => $request->bank_acc_no,
+                    'passport'          => $request->passport,
+                    'driver_licence'    => $request->driver_licence,
+                    'prc_licence'       => $request->prc_licence,
+                ]
+            );
+        }
+
+        return response()->json([
+            'status' => 200,
+            'tab' => $request->currentTab,
+            'message' => 'Upadated Successfully',
+        ], 200);
+    }
 }

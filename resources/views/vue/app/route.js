@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import store from '@/app/store';
+import { getFromCache, saveToCache } from "@/app/cache";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -212,6 +213,11 @@ const router = createRouter({
               component: () => import('@/src/pages/hr/employment-record/Training.vue'),
             },
             {
+              path: 'hr/reports/employment-record/disciplinary-action',
+              name: 'hr_disciplinary_action',
+              component: () => import('@/src/pages/hr/employment-record/DiscipAction.vue'),
+            },
+            {
               path: 'hr/transaction-logs',
               name: 'hr_trans_logs',
               component: () => import('@/src/pages/hr/TransLogs.vue'),
@@ -222,11 +228,6 @@ const router = createRouter({
               component: () => import('@/src/pages/hr/Preference.vue'),
             },
             {
-              path: 'hr/device',
-              name: 'hr_device',
-              component: () => import('@/src/pages/hr/DeviceList.vue'),
-            },
-            {
               path: 'hr/uploader',
               name: 'hr_uploader',
               component: () => import('@/src/pages/hr/Uploader.vue'),
@@ -235,6 +236,21 @@ const router = createRouter({
               path: 'hr/employees/details',
               name: 'hr_employee_details',
               component: () => import('@/src/pages/hr/employee/EmployeeDetails.vue'),
+            },
+            {
+              path: 'hr/org_data/business-units',
+              name: 'hr_bunits',
+              component: () => import('@/src/pages/hr/org_data/BusinessUnits.vue'),
+            },
+            {
+              path: 'hr/org_data/position',
+              name: 'hr_position',
+              component: () => import('@/src/pages/hr/org_data/Position.vue'),
+            },
+            {
+              path: 'hr/org_data/approver-matrix',
+              name: 'hr_approver_matrix',
+              component: () => import('@/src/pages/hr/org_data/ApproverMatrix.vue'),
             },
           ],
         },
@@ -359,7 +375,14 @@ router.beforeEach(async (to, from, next) => {
     }
 
     if(!to.meta.roles.includes(userRole)){
-      const portalAccess = await store.dispatch("portalAccess");
+      const portalAccessKey = "portalAccess";
+      let portalAccess = getFromCache(portalAccessKey);
+
+      if (!portalAccess) {
+        portalAccess = await store.dispatch("portalAccess");
+        saveToCache(portalAccessKey, portalAccess);
+      }
+
       if(!userRole || (typeof userRole === 'string') || (portalAccess.last_access_id < userRole)){
         return next({ name: '500' })
       }

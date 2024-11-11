@@ -1,62 +1,18 @@
 <style scoped>
-.avatar-md {
-    height: 5rem;
-    width: 5rem;
+.modal-content {
+    margin-top: 150px;
 }
-
-.img-thumbnail {
-    padding: 0.25rem;
-    background-color: #f1f3f7;
-    border: 1px solid #eff0f2;
-    border-radius: 0.75rem;
-}
-
-.avatar-title {
-    align-items: center;
-    background-color: #3b76e1;
-    color: #fff;
-    display: flex;
-    font-weight: 500;
-    height: 100%;
-    justify-content: center;
-    width: 100%;
-}
-
-.active-dot {
-  color: green;
-}
-
-.inactive-dot {
-  color: grey;
-}
-
-.resign-dot {
-  color: red;
-}
-
-@media print {
-    body * {
-        visibility: hidden;
-    }
-    #bdateTable, #bdateTable * {
-        visibility: visible;
-    }
-    #bdateTable {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-    }
-}
-
 </style>
 
 <template>
     <div class="page-content">
+        <!-- Render Spinner while loading -->
+        <Spinner :isVisible="isLoading"/>
         <nav class="page-breadcrumb">
             <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="#">HR ACCESS</a></li>
                 <li class="breadcrumb-item"><a href="#">Reports</a></li>
-                <li class="breadcrumb-item active" aria-current="page">Masterfile Reports</li>
+                <li class="breadcrumb-item"><a href="#">Masterfile Reports</a></li>
                 <li class="breadcrumb-item active" aria-current="page">Birthday</li>
             </ol>
         </nav>
@@ -72,117 +28,53 @@
                                 </button>
                                 <div class="dropdown-menu" aria-labelledby="dropdownMenuButton3">
                                     <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printTable"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTable"><span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel</a>
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportToPDF"><span class="mdi mdi-file-pdf-box"></span> &nbsp; Export to PDF</a>
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><span class="mdi mdi-magnify"></span> &nbsp; Search</a>
-                                    <!-- <a class="dropdown-item d-flex align-items-center" href="javascript:;"><i data-feather="trash" class="icon-sm me-2"></i> <span class="">Delete</span></a> -->
+                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTable"><span class="mdi mdi-file-excel-outline"></span> &nbsp; Export to Excel</a>
+                                    <!-- <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportToPDF"><span class="mdi mdi-file-pdf-box"></span> &nbsp; Export to PDF</a> -->
+                                    <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#searchFilter">
+                                        <span class="mdi mdi-magnify"></span> &nbsp; Search
+                                    </a>
                                 </div>
                             </div>
                         </div>
                         <div class="d-flex">
                             <div class="d-flex align-items-center">
-                                <select v-model="entriesPerPage" @change="updateEntries" class="form-select form-select-sm">
+                                <select v-model="entriesPerPage" @change="updateEntries(entriesPerPage)" class="form-select form-select-sm">
                                     <option value="10">10</option>
                                     <option value="20">20</option>
                                     <option value="30">30</option>
                                     <option value="50">50</option>
-                                    <option value="all">All</option>
+                                    <option value="100">100</option>
+                                    <option value="500">500</option>
                                 </select>
                                 <label class="ms-2">entries</label>
                             </div>
                         </div>
                         <div class="table-responsive">
-                            <table class="table table-striped" id="bdateTable">
+                            <table class="table table-hover">
                                 <thead>
                                     <tr>
-                                        <th>EmpID</th>
-                                        <th>Employee Name</th>
-                                        <th>Job Level</th>
-                                        <th>Classification</th>
-                                        <th>Position</th>
-                                        <th>Birth Date</th>
+                                        <th class="custom-th sticky-column">EmpID</th>
+                                        <th class="custom-th sticky-column">Employee Name</th>
+                                        <th class="custom-th">Job Level</th>
+                                        <th class="custom-th">Classification</th>
+                                        <th class="custom-th">Position</th>
+                                        <th class="custom-th">Birth Date</th>
                                     </tr>
                                 </thead>
-                                <tbody>
-                                    <tr>
-                                    <td>0001</td>
-                                    <td>Test, Admin D.</td>
-                                    <td>Rank and File</td>
-                                    <td>Software</td>
-                                    <td>Software Developer</td>
-                                    <td>January 1, 2024</td> 
+                                <tbody class="table-group-divider">
+                                    <tr v-if="isLoading">
+                                        <td style="text-align: center"></td>
                                     </tr>
-                                    <tr>
-                                    <td>0001</td>
-                                    <td>Test, Admin D.</td>
-                                    <td>Rank and File</td>
-                                    <td>Software</td>
-                                    <td>Software Developer</td>
-                                    <td>January 1, 2024</td> 
+                                    <tr v-else-if="totalItems == 0">
+                                        <td :colspan="columnCount" style="text-align: center">"No Records Found."</td>
                                     </tr>
-                                    <tr>
-                                    <td>0001</td>
-                                    <td>Test, Admin D.</td>
-                                    <td>Rank and File</td>
-                                    <td>Software</td>
-                                    <td>Software Developer</td>
-                                    <td>January 1, 2024</td> 
-                                    </tr>
-                                    <tr>
-                                    <td>0001</td>
-                                    <td>Test, Admin D.</td>
-                                    <td>Rank and File</td>
-                                    <td>Software</td>
-                                    <td>Software Developer</td>
-                                    <td>January 1, 2024</td> 
-                                    </tr>
-                                    <tr>
-                                    <td>0001</td>
-                                    <td>Test, Admin D.</td>
-                                    <td>Rank and File</td>
-                                    <td>Software</td>
-                                    <td>Software Developer</td>
-                                    <td>January 1, 2024</td> 
-                                    </tr>
-                                    <tr>
-                                    <td>0001</td>
-                                    <td>Test, Admin D.</td>
-                                    <td>Rank and File</td>
-                                    <td>Software</td>
-                                    <td>Software Developer</td>
-                                    <td>January 1, 2024</td> 
-                                    </tr>
-                                    <tr>
-                                    <td>0001</td>
-                                    <td>Test, Admin D.</td>
-                                    <td>Rank and File</td>
-                                    <td>Software</td>
-                                    <td>Software Developer</td>
-                                    <td>January 1, 2024</td> 
-                                    </tr>
-                                    <tr>
-                                    <td>0001</td>
-                                    <td>Test, Admin D.</td>
-                                    <td>Rank and File</td>
-                                    <td>Software</td>
-                                    <td>Software Developer</td>
-                                    <td>January 1, 2024</td> 
-                                    </tr>
-                                    <tr>
-                                    <td>0001</td>
-                                    <td>Test, Admin D.</td>
-                                    <td>Rank and File</td>
-                                    <td>Software</td>
-                                    <td>Software Developer</td>
-                                    <td>January 1, 2024</td> 
-                                    </tr>
-                                    <tr>
-                                    <td>0001</td>
-                                    <td>Test, Admin D.</td>
-                                    <td>Rank and File</td>
-                                    <td>Software</td>
-                                    <td>Software Developer</td>
-                                    <td>January 1, 2024</td> 
+                                    <tr v-else v-for="bd in data.data" :key="bd.id">
+                                        <td class="sticky-column">{{ bd.empid }}</td>
+                                        <td class="sticky-column">{{ bd.fullname }}</td>
+                                        <td class="sticky-column">{{ bd.joblvl }}</td>
+                                        <td>{{ bd.bunit }}</td>
+                                        <td>{{ bd.position }}</td>
+                                        <td>{{ bd.bdate }}</td> 
                                     </tr>
                                 </tbody>
                             </table>
@@ -191,48 +83,168 @@
                 </div>
             </div>
         </div>
-        <div class="row g-0 align-items-center pb-4">
-            <div class="col-sm-6">
-                <div><p class="mb-sm-0">Showing 1 to 10 of 57 entries</p></div>
-            </div>
-            <div class="col-sm-6">
-                <div class="float-sm-end">
-                    <ul class="pagination mb-sm-0">
-                        <li class="page-item disabled">
-                            <a href="#" class="page-link"><i class="mdi mdi-chevron-left"></i></a>
-                        </li>
-                        <li class="page-item active"><a href="#" class="page-link">1</a></li>
-                        <li class="page-item"><a href="#" class="page-link">2</a></li>
-                        <li class="page-item"><a href="#" class="page-link">3</a></li>
-                        <li class="page-item"><a href="#" class="page-link">4</a></li>
-                        <li class="page-item"><a href="#" class="page-link">5</a></li>
-                        <li class="page-item">
-                            <a href="#" class="page-link"><i class="mdi mdi-chevron-right"></i></a>
-                        </li>
-                    </ul>
+
+        <!-- Pagination -->
+        <Pagination
+            :data="{ from: data.from, to: data.to, total: data.total }"
+            :currentPage="data.current_page || 1"
+            :totalPages="data.last_page || 1"
+            :limit="3"
+            :isLoading="isLoading"
+            @page-changed="changePage"
+        />
+
+        <!-- Search Modal -->
+        <div class="modal fade" id="searchFilter" tabindex="-1" aria-labelledby="searchFilterLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="searchFilterLabel">Search : Birthday</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <div class="mb-3">
+                                    <Select :options="filterOptions.employees" v-model="filter.employee" :placeholder="'Select Employee'" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <Select :options="filterOptions.positions" v-model="filter.position" :placeholder="'Select Position'" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <Select :options="filterOptions.units" v-model="filter.units" :placeholder="'Select Classification'" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <flat-pickr type="text" v-model="filter.bdatefrom" class="form-control inline-bottom" :placeholder="'Birthdate From'" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <flat-pickr type="text" v-model="filter.bdateto" class="form-control inline-bottom" :placeholder="'Birthdate To'" />
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary btn-icon-text btn-danger" @click="handleReset">
+                        <i class="btn-icon-prepend" data-feather="refresh-ccw"></i>
+                        Reset
+                    </button>
+                    <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="handleSearch">
+                        <i class="btn-icon-prepend" data-feather="search"></i>
+                        Search
+                    </button>
+                </div>
                 </div>
             </div>
+        </div>
+
+        <!-- For Print / Export / PDF -->
+        <div id="printTable" class="print-only">
+            <div style="font-family: Verdana, Geneva, Tahoma, sans-serif; border-bottom: 2px solid black;">
+                <p style="text-align: center; font-size: 20px; text-decoration: underline; font-weight: 600;">
+                    Start Up Builder Software Solutions Inc.
+                    <span style="font-size: 11px; font-weight: bold; text-align: left; text-decoration: none;"></span><br>
+                </p>
+                <p style="text-align: center; font-size: 16px;  margin-top: -21px;">
+                    Mandaue City Cebu
+                </p><br>
+                <p style="font-weight: 600; font-size: 16px;">
+                    Employee's Birthdays Report
+                </p>
+            </div><br>
+            <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
+                <thead>
+                    <tr>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 80px;">EmpID</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Employee Name</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Job Level</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Classification</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Position</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;" >Birth Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="bd in data.data" :key="bd.id">
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ bd.empid }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ bd.fullname }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ bd.joblvl }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ bd.bunit }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ bd.position }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ bd.bdate }}</td> 
+                    </tr>
+                </tbody>
+            </table>
         </div>
     </div>
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { onMounted, ref } from "vue";
 import * as XLSX from "xlsx";
-import jsPDF from "jspdf";  // Import jsPDF
-import html2canvas from "html2canvas";  // Import html2canvas to capture HTML
+// import jsPDF from "jspdf";  // Import jsPDF
+// import html2canvas from "html2canvas";  // Import html2canvas to capture HTML
 
-const entriesPerPage = ref('10');
+const data = ref([]);
+const isLoading = ref(false);
+const entriesPerPage = ref(10);
+
+const totalItems = ref([]);
+const columnCount = ref([]);
+
+const filter = ref({
+    bdatefrom : '',
+    bdateto : ''
+});
+const filterOptions = ref({
+    employees : [],
+    positions : [],
+    units : [],
+});
+
+async function fetchBirthDate(params = {}) {
+    isLoading.value = true;
+
+    await axios.get("api/hr/birthdate", { params }).then((res) => {
+        data.value = res.data.birthdate;
+        filterOptions.value = res.data.filter;
+        totalItems.value = res.data.list;
+        columnCount.value = res.data.column;
+
+        $("#searchFilter").modal("hide");
+        isLoading.value = false;
+    })
+}
+
+onMounted(async () => {
+    fetchBirthDate();
+});
 
 const printTable = () => {
-    window.print();
+  const printContent = document.getElementById('printTable');
+  const newWindow = window.open('', '', 'width=1000,height=700');
+  const style = document.querySelector('style')?.outerHTML || '';
+  const link = document.querySelector('link')?.outerHTML || '';
+  
+  newWindow.document.write(`<html><head>${style}${link}</head><body>${printContent.outerHTML}</body></html>`);
+  newWindow.document.close();
+  newWindow.focus();
+  newWindow.print();
 };
 
 const exportTable = () => {
-    const table = document.getElementById("bdateTable");
+    const table = document.getElementById("printTable");
 
     if (table) {
-        const workbook = XLSX.utils.table_to_book(table, { sheet: "Birthday" });
+        const workbook = XLSX.utils.table_to_book(table, { sheet: "birthdate" });
         
         XLSX.writeFile(workbook, "birthday.xlsx");
     } else {
@@ -240,23 +252,55 @@ const exportTable = () => {
     }
 };
 
-const exportToPDF = () => {
-    const table = document.getElementById("bdateTable");
+// const exportToPDF = () => {
+//     const table = document.getElementById("bdateTable");
 
-    // Capture the table as an image using html2canvas
-    html2canvas(table).then(canvas => {
-        const imgData = canvas.toDataURL("image/png");
+//     // Capture the table as an image using html2canvas
+//     html2canvas(table).then(canvas => {
+//         const imgData = canvas.toDataURL("image/png");
 
-        const pdf = new jsPDF('p', 'pt', 'a4');
-        const pageWidth = pdf.internal.pageSize.getWidth();
-        const pageHeight = pdf.internal.pageSize.getHeight();
+//         const pdf = new jsPDF('p', 'pt', 'a4');
+//         const pageWidth = pdf.internal.pageSize.getWidth();
+//         const pageHeight = pdf.internal.pageSize.getHeight();
 
-        // Calculate dimensions to fit the image within PDF page
-        const imgWidth = pageWidth;
-        const imgHeight = (canvas.height * pageWidth) / canvas.width;
+//         // Calculate dimensions to fit the image within PDF page
+//         const imgWidth = pageWidth;
+//         const imgHeight = (canvas.height * pageWidth) / canvas.width;
 
-        pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
-        pdf.save("birthday.pdf");
-    });
+//         pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
+//         pdf.save("birthday.pdf");
+//     });
+// };
+
+async function handleSearch() {
+    const urlData = {
+        id: filter.value.employee,
+        position: filter.value.position,
+        units: filter.value.units,
+        bdatefrom: filter.value.bdatefrom,
+        bdateto: filter.value.bdateto
+    };
+    await fetchBirthDate(urlData);
+}
+
+async function handleReset() {
+    filter.value.employee = '';
+    filter.value.position = '';
+    filter.value.units= '';
+    filter.value.bdatefrom= '';
+    filter.value.bdateto= '';
+    await fetchBirthDate();
 };
+
+async function changePage(page) {
+    let filterValue = filter.value;
+    const urlData = { page, entries : entriesPerPage.value , ...filterValue };
+    await fetchBirthDate(urlData);
+}
+
+async function updateEntries(entries) {
+    let filterValue = filter.value;
+    const urlData = { entries , ...filterValue };
+    await fetchBirthDate(urlData);
+}
 </script>

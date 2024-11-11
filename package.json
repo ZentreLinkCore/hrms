@@ -7,10 +7,11 @@
     },
     "devDependencies": {
         "@vitejs/plugin-vue": "^5.1.4",
+        "@vue/devtools-api": "^7.4.6",
         "axios": "^1.7.7",
         "laravel-vite-plugin": "^1.0",
         "vite": "^5.4.8",
-        "vite-plugin-vue-devtools": "^7.4.6"
+        "vite-plugin-vue-devtools": "^7.5.2"
     },
     "dependencies": {
         "@emotion/react": "^11.13.3",
@@ -18,19 +19,25 @@
         "@fortawesome/fontawesome-svg-core": "^6.6.0",
         "@mdi/font": "^7.4.47",
         "@mui/material": "^6.1.2",
+        "@primevue/themes": "^4.1.1",
         "feather-icons": "^4.29.2",
         "flatpickr": "^4.6.13",
         "html2canvas": "^1.4.1",
         "jquery": "^3.7.1",
         "jquery-ui": "^1.14.0",
         "jspdf": "^2.5.2",
+        "primevue": "^4.2.1",
         "select2": "^4.1.0-rc.0",
-        "sweetalert2": "^11.14.1",
+        "sweetalert2": "^11.14.5",
+        "v-tooltip": "^2.1.3",
+        "vee-validate": "^4.14.6",
         "vue": "^3.5.10",
         "vue-flatpickr-component": "^11.0.5",
         "vue-loader": "^17.3.1",
         "vue-router": "^4.4.5",
+        "vue-the-mask": "^0.11.1",
         "vue3-perfect-scrollbar": "^2.0.0",
+        "vue3-select2-component": "^0.1.7",
         "vuex": "^4.1.0",
         "xlsx": "^0.18.5"
     }

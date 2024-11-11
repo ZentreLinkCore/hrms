@@ -1,0 +1,65 @@
+<?php
+
+namespace App\Http\Controllers\hr;
+
+use App\Http\Controllers\Controller;
+use App\Http\Controllers\global\GlobalController;
+use App\Models\ExamsTakenModel;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class ExamsTakenController extends Controller
+{
+    public function index(Request $request) {
+        $id = $request->input('id');
+        $position = $request->input('position');
+        $unit = $request->input('units');
+        $description = $request->input('description');
+        $entries = $request->input('entries', 10);
+
+        $seletedColumns = ['id', 'empid', 'fullname'];
+
+        $query = DB::table('vw_users_details')
+                ->select($seletedColumns)
+                ->where('id', '!=', 1)
+                ->orderBy('fullname', 'asc')
+                ->whereExists(function ($subquery) use ($description) {
+                    $subquery->select(DB::raw(1))
+                             ->from('trainings_or_exam')
+                             ->where('type', 'exam')
+                             ->whereColumn('trainings_or_exam.userid', 'vw_users_details.id');
+                                if (isset($description)) {
+                                    $subquery->where('trainings_or_exam.description', 'like', "%{$description}%");
+                                };
+                });
+        
+        if (isset($id)) {
+            $query->where('id', $id);
+        }
+        if (isset($position)) {
+            $query->where('pos_id', $position);
+        }
+        if (isset($unit)) {
+            $query->where('unit_id', $unit);
+        }
+        
+        $exam = $query->paginate($entries);
+
+        foreach($exam as $examtaken) {
+            if (isset($examtaken->id)) {
+                $examtaken->exam = ExamsTakenModel::examtaken($examtaken->id);
+            }
+        }
+
+        $filter['employees'] = GlobalController::getFilterEmployees();
+        $filter['positions'] = GlobalController::getFilterPosition();
+        $filter['units'] = GlobalController::getFilterUnits();
+
+        return response()->json([
+            'list' => $exam->total(),
+            'exams_taken' => $exam,
+            'filter' => $filter,
+            'column' => count($seletedColumns)
+        ]);
+    }
+}

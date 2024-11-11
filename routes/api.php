@@ -2,7 +2,25 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\global\GlobalController;
+use App\Http\Controllers\hr\BirthdateController;
+use App\Http\Controllers\hr\ContactController;
 use App\Http\Controllers\hr\EmployeeController;
+use App\Http\Controllers\hr\ExamsTakenController;
+use App\Http\Controllers\hr\HiredDateController;
+use App\Http\Controllers\hr\UnitsController;
+use App\Http\Controllers\hr\CompAndBenefitsController;
+use App\Http\Controllers\hr\ResignedController;
+use App\Http\Controllers\hr\DailyTemperatureController;
+use App\Http\Controllers\hr\EducAttainController;
+use App\Http\Controllers\hr\EmpHistoryController;
+use App\Http\Controllers\hr\LicensesController;
+use App\Http\Controllers\hr\TrainingsController;
+use App\Http\Controllers\hr\DisciplinaryActionController;
+use App\Http\Controllers\hr\TranslogController;
+use App\Http\Controllers\hr\PreferencesController;
+use App\Http\Controllers\hr\BusinessUnitController;
+use App\Http\Controllers\hr\PositionController;
+use App\Http\Controllers\hr\ApproverMatrixController;
 use App\Http\Controllers\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -12,19 +30,68 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::post('/register', [AuthController::class, 'register']);
 
 Route::middleware(['auth:sanctum'])->group(function () {
-    Route::get('/roleChecker', [GlobalController::class, 'roleChecker']);
-
-    // Use in search/filter    
-    Route::get('/getEmployeeNames', [GlobalController::class, 'getEmployeeNames']);
-    Route::get('/getPosition', [GlobalController::class, 'getPosition']);
-    Route::get('/getClassification', [GlobalController::class, 'getClassification']);
-    Route::get('/getJoblvl', [GlobalController::class, 'getJoblvl']);
-    Route::get('/getEmpStat', [GlobalController::class, 'getEmpStat']);
-    
     Route::get('/portalAccess', [GlobalController::class, 'portalAccess']);
     Route::get('/user', [UserController::class, 'index']);
-    Route::get('/employees', [EmployeeController::class, 'index']);
-    Route::get('/getEmployeeDetails', [EmployeeController::class, 'getEmployeeDetails']);
-    Route::get('/getEmployeeMasterlist', [EmployeeController::class, 'getEmployeeMasterlist']);
     Route::post('/logout', [AuthController::class, 'logout']);
+
+    //HR Controllers
+    Route::prefix('hr')->group(function(){
+        Route::get('/employees', [EmployeeController::class, 'index']);
+        Route::get('/getEmployeeDetails', [EmployeeController::class, 'getEmployeeDetails']);
+        Route::get('/getEmployeeMasterlist', [EmployeeController::class, 'getEmployeeMasterlist']);
+
+        Route::post('/getHead', [EmployeeController::class, 'getHead']);
+        Route::post('/site', [EmployeeController::class, 'site']);
+       
+        Route::post('/updateProfile', [EmployeeController::class, 'updateProfile']);
+        Route::post('/updateEmployeesDetails', [EmployeeController::class, 'updateEmployee']);
+
+        Route::get('/hiredDate', [HiredDateController::class, 'index']);
+
+        Route::get('/birthdate', [BirthdateController::class, 'index']);
+
+        Route::get('/contact', [ContactController::class, 'index']);
+        
+        Route::get('/unitList', [UnitsController::class, 'index']);
+
+        Route::get('/compensationAndBenefits', [CompAndBenefitsController::class, 'index']);
+
+        Route::get('/resignee', [ResignedController::class, 'index']);
+
+        Route::get('/dailyTemperature', [DailyTemperatureController::class, 'index']);
+
+        Route::get('/educAttainment', [EducAttainController::class, 'index']);
+
+        Route::get('/employmentHistory', [EmpHistoryController::class, 'index']);
+
+        Route::get('/examstaken', [ExamsTakenController::class, 'index']);
+
+        Route::get('/licenses', [LicensesController::class, 'index']);
+
+        Route::get('/trainings', [TrainingsController::class, 'index']);
+
+        Route::get('/disciplinaryAction', [DisciplinaryActionController::class, 'index']);
+
+        Route::get('/transLogs', [TranslogController::class, 'index']);
+
+        // preferences
+        Route::get('/preferences', [PreferencesController::class, 'index']);
+        Route::post('/addPreferences', [PreferencesController::class, 'store']);
+        Route::post('/updatePreferences', [PreferencesController::class, 'update']);
+        Route::post('/deletePreferences', [PreferencesController::class, 'delete']);
+
+        // business unit
+        Route::get('/businessunit', [BusinessUnitController::class, 'index']);
+        Route::post('/addBusinessUnit', [BusinessUnitController::class, 'store']); // Add
+        Route::post('/updateBusinessUnit', [BusinessUnitController::class, 'update']); // Update
+        Route::post('/deleteBusinessUnit', [BusinessUnitController::class, 'delete']); // Delete
+
+        // position
+        Route::get('/position', [PositionController::class, 'index']);
+        Route::post('/addPosition', [PositionController::class, 'store']); // Add
+        Route::post('/updatePosition', [PositionController::class, 'update']); // Update
+        Route::post('/deletePosition', [PositionController::class, 'delete']); // Delete
+
+        Route::get('/approverMatrix', [ApproverMatrixController::class, 'index']);
+    });
 });

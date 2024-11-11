@@ -11,10 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('labortype', function (Blueprint $table) {
+        Schema::create('region', function (Blueprint $table) {
             $table->id();
-            $table->string('type')->nullable();
-            $table->timestamps();
+            $table->string('psgcCode')->nullable();
+            $table->text('regDesc')->nullable();
+            $table->string('regCode')->nullable();
+            $table->string('min_wage', 15)->nullable()->default('0.00');
         });
     }
 
@@ -23,6 +25,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('labortype');
+        Schema::dropIfExists('region');
     }
 };

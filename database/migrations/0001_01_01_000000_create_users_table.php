@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
-            $table->string('empid', 20);
+            $table->string('empid', 20)->unique();
             $table->string('fname');
             $table->string('lname');
             $table->string('mname')->nullable();
@@ -40,11 +40,11 @@ return new class extends Migration
             $table->string('per_code')->nullable();
             $table->string('civil_status')->nullable();
             $table->string('spouse')->nullable();
-            $table->string('citizenship')->nullable();
+            $table->integer('nationality')->nullable();
             $table->string('religion')->nullable();
             $table->string('bloodtype')->nullable();
-            $table->integer('height_ft')->nullable();
-            $table->integer('height_inch')->nullable();
+            $table->string('height_ft', 11)->nullable();
+            $table->string('height_inch', 11)->nullable();
             $table->string('weight')->nullable();
             $table->string('region')->nullable();
             $table->string('pic')->nullable();
@@ -56,7 +56,7 @@ return new class extends Migration
             $table->date('sss_date')->nullable();
             $table->date('philhealth_date')->nullable();
             $table->date('pag_ibig_date')->nullable();
-            $table->string('bank_name')->nullable();
+            $table->integer('bankid')->nullable();
             $table->string('bank_account', 50)->nullable();
             $table->string('passport', 50)->nullable();
             $table->string('driver_licence', 50)->nullable();

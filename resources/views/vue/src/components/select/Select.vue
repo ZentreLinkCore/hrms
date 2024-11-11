@@ -1,5 +1,5 @@
 <style scoped>
-.custom-select {
+.select {
     position: relative;
     width: 100%;
     font-family: 'Arial', sans-serif;
@@ -19,7 +19,7 @@
     cursor: pointer;
     transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out;
     color: var(--bs-body-color);
-    word-wrap: normal;
+    white-space: nowrap;
 }
 
 .select-box:hover {
@@ -32,6 +32,12 @@
     align-items: center;
     gap: 5px;
     flex-grow: 1;
+}
+
+.placeholder {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #999;
 }
 
 .tag {
@@ -80,6 +86,7 @@
     box-sizing: border-box;
     border: 1px solid #aaa;
     background-color: var(--bs-body-bg);
+    color: var(--bs-body-color);
 }
 
 .select-search-field:focus {
@@ -88,15 +95,15 @@
 }
 
 .clear-icon {
-  position: absolute;
-  right: 35px;
-  cursor: pointer;
-  color: #888;
-  font-size: 10px
+    position: absolute;
+    right: 35px;
+    cursor: pointer;
+    color: #888;
+    font-size: 10px
 }
 
 .clear-icon:hover {
-  color: #333;
+    color: #333;
 }
 
 .scrollbar {
@@ -130,12 +137,14 @@
     padding-inline: 10px;
     /* white-space: nowrap; */
     z-index: 1;
+    overflow-y: hidden;
 }
 
 .option:hover {
     background-color: #e0f7fa;
     color: #333;
     z-index: 0;
+    pointer-events: auto;
 }
 
 /* Highlight selected option */
@@ -172,6 +181,33 @@
     max-height: 200px;
 }
 
+.is-invalid {
+    border-bottom-color: rgba(var(--bs-danger-rgb)) !important;
+    animation: shake 0.3s ease;
+}
+
+@keyframes shake {
+    0% {
+        transform: translateX(0);
+    }
+
+    25% {
+        transform: translateX(-5px);
+    }
+
+    50% {
+        transform: translateX(5px);
+    }
+
+    75% {
+        transform: translateX(-5px);
+    }
+
+    100% {
+        transform: translateX(0);
+    }
+}
+
 @keyframes fadeIn {
     from {
         opacity: 0;
@@ -186,40 +222,46 @@
 </style>
 
 <template>
-    <div class="custom-select">
-        <div ref="dropdown" class="select-box" @click="handleClick">
-            <span v-if="multiple">
-                <span v-if="selectedLabels.length > 0" class="selected-tags">
-                    <span v-for="(label, index) in selectedLabels" :key="index" class="tag">
-                        {{ label }}
-                        <i class="mdi mdi-close tag-remove" @click.stop="removeSelection(index)"></i>
+    <div class="wrapper">
+        <div class="select">
+            <div ref="dropdown" class="select-box" :class="{ 'is-invalid' : validateMessage }" @click="handleClick">
+                <span v-if="multiple">
+                    <span v-if="selectedLabels.length" class="selected-tags">
+                        <span v-for="(label, index) in selectedLabels" :key="index" class="tag">
+                            {{ label }}
+                            <i class="mdi mdi-close tag-remove" @click.stop="removeSelection(index)"></i>
+                        </span>
                     </span>
+                    <span v-else class="placeholder">{{ placeholder }}</span>
                 </span>
-                <span v-else class="placeholder">{{ placeholder }}</span>
-            </span>
-            <span v-else>
-                {{ selectedLabel || placeholder }}
-            </span>
-            <i v-if="selectedLabel" class="mdi mdi-close clear-icon" @click.stop="clearSelection"></i>
-            <i class="icon-lg mdi mdi-chevron-down arrow" :class="{ 'open': isOpen }"></i>
-        </div>
-        <transition name="fade">
-            <div :class="['options', { 'options-hidden': !isOpen }]">
-                <div class="select-search-input">
-                    <input ref="selectInput" class="select-search-field" v-model="searchTerm" type="text" placeholder="Search..." @click.stop/>
-                </div>
-                <div class="scrollbar">
-                    <div v-for="option in filteredOptions" :key="option.value" class="option"
-                        :class="{ 'selected-option': isSelected(option.value) }" @click="selectOption(option)">
-                        {{ option.label }}
-                        <i v-if="isSelected(option.value)" class="check-icon">✔</i>
-                    </div>
-                    <div v-if="filteredOptions.length === 0" class="no-options">
-                        No Result Found
-                    </div>
-                </div>
+                <span v-else :class="{ 'placeholder': !selectedLabel }">
+                    {{ selectedLabel || placeholder }}
+                </span>
+                <i v-if="selectedLabel" class="mdi mdi-close clear-icon" @click.stop="clearSelection"></i>
+                <i class="icon-lg mdi mdi-chevron-down arrow" :class="{ 'open': isOpen, 'text-danger': validateMessage }"></i>
             </div>
-        </transition>
+            <transition name="fade">
+                <div :class="['options', { 'options-hidden': !isOpen }]">
+                    <div class="select-search-input">
+                        <input ref="selectInput" class="select-search-field" v-model="searchTerm" type="text"
+                            placeholder="Search..." @click.stop="isOpen = true" />
+                    </div>
+                    <div class="scrollbar" @wheel="handleScroll">
+                        <div v-for="option in filteredOptions" :key="option.value" class="option"
+                            :class="{ 'selected-option': isSelected(option.value) }" @click="selectOption(option.value, option.label)">
+                            {{ option.label }}
+                            <i v-if="isSelected(option.value)" class="check-icon">✔</i>
+                        </div>
+                        <div v-if="!filteredOptions.length" class="no-options">
+                            No Result Found
+                        </div>
+                    </div>
+                </div>
+            </transition>
+        </div>
+        <span :class="['text-danger', { 'error-message': validateMessage }]" v-if="validateMessage">
+            {{ validateMessage }}
+        </span>
     </div>
 </template>
 
@@ -228,7 +270,7 @@ import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 
 const props = defineProps({
     options: {
-        type: Array,
+        type: [Array, Object],
         required: true,
     },
     modelValue: {
@@ -242,10 +284,14 @@ const props = defineProps({
     placeholder: {
         type: String,
         default: ''
-    }
+    },
+    validate: {
+        type: String,
+        default: '',
+    },
 });
 
-const emit = defineEmits(['update:modelValue']);
+const emit = defineEmits(['update:modelValue', 'change', 'clear-error']);
 
 const isOpen = ref(false);
 const searchTerm = ref('');
@@ -253,8 +299,30 @@ const selectedLabels = ref([]);
 const selectedLabel = ref('');
 const selectInput = ref(null);
 const dropdown = ref(null);
+const validateMessage = ref(props.validate);
 
-// Toggle dropdown visibility
+watch(() => props.validate, (newMessage) => {
+    validateMessage.value = newMessage;
+});
+
+const normalizedOptions = computed(() => {
+    return props.options.map(option => {
+        if (typeof option === 'string') {
+            return { value: option, label: option };
+        } else if (typeof option === 'object') {
+            return { value: option.value, label: option.label };
+        }
+        return { value: option, label: option };
+    });
+});
+
+const filteredOptions = computed(() => {
+    const lowerCaseSearchTerm = searchTerm.value.toLowerCase();
+    return normalizedOptions.value.filter(option =>
+        option.label.toLowerCase().includes(lowerCaseSearchTerm)
+    );
+});
+
 const toggleDropdown = () => {
     isOpen.value = !isOpen.value;
 };
@@ -262,81 +330,76 @@ const toggleDropdown = () => {
 const handleClick = () => {
     toggleDropdown();
     nextTick(() => {
-        if (isOpen.value) {
-            selectInput.value.focus();
-        }
+        if (isOpen.value) selectInput.value.focus();
     });
 };
 
-// Handle option selection
-const selectOption = (option) => {
+const selectOption = (value, label) => {
+    const finalValue = value;
+
     if (props.multiple) {
-        const index = props.modelValue.indexOf(option.value);
-        if (index === -1) {
-            emit('update:modelValue', [...props.modelValue, option.value]);
-        } else {
-            emit('update:modelValue', props.modelValue.filter(value => value !== option.value));
-        }
+        const newValue = props.modelValue.includes(finalValue)
+            ? props.modelValue.filter(v => v !== finalValue)
+            : [...props.modelValue, finalValue];
+
+        emit('update:modelValue', newValue);
     } else {
-        emit('update:modelValue', option.value);
-        selectedLabel.value = option.label;
+        emit('update:modelValue', finalValue);
+        selectedLabel.value = label;
         isOpen.value = false;
     }
+
+    emit('clear-error');
+    emit('change', props.modelValue);
+    validateMessage.value = '';
 };
 
-// Check if option is selected
 const isSelected = (value) => {
-    return props.multiple ? props.modelValue.includes(value) : props.modelValue === value;
+    const stringValue = String(value);
+    if (props.multiple) {
+        return props.modelValue.some(v => String(v) === stringValue);
+    }
+    return String(props.modelValue) === stringValue;
 };
 
-// Remove selection in multiple mode
 const removeSelection = (index) => {
     const newValue = [...props.modelValue];
     newValue.splice(index, 1);
     emit('update:modelValue', newValue);
 };
 
-// Filter options based on search term
-const filteredOptions = computed(() => {
-    return props.options.filter(option =>
-        option.label.toLowerCase().includes(searchTerm.value.toLowerCase())
-    );
-});
-
-// Clear Selection
 const clearSelection = () => {
-  if (props.multiple) {
-    emit('update:modelValue', []);
+    emit('update:modelValue', props.multiple ? [] : '');
     selectedLabels.value = [];
-  } else {
-    emit('update:modelValue', '');
     selectedLabel.value = '';
-  }
+    validateMessage.value = props.validate;
+    isOpen.value = true;
+    nextTick(() => {
+        if (isOpen.value) selectInput.value.focus();
+    });
 };
 
-// Watch for changes to modelValue to update the selected labels
+const handleScroll = (event) => {
+    const container = event.currentTarget;
+    const atTop = container.scrollTop === 0;
+    const atBottom = container.scrollTop + container.clientHeight === container.scrollHeight;
+    
+    if ((atTop && event.deltaY < 0) || (atBottom && event.deltaY > 0)) {
+        event.preventDefault();
+    }
+};
+
 watch(() => props.modelValue, (newValue) => {
-  if (props.multiple) {
-    if (newValue && newValue.length > 0) {
-      selectedLabels.value = props.options
-        .filter(option => newValue.includes(option.value))
-        .map(option => option.label);
+    if (props.multiple) {
+        selectedLabels.value = newValue.length > 0
+            ? normalizedOptions.value
+                .filter(option => newValue.some(v => String(v) === String(option.value)))
+                .map(option => option.label)
+            : [];
     } else {
-      selectedLabels.value = [];
+        selectedLabel.value = normalizedOptions.value.find(option => String(option.value) === String(newValue))?.label || '';
     }
-  } else {
-    const selectedOption = props.options.find(option => option.value === newValue);
-    selectedLabel.value = selectedOption ? selectedOption.label : '';
-  }
 }, { immediate: true });
-
-
-// Close dropdown when clicking outside
-const handleClickOutside = (event) => {
-    if (dropdown.value && !dropdown.value.contains(event.target)) {
-        isOpen.value = false;
-    }
-};
 
 onMounted(() => {
     document.addEventListener('click', handleClickOutside);
@@ -345,4 +408,11 @@ onMounted(() => {
 onBeforeUnmount(() => {
     document.removeEventListener('click', handleClickOutside);
 });
+
+const handleClickOutside = (event) => {
+    if (dropdown.value && !dropdown.value.contains(event.target)) {
+        isOpen.value = false; // Close the dropdown if clicking outside
+    }
+};
 </script>
+

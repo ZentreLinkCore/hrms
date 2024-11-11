@@ -56,19 +56,41 @@ class GlobalController extends Controller
     
     // For Search/Filtering
     public static function getFilterEmployees() {
-        $employees = DB::table('vw_users_details')->select('id', 'empid', 'fullname')->get();
+        $employees = DB::table('vw_users_details')
+                      ->select('id', 'empid', 'fullname')
+                      ->where('id', '!=', 1)
+                      ->get();
 
         $filterEmployees = [];
         if(!empty($employees)){
             foreach($employees as $emp){
                 $filterEmployees[] = array(
-                    'value' => $emp->empid,
-                    'label' => $emp->empid.' '.$emp->fullname,
+                    'value'=>$emp->id,
+                    'label'=>$emp->empid.' '.$emp->fullname
                 );
             }
         }
 
         return $filterEmployees;
+    }
+
+    public static function getFilterEmpname() {
+        $empname = DB::table('users')
+                      ->select('id', DB::raw("CONCAT(fname, ' ', LEFT(mname, 1), '. ', lname) AS empname"))
+                      ->where('id', '!=', 1)
+                      ->get();
+
+        $filterEmpname = [];
+        if(!empty($empname)){
+            foreach($empname as $empitem){
+                $filterEmpname[] = array(
+                    'value'=>$empitem->id,
+                    'label'=>$empitem->empname
+                );
+            }
+        }
+
+        return $filterEmpname;
     }
 
     public static function getFilterPosition(){
@@ -79,7 +101,7 @@ class GlobalController extends Controller
             foreach($position as $pos){
                 $filterPosition[] = array(
                     'value' => $pos->id,
-                    'label' => $pos->name,
+                    'label' => $pos->name
                 );
             }
         }
@@ -92,14 +114,158 @@ class GlobalController extends Controller
 
         $filterUnits = [];
         if(!empty($units)){
-            foreach($units as $units){
+            foreach($units as $unit){
                 $filterUnits[] = array(
-                    'value' => $units->id,
-                    'label' => $units->name,
+                    'value' => $unit->id,
+                    'label' => $unit->name
                 );
             }
         }
 
         return $filterUnits;
+    }
+
+    public static function getFilterUnitType(){
+        $unitypes = DB::table('unittype')->select('id', 'type')->get();
+
+        $filterUnitTypes = [];
+        if(!empty($unitypes)){
+            foreach($unitypes as $unittype){
+                $filterUnitTypes[] = array(
+                    'value' => $unittype->id,
+                    'label' => $unittype->type
+                );
+            }
+        }
+
+        return $filterUnitTypes;
+    }
+
+    public static function getFilterEmployeeStatus(){
+        $empstat = DB::table('employee_status')->select('id', 'type')->get();
+
+        $filterEmpstat = [];
+        if(!empty($empstat)){
+            foreach($empstat as $stat){
+                $filterEmpstat[] = array(
+                    'value' => $stat->id,
+                    'label' => $stat->type
+                );
+            }
+        }
+
+        return $filterEmpstat;
+    }
+
+    public static function getFilterJoblvl(){
+        $joblvl = DB::table('joblvl')->select('id', 'type')->get();
+
+        $filterJoblvl = [];
+        if(!empty($joblvl)){
+            foreach($joblvl as $lvl){
+                $filterJoblvl[] = array(
+                    'value' => $lvl->id,
+                    'label' => $lvl->type
+                );
+            }
+        }
+
+        return $filterJoblvl;
+    }
+
+    public static function getFilterShift(){
+        $shift = DB::table('shift')->select('id', 'type')->get();
+
+        $filterShift = [];
+        if(!empty($shift)){
+            foreach($shift as $type){
+                $filterShift[] = array(
+                    'value' => $type->id,
+                    'label' => $type->type
+                );
+            }
+        }
+
+        return $filterShift;
+    }
+
+    public static function getFilterSite(){
+        $site = DB::table('site')->select('id', 'name')->get();
+
+        $filterSite = [];
+        if(!empty($site)){
+            foreach($site as $type){
+                $filterSite[] = array(
+                    'value' => $type->id,
+                    'label' => $type->name
+                );
+            }
+        }
+
+        return $filterSite;
+    }
+
+    public static function getFilterNationality(){
+        $nationality = DB::table('nationality')->select('id', 'name')->get();
+
+        $filterNationality = [];
+        if(!empty($nationality)){
+            foreach($nationality as $type){
+                $filterNationality[] = array(
+                    'value' => $type->id,
+                    'label' => $type->name
+                );
+            }
+        }
+
+        return $filterNationality;
+    }
+
+    public static function getFilterAccType(){
+        $acctype = DB::table('accesstype')->select('id', 'type')->where('id', '!=', 1)->get();
+
+        $FilterAccType = [];
+        if(!empty($acctype)){
+            foreach($acctype as $type){
+                $FilterAccType[] = array(
+                    'value' => $type->id,
+                    'label' => $type->type
+                );
+            }
+        }
+
+        return $FilterAccType;
+    }
+
+    public static function getFilterPayGroup(){
+        $paygrp = DB::table('paygroup')->select('id', 'group')->get();
+
+        $filterPayGroup = [];
+        if(!empty($paygrp)){
+            foreach($paygrp as $grp){
+                $filterPayGroup[] = array(
+                    'value' => $grp->id,
+                    'label' => $grp->group
+                );
+            }
+        }
+
+        return $filterPayGroup;
+    }
+
+    public static function getPreferencesMeasure(){
+        $prefmeasure = DB::table('prefmeasure')->select('id', 'measure')->get();
+
+        $filterPrefMeasure = [];
+        if(!empty($prefmeasure)){
+            foreach($prefmeasure as $pref){
+                $filterPrefMeasure[] = array(
+                    'value' => $pref->id,
+                    'label' => $pref->measure
+                );
+            }
+        }
+
+        return $filterPrefMeasure;
     }
 }

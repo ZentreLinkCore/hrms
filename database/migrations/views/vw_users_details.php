@@ -23,6 +23,8 @@ return new class extends Migration
                 a.mname            AS mname,
                 a.suffix           AS suffix,
                 a.nickname         AS nickname,
+                a.salutation       AS salutation,
+                a.pic              AS profile,
                 a.gender           AS gender,
                 a.bdate            AS bdate,
                 a.email            AS email,
@@ -42,7 +44,7 @@ return new class extends Migration
                 a.civil_status     AS civil_status,
                 a.dependents       AS dependents,
                 a.spouse           AS spouse,
-                a.citizenship      AS nationality,
+                a.nationality      AS nationality,
                 a.religion         AS religion,
                 a.bloodtype        AS bloodtype,
                 a.height_ft        AS height_ft,
@@ -50,22 +52,45 @@ return new class extends Migration
                 a.weight           AS weight,
                 a.emergency_name   AS emergency_name,
                 a.emergency_number AS emergency_number,
-                c.name             AS unit,
-                c.id               AS unit_id,
-                d.name             AS position,
-                d.id               AS pos_id,
+                b.unitid           AS unit_id,
+                b.posid            AS pos_id,
+                b.empstat          AS emptype_id,
+                b.laborid          AS laborid,
+                b.joblvlid         AS idlvl,
+                b.paygrpid		   AS idpaygrp,
+                b.wshift           AS wshift_id,
+                b.wshifttype       AS wshifttype_id,
                 b.hdate            AS hire_date,
                 b.rdate            AS regular_date,
                 b.sdate            AS separation_date,
+                (CASE 
+                    WHEN DATE_FORMAT(`b`.`hdate`, '%m-%d') >= DATE_FORMAT(CURDATE(), '%m-%d')
+                    THEN DATE(CONCAT(YEAR(CURDATE()), '-', DATE_FORMAT(`b`.`hdate`, '%m-%d')))
+                    ELSE DATE(CONCAT(YEAR(CURDATE()) + 1, '-', DATE_FORMAT(`b`.`hdate`, '%m-%d')))
+                END) AS `anniv_date`,
+                TIMESTAMPDIFF(YEAR, `b`.`hdate`, CURDATE()) AS `years_of_service`,
                 a.role_access      AS access_type_id,
-                e.type             AS access_type,
+                c.type             AS access_type,
+                b.site             AS site,
                 a.status           AS status,
-                a.addr_flag        AS addr_flag
+                a.addr_flag        AS addr_flag,
+                b.salary		   AS salary,
+                a.tin              AS tin_no,
+                a.tin_date         AS tin_date,
+                a.sss              AS sss_no,
+                a.sss_date         AS sss_date,
+                a.philhealth       AS philhealth_no,
+                a.philhealth_date  AS philhealth_date,
+                a.pag_ibig         AS hdmf_no,
+                a.pag_ibig_date    AS pag_ibig_date,
+                a.bank_account     AS bank_acc_no,
+                a.bankid           AS bankid,
+                a.passport         AS passport,
+                a.driver_licence   AS driver_licence,
+                a.prc_licence      AS prc_licence
             FROM users a 
                 LEFT JOIN accountjob b ON a.id = b.userid
-                LEFT JOIN units c ON b.unitid = c.id
-                LEFT JOIN positions d ON b.posid = d.id
-                LEFT JOIN accesstype e ON a.role_access = e.id
+                LEFT JOIN accesstype c ON a.role_access = c.id
         ");
     }
 

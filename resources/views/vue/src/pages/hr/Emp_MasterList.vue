@@ -1,62 +1,17 @@
 <style scoped>
-.avatar-md {
-    height: 5rem;
-    width: 5rem;
+.modal-content {
+    margin-top: 150px;
 }
-
-.img-thumbnail {
-    padding: 0.25rem;
-    background-color: #f1f3f7;
-    border: 1px solid #eff0f2;
-    border-radius: 0.75rem;
-}
-
-.avatar-title {
-    align-items: center;
-    background-color: #3b76e1;
-    color: #fff;
-    display: flex;
-    font-weight: 500;
-    height: 100%;
-    justify-content: center;
-    width: 100%;
-}
-
-.active-dot {
-  color: green;
-}
-
-.inactive-dot {
-  color: grey;
-}
-
-.resign-dot {
-  color: red;
-}
-
-@media print {
-    body * {
-        visibility: hidden;
-    }
-    #employeeTable, #employeeTable * {
-        visibility: visible;
-    }
-    #employeeTable {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-    }
-}
-
 </style>
 
 <template>
     <div class="page-content">
-        <Spinner v-if="isLoading" />
+        <!-- Render Spinner while loading -->
+        <Spinner :isVisible="isLoading"/>
         <nav class="page-breadcrumb">
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="#">HR ACCESS</a></li>
+                <li class="breadcrumb-item"><a href="#">Reports</a></li>
                 <li class="breadcrumb-item active" aria-current="page">Employee Masterlist</li>
             </ol>
         </nav>
@@ -72,134 +27,83 @@
                                 </button>
                                 <div class="dropdown-menu" aria-labelledby="dropdownMenuButton3">
                                     <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printTable"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTable"><span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel</a>
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportToPDF"><span class="mdi mdi-file-pdf-box"></span> &nbsp; Export to PDF</a>
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" data-bs-toggle="modal" data-bs-target="#varyingModal" data-bs-whatever="@getbootstrap">
+                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTable"><span class="mdi mdi-file-excel-outline"></span> &nbsp; Export to Excel</a>
+                                    <!-- <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportToPDF"><span class="mdi mdi-file-pdf-box"></span> &nbsp; Export to PDF</a> -->
+                                    <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#searchFilter">
                                         <span class="mdi mdi-magnify"></span> &nbsp; Search
                                     </a>
                                 </div>
                             </div>
                         </div>
-                        <div class="modal fade" id="varyingModal" tabindex="-1" aria-labelledby="varyingModalLabel" aria-hidden="true">
-                            <div class="modal-dialog">
-                                <div class="modal-content">
-                                <div class="modal-header">
-                                    <h5 class="modal-title" id="varyingModalLabel">Search : Employee Masterlist</h5>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
-                                </div>
-                                <div class="modal-body">
-                                    <form>
-                                        <div class="row">
-                                            <div class="col-sm-6">
-                                                <div class="mb-3">
-                                                    <custom-select :options="employeeNames" v-model="searchEmployee" :placeholder="'Employee Name'" />
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-6">
-                                                <div class="mb-3">
-                                                    <custom-select :options="position" v-model="searchPosition" :placeholder="'Position'" />
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-6">
-                                                <div class="mb-3">
-                                                    <custom-select :options="classification" v-model="searchClassification" :placeholder="'Classification'" />
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-6">
-                                                <div class="mb-3"> <!-- v-model="searchAccountStat" -->
-                                                    <custom-select :options="employeeNames"  :placeholder="'Account Status'" />
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-6">
-                                                <div class="mb-3">
-                                                    <custom-select :options="empType" v-model="searchEmpType" :placeholder="'Employment Type'" />
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-6">
-                                                <div class="mb-3">
-                                                    <custom-select :options="joblvl" v-model="searchJoblvl" :placeholder="'Job Level'" />
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </form>
-                                </div>
-                                <div class="modal-footer">
-                                    <button type="button" class="btn btn-primary btn-icon-text btn-danger" @click="resetFields">
-                                        <i class="btn-icon-prepend" data-feather="refresh-ccw"></i>
-                                        Reset
-                                    </button>
-                                    <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="handleSearch">
-                                        <i class="btn-icon-prepend" data-feather="search"></i>
-                                        Search
-                                    </button>
-                                </div>
-                                </div>
-                            </div>
-                        </div>
                         <div class="d-flex">
                             <div class="d-flex align-items-center">
-                                <select v-model="entriesPerPage" @change="updateEntries" class="form-select form-select-sm">
+                                <select v-model="entriesPerPage" @change="updateEntries(entriesPerPage)" class="form-select form-select-sm">
                                     <option value="10">10</option>
                                     <option value="20">20</option>
                                     <option value="30">30</option>
                                     <option value="50">50</option>
-                                    <option value="all">All</option>
+                                    <option value="100">100</option>
+                                    <option value="500">500</option>
                                 </select>
                                 <label class="ms-2">entries</label>
                             </div>
                         </div>
                         <div class="table-responsive">
-                            <table class="table table-striped" id="pdfTable">
+                            <table class="table table-hover">
                                 <thead>
                                     <tr>
-                                        <th style="text-align: center;">#</th>
-                                        <th style="text-align: center;">EmpID</th>
-                                        <th style="text-align: center;">Last Name</th>
-                                        <th style="text-align: center;">First Name</th>
-                                        <th style="text-align: center;">Middle Name</th>
-                                        <th style="text-align: center;">Job Level</th>
-                                        <th style="text-align: center;">Gender</th>
-                                        <th style="text-align: center;">Position</th>
-                                        <th style="text-align: center;">Pay Group</th>
-                                        <th style="text-align: center;">Hire Date</th>
-                                        <th style="text-align: center;">Regularization Date</th>
-                                        <th style="text-align: center;">Separation Date</th>
-                                        <th style="text-align: center;">Years in Service</th>
-                                        <th style="text-align: center;">Classification</th>
-                                        <th style="text-align: center;">Superior</th>
-                                        <th style="text-align: center;">SSS No.</th>
-                                        <th style="text-align: center;">PhilHealth No.</th>
-                                        <th style="text-align: center;">Pag-ibig No.</th>
-                                        <th style="text-align: center;">TIN No.</th>
-                                        <th style="text-align: center;">Payroll Account</th>
-                                        <th style="text-align: center;">Employment Type</th>
-                                        <th style="text-align: center;">Employment Status</th>
+                                        <th class="custom-th" style="text-align: center;">EmpID</th>
+                                        <th class="custom-th" style="text-align: center;">Last Name</th>
+                                        <th class="custom-th" style="text-align: center;">First Name</th>
+                                        <th class="custom-th" style="text-align: center;">Middle Name</th>
+                                        <th class="custom-th" style="text-align: center;">Job Level</th>
+                                        <th class="custom-th" style="text-align: center;">Gender</th>
+                                        <th class="custom-th" style="text-align: center;">Position</th>
+                                        <th class="custom-th" style="text-align: center;">Pay Group</th>
+                                        <th class="custom-th" style="text-align: center;">Hire Date</th>
+                                        <th class="custom-th" style="text-align: center;">Regularization Date</th>
+                                        <th class="custom-th" style="text-align: center;">Separation Date</th>
+                                        <th class="custom-th" style="text-align: center;">Years in Service</th>
+                                        <th class="custom-th" style="text-align: center;">Classification</th>
+                                        <th class="custom-th" style="text-align: center;">Superior</th>
+                                        <th class="custom-th" style="text-align: center;">SSS No.</th>
+                                        <th class="custom-th" style="text-align: center;">PhilHealth No.</th>
+                                        <th class="custom-th" style="text-align: center;">Pag-ibig No.</th>
+                                        <th class="custom-th" style="text-align: center;">TIN No.</th>
+                                        <th class="custom-th" style="text-align: center;">Payroll Account</th>
+                                        <th class="custom-th" style="text-align: center;">Employment Type</th>
+                                        <th class="custom-th" style="text-align: center;">Employment Status</th>
                                     </tr>
                                 </thead>
-                                <tbody>
-                                    <tr v-for="(emp, index) in data" :key="emp.id">
-                                        <td style="text-align: left">{{ index + 1 }}</td>
+                                <tbody class="table-group-divider">
+                                    <tr v-if="isLoading">
+                                        <td style="text-align: center"></td>
+                                    </tr>
+                                    <tr v-else-if="totalItems == 0">
+                                        <td :colspan="columnCount" style="text-align: center">"No Records Found."</td>
+                                    </tr>
+                                    <tr v-else v-for="emp in data.data" :key="emp.id">
                                         <td style="text-align: left">{{ emp.empid }}</td>
                                         <td style="text-align: left">{{ emp.lname }}</td>
                                         <td style="text-align: left">{{ emp.fname }}</td>
                                         <td style="text-align: left">{{ emp.mname }}</td>
-                                        <td style="text-align: center"></td>
+                                        <td style="text-align: center">{{ emp.joblvl }}</td>
                                         <td style="text-align: center">{{ emp.gender }}</td>
                                         <td style="text-align: center">{{ emp.position }}</td>
-                                        <td style="text-align: center"></td>
+                                        <td style="text-align: center">{{ emp.paygrp }}</td>
                                         <td style="text-align: center">{{ emp.hire_date }}</td>
                                         <td style="text-align: center">{{ emp.regular_date }}</td>
                                         <td style="text-align: center">{{ emp.separation_date }}</td>
-                                        <td style="text-align: center"></td>
+                                        <td style="text-align: center">{{ emp.years_of_service }}</td>
                                         <td style="text-align: center">{{ emp.unit }}</td>
                                         <td style="text-align: center"></td>
-                                        <td style="text-align: center"></td>
-                                        <td style="text-align: center"></td>
-                                        <td style="text-align: center"></td>
-                                        <td style="text-align: center"></td>
-                                        <td style="text-align: center"></td>
-                                        <td style="text-align: center"></td>
-                                        <td style="text-align: center">{{ emp.status }}</td>
+                                        <td style="text-align: center">{{ emp.sss_no }}</td>
+                                        <td style="text-align: center">{{ emp.philhealth_no }}</td>
+                                        <td style="text-align: center">{{ emp.hdmf_no }}</td>
+                                        <td style="text-align: center">{{ emp.tin_no }}</td>
+                                        <td style="text-align: center">{{ emp.bank_acc_no }}</td>
+                                        <td style="text-align: center">{{ emp.emp_stat }}</td>
+                                        <td style="text-align: center">{{ emp.acct_stat }}</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -208,33 +112,82 @@
                 </div>
             </div>
         </div>
-        <div class="row g-0 align-items-center pb-4">
-            <div class="col-sm-6">
-                <div><p class="mb-sm-0">Showing 1 to 10 of 57 entries</p></div>
-            </div>
-            <div class="col-sm-6">
-                <div class="float-sm-end">
-                    <ul class="pagination mb-sm-0">
-                        <li class="page-item disabled">
-                            <a href="#" class="page-link"><i class="mdi mdi-chevron-left"></i></a>
-                        </li>
-                        <li class="page-item active"><a href="#" class="page-link">1</a></li>
-                        <li class="page-item"><a href="#" class="page-link">2</a></li>
-                        <li class="page-item"><a href="#" class="page-link">3</a></li>
-                        <li class="page-item"><a href="#" class="page-link">4</a></li>
-                        <li class="page-item"><a href="#" class="page-link">5</a></li>
-                        <li class="page-item">
-                            <a href="#" class="page-link"><i class="mdi mdi-chevron-right"></i></a>
-                        </li>
-                    </ul>
+        <Pagination
+            :data="{ from: data.from, to: data.to, total: data.total }"
+            :currentPage="data.current_page || 1"
+            :totalPages="data.last_page || 1"
+            :limit="3"
+            :isLoading="isLoading"
+            @page-changed="changePage"
+        />
+
+        <!-- Search Modal -->
+        <div class="modal fade" id="searchFilter" tabindex="-1" aria-labelledby="searchFilterLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="searchFilterLabel">Search : Employee Masterlist</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <Select :options="filterOptions.employees" v-model="filter.employee" :placeholder="'Select Employee'" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <Select :options="filterOptions.positions" v-model="filter.position" :placeholder="'Select Position'" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <Select :options="filterOptions.units" v-model="filter.units" :placeholder="'Select Classification'" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3"> 
+                                    <Select v-model="filter.empstat"
+                                        :options="[
+                                            {value :1, label:'Active'}, 
+                                            {value :2, label:'Inactive'}, 
+                                            {value :3, label:'Resign'}
+                                        ]" 
+                                        :placeholder="'Select Account Status'" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <Select :options="filterOptions.emptype" v-model="filter.emptype" :placeholder="'Select Employment Type'" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <Select :options="filterOptions.joblvl" v-model="filter.joblvl" :placeholder="'Select Job Level'" />
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary btn-icon-text btn-danger" @click="handleReset">
+                        <i class="btn-icon-prepend" data-feather="refresh-ccw"></i>
+                        Reset
+                    </button>
+                    <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="handleSearch">
+                        <i class="btn-icon-prepend" data-feather="search"></i>
+                        Search
+                    </button>
+                </div>
                 </div>
             </div>
         </div>
 
-
         <!-- For Print / Export / PDF -->
         <div id="printTable" class="print-only">
-            <div style="font-family: Verdana, Geneva, Tahoma, sans-serif;">
+            <div style="font-family: Verdana, Geneva, Tahoma, sans-serif; border-bottom: 2px solid black;">
                 <p style="text-align: center; font-size: 20px; text-decoration: underline; font-weight: 600;">
                     Start Up Builder Software Solutions Inc.
                     <span style="font-size: 11px; font-weight: bold; text-align: left; text-decoration: none;"></span><br>
@@ -245,11 +198,10 @@
                 <p style="font-weight: 600; font-size: 16px;">
                     Employee's Masterlist Report
                 </p>
-            </div>
+            </div><br>
             <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
                 <thead>
                     <tr>
-                        <th style="text-align: center;border: 1px solid black;">#</th>
                         <th style="text-align: center;border: 1px solid black;">EmpID</th>
                         <th style="text-align: center;border: 1px solid black;">Last Name</th>
                         <th style="text-align: center;border: 1px solid black;">First Name</th>
@@ -274,28 +226,27 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="(emp, index) in data" :key="emp.id">
-                        <td style="text-align: left;border: 1px solid black;">{{ index + 1 }}</td>
+                    <tr v-for="emp in data.data" :key="emp.id">
                         <td style="text-align: left;border: 1px solid black;">{{ emp.empid }}</td>
                         <td style="text-align: left;border: 1px solid black;">{{ emp.lname }}</td>
                         <td style="text-align: left;border: 1px solid black;">{{ emp.fname }}</td>
                         <td style="text-align: left;border: 1px solid black;">{{ emp.mname }}</td>
-                        <td style="text-align: center;border: 1px solid black;"></td>
+                        <td style="text-align: center;border: 1px solid black;">{{ emp.joblvl }}</td>
                         <td style="text-align: center;border: 1px solid black;">{{ emp.gender }}</td>
                         <td style="text-align: center;border: 1px solid black;">{{ emp.position }}</td>
                         <td style="text-align: center;border: 1px solid black;"></td>
                         <td style="text-align: center;border: 1px solid black;">{{ emp.hire_date }}</td>
                         <td style="text-align: center;border: 1px solid black;">{{ emp.regular_date }}</td>
                         <td style="text-align: center;border: 1px solid black;">{{ emp.separation_date }}</td>
-                        <td style="text-align: center;border: 1px solid black;"></td>
+                        <td style="text-align: center;border: 1px solid black;">{{ emp.years_of_service }}</td>
                         <td style="text-align: center;border: 1px solid black;">{{ emp.unit }}</td>
                         <td style="text-align: center;border: 1px solid black;"></td>
-                        <td style="text-align: center;border: 1px solid black;"></td>
-                        <td style="text-align: center;border: 1px solid black;"></td>
-                        <td style="text-align: center;border: 1px solid black;"></td>
-                        <td style="text-align: center;border: 1px solid black;"></td>
-                        <td style="text-align: center;border: 1px solid black;"></td>
-                        <td style="text-align: center;border: 1px solid black;"></td>
+                        <td style="text-align: center;border: 1px solid black;"> {{ emp.sss_no }}</td>
+                        <td style="text-align: center;border: 1px solid black;"> {{ emp.philhealth_no }}</td>
+                        <td style="text-align: center;border: 1px solid black;"> {{ emp.hdmf_no }}</td>
+                        <td style="text-align: center;border: 1px solid black;"> {{ emp.tin_no }}</td>
+                        <td style="text-align: center;border: 1px solid black;"> {{ emp.bank_acc_no }}</td>
+                        <td style="text-align: center;border: 1px solid black;"> {{ emp.emp_stat }}</td>
                         <td style="text-align: center;border: 1px solid black;">{{ emp.status }}</td>
                     </tr>
                 </tbody>
@@ -305,47 +256,42 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from "vue";
-import Spinner from "@/src/components/Spinner.vue";
+import { onMounted, reactive, ref } from "vue";
 import * as XLSX from "xlsx";
-import jsPDF from "jspdf";  // Import jsPDF
-import html2canvas from "html2canvas";  // Import html2canvas to capture HTML
-import { getCache, setCache, hasCacheData } from '@/app/cache.js';
-const data = ref([]);
-const isLoading = ref(true);
-const searchEmployee = ref('');
-const searchPosition = ref('');
-const searchClassification = ref('');
-const searchJoblvl = ref('');
-const searchEmpType = ref('')
-const employeeNames = ref([]);
-const position = ref([]);
-const classification = ref([]);
-const joblvl = ref([]);
-const empType = ref([]);
-const isCachedData = ref(false);
+// import jsPDF from "jspdf";  // Import jsPDF
+// import html2canvas from "html2canvas";  // Import html2canvas to capture HTML
 
-onMounted(async () => {
-    if (hasCacheData()) {
-        data.value = getCache();
-        isCachedData.value = true;
-    } else {
-        await getEmployeeMasterlist();
-    }
-    isLoading.value = false;
+const data = ref([]);
+const isLoading = ref(false);
+const entriesPerPage = ref(10);
+
+const totalItems = ref([]);
+const columnCount = ref([]);
+const filter = ref([]);
+const filterOptions = ref({
+    employees : [],
+    positions : [],
+    units : [],
+    emptype : [],
+    joblvl : [],
 });
 
-const entriesPerPage = ref('10');
+async function fetchEmployeeMasterlist(params = {}) {
+    isLoading.value = true;
 
-const resetFields = () => {
-    searchEmployee.value = '';
-    searchPosition.value = '';
-    searchClassification.value = '';
-    searchJoblvl.value = '';
-    searchEmpType.value = '';
-    isCachedData.value = false; // Reset the cache flag
-    getEmployeeMasterlist(); // Fetch the employee masterlist again
-};
+    await axios.get("api/hr/getEmployeeMasterlist", { params }).then((res) => {
+        data.value = res.data.empmasterlists;
+        filterOptions.value = res.data.filter;
+        totalItems.value = res.data.list;
+        columnCount.value = res.data.column;
+        $("#searchFilter").modal("hide");
+        isLoading.value = false;
+    })
+}
+
+onMounted(async () => {
+    fetchEmployeeMasterlist();
+});
 
 const printTable = () => {
   const printContent = document.getElementById('printTable');
@@ -371,88 +317,71 @@ const exportTable = () => {
     }
 };
 
-const exportToPDF = () => {
-    const table = document.getElementById("pdfTable");
+// const exportToPDF = () => {
+//     const table = document.getElementById("pdfTable");
 
-    // Wait for the DOM to fully render
-    setTimeout(() => {
-        html2canvas(table, { useCORS: true }).then(canvas => {
-            const imgData = canvas.toDataURL("image/png", 1.0);
+//     // Wait for the DOM to fully render
+//     setTimeout(() => {
+//         html2canvas(table, { useCORS: true }).then(canvas => {
+//             const imgData = canvas.toDataURL("image/png", 1.0);
 
-            const pdf = new jsPDF('p', 'pt', 'a4');
-            const pageWidth = pdf.internal.pageSize.getWidth();
-            const pageHeight = pdf.internal.pageSize.getHeight();
+//             const pdf = new jsPDF('p', 'pt', 'a4');
+//             const pageWidth = pdf.internal.pageSize.getWidth();
+//             const pageHeight = pdf.internal.pageSize.getHeight();
 
-            const imgWidth = pageWidth;
-            const imgHeight = (canvas.height * pageWidth) / canvas.width;
+//             const imgWidth = pageWidth;
+//             const imgHeight = (canvas.height * pageWidth) / canvas.width;
 
-            let position = 0;
-            if (imgHeight > pageHeight) {
-                let remainingHeight = imgHeight;
-                while (remainingHeight > 0) {
-                    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
-                    remainingHeight -= pageHeight;
-                    position -= pageHeight;
-                    if (remainingHeight > 0) {
-                        pdf.addPage();
-                    }
-                }
-            } else {
-                pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
-            }
+//             let position = 0;
+//             if (imgHeight > pageHeight) {
+//                 let remainingHeight = imgHeight;
+//                 while (remainingHeight > 0) {
+//                     pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+//                     remainingHeight -= pageHeight;
+//                     position -= pageHeight;
+//                     if (remainingHeight > 0) {
+//                         pdf.addPage();
+//                     }
+//                 }
+//             } else {
+//                 pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+//             }
 
-            pdf.save("employee_masterlist.pdf");
-        });
-    }, 500); // Delay to ensure all content is rendered
-};
-
-async function getEmployeeMasterlist() {
-    // if (isCachedData.value) return;
-
-    try {
-        const res = await axios.get('api/getEmployeeMasterlist', {
-            params: {
-                searchEmployee: searchEmployee.value,
-                searchPosition: searchPosition.value,
-                searchClassification: searchClassification.value,
-                searchJoblvl: searchJoblvl.value,
-                searchEmpType: searchEmpType.value,
-            }
-        });
-        data.value = res.data.empmasterlist;
-        // setCache(res.data.empmasterlist);
-    } catch (error) {
-        console.error('Error fetching employee masterlist:', error);
-    }
-}
-
-async function searchMasterList() {
-    const [res1, res2, res3, res4, res5] = await Promise.all([
-        axios.get('api/getEmployeeNames'),
-        axios.get('api/getPosition'),
-        axios.get('api/getClassification'),
-        axios.get('api/getJoblvl'),
-        axios.get('api/getEmpStat')
-    ]);
-
-    employeeNames.value = res1.data.employeeNames;
-    position.value = res2.data.position;
-    classification.value = res3.data.classification;
-    joblvl.value = res4.data.joblvl;
-    empType.value = res5.data.employeeStatus;
-}
-
-searchMasterList();
+//             pdf.save("employee_masterlist.pdf");
+//         });
+//     }, 500); // Delay to ensure all content is rendered
+// };
 
 async function handleSearch() {
-    isCachedData.value = false;
-    await getEmployeeMasterlist();
-    
-    const modalElement = document.getElementById('varyingModal');
-    const modalInstance = bootstrap.Modal.getInstance(modalElement);
-    
-    if (modalInstance) {
-        modalInstance.hide();
-    }
+    const urlData = {
+        id: filter.value.employee,
+        position: filter.value.position,
+        units: filter.value.units,
+        joblvl: filter.value.joblvl,
+        empstat: filter.value.empstat,
+        emptype: filter.value.emptype
+    };
+    await fetchEmployeeMasterlist(urlData);
+}
+
+async function handleReset() {
+    filter.value.employee = '';
+    filter.value.position = '';
+    filter.value.units = '';
+    filter.value.joblvl = '';
+    filter.value.emptype = '';
+    await fetchEmployeeMasterlist();
+};
+
+async function changePage(page) {
+    let filterValue = filter.value;
+    const urlData = { page, entries : entriesPerPage.value , ...filterValue };
+    await fetchEmployeeMasterlist(urlData);
+}
+
+async function updateEntries(entries) {
+    let filterValue = filter.value;
+    const urlData = { entries , ...filterValue };
+    await fetchEmployeeMasterlist(urlData);
 }
 </script>

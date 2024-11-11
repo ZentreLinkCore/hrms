@@ -6,11 +6,8 @@
 
         <link rel="icon" href="/SUB.png">
 
-        <title>{{ config('app.name', 'hrms') }}</title>
-
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,600&display=swap" rel="stylesheet" />
+        <!-- <title>{{ config('app.name', 'hrms') }}</title> -->
+         <title>SUB HRMS</title>
 
         <!-- Styles -->
         <link rel="stylesheet" href="{{asset('assets/vendors/core/core.css')}}">
