@@ -2,109 +2,286 @@
 .modal-content {
     margin-top: 150px;
 }
+
+.table-responsive {
+    height: 740px;
+}
+
+.status-circle {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    margin-right: 5px;
+}
+
+.transition-fade {
+    transition: opacity 0.4s ease-in-out;
+}
+
+.transition-fade-enter-active,
+.transition-fade-leave-active {
+    opacity: 1;
+    transition: opacity 0.5s ease-in-out;
+}
+
+.transition-fade-enter,
+.transition-fade-leave-to {
+    opacity: 0;
+}
+
+.highlighted-row {
+  background-color: #5856d1;
+}
 </style>
 
 <template>
     <div class="page-content">
         <!-- Render Spinner while loading -->
         <Spinner :isVisible="isLoading"/>
-        <nav class="page-breadcrumb">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="#">HR ACCESS</a></li>
-                <li class="breadcrumb-item"><a href="#">Reports</a></li>
-                <li class="breadcrumb-item"><a href="#">Employment Record</a></li>
-                <li class="breadcrumb-item active" aria-current="page">Employment History</li>
-            </ol>
-        </nav>
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <nav class="page-breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="#">HR ACCESS</a></li>
+                        <li class="breadcrumb-item"><a href="#">Reports</a></li>
+                        <li class="breadcrumb-item"><a href="#">Employment Record</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Employment History</li>
+                    </ol>
+                </nav>
+            </div>
+            <div class="col-md-6">
+                <div class="d-flex flex-wrap align-items-center justify-content-end gap-2 mb-3">
+                    <button type="button" class="btn btn-outline-primary btn-icon-text" @click="isGridViewVisible = !isGridViewVisible">
+                        <i class="icon-lg" :class="isGridViewVisible ? 'mdi mdi-view-list' : 'mdi mdi-view-grid'"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
         <div class="row">
             <div class="col-lg-12 grid-margin stretch-card">
-                <div class="card">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-baseline mb-3">
-                            <h6 class="card-title mb-0">Employment History</h6>
-                            <div class="dropdown">
-                                <button class="btn btn-link p-0" type="button" id="dropdownMenuButton3" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                    <i class="icon-lg text-muted pb-3px mdi mdi-dots-horizontal"></i>
-                                </button>
-                                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton3">
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printTable"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTable"><span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel</a>
-                                    <!-- <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportToPDF"><span class="mdi mdi-file-pdf-box"></span> &nbsp; Export to PDF</a> -->
-                                    <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#searchFilter">
-                                        <span class="mdi mdi-magnify"></span> &nbsp; Search
-                                    </a>
+                <transition name="transition-fade">
+                    <div v-if="!isGridViewVisible" class="card list-view transition-fade">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-baseline mb-3">
+                                <h6 class="card-title mb-0">Employment History</h6>
+                                <div class="dropdown">
+                                    <button class="btn btn-link p-0" type="button" id="dropdownMenuButton3" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                        <i class="icon-lg text-muted pb-3px mdi mdi-dots-horizontal"></i>
+                                    </button>
+                                    <div class="dropdown-menu" aria-labelledby="dropdownMenuButton3">
+                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printTable"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
+                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTable"><span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel</a>
+                                        <!-- <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportToPDF"><span class="mdi mdi-file-pdf-box"></span> &nbsp; Export to PDF</a> -->
+                                        <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#searchFilter">
+                                            <span class="mdi mdi-magnify"></span> &nbsp; Search
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="d-flex">
+                                <div class="d-flex align-items-center">
+                                    <select v-model="entriesPerPage" @change="updateEntries(entriesPerPage)" class="form-select form-select-sm">
+                                        <option value="10">10</option>
+                                        <option value="20">20</option>
+                                        <option value="30">30</option>
+                                        <option value="50">50</option>
+                                        <option value="100">100</option>
+                                        <option value="500">500</option>
+                                    </select>
+                                    <label class="ms-2">entries</label>
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th class="custom-th sticky-column" style="text-align: center;">EmpID</th>
+                                            <th class="custom-th sticky-column" style="text-align: center;">Employee Name</th>
+                                            <th class="custom-th">Job Level</th>
+                                            <th class="custom-th">Position</th>
+                                            <th class="custom-th">Company</th>
+                                            <th class="custom-th">Address</th>
+                                            <th class="custom-th">From</th>
+                                            <th class="custom-th">To</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="table-group-divider">
+                                        <tr v-if="isLoading">
+                                            <td style="text-align: center"></td>
+                                        </tr>
+                                        <tr v-else-if="totalItems == 0">
+                                            <td :colspan="columnCount + 4" style="text-align: center">"No Records Found."</td>
+                                        </tr>
+                                        <tr v-else v-for="eh in data.data" :key="eh.id">
+                                            <td class="sticky-column">{{ eh.empid }}</td>
+                                            <td class="sticky-column">{{ eh.fullname }}</td>
+                                            <td>{{ eh.joblvl }}</td>
+                                            <td>
+                                                <div v-for="em in eh.experience" :key="em.company">
+                                                    {{ em.position }}
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div v-for="em in eh.experience" :key="em.company">
+                                                    {{ em.company }}
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div v-for="em in eh.experience" :key="em.company">
+                                                    {{ em.address }}
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div v-for="em in eh.experience" :key="em.company">
+                                                    {{ em.from }}
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div v-for="em in eh.experience" :key="em.company">
+                                                    {{ em.to }}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </transition>
+                <transition name="transition-fade">
+                    <div v-if="isGridViewVisible" class="card grid-view transition-fade">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-baseline mb-3">
+                                <h6 class="card-title mb-0">Employment History</h6>
+                            </div>
+                            <div class="row position-relative">
+                                <div class="col-lg-4 chat-aside border-end-lg">
+                                    <div class="aside-content">
+                                        <div class="aside-header">
+                                            <div class="d-flex justify-content-between align-items-center pb-2 mb-2">
+                                                <div class="d-flex">
+                                                    <div class="d-flex align-items-center">
+                                                        <select v-model="entriesPerPage" @change="updateEntries(entriesPerPage)" class="form-select form-select-sm">
+                                                            <option value="10">10</option>
+                                                            <option value="20">20</option>
+                                                            <option value="30">30</option>
+                                                            <option value="50">50</option>
+                                                            <option value="100">100</option>
+                                                            <option value="500">500</option>
+                                                        </select>
+                                                        <label class="ms-2">entries</label>
+                                                    </div>
+                                                </div>
+                                                <div class="dropdown">
+                                                    <button class="btn btn-link p-0" type="button" id="dropdownMenuButton3" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                        <i class="icon-lg text-muted pb-3px mdi mdi-dots-horizontal"></i>
+                                                    </button>
+                                                    <div class="dropdown-menu" aria-labelledby="dropdownMenuButton3">
+                                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printContent('printTable')">
+                                                            <span class="mdi mdi-printer-outline"></span> &nbsp; Print
+                                                        </a>
+                                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTable">
+                                                            <span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel
+                                                        </a>
+                                                        <!-- <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportToPDF">
+                                                            <span class="mdi mdi-file-pdf-box"></span> &nbsp; Export to PDF
+                                                        </a> -->
+                                                        <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#searchFilter">
+                                                            <span class="mdi mdi-magnify"></span> &nbsp; Search
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="table-responsive">
+                                                <table class="table table-hover">
+                                                    <thead>
+                                                        <tr>
+                                                            <th class="custom-th" style="text-align: center; vertical-align: middle">EmpID</th>
+                                                            <th class="custom-th" style="text-align: center; vertical-align: middle">Employee Name</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody class="table-group-divider">
+                                                        <tr v-if="isLoading">
+                                                            <td style="text-align: center"></td>
+                                                        </tr>
+                                                        <tr v-else-if="totalItems == 0">
+                                                            <td :colspan="columnCount" style="text-align: center">"No Records Found."</td>
+                                                        </tr>
+                                                        <tr v-else v-for="eh in data.data" :key="eh.id" @click="viewEmployee(eh)">
+                                                            <td :class="{ 'highlighted-row': eh.id === selectedEmployeeId }">
+                                                                <div>{{ eh.empid }}</div>
+                                                                <div style="font-size: 10px;">
+                                                                    <span class="status-circle" 
+                                                                        :style="{ backgroundColor: getStatusColor(eh.status) }">
+                                                                    </span>{{ eh.status }}
+                                                                </div>
+                                                            </td>
+                                                            <td :class="{ 'highlighted-row': eh.id === selectedEmployeeId }">
+                                                                <div>{{ eh.fullname }}</div>
+                                                                <div style="font-size: 10px;">{{ eh.unitsname }} - {{ eh.positionname }}</div>
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-lg-8 chat-content">
+                                    <div class="chat-header border-bottom pb-2">
+                                        <div class="d-flex justify-content-between">
+                                            <div class="d-flex align-items-center">
+                                                <i data-feather="corner-up-left" id="backToChatList" class="icon-lg me-2 ms-n2 text-secondary d-lg-none"></i>
+                                                <div>
+                                                    <span style="font-size: 34px;" class="mdi mdi-briefcase-outline"></span>
+                                                    <span style="font-size: 24px; padding-left: 10px;">Experience</span>
+                                                </div>
+                                            </div>
+                                            <div class="d-flex align-items-center me-n1">
+                                                <a class="me-3" type="button" data-bs-toggle="tooltip" data-bs-title="Print Experience" @click="printContent('printExperience')">
+                                                    <span style="font-size: 34px;" class="mdi mdi-printer-outline"></span>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="chat-body">
+                                        <div class="table-responsive">
+                                            <table class="table table-bordered">
+                                                <thead>
+                                                    <tr>
+                                                        <th class="custom-th">Position</th>
+                                                        <th class="custom-th">Company</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody class="table-group-divider">
+                                                    <tr v-if="isLoading">
+                                                        <td style="text-align: center"></td>
+                                                    </tr>
+                                                    <tr v-else-if="totalItems == 0">
+                                                        <td :colspan="columnCount + 4" style="text-align: center">"No Records Found."</td>
+                                                    </tr>
+                                                    <tr v-else v-for="em in selectedEmployee?.experience || []" :key="em.company">
+                                                        <td>
+                                                            <div>{{ em.position }}</div>
+                                                        </td>
+                                                        <td>
+                                                            <div>{{ em.company }}</div>
+                                                            <ul style="list-style-type: disc; padding-left: 20px; margin: 0;">
+                                                                <li><span style="font-weight: 700; text-decoration: underline;">Address:</span> {{ em.address }}</li>
+                                                                <li><span style="font-weight: 700; text-decoration: underline;">Year:</span> {{ em.from }} - {{ em.to }}</li>
+                                                            </ul>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                        <div class="d-flex">
-                            <div class="d-flex align-items-center">
-                                <select v-model="entriesPerPage" @change="updateEntries(entriesPerPage)" class="form-select form-select-sm">
-                                    <option value="10">10</option>
-                                    <option value="20">20</option>
-                                    <option value="30">30</option>
-                                    <option value="50">50</option>
-                                    <option value="100">100</option>
-                                    <option value="500">500</option>
-                                </select>
-                                <label class="ms-2">entries</label>
-                            </div>
-                        </div>
-                        <div class="table-responsive">
-                            <table class="table table-hover">
-                                <thead>
-                                    <tr>
-                                        <th class="custom-th sticky-column" style="text-align: center;">EmpID</th>
-                                        <th class="custom-th sticky-column" style="text-align: center;">Employee Name</th>
-                                        <th class="custom-th">Job Level</th>
-                                        <th class="custom-th">Position</th>
-                                        <th class="custom-th">Company</th>
-                                        <th class="custom-th">Address</th>
-                                        <th class="custom-th">From</th>
-                                        <th class="custom-th">To</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="table-group-divider">
-                                    <tr v-if="isLoading">
-                                        <td style="text-align: center"></td>
-                                    </tr>
-                                    <tr v-else-if="totalItems == 0">
-                                        <td :colspan="columnCount + 4" style="text-align: center">"No Records Found."</td>
-                                    </tr>
-                                    <tr v-else v-for="eh in data.data" :key="eh.id">
-                                        <td class="sticky-column">{{ eh.empid }}</td>
-                                        <td class="sticky-column">{{ eh.fullname }}</td>
-                                        <td>{{ eh.joblvl }}</td>
-                                        <td>
-                                            <div v-for="em in eh.experience" :key="em.company">
-                                                {{ em.position }}
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <div v-for="em in eh.experience" :key="em.company">
-                                                {{ em.company }}
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <div v-for="em in eh.experience" :key="em.company">
-                                                {{ em.address }}
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <div v-for="em in eh.experience" :key="em.company">
-                                                {{ em.from }}
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <div v-for="em in eh.experience" :key="em.company">
-                                                {{ em.to }}
-                                            </div>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
                     </div>
-                </div>
+                </transition>
             </div>
         </div>
         
@@ -225,6 +402,49 @@
                 </tbody>
             </table>
         </div>
+
+        <!-- For Print Per Employee -->
+        <div id="printExperience" class="print-only" v-if="selectedEmployee">
+            <div style="font-family: Verdana, Geneva, Tahoma, sans-serif; border-bottom: 2px solid black;">
+                <p style="text-align: center; font-size: 20px; text-decoration: underline; font-weight: 600;">
+                    Start Up Builder Software Solutions Inc.
+                    <span style="font-size: 11px; font-weight: bold; text-align: left; text-decoration: none;"></span><br>
+                </p>
+                <p style="text-align: center; font-size: 16px;  margin-top: -21px;">
+                    Mandaue City Cebu
+                </p>
+                <p style="text-align: center; font-weight: 600; font-size: 16px;">
+                    Employment History
+                </p><br>
+                <p style="font-weight: 600; font-size: 16px;">
+                    {{ selectedEmployee.empid }} - {{ selectedEmployee.fullname }}
+                </p>
+            </div><br>
+            <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 12px;">
+                <thead>
+                    <tr>
+                        <th style="padding: 15px; text-align: center;border: 1px solid black; width: 500px;">Position</th>
+                        <th style="padding: 15px; text-align: center;border: 1px solid black; width: 500px;">Company</th>
+                    </tr>
+                    <tr v-for="em in selectedEmployee?.experience || []" :key="em.company">
+                        <td style="border: 1px solid black; padding: 15px;">{{ em.position }}</td>
+                        <td style="border: 1px solid black; padding: 15px;">
+                            <div>{{ em.company }}</div>
+                            <div>
+                                <ul style="list-style-type: disc; padding-left: 20px; margin: 0;">
+                                    <li><span style="font-weight: 700; text-decoration: underline;">Address:</span> {{ em.address }}</li>
+                                </ul>
+                            </div>
+                            <div style="display: flex; justify-content: right;">{{ em.from }} - {{ em.to }}</div>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
     </div>
 </template>
 
@@ -237,11 +457,14 @@ import * as XLSX from "xlsx";
 // import html2canvas from "html2canvas";  // Import html2canvas to capture HTML
 
 const data = ref([]);
+const selectedEmployee = ref(null);
+const selectedEmployeeId = ref(null);
 const isLoading = ref(false);
 const entriesPerPage = ref('10');
 
 const totalItems = ref([]);
 const columnCount = ref([]);
+const isGridViewVisible = ref(true);
 
 const filter = ref({
     company : '',
@@ -253,11 +476,19 @@ const filterOptions = ref({
     units : [],
 });
 
+const viewEmployee = (employee) => {
+    selectedEmployee.value = employee;
+    selectedEmployeeId.value = employee.id;
+
+    console.log(selectedEmployee.value);
+};
+
 async function getEmpHistory(params = {}) {
     isLoading.value = true;
 
     await axios.get("api/hr/employmentHistory", { params }).then((res) => {
         data.value = res.data.emphistory;
+        console.log(data.value);
         filterOptions.value = res.data.filter;
         totalItems.value = res.data.list;
         columnCount.value = res.data.column;
@@ -270,8 +501,18 @@ onMounted(async () => {
     getEmpHistory();
 });
 
-const printTable = () => {
-  const printContent = document.getElementById('printTable');
+function getStatusColor(status) {
+    if (status === "Active") {
+        return "green";
+    } else if (status === "Inactive") {
+        return "yellow";
+    } else {
+        return "red";
+    }
+}
+
+const printContent = (elementId) => {
+  const printContent = document.getElementById(elementId);
   const newWindow = window.open('', '', 'width=1000,height=700');
   const style = document.querySelector('style')?.outerHTML || '';
   const link = document.querySelector('link')?.outerHTML || '';
