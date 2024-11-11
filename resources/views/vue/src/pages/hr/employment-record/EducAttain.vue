@@ -408,22 +408,26 @@
                     Educational Attainment Report
                 </p><br>
                 <p style="font-weight: 600; font-size: 16px;">
-                    {{ selectedEmployee.fullname }}
+                    {{ selectedEmployee.empid }} - {{ selectedEmployee.fullname }}
                 </p>
             </div><br>
-            <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
+            <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 12px;">
                 <thead>
                     <tr>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 300px;">Level</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 300px;">School</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 1500px;">Course</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 300px;">Year</th>
+                        <th style="padding: 15px; text-align: center;border: 1px solid black; width: 500px;">Level</th>
+                        <th style="padding: 15px; text-align: center;border: 1px solid black; width: 500px;">School</th>
                     </tr>
                     <tr v-for="at in selectedEmployee?.education || []" :key="at.school">
-                        <td>{{ at.lvl }}</td>
-                        <td>{{ at.school }}</td>
-                        <td>{{ at.course }}</td>
-                        <td>{{ at.from }} - {{ at.to }}</td>
+                        <td style="border: 1px solid black; padding: 15px;">{{ at.lvl }}</td>
+                        <td style="border: 1px solid black; padding: 15px;">
+                            <div>{{ at.school }}</div>
+                            <div v-show="at.course !== null || at.course !== ''">
+                                <ul style="list-style-type: disc; padding-left: 20px; margin: 0;">
+                                    <li><span style="font-weight: 700; text-decoration: underline;">Course:</span> {{ at.course }}</li>
+                                </ul>
+                            </div>
+                            <div style="display: flex; justify-content: right;">{{ at.from }} - {{ at.to }}</div>
+                        </td>
                     </tr>
                 </thead>
                 <tbody>

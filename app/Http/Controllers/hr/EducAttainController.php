@@ -47,7 +47,6 @@ class EducAttainController extends Controller
 
         $filter['units'] = GlobalController::getFilterUnits();
         $filter['positions'] = GlobalController::getFilterPosition();
-        $filter['site'] = GlobalController::getFilterSite();
 
         $sitenameList = [];
 
@@ -74,12 +73,6 @@ class EducAttainController extends Controller
                 $values = array_column($filter['positions'], 'value');
                 $index = array_search($educdata->pos_id, $values);
                 $educdata->positionname = $filter['positions'][$index]['label'];
-            }
-
-            if (isset($educdata->site)) {
-                $values = array_column($filter['site'], 'value');
-                $index = array_search($educdata->site, $values);
-                $sitenameList[] = $filter['site'][$index]['label'];
             }
         }
 
