@@ -19,7 +19,7 @@ class EducAttainController extends Controller
         $school = $request->input('school');
         $entries = $request->input('entries', 10);
 
-        $seletedColumns = ['id', 'empid', 'fullname', 'status', 'unit_id', 'pos_id'];
+        $seletedColumns = ['id', 'empid', 'fullname', 'status', 'unit_id', 'pos_id', 'site'];
 
         $query = DB::table('vw_users_details')
                     ->select($seletedColumns)
@@ -47,6 +47,9 @@ class EducAttainController extends Controller
 
         $filter['units'] = GlobalController::getFilterUnits();
         $filter['positions'] = GlobalController::getFilterPosition();
+        $filter['site'] = GlobalController::getFilterSite();
+
+        $sitenameList = [];
 
         foreach($educattain as $educdata) {
             if (isset($educdata->id)) {
@@ -72,6 +75,12 @@ class EducAttainController extends Controller
                 $index = array_search($educdata->pos_id, $values);
                 $educdata->positionname = $filter['positions'][$index]['label'];
             }
+
+            if (isset($educdata->site)) {
+                $values = array_column($filter['site'], 'value');
+                $index = array_search($educdata->site, $values);
+                $sitenameList[] = $filter['site'][$index]['label'];
+            }
         }
 
         $filter['employees'] = GlobalController::getFilterEmployees();
@@ -81,6 +90,7 @@ class EducAttainController extends Controller
             'educattain' => $educattain,
             'filter' => $filter,
             'column' => count($seletedColumns),
+            'sitenameList' => $sitenameList,
         ]);
     }
 }

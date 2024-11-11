@@ -70,7 +70,7 @@
                                         <i class="icon-lg text-muted pb-3px mdi mdi-dots-horizontal"></i>
                                     </button>
                                     <div class="dropdown-menu" aria-labelledby="dropdownMenuButton3">
-                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printTable"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
+                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printContent('printTable')"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
                                         <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTable"><span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel</a>
                                         <!-- <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportToPDF"><span class="mdi mdi-file-pdf-box"></span> &nbsp; Export to PDF</a> -->
                                         <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#searchFilter">
@@ -176,7 +176,7 @@
                                                         <i class="icon-lg text-muted pb-3px mdi mdi-dots-horizontal"></i>
                                                     </button>
                                                     <div class="dropdown-menu" aria-labelledby="dropdownMenuButton3">
-                                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printTable">
+                                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printContent('printTable')">
                                                             <span class="mdi mdi-printer-outline"></span> &nbsp; Print
                                                         </a>
                                                         <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTable">
@@ -237,8 +237,8 @@
                                                 </div>
                                             </div>
                                             <div class="d-flex align-items-center me-n1">
-                                                <a class="me-3" type="button" data-bs-toggle="tooltip" data-bs-title="Print Educational Background">
-                                                    <i data-feather="printer" class="icon-lg text-secondary"></i>
+                                                <a class="me-3" type="button" data-bs-toggle="tooltip" data-bs-title="Print Educational Background" @click="printContent('printBackground')">
+                                                    <span style="font-size: 34px;" class="mdi mdi-printer-outline"></span>
                                                 </a>
                                             </div>
                                         </div>
@@ -393,6 +393,45 @@
                 </tbody>
             </table>
         </div>
+
+        <!-- For Print / Export / PDF -->
+        <div id="printBackground" class="print-only" v-if="selectedEmployee">
+            <div style="font-family: Verdana, Geneva, Tahoma, sans-serif; border-bottom: 2px solid black;">
+                <p style="text-align: center; font-size: 20px; text-decoration: underline; font-weight: 600;">
+                    Start Up Builder Software Solutions Inc.
+                    <span style="font-size: 11px; font-weight: bold; text-align: left; text-decoration: none;"></span><br>
+                </p>
+                <p style="text-align: center; font-size: 16px;  margin-top: -21px;">
+                    Mandaue City Cebu
+                </p>
+                <p style="text-align: center; font-weight: 600; font-size: 16px;">
+                    Educational Attainment Report
+                </p><br>
+                <p style="font-weight: 600; font-size: 16px;">
+                    {{ selectedEmployee.fullname }}
+                </p>
+            </div><br>
+            <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
+                <thead>
+                    <tr>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 300px;">Level</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 300px;">School</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 1500px;">Course</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 300px;">Year</th>
+                    </tr>
+                    <tr v-for="at in selectedEmployee?.education || []" :key="at.school">
+                        <td>{{ at.lvl }}</td>
+                        <td>{{ at.school }}</td>
+                        <td>{{ at.course }}</td>
+                        <td>{{ at.from }} - {{ at.to }}</td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
     </div>
 </template>
 
@@ -427,6 +466,8 @@ const filterOptions = ref({
 const viewEmployee = (employee) => {
     selectedEmployee.value = employee;
     selectedEmployeeId.value = employee.id;
+
+    console.log(selectedEmployee.value);
 };
 
 async function getEducAttain(params = {}) {
@@ -457,8 +498,8 @@ function getStatusColor(status) {
     }
 }
 
-const printTable = () => {
-  const printContent = document.getElementById('printTable');
+const printContent = (elementId) => {
+  const printContent = document.getElementById(elementId);
   const newWindow = window.open('', '', 'width=1000,height=700');
   const style = document.querySelector('style')?.outerHTML || '';
   const link = document.querySelector('link')?.outerHTML || '';
