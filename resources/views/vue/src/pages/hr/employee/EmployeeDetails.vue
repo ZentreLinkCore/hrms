@@ -1195,8 +1195,13 @@
                                                 view="year"
                                                 dateFormat="yy"
                                                 placeholder="YYYY"
-                                                inputClass="form-control inline-bottom"
+                                                :inputClass="[`form-control inline-bottom ${error[index]?.from ? 'is-invalid' :'' }`]"
+                                                @update:modelValue="e => {
+                                                    form.from = e ? new Date(e).getFullYear().toString() : null;
+                                                    clearFieldError(index, 'from');
+                                                }"
                                             />
+                                            <span v-if="error[index]?.from" class="text-danger">{{ error[index].from }}</span>
                                         </div>
                                         <div>
                                             <label for="to" class="form-label">To</label>
@@ -1205,8 +1210,13 @@
                                                 view="year"
                                                 dateFormat="yy"
                                                 placeholder="YYYY"
-                                                inputClass="form-control inline-bottom"
+                                                :inputClass="[`form-control inline-bottom ${error[index]?.to ? 'is-invalid' :'' }`]"
+                                                @update:modelValue="e => {
+                                                    form.to = e ? new Date(e).getFullYear().toString() : null;
+                                                    clearFieldError(index, 'to');
+                                                }"
                                             />
+                                            <span v-if="error[index]?.to" class="text-danger">{{ error[index].to }}</span>
                                         </div>
                                     </div>
                                 </div>
@@ -1215,18 +1225,20 @@
                                     <CSelect v-model="form.lvl"
                                         :options="['Primary','Secondary','Tertiary']"
                                         :placeholder="'Select School Level'"
+                                        :validate="error[index]?.lvl"
                                         @clear-error="clearError('lvl')" />
                                 </div>
                                 <div class="col-md-12">
                                     <label for="lvl" class="form-label">School<span class="text-danger"> *</span></label>
-                                    <div class="d-md-flex">
+                                    <div class="form-group">
                                         <input type="text" 
-                                            :ref="(el) => { emptyFields[index] = el }"
                                             v-model="form.school" 
-                                            class="form-control inline-bottom" 
-                                            placeholder="Enter School Name" 
-                                            @input="clearError('school')"
+                                            placeholder="Enter School Name"
+                                            class="form-control"
+                                            :class="{'is-invalid': error[index]?.school, 'inline-bottom': true}" 
+                                            @input="clearFieldError(index, 'school')" 
                                         />
+                                        <span v-if="error[index]?.school" class="text-danger">{{ error[index].school }}</span>
                                     </div>
                                 </div>
                                 <div class="trash-icon text-right d-flex justify-content-end" v-if="formFields.length > 1">
@@ -1270,7 +1282,6 @@
                                                 dateFormat="yy"
                                                 placeholder="YYYY"
                                                 inputClass="form-control inline-bottom"
-                                                @update:modelValue="handleDateChange(index, 'from')"
                                             />
                                         </div>
                                         <div>
@@ -1281,7 +1292,6 @@
                                                 dateFormat="yy"
                                                 placeholder="YYYY"
                                                 inputClass="form-control inline-bottom"
-                                                @update:modelValue="handleDateChange(index, 'to')"
                                             />
                                         </div>
                                     </div>
@@ -1569,6 +1579,8 @@ const computedAge = computed(() => {
 });
 
 function clearError(field) {
+
+    console.log(field);
     if(error.value[field]){
         error.value[field] = null;
     }
@@ -1806,20 +1818,31 @@ const removeField = (form, index) => {
     }
 };
 
-const handleDateChange = (index, field) => {
-  const selectedDate = formFields[index][field];
-
-  console.log(field);
-
-  if (selectedDate) {
-    const year = selectedDate.getFullYear();
-    formFields[index][field] = year;
-  }
-};
+const clearFieldError = (index, field) => {
+    if (error.value[index]) {
+        delete error.value[index][field]
+    }
+}
 
 const handleSubmitBackground = async () => {
-    console.log(formFields);
-    
+    const newErrors = formFields.map((form, index) => {
+        const errors = {};
+
+        if (!form.from) errors.from = "From is required";
+        if (!form.to) errors.to = "To is required";
+        if (!form.lvl) errors.lvl = "School Level is required";
+        if (!form.school) errors.school = "School is required";
+
+        return errors;
+    });
+
+    const filteredErrors = newErrors.filter(error => Object.keys(error).length > 0);
+
+    error.value = newErrors;
+
+    if (filteredErrors.length > 0) {
+        return;
+    }
 }
 
 onMounted(async () => {
