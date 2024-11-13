@@ -119,7 +119,7 @@
                                             </div>
                                             <div class="col-md-3 mb-2">
                                                 <div class="form-group">
-                                                    <label for="empid" class="form-label">Empid<span class="text-danger"> *</span></label>
+                                                    <label class="form-label">Empid<span class="text-danger"> *</span></label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.empid || 'N/A' }}</p>
                                                     <InputMask v-else 
                                                         v-model="edit.empid" 
@@ -132,7 +132,7 @@
                                             </div>
                                             <div class="col-md-3 mb-2">
                                                 <div class="form-group">
-                                                    <label for="fname" class="form-label">Employee Status<span class="text-danger"> *</span></label>
+                                                    <label class="form-label">Employee Status<span class="text-danger"> *</span></label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" style="text-transform: capitalize;" v-if="isDisabled.personal">{{ edit.status_str || 'N/A' }}</p>
                                                     <CSelect v-else 
                                                         v-model="edit.status"
@@ -145,7 +145,7 @@
                                             </div>
                                             <div class="col-md-3 mb-2">
                                                 <div class="form-group">
-                                                    <label for="fname" class="form-label">Account Type<span class="text-danger"> *</span></label>
+                                                    <label class="form-label">Account Type<span class="text-danger"> *</span></label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.access_type || 'N/A' }}</p>                                                    
                                                     <CSelect v-else
                                                         v-model="edit.access_type_id"
@@ -158,7 +158,7 @@
                                             </div>
                                             <div class="col-md-3 mb-2">
                                                 <div class="form-group">
-                                                    <label for="fname" class="form-label">Salutation<span class="text-danger"> *</span></label>
+                                                    <label class="form-label">Salutation<span class="text-danger"> *</span></label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.salutation || 'N/A' }}</p>
                                                     <CSelect v-else
                                                         v-model="edit.salutation"
@@ -170,7 +170,7 @@
                                             </div>
                                             <div class="col-md-3 mb-2">
                                                 <div class="form-group">
-                                                    <label for="fname" class="form-label">Firstname<span class="text-danger"> *</span></label>
+                                                    <label class="form-label">Firstname<span class="text-danger"> *</span></label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.fname || 'N/A' }}</p>
                                                     <input type="text" v-else 
                                                         v-model="edit.fname" 
@@ -184,7 +184,7 @@
                                             </div>
                                             <div class="col-md-3 mb-2">
                                                 <div class="form-group">
-                                                    <label for="lname" class="form-label">Lastname<span class="text-danger"> *</span></label>
+                                                    <label class="form-label">Lastname<span class="text-danger"> *</span></label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.lname || 'N/A' }}</p>
                                                     <input type="text" v-else 
                                                         v-model="edit.lname" 
@@ -198,14 +198,14 @@
                                             </div>
                                             <div class="col-md-3 mb-2">
                                                 <div class="form-group">
-                                                    <label for="mname" class="form-label">Middlename</label>
+                                                    <label class="form-label">Middlename</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.mname || 'N/A' }}</p>
                                                     <input type="text" v-model="edit.mname" class="form-control inline-bottom" v-else placeholder="Middlename">
                                                 </div>
                                             </div>
                                             <div class="col-md-3 mb-2">
                                                 <div class="form-group">
-                                                    <label for="Suffix" class="form-label">Suffix</label>
+                                                    <label class="form-label">Suffix</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.suffix || 'N/A' }}</p>
                                                     <CSelect v-else
                                                         :options="['Jr.','Sr.','III','IV','V']"
@@ -215,14 +215,14 @@
                                             </div>
                                             <div class="col-md-3 mb-2">
                                                 <div class="form-group">
-                                                    <label for="mname" class="form-label">Nickname</label>
+                                                    <label class="form-label">Nickname</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.nickname || 'N/A' }}</p>
                                                     <input type="text" v-model="edit.nickname" class="form-control inline-bottom" v-else placeholder="Nickname">
                                                 </div>
                                             </div>
                                             <div class="col-md-3 mb-2">
                                                 <div class="form-group">
-                                                    <label for="Gender" class="form-label">Gender<span class="text-danger"> *</span></label>
+                                                    <label class="form-label">Gender<span class="text-danger"> *</span></label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.gender || 'N/A' }}</p>
                                                     <CSelect v-else
                                                         v-model="edit.gender"
@@ -234,7 +234,7 @@
                                             </div>
                                             <div class="col-md-3 mb-2">
                                                 <div class="form-group">
-                                                    <label for="mname" class="form-label">Birthday<span class="text-danger"> *</span></label>
+                                                    <label class="form-label">Birthday<span class="text-danger"> *</span></label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.bdate || 'N/A' }}</p>
                                                     <DatePicker v-else style="width: 100% !important;"
                                                         v-model="edit.bdate"
@@ -247,21 +247,21 @@
                                             </div>
                                             <div class="col-md-3 mb-2">
                                                 <div class="form-group">
-                                                    <label for="mname" class="form-label">Age</label>
+                                                    <label class="form-label">Age</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ computedAge }}</p>
                                                     <input type="text" class="form-control inline-bottom" :value="computedAge" disabled v-else placeholder="Age">
                                                 </div>
                                             </div>
                                             <div class="col-md-6 mb-2">
                                                 <div class="form-group">
-                                                    <label for="mname" class="form-label">Birth Place</label>
+                                                    <label class="form-label">Birth Place</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal" disabled>Danao City Hospital</p>
                                                     <input type="text" v-model="edit.birth_place" class="form-control inline-bottom" v-else placeholder="Birth Place">
                                                 </div>
                                             </div>
                                             <div class="col-md-3 mb-2">
                                                 <div class="form-group">
-                                                    <label for="Civil Status" class="form-label">Civil Status<span class="text-danger"> *</span></label>
+                                                    <label class="form-label">Civil Status<span class="text-danger"> *</span></label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.civil_status || 'N/A' }}</p>
                                                     <CSelect v-else
                                                         v-model="edit.civil_status"
@@ -273,21 +273,21 @@
                                             </div>
                                             <div class="col-md-3 mb-2">
                                                 <div class="form-group">
-                                                    <label for="mname" class="form-label">Dependents</label>
+                                                    <label class="form-label">Dependents</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.dependents || 'N/A' }}</p>
                                                     <input type="text" v-model="edit.dependents" class="form-control inline-bottom" v-else placeholder="Dependents">
                                                 </div>
                                             </div>
                                             <div class="col-md-4 mb-2">
                                                 <div class="form-group">
-                                                    <label for="mname" class="form-label">Spouse</label>
+                                                    <label class="form-label">Spouse</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.spouse || 'N/A' }}</p>
                                                     <input type="text" v-model="edit.spouse" class="form-control inline-bottom" v-else placeholder="Spouse">
                                                 </div>
                                             </div>
                                             <div class="col-md-4 mb-2">
                                                 <div class="form-group">
-                                                    <label for="Nationality" class="form-label">Nationality<span class="text-danger"> *</span></label>
+                                                    <label class="form-label">Nationality<span class="text-danger"> *</span></label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.nationality_name || 'N/A' }}</p>
                                                     <CSelect v-else
                                                         v-model="edit.nationality"
@@ -299,7 +299,7 @@
                                             </div>
                                             <div class="col-md-4 mb-2">
                                                 <div class="form-group">
-                                                    <label for="Religion" class="form-label">Religion<span class="text-danger"> *</span></label>
+                                                    <label class="form-label">Religion<span class="text-danger"> *</span></label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.religion || 'N/A' }}</p>
                                                     <CSelect v-else
                                                         v-model="edit.religion"
@@ -311,7 +311,7 @@
                                             </div>
                                             <div class="col-md-4 mb-2">
                                                 <div class="form-group">
-                                                    <label for="mname" class="form-label">Blood Type</label>
+                                                    <label class="form-label">Blood Type</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.bloodtype || 'N/A' }}</p>
                                                     <CSelect v-else
                                                         :options="['A','A+','A-','B','B+','B-','AB','AB+','AB-','O','O+','O-']"
@@ -321,7 +321,7 @@
                                             </div>
                                             <div class="col-md-4 mb-2">
                                                 <div class="form-group">
-                                                    <label for="mname" class="form-label">Height</label>
+                                                    <label class="form-label">Height</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.height || 'N/A' }}</p>
                                                     <div class="d-flex" v-else>
                                                         <CSelect class="w-50 me-2"
@@ -337,7 +337,7 @@
                                             </div>
                                             <div class="col-md-4 mb-2">
                                                 <div class="form-group">
-                                                    <label for="mname" class="form-label">Weight</label>
+                                                    <label class="form-label">Weight</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.weight || 'N/A' }}</p>
                                                     <input type="text" v-model="edit.weight" class="form-control inline-bottom" v-else placeholder="Weight">
                                                 </div>
@@ -345,7 +345,7 @@
                                             <h4 class="card-title mt-3">Contact Information</h4>
                                             <div class="col-md-12 mb-2" v-if="isDisabled.personal" disabled>
                                                 <div class="form-group">
-                                                    <label for="fname" class="form-label">Current Address<span class="text-danger"> *</span></label>
+                                                    <label class="form-label">Current Address<span class="text-danger"> *</span></label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border">{{ edit.address || 'N/A' }}</p>
                                                 </div>
                                             </div>
@@ -354,7 +354,7 @@
                                                     <p class="mb-2">Current Address</p>
                                                     <div :class="[field.class, 'mb-2']" v-for="(field, index) in current_address" :key="index">
                                                         <div class="form-group">
-                                                            <label :for="field.name" class="form-label">{{ field.label }}<span class="text-danger"> *</span></label>
+                                                            <label class="form-label">{{ field.label }}<span class="text-danger"> *</span></label>
                                                             <input type="text"
                                                                 v-model="edit[field.model]" 
                                                                 :class="{'is-invalid': error[field.model], 'inline-bottom': true}" 
@@ -368,7 +368,7 @@
                                                     <div class="col-md-12 mb-2">
                                                         <div class="form-check">
                                                             <input class="form-check-input" type="checkbox" id="address" v-model="addrFlag" @change="resetError(addrFlag)"/>
-                                                            <label class="form-check-label" for="address"> Same With Permanent Address </label>
+                                                            <label class="form-check-label"> Same With Permanent Address </label>
                                                         </div>
                                                     </div>
                                                     <div class="col-md-12 mb-2" v-if="!addrFlag">
@@ -376,7 +376,7 @@
                                                         <div class="row">
                                                             <div :class="[field.class, 'mb-2']" v-for="(field, index) in permanent_address" :key="index">
                                                                 <div class="form-group">
-                                                                    <label :for="field.name" class="form-label">{{ field.label }}<span class="text-danger"> *</span></label>
+                                                                    <label class="form-label">{{ field.label }}<span class="text-danger"> *</span></label>
                                                                     <input type="text"
                                                                         :ref="(el) => { emptyFields[index] = el }"
                                                                         v-model="edit[field.model]" 
@@ -394,7 +394,7 @@
                                             </div>
                                             <div class="col-md-6 mb-2">
                                                 <div class="form-group">
-                                                    <label for="email" class="form-label">Email<span class="text-danger"> *</span></label>
+                                                    <label class="form-label">Email<span class="text-danger"> *</span></label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.email || 'N/A'}}</p>
                                                     <input v-else
                                                         type="text" 
@@ -410,7 +410,7 @@
                                             </div>
                                             <div class="col-md-6 mb-2">
                                                 <div class="form-group">
-                                                    <label for="contact" class="form-label">Contact Number<span class="text-danger"> *</span></label>
+                                                    <label class="form-label">Contact Number<span class="text-danger"> *</span></label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.contact_number || 'N/A' }}</p>
                                                     <InputMask v-else 
                                                         v-model="edit.contact_number" 
@@ -423,14 +423,14 @@
                                             </div>
                                             <div class="col-md-6 mb-2">
                                                 <div class="form-group">
-                                                    <label for="fname" class="form-label">Contact Person</label>
+                                                    <label class="form-label">Contact Person</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.emergency_name || 'N/A' }}</p>
                                                     <input type="text" v-model="edit.emergency_name" class="form-control inline-bottom" v-else>
                                                 </div>
                                             </div>
                                             <div class="col-md-6 mb-2">
                                                 <div class="form-group">
-                                                    <label for="emergency_contact" class="form-label">Emergency Contact No.</label>
+                                                    <label class="form-label">Emergency Contact No.</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.emergency_number || 'N/A' }}</p>
                                                     <input type="text" v-model="edit.emergency_number" class="form-control inline-bottom" v-else placeholder="Emergency Contact No.">
                                                 </div>
@@ -470,7 +470,7 @@
                                 <div class="row">
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="tin" class="form-label">TIN<span class="text-danger"> *</span></label>
+                                            <label class="form-label">TIN<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.id_numbers">{{ edit.tin_no || 'N/A' }}</p>
                                             <InputMask v-else 
                                                 v-model="edit.tin_no" 
@@ -483,7 +483,7 @@
                                     </div>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="mname" class="form-label">Member Since</label>
+                                            <label class="form-label">Member Since</label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.id_numbers">{{ edit.tin_date || 'N/A' }}</p>
                                             <DatePicker v-else style="width: 100% !important;"
                                                 v-model="edit.tin_date"
@@ -495,7 +495,7 @@
                                     </div>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="tin" class="form-label">SSS<span class="text-danger"> *</span></label>
+                                            <label class="form-label">SSS<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.id_numbers">{{ edit.sss_no || 'N/A' }}</p>
                                             <InputMask v-else 
                                                 v-model="edit.sss_no" 
@@ -508,7 +508,7 @@
                                     </div>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="mname" class="form-label">Member Since</label>
+                                            <label class="form-label">Member Since</label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.id_numbers">{{ edit.sss_date || 'N/A' }}</p>
                                             <DatePicker v-else style="width: 100% !important;"
                                                 v-model="edit.sss_date"
@@ -520,7 +520,7 @@
                                     </div>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="tin" class="form-label">Pag-Ibig<span class="text-danger"> *</span></label>
+                                            <label class="form-label">Pag-Ibig<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.id_numbers">{{ edit.hdmf_no || 'N/A' }}</p>
                                             <InputMask v-else 
                                                 v-model="edit.hdmf_no" 
@@ -533,7 +533,7 @@
                                     </div>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="mname" class="form-label">Member Since</label>
+                                            <label class="form-label">Member Since</label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.id_numbers">{{ edit.pag_ibig_date || 'N/A' }}</p>
                                             <DatePicker v-else style="width: 100% !important;"
                                                 v-model="edit.pag_ibig_date"
@@ -545,7 +545,7 @@
                                     </div>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="tin" class="form-label">Philhealth<span class="text-danger"> *</span></label>
+                                            <label class="form-label">Philhealth<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.id_numbers">{{ edit.philhealth_no || 'N/A' }}</p>
                                             <InputMask v-else 
                                                 v-model="edit.philhealth_no" 
@@ -558,7 +558,7 @@
                                     </div>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="mname" class="form-label">Member Since</label>
+                                            <label class="form-label">Member Since</label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.id_numbers">{{ edit.philhealth_date || 'N/A' }}</p>
                                             <DatePicker v-else style="width: 100% !important;"
                                                 v-model="edit.philhealth_date"
@@ -570,7 +570,7 @@
                                     </div>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="tin" class="form-label">Bank<span class="text-danger"> *</span></label>
+                                            <label class="form-label">Bank<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.id_numbers">{{ edit.banktype || 'N/A' }}</p>
                                             <CSelect v-else
                                                 v-model="edit.bankid"
@@ -582,7 +582,7 @@
                                     </div>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="tin" class="form-label">Bank Account No.<span class="text-danger"> *</span></label>
+                                            <label class="form-label">Bank Account No.<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.id_numbers">{{ edit.bank_acc_no || 'N/A' }}</p>    
                                             <InputMask v-else 
                                                 v-model="edit.bank_acc_no" 
@@ -595,7 +595,7 @@
                                     </div>
                                     <div class="col-md-4 mb-2">
                                         <div class="form-group">
-                                            <label for="tin" class="form-label">PRC License</label>
+                                            <label class="form-label">PRC License</label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.id_numbers">{{ edit.prc_licence || 'N/A' }}</p>
                                             <InputMask v-else 
                                                 v-model="edit.prc_licence" 
@@ -606,7 +606,7 @@
                                     </div>
                                     <div class="col-md-4 mb-2">
                                         <div class="form-group">
-                                            <label for="tin" class="form-label">Driver's License</label>
+                                            <label class="form-label">Driver's License</label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.id_numbers">{{ edit.driver_licence || 'N/A' }}</p>
                                             <InputMask v-else 
                                                 v-model="edit.driver_licence" 
@@ -617,7 +617,7 @@
                                     </div>
                                     <div class="col-md-4 mb-2">
                                         <div class="form-group">
-                                            <label for="tin" class="form-label">Passport Number</label>
+                                            <label class="form-label">Passport Number</label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.id_numbers">{{ edit.passport || 'N/A' }}</p>
                                             <InputMask v-else 
                                                 v-model="edit.passport" 
@@ -659,7 +659,7 @@
                                 <div class="row">
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="units" class="form-label">Classification<span class="text-danger"> *</span></label>
+                                            <label class="form-label">Classification<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.assignment">{{ edit.unit || 'N/A' }}</p>
                                             <CSelect v-else
                                                 v-model="edit.unit_id"
@@ -672,7 +672,7 @@
                                     </div>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="position" class="form-label">Position<span class="text-danger"> *</span></label>
+                                            <label class="form-label">Position<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.assignment">{{ edit.position || 'N/A' }}</p>
                                             <CSelect v-else
                                                 v-model="edit.pos_id"
@@ -684,14 +684,14 @@
                                     </div>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="head" class="form-label">Head</label>
+                                            <label class="form-label">Head</label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.assignment">{{ edit.head || 'N/A' }}</p>
                                             <input type="text" v-model="edit.head" class="form-control inline-bottom" v-else placeholder="Head" disabled>
                                         </div>
                                     </div>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="emptype" class="form-label">Employment Type<span class="text-danger"> *</span></label>
+                                            <label class="form-label">Employment Type<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.assignment">{{ edit.emptype || 'N/A' }}</p>
                                             <CSelect v-else
                                                 v-model="edit.emptype_id"
@@ -703,7 +703,7 @@
                                     </div>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="joblvl" class="form-label">Job Level<span class="text-danger"> *</span></label>
+                                            <label class="form-label">Job Level<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.assignment">{{ edit.joblvltype || 'N/A' }}</p>
                                             <CSelect v-else
                                                 v-model="edit.idlvl"
@@ -715,7 +715,7 @@
                                     </div>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="workshift" class="form-label">Work Shift<span class="text-danger"> *</span></label>
+                                            <label class="form-label">Work Shift<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.assignment">{{ edit.wshift || 'N/A' }}</p>
                                             <CSelect v-else
                                                 v-model="edit.wshift_id"
@@ -727,7 +727,7 @@
                                     </div>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="labortype" class="form-label">Labor Type<span class="text-danger"> *</span></label>
+                                            <label class="form-label">Labor Type<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.assignment">{{ edit.labortype || 'N/A' }}</p>
                                             <CSelect v-else
                                                 v-model="edit.laborid"
@@ -739,7 +739,7 @@
                                     </div>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="shifttype" class="form-label">Shift Type<span class="text-danger"> *</span></label>
+                                            <label class="form-label">Shift Type<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.assignment">{{ edit.wshifttype ||'N/A' }}</p>
                                             <CSelect v-else
                                                 v-model="edit.wshifttype_id"
@@ -751,7 +751,7 @@
                                     </div>
                                     <div :class="edit.status == 3 ? 'col-md-4' : 'col-md-6'" class="mb-2">
                                         <div class="form-group">
-                                            <label for="hdate" class="form-label">Hire Date<span class="text-danger"> *</span></label>
+                                            <label class="form-label">Hire Date<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.assignment">{{ edit.hire_date || 'N/A' }}</p>
                                             <DatePicker v-else style="width: 100% !important;"
                                                 v-model="edit.hire_date"
@@ -764,7 +764,7 @@
                                     </div>
                                     <div :class="edit.status == 3 ? 'col-md-4' : 'col-md-6'" class="mb-2">
                                         <div class="form-group">
-                                            <label for="rdate" class="form-label">Regularization Date<span class="text-danger"> *</span></label>
+                                            <label class="form-label">Regularization Date<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.assignment">{{ edit.regular_date || 'N/A' }}</p>
                                             <flat-pickr v-else
                                                 type="text" 
@@ -778,7 +778,7 @@
                                     </div>
                                     <div class="col-md-4 mb-2" v-if="edit.status == 3">
                                         <div class="form-group">
-                                            <label for="sdate" class="form-label">Separation Date</label>
+                                            <label class="form-label">Separation Date</label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.assignment">{{ edit.separation_date || 'N/A' }}</p>
                                             <flat-pickr type="text" v-model="edit.separation_date" class="form-control inline-bottom" v-else />
                                         </div>
@@ -786,7 +786,7 @@
                                     <h4 class="card-title mt-3">Company Location</h4>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="company" class="form-label">Company<span class="text-danger"> *</span></label>
+                                            <label class="form-label">Company<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.assignment">{{ edit.site_info.name }}</p>
                                             <CSelect v-else
                                                 v-model="edit.site"
@@ -799,21 +799,21 @@
                                     </div>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="company_region" class="form-label">Region</label>
+                                            <label class="form-label">Region</label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.assignment">{{ edit.site_info.regDesc }}</p>
                                             <input type="text" v-model="edit.site_info.regDesc" class="form-control inline-bottom" value="N/A" v-else placeholder="Region" disabled>
                                         </div>
                                     </div>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="province" class="form-label">Province</label>
+                                            <label class="form-label">Province</label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.assignment">{{ edit.site_info.provDesc }}</p>
                                             <input type="text" v-model="edit.site_info.provDesc" class="form-control inline-bottom" value="N/A" v-else placeholder="Province" disabled>
                                         </div>
                                     </div>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="city" class="form-label">City/Municipality</label>
+                                            <label class="form-label">City/Municipality</label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.assignment">{{ edit.site_info.citymunDesc }}</p>
                                             <input type="text" v-model="edit.site_info.citymunDesc" class="form-control inline-bottom" value="N/A" v-else placeholder="City/Municipality" disabled>
                                         </div>
@@ -850,146 +850,146 @@
                             <div class="row">
                                 <div class="col-md-4 mb-2">
                                     <div class="form-group">
-                                        <label for="fname" class="form-label">Salary</label>
+                                        <label class="form-label">Salary</label>
                                         <p class="text-muted fw-medium mb-2 bottom-border">500</p>
                                     </div>
                                 </div>
                                 <div class="col-md-4 mb-2">
                                     <div class="form-group">
-                                        <label for="fname" class="form-label">Effective Date</label>
+                                        <label class="form-label">Effective Date</label>
                                         <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
                                     </div>
                                 </div>
                                 <div class="col-md-4 mb-2">
                                     <div class="form-group">
-                                        <label for="fname" class="form-label">Pay Group</label>
+                                        <label class="form-label">Pay Group</label>
                                         <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
                                     </div>
                                 </div>
                                 <div class="col-md-4 mb-2">
                                     <div class="form-group">
-                                        <label for="fname" class="form-label">Remaining Period</label>
+                                        <label class="form-label">Remaining Period</label>
                                         <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
                                     </div>
                                 </div>
                                 <div class="col-md-4 mb-2">
                                     <div class="form-group">
-                                        <label for="fname" class="form-label">With Service Charge</label>
+                                        <label class="form-label">With Service Charge</label>
                                         <p class="text-muted fw-medium mb-2 bottom-border">Active</p>
                                     </div>
                                 </div>
                                 <div class="col-md-4 mb-2">
                                     <div class="form-group">
-                                        <label for="fname" class="form-label">CBA</label>
+                                        <label class="form-label">CBA</label>
                                         <p class="text-muted fw-medium mb-2 bottom-border">Non-Member</p>
                                     </div>
                                 </div>
                                 <div class="col-md-4 mb-2">
                                     <div class="form-group">
-                                        <label for="fname" class="form-label">Days in a Month</label>
+                                        <label class="form-label">Days in a Month</label>
                                         <p class="text-muted fw-medium mb-2 bottom-border">26.08</p>
                                     </div>
                                 </div>
                                 <div class="col-md-4 mb-2">
                                     <div class="form-group">
-                                        <label for="fname" class="form-label">Release Through</label>
+                                        <label class="form-label">Release Through</label>
                                         <p class="text-muted fw-medium mb-2 bottom-border">Bank</p>
                                     </div>
                                 </div>
                                 <div class="col-md-4 mb-2">
                                     <div class="form-group">
-                                        <label for="fname" class="form-label">Basic Pay</label>
+                                        <label class="form-label">Basic Pay</label>
                                         <p class="text-muted fw-medium mb-2 bottom-border">Default</p>
                                     </div>
                                 </div>
                                 <div class="col-md-4 mb-2">
                                     <div class="form-group">
-                                        <label for="fname" class="form-label">Absences</label>
+                                        <label class="form-label">Absences</label>
                                         <p class="text-muted fw-medium mb-2 bottom-border">Default</p>
                                     </div>
                                 </div>
                                 <div class="col-md-4 mb-2">
                                     <div class="form-group">
-                                        <label for="fname" class="form-label">Lates</label>
+                                        <label class="form-label">Lates</label>
                                         <p class="text-muted fw-medium mb-2 bottom-border">Default</p>
                                     </div>
                                 </div>
                                 <div class="col-md-4 mb-2">
                                     <div class="form-group">
-                                        <label for="fname" class="form-label">Undertime</label>
+                                        <label class="form-label">Undertime</label>
                                         <p class="text-muted fw-medium mb-2 bottom-border">Default</p>
                                     </div>
                                 </div>
                                 <h4 class="card-title mt-3">Manual Compensation</h4>
                                 <div class="col-md-4 mb-2">
                                     <div class="form-group">
-                                        <label for="fname" class="form-label">SSS</label>
+                                        <label class="form-label">SSS</label>
                                         <p class="text-muted fw-medium mb-2 bottom-border">Default</p>
                                     </div>
                                 </div>
                                 <div class="col-md-4 mb-2">
                                     <div class="form-group">
-                                        <label for="fname" class="form-label">Period</label>
+                                        <label class="form-label">Period</label>
                                         <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
                                     </div>
                                 </div>
                                 <div class="col-md-4 mb-2">
                                     <div class="form-group">
-                                        <label for="fname" class="form-label">SSS Amount</label>
+                                        <label class="form-label">SSS Amount</label>
                                         <p class="text-muted fw-medium mb-2 bottom-border">0.00</p>
                                     </div>
                                 </div>
                                 <div class="col-md-4 mb-2">
                                     <div class="form-group">
-                                        <label for="fname" class="form-label">Pag-ibig</label>
+                                        <label class="form-label">Pag-ibig</label>
                                         <p class="text-muted fw-medium mb-2 bottom-border">Default</p>
                                     </div>
                                 </div>
                                 <div class="col-md-4 mb-2">
                                     <div class="form-group">
-                                        <label for="fname" class="form-label">Period</label>
+                                        <label class="form-label">Period</label>
                                         <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
                                     </div>
                                 </div>
                                 <div class="col-md-4 mb-2">
                                     <div class="form-group">
-                                        <label for="fname" class="form-label">Pag-ibig Amount</label>
+                                        <label class="form-label">Pag-ibig Amount</label>
                                         <p class="text-muted fw-medium mb-2 bottom-border">0.00</p>
                                     </div>
                                 </div>
                                 <div class="col-md-4 mb-2">
                                     <div class="form-group">
-                                        <label for="fname" class="form-label">Philhealth</label>
+                                        <label class="form-label">Philhealth</label>
                                         <p class="text-muted fw-medium mb-2 bottom-border">Default</p>
                                     </div>
                                 </div>
                                 <div class="col-md-4 mb-2">
                                     <div class="form-group">
-                                        <label for="fname" class="form-label">Period</label>
+                                        <label class="form-label">Period</label>
                                         <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
                                     </div>
                                 </div>
                                 <div class="col-md-4 mb-2">
                                     <div class="form-group">
-                                        <label for="fname" class="form-label">Philhealth Amount</label>
+                                        <label class="form-label">Philhealth Amount</label>
                                         <p class="text-muted fw-medium mb-2 bottom-border">0.00</p>
                                     </div>
                                 </div>
                                 <div class="col-md-4 mb-2">
                                     <div class="form-group">
-                                        <label for="fname" class="form-label">Internal Revenue</label>
+                                        <label class="form-label">Internal Revenue</label>
                                         <p class="text-muted fw-medium mb-2 bottom-border">Table-Bases</p>
                                     </div>
                                 </div>
                                 <div class="col-md-4 mb-2">
                                     <div class="form-group">
-                                        <label for="fname" class="form-label">Period</label>
+                                        <label class="form-label">Period</label>
                                         <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
                                     </div>
                                 </div>
                                 <div class="col-md-4 mb-2">
                                     <div class="form-group">
-                                        <label for="fname" class="form-label">With Previous Employer</label>
+                                        <label class="form-label">With Previous Employer</label>
                                         <p class="text-muted fw-medium mb-2 bottom-border">Yes</p>
                                     </div>
                                 </div>
@@ -1189,7 +1189,7 @@
                                 <div class="col-md-7 mb-2">
                                     <div class="d-flex">
                                         <div class="me-4">
-                                            <label for="from" class="form-label">From</label>
+                                            <label class="form-label">From</label>
                                             <DatePicker style="width: 100% !important;"
                                                 v-model="form.from"
                                                 view="year"
@@ -1198,13 +1198,13 @@
                                                 :inputClass="[`form-control inline-bottom ${error[index]?.from ? 'is-invalid' :'' }`]"
                                                 @update:modelValue="e => {
                                                     form.from = e ? new Date(e).getFullYear().toString() : null;
-                                                    clearFieldError(index, 'from');
+                                                    clearFieldError('from', index);
                                                 }"
                                             />
                                             <span v-if="error[index]?.from" class="text-danger">{{ error[index].from }}</span>
                                         </div>
                                         <div>
-                                            <label for="to" class="form-label">To</label>
+                                            <label class="form-label">To</label>
                                             <DatePicker style="width: 100% !important;"
                                                 v-model="form.to"
                                                 view="year"
@@ -1213,7 +1213,7 @@
                                                 :inputClass="[`form-control inline-bottom ${error[index]?.to ? 'is-invalid' :'' }`]"
                                                 @update:modelValue="e => {
                                                     form.to = e ? new Date(e).getFullYear().toString() : null;
-                                                    clearFieldError(index, 'to');
+                                                    clearFieldError('to', index);
                                                 }"
                                             />
                                             <span v-if="error[index]?.to" class="text-danger">{{ error[index].to }}</span>
@@ -1221,7 +1221,7 @@
                                     </div>
                                 </div>
                                 <div class="col-md-5 mb-2">
-                                    <label for="lvl" class="form-label">School Level<span class="text-danger"> *</span></label>
+                                    <label class="form-label">School Level<span class="text-danger"> *</span></label>
                                     <CSelect v-model="form.lvl"
                                         :options="['Primary','Secondary','Tertiary']"
                                         :placeholder="'Select School Level'"
@@ -1229,14 +1229,14 @@
                                         @clear-error="clearError('lvl')" />
                                 </div>
                                 <div class="col-md-12">
-                                    <label for="lvl" class="form-label">School<span class="text-danger"> *</span></label>
+                                    <label class="form-label">School<span class="text-danger"> *</span></label>
                                     <div class="form-group">
                                         <input type="text" 
                                             v-model="form.school" 
                                             placeholder="Enter School Name"
                                             class="form-control"
                                             :class="{'is-invalid': error[index]?.school, 'inline-bottom': true}" 
-                                            @input="clearFieldError(index, 'school')" 
+                                            @input="clearFieldError('school', index)" 
                                         />
                                         <span v-if="error[index]?.school" class="text-danger">{{ error[index].school }}</span>
                                     </div>
@@ -1246,7 +1246,7 @@
                                 </div>
                             </div>
                             <div class="text-right d-flex justify-content-end mt-2">
-                                <i class="icon-xl mdi mdi-plus-circle-outline cursor-pointer" @click="addNewField(index)"></i>
+                                <i class="icon-xl mdi mdi-plus-circle-outline cursor-pointer" @click="addNewField()"></i>
                             </div>
                         </div>
                     </div>
@@ -1275,7 +1275,7 @@
                                 <div class="col-md-7 mb-2">
                                     <div class="d-flex">
                                         <div class="me-4">
-                                            <label for="from" class="form-label">From</label>
+                                            <label class="form-label">From</label>
                                             <DatePicker style="width: 100% !important;"
                                                 v-model="form.from"
                                                 view="year"
@@ -1285,7 +1285,7 @@
                                             />
                                         </div>
                                         <div>
-                                            <label for="to" class="form-label">To</label>
+                                            <label class="form-label">To</label>
                                             <DatePicker style="width: 100% !important;"
                                                 v-model="form.to"
                                                 view="year"
@@ -1297,14 +1297,14 @@
                                     </div>
                                 </div>
                                 <div class="col-md-5 mb-2">
-                                    <label for="lvl" class="form-label">School Level<span class="text-danger"> *</span></label>
+                                    <label class="form-label">School Level<span class="text-danger"> *</span></label>
                                     <CSelect v-model="form.lvl"
                                         :options="['Primary','Secondary','Tertiary']"
                                         :placeholder="'Select School Level'"
                                         @clear-error="clearError('lvl')" />
                                 </div>
                                 <div class="col-md-12">
-                                    <label for="lvl" class="form-label">School<span class="text-danger"> *</span></label>
+                                    <label class="form-label">School<span class="text-danger"> *</span></label>
                                     <div class="d-md-flex">
                                         <input type="text" 
                                             :ref="(el) => { emptyFields[index] = el }"
@@ -1347,7 +1347,7 @@
                             <div class="col-md-2 mb-2">
                                 <div class="d-flex">
                                     <div class="w-50 me-2">
-                                        <label for="from" class="form-label">From</label>
+                                        <label class="form-label">From</label>
                                         <input type="text" 
                                                 v-model="field.from" 
                                                 class="form-control inline-bottom" 
@@ -1355,7 +1355,7 @@
                                         />
                                     </div>
                                     <div class="w-50">
-                                        <label for="to" class="form-label">To</label>
+                                        <label class="form-label">To</label>
                                         <input type="text" 
                                                 v-model="field.to" 
                                                 class="form-control inline-bottom" 
@@ -1365,7 +1365,7 @@
                                 </div>
                             </div>
                             <div class="col-md-4 mb-2">
-                                <label for="lvl" class="form-label">Company<span class="text-danger"> *</span></label>
+                                <label class="form-label">Company<span class="text-danger"> *</span></label>
                                 <input type="text" 
                                     v-model="field.company" 
                                     class="form-control inline-bottom" 
@@ -1375,7 +1375,7 @@
                                 />
                             </div>
                             <div class="col-md-4 mb-2">
-                                <label for="lvl" class="form-label">Address<span class="text-danger"> *</span></label>
+                                <label class="form-label">Address<span class="text-danger"> *</span></label>
                                 <input
                                     type="text" 
                                     v-model="field.address" 
@@ -1386,7 +1386,7 @@
                                 />
                             </div>
                             <div class="col-md-2 mb-2">
-                                <label for="course" class="form-label">Position<span class="text-danger"> *</span></label>
+                                <label class="form-label">Position<span class="text-danger"> *</span></label>
                                 <input
                                     type="text" 
                                     v-model="field.position" 
@@ -1579,10 +1579,8 @@ const computedAge = computed(() => {
 });
 
 function clearError(field) {
-
-    console.log(field);
     if(error.value[field]){
-        error.value[field] = null;
+        delete error.value[field]
     }
 }
 
@@ -1663,7 +1661,7 @@ const onSubmit = async () => {
     if (Object.keys(validationErrors).length > 0) {
         Swal.fire({
             title: 'Warning!',
-            text: 'Please fill in required fields.',
+            text: 'Please complete all required fields before updating.',
             icon: 'warning',
             confirmButtonText: 'OK',
         });
@@ -1795,6 +1793,7 @@ const addNewField = () => {
 const removeField = (form, index) => {
     if(form == 'new'){
         formFields.splice(index, 1);
+        delete error.value[index];
     }else{
         Swal.fire({
             title: 'Are you sure?',
@@ -1818,14 +1817,14 @@ const removeField = (form, index) => {
     }
 };
 
-const clearFieldError = (index, field) => {
+const clearFieldError = (field, index) => {
     if (error.value[index]) {
         delete error.value[index][field]
     }
 }
 
 const handleSubmitBackground = async () => {
-    const newErrors = formFields.map((form, index) => {
+    const newErrors = formFields.map((form) => {
         const errors = {};
 
         if (!form.from) errors.from = "From is required";
@@ -1841,7 +1840,46 @@ const handleSubmitBackground = async () => {
     error.value = newErrors;
 
     if (filteredErrors.length > 0) {
-        return;
+        Swal.fire({
+            title: 'Warning!',
+            text: 'Please complete all required fields before saving.',
+            icon: 'warning',
+            confirmButtonText: 'OK',
+        });
+    }else{
+        Swal.fire({
+            title: 'Are you sure?',
+            text: 'you want to save this background?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, saved it!',
+            cancelButtonText: 'Cancel',
+        }).then((result) => {
+            if (result.isConfirmed) {
+
+                const params = {
+                    data : formFields,
+                    idacct : edit.value.id,
+                }
+
+                axios.post("api/hr/employeeDetails/addEducation", params).then((res) => {
+                    Swal.fire({
+                        title: 'Success!',
+                        text: res.data.message,
+                        icon: 'success',
+                        confirmButtonText: 'OK'
+                    }).then(() => {
+                        isSpinner.value = true;
+                        fetchEmployeeDetails();
+                        $("#addEducationalModal").modal('hide');
+                    })
+                }).catch((e) => {
+                    console.log(e);
+                });
+            }
+        });
     }
 }
 

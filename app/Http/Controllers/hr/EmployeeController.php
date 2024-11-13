@@ -430,6 +430,27 @@ class EmployeeController extends Controller
         ], 200);
     }
 
+    public function addEducation(Request $request){   
+        foreach($request->data as $item){
+            if(is_array($item) && isset($request->idacct)){
+                $background = array(
+                    'idacct'=>$request->idacct,
+                    'from'=>$item['from'],
+                    'to'=>$item['to'],
+                    'lvl'=>$item['lvl'],
+                    'school'=>$item['school']
+                );
+                
+                SchoolBackground::create($background);
+            };
+        }
+
+        return response()->json([
+            'status' => 200,
+            'message' => 'Your data has been saved successfully',
+        ], 200);
+    }
+
     public function deleteSchoolBackground($id){
         
         $data = SchoolBackground::find($id);
