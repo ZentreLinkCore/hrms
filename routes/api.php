@@ -47,6 +47,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
             Route::post('/updateEmployeesDetails', [EmployeeController::class, 'updateEmployee']);
 
             Route::post('/addEducation', [EmployeeController::class, 'addEducation']);
+            Route::post('/updateEducation', [EmployeeController::class, 'updateEducation']);
 
             Route::delete('/deleteSchoolBackground/{id}', [EmployeeController::class, 'deleteSchoolBackground']);
         });

@@ -451,6 +451,26 @@ class EmployeeController extends Controller
         ], 200);
     }
 
+    public function updateEducation(Request $request){
+        foreach($request->data as $item){
+            if(is_array($item)){
+                $background = array(
+                    'from'=>$item['from'],
+                    'to'=>$item['to'],
+                    'lvl'=>$item['lvl'],
+                    'school'=>$item['school']
+                );
+                
+                SchoolBackground::where('id', $item['id'])->update($background);
+            };
+        }
+
+        return response()->json([
+            'status' => 200,
+            'message' => 'Your data has been updated successfully',
+        ], 200);
+    }
+
     public function deleteSchoolBackground($id){
         
         $data = SchoolBackground::find($id);

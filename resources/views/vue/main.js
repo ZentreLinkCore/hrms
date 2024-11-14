@@ -13,6 +13,7 @@ import Loading from "@/src/components/Preloader/Loading.vue";
 import validate from '@/src/directives/validate.js';
 import PrimeVue from 'primevue/config';
 import Aura from '@primevue/themes/aura';
+import DatePicker from 'vue-datepicker-next';
 
 const app = createApp(App);
 
@@ -22,6 +23,7 @@ app.component('CSelect', CSelect);
 app.component('Pagination', Pagination);
 app.component('Spinner', Spinner);
 app.component('Loading', Loading);
+app.component('VDatePicker', DatePicker);
 
 app.directive('validate', validate);
 

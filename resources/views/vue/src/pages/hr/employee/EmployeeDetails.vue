@@ -123,7 +123,7 @@
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.empid || 'N/A' }}</p>
                                                     <InputMask v-else 
                                                         v-model="edit.empid" 
-                                                        :class="[`form-control inline-bottom ${error.empid ? 'is-invalid' :'' }`]"
+                                                        :class="[`form-control inline-bottom ${error.empid ? 'is-invalid-value' :'' }`]"
                                                         mask="99999" 
                                                         placeholder="#####" 
                                                         @complete="clearError('empid')" />
@@ -174,7 +174,7 @@
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.fname || 'N/A' }}</p>
                                                     <input type="text" v-else 
                                                         v-model="edit.fname" 
-                                                        :class="{'is-invalid': error.fname, 'inline-bottom': true}" 
+                                                        :class="{'is-invalid-value': error.fname, 'inline-bottom': true}" 
                                                         class="form-control"
                                                         placeholder="Enter Firstname"
                                                         @input="clearError('fname')"
@@ -188,7 +188,7 @@
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.lname || 'N/A' }}</p>
                                                     <input type="text" v-else 
                                                         v-model="edit.lname" 
-                                                        :class="{'is-invalid': error.lname, 'inline-bottom': true}" 
+                                                        :class="{'is-invalid-value': error.lname, 'inline-bottom': true}" 
                                                         class="form-control"
                                                         placeholder="Enter Lastname"
                                                         @input="clearError('lname')"
@@ -239,7 +239,7 @@
                                                     <DatePicker v-else style="width: 100% !important;"
                                                         v-model="edit.bdate"
                                                         dateFormat="yy-mm-dd"
-                                                        :inputClass="[`form-control inline-bottom ${error.bdate ? 'is-invalid' :'' }`]"
+                                                        :inputClass="[`form-control inline-bottom ${error.bdate ? 'is-invalid-value' :'' }`]"
                                                         @blur="clearError('bdate')"
                                                     />
                                                     <span v-if="error.bdate" class='text-danger error-message'>Birthday is Required</span>
@@ -357,7 +357,7 @@
                                                             <label class="form-label">{{ field.label }}<span class="text-danger"> *</span></label>
                                                             <input type="text"
                                                                 v-model="edit[field.model]" 
-                                                                :class="{'is-invalid': error[field.model], 'inline-bottom': true}" 
+                                                                :class="{'is-invalid-value': error[field.model], 'inline-bottom': true}" 
                                                                 class="form-control"
                                                                 :placeholder="field.placeholder"
                                                                 @input="clearError(field.model)"
@@ -380,7 +380,7 @@
                                                                     <input type="text"
                                                                         :ref="(el) => { emptyFields[index] = el }"
                                                                         v-model="edit[field.model]" 
-                                                                        :class="{'is-invalid': error[field.model], 'inline-bottom': true}" 
+                                                                        :class="{'is-invalid-value': error[field.model], 'inline-bottom': true}" 
                                                                         class="form-control"
                                                                         :placeholder="field.placeholder"
                                                                         @input="clearError(field.model)"
@@ -400,7 +400,7 @@
                                                         type="text" 
                                                         name="name"
                                                         v-model="edit.email" 
-                                                        :class="{'is-invalid': error.email, 'inline-bottom': true}"
+                                                        :class="{'is-invalid-value': error.email, 'inline-bottom': true}"
                                                         class="form-control" 
                                                         placeholder="Enter Email Address" 
                                                         @input="clearError('email')"
@@ -414,7 +414,7 @@
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.contact_number || 'N/A' }}</p>
                                                     <InputMask v-else 
                                                         v-model="edit.contact_number" 
-                                                        :class="[`form-control inline-bottom ${error.contact_number ? 'is-invalid' :'' }`]"
+                                                        :class="[`form-control inline-bottom ${error.contact_number ? 'is-invalid-value' :'' }`]"
                                                         mask="99999999999" 
                                                         placeholder="09123456789" 
                                                         @complete="clearError('contact_number')" />
@@ -474,7 +474,7 @@
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.id_numbers">{{ edit.tin_no || 'N/A' }}</p>
                                             <InputMask v-else 
                                                 v-model="edit.tin_no" 
-                                                :class="[`form-control inline-bottom ${error.tin_no ? 'is-invalid' :'' }`]"
+                                                :class="[`form-control inline-bottom ${error.tin_no ? 'is-invalid-value' :'' }`]"
                                                 mask="999-999-999" 
                                                 placeholder="123-456-789" 
                                                 @complete="clearError('tin_no')" />
@@ -499,7 +499,7 @@
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.id_numbers">{{ edit.sss_no || 'N/A' }}</p>
                                             <InputMask v-else 
                                                 v-model="edit.sss_no" 
-                                                :class="[`form-control inline-bottom ${error.sss_no ? 'is-invalid' :'' }`]"
+                                                :class="[`form-control inline-bottom ${error.sss_no ? 'is-invalid-value' :'' }`]"
                                                 mask="99-9999999-9" 
                                                 placeholder="12-3456789-1" 
                                                 @complete="clearError('sss_no')" />
@@ -524,7 +524,7 @@
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.id_numbers">{{ edit.hdmf_no || 'N/A' }}</p>
                                             <InputMask v-else 
                                                 v-model="edit.hdmf_no" 
-                                                :class="[`form-control inline-bottom ${error.hdmf_no ? 'is-invalid' :'' }`]"
+                                                :class="[`form-control inline-bottom ${error.hdmf_no ? 'is-invalid-value' :'' }`]"
                                                 mask="9999-9999-9999" 
                                                 placeholder="1234-1234-1234" 
                                                 @complete="clearError('hdmf_no')" />
@@ -549,7 +549,7 @@
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.id_numbers">{{ edit.philhealth_no || 'N/A' }}</p>
                                             <InputMask v-else 
                                                 v-model="edit.philhealth_no" 
-                                                :class="[`form-control inline-bottom ${error.philhealth_no ? 'is-invalid' :'' }`]"
+                                                :class="[`form-control inline-bottom ${error.philhealth_no ? 'is-invalid-value' :'' }`]"
                                                 mask="9999-9999-9999" 
                                                 placeholder="1234-1234-1234" 
                                                 @complete="clearError('philhealth_no')" />
@@ -586,7 +586,7 @@
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.id_numbers">{{ edit.bank_acc_no || 'N/A' }}</p>    
                                             <InputMask v-else 
                                                 v-model="edit.bank_acc_no" 
-                                                :class="[`form-control inline-bottom ${error.bank_acc_no ? 'is-invalid' :'' }`]"
+                                                :class="[`form-control inline-bottom ${error.bank_acc_no ? 'is-invalid-value' :'' }`]"
                                                 mask="9999-9999-99" 
                                                 placeholder="1234-1234-12" 
                                                 @complete="clearError('bank_acc_no')" />
@@ -756,7 +756,7 @@
                                             <DatePicker v-else style="width: 100% !important;"
                                                 v-model="edit.hire_date"
                                                 dateFormat="yy-mm-dd"
-                                                :inputClass="[`form-control inline-bottom ${error.hire_date ? 'is-invalid' :'' }`]"
+                                                :inputClass="[`form-control inline-bottom ${error.hire_date ? 'is-invalid-value' :'' }`]"
                                                 @blur="clearError('hire_date')"
                                             />
                                             <span v-if="error.hire_date" class='text-danger error-message'>{{ error.hire_date }}</span>
@@ -769,7 +769,7 @@
                                             <flat-pickr v-else
                                                 type="text" 
                                                 v-model="edit.regular_date" 
-                                                :class="{'is-invalid': error.regular_date, 'inline-bottom': true}" 
+                                                :class="{'is-invalid-value': error.regular_date, 'inline-bottom': true}" 
                                                 class="form-control"
                                                 v-validate="{ required: 'Regularization Date is required' }"
                                                 @input="clearError('regular_date')" 
@@ -1125,8 +1125,8 @@
                                 </div>
                             </div>
                         </div>
-                        <div v-if="Array.isArray(background.education) && background.education.length > 0">
-                            <ul class="list-unstyled work-activity mb-0" v-for="(field, index) in background.education" :key="index">
+                        <div v-if="Array.isArray(display.education) && display.education.length > 0">
+                            <ul class="list-unstyled work-activity mb-0" v-for="(field, index) in display.education" :key="index">
                                 <li class="work-item pb-3" :data-date="field.from + '-' + field.to.toString().slice(-2)">
                                     <h6 class="mb-2">{{ field.lvl }} – Graduated</h6>
                                     <p>{{ field.school }}</p>
@@ -1190,31 +1190,27 @@
                                     <div class="d-flex">
                                         <div class="me-4">
                                             <label class="form-label">From</label>
-                                            <DatePicker style="width: 100% !important;"
-                                                v-model="form.from"
-                                                view="year"
-                                                dateFormat="yy"
-                                                placeholder="YYYY"
-                                                :inputClass="[`form-control inline-bottom ${error[index]?.from ? 'is-invalid' :'' }`]"
-                                                @update:modelValue="e => {
-                                                    form.from = e ? new Date(e).getFullYear().toString() : null;
-                                                    clearFieldError('from', index);
-                                                }"
+                                            <v-date-picker style="width: 100% !important;"
+                                                v-model:value="form.from"
+                                                type="year"
+                                                format="YYYY"
+                                                valueType="format"
+                                                placeholder="Select From"
+                                                :inputClass="[`form-control inline-bottom ${error[index]?.from ? 'is-invalid-value' :'' }`]"
+                                                @change="clearFieldError('from', index)" 
                                             />
                                             <span v-if="error[index]?.from" class="text-danger">{{ error[index].from }}</span>
                                         </div>
                                         <div>
                                             <label class="form-label">To</label>
-                                            <DatePicker style="width: 100% !important;"
-                                                v-model="form.to"
-                                                view="year"
-                                                dateFormat="yy"
-                                                placeholder="YYYY"
-                                                :inputClass="[`form-control inline-bottom ${error[index]?.to ? 'is-invalid' :'' }`]"
-                                                @update:modelValue="e => {
-                                                    form.to = e ? new Date(e).getFullYear().toString() : null;
-                                                    clearFieldError('to', index);
-                                                }"
+                                            <v-date-picker style="width: 100% !important;"
+                                                v-model:value="form.to"
+                                                type="year"
+                                                format="YYYY"
+                                                valueType="format"
+                                                placeholder="Select To"
+                                                :inputClass="[`form-control inline-bottom ${error[index]?.to ? 'is-invalid-value' :'' }`]"
+                                                @change="clearFieldError('to', index)"
                                             />
                                             <span v-if="error[index]?.to" class="text-danger">{{ error[index].to }}</span>
                                         </div>
@@ -1225,8 +1221,7 @@
                                     <CSelect v-model="form.lvl"
                                         :options="['Primary','Secondary','Tertiary']"
                                         :placeholder="'Select School Level'"
-                                        :validate="error[index]?.lvl"
-                                        @clear-error="clearError('lvl')" />
+                                        :validate="error[index]?.lvl" />
                                 </div>
                                 <div class="col-md-12">
                                     <label class="form-label">School<span class="text-danger"> *</span></label>
@@ -1235,7 +1230,7 @@
                                             v-model="form.school" 
                                             placeholder="Enter School Name"
                                             class="form-control"
-                                            :class="{'is-invalid': error[index]?.school, 'inline-bottom': true}" 
+                                            :class="{'is-invalid-value': error[index]?.school, 'inline-bottom': true}" 
                                             @input="clearFieldError('school', index)" 
                                         />
                                         <span v-if="error[index]?.school" class="text-danger">{{ error[index].school }}</span>
@@ -1267,52 +1262,59 @@
                     <h5 class="modal-title">Educational Background</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
                 </div>
-                <form @submit.prevent="updateBackground">
+                <form @submit.prevent="handleUpdateBackground">
                     <div class="modal-body">
                         <Loading :isVisible="isLoading"/>
                         <div class="mb-2" v-if="Array.isArray(background.education) && background.education.length > 0">
-                            <div class="row" v-for="(form, index) in background.education" :key="index">
+                            <div class="row" v-for="(formedit, index) in background.education" :key="index">
                                 <div class="col-md-7 mb-2">
                                     <div class="d-flex">
                                         <div class="me-4">
                                             <label class="form-label">From</label>
-                                            <DatePicker style="width: 100% !important;"
-                                                v-model="form.from"
-                                                view="year"
-                                                dateFormat="yy"
-                                                placeholder="YYYY"
-                                                inputClass="form-control inline-bottom"
+                                            <v-date-picker style="width: 100% !important;"
+                                                v-model:value="formedit.from"
+                                                type="year"
+                                                format="YYYY"
+                                                valueType="format"
+                                                placeholder="Select From"
+                                                :inputClass="[`form-control inline-bottom ${error[index]?.from ? 'is-invalid-value' :'' }`]"
+                                                @change="clearFieldError('from', index)"
                                             />
+                                            <span v-if="error[index]?.from" class="text-danger">{{ error[index].from }}</span>
                                         </div>
                                         <div>
                                             <label class="form-label">To</label>
-                                            <DatePicker style="width: 100% !important;"
-                                                v-model="form.to"
-                                                view="year"
-                                                dateFormat="yy"
-                                                placeholder="YYYY"
-                                                inputClass="form-control inline-bottom"
+                                            <v-date-picker style="width: 100% !important;"
+                                                v-model:value="formedit.to"
+                                                type="year"
+                                                format="YYYY"
+                                                valueType="format"
+                                                placeholder="Select To"
+                                                :inputClass="[`form-control inline-bottom ${error[index]?.to ? 'is-invalid-value' :'' }`]"
+                                                @change="clearFieldError('to', index)"
                                             />
+                                            <span v-if="error[index]?.to" class="text-danger">{{ error[index].to }}</span>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="col-md-5 mb-2">
                                     <label class="form-label">School Level<span class="text-danger"> *</span></label>
-                                    <CSelect v-model="form.lvl"
+                                    <CSelect v-model="formedit.lvl"
                                         :options="['Primary','Secondary','Tertiary']"
                                         :placeholder="'Select School Level'"
-                                        @clear-error="clearError('lvl')" />
+                                        :validate="error[index]?.lvl" />
                                 </div>
                                 <div class="col-md-12">
                                     <label class="form-label">School<span class="text-danger"> *</span></label>
-                                    <div class="d-md-flex">
+                                    <div class="form-group">
                                         <input type="text" 
-                                            :ref="(el) => { emptyFields[index] = el }"
-                                            v-model="form.school" 
-                                            class="form-control inline-bottom" 
-                                            placeholder="Enter School Name" 
-                                            @input="clearError('school')"
+                                            v-model="formedit.school" 
+                                            placeholder="Enter School Name"
+                                            class="form-control"
+                                            :class="{'is-invalid-value': error[index]?.school, 'inline-bottom': true}" 
+                                            @input="clearFieldError('school', index)" 
                                         />
+                                        <span v-if="error[index]?.school" class="text-danger">{{ error[index].school }}</span>
                                     </div>
                                 </div>
                                 <div class="trash-icon text-right d-flex justify-content-end">
@@ -1479,6 +1481,7 @@ async function fetchEmployeeDetails(){
             'contact_number': res.data.employee.contact_number,
             'unit': res.data.employee.unit,
             'status_str': res.data.employee.status_str,
+            'education': JSON.parse(JSON.stringify(res.data.background.education)),
         };
         options.value = res.data.options;
         isSpinner.value = false;
@@ -1874,6 +1877,65 @@ const handleSubmitBackground = async () => {
                         isSpinner.value = true;
                         fetchEmployeeDetails();
                         $("#addEducationalModal").modal('hide');
+                    })
+                }).catch((e) => {
+                    console.log(e);
+                });
+            }
+        });
+    }
+}
+
+const handleUpdateBackground = async () => {
+    const newErrors = background.value.education.map((form) => {
+        const errors = {};
+
+        if (!form.from) errors.from = "From is required";
+        if (!form.to) errors.to = "To is required";
+        if (!form.lvl) errors.lvl = "School Level is required";
+        if (!form.school) errors.school = "School is required";
+
+        return errors;
+    });
+
+    const filteredErrors = newErrors.filter(error => Object.keys(error).length > 0);
+
+    error.value = newErrors;
+
+    if (filteredErrors.length > 0) {
+        Swal.fire({
+            title: 'Warning!',
+            text: 'Please complete all required fields before saving.',
+            icon: 'warning',
+            confirmButtonText: 'OK',
+        });
+    }else{
+        Swal.fire({
+            title: 'Are you sure?',
+            text: 'you want to save this background?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, update it!',
+            cancelButtonText: 'Cancel',
+        }).then((result) => {
+            if (result.isConfirmed) {
+
+                const params = {
+                    data : background.value.education,
+                }
+
+                axios.post("api/hr/employeeDetails/updateEducation", params).then((res) => {
+                    Swal.fire({
+                        title: 'Success!',
+                        text: res.data.message,
+                        icon: 'success',
+                        confirmButtonText: 'OK'
+                    }).then(() => {
+                        isSpinner.value = true;
+                        fetchEmployeeDetails();
+                        $("#updateeducationalModal").modal('hide');
                     })
                 }).catch((e) => {
                     console.log(e);

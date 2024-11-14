@@ -194,8 +194,8 @@
     color: red;
 }
 
-.is-invalid {
-    border-bottom-color: rgba(var(--bs-danger-rgb)) !important;
+.is-invalid-value {
+    border-bottom: 1px solid rgba(var(--bs-danger-rgb)) !important;
     animation: shake 0.3s ease;
 }
 
