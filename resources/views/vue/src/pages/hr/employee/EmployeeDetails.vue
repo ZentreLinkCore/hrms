@@ -1175,7 +1175,7 @@
             </div><!-- end col -->
         </div>
 
-        <div class="modal fade" id="addEducationalModal" tabindex="-1" aria-labelledby="educationalModalLabel" aria-hidden="true">
+        <!-- <div class="modal fade" id="addEducationalModal" tabindex="-1" aria-labelledby="educationalModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-lg">
                 <div class="modal-content">
                 <div class="modal-header">
@@ -1253,7 +1253,7 @@
                 </form>
                 </div>
             </div>
-        </div>
+        </div> -->
 
         <div class="modal fade" id="updateeducationalModal" tabindex="-1" aria-labelledby="educationalModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-lg">
@@ -1262,10 +1262,10 @@
                     <h5 class="modal-title">Educational Background</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
                 </div>
-                <form @submit.prevent="handleUpdateBackground">
+                <form @submit.prevent="handleSubmitBackground">
                     <div class="modal-body">
                         <Loading :isVisible="isLoading"/>
-                        <div class="mb-2" v-if="Array.isArray(background.education) && background.education.length > 0">
+                        <div class="mb-2" v-if="Array.isArray(background.education)">
                             <div class="row" v-for="(formedit, index) in background.education" :key="index">
                                 <div class="col-md-7 mb-2">
                                     <div class="d-flex">
@@ -1318,8 +1318,11 @@
                                     </div>
                                 </div>
                                 <div class="trash-icon text-right d-flex justify-content-end">
-                                    <i class="icon-xl mdi mdi-trash-can-outline cursor-pointer text-danger" @click="removeField('update', form.id)"></i>
+                                    <i class="icon-xl mdi mdi-trash-can-outline cursor-pointer text-danger" @click="removeField(index)"></i>
                                 </div>
+                            </div>
+                            <div class="text-right d-flex justify-content-end mt-2">
+                                <i class="icon-xl mdi mdi-plus-circle-outline cursor-pointer" @click="addNewField()"></i>
                             </div>
                         </div>
                         <div class="mb-2" v-else>
@@ -1790,34 +1793,35 @@ const formFields = reactive([
 ]);
 
 const addNewField = () => {
-    formFields.push({ from: '', to: '', lvl: '', school: '' });
+    background.value.education.push({ from: '', to: '', lvl: '', school: '' });
 };
 
-const removeField = (form, index) => {
-    if(form == 'new'){
-        formFields.splice(index, 1);
-        delete error.value[index];
-    }else{
-        Swal.fire({
-            title: 'Are you sure?',
-            text: "You really want to delete this backgound details?",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, delete it!',
-            cancelButtonText: 'Cancel',
-        }).then((result) => {
-            if (result.isConfirmed) {
-                isLoading.value = true;
-                axios.delete("api/hr/employeeDetails/deleteSchoolBackground/"+index).then((res) => {
-                    fetchEmployeeDetails().then(() => {
-                        isLoading.value = false;
-                    })
-                });
-            }
-        });
-    }
+const removeField = (index) => {
+    background.value.education.splice(index, 1);
+    delete error.value[index];
+    // if(form == 'new'){
+        
+    // }else{
+    //     Swal.fire({
+    //         title: 'Are you sure?',
+    //         text: "You really want to delete this backgound details?",
+    //         icon: 'warning',
+    //         showCancelButton: true,
+    //         confirmButtonColor: '#3085d6',
+    //         cancelButtonColor: '#d33',
+    //         confirmButtonText: 'Yes, delete it!',
+    //         cancelButtonText: 'Cancel',
+    //     }).then((result) => {
+    //         if (result.isConfirmed) {
+    //             isLoading.value = true;
+    //             axios.delete("api/hr/employeeDetails/deleteSchoolBackground/"+index).then((res) => {
+    //                 fetchEmployeeDetails().then(() => {
+    //                     isLoading.value = false;
+    //                 })
+    //             });
+    //         }
+    //     });
+    // }
 };
 
 const clearFieldError = (field, index) => {
@@ -1826,67 +1830,67 @@ const clearFieldError = (field, index) => {
     }
 }
 
+// const handleSubmitBackground = async () => {
+//     const newErrors = formFields.map((form) => {
+//         const errors = {};
+
+//         if (!form.from) errors.from = "From is required";
+//         if (!form.to) errors.to = "To is required";
+//         if (!form.lvl) errors.lvl = "School Level is required";
+//         if (!form.school) errors.school = "School is required";
+
+//         return errors;
+//     });
+
+//     const filteredErrors = newErrors.filter(error => Object.keys(error).length > 0);
+
+//     error.value = newErrors;
+
+//     if (filteredErrors.length > 0) {
+//         Swal.fire({
+//             title: 'Warning!',
+//             text: 'Please complete all required fields before saving.',
+//             icon: 'warning',
+//             confirmButtonText: 'OK',
+//         });
+//     }else{
+//         Swal.fire({
+//             title: 'Are you sure?',
+//             text: 'you want to save this background?',
+//             icon: 'warning',
+//             showCancelButton: true,
+//             confirmButtonColor: '#3085d6',
+//             cancelButtonColor: '#d33',
+//             confirmButtonText: 'Yes, saved it!',
+//             cancelButtonText: 'Cancel',
+//         }).then((result) => {
+//             if (result.isConfirmed) {
+
+//                 const params = {
+//                     data : formFields,
+//                     idacct : edit.value.id,
+//                 }
+
+//                 axios.post("api/hr/employeeDetails/submitEducation", params).then((res) => {
+//                     Swal.fire({
+//                         title: 'Success!',
+//                         text: res.data.message,
+//                         icon: 'success',
+//                         confirmButtonText: 'OK'
+//                     }).then(() => {
+//                         isSpinner.value = true;
+//                         fetchEmployeeDetails();
+//                         $("#addEducationalModal").modal('hide');
+//                     })
+//                 }).catch((e) => {
+//                     console.log(e);
+//                 });
+//             }
+//         });
+//     }
+// }
+
 const handleSubmitBackground = async () => {
-    const newErrors = formFields.map((form) => {
-        const errors = {};
-
-        if (!form.from) errors.from = "From is required";
-        if (!form.to) errors.to = "To is required";
-        if (!form.lvl) errors.lvl = "School Level is required";
-        if (!form.school) errors.school = "School is required";
-
-        return errors;
-    });
-
-    const filteredErrors = newErrors.filter(error => Object.keys(error).length > 0);
-
-    error.value = newErrors;
-
-    if (filteredErrors.length > 0) {
-        Swal.fire({
-            title: 'Warning!',
-            text: 'Please complete all required fields before saving.',
-            icon: 'warning',
-            confirmButtonText: 'OK',
-        });
-    }else{
-        Swal.fire({
-            title: 'Are you sure?',
-            text: 'you want to save this background?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, saved it!',
-            cancelButtonText: 'Cancel',
-        }).then((result) => {
-            if (result.isConfirmed) {
-
-                const params = {
-                    data : formFields,
-                    idacct : edit.value.id,
-                }
-
-                axios.post("api/hr/employeeDetails/addEducation", params).then((res) => {
-                    Swal.fire({
-                        title: 'Success!',
-                        text: res.data.message,
-                        icon: 'success',
-                        confirmButtonText: 'OK'
-                    }).then(() => {
-                        isSpinner.value = true;
-                        fetchEmployeeDetails();
-                        $("#addEducationalModal").modal('hide');
-                    })
-                }).catch((e) => {
-                    console.log(e);
-                });
-            }
-        });
-    }
-}
-
-const handleUpdateBackground = async () => {
     const newErrors = background.value.education.map((form) => {
         const errors = {};
 
@@ -1924,9 +1928,10 @@ const handleUpdateBackground = async () => {
 
                 const params = {
                     data : background.value.education,
+                    idacct : edit.value.id,
                 }
 
-                axios.post("api/hr/employeeDetails/updateEducation", params).then((res) => {
+                axios.post("api/hr/employeeDetails/submitEducation", params).then((res) => {
                     Swal.fire({
                         title: 'Success!',
                         text: res.data.message,

@@ -16,7 +16,7 @@ class Educational extends Seeder
         DB::table('educational')->insert([
             [
                 'idacct' => 2,
-                'lvl' => 'College',
+                'lvl' => 'Tertiary',
                 'school' => fake()->company() . ' School',
                 'from' => fake()->dateTimeBetween('-10 years', '-5 years')->format('Y'),
                 'to' => fake()->dateTimeBetween('-10 years', '-5 years')->format('Y'),
@@ -25,7 +25,7 @@ class Educational extends Seeder
             ],
             [
                 'idacct' => 2,
-                'lvl' => 'High School',
+                'lvl' => 'Secondary',
                 'school' => fake()->company() . ' School',
                 'from' => fake()->dateTimeBetween('-15 years', '-10 years')->format('Y'),
                 'to' => fake()->dateTimeBetween('-15 years', '-10 years')->format('Y'),
@@ -34,7 +34,7 @@ class Educational extends Seeder
             ],
             [
                 'idacct' => 3,
-                'lvl' => 'College',
+                'lvl' => 'Tertiary',
                 'school' => fake()->company() . ' School',
                 'from' => fake()->dateTimeBetween('-10 years', '-5 years')->format('Y'),
                 'to' => fake()->dateTimeBetween('-10 years', '-5 years')->format('Y'),
@@ -43,7 +43,7 @@ class Educational extends Seeder
             ],
             [
                 'idacct' => 3,
-                'lvl' => 'High School',
+                'lvl' => 'Secondary',
                 'school' => fake()->company() . ' School',
                 'from' => fake()->dateTimeBetween('-15 years', '-10 years')->format('Y'),
                 'to' => fake()->dateTimeBetween('-15 years', '-10 years')->format('Y'),
@@ -52,7 +52,7 @@ class Educational extends Seeder
             ],
             [
                 'idacct' => 4,
-                'lvl' => 'College',
+                'lvl' => 'Tertiary',
                 'school' => fake()->company() . ' School',
                 'from' => fake()->dateTimeBetween('-10 years', '-5 years')->format('Y'),
                 'to' => fake()->dateTimeBetween('-10 years', '-5 years')->format('Y'),
@@ -61,7 +61,7 @@ class Educational extends Seeder
             ],
             [
                 'idacct' => 4,
-                'lvl' => 'High School',
+                'lvl' => 'Secondary',
                 'school' => fake()->company() . ' School',
                 'from' => fake()->dateTimeBetween('-15 years', '-10 years')->format('Y'),
                 'to' => fake()->dateTimeBetween('-15 years', '-10 years')->format('Y'),
@@ -70,7 +70,7 @@ class Educational extends Seeder
             ],
             [
                 'idacct' => 5,
-                'lvl' => 'College',
+                'lvl' => 'Tertiary',
                 'school' => fake()->company() . ' School',
                 'from' => fake()->dateTimeBetween('-10 years', '-5 years')->format('Y'),
                 'to' => fake()->dateTimeBetween('-10 years', '-5 years')->format('Y'),
@@ -79,7 +79,7 @@ class Educational extends Seeder
             ],
             [
                 'idacct' => 5,
-                'lvl' => 'High School',
+                'lvl' => 'Secondary',
                 'school' => fake()->company() . ' School',
                 'from' => fake()->dateTimeBetween('-15 years', '-10 years')->format('Y'),
                 'to' => fake()->dateTimeBetween('-15 years', '-10 years')->format('Y'),
@@ -88,7 +88,7 @@ class Educational extends Seeder
             ],
             [
                 'idacct' => 6,
-                'lvl' => 'College',
+                'lvl' => 'Tertiary',
                 'school' => fake()->company() . ' School',
                 'from' => fake()->dateTimeBetween('-10 years', '-5 years')->format('Y'),
                 'to' => fake()->dateTimeBetween('-10 years', '-5 years')->format('Y'),
@@ -97,7 +97,7 @@ class Educational extends Seeder
             ],
             [
                 'idacct' => 6,
-                'lvl' => 'High School',
+                'lvl' => 'Secondary',
                 'school' => fake()->company() . ' School',
                 'from' => fake()->dateTimeBetween('-15 years', '-10 years')->format('Y'),
                 'to' => fake()->dateTimeBetween('-15 years', '-10 years')->format('Y'),
@@ -106,7 +106,7 @@ class Educational extends Seeder
             ],
             [
                 'idacct' => 7,
-                'lvl' => 'College',
+                'lvl' => 'Tertiary',
                 'school' => fake()->company() . ' School',
                 'from' => fake()->dateTimeBetween('-10 years', '-5 years')->format('Y'),
                 'to' => fake()->dateTimeBetween('-10 years', '-5 years')->format('Y'),
@@ -115,7 +115,7 @@ class Educational extends Seeder
             ],
             [
                 'idacct' => 7,
-                'lvl' => 'High School',
+                'lvl' => 'Secondary',
                 'school' => fake()->company() . ' School',
                 'from' => fake()->dateTimeBetween('-15 years', '-10 years')->format('Y'),
                 'to' => fake()->dateTimeBetween('-15 years', '-10 years')->format('Y'),
@@ -124,7 +124,7 @@ class Educational extends Seeder
             ],
             [
                 'idacct' => 8,
-                'lvl' => 'College',
+                'lvl' => 'Tertiary',
                 'school' => fake()->company() . ' School',
                 'from' => fake()->dateTimeBetween('-10 years', '-5 years')->format('Y'),
                 'to' => fake()->dateTimeBetween('-10 years', '-5 years')->format('Y'),
@@ -133,7 +133,7 @@ class Educational extends Seeder
             ],
             [
                 'idacct' => 8,
-                'lvl' => 'High School',
+                'lvl' => 'Secondary',
                 'school' => fake()->company() . ' School',
                 'from' => fake()->dateTimeBetween('-15 years', '-10 years')->format('Y'),
                 'to' => fake()->dateTimeBetween('-15 years', '-10 years')->format('Y'),
@@ -142,7 +142,7 @@ class Educational extends Seeder
             ],
             [
                 'idacct' => 9,
-                'lvl' => 'College',
+                'lvl' => 'Tertiary',
                 'school' => fake()->company() . ' School',
                 'from' => fake()->dateTimeBetween('-10 years', '-5 years')->format('Y'),
                 'to' => fake()->dateTimeBetween('-10 years', '-5 years')->format('Y'),
@@ -151,7 +151,7 @@ class Educational extends Seeder
             ],
             [
                 'idacct' => 9,
-                'lvl' => 'High School',
+                'lvl' => 'Secondary',
                 'school' => fake()->company() . ' School',
                 'from' => fake()->dateTimeBetween('-15 years', '-10 years')->format('Y'),
                 'to' => fake()->dateTimeBetween('-15 years', '-10 years')->format('Y'),
@@ -160,7 +160,7 @@ class Educational extends Seeder
             ],
             [
                 'idacct' => 10,
-                'lvl' => 'College',
+                'lvl' => 'Tertiary',
                 'school' => fake()->company() . ' School',
                 'from' => fake()->dateTimeBetween('-10 years', '-5 years')->format('Y'),
                 'to' => fake()->dateTimeBetween('-10 years', '-5 years')->format('Y'),
@@ -169,7 +169,7 @@ class Educational extends Seeder
             ],
             [
                 'idacct' => 10,
-                'lvl' => 'High School',
+                'lvl' => 'Secondary',
                 'school' => fake()->company() . ' School',
                 'from' => fake()->dateTimeBetween('-15 years', '-10 years')->format('Y'),
                 'to' => fake()->dateTimeBetween('-15 years', '-10 years')->format('Y'),
@@ -178,7 +178,7 @@ class Educational extends Seeder
             ],
             [
                 'idacct' => 11,
-                'lvl' => 'College',
+                'lvl' => 'Tertiary',
                 'school' => fake()->company() . ' School',
                 'from' => fake()->dateTimeBetween('-10 years', '-5 years')->format('Y'),
                 'to' => fake()->dateTimeBetween('-10 years', '-5 years')->format('Y'),
@@ -187,7 +187,7 @@ class Educational extends Seeder
             ],
             [
                 'idacct' => 11,
-                'lvl' => 'High School',
+                'lvl' => 'Secondary',
                 'school' => fake()->company() . ' School',
                 'from' => fake()->dateTimeBetween('-15 years', '-10 years')->format('Y'),
                 'to' => fake()->dateTimeBetween('-15 years', '-10 years')->format('Y'),
@@ -196,7 +196,7 @@ class Educational extends Seeder
             ],
             [
                 'idacct' => 12,
-                'lvl' => 'College',
+                'lvl' => 'Tertiary',
                 'school' => fake()->company() . ' School',
                 'from' => fake()->dateTimeBetween('-10 years', '-5 years')->format('Y'),
                 'to' => fake()->dateTimeBetween('-10 years', '-5 years')->format('Y'),
@@ -205,7 +205,7 @@ class Educational extends Seeder
             ],
             [
                 'idacct' => 12,
-                'lvl' => 'High School',
+                'lvl' => 'Secondary',
                 'school' => fake()->company() . ' School',
                 'from' => fake()->dateTimeBetween('-15 years', '-10 years')->format('Y'),
                 'to' => fake()->dateTimeBetween('-15 years', '-10 years')->format('Y'),

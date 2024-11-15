@@ -46,6 +46,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
             Route::post('/updateProfile', [EmployeeController::class, 'updateProfile']);
             Route::post('/updateEmployeesDetails', [EmployeeController::class, 'updateEmployee']);
 
+            Route::post('/submitEducation', [EmployeeController::class, 'submitEducation']);
             Route::post('/addEducation', [EmployeeController::class, 'addEducation']);
             Route::post('/updateEducation', [EmployeeController::class, 'updateEducation']);
 

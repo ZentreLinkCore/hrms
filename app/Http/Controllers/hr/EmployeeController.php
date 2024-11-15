@@ -488,4 +488,45 @@ class EmployeeController extends Controller
             'message' => 'Deleted Successfully',
         ], 200);
     }
+    
+    public function submitEducation(Request $request){
+        
+        $response['message'] = 'Request data is empty';
+                
+        if(is_array($request->data)){
+            foreach ($request->data as $item) {
+                if (isset($item['id'])) {      
+                    SchoolBackground::where('id', $item['id'])->update([
+                        'from' => $item['from'],
+                        'to' => $item['to'],
+                        'lvl' => $item['lvl'],
+                        'school' => $item['school']
+                    ]);
+                } else {
+                    SchoolBackground::create([
+                        'idacct'=>$request->idacct,
+                        'from'=>$item['from'],
+                        'to'=>$item['to'],
+                        'lvl'=>$item['lvl'],
+                        'school'=>$item['school']
+                    ]);
+                }
+            }   
+            
+            $response['message'] = 'Your data has been saved successfully';
+        }
+        
+        if(isset($request->idacct)){
+            $incomingIds = collect($request->data)->pluck('id')->filter()->all();
+            $existingIds = SchoolBackground::where('idacct', $request->idacct)->pluck('id')->all();
+            
+            $idsToDelete = array_diff($existingIds, $incomingIds);
+            
+            if (!empty($idsToDelete)) {
+                SchoolBackground::whereIn('id', $idsToDelete)->delete();
+            }
+        }
+        
+        return response()->json($response);
+    }
 }
