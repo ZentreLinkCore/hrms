@@ -4,6 +4,7 @@ namespace App\Http\Controllers\hr;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\global\GlobalController;
+use App\Models\Preference;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -24,6 +25,14 @@ class PreferencesController extends Controller
                 ->select($selectedColumns)
                 ->orderBy('p.id', 'asc');
 
+        if (isset($status)) {
+            // gamit para filtering
+            $query->where('p.flags', '=', $status);
+        } else {
+            // default
+            $query->where('p.flags', '=', 1);
+        }
+
         if (isset($description)) {
             $query->where('p.prefname', 'like', "%{$description}%");
         }
@@ -32,9 +41,6 @@ class PreferencesController extends Controller
         }
         if (isset($measure)) {
             $query->where('p.idmeasure', '=', $measure);
-        }
-        if (isset($status)) {
-            $query->where('p.flags', '=', $status);
         }
 
         $pref = $query->paginate($entries);
@@ -58,22 +64,7 @@ class PreferencesController extends Controller
     }
 
     public function store(Request $request) {
-        $validator = Validator::make($request->all(), [
-            'code' => 'required|string|max:255',
-            'name' => 'required|string|max:255',
-            'remarks' => 'nullable|string',
-            'measure' => 'required|integer|exists:prefmeasure,id',
-            'value' => 'required|string|max:255',
-        ]);
-    
-        if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'message' => $validator->errors()
-            ], 422);
-        }
-
-        $createdBy = auth()->id;
+        $createdBy = auth()->id();
         $ipAddress = $request->ip();
 
         $measure = DB::table('prefmeasure')->where('id', $request->input('measure'))->first();
@@ -90,7 +81,7 @@ class PreferencesController extends Controller
             'updated_at' => now(),
         ]);
     
-        $newPreference = DB::table('preferences')->where('id', $preferenceId)->first();
+        $newPreference = Preference::where('id', $preferenceId)->first();
 
         $measureName = $measure ? $measure->measure : 'Unknown Measure';
             
@@ -118,27 +109,7 @@ class PreferencesController extends Controller
     }
 
     public function update(Request $request) {
-        $rules = [
-            'id' => 'required|exists:preferences,id',
-            'code' => 'required|string|max:255',
-            'name' => 'required|string|max:255',
-            'remarks' => 'nullable|string|max:255',
-            'measure' => 'nullable|string|max:255',
-            'value' => 'nullable|numeric',
-            'status' => 'required|numeric'
-        ];
-
-        $validator = Validator::make($request->all(), $rules);
-
-        if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Validation failed',
-                'errors' => $validator->errors()
-            ], 422);
-        }
-
-        $createdBy = auth()->id;
+        $createdBy = auth()->id();
         $ipAddress = $request->ip();
 
         // Retrieve the current values before update
@@ -235,19 +206,7 @@ class PreferencesController extends Controller
     }
 
     public function delete(Request $request) {
-        $validator = Validator::make($request->all(), [
-            'id' => 'required|integer|exists:preferences,id',
-            'name' => 'required|string',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'message' => $validator->errors()->first(),
-            ], 422);
-        }
-
-        $createdBy = auth()->id;
+        $createdBy = auth()->id();
         $ipAddress = $request->ip();
 
         $deleted = DB::table('preferences')->where('id', $request->id)->delete();

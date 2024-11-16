@@ -1,10 +1,112 @@
 <style scoped>
-.status-circle {
+.status-indicator {
     display: inline-block;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    margin-right: 5px;
+    padding: 5px 10px;
+    border-radius: 15px;
+    color: white;
+    font-weight: bold;
+}
+
+.status-active {
+    background-color: green;
+}
+
+.status-disabled {
+    background-color: red;
+}
+
+.modal-content {
+    margin-top: 150px;
+}
+
+.table-responsive {
+    height: 740px;
+}
+
+.action-button {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: transparent;
+  border: none;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.164);
+  cursor: pointer;
+  transition: 0.3s;
+  overflow: hidden;
+  position: relative;
+  text-decoration: none !important;
+}
+
+.action-button:hover {
+  width: 90px;
+  border-radius: 50px;
+}
+
+.action-button::before {
+  display: none;
+  color: white;
+  transition: 0.3s;
+  font-size: 2px;
+}
+
+.action-button:hover::before {
+  display: block;
+  padding-right: 10px;
+  font-size: 13px;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.save {
+    color: rgb(234, 241, 234);
+  background-color: rgb(48, 198, 48);
+}
+.save::before {
+  content: "Save";
+}
+
+.cancel {
+    color: rgb(234, 241, 234);
+  background-color: rgb(232, 97, 63);
+}
+.cancel::before {
+  content: "Cancel";
+}
+
+.edit:hover {
+  background-color: rgb(74, 120, 218);
+}
+.edit::before {
+  content: "Edit";
+}
+
+.delete {
+    color: rgb(232, 97, 63);
+}
+
+.delete:hover {
+  background-color: rgb(232, 97, 63);
+}
+
+.delete::before {
+  content: "Delete";
+}
+
+.action-buttons a.edit:hover i {
+    color: rgb(234, 241, 234);
+}
+.action-buttons a.delete:hover i {
+    color: rgb(234, 241, 234);
+}
+.action-buttons a.save:hover i {
+    color: rgb(234, 241, 234);
+}
+.action-buttons a.cancel:hover i {
+    color: rgb(234, 241, 234);
 }
 </style>
 
@@ -59,10 +161,11 @@
                             <table class="table table-hover">
                                 <thead>
                                     <tr>
-                                        <th class="custom-th sticky-column">Type</th>
-                                        <th class="custom-th sticky-column">Location</th>
+                                        <th class="custom-th">Type</th>
                                         <th class="custom-th">Classification</th>
+                                        <th class="custom-th">Under</th>
                                         <th class="custom-th">Head</th>
+                                        <th class="custom-th">Location</th>
                                         <th class="custom-th">Status</th>
                                         <th class="custom-th" style="text-align: center;">Actions</th>
                                     </tr>
@@ -75,21 +178,90 @@
                                         <td :colspan="columnCount" style="text-align: center">"No Records Found."</td>
                                     </tr>
                                     <tr v-else v-for="bu in data.data" :key="bu.classification">
-                                        <td class="sticky-column">{{ bu.type }}</td>
-                                        <td class="sticky-column">{{ bu.sitename }}</td>
-                                        <td>{{ bu.classification }}</td>
-                                        <td>{{ bu.idheadname }}</td>
                                         <td>
-                                            <span class="status-circle" 
-                                                :style="{ backgroundColor: getStatusColor(bu.statusname) }">
-                                            </span>{{ bu.statusname }}
+                                            <div v-if="edit.id !== bu.id">{{ bu.type }}</div>
+                                            <div v-else>
+                                                <Select
+                                                    v-model="edit.unittype" 
+                                                    :options="filterOptions.unittype" 
+                                                    :placeholder="'Select Unit Type'" 
+                                                />
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div v-if="edit.id !== bu.id">{{ bu.classification }}</div>
+                                            <div v-else>
+                                                <input id="units" type="text" class="form-control" v-model="edit.class_name" />
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div v-if="edit.id !== bu.id">{{ bu.undername }}</div>
+                                            <div v-else>
+                                                <Select
+                                                    v-model="edit.units" 
+                                                    :options="filterOptions.units" 
+                                                    :placeholder="'Select Classification'" 
+                                                />
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div v-if="edit.id !== bu.id">{{ bu.idheadname }}</div>
+                                            <div v-else>
+                                                <Select
+                                                    v-model="edit.idhead" 
+                                                    :options="filterOptions.empname" 
+                                                    :placeholder="'Select Employee'" 
+                                                />
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div v-if="edit.id !== bu.id">{{ bu.sitename }}</div>
+                                            <div v-else>
+                                                <Select
+                                                    v-model="edit.site" 
+                                                    :options="filterOptions.site" 
+                                                    :placeholder="'Select Site'" 
+                                                />
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div v-if="edit.id !== bu.id">
+                                                <span class="status-indicator"
+                                                    :class="{
+                                                            'status-active': bu.statusname === 'Active',
+                                                            'status-disabled': bu.statusname === 'Disable'
+                                                        }">
+                                                        {{ bu.statusname }}
+                                                </span>
+                                            </div>
+                                            <div v-else>
+                                                <Select 
+                                                    v-model="edit.status"
+                                                    :options="[
+                                                        {value: 1, label: 'Active'}, 
+                                                        {value: 2, label: 'Disable'}]" 
+                                                    :placeholder="'Select Status'" 
+                                                />
+                                            </div>
                                         </td>
                                         <td style="display: flex; justify-content: center; text-align: center; align-items: center;">
                                             <div class="action-buttons">
-                                                <a class="edit" href="javascript:;" @click="editBusinessUnit(bu)" data-bs-toggle="modal" data-bs-target="#editBusinessUnit" title="Update">
-                                                    <i class="mdi mdi-pencil"></i>
-                                                </a>
-                                                <a class="delete" href="javascript:;" @click="deleteBusinessUnit(bu)" title="Delete"><i class="mdi mdi-delete"></i></a>
+                                                <template v-if="edit.id === bu.id">
+                                                    <a class="action-button save" href="javascript:;" @click="saveBusinessUnit" title="Save">
+                                                        <i class="mdi mdi-check"></i>
+                                                    </a>
+                                                    <a class="action-button cancel" href="javascript:;" @click="cancelEdit" title="Cancel">
+                                                        <i class="mdi mdi-close"></i>
+                                                    </a>
+                                                </template>
+                                                <template v-else>
+                                                    <a class="action-button edit" href="javascript:;" @click="edit.id === bu.id ? saveBusinessUnit() : editBusinessUnit(bu)" title="Update">
+                                                        <i class="mdi mdi-pencil"></i>
+                                                    </a>
+                                                    <a class="action-button delete" href="javascript:;" @click="deleteBusinessUnit(bu)" title="Delete">
+                                                        <i class="mdi mdi-delete"></i>
+                                                    </a>
+                                                </template>
                                             </div>
                                         </td>
                                     </tr>
@@ -165,7 +337,7 @@
             <div class="modal-dialog">
                 <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="addBusinessUnitLabel">Add Business Unit</h5>
+                    <h5 class="modal-title" id="addBusinessUnitLabel">Create Business Unit</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
                 </div>
                 <div class="modal-body">
@@ -173,7 +345,11 @@
                         <div class="row">
                             <div class="col-sm-12">
                                 <div class="mb-3" style="text-align: center;">
-                                    <input type="text" class="form-control" v-model="add.class_name" :placeholder="'Enter Classification Name'">
+                                    <input type="text"
+                                        class="form-control"
+                                        v-model="add.class_name"
+                                        :placeholder="'Enter Classification Name'"
+                                    />
                                 </div>
                             </div>
                             <div class="col-sm-6">
@@ -206,93 +382,7 @@
                     </button>
                     <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="handleAddBusinessUnit">
                         <i class="mdi mdi-plus-thick"></i>
-                        Add
-                    </button>
-                </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Update Modal -->
-        <div class="modal fade" id="editBusinessUnit" tabindex="-1" aria-labelledby="editBusinessUnitLabel" aria-hidden="true">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="editBusinessUnitLabel">Update Business Unit</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
-                </div>
-                <div class="modal-body">
-                    <form>
-                        <div class="row">
-                            <div class="col-sm-6">
-                                <div class="mb-3">
-                                    <label for="type">Type</label>
-                                    <Select
-                                        v-model="edit.unittype" 
-                                        :options="filterOptions.unittype" 
-                                        :placeholder="'Select Unit Type'" 
-                                    />
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="mb-3">
-                                    <label for="units">Classification Name</label>
-                                    <input id="units" type="text" class="form-control" v-model="edit.class_name" />
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="mb-3">
-                                    <label for="idheadname">Head</label>
-                                    <Select
-                                        v-model="edit.idhead" 
-                                        :options="filterOptions.empname" 
-                                        :placeholder="'Select Employee'" 
-                                    />
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="mb-3">
-                                    <label for="units">Classification Under</label>
-                                    <Select
-                                        v-model="edit.units" 
-                                        :options="filterOptions.units" 
-                                        :placeholder="'Select Classification'" 
-                                    />
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="mb-3">
-                                    <label for="site">Site</label>
-                                    <Select
-                                        v-model="edit.site" 
-                                        :options="filterOptions.site" 
-                                        :placeholder="'Select Site'" 
-                                    />
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="mb-3">
-                                    <label for="status">Status</label>
-                                    <Select 
-                                        v-model="edit.status"
-                                        :options="[
-                                            {value: 1, label: 'Active'}, 
-                                            {value: 2, label: 'Disable'}]" 
-                                        :placeholder="'Select Status'" 
-                                    />
-                                </div>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-primary btn-icon-text btn-danger" data-bs-dismiss="modal" @click="handleReset">
-                        <i class="mdi mdi-cancel"></i>
-                        Cancel
-                    </button>
-                    <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="saveBusinessUnit">
-                        <i class="mdi mdi-content-save-outline"></i>
-                        Save
+                        Create
                     </button>
                 </div>
                 </div>
@@ -396,16 +486,6 @@ async function getBusinessUnit(params = {}) {
     })
 }
 
-function getStatusColor(statusname) {
-    if (statusname === "Active") {
-        return "green";
-    } else if (statusname === "Disable") {
-        return "red";
-    } else {
-        return "gray";
-    }
-}
-
 onMounted(async () => {
     getBusinessUnit();
 });
@@ -448,7 +528,14 @@ const handleAddBusinessUnit = async () => {
     errors.value = Object.fromEntries(fields.map(f => [f, '']));
 
     const valid = fields.every(field => {
-        if (!add.value[field]) errors.value[field] = `${field.charAt(0).toUpperCase() + field.slice(1)} is required.`;
+        if (!add.value[field]) {
+            // Set custom error messages for each field
+            if (field === 'class_name') errors.value[field] = 'Class Name is required.';
+            if (field === 'unittype') errors.value[field] = 'Unit Type is required.';
+            if (field === 'idhead') errors.value[field] = 'Head is required.';
+            if (field === 'units') errors.value[field] = 'Business Unit Under is required.';
+            if (field === 'site') errors.value[field] = 'Site is required.';
+        }
         return !!add.value[field];
     });
 
@@ -497,7 +584,11 @@ async function updateEntries(entries) {
     await getBusinessUnit(urlData);
 }
 
+let originalData = {};
+
 const editBusinessUnit = (businessunit) => {
+    originalData = { ...businessunit };
+
     edit.value.id = businessunit.id;
     edit.value.unittype = businessunit.unittype;
     edit.value.units = businessunit.idunder;
@@ -505,6 +596,18 @@ const editBusinessUnit = (businessunit) => {
     edit.value.class_name = businessunit.classification;
     edit.value.site = businessunit.site;
     edit.value.status = businessunit.status;
+};
+
+const cancelEdit = () => {
+    edit.value = {
+        id: '',
+        unittype: '',
+        units: '',
+        idhead: '',
+        class_name: '',
+        site: '',
+        status: ''
+    };
 };
 
 const saveBusinessUnit = async () => {
@@ -520,6 +623,15 @@ const saveBusinessUnit = async () => {
         });
 
         if (response.data.success) {
+            edit.value = {
+                id: '',
+                unittype: '',
+                units: '',
+                idhead: '',
+                class_name: '',
+                site: '',
+                status: ''
+            };
             await getBusinessUnit();
             $('#editBusinessUnit').modal('hide');
             showAlert('success', 'Success', response.data.message);

@@ -1,37 +1,6 @@
 <style scoped>
-.avatar-md {
-    height: 5rem;
-    width: 5rem;
-}
-
-.img-thumbnail {
-    padding: 0.25rem;
-    background-color: #f1f3f7;
-    border: 1px solid #eff0f2;
-    border-radius: 0.75rem;
-}
-
-.avatar-title {
-    align-items: center;
-    background-color: #3b76e1;
-    color: #fff;
-    display: flex;
-    font-weight: 500;
-    height: 100%;
-    justify-content: center;
-    width: 100%;
-}
-
-.active-dot {
-  color: green;
-}
-
-.inactive-dot {
-  color: grey;
-}
-
-.resign-dot {
-  color: red;
+.modal-content {
+    margin-top: 150px;
 }
 </style>
 

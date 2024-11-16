@@ -228,11 +228,6 @@ const router = createRouter({
               component: () => import('@/src/pages/hr/Preference.vue'),
             },
             {
-              path: 'hr/device',
-              name: 'hr_device',
-              component: () => import('@/src/pages/hr/DeviceList.vue'),
-            },
-            {
               path: 'hr/uploader',
               name: 'hr_uploader',
               component: () => import('@/src/pages/hr/Uploader.vue'),
@@ -251,6 +246,11 @@ const router = createRouter({
               path: 'hr/org_data/position',
               name: 'hr_position',
               component: () => import('@/src/pages/hr/org_data/Position.vue'),
+            },
+            {
+              path: 'hr/org_data/approver-matrix',
+              name: 'hr_approver_matrix',
+              component: () => import('@/src/pages/hr/org_data/ApproverMatrix.vue'),
             },
           ],
         },

@@ -1,37 +1,6 @@
 <style scoped>
-.avatar-md {
-    height: 5rem;
-    width: 5rem;
-}
-
-.img-thumbnail {
-    padding: 0.25rem;
-    background-color: #f1f3f7;
-    border: 1px solid #eff0f2;
-    border-radius: 0.75rem;
-}
-
-.avatar-title {
-    align-items: center;
-    background-color: #3b76e1;
-    color: #fff;
-    display: flex;
-    font-weight: 500;
-    height: 100%;
-    justify-content: center;
-    width: 100%;
-}
-
-.active-dot {
-  color: green;
-}
-
-.inactive-dot {
-  color: grey;
-}
-
-.resign-dot {
-  color: red;
+.modal-content {
+    margin-top: 150px;
 }
 </style>
 
@@ -167,7 +136,7 @@
                                     <Select :options="filterOptions.units" v-model="filter.units" :placeholder="'Select Classification'" />
                                 </div>
                             </div>
-                            <div class="col-sm-12">
+                            <!-- <div class="col-sm-12">
                                 <div class="mb-3"> 
                                     <Select
                                     :options="{
@@ -178,7 +147,7 @@
                                     }" 
                                     v-model="filter.type" :placeholder="'Select Disciplinary Action Type'" />
                                 </div>
-                            </div>
+                            </div> -->
                             <div class="col-sm-6">
                                 <div class="mb-3">
                                     <flat-pickr type="text" v-model="filter.from" class="form-control inline-bottom" :placeholder="'Enter Start Date'" />
@@ -290,6 +259,7 @@ async function getDiscipAction(params = {}) {
 
     await axios.get("api/hr/disciplinaryAction", { params }).then((res) => {
         data.value = res.data.d_action;
+        console.log(data.value);
         filterOptions.value = res.data.filter;
         totalItems.value = res.data.list;
         columnCount.value = res.data.column;

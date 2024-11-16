@@ -20,8 +20,8 @@ class TranslogController extends Controller
         $query = DB::table('translog as ta')
                 ->leftJoin('vw_users_details as us', 'ta.createdby', '=', 'us.id')
                 ->select($selectedColumns)
-                ->orderBy('date', 'asc')
-                ->orderBy('time', 'asc');
+                ->orderBy('date', 'desc')
+                ->orderBy('time', 'desc');
 
         if (isset($action)) {
             $query->where('action', 'like', "%{$action}%");

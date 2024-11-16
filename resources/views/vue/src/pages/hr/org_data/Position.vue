@@ -1,10 +1,112 @@
 <style scoped>
-.status-circle {
+.status-indicator {
     display: inline-block;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    margin-right: 5px;
+    padding: 5px 10px;
+    border-radius: 15px;
+    color: white;
+    font-weight: bold;
+}
+
+.status-active {
+    background-color: green;
+}
+
+.status-disabled {
+    background-color: red;
+}
+
+.modal-content {
+    margin-top: 150px;
+}
+
+.table-responsive {
+    height: 740px;
+}
+
+.action-button {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: transparent;
+  border: none;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.164);
+  cursor: pointer;
+  transition: 0.3s;
+  overflow: hidden;
+  position: relative;
+  text-decoration: none !important;
+}
+
+.action-button:hover {
+  width: 90px;
+  border-radius: 50px;
+}
+
+.action-button::before {
+  display: none;
+  color: white;
+  transition: 0.3s;
+  font-size: 2px;
+}
+
+.action-button:hover::before {
+  display: block;
+  padding-right: 10px;
+  font-size: 13px;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.save {
+    color: rgb(234, 241, 234);
+  background-color: rgb(48, 198, 48);
+}
+.save::before {
+  content: "Save";
+}
+
+.cancel {
+    color: rgb(234, 241, 234);
+  background-color: rgb(232, 97, 63);
+}
+.cancel::before {
+  content: "Cancel";
+}
+
+.edit:hover {
+  background-color: rgb(74, 120, 218);
+}
+.edit::before {
+  content: "Edit";
+}
+
+.delete {
+    color: rgb(232, 97, 63);
+}
+
+.delete:hover {
+  background-color: rgb(232, 97, 63);
+}
+
+.delete::before {
+  content: "Delete";
+}
+
+.action-buttons a.edit:hover i {
+    color: rgb(234, 241, 234);
+}
+.action-buttons a.delete:hover i {
+    color: rgb(234, 241, 234);
+}
+.action-buttons a.save:hover i {
+    color: rgb(234, 241, 234);
+}
+.action-buttons a.cancel:hover i {
+    color: rgb(234, 241, 234);
 }
 </style>
 
@@ -59,33 +161,72 @@
                             <table class="table table-hover">
                                 <thead>
                                     <tr>
-                                        <th class="custom-th sticky-column">Position</th>
-                                        <th class="custom-th sticky-column">Unit</th>
+                                        <th class="custom-th">Position</th>
+                                        <th class="custom-th">Unit</th>
                                         <th class="custom-th">Status</th>
                                         <th class="custom-th" style="text-align: center;">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr v-if="isLoading">
-                                        <td style="text-align: center"></td>
+                                        <td style="text-align: center" colspan="4">Loading...</td>
                                     </tr>
                                     <tr v-else-if="totalItems == 0">
-                                        <td :colspan="columnCount" style="text-align: center">"No Records Found."</td>
+                                        <td :colspan="4" style="text-align: center">"No Records Found."</td>
                                     </tr>
                                     <tr v-else v-for="p in data.data" :key="p.id">
-                                        <td class="sticky-column">{{ p.name }}</td>
-                                        <td class="sticky-column">{{ p.unitname }}</td>
+                                        <td >
+                                            <div v-if="edit.id !== p.id">{{ p.name }}</div>
+                                            <div v-else>
+                                                <input type="text" v-model="edit.position" class="form-control" />
+                                            </div>
+                                        </td>
                                         <td>
-                                            <span class="status-circle" 
-                                                :style="{ backgroundColor: getStatusColor(p.statusname) }">
-                                            </span>{{ p.statusname }}
+                                            <div v-if="edit.id !== p.id">{{ p.unitname }}</div>
+                                            <div v-else>
+                                                <Select 
+                                                    :options="filterOptions.units" 
+                                                    v-model="edit.units"
+                                                />
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div v-if="edit.id !== p.id">
+                                                <span class="status-indicator" 
+                                                    :class="{
+                                                        'status-active': p.statusname === 'Active',
+                                                        'status-disabled': p.statusname === 'Disable'
+                                                    }">
+                                                    {{ p.statusname }}
+                                                </span>
+                                            </div>
+                                            <div v-else>
+                                                <Select 
+                                                    v-model="edit.status"
+                                                    :options="[
+                                                        {value: 1, label: 'Active'}, 
+                                                        {value: 2, label: 'Disable'}]"
+                                                />
+                                            </div>
                                         </td>
                                         <td style="display: flex; justify-content: center; text-align: center; align-items: center;">
                                             <div class="action-buttons">
-                                                <a class="edit" href="javascript:;" @click="editPosition(p)" data-bs-toggle="modal" data-bs-target="#editPosition" title="Update">
-                                                    <i class="mdi mdi-pencil"></i>
-                                                </a>
-                                                <a class="delete" href="javascript:;" @click="deletePosition(p)" title="Delete"><i class="mdi mdi-delete"></i></a>
+                                                <template v-if="edit.id === p.id">
+                                                    <a class="action-button save" href="javascript:;" @click="savePosition" title="Save">
+                                                        <i class="mdi mdi-check"></i>
+                                                    </a>
+                                                    <a class="action-button cancel" href="javascript:;" @click="cancelEdit" title="Cancel">
+                                                        <i class="mdi mdi-close"></i>
+                                                    </a>
+                                                </template>
+                                                <template v-else>
+                                                    <a class="action-button edit" href="javascript:;" @click="edit.id === p.id ? savePosition() : editPosition(p)" title="Edit">
+                                                        <i class="mdi mdi-pencil"></i>
+                                                    </a>
+                                                    <a class="action-button delete" href="javascript:;" @click="deletePosition(p)" title="Delete">
+                                                        <i class="mdi mdi-delete"></i>
+                                                    </a>
+                                                </template>
                                             </div>
                                         </td>
                                     </tr>
@@ -126,7 +267,7 @@
                             <div class="col-sm-6">
                                 <div class="mb-3">
                                     <Select 
-                                        v-model="edit.status"
+                                        v-model="filter.status"
                                         :options="[
                                             {value: 1, label: 'Active'}, 
                                             {value: 2, label: 'Disable'}]" 
@@ -156,7 +297,7 @@
             <div class="modal-dialog">
                 <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="addPositionLabel">Add Position</h5>
+                    <h5 class="modal-title" id="addPositionLabel">Create Position</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
                 </div>
                 <div class="modal-body">
@@ -182,59 +323,7 @@
                     </button>
                     <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="handleAddPosition">
                         <i class="mdi mdi-plus-thick"></i>
-                        Add
-                    </button>
-                </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Update Modal -->
-        <div class="modal fade" id="editPosition" tabindex="-1" aria-labelledby="editPositionLabel" aria-hidden="true">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="editPositionLabel">Update Position</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
-                </div>
-                <div class="modal-body">
-                    <form>
-                        <div class="row">
-                            <div class="col-sm-12">
-                                <div class="mb-3">
-                                    <label for="position">Position</label>
-                                    <input id="position" type="text" class="form-control" v-model="edit.position" />
-                                </div>
-                            </div>
-                            <div class="col-sm-4">
-                                <div class="mb-3">
-                                    <label for="idheadname">Status</label>
-                                    <Select 
-                                        v-model="edit.status"
-                                        :options="[
-                                            {value: 1, label: 'Active'}, 
-                                            {value: 2, label: 'Disable'}]" 
-                                        :placeholder="'Select Status'" 
-                                    />
-                                </div>
-                            </div>
-                            <div class="col-sm-8">
-                                <div class="mb-3">
-                                    <label for="units">position</label>
-                                    <Select :options="filterOptions.units" v-model="edit.units" />
-                                </div>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-primary btn-icon-text btn-danger" data-bs-dismiss="modal" @click="handleReset">
-                        <i class="mdi mdi-cancel"></i>
-                        Cancel
-                    </button>
-                    <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="savePosition">
-                        <i class="mdi mdi-content-save-outline"></i>
-                        Save
+                        Create
                     </button>
                 </div>
                 </div>
@@ -324,16 +413,6 @@ async function getPosition(params = {}) {
     })
 }
 
-function getStatusColor(statusname) {
-    if (statusname === "Active") {
-        return "green";
-    } else if (statusname === "Disable") {
-        return "red";
-    } else {
-        return "gray";
-    }
-}
-
 onMounted(async () => {
     getPosition();
 });
@@ -420,13 +499,24 @@ async function updateEntries(entries) {
     await getPosition(urlData);
 }
 
+let originalData = {};
+
 const editPosition = (position) => {
+    originalData = { ...position };
+
     edit.value.id = position.id;
     edit.value.position = position.name;
     edit.value.units = position.unitid;
     edit.value.status = position.status;
+};
 
-    console.log(position);
+const cancelEdit = () => {
+    edit.value = {
+        id: '',
+        position: '',
+        units: '',
+        status: ''
+    };
 };
 
 const savePosition = async () => {
@@ -439,6 +529,12 @@ const savePosition = async () => {
         });
 
         if (response.data.success) {
+            edit.value = {
+                id: '',
+                position: '',
+                units: '',
+                status: ''
+            };
             await getPosition();
             $('#editPosition').modal('hide');
             showAlert('success', 'Success', response.data.message);

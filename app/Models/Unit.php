@@ -11,6 +11,15 @@ class Unit extends Model
 
     protected $table = 'units';
 
+    protected $fillable = [
+        'name',
+        'idhead',
+        'site',
+        'idunder',
+        'unittype',
+        'status'
+    ];
+
     public static function head($id){
         $head = self::selectRaw("CONCAT(users.fname, ' ', users.lname) as head")
                     ->leftJoin('users', 'units.idhead', '=', 'users.id')

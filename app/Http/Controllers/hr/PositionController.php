@@ -4,9 +4,11 @@ namespace App\Http\Controllers\hr;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\global\GlobalController;
+use App\Models\Position;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Carbon\Carbon;
 
 class PositionController extends Controller
 {
@@ -60,19 +62,7 @@ class PositionController extends Controller
     }
 
     public function store(Request $request) {
-        $validator = Validator::make($request->all(), [
-            'position' => 'required|string|max:255',
-            'units' => 'required|integer',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'message' => $validator->errors()
-            ], 422);
-        }
-
-        $createdBy = auth()->id;
+        $createdBy = auth()->id();
         $ipAddress = $request->ip();
 
         $positionID = DB::table('positions')->insertGetId([
@@ -83,11 +73,11 @@ class PositionController extends Controller
             'updated_at' => now(),
         ]);
 
-        $newposition = DB::table('positions')->where('id', $positionID)->first();
+        $newposition = Position::where('id', $positionID)->first();
 
         DB::table('translog')->insert([
-            'date' => now()->toDateString(),
-            'time' => now()->toTimeString(),
+            'date' => Carbon::now()->toDateString(),
+            'time' => Carbon::now()->toTimeString(),
             'module' => 'HR Access',
             'action' => 'Position Added.',
             'oldvalue' => '',
@@ -105,24 +95,7 @@ class PositionController extends Controller
     }
 
     public function update(Request $request) {
-        $rules = [
-            'id' => 'required|exists:positions,id',
-            'position' => 'required|string|max:255',
-            'units' => 'nullable|numeric',
-            'status' => 'required|numeric'
-        ];
-        
-        $validator = Validator::make($request->all(), $rules);
-
-        if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Validation failed',
-                'errors' => $validator->errors()
-            ], 422);
-        }
-
-        $createdBy = auth()->id;
+        $createdBy = auth()->id();
         $ipAddress = $request->ip();
 
         $currentData = DB::table('positions')->where('id', $request->id)->first();
@@ -188,19 +161,7 @@ class PositionController extends Controller
     }
 
     public function delete(Request $request) {
-        $validator = Validator::make($request->all(), [
-            'id' => 'required|integer|exists:positions,id',
-            'position' => 'required|string',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'message' => $validator->errors()->first(),
-            ], 422);
-        }
-
-        $createdBy = auth()->id;
+        $createdBy = auth()->id();
         $ipAddress = $request->ip();
 
         $deleted = DB::table('positions')->where('id', $request->id)->delete();
