@@ -18,7 +18,7 @@ class EmpHistoryController extends Controller
         $prev_position = $request->input('prev_position');
         $entries = $request->input('entries', 10);
 
-        $seletedColumns = ['id', 'empid', 'fullname', 'idlvl'];
+        $seletedColumns = ['id', 'empid', 'fullname', 'idlvl', 'status', 'unit_id', 'pos_id'];
 
         $query = DB::table('vw_users_details')
                     ->select($seletedColumns)
@@ -56,10 +56,29 @@ class EmpHistoryController extends Controller
             if (isset($history->id)) {
                 $history->experience = WorkExperience::experience($history->id);
             }
+
+            if ($history->status == 1) {
+                $history->status = 'Active';
+            } else if ($history->status == 2) {
+                $history->status = 'Inactive';
+            } else {
+                $history->status = 'Resigned';
+            }
+
             if (isset($history->idlvl)) {
                 $values = array_column($joblvl, 'value');
                 $index = array_search($history->idlvl, $values);
                 $history->joblvl = $joblvl[$index]['label'];
+            }
+            if (isset($history->unit_id)) {
+                $values = array_column($filter['units'], 'value');
+                $index = array_search($history->unit_id, $values);
+                $history->unitsname = $filter['units'][$index]['label'];
+            }
+            if (isset($history->pos_id)) {
+                $values = array_column($filter['positions'], 'value');
+                $index = array_search($history->pos_id, $values);
+                $history->positionname = $filter['positions'][$index]['label'];
             }
         }
 
