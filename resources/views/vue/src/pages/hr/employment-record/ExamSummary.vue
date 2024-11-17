@@ -71,7 +71,7 @@
                                             <i class="icon-lg text-muted pb-3px mdi mdi-dots-horizontal"></i>
                                         </button>
                                         <div class="dropdown-menu" aria-labelledby="dropdownMenuButton3">
-                                            <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printTable"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
+                                            <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printContent('printTable')"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
                                             <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTable"><span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel</a>
                                             <!-- <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportToPDF"><span class="mdi mdi-file-pdf-box"></span> &nbsp; Export to PDF</a> -->
                                             <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#searchFilter">
@@ -167,24 +167,10 @@
                                                         <label class="ms-2">entries</label>
                                                     </div>
                                                 </div>
-                                                <div class="dropdown">
-                                                    <button class="btn btn-link p-0" type="button" id="dropdownMenuButton3" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                                        <i class="icon-lg text-muted pb-3px mdi mdi-dots-horizontal"></i>
+                                                <div>
+                                                    <button class="btn btn-link p-0" type="button" aria-haspopup="true" title="Search" aria-expanded="false" data-bs-toggle="modal" data-bs-target="#searchFilter">
+                                                        <i class="icon-lg text-muted pb-3px mdi mdi-magnify"></i>
                                                     </button>
-                                                    <div class="dropdown-menu" aria-labelledby="dropdownMenuButton3">
-                                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printContent('printTable')">
-                                                            <span class="mdi mdi-printer-outline"></span> &nbsp; Print
-                                                        </a>
-                                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTable">
-                                                            <span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel
-                                                        </a>
-                                                        <!-- <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportToPDF">
-                                                            <span class="mdi mdi-file-pdf-box"></span> &nbsp; Export to PDF
-                                                        </a> -->
-                                                        <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#searchFilter">
-                                                            <span class="mdi mdi-magnify"></span> &nbsp; Search
-                                                        </a>
-                                                    </div>
                                                 </div>
                                             </div>
                                             <div class="table-responsive">
@@ -315,7 +301,7 @@
                                     <Select :options="filterOptions.units" v-model="filter.units" :placeholder="'Select Classification'" />
                                 </div>
                             </div>
-                            <div class="col-sm-12">
+                            <div class="col-sm-12" v-if="!isGridViewVisible">
                                 <div class="mb-3" style="text-align: center;">
                                     <input type="text" class="form-control"  v-model="filter.description" :placeholder="'Enter Training'">
                                 </div>
