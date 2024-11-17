@@ -854,7 +854,7 @@
                                         <i class="icon-lg mdi mdi-dots-horizontal"></i>
                                     </a>
                                     <div class="dropdown-menu" aria-labelledby="dropdownMenuButton7">
-                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;">
+                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="toggleEdit('compensation')">
                                             <i class="icon-sm me-2 mdi mdi-pencil-outline"></i> <span class="">Edit</span></a>
                                         <a class="dropdown-item d-flex align-items-center" href="javascript:;">
                                             <i class="icon-sm me-2 mdi mdi-printer-outline"></i> <span class="">Print</span></a>
@@ -864,8 +864,19 @@
                             <div class="row">
                                 <div class="col-md-4 mb-2">
                                     <div class="form-group">
-                                        <label class="form-label">Salary</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">500</p>
+                                        <label class="form-label">Salary<span class="text-danger"> *</span></label>
+                                        <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.compensation">{{ edit.salary.replace(/./g, '•') || 0 }}</p>
+                                        <div class="input-icon-right" v-else>
+                                            <input type="password" disabled
+                                                v-model="edit.salary" 
+                                                class="form-control"
+                                                placeholder="Enter Salary"
+                                                :class="{'is-invalid-value': error.salary, 'inline-bottom': true}" 
+                                                @input="clearError('salary')"
+                                            />
+                                            <i class="icon-lg mdi mdi-eye-off" @click="togglePasswordVisibility"></i>
+                                        </div>
+                                        <span v-if="error.salary" class="error-message text-danger">Salary is Required</span>
                                     </div>
                                 </div>
                                 <div class="col-md-4 mb-2">
@@ -1380,6 +1391,7 @@ const isDisabled = ref({
     'personal': true,
     'assignment': true,
     'id_numbers': true,
+    'compensation': true,
 })
 
 const isSpinner = ref(true);
@@ -1540,6 +1552,41 @@ const computedAge = computed(() => {
 
   return age;
 });
+
+
+const togglePasswordVisibility = async () => {
+    const { value: password, isConfirmed } = await Swal.fire({
+        title: "Enter password to Access Salary",
+        input: "password",
+        inputLabel: "Password",
+        inputPlaceholder: "Enter password",
+        inputAttributes: {
+            maxlength: "10",
+            autocapitalize: "off",
+            autocorrect: "off"
+        },
+        showCancelButton: true,
+        confirmButtonText: "Submit",
+        showLoaderOnConfirm: true,
+        preConfirm: async (password) => {
+            if (!password) {
+                Swal.showValidationMessage('Please enter a password');
+                return false;
+            }
+
+            const data = {
+                password: password,
+                idacct: edit.value.id,
+            }
+
+            await axios.post("api/hr/employeeDetails/showSalary", data).then((res) => {
+                console.log(res);
+            }).catch((e) => {
+                Swal.showValidationMessage(e.original.response.data.message);
+            });
+        }
+    });
+}
 
 function clearError(field) {
     if(error.value[field]){

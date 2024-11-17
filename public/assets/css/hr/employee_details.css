@@ -6,6 +6,19 @@
     padding-bottom: 0!important;
 }
 
+.input-icon-right {
+    position: relative;
+}
+
+.input-icon-right i {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--bs-tertiary-color);
+    right: 10px;
+    cursor: pointer;
+}
+
 .font-size-16 {
     font-size: 16px!important;
 }

@@ -50,6 +50,8 @@ Route::middleware(['auth:sanctum'])->group(function () {
             Route::post('/submitExperience', [EmployeeController::class, 'submitExperience']);
 
             Route::post('/deleteBackground', [EmployeeController::class, 'deleteBackground']);
+
+            Route::post('/showSalary', [EmployeeController::class, 'showSalary']);
         });
 
         Route::get('/hiredDate', [HiredDateController::class, 'index']);

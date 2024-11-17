@@ -73,7 +73,7 @@ class EmployeeController extends Controller
                     ->select('id','empid', 'fname','lname','mname','suffix','nickname','salutation','profile','gender','bdate','birth_place','civil_status',
                              'dependents', 'spouse', 'nationality', 'religion', 'bloodtype', 'height_ft', 'height_inch', 'weight',
                              'addr_street', 'addr_area', 'addr_city', 'addr_prov', 'addr_code', 'address',
-                             'per_street', 'per_area', 'per_city', 'per_prov', 'per_code', 'addr_flag',
+                             'per_street', 'per_area', 'per_city', 'per_prov', 'per_code', 'addr_flag', 'salary',
                              'email', 'contact_number', 'emergency_name', 'emergency_number', 'unit_id', 'pos_id', 'emptype_id', 
                              'laborid', 'idlvl', 'wshift_id', 'wshifttype_id', 'hire_date', 'regular_date', 'separation_date', 'access_type_id', 'access_type', 'site', 'status',
                              'tin_no', 'tin_date', 'sss_no', 'sss_date', 'philhealth_no', 'philhealth_date', 'hdmf_no', 'pag_ibig_date', 'bank_acc_no', 'bankid', 'passport', 'driver_licence', 'prc_licence')
@@ -88,6 +88,10 @@ class EmployeeController extends Controller
             $employee->status_str = 'inactive';
         } else {
             $employee->status_str = 'resign';
+        }
+
+        if(!empty($employee->salary)){
+            $employee->salary = substr(Hash::make($employee->salary), 0, 10);
         }
 
         if(isset($employee->id)){
@@ -430,45 +434,29 @@ class EmployeeController extends Controller
         ], 200);
     }
 
-    public function addEducation(Request $request){   
-        foreach($request->data as $item){
-            if(is_array($item) && isset($request->idacct)){
-                $background = array(
-                    'idacct'=>$request->idacct,
-                    'from'=>$item['from'],
-                    'to'=>$item['to'],
-                    'lvl'=>$item['lvl'],
-                    'school'=>$item['school']
-                );
-                
-                SchoolBackground::create($background);
-            };
+    public function showSalary(Request $request){
+        $account = AccountJob::select('salary')->where('idacct', $request->idacct)->first();
+
+        if (empty($account->salary)) {
+            return response()->json([
+                'status' => 422,
+                'message' => 'Salary is empty',
+            ], 422);
         }
 
-        return response()->json([
-            'status' => 200,
-            'message' => 'Your data has been saved successfully',
-        ], 200);
-    }
-
-    public function updateEducation(Request $request){
-        foreach($request->data as $item){
-            if(is_array($item)){
-                $background = array(
-                    'from'=>$item['from'],
-                    'to'=>$item['to'],
-                    'lvl'=>$item['lvl'],
-                    'school'=>$item['school']
-                );
-                
-                SchoolBackground::where('id', $item['id'])->update($background);
-            };
+        $hashedSalary = Hash::make('admin123');
+        if(isset($account->salary) && !Hash::check($request->password, $hashedSalary)) {
+            $response = response()->json([
+                'message' => 'Unauthorized Access',
+            ], 422);
+        }else{
+            $response = response()->json([
+                'salary' => $account->salary,
+                'message' => 'Access granted.',
+            ], 200);
         }
 
-        return response()->json([
-            'status' => 200,
-            'message' => 'Your data has been updated successfully',
-        ], 200);
+        return $response;
     }
 
     public function deleteBackground(Request $request){
