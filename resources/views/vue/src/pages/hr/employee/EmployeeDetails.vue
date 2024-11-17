@@ -865,7 +865,7 @@
                                 <div class="col-md-4 mb-2">
                                     <div class="form-group">
                                         <label class="form-label">Salary<span class="text-danger"> *</span></label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.compensation">{{ edit.salary.replace(/./g, '•') || 0 }}</p>
+                                        <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.compensation">{{ edit.salary || 0 }}</p>
                                         <div class="input-icon-right" v-else>
                                             <input type="password" disabled
                                                 v-model="edit.salary" 
@@ -1438,6 +1438,7 @@ async function fetchEmployeeDetails(){
 
         addrFlag.value = res.data.employee.addr_flag === 1 ? true : false;
         edit.value = res.data.employee;
+        edit.value.salary = res.data.employee.salary.replace(/./g, '•');
         background.value = res.data.background;
 
         display.value = {
@@ -1580,7 +1581,7 @@ const togglePasswordVisibility = async () => {
             }
 
             await axios.post("api/hr/employeeDetails/showSalary", data).then((res) => {
-                console.log(res);
+                edit.value.salary = res.data.salary;
             }).catch((e) => {
                 Swal.showValidationMessage(e.original.response.data.message);
             });
