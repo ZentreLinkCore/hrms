@@ -168,20 +168,6 @@
     border-bottom: 1px solid #ccc;
 }
 
-.inline-bottom {
-    border-top: none !important;
-    border-right: none !important;
-    border-left: none !important;
-    border-bottom: 1px solid #ccc !important;
-    background-color: transparent !important;
-    border-radius: 0 !important;
-    outline: none !important;
-    transition: border-color 0.3s ease;
-    padding: .469rem .8rem !important;
-    font-size: .875rem !important;
-    color: var(--bs-body-color) !important;
-}
-
 .active-dot {
     color: green;
 }

@@ -94,6 +94,7 @@
 
                 <div class="card">
                     <!-- Personal Details -->
+                    <Loading :isVisible="isLoading" v-if="isLoadingFormSetup === 'info'"/>
                     <div v-if="currentTab === 'personal'" class="tab-content p-4">
                         <div class="tab-pane active show" id="team-tab" role="tabpanel">
                             <div class="row">
@@ -236,11 +237,13 @@
                                                 <div class="form-group">
                                                     <label class="form-label">Birthday<span class="text-danger"> *</span></label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.bdate || 'N/A' }}</p>
-                                                    <DatePicker v-else style="width: 100% !important;"
-                                                        v-model="edit.bdate"
-                                                        dateFormat="yy-mm-dd"
+                                                    <v-date-picker v-else style="width: 100% !important;"
+                                                        v-model:value="edit.bdate"
+                                                        format="YYYY-MM-DD"
+                                                        valueType="format"
+                                                        placeholder="Select From"
                                                         :inputClass="[`form-control inline-bottom ${error.bdate ? 'is-invalid-value' :'' }`]"
-                                                        @blur="clearError('bdate')"
+                                                        @change="clearError('bdate')"
                                                     />
                                                     <span v-if="error.bdate" class='text-danger error-message'>Birthday is Required</span>
                                                 </div>
@@ -485,10 +488,11 @@
                                         <div class="form-group">
                                             <label class="form-label">Member Since</label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.id_numbers">{{ edit.tin_date || 'N/A' }}</p>
-                                            <DatePicker v-else style="width: 100% !important;"
-                                                v-model="edit.tin_date"
-                                                dateFormat="yy-mm-dd"
-                                                placeholder="yy-mm-dd"
+                                            <v-date-picker v-else style="width: 100% !important;"
+                                                v-model:value="edit.tin_date"
+                                                format="YYYY-MM-DD"
+                                                valueType="format"
+                                                placeholder="Select From"
                                                 :inputClass="'form-control inline-bottom'"
                                             />
                                         </div>
@@ -510,10 +514,11 @@
                                         <div class="form-group">
                                             <label class="form-label">Member Since</label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.id_numbers">{{ edit.sss_date || 'N/A' }}</p>
-                                            <DatePicker v-else style="width: 100% !important;"
-                                                v-model="edit.sss_date"
-                                                dateFormat="yy-mm-dd"
-                                                placeholder="yy-mm-dd"
+                                            <v-date-picker v-else style="width: 100% !important;"
+                                                v-model:value="edit.sss_date"
+                                                format="YYYY-MM-DD"
+                                                valueType="format"
+                                                placeholder="Select From"
                                                 :inputClass="'form-control inline-bottom'"
                                             />
                                         </div>
@@ -535,10 +540,11 @@
                                         <div class="form-group">
                                             <label class="form-label">Member Since</label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.id_numbers">{{ edit.pag_ibig_date || 'N/A' }}</p>
-                                            <DatePicker v-else style="width: 100% !important;"
-                                                v-model="edit.pag_ibig_date"
-                                                dateFormat="yy-mm-dd"
-                                                placeholder="yy-mm-dd"
+                                            <v-date-picker v-else style="width: 100% !important;"
+                                                v-model:value="edit.pag_ibig_date"
+                                                format="YYYY-MM-DD"
+                                                valueType="format"
+                                                placeholder="Select From"
                                                 :inputClass="'form-control inline-bottom'"
                                             />
                                         </div>
@@ -560,10 +566,11 @@
                                         <div class="form-group">
                                             <label class="form-label">Member Since</label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.id_numbers">{{ edit.philhealth_date || 'N/A' }}</p>
-                                            <DatePicker v-else style="width: 100% !important;"
-                                                v-model="edit.philhealth_date"
-                                                dateFormat="yy-mm-dd"
-                                                placeholder="yy-mm-dd"
+                                            <v-date-picker v-else style="width: 100% !important;"
+                                                v-model:value="edit.philhealth_date"
+                                                format="YYYY-MM-DD"
+                                                valueType="format"
+                                                placeholder="Select From"
                                                 :inputClass="'form-control inline-bottom'"
                                             />
                                         </div>
@@ -753,11 +760,12 @@
                                         <div class="form-group">
                                             <label class="form-label">Hire Date<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.assignment">{{ edit.hire_date || 'N/A' }}</p>
-                                            <DatePicker v-else style="width: 100% !important;"
-                                                v-model="edit.hire_date"
-                                                dateFormat="yy-mm-dd"
+                                            <v-date-picker v-else style="width: 100% !important;"
+                                                v-model:value="edit.hire_date"
+                                                format="YYYY-MM-DD"
+                                                valueType="format"
+                                                placeholder="Select From"
                                                 :inputClass="[`form-control inline-bottom ${error.hire_date ? 'is-invalid-value' :'' }`]"
-                                                @blur="clearError('hire_date')"
                                             />
                                             <span v-if="error.hire_date" class='text-danger error-message'>{{ error.hire_date }}</span>
                                         </div>
@@ -766,21 +774,27 @@
                                         <div class="form-group">
                                             <label class="form-label">Regularization Date<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.assignment">{{ edit.regular_date || 'N/A' }}</p>
-                                            <flat-pickr v-else
-                                                type="text" 
-                                                v-model="edit.regular_date" 
-                                                :class="{'is-invalid-value': error.regular_date, 'inline-bottom': true}" 
-                                                class="form-control"
-                                                v-validate="{ required: 'Regularization Date is required' }"
-                                                @input="clearError('regular_date')" 
+                                            <v-date-picker v-else style="width: 100% !important;"
+                                                v-model:value="edit.regular_date"
+                                                format="YYYY-MM-DD"
+                                                valueType="format"
+                                                placeholder="Select Regularization Date"
+                                                :inputClass="[`form-control inline-bottom ${error.regular_date ? 'is-invalid-value' :'' }`]"
                                             />
+                                            <span v-if="error.regular_date" class='text-danger error-message'>{{ error.regular_date }}</span>
                                         </div>
                                     </div>
                                     <div class="col-md-4 mb-2" v-if="edit.status == 3">
                                         <div class="form-group">
                                             <label class="form-label">Separation Date</label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.assignment">{{ edit.separation_date || 'N/A' }}</p>
-                                            <flat-pickr type="text" v-model="edit.separation_date" class="form-control inline-bottom" v-else />
+                                            <v-date-picker v-else style="width: 100% !important;"
+                                                v-model:value="edit.separation_date"
+                                                format="YYYY-MM-DD"
+                                                valueType="format"
+                                                placeholder="Select Separation Date"
+                                                inputClass="form-control inline-bottom"
+                                            />
                                         </div>
                                     </div>
                                     <h4 class="card-title mt-3">Company Location</h4>
@@ -1181,7 +1195,7 @@
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
                     </div>
                     <div class="modal-body">
-                        <Loading :isVisible="isLoading"/>
+                        <Loading :isVisible="isLoading" v-if="isLoadingFormSetup === 'bg'"/>
                         <div class="mb-2" v-if="Array.isArray(background.education)">
                             <div class="row" v-for="(form, index) in background.education" :key="index">
                                 <div class="col-md-7 mb-2">
@@ -1263,7 +1277,7 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
                 </div>
                 <div class="modal-body">
-                    <Loading :isVisible="isLoading"/>
+                    <Loading :isVisible="isLoading" v-if="isLoadingFormSetup === 'bg'"/>
                     <div class="mb-2" v-if="Array.isArray(background.experience)">
                         <div class="row" v-for="(field, index) in background.experience" :key="index">
                             <div class="col-md-6 mb-2">
@@ -1355,8 +1369,9 @@
 </template>
 
 <script setup>
-import { onMounted, ref, computed, watch, reactive } from 'vue';
+import { onMounted, ref, computed, watch, reactive, createApp } from 'vue';
 import { useRoute, useRouter } from "vue-router";
+import VDatePicker from 'vue-datepicker-next';
 
 const route = useRoute();
 const router = useRouter();
@@ -1369,6 +1384,7 @@ const isDisabled = ref({
 
 const isSpinner = ref(true);
 const isLoading = ref(false);
+const isLoadingFormSetup = ref(null);
 const addrFlag = ref(false);
 const emptyFields = ref([]);
 
@@ -1505,6 +1521,7 @@ const toggleEdit = (tab) => {
 
 const cancelEdit = (tab) => {
     isDisabled.value[tab] = true;
+    error.value = [];
     fetchEmployeeDetails();
 }
 
@@ -1593,6 +1610,7 @@ const validateForm = (formData) => {
         if (!formData.value.wshift_id) newErrors.wshift_id = 'Work Shift is required';
         if (!formData.value.laborid) newErrors.laborid = 'Labor Type is required';
         if (!formData.value.hire_date) newErrors.hire_date = 'Hire Date is Required';
+        if (!formData.value.regular_date) newErrors.regular_date = 'Regularization Date is required';
         if (!formData.value.wshifttype_id) newErrors.wshifttype_id = 'Shift Type is required';
         if (!formData.value.site) newErrors.site = 'Company is required';
     }
@@ -1625,19 +1643,22 @@ const onSubmit = async () => {
         }).then((result) => {
             if (result.isConfirmed) {
                 edit.value.currentTab = currentTab.value;
+                isLoading.value = true;
+                isLoadingFormSetup.value = 'info';
                 axios.post("api/hr/employeeDetails/updateEmployeesDetails", edit.value).then((res) => {
-                    Swal.fire({
-                        icon: 'success',
-                        title: 'Update Successful',
-                        text: 'Employee details have been updated!',
-                        confirmButtonText: 'OK',
-                    }).then(() => {
-                        isSpinner.value = true;
-                        fetchEmployeeDetails();
+                    fetchEmployeeDetails().then(() => {
+                        isLoading.value = false;
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Updated Successful',
+                            text: 'Employee details have been updated!',
+                            confirmButtonText: 'OK',
+                        });
                         currentTab.value = res.data.tab;
                         isDisabled.value[res.data.tab] = true;
-                    });
+                    })
                 }).catch((e) => {
+
                     error.value.email = e.validation.email;
                     error.value.empid = e.validation.empid;
 
@@ -1663,47 +1684,67 @@ const onSubmit = async () => {
     }
 };
 
-const updateStatus = async (field) => {    
+const updateStatus = async () => {
     if (edit.value.status === 3) {
         let selectedDate = null;
 
         const { value: confirmed } = await Swal.fire({
-            title: "Select Separation date",
-            html: '<input type="text" id="flatpickr-input" class="swal2-input" placeholder="Select a date">',
-            confirmButtonText: 'Update Status',
+            title: "Select Separation Date",
+            html: '<div id="datepicker-container"></div>',
+            confirmButtonText: "Update Status",
             didOpen: () => {
-                flatpickr(Swal.getPopup().querySelector('#flatpickr-input'), {
-                    dateFormat: "Y-m-d",
-                    onChange: (selectedDates, dateStr) => {
-                        selectedDate = dateStr;
-                    }
+                const app = createApp({
+                    components: { VDatePicker },
+                    setup() {
+                        const sdate = ref(null);
+                        const updateDate = (date) => {
+                            selectedDate = date
+                        };
+                        return {
+                            sdate,
+                            updateDate,
+                        };
+                    },
+                    template: `
+                        <VDatePicker 
+                            v-model:value="sdate" 
+                            valueType="format"
+                            format="YYYY-MM-DD"
+                            inputClass="inline-bottom"
+                            placeholder="YYYY-MM-DD"
+                            @change="updateDate"
+                        />
+                    `,
                 });
+                app.mount('#datepicker-container');
             },
             preConfirm: () => {
                 if (!selectedDate) {
                     Swal.showValidationMessage("Please select a separation date");
                 }
                 return selectedDate;
-            }
+            },
         });
 
         if (confirmed) {
             edit.value.currentTab = currentTab.value;
             const params = {
-                'id' : edit.value.id,
-                'status' : edit.value.status,
-                'sdate' : confirmed,
-            }
+                id: edit.value.id,
+                status: edit.value.status,
+                sdate: confirmed,
+            };
+            isLoading.value = true;
+            isLoadingFormSetup.value = 'info';
+            axios.post("api/hr/employeeDetails/updateEmployeesDetails", params).then(() => {
+                fetchEmployeeDetails().then(() => {
+                    isLoading.value = false;
+                });
 
-            axios.post("api/hr/employeeDetails/updateEmployeesDetails", params).then((res) => {
                 Swal.fire({
-                    icon: 'success',
-                    title: 'Update Successful',
-                    text: 'Separation Date is '+confirmed,
-                    confirmButtonText: 'OK',
-                }).then(() => {
-                    isSpinner.value = true;
-                    fetchEmployeeDetails();
+                    icon: "success",
+                    title: "Update Successful",
+                    text: `Separation Date is ${confirmed}`,
+                    confirmButtonText: "OK",
                 });
             });
         }
@@ -1902,6 +1943,7 @@ const showModal = (type) => {
     if(type == 'education') $('#educationalModal').modal('show');
     if(type == 'experience') $('#experienceModal').modal('show');
     isLoading.value = true;
+    isLoadingFormSetup.value = 'bg';
     fetchEmployeeDetails().then(() => {
         isLoading.value = false;
     })
