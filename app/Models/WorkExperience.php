@@ -26,6 +26,7 @@ class WorkExperience extends Model
         $data = [];
         foreach($experience as $item){
             $data[] = array(
+                'id' => $item->id,
                 'from' => $item->from,
                 'to' => $item->to,
                 'company' => $item->company,

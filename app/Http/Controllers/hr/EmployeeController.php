@@ -25,7 +25,7 @@ class EmployeeController extends Controller
         $accesstype = !empty($request->input('accesstype')) ? $request->input('accesstype') : 1;
 
         $query = DB::table('vw_accounts_details')
-                  ->select('access_type', 'profile', 'empid', 'fullname', 'email', 'pos_id', 'contact_number', 'status')
+                  ->select('access_type', 'profile', 'empid', 'fullname', 'email', 'pos_id', 'contact_number', 'gender', 'status')
                   ->where('id', '!=', 1)
                   ->where('status', $accesstype);
 
@@ -471,28 +471,37 @@ class EmployeeController extends Controller
         ], 200);
     }
 
-    public function deleteSchoolBackground($id){
-        
-        $data = SchoolBackground::find($id);
+    public function deleteBackground(Request $request){
+        $response = response()->json([
+            'status' => 422,
+            'message' => 'Item not found',
+        ], 422);
 
-        if(!$data){
-            return response()->json(['error' => 'Item not found']);
+        if(!empty($request->type) && isset($request->ids)){
+            if($request->type == 'education'){
+                SchoolBackground::where('id', $request->ids)->delete();
+            }
+            if($request->type == 'experience'){
+                WorkExperience::where('id', $request->ids)->delete();
+            }
+
+
+            $response = response()->json([
+                'status' => 200,
+                'message' => 'Deleted Successfully',
+            ], 200);
+
         }
 
-        if(isset($id)){
-            $data->delete();
-        }
-
-        return response()->json([
-            'status' => 200,
-            'message' => 'Deleted Successfully',
-        ], 200);
+        return $response;
     }
     
     public function submitEducation(Request $request){
         
-        $response['message'] = 'Request data is empty';
-                
+        $response = response()->json([
+            'message'=> 'Request data is empty',
+        ], 422);
+
         if(is_array($request->data)){
             foreach ($request->data as $item) {
                 if (isset($item['id'])) {      
@@ -513,20 +522,49 @@ class EmployeeController extends Controller
                 }
             }   
             
-            $response['message'] = 'Your data has been saved successfully';
+             $response = response()->json([
+                'message'=> 'Your data has been saved successfully',
+            ], 200);
         }
+
         
-        if(isset($request->idacct)){
-            $incomingIds = collect($request->data)->pluck('id')->filter()->all();
-            $existingIds = SchoolBackground::where('idacct', $request->idacct)->pluck('id')->all();
+        return $response;
+    }
+
+    public function submitExperience(Request $request){
+        
+        $response = response()->json([
+            'message'=> 'Request data is empty',
+        ], 422);
+
+        if(is_array($request->data)){
+            foreach ($request->data as $item) {
+                if (isset($item['id'])) {      
+                    WorkExperience::where('id', $item['id'])->update([
+                        'from' => $item['from'],
+                        'to' => $item['to'],
+                        'company' => $item['company'],
+                        'address' => $item['address'],
+                        'position' => $item['position'],
+                    ]);
+                } else {
+                    WorkExperience::create([
+                        'idacct'=>$request->idacct,
+                        'from'=>$item['from'],
+                        'to'=>$item['to'],
+                        'company'=>$item['company'],
+                        'address' => $item['address'],
+                        'position' => $item['position'],
+                    ]);
+                }
+            }   
             
-            $idsToDelete = array_diff($existingIds, $incomingIds);
-            
-            if (!empty($idsToDelete)) {
-                SchoolBackground::whereIn('id', $idsToDelete)->delete();
-            }
+             $response = response()->json([
+                'message'=> 'Your data has been saved successfully',
+            ], 200);
         }
+
         
-        return response()->json($response);
+        return $response;
     }
 }

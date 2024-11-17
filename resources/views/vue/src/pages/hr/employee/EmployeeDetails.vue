@@ -1116,10 +1116,8 @@
                                     <i class="icon-lg mdi mdi-dots-horizontal"></i>
                                 </a>
                                 <div class="dropdown-menu" aria-labelledby="dropdownMenuButton7">
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" data-bs-toggle="modal" data-bs-target="#addEducationalModal">
-                                        <i class="icon-sm me-2 mdi mdi-plus-circle-outline"></i> <span class="">Add</span></a>
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" data-bs-toggle="modal" data-bs-target="#updateeducationalModal">
-                                        <i class="icon-sm me-2 mdi mdi-pencil-outline"></i> <span class="">Edit</span></a>
+                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="showModal('education')">
+                                        <i class="icon-sm me-2 mdi mdi-pencil-outline"></i> <span class="">Update</span></a>
                                     <a class="dropdown-item d-flex align-items-center" href="javascript:;">
                                         <i class="icon-sm me-2 mdi mdi-printer-outline"></i> <span class="">Print</span></a>
                                 </div>
@@ -1151,15 +1149,15 @@
                                     <i class="icon-lg mdi mdi-dots-horizontal"></i>
                                 </a>
                                 <div class="dropdown-menu" aria-labelledby="dropdownMenuButton7">
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" data-bs-toggle="modal" data-bs-target="#experienceModal">
-                                        <i class="icon-sm me-2 mdi mdi-pencil-outline"></i> <span class="">Edit</span></a>
+                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="showModal('experience')">
+                                        <i class="icon-sm me-2 mdi mdi-pencil-outline"></i> <span class="">Update</span></a>
                                     <a class="dropdown-item d-flex align-items-center" href="javascript:;">
                                         <i class="icon-sm me-2 mdi mdi-printer-outline"></i> <span class="">Print</span></a>
                                 </div>
                             </div>
                         </div>
-                        <div v-if="Array.isArray(background.experience) && background.experience.length > 0">
-                            <ul class="list-unstyled work-activity mb-0" v-for="(field, index) in background.experience" :key="index">
+                        <div v-if="Array.isArray(display.experience) && display.experience.length > 0">
+                            <ul class="list-unstyled work-activity mb-0" v-for="(field, index) in display.experience" :key="index">
                                 <li class="work-item pb-3" :data-date="field.to ? field.from + '-' + field.to.toString().slice(-2) : field.from">
                                     <h6 class="lh-base mb-2">{{ field.company }}</h6>
                                     <p class="mb-2">{{ field.address }}</p>
@@ -1175,17 +1173,17 @@
             </div><!-- end col -->
         </div>
 
-        <!-- <div class="modal fade" id="addEducationalModal" tabindex="-1" aria-labelledby="educationalModalLabel" aria-hidden="true">
-            <div class="modal-dialog modal-lg">
+        <div class="modal fade" id="educationalModal" tabindex="-1" aria-labelledby="educationalModalLabel">
+            <div class="modal-dialog modal-dialog-scrollable modal-lg">
                 <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Educational Background</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
-                </div>
-                <form @submit.prevent="handleSubmitBackground">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Educational Background</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                    </div>
                     <div class="modal-body">
-                        <div class="mb-2">
-                            <div class="row" v-for="(form, index) in formFields" :key="index">
+                        <Loading :isVisible="isLoading"/>
+                        <div class="mb-2" v-if="Array.isArray(background.education)">
+                            <div class="row" v-for="(form, index) in background.education" :key="index">
                                 <div class="col-md-7 mb-2">
                                     <div class="d-flex">
                                         <div class="me-4">
@@ -1197,7 +1195,7 @@
                                                 valueType="format"
                                                 placeholder="Select From"
                                                 :inputClass="[`form-control inline-bottom ${error[index]?.from ? 'is-invalid-value' :'' }`]"
-                                                @change="clearFieldError('from', index)" 
+                                                @change="clearFieldError('from', index)"
                                             />
                                             <span v-if="error[index]?.from" class="text-danger">{{ error[index].from }}</span>
                                         </div>
@@ -1236,176 +1234,117 @@
                                         <span v-if="error[index]?.school" class="text-danger">{{ error[index].school }}</span>
                                     </div>
                                 </div>
-                                <div class="trash-icon text-right d-flex justify-content-end" v-if="formFields.length > 1">
-                                    <i class="icon-xl mdi mdi-trash-can-outline cursor-pointer text-danger" @click="removeField('new', index)"></i>
+                                <div class="text-right d-flex justify-content-end">
+                                    <i class="icon-xl mdi mdi-trash-can-outline cursor-pointer text-danger" @click="removeField(index, 'education')"></i>
                                 </div>
                             </div>
+                            <div class="mb-2" v-if="background.education.length == 0">
+                                <p class="text-center text-muted">No educational background has been added yet.</p>
+                            </div>
                             <div class="text-right d-flex justify-content-end mt-2">
-                                <i class="icon-xl mdi mdi-plus-circle-outline cursor-pointer" @click="addNewField()"></i>
+                                <i class="icon-xl mdi mdi-plus-circle-outline cursor-pointer" @click="addNewField('education')"></i>
                             </div>
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="submit" class="btn btn-primary btn-icon-text">
-                            Submit
-                        </button>
-                    </div>
-                </form>
-                </div>
-            </div>
-        </div> -->
-
-        <div class="modal fade" id="updateeducationalModal" tabindex="-1" aria-labelledby="educationalModalLabel" aria-hidden="true">
-            <div class="modal-dialog modal-lg">
-                <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Educational Background</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
-                </div>
-                <form @submit.prevent="handleSubmitBackground">
-                    <div class="modal-body">
-                        <Loading :isVisible="isLoading"/>
-                        <div class="mb-2" v-if="Array.isArray(background.education)">
-                            <div class="row" v-for="(formedit, index) in background.education" :key="index">
-                                <div class="col-md-7 mb-2">
-                                    <div class="d-flex">
-                                        <div class="me-4">
-                                            <label class="form-label">From</label>
-                                            <v-date-picker style="width: 100% !important;"
-                                                v-model:value="formedit.from"
-                                                type="year"
-                                                format="YYYY"
-                                                valueType="format"
-                                                placeholder="Select From"
-                                                :inputClass="[`form-control inline-bottom ${error[index]?.from ? 'is-invalid-value' :'' }`]"
-                                                @change="clearFieldError('from', index)"
-                                            />
-                                            <span v-if="error[index]?.from" class="text-danger">{{ error[index].from }}</span>
-                                        </div>
-                                        <div>
-                                            <label class="form-label">To</label>
-                                            <v-date-picker style="width: 100% !important;"
-                                                v-model:value="formedit.to"
-                                                type="year"
-                                                format="YYYY"
-                                                valueType="format"
-                                                placeholder="Select To"
-                                                :inputClass="[`form-control inline-bottom ${error[index]?.to ? 'is-invalid-value' :'' }`]"
-                                                @change="clearFieldError('to', index)"
-                                            />
-                                            <span v-if="error[index]?.to" class="text-danger">{{ error[index].to }}</span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-5 mb-2">
-                                    <label class="form-label">School Level<span class="text-danger"> *</span></label>
-                                    <CSelect v-model="formedit.lvl"
-                                        :options="['Primary','Secondary','Tertiary']"
-                                        :placeholder="'Select School Level'"
-                                        :validate="error[index]?.lvl" />
-                                </div>
-                                <div class="col-md-12">
-                                    <label class="form-label">School<span class="text-danger"> *</span></label>
-                                    <div class="form-group">
-                                        <input type="text" 
-                                            v-model="formedit.school" 
-                                            placeholder="Enter School Name"
-                                            class="form-control"
-                                            :class="{'is-invalid-value': error[index]?.school, 'inline-bottom': true}" 
-                                            @input="clearFieldError('school', index)" 
-                                        />
-                                        <span v-if="error[index]?.school" class="text-danger">{{ error[index].school }}</span>
-                                    </div>
-                                </div>
-                                <div class="trash-icon text-right d-flex justify-content-end">
-                                    <i class="icon-xl mdi mdi-trash-can-outline cursor-pointer text-danger" @click="removeField(index)"></i>
-                                </div>
-                            </div>
-                            <div class="text-right d-flex justify-content-end mt-2">
-                                <i class="icon-xl mdi mdi-plus-circle-outline cursor-pointer" @click="addNewField()"></i>
-                            </div>
-                        </div>
-                        <div class="mb-2" v-else>
-                            <p class="text-center text-muted">No work experience has been added yet.</p>
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="submit" class="btn btn-primary btn-icon-text">
+                        <button type="submit" class="btn btn-primary btn-icon-text" @click.prevent="handleSubmitBackground">
                             Update
                         </button>
                     </div>
-                </form>
                 </div>
             </div>
         </div>
 
-        <div class="modal fade" id="experienceModal" tabindex="-1" aria-labelledby="experienceModalLabel" aria-hidden="true">
-            <div class="modal-dialog modal-xl">
+        <div class="modal fade" id="experienceModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-scrollable modal-lg">
                 <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title">Work History</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="mb-2" v-for="(field, index) in background.experience" :key="index">
-                        <div class="row">
-                            <div class="col-md-2 mb-2">
+                    <Loading :isVisible="isLoading"/>
+                    <div class="mb-2" v-if="Array.isArray(background.experience)">
+                        <div class="row" v-for="(field, index) in background.experience" :key="index">
+                            <div class="col-md-6 mb-2">
                                 <div class="d-flex">
-                                    <div class="w-50 me-2">
+                                    <div class="me-4">
                                         <label class="form-label">From</label>
-                                        <input type="text" 
-                                                v-model="field.from" 
-                                                class="form-control inline-bottom" 
-                                                placeholder="From"
+                                        <v-date-picker style="width: 100% !important;"
+                                            v-model:value="field.from"
+                                            type="year"
+                                            format="YYYY"
+                                            valueType="format"
+                                            placeholder="Select From"
+                                            :inputClass="[`form-control inline-bottom ${error[index]?.fromexperience ? 'is-invalid-value' :'' }`]"
+                                            @change="clearFieldError('fromexperience', index)"
                                         />
+                                        <span v-if="error[index]?.fromexperience" class="text-danger">{{ error[index].fromexperience }}</span>
                                     </div>
-                                    <div class="w-50">
+                                    <div>
                                         <label class="form-label">To</label>
-                                        <input type="text" 
-                                                v-model="field.to" 
-                                                class="form-control inline-bottom" 
-                                                placeholder="To"
+                                        <v-date-picker style="width: 100% !important;"
+                                            v-model:value="field.to"
+                                            type="year"
+                                            format="YYYY"
+                                            valueType="format"
+                                            placeholder="Select To"
+                                            :inputClass="[`form-control inline-bottom ${error[index]?.toexperience ? 'is-invalid-value' :'' }`]"
+                                            @change="clearFieldError('toexperience', index)"
                                         />
+                                        <span v-if="error[index]?.toexperience" class="text-danger">{{ error[index].toexperience }}</span>
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-md-4 mb-2">
+                            <div class="col-md-6 mb-2">
                                 <label class="form-label">Company<span class="text-danger"> *</span></label>
                                 <input type="text" 
                                     v-model="field.company" 
-                                    class="form-control inline-bottom" 
                                     placeholder="Enter School Name" 
-                                    v-validate="{ required: 'School Name is required' }"
-                                    @input="clearError('school')"
+                                    class="form-control" 
+                                    :class="{'is-invalid-value': error[index]?.company, 'inline-bottom': true}" 
+                                    @input="clearFieldError('company', index)" 
                                 />
+                                <span v-if="error[index]?.company" class="text-danger">{{ error[index].company }}</span>
                             </div>
-                            <div class="col-md-4 mb-2">
+                            <div class="col-md-6 mb-2">
                                 <label class="form-label">Address<span class="text-danger"> *</span></label>
                                 <input
                                     type="text" 
                                     v-model="field.address" 
-                                    class="form-control inline-bottom" 
-                                    placeholder="Enter Address" 
-                                    v-validate="{ required: 'Address is required' }"
-                                    @input="clearError('address')"
+                                    placeholder="Enter Address"
+                                    class="form-control" 
+                                    :class="{'is-invalid-value': error[index]?.address, 'inline-bottom': true}" 
+                                    @input="clearFieldError('address', index)" 
                                 />
+                                <span v-if="error[index]?.address" class="text-danger">{{ error[index].address }}</span>
                             </div>
-                            <div class="col-md-2 mb-2">
+                            <div class="col-md-6 mb-2">
                                 <label class="form-label">Position<span class="text-danger"> *</span></label>
                                 <input
                                     type="text" 
-                                    v-model="field.position" 
-                                    class="form-control inline-bottom" 
-                                    placeholder="Enter position" 
-                                    v-validate="{ required: 'Position is required' }"
-                                    @input="clearError('position')"
+                                    v-model="field.position"
+                                    placeholder="Enter position"  
+                                    class="form-control" 
+                                    :class="{'is-invalid-value': error[index]?.position, 'inline-bottom': true}" 
+                                    @input="clearFieldError('position', index)" 
                                 />
+                                <span v-if="error[index]?.position" class="text-danger">{{ error[index].position }}</span>
                             </div>
+                            <div class="text-right d-flex justify-content-end">
+                                <i class="icon-xl mdi mdi-trash-can-outline cursor-pointer text-danger" @click="removeField(index, 'experience')"></i>
+                            </div>
+                        </div>
+                        <div class="mb-2" v-if="background.experience.length == 0">
+                            <p class="text-center text-muted">No work experience has been added yet.</p>
+                        </div>
+                        <div class="text-right d-flex justify-content-end mt-2">
+                            <i class="icon-xl mdi mdi-plus-circle-outline cursor-pointer" @click="addNewField('experience')"></i>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-primary btn-icon-text">
+                    <button type="button" class="btn btn-primary btn-icon-text" @click.prevent="handleSubmitExperience">
                         Update
                     </button>
                 </div>
@@ -1485,6 +1424,7 @@ async function fetchEmployeeDetails(){
             'unit': res.data.employee.unit,
             'status_str': res.data.employee.status_str,
             'education': JSON.parse(JSON.stringify(res.data.background.education)),
+            'experience': JSON.parse(JSON.stringify(res.data.background.experience)),
         };
         options.value = res.data.options;
         isSpinner.value = false;
@@ -1788,40 +1728,9 @@ const changeSite = (id) => {
     });
 };
 
-const formFields = reactive([
-    { from: '', to: '', lvl: '', school: '' }
-]);
-
-const addNewField = () => {
-    background.value.education.push({ from: '', to: '', lvl: '', school: '' });
-};
-
-const removeField = (index) => {
-    background.value.education.splice(index, 1);
-    delete error.value[index];
-    // if(form == 'new'){
-        
-    // }else{
-    //     Swal.fire({
-    //         title: 'Are you sure?',
-    //         text: "You really want to delete this backgound details?",
-    //         icon: 'warning',
-    //         showCancelButton: true,
-    //         confirmButtonColor: '#3085d6',
-    //         cancelButtonColor: '#d33',
-    //         confirmButtonText: 'Yes, delete it!',
-    //         cancelButtonText: 'Cancel',
-    //     }).then((result) => {
-    //         if (result.isConfirmed) {
-    //             isLoading.value = true;
-    //             axios.delete("api/hr/employeeDetails/deleteSchoolBackground/"+index).then((res) => {
-    //                 fetchEmployeeDetails().then(() => {
-    //                     isLoading.value = false;
-    //                 })
-    //             });
-    //         }
-    //     });
-    // }
+const addNewField = (field) => {
+    if(field == 'education') background.value.education.push({ from: '', to: '', lvl: '', school: '' });
+    if(field == 'experience') background.value.experience.push({ from: '', to: '', company: '', address: '', position: '' });
 };
 
 const clearFieldError = (field, index) => {
@@ -1830,67 +1739,57 @@ const clearFieldError = (field, index) => {
     }
 }
 
-// const handleSubmitBackground = async () => {
-//     const newErrors = formFields.map((form) => {
-//         const errors = {};
+const removeField = (index, field) => {
 
-//         if (!form.from) errors.from = "From is required";
-//         if (!form.to) errors.to = "To is required";
-//         if (!form.lvl) errors.lvl = "School Level is required";
-//         if (!form.school) errors.school = "School is required";
+    let ids = 0;
+    let checkExisting = false;
+    let fieldtitle;
 
-//         return errors;
-//     });
+    if (field === 'education' && background.value.education[index]['id']) {
+        ids = background.value.education[index]['id'];
+        checkExisting = true;
+        fieldtitle = 'This Education Background already registered.';
+    }
+    if (field === 'experience' && background.value.experience[index]['id']) {
+        ids = background.value.experience[index]['id'];
+        checkExisting = true;
+        fieldtitle = 'This Work Experience already registered.';
+    }
 
-//     const filteredErrors = newErrors.filter(error => Object.keys(error).length > 0);
+    if(checkExisting){
+        Swal.fire({
+            title: fieldtitle,
+            text: "Are you sure you want to delete this background details?",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, delete it!',
+            cancelButtonText: 'Cancel',
+        }).then((result) => {
+            if (result.isConfirmed) {
+                isLoading.value = true;
 
-//     error.value = newErrors;
+                const params = {
+                    'type' : field,
+                    'ids' : ids
+                }
 
-//     if (filteredErrors.length > 0) {
-//         Swal.fire({
-//             title: 'Warning!',
-//             text: 'Please complete all required fields before saving.',
-//             icon: 'warning',
-//             confirmButtonText: 'OK',
-//         });
-//     }else{
-//         Swal.fire({
-//             title: 'Are you sure?',
-//             text: 'you want to save this background?',
-//             icon: 'warning',
-//             showCancelButton: true,
-//             confirmButtonColor: '#3085d6',
-//             cancelButtonColor: '#d33',
-//             confirmButtonText: 'Yes, saved it!',
-//             cancelButtonText: 'Cancel',
-//         }).then((result) => {
-//             if (result.isConfirmed) {
+                axios.post("api/hr/employeeDetails/deleteBackground", params).then((res) => {
+                    fetchEmployeeDetails().then(() => {
+                        isLoading.value = false;
+                    })
+                });
+            }
+        });
+    }else{
+        if(field === 'education') background.value.education.splice(index, 1);
+        if(field === 'experience') background.value.experience.splice(index, 1);
+        delete error.value[index];
+    }
+};
 
-//                 const params = {
-//                     data : formFields,
-//                     idacct : edit.value.id,
-//                 }
-
-//                 axios.post("api/hr/employeeDetails/submitEducation", params).then((res) => {
-//                     Swal.fire({
-//                         title: 'Success!',
-//                         text: res.data.message,
-//                         icon: 'success',
-//                         confirmButtonText: 'OK'
-//                     }).then(() => {
-//                         isSpinner.value = true;
-//                         fetchEmployeeDetails();
-//                         $("#addEducationalModal").modal('hide');
-//                     })
-//                 }).catch((e) => {
-//                     console.log(e);
-//                 });
-//             }
-//         });
-//     }
-// }
-
-const handleSubmitBackground = async () => {
+const handleSubmitBackground = () => {
     const newErrors = background.value.education.map((form) => {
         const errors = {};
 
@@ -1923,7 +1822,7 @@ const handleSubmitBackground = async () => {
             cancelButtonColor: '#d33',
             confirmButtonText: 'Yes, update it!',
             cancelButtonText: 'Cancel',
-        }).then((result) => {
+        }).then( async (result) => {
             if (result.isConfirmed) {
 
                 const params = {
@@ -1931,16 +1830,10 @@ const handleSubmitBackground = async () => {
                     idacct : edit.value.id,
                 }
 
-                axios.post("api/hr/employeeDetails/submitEducation", params).then((res) => {
-                    Swal.fire({
-                        title: 'Success!',
-                        text: res.data.message,
-                        icon: 'success',
-                        confirmButtonText: 'OK'
-                    }).then(() => {
-                        isSpinner.value = true;
-                        fetchEmployeeDetails();
-                        $("#updateeducationalModal").modal('hide');
+                isLoading.value = true;
+                await axios.post("api/hr/employeeDetails/submitEducation", params).then((res) => {
+                    fetchEmployeeDetails().then(() => {
+                        isLoading.value = false;
                     })
                 }).catch((e) => {
                     console.log(e);
@@ -1948,6 +1841,70 @@ const handleSubmitBackground = async () => {
             }
         });
     }
+}
+
+const handleSubmitExperience = () => {
+    const newErrors = background.value.experience.map((field) => {
+        const errors = {};
+
+        if (!field.from) errors.fromexperience = "From is required";
+        if (!field.to) errors.toexperience = "To is required";
+        if (!field.company) errors.company = "Company is required";
+        if (!field.address) errors.address = "Address is required";
+        if (!field.position) errors.position = "Position is required";
+
+        return errors;
+    });
+
+    const filteredErrors = newErrors.filter(error => Object.keys(error).length > 0);
+
+    error.value = newErrors;
+
+    if (filteredErrors.length > 0) {
+        Swal.fire({
+            title: 'Warning!',
+            text: 'Please complete all required fields before saving.',
+            icon: 'warning',
+            confirmButtonText: 'OK',
+        });
+    }else{
+        Swal.fire({
+            title: 'Are you sure?',
+            text: 'you want to save this background?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, update it!',
+            cancelButtonText: 'Cancel',
+        }).then( async (result) => {
+            if (result.isConfirmed) {
+
+                const params = {
+                    data : background.value.experience,
+                    idacct : edit.value.id,
+                }
+
+                isLoading.value = true;
+                await axios.post("api/hr/employeeDetails/submitExperience", params).then(() => {
+                    fetchEmployeeDetails().then(() => {
+                        isLoading.value = false;
+                    })
+                }).catch((e) => {
+                    console.log(e);
+                });
+            }
+        });
+    }
+}
+
+const showModal = (type) => {
+    if(type == 'education') $('#educationalModal').modal('show');
+    if(type == 'experience') $('#experienceModal').modal('show');
+    isLoading.value = true;
+    fetchEmployeeDetails().then(() => {
+        isLoading.value = false;
+    })
 }
 
 onMounted(async () => {

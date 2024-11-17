@@ -5,7 +5,7 @@ import router from '@/app/route';
 import store from '@/app/store';
 import { initializeTemplate } from '@/src/components/js/template';
 import FlatPickr from 'vue-flatpickr-component';
-import { PerfectScrollbarPlugin } from 'vue3-perfect-scrollbar';
+import { PerfectScrollbarPlugin, PerfectScrollbar } from 'vue3-perfect-scrollbar';
 import CSelect from '@/src/components/select/CSelect.vue';
 import Pagination from '@/src/components/Pagination.vue';
 import Spinner from "@/src/components/Preloader/Spinner.vue";
@@ -19,6 +19,7 @@ const app = createApp(App);
 
 app.provide('initializeTemplate', initializeTemplate);
 app.component('FlatPickr', FlatPickr);
+app.component('VScrollbar', PerfectScrollbar);
 app.component('CSelect', CSelect);
 app.component('Pagination', Pagination);
 app.component('Spinner', Spinner);
