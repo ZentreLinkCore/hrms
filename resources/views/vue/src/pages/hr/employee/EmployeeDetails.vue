@@ -874,8 +874,7 @@
                                                 v-model="edit.salary" 
                                                 class="form-control"
                                                 placeholder="Enter Salary"
-                                                @input="handleSalaryInput"
-                                                @keydown="preventNonNumericInput"
+                                                @input="formatSalary"
                                             />
                                             <i :class="`icon-lg mdi ${showSalary ? 'mdi-eye' : 'mdi-eye-off'}`" @click="togglePasswordVisibility"></i>
                                         </div>
@@ -1404,7 +1403,9 @@ const addrFlag = ref(false);
 const emptyFields = ref([]);
 
 const display = ref({});
-const edit = ref({});
+const edit = ref({
+    salary: 0.00,
+});
 const background = ref({});
 const error = ref({});
 const options = ref([]);
@@ -1600,6 +1601,15 @@ const togglePasswordVisibility = async () => {
         }
     });
 }
+
+const formatSalary = () => {
+  const rawValue = edit.value.salary.replace(/[^\d.]/g, '');
+  // Format the number with commas and two decimals
+  edit.value.salary = parseFloat(rawValue).toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+};
 
 function clearError(field) {
     if(error.value[field]){
