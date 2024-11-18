@@ -18,13 +18,14 @@ export default defineConfig({
         vue(),
         Components({
             resolvers: [
-                PrimeVueResolver()
+                PrimeVueResolver(),
             ]
         })
     ],
     resolve: {
         alias: {
-            '@': fileURLToPath(new URL('./resources/views/vue', import.meta.url))
+            '@': fileURLToPath(new URL('./resources/views/vue', import.meta.url)),
+            vue: 'vue/dist/vue.esm-bundler.js',
         }
     }
 })

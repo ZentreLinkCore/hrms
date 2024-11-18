@@ -867,14 +867,17 @@
                                         <label class="form-label">Salary<span class="text-danger"> *</span></label>
                                         <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.compensation">{{ edit.salary || 0 }}</p>
                                         <div class="input-icon-right" v-else>
-                                            <input type="password" disabled
+                                            <input 
+                                                :disabled="!showSalary"
+                                                :type="showSalary ? 'text' : 'password'"
+                                                :class="{'is-invalid-value': error.salary, 'inline-bottom': true}" 
                                                 v-model="edit.salary" 
                                                 class="form-control"
                                                 placeholder="Enter Salary"
-                                                :class="{'is-invalid-value': error.salary, 'inline-bottom': true}" 
-                                                @input="clearError('salary')"
+                                                @input="handleSalaryInput"
+                                                @keydown="preventNonNumericInput"
                                             />
-                                            <i class="icon-lg mdi mdi-eye-off" @click="togglePasswordVisibility"></i>
+                                            <i :class="`icon-lg mdi ${showSalary ? 'mdi-eye' : 'mdi-eye-off'}`" @click="togglePasswordVisibility"></i>
                                         </div>
                                         <span v-if="error.salary" class="error-message text-danger">Salary is Required</span>
                                     </div>
@@ -1554,9 +1557,17 @@ const computedAge = computed(() => {
   return age;
 });
 
-
+const showSalary = ref(false);
 const togglePasswordVisibility = async () => {
-    const { value: password, isConfirmed } = await Swal.fire({
+    
+    if(showSalary.value){
+        fetchEmployeeDetails().then(() => {
+            showSalary.value = false;
+        });
+        return;
+    }
+    
+    await Swal.fire({
         title: "Enter password to Access Salary",
         input: "password",
         inputLabel: "Password",
@@ -1582,6 +1593,7 @@ const togglePasswordVisibility = async () => {
 
             await axios.post("api/hr/employeeDetails/showSalary", data).then((res) => {
                 edit.value.salary = res.data.salary;
+                showSalary.value = true;
             }).catch((e) => {
                 Swal.showValidationMessage(e.original.response.data.message);
             });
