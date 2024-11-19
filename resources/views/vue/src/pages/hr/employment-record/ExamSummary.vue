@@ -424,8 +424,6 @@
 <script setup>
 import { onMounted, ref } from "vue";
 import * as XLSX from "xlsx";
-// import jsPDF from "jspdf";  // Import jsPDF
-// import html2canvas from "html2canvas";  // Import html2canvas to capture HTML
 
 const data = ref([]);
 const selectedEmployee = ref(null);
@@ -503,26 +501,6 @@ const exportTable = () => {
         console.error("Table element not found!");
     }
 };
-
-// const exportToPDF = () => {
-//     const table = document.getElementById("examSummaryTable");
-
-//     // Capture the table as an image using html2canvas
-//     html2canvas(table).then(canvas => {
-//         const imgData = canvas.toDataURL("image/png");
-
-//         const pdf = new jsPDF('p', 'pt', 'a4');
-//         const pageWidth = pdf.internal.pageSize.getWidth();
-//         const pageHeight = pdf.internal.pageSize.getHeight();
-
-//         // Calculate dimensions to fit the image within PDF page
-//         const imgWidth = pageWidth;
-//         const imgHeight = (canvas.height * pageWidth) / canvas.width;
-
-//         pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
-//         pdf.save("examinationsummary.pdf");
-//     });
-// };
 
 async function handleSearch() {
     const urlData = {

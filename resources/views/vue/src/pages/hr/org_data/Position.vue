@@ -266,13 +266,8 @@
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-<<<<<<< HEAD
-                                    <Select 
-                                        v-model="filter.status"
-=======
                                     <CSelect 
                                         v-model="edit.status"
->>>>>>> 2d7dab17adef68da7dc3cb2300ca53940162a69f
                                         :options="[
                                             {value: 1, label: 'Active'}, 
                                             {value: 2, label: 'Disable'}]" 
@@ -328,9 +323,6 @@
                     </button>
                     <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="handleAddPosition">
                         <i class="mdi mdi-plus-thick"></i>
-<<<<<<< HEAD
-                        Create
-=======
                         Add
                     </button>
                 </div>
@@ -384,7 +376,6 @@
                     <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="savePosition">
                         <i class="mdi mdi-content-save-outline"></i>
                         Save
->>>>>>> 2d7dab17adef68da7dc3cb2300ca53940162a69f
                     </button>
                 </div>
                 </div>

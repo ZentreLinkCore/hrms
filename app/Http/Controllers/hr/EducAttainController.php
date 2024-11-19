@@ -17,13 +17,14 @@ class EducAttainController extends Controller
         $school = $request->input('school');
         $entries = $request->input('entries', 10);
 
-        $selectedColumns = ['a.id', 'a.empid', 'a.fullname', 'a.status'];
+        $selectedColumns = ['a.id', 'a.empid', 'a.fullname', 'a.status', 'a.idlvl', 'a.unit_id', 'a.pos_id'];
 
         $query = DB::table('vw_accounts_details AS a')
-                ->select($selectedColumns)
+                ->select($selectedColumns, DB::raw('a.idlvl'))
                 ->leftJoin('educational AS b', 'a.id', '=', 'b.idacct')
                 ->where('a.id', '!=', 1)
-                ->groupBy('a.id')
+                ->whereNotNull('b.school')
+                ->groupBy('a.id', 'a.idlvl', 'a.unit_id', 'a.pos_id')
                 ->orderBy('a.id', 'asc');
 
         if (isset($id)) {
@@ -41,6 +42,7 @@ class EducAttainController extends Controller
 
         $educattain = $query->paginate($entries);
 
+        $filter['employees'] = GlobalController::getFilterEmployees();
         $filter['units'] = GlobalController::getFilterUnits();
         $filter['positions'] = GlobalController::getFilterPosition();
 
@@ -71,8 +73,6 @@ class EducAttainController extends Controller
                 $educdata->positionname = $filter['positions'][$index]['label'];
             }
         }
-
-        $filter['employees'] = GlobalController::getFilterEmployees();
 
         return response()->json([
             'educattain' => $educattain,

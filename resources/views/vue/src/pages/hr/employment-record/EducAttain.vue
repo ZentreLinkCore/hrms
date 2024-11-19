@@ -31,11 +31,7 @@
 }
 
 .highlighted-row {
-<<<<<<< HEAD
-  background-color: #5856d1; /* Choose your highlight color */
-=======
   background-color: #5856d1;
->>>>>>> 2d7dab17adef68da7dc3cb2300ca53940162a69f
 }
 </style>
 
@@ -270,7 +266,6 @@
                                                         <td>
                                                             <div>{{ at.school }}</div>
                                                             <ul style="list-style-type: disc; padding-left: 20px; margin: 0;">
-                                                                <li><span style="font-weight: 700; text-decoration: underline;">Course:</span> {{ at.course }}</li>
                                                                 <li><span style="font-weight: 700; text-decoration: underline;">School Year:</span> {{ at.from }} - {{ at.to }}</li>
                                                             </ul>
                                                         </td>
@@ -423,11 +418,6 @@
                         <td style="border: 1px solid black; padding: 15px;">{{ at.lvl }}</td>
                         <td style="border: 1px solid black; padding: 15px;">
                             <div>{{ at.school }}</div>
-                            <div v-show="at.course !== null || at.course !== ''">
-                                <ul style="list-style-type: disc; padding-left: 20px; margin: 0;">
-                                    <li><span style="font-weight: 700; text-decoration: underline;">Course:</span> {{ at.course }}</li>
-                                </ul>
-                            </div>
                             <div style="display: flex; justify-content: right;">{{ at.from }} - {{ at.to }}</div>
                         </td>
                     </tr>
@@ -446,8 +436,6 @@
 <script setup>
 import { onMounted, ref } from "vue";
 import * as XLSX from "xlsx";
-// import jsPDF from "jspdf";  // Import jsPDF
-// import html2canvas from "html2canvas";  // Import html2canvas to capture HTML
 
 const data = ref([]);
 const selectedEmployee = ref(null);
@@ -527,26 +515,6 @@ const exportTable = () => {
         console.error("Table element not found!");
     }
 };
-
-// const exportToPDF = () => {
-//     const table = document.getElementById("educAttainTable");
-
-//     // Capture the table as an image using html2canvas
-//     html2canvas(table).then(canvas => {
-//         const imgData = canvas.toDataURL("image/png");
-
-//         const pdf = new jsPDF('p', 'pt', 'a4');
-//         const pageWidth = pdf.internal.pageSize.getWidth();
-//         const pageHeight = pdf.internal.pageSize.getHeight();
-
-//         // Calculate dimensions to fit the image within PDF page
-//         const imgWidth = pageWidth;
-//         const imgHeight = (canvas.height * pageWidth) / canvas.width;
-
-//         pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
-//         pdf.save("educational_attainment.pdf");
-//     });
-// };
 
 async function handleSearch() {
     const urlData = {

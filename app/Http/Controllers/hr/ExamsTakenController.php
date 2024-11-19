@@ -53,7 +53,6 @@ class ExamsTakenController extends Controller
             if (isset($examtaken->id)) {
                 $examtaken->exam = ExamsTakenModel::examtaken($examtaken->id);
             }
-<<<<<<< HEAD
 
             if ($examtaken->status == 1) {
                 $examtaken->status = 'Active';
@@ -74,30 +73,6 @@ class ExamsTakenController extends Controller
                 $examtaken->positionname = $filter['positions'][$index]['label'];
             }
         }
-
-        // print_r($exam);
-=======
-
-            if ($examtaken->status == 1) {
-                $examtaken->status = 'Active';
-            } else if ($examtaken->status == 2) {
-                $examtaken->status = 'Inactive';
-            } else {
-                $examtaken->status = 'Resigned';
-            }
-
-            if (isset($examtaken->unit_id)) {
-                $values = array_column($filter['units'], 'value');
-                $index = array_search($examtaken->unit_id, $values);
-                $examtaken->unitsname = $filter['units'][$index]['label'];
-            }
-            if (isset($examtaken->pos_id)) {
-                $values = array_column($filter['positions'], 'value');
-                $index = array_search($examtaken->pos_id, $values);
-                $examtaken->positionname = $filter['positions'][$index]['label'];
-            }
-        }
->>>>>>> 2d7dab17adef68da7dc3cb2300ca53940162a69f
 
         return response()->json([
             'list' => $exam->total(),
