@@ -17,7 +17,7 @@ class ExamsTakenController extends Controller
         $description = $request->input('description');
         $entries = $request->input('entries', 10);
 
-        $seletedColumns = ['id', 'empid', 'fullname'];
+        $seletedColumns = ['id', 'empid', 'fullname', 'idlvl', 'status', 'unit_id', 'pos_id'];
 
         $query = DB::table('vw_accounts_details')
                 ->select($seletedColumns)
@@ -45,15 +45,34 @@ class ExamsTakenController extends Controller
         
         $exam = $query->paginate($entries);
 
+        $filter['employees'] = GlobalController::getFilterEmployees();
+        $filter['positions'] = GlobalController::getFilterPosition();
+        $filter['units'] = GlobalController::getFilterUnits();
+
         foreach($exam as $examtaken) {
             if (isset($examtaken->id)) {
                 $examtaken->exam = ExamsTakenModel::examtaken($examtaken->id);
             }
-        }
 
-        $filter['employees'] = GlobalController::getFilterEmployees();
-        $filter['positions'] = GlobalController::getFilterPosition();
-        $filter['units'] = GlobalController::getFilterUnits();
+            if ($examtaken->status == 1) {
+                $examtaken->status = 'Active';
+            } else if ($examtaken->status == 2) {
+                $examtaken->status = 'Inactive';
+            } else {
+                $examtaken->status = 'Resigned';
+            }
+
+            if (isset($examtaken->unit_id)) {
+                $values = array_column($filter['units'], 'value');
+                $index = array_search($examtaken->unit_id, $values);
+                $examtaken->unitsname = $filter['units'][$index]['label'];
+            }
+            if (isset($examtaken->pos_id)) {
+                $values = array_column($filter['positions'], 'value');
+                $index = array_search($examtaken->pos_id, $values);
+                $examtaken->positionname = $filter['positions'][$index]['label'];
+            }
+        }
 
         return response()->json([
             'list' => $exam->total(),

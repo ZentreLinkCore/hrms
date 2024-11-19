@@ -45,19 +45,44 @@ class EducAttainController extends Controller
 
         $educattain = $query->paginate($entries);
 
+        $filter['units'] = GlobalController::getFilterUnits();
+        $filter['positions'] = GlobalController::getFilterPosition();
+
+        $sitenameList = [];
+
         foreach($educattain as $educdata) {
             if (isset($educdata->id)) {
                 $educdata->education = SchoolBackground::education($educdata->id);
             }
+
+            if ($educdata->status == 1) {
+                $educdata->status = 'Active';
+            } else if ($educdata->status == 2) {
+                $educdata->status = 'Inactive';
+            } else {
+                $educdata->status = 'Resigned';
+            }
+
+            if (isset($educdata->unit_id)) {
+                $values = array_column($filter['units'], 'value');
+                $index = array_search($educdata->unit_id, $values);
+                $educdata->unitsname = $filter['units'][$index]['label'];
+            }
+
+            if (isset($educdata->pos_id)) {
+                $values = array_column($filter['positions'], 'value');
+                $index = array_search($educdata->pos_id, $values);
+                $educdata->positionname = $filter['positions'][$index]['label'];
+            }
         }
 
         $filter['employees'] = GlobalController::getFilterEmployees();
-        $filter['positions'] = GlobalController::getFilterPosition();
-        $filter['units'] = GlobalController::getFilterUnits();
 
         return response()->json([
             'educattain' => $educattain,
             'filter' => $filter,
+            'column' => count($selectedColumns),
+            'sitenameList' => $sitenameList,
         ]);
     }
 }

@@ -18,7 +18,7 @@ class LicensesController extends Controller
         $number = $request->input('number');
         $entries = $request->input('entries', 10);
 
-        $seletedColumns = ['id', 'empid', 'fullname'];
+        $seletedColumns = ['id', 'empid', 'fullname', 'idlvl', 'status', 'unit_id', 'pos_id'];
 
         $query = DB::table('vw_accounts_details')
                 ->select($seletedColumns)
@@ -47,16 +47,36 @@ class LicensesController extends Controller
         }
         
         $licenses = $query->paginate($entries);
+        
+        $filter['employees'] = GlobalController::getFilterEmployees();
+        $filter['positions'] = GlobalController::getFilterPosition();
+        $filter['units'] = GlobalController::getFilterUnits();
 
         foreach($licenses as $list) {
             if (isset($list->id)) {
                 $list->license = LicensesModel::licenses($list->id);
             }
-        }
 
-        $filter['employees'] = GlobalController::getFilterEmployees();
-        $filter['positions'] = GlobalController::getFilterPosition();
-        $filter['units'] = GlobalController::getFilterUnits();
+            if ($list->status == 1) {
+                $list->status = 'Active';
+            } else if ($list->status == 2) {
+                $list->status = 'Inactive';
+            } else {
+                $list->status = 'Resigned';
+            }
+
+            if (isset($list->unit_id)) {
+                $values = array_column($filter['units'], 'value');
+                $index = array_search($list->unit_id, $values);
+                $list->unitsname = $filter['units'][$index]['label'];
+            }
+            if (isset($list->pos_id)) {
+                $values = array_column($filter['positions'], 'value');
+                $index = array_search($list->pos_id, $values);
+                $list->positionname = $filter['positions'][$index]['label'];
+            }
+
+        }
 
         return response()->json([
             'list' => $licenses->total(),
