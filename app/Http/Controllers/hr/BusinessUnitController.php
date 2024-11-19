@@ -80,9 +80,6 @@ class BusinessUnitController extends Controller
     }
 
     public function store(Request $request) {
-<<<<<<< HEAD
-        $createdBy = auth()->id();
-=======
         $validator = Validator::make($request->all(), [
             'class_name' => 'required|string|max:255',
             'unittype' => 'required|integer|exists:unittype,id',
@@ -98,8 +95,7 @@ class BusinessUnitController extends Controller
             ], 422);
         }
 
-        $createdBy = auth()->id;
->>>>>>> 2d7dab17adef68da7dc3cb2300ca53940162a69f
+        $createdBy = auth()->id();
         $ipAddress = $request->ip();
 
         $businessUnitID = DB::table('units')->insertGetId([

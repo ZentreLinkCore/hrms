@@ -17,9 +17,6 @@ class EducAttainController extends Controller
         $school = $request->input('school');
         $entries = $request->input('entries', 10);
 
-<<<<<<< HEAD
-        $seletedColumns = ['id', 'empid', 'fullname', 'status', 'unit_id', 'pos_id', 'site'];
-=======
         $selectedColumns = ['a.id', 'a.empid', 'a.fullname', 'a.status'];
 
         $query = DB::table('vw_accounts_details AS a')
@@ -28,7 +25,6 @@ class EducAttainController extends Controller
                 ->where('a.id', '!=', 1)
                 ->groupBy('a.id')
                 ->orderBy('a.id', 'asc');
->>>>>>> 2d7dab17adef68da7dc3cb2300ca53940162a69f
 
         if (isset($id)) {
             $query->where('a.id', $id);
@@ -81,11 +77,7 @@ class EducAttainController extends Controller
         return response()->json([
             'educattain' => $educattain,
             'filter' => $filter,
-<<<<<<< HEAD
-            'column' => count($seletedColumns),
-=======
             'column' => count($selectedColumns),
->>>>>>> 2d7dab17adef68da7dc3cb2300ca53940162a69f
             'sitenameList' => $sitenameList,
         ]);
     }
