@@ -93,8 +93,6 @@ return new class extends Migration
                 LEFT JOIN accountjob b ON a.id = b.idacct
                 LEFT JOIN accesstype c ON a.role_access = c.id
                 LEFT JOIN salary_history d ON a.id = d.idacct AND d.status = 1
-            )
-        )
         ");
     }
 
