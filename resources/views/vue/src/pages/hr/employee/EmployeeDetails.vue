@@ -844,10 +844,7 @@
                     <!-- Compensation -->
                     <div v-if="currentTab === 'compensation'" class="tab-content p-4">
                         <div class="tab-pane active show" id="team-tab" role="tabpanel">
-                            <div class="d-flex">
-                                <div class="flex-grow-1 align-items-start">
-                                    <h4 class="card-title mb-4">Compensation</h4>
-                                </div>
+                            <div class="d-flex justify-content-end mb-4">
                                 <div class="dropdown">
                                     <a type="button" id="dropdownMenuButton2" data-bs-toggle="dropdown"
                                         aria-haspopup="true" aria-expanded="false">
@@ -862,6 +859,65 @@
                                 </div>
                             </div>
                             <form @submit.prevent="onSubmit">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="card">
+                                            <div class="card-body">
+                                                <div class="d-flex justify-content-between">
+                                                    <div>
+                                                        <h4 class="card-title mb-4">Compensation</h4>
+                                                    </div>
+                                                    <div>
+                                                        <a href="javascript:;" class="badge bg-success">Salary History</a>
+                                                    </div>
+                                                </div>
+                                                <div>
+                                                    <div class="ms-1">
+                                                        <p class="text-muted fw-medium mb-2">Salary: {{ edit.salary }}</p>
+                                                        <p class="text-muted fw-medium mb-2">Effective Date: {{ format(new Date(edit.salary_effective_date), 'MMMM d, yyyy') }}</p>
+                                                        <p class="text-muted fw-medium mb-2">Paygroup: </p>
+                                                        <p class="text-muted fw-medium mb-2">Remaining Period: </p>
+                                                        <p class="text-muted fw-medium mb-2">Service Charge: </p>
+                                                        <p class="text-muted fw-medium mb-2">CBA: </p>
+                                                        <p class="text-muted fw-medium mb-2">Days in a Month: </p>
+                                                        <p class="text-muted fw-medium mb-2">Release Through: </p>
+                                                        <p class="text-muted fw-medium mb-2">Basic Pay: </p>
+                                                        <p class="text-muted fw-medium mb-2">Absences: </p>
+                                                        <p class="text-muted fw-medium mb-2">Lates: </p>
+                                                        <p class="text-muted fw-medium mb-2">Undertime: </p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="card">
+                                            <div class="card-body">
+                                                <div class="d-flex justify-content-between">
+                                                    <div>
+                                                        <h4 class="card-title mb-4">Manual Compensation</h4>
+                                                    </div>
+                                                </div>
+                                                <div>
+                                                    <div class="ms-1">
+                                                        <p class="text-muted fw-medium mb-2">SSS: </p>
+                                                        <p class="text-muted fw-medium mb-2">Pag-ibig: </p>
+                                                        <p class="text-muted fw-medium mb-2">Philhealth: </p>
+                                                        <p class="text-muted fw-medium mb-2">Internal Revenue: </p>
+                                                        <p class="text-muted fw-medium mb-2">Service Charge: </p>
+                                                        <p class="text-muted fw-medium mb-2">CBA: </p>
+                                                        <p class="text-muted fw-medium mb-2">Days in a Month: </p>
+                                                        <p class="text-muted fw-medium mb-2">Release Through: </p>
+                                                        <p class="text-muted fw-medium mb-2">Basic Pay: </p>
+                                                        <p class="text-muted fw-medium mb-2">Absences: </p>
+                                                        <p class="text-muted fw-medium mb-2">Lates: </p>
+                                                        <p class="text-muted fw-medium mb-2">Undertime: </p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                                 <div class="row">
                                     <div class="col-md-4 mb-2">
                                         <div class="form-group">
@@ -1390,6 +1446,7 @@
 import { onMounted, ref, computed, watch, reactive, createApp } from 'vue';
 import { useRoute, useRouter } from "vue-router";
 import VDatePicker from 'vue-datepicker-next';
+import { format } from 'date-fns';
 
 const route = useRoute();
 const router = useRouter();
