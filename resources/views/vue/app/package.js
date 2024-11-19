@@ -1,6 +1,7 @@
 import '@/app/axios';
 import Swal from 'sweetalert2';
 import $ from 'jquery';
+import * as XLSX from "xlsx";
 
 const appElement = document.getElementById('app');
 if (appElement) {
@@ -10,3 +11,4 @@ if (appElement) {
 window.Swal = Swal;
 window.$ = $;
 window.jQuery = $;
+window.XLSX = XLSX;

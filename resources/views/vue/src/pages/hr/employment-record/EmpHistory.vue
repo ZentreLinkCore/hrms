@@ -1,38 +1,5 @@
-<style scoped>
-.modal-content {
-    margin-top: 150px;
-}
-
-.table-responsive {
-    height: 740px;
-}
-
-.status-circle {
-    display: inline-block;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    margin-right: 5px;
-}
-
-.transition-fade {
-    transition: opacity 0.4s ease-in-out;
-}
-
-.transition-fade-enter-active,
-.transition-fade-leave-active {
-    opacity: 1;
-    transition: opacity 0.5s ease-in-out;
-}
-
-.transition-fade-enter,
-.transition-fade-leave-to {
-    opacity: 0;
-}
-
-.highlighted-row {
-  background-color: #5856d1;
-}
+<style>
+@import '/public/assets/css/hr/employment_record.css';
 </style>
 
 <template>
@@ -70,7 +37,7 @@
                                         <i class="icon-lg text-muted pb-3px mdi mdi-dots-horizontal"></i>
                                     </button>
                                     <div class="dropdown-menu" aria-labelledby="dropdownMenuButton3">
-                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printTable"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
+                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="handlePrint"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
                                         <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTable"><span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel</a>
                                         <!-- <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportToPDF"><span class="mdi mdi-file-pdf-box"></span> &nbsp; Export to PDF</a> -->
                                         <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#searchFilter">
@@ -173,24 +140,10 @@
                                                         <label class="ms-2">entries</label>
                                                     </div>
                                                 </div>
-                                                <div class="dropdown">
-                                                    <button class="btn btn-link p-0" type="button" id="dropdownMenuButton3" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                                        <i class="icon-lg text-muted pb-3px mdi mdi-dots-horizontal"></i>
+                                                <div>
+                                                    <button class="btn btn-link p-0" type="button" aria-haspopup="true" aria-expanded="false" title="Search" data-bs-toggle="modal" data-bs-target="#searchFilter">
+                                                        <i class="icon-lg text-muted pb-3px mdi mdi-magnify"></i>
                                                     </button>
-                                                    <div class="dropdown-menu" aria-labelledby="dropdownMenuButton3">
-                                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printContent('printTable')">
-                                                            <span class="mdi mdi-printer-outline"></span> &nbsp; Print
-                                                        </a>
-                                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTable">
-                                                            <span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel
-                                                        </a>
-                                                        <!-- <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportToPDF">
-                                                            <span class="mdi mdi-file-pdf-box"></span> &nbsp; Export to PDF
-                                                        </a> -->
-                                                        <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#searchFilter">
-                                                            <span class="mdi mdi-magnify"></span> &nbsp; Search
-                                                        </a>
-                                                    </div>
                                                 </div>
                                             </div>
                                             <div class="table-responsive">
@@ -321,12 +274,12 @@
                                     <CSelect :options="filterOptions.units" v-model="filter.units" :placeholder="'Select Classification'" />
                                 </div>
                             </div>
-                            <div class="col-sm-6">
+                            <div class="col-sm-6" v-if="!isGridViewVisible">
                                 <div class="mb-3" style="text-align: center;">
                                     <input type="text" class="form-control"  v-model="filter.company" :placeholder="'Enter Company'">
                                 </div>
                             </div>
-                            <div class="col-sm-6">
+                            <div class="col-sm-6" v-if="!isGridViewVisible">
                                 <div class="mb-3" style="text-align: center;">
                                     <input type="text" class="form-control"  v-model="filter.prev_position" :placeholder="'Enter Previous Position'">
                                 </div>
@@ -451,10 +404,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/boxicons/2.1.0/css/boxicons.min.css" integrity="sha512-pVCM5+SN2+qwj36KonHToF2p1oIvoU3bsqxphdOIWMYmgr4ZqD3t5DjKvvetKhXGc/ZG5REYTT6ltKfExEei/Q==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
 <script setup>
-import { onMounted, ref } from "vue";
-import * as XLSX from "xlsx";
-// import jsPDF from "jspdf";  // Import jsPDF
-// import html2canvas from "html2canvas";  // Import html2canvas to capture HTML
+import { onMounted, ref, inject } from "vue";
 
 const data = ref([]);
 const selectedEmployee = ref(null);
@@ -465,6 +415,8 @@ const entriesPerPage = ref('10');
 const totalItems = ref([]);
 const columnCount = ref([]);
 const isGridViewVisible = ref(true);
+
+const printContent = inject('printContent');
 
 const filter = ref({
     company : '',
@@ -511,17 +463,10 @@ function getStatusColor(status) {
     }
 }
 
-const printContent = (elementId) => {
-  const printContent = document.getElementById(elementId);
-  const newWindow = window.open('', '', 'width=1000,height=700');
-  const style = document.querySelector('style')?.outerHTML || '';
-  const link = document.querySelector('link')?.outerHTML || '';
-  
-  newWindow.document.write(`<html><head>${style}${link}</head><body>${printContent.outerHTML}</body></html>`);
-  newWindow.document.close();
-  newWindow.focus();
-  newWindow.print();
-};
+function handlePrint() {
+  printContent('printTable');
+  printContent('printExperience');
+}
 
 const exportTable = () => {
     const table = document.getElementById("printTable");
@@ -534,26 +479,6 @@ const exportTable = () => {
         console.error("Table element not found!");
     }
 };
-
-// const exportToPDF = () => {
-//     const table = document.getElementById("empHistoryTable");
-
-//     // Capture the table as an image using html2canvas
-//     html2canvas(table).then(canvas => {
-//         const imgData = canvas.toDataURL("image/png");
-
-//         const pdf = new jsPDF('p', 'pt', 'a4');
-//         const pageWidth = pdf.internal.pageSize.getWidth();
-//         const pageHeight = pdf.internal.pageSize.getHeight();
-
-//         // Calculate dimensions to fit the image within PDF page
-//         const imgWidth = pageWidth;
-//         const imgHeight = (canvas.height * pageWidth) / canvas.width;
-
-//         pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
-//         pdf.save("employment_history.pdf");
-//     });
-// };
 
 async function handleSearch() {
     const urlData = {
