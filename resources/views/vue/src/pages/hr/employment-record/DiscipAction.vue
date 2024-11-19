@@ -170,12 +170,7 @@
                             <div class="col-sm-12">
                                 <div class="mb-3"> 
                                     <CSelect
-                                    :options="{
-                                        'Suspension':'Suspension',
-                                        'Verbal Warnings':'Verbal Warnings',
-                                        'Terminations':'Terminations',
-                                        'Written Warnings':'Written Warnings'
-                                    }" 
+                                    :options="['Suspension', 'Verbal Warnings', 'Terminations', 'Written Warnings']" 
                                     v-model="filter.type" :placeholder="'Select Disciplinary Action Type'" />
                                 </div>
                             </div>
