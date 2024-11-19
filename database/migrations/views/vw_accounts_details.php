@@ -75,6 +75,7 @@ return new class extends Migration
                 a.status           AS status,
                 a.addr_flag        AS addr_flag,
                 b.salary		   AS salary,
+                IFNULL(d.effective_date, b.hdate) AS salary_effective_date,
                 a.tin              AS tin_no,
                 a.tin_date         AS tin_date,
                 a.sss              AS sss_no,
@@ -91,6 +92,9 @@ return new class extends Migration
             FROM accounts a 
                 LEFT JOIN accountjob b ON a.id = b.idacct
                 LEFT JOIN accesstype c ON a.role_access = c.id
+                LEFT JOIN salary_history d ON a.id = d.idacct AND d.status = 1
+            )
+        )
         ");
     }
 
