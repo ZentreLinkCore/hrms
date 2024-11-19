@@ -99,7 +99,5 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/addPosition', [PositionController::class, 'store']); // Add
         Route::post('/updatePosition', [PositionController::class, 'update']); // Update
         Route::post('/deletePosition', [PositionController::class, 'delete']); // Delete
-
-        Route::get('/approverMatrix', [ApproverMatrixController::class, 'index']);
     });
 });
