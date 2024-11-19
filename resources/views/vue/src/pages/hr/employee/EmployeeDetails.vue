@@ -861,166 +861,171 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="row">
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label class="form-label">Salary<span class="text-danger"> *</span></label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.compensation">{{ edit.salary || 0 }}</p>
-                                        <div class="input-icon-right" v-else>
-                                            <input 
-                                                :disabled="!showSalary"
-                                                :type="showSalary ? 'text' : 'password'"
-                                                :class="{'is-invalid-value': error.salary, 'inline-bottom': true}" 
-                                                v-model="edit.salary" 
-                                                class="form-control"
-                                                placeholder="Enter Salary"
-                                                @input="formatSalary"
-                                            />
-                                            <i :class="`icon-lg mdi ${showSalary ? 'mdi-eye' : 'mdi-eye-off'}`" @click="togglePasswordVisibility"></i>
+                            <form @submit.prevent="onSubmit">
+                                <div class="row">
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">Salary<span class="text-danger"> *</span></label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.compensation">{{ edit.salary || 0 }}</p>
+                                            <div class="input-icon-right" v-else>
+                                                <InputNumber v-if="showSalary" 
+                                                    v-model="edit.salary" 
+                                                    inputId="minmaxfraction" 
+                                                    inputClass="form-control inline-bottom"
+                                                    :minFractionDigits="2" 
+                                                    :maxFractionDigits="5" fluid
+                                                />
+                                                <input v-else type="password" v-model="edit.salary" class="inline-bottom form-control" disabled/>
+                                                <i :class="`icon-lg mdi ${showSalary ? 'mdi-eye' : 'mdi-eye-off'}`" @click="togglePasswordVisibility"></i>
+                                            </div>
+                                            <span v-if="error.salary" class="error-message text-danger">Salary is Required</span>
                                         </div>
-                                        <span v-if="error.salary" class="error-message text-danger">Salary is Required</span>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">Effective Date</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">Pay Group</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">Remaining Period</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">With Service Charge</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">Active</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">CBA</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">Non-Member</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">Days in a Month</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">26.08</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">Release Through</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">Bank</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">Basic Pay</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">Default</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">Absences</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">Default</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">Lates</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">Default</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">Undertime</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">Default</p>
+                                        </div>
+                                    </div>
+                                    <h4 class="card-title mt-3">Manual Compensation</h4>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">SSS</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">Default</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">Period</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">SSS Amount</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">0.00</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">Pag-ibig</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">Default</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">Period</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">Pag-ibig Amount</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">0.00</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">Philhealth</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">Default</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">Period</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">Philhealth Amount</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">0.00</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">Internal Revenue</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">Table-Bases</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">Period</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">With Previous Employer</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">Yes</p>
+                                        </div>
                                     </div>
                                 </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label class="form-label">Effective Date</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
-                                    </div>
+                                <div v-if="!isDisabled.compensation" class="d-flex flex-wrap justify-content-end gap-2 mt-3">
+                                    <button type="button" class="btn btn-danger" @click="cancelEdit('compensation')">Cancel</button>
+                                    <button type="submit" class="btn btn-primary">Update</button>
                                 </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label class="form-label">Pay Group</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label class="form-label">Remaining Period</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label class="form-label">With Service Charge</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">Active</p>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label class="form-label">CBA</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">Non-Member</p>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label class="form-label">Days in a Month</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">26.08</p>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label class="form-label">Release Through</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">Bank</p>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label class="form-label">Basic Pay</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">Default</p>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label class="form-label">Absences</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">Default</p>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label class="form-label">Lates</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">Default</p>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label class="form-label">Undertime</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">Default</p>
-                                    </div>
-                                </div>
-                                <h4 class="card-title mt-3">Manual Compensation</h4>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label class="form-label">SSS</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">Default</p>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label class="form-label">Period</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label class="form-label">SSS Amount</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">0.00</p>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label class="form-label">Pag-ibig</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">Default</p>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label class="form-label">Period</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label class="form-label">Pag-ibig Amount</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">0.00</p>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label class="form-label">Philhealth</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">Default</p>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label class="form-label">Period</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label class="form-label">Philhealth Amount</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">0.00</p>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label class="form-label">Internal Revenue</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">Table-Bases</p>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label class="form-label">Period</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label class="form-label">With Previous Employer</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">Yes</p>
-                                    </div>
-                                </div>
-                            </div>
+                            </form>
                         </div>
                     </div>
 
@@ -1601,15 +1606,6 @@ const togglePasswordVisibility = async () => {
         }
     });
 }
-
-const formatSalary = () => {
-  const rawValue = edit.value.salary.replace(/[^\d.]/g, '');
-  // Format the number with commas and two decimals
-  edit.value.salary = parseFloat(rawValue).toLocaleString('en-US', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  });
-};
 
 function clearError(field) {
     if(error.value[field]){
