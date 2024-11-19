@@ -860,65 +860,131 @@
                             </div>
                             <form @submit.prevent="onSubmit">
                                 <div class="row">
-                                    <div class="col-md-6">
-                                        <div class="card">
+                                    <div class="col-md-12">
+                                        <div class="card" style="background-color: var(--bs-card-box) !important; border: 1px solid #ccc;">
                                             <div class="card-body">
                                                 <div class="d-flex justify-content-between">
                                                     <div>
                                                         <h4 class="card-title mb-4">Compensation</h4>
                                                     </div>
                                                     <div>
-                                                        <a href="javascript:;" class="badge bg-success">Salary History</a>
+                                                        <a href="javascript:;" class="badge bg-success">Show Salary History</a>
                                                     </div>
                                                 </div>
-                                                <div>
-                                                    <div class="ms-1">
-                                                        <p class="text-muted fw-medium mb-2">Salary: {{ edit.salary }}</p>
-                                                        <p class="text-muted fw-medium mb-2">Effective Date: {{ format(new Date(edit.salary_effective_date), 'MMMM d, yyyy') }}</p>
-                                                        <p class="text-muted fw-medium mb-2">Paygroup: </p>
-                                                        <p class="text-muted fw-medium mb-2">Remaining Period: </p>
-                                                        <p class="text-muted fw-medium mb-2">Service Charge: </p>
-                                                        <p class="text-muted fw-medium mb-2">CBA: </p>
-                                                        <p class="text-muted fw-medium mb-2">Days in a Month: </p>
-                                                        <p class="text-muted fw-medium mb-2">Release Through: </p>
-                                                        <p class="text-muted fw-medium mb-2">Basic Pay: </p>
-                                                        <p class="text-muted fw-medium mb-2">Absences: </p>
-                                                        <p class="text-muted fw-medium mb-2">Lates: </p>
-                                                        <p class="text-muted fw-medium mb-2">Undertime: </p>
+                                                <div class="row">
+                                                    <div class="col-md-4">
+                                                        <p class="text-muted mb-2">Salary</p>
+                                                        <p class="text-muted fw-medium mb-2 bottom-border">{{ edit.salary }}</p>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <p class="text-muted mb-2">Effective Date</p>
+                                                        <p class="text-muted fw-medium mb-2 bottom-border">{{ format(new Date(edit.salary_effective_date), 'MMMM d, yyyy') }}</p>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <p class="text-muted mb-2">Paygroup</p>
+                                                        <p class="text-muted fw-medium mb-2 bottom-border">{{ edit.paygrp }}</p>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <p class="text-muted mb-2">Remaining Period</p>
+                                                        <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <p class="text-muted mb-2">Service Charge</p>
+                                                        <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <p class="text-muted mb-2">CBA</p>
+                                                        <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <p class="text-muted mb-2">Days in a Month</p>
+                                                        <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <p class="text-muted mb-2">Release Through</p>
+                                                        <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <p class="text-muted mb-2">Basic Pay</p>
+                                                        <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <p class="text-muted mb-2">Absences</p>
+                                                        <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <p class="text-muted mb-2">Lates</p>
+                                                        <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <p class="text-muted mb-2">Undertime</p>
+                                                        <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
                                                     </div>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="col-md-6">
-                                        <div class="card">
+                                    <div class="col-md-12">
+                                        <div class="card" style="background-color: var(--bs-card-box) !important; border: 1px solid #ccc;">
                                             <div class="card-body">
                                                 <div class="d-flex justify-content-between">
                                                     <div>
                                                         <h4 class="card-title mb-4">Manual Compensation</h4>
                                                     </div>
                                                 </div>
-                                                <div>
-                                                    <div class="ms-1">
-                                                        <p class="text-muted fw-medium mb-2">SSS: </p>
-                                                        <p class="text-muted fw-medium mb-2">Pag-ibig: </p>
-                                                        <p class="text-muted fw-medium mb-2">Philhealth: </p>
-                                                        <p class="text-muted fw-medium mb-2">Internal Revenue: </p>
-                                                        <p class="text-muted fw-medium mb-2">Service Charge: </p>
-                                                        <p class="text-muted fw-medium mb-2">CBA: </p>
-                                                        <p class="text-muted fw-medium mb-2">Days in a Month: </p>
-                                                        <p class="text-muted fw-medium mb-2">Release Through: </p>
-                                                        <p class="text-muted fw-medium mb-2">Basic Pay: </p>
-                                                        <p class="text-muted fw-medium mb-2">Absences: </p>
-                                                        <p class="text-muted fw-medium mb-2">Lates: </p>
-                                                        <p class="text-muted fw-medium mb-2">Undertime: </p>
+                                                <div class="ms-1">
+                                                    <div class="row">
+                                                        <div class="col-md-6">
+                                                            <div class="card" style="border: 1px solid #ccc;">
+                                                                <div class="card-body">
+                                                                    <div class="ms-1">
+                                                                        <p class="text-muted fw-medium mb-2">SSS: Default</p>
+                                                                        <p class="text-muted fw-medium mb-2">Period: N/A</p>
+                                                                        <p class="text-muted fw-medium mb-2">SSS Amount: 0.00</p>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            <div class="card" style="border: 1px solid #ccc;">
+                                                                <div class="card-body">
+                                                                    <div class="ms-1">
+                                                                        <p class="text-muted fw-medium mb-2">Pag-ibig: Default</p>
+                                                                        <p class="text-muted fw-medium mb-2">Period: N/A</p>
+                                                                        <p class="text-muted fw-medium mb-2">Pag-ibig Amount: 0.00</p>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            <div class="card" style="border: 1px solid #ccc;">
+                                                                <div class="card-body">
+                                                                    <div class="ms-1">
+                                                                        <p class="text-muted fw-medium mb-2">Philhealth: Default</p>
+                                                                        <p class="text-muted fw-medium mb-2">Period: N/A</p>
+                                                                        <p class="text-muted fw-medium mb-2">Philhealth Amount: 0.00</p>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            <div class="card" style="border: 1px solid #ccc;">
+                                                                <div class="card-body">
+                                                                    <div class="ms-1">
+                                                                        <p class="text-muted fw-medium mb-2">Internal Revenue: Table-Bases</p>
+                                                                        <p class="text-muted fw-medium mb-2">Period: N/A</p>
+                                                                        <p class="text-muted fw-medium mb-2">With Previous Employer: Yes</p>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="row">
+                                <!-- <div class="row">
                                     <div class="col-md-4 mb-2">
                                         <div class="form-group">
                                             <label class="form-label">Salary<span class="text-danger"> *</span></label>
@@ -1076,7 +1142,7 @@
                                             <p class="text-muted fw-medium mb-2 bottom-border">Yes</p>
                                         </div>
                                     </div>
-                                </div>
+                                </div> -->
                                 <div v-if="!isDisabled.compensation" class="d-flex flex-wrap justify-content-end gap-2 mt-3">
                                     <button type="button" class="btn btn-danger" @click="cancelEdit('compensation')">Cancel</button>
                                     <button type="submit" class="btn btn-primary">Update</button>

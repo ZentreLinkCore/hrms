@@ -74,7 +74,7 @@ class EmployeeController extends Controller
                              'dependents', 'spouse', 'nationality', 'religion', 'bloodtype', 'height_ft', 'height_inch', 'weight',
                              'addr_street', 'addr_area', 'addr_city', 'addr_prov', 'addr_code', 'address',
                              'per_street', 'per_area', 'per_city', 'per_prov', 'per_code', 'addr_flag', 'salary', 'salary_effective_date',
-                             'email', 'contact_number', 'emergency_name', 'emergency_number', 'unit_id', 'pos_id', 'emptype_id', 
+                             'email', 'contact_number', 'emergency_name', 'emergency_number', 'unit_id', 'pos_id', 'emptype_id', 'idpaygrp',
                              'laborid', 'idlvl', 'wshift_id', 'wshifttype_id', 'hire_date', 'regular_date', 'separation_date', 'access_type_id', 'access_type', 'site', 'status',
                              'tin_no', 'tin_date', 'sss_no', 'sss_date', 'philhealth_no', 'philhealth_date', 'hdmf_no', 'pag_ibig_date', 'bank_acc_no', 'bankid', 'passport', 'driver_licence', 'prc_licence')
                     ->where('empid', $request->empid)->first();
@@ -108,6 +108,7 @@ class EmployeeController extends Controller
         $site = GlobalController::getFilterSite();
         $nationality = GlobalController::getFilterNationality();
         $acctype = GlobalController::getFilterAccType();
+        $paygrp = GlobalController::getFilterPayGroup();
         $laborTypes = config('const.labor_type');
         $shiftTypes = config('const.shift_type');
         $bankTypes = config('const.bank_type');
@@ -174,6 +175,12 @@ class EmployeeController extends Controller
             $values = array_column($nationality, 'value');
             $index = array_search($employee->nationality, $values);
             $employee->nationality_name = $nationality[$index]['label'];
+        }
+
+        if (isset($employee->idpaygrp)) {
+            $values = array_column($paygrp, 'value');
+            $index = array_search($employee->idpaygrp, $values);
+            $employee->paygrp = $paygrp[$index]['label'];
         }
         
         $options = array(
