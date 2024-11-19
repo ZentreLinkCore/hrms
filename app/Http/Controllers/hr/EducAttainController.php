@@ -17,18 +17,14 @@ class EducAttainController extends Controller
         $school = $request->input('school');
         $entries = $request->input('entries', 10);
 
-        $selectedColumns = [
-            DB::raw('MAX(a.id) as id'),
-            DB::raw('MAX(a.empid) as empid'),
-            DB::raw('MAX(a.fullname) as fullname')
-        ];
+        $selectedColumns = ['a.id', 'a.empid', 'a.fullname', 'a.status'];
 
         $query = DB::table('vw_accounts_details AS a')
                 ->select($selectedColumns)
                 ->leftJoin('educational AS b', 'a.id', '=', 'b.idacct')
                 ->where('a.id', '!=', 1)
-                ->groupBy('b.school')
-                ->orderBy('fullname', 'asc');
+                ->groupBy('a.id')
+                ->orderBy('a.id', 'asc');
 
         if (isset($id)) {
             $query->where('a.id', $id);
