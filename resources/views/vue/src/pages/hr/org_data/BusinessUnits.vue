@@ -181,7 +181,7 @@
                                         <td>
                                             <div v-if="edit.id !== bu.id">{{ bu.type }}</div>
                                             <div v-else>
-                                                <Select
+                                                <CSelect
                                                     v-model="edit.unittype" 
                                                     :options="filterOptions.unittype" 
                                                     :placeholder="'Select Unit Type'" 
@@ -197,7 +197,7 @@
                                         <td>
                                             <div v-if="edit.id !== bu.id">{{ bu.undername }}</div>
                                             <div v-else>
-                                                <Select
+                                                <CSelect
                                                     v-model="edit.units" 
                                                     :options="filterOptions.units" 
                                                     :placeholder="'Select Classification'" 
@@ -207,7 +207,7 @@
                                         <td>
                                             <div v-if="edit.id !== bu.id">{{ bu.idheadname }}</div>
                                             <div v-else>
-                                                <Select
+                                                <CSelect
                                                     v-model="edit.idhead" 
                                                     :options="filterOptions.empname" 
                                                     :placeholder="'Select Employee'" 
@@ -217,7 +217,7 @@
                                         <td>
                                             <div v-if="edit.id !== bu.id">{{ bu.sitename }}</div>
                                             <div v-else>
-                                                <Select
+                                                <CSelect
                                                     v-model="edit.site" 
                                                     :options="filterOptions.site" 
                                                     :placeholder="'Select Site'" 
@@ -235,7 +235,7 @@
                                                 </span>
                                             </div>
                                             <div v-else>
-                                                <Select 
+                                                <CSelect 
                                                     v-model="edit.status"
                                                     :options="[
                                                         {value: 1, label: 'Active'}, 
@@ -382,9 +382,6 @@
                     </button>
                     <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="handleAddBusinessUnit">
                         <i class="mdi mdi-plus-thick"></i>
-<<<<<<< HEAD
-                        Create
-=======
                         Add
                     </button>
                 </div>
@@ -472,7 +469,6 @@
                     <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="saveBusinessUnit">
                         <i class="mdi mdi-content-save-outline"></i>
                         Save
->>>>>>> 2d7dab17adef68da7dc3cb2300ca53940162a69f
                     </button>
                 </div>
                 </div>
