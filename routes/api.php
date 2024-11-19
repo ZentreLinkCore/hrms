@@ -20,8 +20,12 @@ use App\Http\Controllers\hr\TranslogController;
 use App\Http\Controllers\hr\PreferencesController;
 use App\Http\Controllers\hr\BusinessUnitController;
 use App\Http\Controllers\hr\PositionController;
+<<<<<<< HEAD
 use App\Http\Controllers\hr\ApproverMatrixController;
 use App\Http\Controllers\UserController;
+=======
+use App\Http\Controllers\AccountController;
+>>>>>>> 2d7dab17adef68da7dc3cb2300ca53940162a69f
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -31,7 +35,7 @@ Route::post('/register', [AuthController::class, 'register']);
 
 Route::middleware(['auth:sanctum'])->group(function () {
     Route::get('/portalAccess', [GlobalController::class, 'portalAccess']);
-    Route::get('/user', [UserController::class, 'index']);
+    Route::get('/account', [AccountController::class, 'index']);
     Route::post('/logout', [AuthController::class, 'logout']);
 
     //HR Controllers
@@ -39,12 +43,21 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::get('/employees', [EmployeeController::class, 'index']);
         Route::get('/getEmployeeDetails', [EmployeeController::class, 'getEmployeeDetails']);
         Route::get('/getEmployeeMasterlist', [EmployeeController::class, 'getEmployeeMasterlist']);
-
-        Route::post('/getHead', [EmployeeController::class, 'getHead']);
-        Route::post('/site', [EmployeeController::class, 'site']);
        
-        Route::post('/updateProfile', [EmployeeController::class, 'updateProfile']);
-        Route::post('/updateEmployeesDetails', [EmployeeController::class, 'updateEmployee']);
+        Route::prefix('employeeDetails')->group(function(){
+            Route::post('/getHead', [EmployeeController::class, 'getHead']);
+            Route::post('/site', [EmployeeController::class, 'site']);
+
+            Route::post('/updateProfile', [EmployeeController::class, 'updateProfile']);
+            Route::post('/updateEmployeesDetails', [EmployeeController::class, 'updateEmployee']);
+
+            Route::post('/submitEducation', [EmployeeController::class, 'submitEducation']);
+            Route::post('/submitExperience', [EmployeeController::class, 'submitExperience']);
+
+            Route::post('/deleteBackground', [EmployeeController::class, 'deleteBackground']);
+
+            Route::post('/showSalary', [EmployeeController::class, 'showSalary']);
+        });
 
         Route::get('/hiredDate', [HiredDateController::class, 'index']);
 

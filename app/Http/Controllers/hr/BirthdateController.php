@@ -19,7 +19,7 @@ class BirthdateController extends Controller
 
         $selectedColumns = ['empid', 'fullname', 'idlvl', 'unit_id', 'pos_id', 'bdate'];
 
-        $query = DB::table('vw_users_details')
+        $query = DB::table('vw_accounts_details')
                 ->select($selectedColumns)
                 ->where('id', '!=', 1)
                 ->orderBy('fullname', 'asc');

@@ -21,8 +21,8 @@ class Unit extends Model
     ];
 
     public static function head($id){
-        $head = self::selectRaw("CONCAT(users.fname, ' ', users.lname) as head")
-                    ->leftJoin('users', 'units.idhead', '=', 'users.id')
+        $head = self::selectRaw("CONCAT(accounts.fname, ' ', accounts.lname) as head")
+                    ->leftJoin('accounts', 'units.idhead', '=', 'accounts.id')
                     ->where('units.id', $id)
                     ->first();
 

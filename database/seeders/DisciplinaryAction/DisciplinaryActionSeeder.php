@@ -19,7 +19,7 @@ class DisciplinaryActionSeeder extends Seeder
 
         DB::table('accountdiscipaction')->insert([
             [
-                'userid' => '2',
+                'idacct' => '2',
                 'discip_action' => $type = fake()->randomElement([
                     'Suspension',
                     'Verbal Warnings',
@@ -44,7 +44,7 @@ class DisciplinaryActionSeeder extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '3',
+                'idacct' => '3',
                 'discip_action' => $type = fake()->randomElement([
                     'Suspension',
                     'Verbal Warnings',
@@ -69,7 +69,7 @@ class DisciplinaryActionSeeder extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '4',
+                'idacct' => '4',
                 'discip_action' => $type = fake()->randomElement([
                     'Suspension',
                     'Verbal Warnings',
@@ -94,7 +94,7 @@ class DisciplinaryActionSeeder extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '5',
+                'idacct' => '5',
                 'discip_action' => $type = fake()->randomElement([
                     'Suspension',
                     'Verbal Warnings',
@@ -119,7 +119,7 @@ class DisciplinaryActionSeeder extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '6',
+                'idacct' => '6',
                 'discip_action' => $type = fake()->randomElement([
                     'Suspension',
                     'Verbal Warnings',
@@ -144,7 +144,7 @@ class DisciplinaryActionSeeder extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '7',
+                'idacct' => '7',
                 'discip_action' => $type = fake()->randomElement([
                     'Suspension',
                     'Verbal Warnings',
@@ -169,7 +169,7 @@ class DisciplinaryActionSeeder extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '8',
+                'idacct' => '8',
                 'discip_action' => $type = fake()->randomElement([
                     'Suspension',
                     'Verbal Warnings',
@@ -194,7 +194,7 @@ class DisciplinaryActionSeeder extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '9',
+                'idacct' => '9',
                 'discip_action' => $type = fake()->randomElement([
                     'Suspension',
                     'Verbal Warnings',
@@ -219,7 +219,7 @@ class DisciplinaryActionSeeder extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '10',
+                'idacct' => '10',
                 'discip_action' => $type = fake()->randomElement([
                     'Suspension',
                     'Verbal Warnings',
@@ -244,7 +244,7 @@ class DisciplinaryActionSeeder extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '11',
+                'idacct' => '11',
                 'discip_action' => $type = fake()->randomElement([
                     'Suspension',
                     'Verbal Warnings',
@@ -269,7 +269,7 @@ class DisciplinaryActionSeeder extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '12',
+                'idacct' => '12',
                 'discip_action' => $type = fake()->randomElement([
                     'Suspension',
                     'Verbal Warnings',

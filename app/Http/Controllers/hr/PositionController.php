@@ -87,7 +87,7 @@ class PositionController extends Controller
             'mac_address' => null,
         ]);
 
-        Return response()->json([
+        return response()->json([
             'success' => true,
             'message' => 'Position added successfully.',
             'position' => $newposition,

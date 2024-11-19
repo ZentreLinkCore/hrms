@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('work_experience', function (Blueprint $table) {
             $table->id();
-            $table->integer('userid')->index('idx_work_experience_userid');
+            $table->integer('idacct')->index('idx_work_experience_idacct');
             $table->string('from', 150)->nullable();
             $table->string('to', 150)->nullable();
             $table->string('company');

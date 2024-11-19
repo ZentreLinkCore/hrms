@@ -19,7 +19,7 @@ class ResignedController extends Controller
 
         $selectedColumns = ['empid', 'fullname', 'idlvl', 'unit_id', 'pos_id', 'hire_date', 'separation_date'];
 
-        $query = DB::table('vw_users_details')
+        $query = DB::table('vw_accounts_details')
                     ->select($selectedColumns)
                     ->where('status', 3)
                     ->where('id', '!=', 1)

@@ -19,7 +19,7 @@ class HiredDateController extends Controller
 
         $selectedColumns = ['empid', 'fullname', 'hire_date', 'idlvl', 'unit_id', 'pos_id'];
 
-        $query = DB::table('vw_users_details')
+        $query = DB::table('vw_accounts_details')
                 ->select($selectedColumns)
                 ->where('id', '!=', 1)
                 ->orderBy('fullname', 'asc');

@@ -288,12 +288,12 @@
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <Select :options="filterOptions.measure" v-model="filter.measure" :placeholder="'Select Measure'" />
+                                    <CSelect :options="filterOptions.measure" v-model="filter.measure" :placeholder="'Select Measure'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <Select id="status" 
+                                    <CSelect id="status" 
                                         v-model="filter.status"
                                         :options="[
                                             {value: 0, label: 'Disable'}, 
@@ -347,7 +347,7 @@
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <Select :options="filterOptions.measure" v-model="add.measure" :placeholder="'Select Measure'" />
+                                    <CSelect :options="filterOptions.measure" v-model="add.measure" :placeholder="'Select Measure'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
@@ -372,6 +372,79 @@
             </div>
         </div>
 
+<<<<<<< HEAD
+=======
+        <!-- Update Modal -->
+        <div class="modal fade" id="editPreference" tabindex="-1" aria-labelledby="editPreferenceLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editPreferenceLabel">Update Preferences</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <label for="code">Code</label>
+                                    <input id="code" type="text" class="form-control" v-model="edit.code">
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <label for="name">Name</label>
+                                    <input id="name" type="text" class="form-control" v-model="edit.name">
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <label for="remarks">Remarks</label>
+                                    <input id="remarks" type="text" class="form-control" v-model="edit.remarks">
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <label for="value">Value</label>
+                                    <input id="value" type="text" class="form-control" v-model="edit.value" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <label for="measure">Measure</label>
+                                    <CSelect id="measure" :options="filterOptions.measure" v-model="edit.measure" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <label for="status">Status</label>
+                                    <CSelect id="status" 
+                                        v-model="edit.status"
+                                        :options="[
+                                            {value: 0, label: 'Disable'}, 
+                                            {value: 1, label: 'Active'}]" 
+                                        :placeholder="'Select Status'"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary btn-icon-text btn-danger" data-bs-dismiss="modal" @click="handleReset">
+                        <i class="mdi mdi-cancel"></i>
+                        Cancel
+                    </button>
+                    <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="savePreference">
+                        <i class="mdi mdi-content-save-outline"></i>
+                        Save
+                    </button>
+                </div>
+                </div>
+            </div>
+        </div>
+
+>>>>>>> 2d7dab17adef68da7dc3cb2300ca53940162a69f
         <!-- For Print / Export / PDF -->
         <div id="printTable" class="print-only">
             <div style="font-family: Verdana, Geneva, Tahoma, sans-serif; border-bottom: 2px solid black;">

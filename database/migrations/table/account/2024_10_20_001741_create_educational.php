@@ -13,12 +13,11 @@ return new class extends Migration
     {
         Schema::create('educational', function (Blueprint $table) {
             $table->id();
-            $table->integer('userid')->index('idx_educational_userid');
+            $table->integer('idacct')->index('idx_educational_idacct');
             $table->year('from')->nullable();
             $table->year('to')->nullable();
             $table->string('lvl');
-            $table->string('school');
-            $table->string('course')->nullable();
+            $table->string('school')->index('idx_educational_school');
             $table->timestamps();
         });
     }

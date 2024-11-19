@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('refferenceno', 150)->nullable();
             $table->integer('requestor')->nullable();
-            $table->integer('userid')->index('idx_educational_userid')->nullable();
+            $table->integer('idacct')->index('idx_educational_idacct')->nullable();
             $table->string('empname')->nullable();
             $table->integer('site')->nullable();
             $table->integer('unittype')->nullable();

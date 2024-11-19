@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('timesheet', function (Blueprint $table) {
             $table->id();
             $table->string('temp', 10)->nullable();
-            $table->integer('userid');
+            $table->integer('idacct');
             $table->string('day',50);
             $table->date('date');
             $table->integer('idshift');

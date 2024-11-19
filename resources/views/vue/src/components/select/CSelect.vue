@@ -1,4 +1,4 @@
-<style scoped>
+<style>
 .select {
     position: relative;
     width: 100%;
@@ -32,6 +32,8 @@
     align-items: center;
     gap: 5px;
     flex-grow: 1;
+    color: #333;
+    white-space: nowrap;
 }
 
 .placeholder {
@@ -225,14 +227,14 @@
     <div class="wrapper">
         <div class="select">
             <div ref="dropdown" class="select-box" :class="{ 'is-invalid' : validateMessage }" @click="handleClick">
-                <span v-if="multiple">
+                <span v-if="multiple" class="placeholder">
                     <span v-if="selectedLabels.length" class="selected-tags">
                         <span v-for="(label, index) in selectedLabels" :key="index" class="tag">
                             {{ label }}
                             <i class="mdi mdi-close tag-remove" @click.stop="removeSelection(index)"></i>
                         </span>
                     </span>
-                    <span v-else class="placeholder">{{ placeholder }}</span>
+                    <span v-else>{{ placeholder }}</span>
                 </span>
                 <span v-else :class="{ 'placeholder': !selectedLabel }">
                     {{ selectedLabel || placeholder }}

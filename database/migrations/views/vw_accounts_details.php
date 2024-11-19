@@ -13,7 +13,7 @@ return new class extends Migration
     public function up(): void
     {
         DB::statement("
-            CREATE VIEW vw_users_details AS
+            CREATE VIEW vw_accounts_details AS
             SELECT 
                 a.id               AS id,
                 a.empid            AS empid,
@@ -75,6 +75,7 @@ return new class extends Migration
                 a.status           AS status,
                 a.addr_flag        AS addr_flag,
                 b.salary		   AS salary,
+                IFNULL(d.effective_date, b.hdate) AS salary_effective_date,
                 a.tin              AS tin_no,
                 a.tin_date         AS tin_date,
                 a.sss              AS sss_no,
@@ -88,9 +89,12 @@ return new class extends Migration
                 a.passport         AS passport,
                 a.driver_licence   AS driver_licence,
                 a.prc_licence      AS prc_licence
-            FROM users a 
-                LEFT JOIN accountjob b ON a.id = b.userid
+            FROM accounts a 
+                LEFT JOIN accountjob b ON a.id = b.idacct
                 LEFT JOIN accesstype c ON a.role_access = c.id
+                LEFT JOIN salary_history d ON a.id = d.idacct AND d.status = 1
+            )
+        )
         ");
     }
 
@@ -99,6 +103,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        DB::statement("DROP VIEW IF EXISTS vw_users_details");
+        DB::statement("DROP VIEW IF EXISTS vw_accounts_details");
     }
 };

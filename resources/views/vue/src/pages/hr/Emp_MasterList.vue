@@ -134,22 +134,22 @@
                         <div class="row">
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <Select :options="filterOptions.employees" v-model="filter.employee" :placeholder="'Select Employee'" />
+                                    <CSelect :options="filterOptions.employees" v-model="filter.employee" :placeholder="'Select Employee'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <Select :options="filterOptions.positions" v-model="filter.position" :placeholder="'Select Position'" />
+                                    <CSelect :options="filterOptions.positions" v-model="filter.position" :placeholder="'Select Position'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <Select :options="filterOptions.units" v-model="filter.units" :placeholder="'Select Classification'" />
+                                    <CSelect :options="filterOptions.units" v-model="filter.units" :placeholder="'Select Classification'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3"> 
-                                    <Select v-model="filter.empstat"
+                                    <CSelect v-model="filter.empstat"
                                         :options="[
                                             {value :1, label:'Active'}, 
                                             {value :2, label:'Inactive'}, 
@@ -160,12 +160,12 @@
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <Select :options="filterOptions.emptype" v-model="filter.emptype" :placeholder="'Select Employment Type'" />
+                                    <CSelect :options="filterOptions.emptype" v-model="filter.emptype" :placeholder="'Select Employment Type'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <Select :options="filterOptions.joblvl" v-model="filter.joblvl" :placeholder="'Select Job Level'" />
+                                    <CSelect :options="filterOptions.joblvl" v-model="filter.joblvl" :placeholder="'Select Job Level'" />
                                 </div>
                             </div>
                         </div>

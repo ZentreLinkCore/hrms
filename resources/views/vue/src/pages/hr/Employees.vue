@@ -89,7 +89,7 @@
                         <div class="mt-3 pt-1">
                             <p class="text-muted mb-0"><i class="mdi mdi-badge-account-horizontal font-size-15 align-middle pe-2 text-primary"></i> {{ emp.empid }}</p>
                             <p class="text-muted mb-0 mt-2"><i class="mdi mdi-phone font-size-15 align-middle pe-2 text-primary"></i> {{ emp.contact_number || 'N/A' }}</p>
-                            <p class="text-muted mb-0 mt-2"><i class="mdi mdi-email font-size-15 align-middle pe-2 text-primary"></i> {{ emp.email || 'N/A' }}</p>
+                            <p class="text-muted mb-0 mt-2"><i :class="`mdi ${emp.gender === 'Male' ? 'mdi-gender-male' : emp.gender === 'Female' ? 'mdi-gender-female' : 'mdi-help-circle' } font-size-15 align-middle pe-2 text-primary`"></i> {{ emp.gender || 'N/A' }}</p>
                             <p class="text-muted mb-0 mt-2"><i :class="['mdi', 'mdi-circle',emp.status+'-dot']" class="font-size-15 align-middle pe-2"></i> {{ emp.status }}</p>
                         </div>
                         <div class="d-grid gap-2 pt-4">
@@ -109,8 +109,8 @@
             @page-changed="changePage"
         />
 
-        <div class="modal fade" id="searchFilter" tabindex="-1" aria-labelledby="searchFilterLabel" aria-hidden="true">
-            <div class="modal-dialog">
+        <div class="modal fade" id="searchFilter" tabindex="-1" aria-labelledby="searchFilterLabel">
+            <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title">Search : Employees</h5>
@@ -120,29 +120,26 @@
                     <div class="row">
                         <div class="col-md-12 mb-3">
                             <div class="form-group">
-                                <Select
+                                <CSelect
                                     :options="filterEmployees" 
                                     v-model="filter.employee"
-                                    :placeholder="'Select Employees'">
-                                </Select>
+                                    :placeholder="'Select Employees'" />
                             </div>
                         </div>
                         <div class="col-md-6 mb-3">
                             <div class="form-group">
-                                <Select
+                                <CSelect
                                     :options="filterPosition" 
                                     v-model="filter.position"
-                                    :placeholder="'Select Position'">
-                                </Select>
+                                    :placeholder="'Select Position'" />
                             </div>
                         </div>
                         <div class="col-md-6 mb-3">
                             <div class="form-group">
-                                <Select
+                                <CSelect
                                     :options="filterUnits" 
                                     v-model="filter.units"
-                                    :placeholder="'Select Classification'">
-                                </Select>
+                                    :placeholder="'Select Classification'" />
                             </div>
                         </div>
                     </div>

@@ -18,7 +18,7 @@ class TranslogController extends Controller
         $selectedColumns = ['ta.date', DB::raw("DATE_FORMAT(ta.time, '%h:%i %p') as time"), 'ta.module', 'ta.action', 'ta.oldvalue', 'ta.newvalue', 'us.fullname as createdby'];
 
         $query = DB::table('translog as ta')
-                ->leftJoin('vw_users_details as us', 'ta.createdby', '=', 'us.id')
+                ->leftJoin('vw_accounts_details as us', 'ta.createdby', '=', 'us.id')
                 ->select($selectedColumns)
                 ->orderBy('date', 'desc')
                 ->orderBy('time', 'desc');

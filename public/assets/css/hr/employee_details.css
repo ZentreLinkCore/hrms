@@ -6,6 +6,19 @@
     padding-bottom: 0!important;
 }
 
+.input-icon-right {
+    position: relative;
+}
+
+.input-icon-right i {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--bs-tertiary-color);
+    right: 10px;
+    cursor: pointer;
+}
+
 .font-size-16 {
     font-size: 16px!important;
 }
@@ -168,20 +181,6 @@
     border-bottom: 1px solid #ccc;
 }
 
-.inline-bottom {
-    border-top: none !important;
-    border-right: none !important;
-    border-left: none !important;
-    border-bottom: 1px solid #ccc !important;
-    background-color: transparent !important;
-    border-radius: 0 !important;
-    outline: none !important;
-    transition: border-color 0.3s ease;
-    padding: .469rem .8rem !important;
-    font-size: .875rem !important;
-    color: var(--bs-body-color) !important;
-}
-
 .active-dot {
     color: green;
 }
@@ -194,8 +193,8 @@
     color: red;
 }
 
-.is-invalid {
-    border-bottom-color: rgba(var(--bs-danger-rgb)) !important;
+.is-invalid-value {
+    border-bottom: 1px solid rgba(var(--bs-danger-rgb)) !important;
     animation: shake 0.3s ease;
 }
 
@@ -252,6 +251,10 @@
 .select2-container--default .select2-results>.select2-results__options {
     scrollbar-width: thin;
     scrollbar-color: #007BFF transparent;
+}
+
+.p-datepicker-panel {
+    z-index: 9999 !important;
 }
 
 @keyframes shake {

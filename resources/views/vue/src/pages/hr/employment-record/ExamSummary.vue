@@ -71,7 +71,11 @@
                                             <i class="icon-lg text-muted pb-3px mdi mdi-dots-horizontal"></i>
                                         </button>
                                         <div class="dropdown-menu" aria-labelledby="dropdownMenuButton3">
+<<<<<<< HEAD
                                             <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printContent"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
+=======
+                                            <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printContent('printTable')"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
+>>>>>>> 2d7dab17adef68da7dc3cb2300ca53940162a69f
                                             <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTable"><span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel</a>
                                             <!-- <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportToPDF"><span class="mdi mdi-file-pdf-box"></span> &nbsp; Export to PDF</a> -->
                                             <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#searchFilter">
@@ -167,6 +171,7 @@
                                                         <label class="ms-2">entries</label>
                                                     </div>
                                                 </div>
+<<<<<<< HEAD
                                                 <div class="dropdown">
                                                     <button class="btn btn-link p-0" type="button" id="dropdownMenuButton3" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                         <i class="icon-lg text-muted pb-3px mdi mdi-dots-horizontal"></i>
@@ -185,6 +190,12 @@
                                                             <span class="mdi mdi-magnify"></span> &nbsp; Search
                                                         </a>
                                                     </div>
+=======
+                                                <div>
+                                                    <button class="btn btn-link p-0" type="button" aria-haspopup="true" title="Search" aria-expanded="false" data-bs-toggle="modal" data-bs-target="#searchFilter">
+                                                        <i class="icon-lg text-muted pb-3px mdi mdi-magnify"></i>
+                                                    </button>
+>>>>>>> 2d7dab17adef68da7dc3cb2300ca53940162a69f
                                                 </div>
                                             </div>
                                             <div class="table-responsive">
@@ -302,20 +313,20 @@
                         <div class="row">
                             <div class="col-sm-12">
                                 <div class="mb-3">
-                                    <Select :options="filterOptions.employees" v-model="filter.employee" :placeholder="'Select Employee'" />
+                                    <CSelect :options="filterOptions.employees" v-model="filter.employee" :placeholder="'Select Employee'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <Select :options="filterOptions.positions" v-model="filter.position" :placeholder="'Select Position'" />
+                                    <CSelect :options="filterOptions.positions" v-model="filter.position" :placeholder="'Select Position'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <Select :options="filterOptions.units" v-model="filter.units" :placeholder="'Select Classification'" />
+                                    <CSelect :options="filterOptions.units" v-model="filter.units" :placeholder="'Select Classification'" />
                                 </div>
                             </div>
-                            <div class="col-sm-12">
+                            <div class="col-sm-12" v-if="!isGridViewVisible">
                                 <div class="mb-3" style="text-align: center;">
                                     <input type="text" class="form-control"  v-model="filter.description" :placeholder="'Enter Training'">
                                 </div>

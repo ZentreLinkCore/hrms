@@ -261,13 +261,18 @@
                         <div class="row">
                             <div class="col-sm-6">
                                 <div class="mb-3" style="text-align: center;">
-                                    <Select :options="filterOptions.position" v-model="filter.position" :placeholder="'Select Position'" />
+                                    <CSelect :options="filterOptions.position" v-model="filter.position" :placeholder="'Select Position'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
+<<<<<<< HEAD
                                     <Select 
                                         v-model="filter.status"
+=======
+                                    <CSelect 
+                                        v-model="edit.status"
+>>>>>>> 2d7dab17adef68da7dc3cb2300ca53940162a69f
                                         :options="[
                                             {value: 1, label: 'Active'}, 
                                             {value: 2, label: 'Disable'}]" 
@@ -310,7 +315,7 @@
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <Select :options="filterOptions.units" v-model="add.units" :placeholder="'Enter Business Unit'" />
+                                    <CSelect :options="filterOptions.units" v-model="add.units" :placeholder="'Enter Business Unit'" />
                                 </div>
                             </div>
                         </div>
@@ -323,7 +328,63 @@
                     </button>
                     <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="handleAddPosition">
                         <i class="mdi mdi-plus-thick"></i>
+<<<<<<< HEAD
                         Create
+=======
+                        Add
+                    </button>
+                </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Update Modal -->
+        <div class="modal fade" id="editPosition" tabindex="-1" aria-labelledby="editPositionLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editPositionLabel">Update Position</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <div class="mb-3">
+                                    <label for="position">Position</label>
+                                    <input id="position" type="text" class="form-control" v-model="edit.position" />
+                                </div>
+                            </div>
+                            <div class="col-sm-4">
+                                <div class="mb-3">
+                                    <label for="idheadname">Status</label>
+                                    <CSelect 
+                                        v-model="edit.status"
+                                        :options="[
+                                            {value: 1, label: 'Active'}, 
+                                            {value: 2, label: 'Disable'}]" 
+                                        :placeholder="'Select Status'" 
+                                    />
+                                </div>
+                            </div>
+                            <div class="col-sm-8">
+                                <div class="mb-3">
+                                    <label for="units">position</label>
+                                    <CSelect :options="filterOptions.units" v-model="edit.units" />
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary btn-icon-text btn-danger" data-bs-dismiss="modal" @click="handleReset">
+                        <i class="mdi mdi-cancel"></i>
+                        Cancel
+                    </button>
+                    <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="savePosition">
+                        <i class="mdi mdi-content-save-outline"></i>
+                        Save
+>>>>>>> 2d7dab17adef68da7dc3cb2300ca53940162a69f
                     </button>
                 </div>
                 </div>

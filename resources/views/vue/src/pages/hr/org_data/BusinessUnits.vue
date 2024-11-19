@@ -296,17 +296,17 @@
                         <div class="row">
                             <div class="col-sm-12">
                                 <div class="mb-3">
-                                    <Select :options="filterOptions.units" v-model="filter.units" :placeholder="'Select Classification'" />
+                                    <CSelect :options="filterOptions.units" v-model="filter.units" :placeholder="'Select Classification'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <Select :options="filterOptions.unittype" v-model="filter.unittype" :placeholder="'Select Type'" />
+                                    <CSelect :options="filterOptions.unittype" v-model="filter.unittype" :placeholder="'Select Type'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <Select 
+                                    <CSelect 
                                         v-model="filter.status"
                                         :options="[
                                             {value: 1, label: 'Active'}, 
@@ -354,22 +354,22 @@
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3" style="text-align: center;">
-                                    <Select :options="filterOptions.unittype" v-model="add.unittype" :placeholder="'Enter Unit Type'" />
+                                    <CSelect :options="filterOptions.unittype" v-model="add.unittype" :placeholder="'Enter Unit Type'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <Select :options="filterOptions.empname" v-model="add.idhead" :placeholder="'Enter Head'" />
+                                    <CSelect :options="filterOptions.empname" v-model="add.idhead" :placeholder="'Enter Head'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <Select id="units" :options="filterOptions.units" v-model="add.units" :placeholder="'Enter Classification Under'" />
+                                    <CSelect id="units" :options="filterOptions.units" v-model="add.units" :placeholder="'Enter Classification Under'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3" style="text-align: center;">
-                                    <Select id="site" :options="filterOptions.site" v-model="add.site" :placeholder="'Enter Site'" />
+                                    <CSelect id="site" :options="filterOptions.site" v-model="add.site" :placeholder="'Enter Site'" />
                                 </div>
                             </div>
                         </div>
@@ -382,7 +382,97 @@
                     </button>
                     <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="handleAddBusinessUnit">
                         <i class="mdi mdi-plus-thick"></i>
+<<<<<<< HEAD
                         Create
+=======
+                        Add
+                    </button>
+                </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Update Modal -->
+        <div class="modal fade" id="editBusinessUnit" tabindex="-1" aria-labelledby="editBusinessUnitLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editBusinessUnitLabel">Update Business Unit</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <label for="type">Type</label>
+                                    <CSelect
+                                        v-model="edit.unittype" 
+                                        :options="filterOptions.unittype" 
+                                        :placeholder="'Select Unit Type'" 
+                                    />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <label for="units">Classification Name</label>
+                                    <input id="units" type="text" class="form-control" v-model="edit.class_name" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <label for="idheadname">Head</label>
+                                    <CSelect
+                                        v-model="edit.idhead" 
+                                        :options="filterOptions.empname" 
+                                        :placeholder="'Select Employee'" 
+                                    />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <label for="units">Classification Under</label>
+                                    <CSelect
+                                        v-model="edit.units" 
+                                        :options="filterOptions.units" 
+                                        :placeholder="'Select Classification'" 
+                                    />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <label for="site">Site</label>
+                                    <CSelect
+                                        v-model="edit.site" 
+                                        :options="filterOptions.site" 
+                                        :placeholder="'Select Site'" 
+                                    />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <label for="status">Status</label>
+                                    <CSelect 
+                                        v-model="edit.status"
+                                        :options="[
+                                            {value: 1, label: 'Active'}, 
+                                            {value: 2, label: 'Disable'}]" 
+                                        :placeholder="'Select Status'" 
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary btn-icon-text btn-danger" data-bs-dismiss="modal" @click="handleReset">
+                        <i class="mdi mdi-cancel"></i>
+                        Cancel
+                    </button>
+                    <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="saveBusinessUnit">
+                        <i class="mdi mdi-content-save-outline"></i>
+                        Save
+>>>>>>> 2d7dab17adef68da7dc3cb2300ca53940162a69f
                     </button>
                 </div>
                 </div>

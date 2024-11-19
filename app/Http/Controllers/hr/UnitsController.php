@@ -17,7 +17,7 @@ class UnitsController extends Controller
 
         $seletedColumns = ['empid', 'fullname', 'idlvl', 'unit_id', 'pos_id'];
 
-        $query = DB::table('vw_users_details')
+        $query = DB::table('vw_accounts_details')
                     ->select($seletedColumns)
                     ->where('id', '!=', 1)
                     ->orderBy('fullname', 'asc');

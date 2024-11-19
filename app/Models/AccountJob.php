@@ -12,6 +12,6 @@ class AccountJob extends Model
     protected $table = 'accountjob';
     
     protected $fillable = [
-        'userid'
+        'idacct'
     ];
 }
