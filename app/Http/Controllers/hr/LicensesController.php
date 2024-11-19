@@ -20,14 +20,14 @@ class LicensesController extends Controller
 
         $seletedColumns = ['id', 'empid', 'fullname', 'idlvl', 'status', 'unit_id', 'pos_id'];
 
-        $query = DB::table('vw_users_details')
+        $query = DB::table('vw_accounts_details')
                 ->select($seletedColumns)
                 ->where('id', '!=', 1)
                 ->orderBy('fullname', 'asc')
                 ->whereExists(function ($subquery) use ($type, $number) {
                     $subquery->select(DB::raw(1))
                              ->from('licenses')
-                             ->whereColumn('licenses.userid', 'vw_users_details.id');
+                             ->whereColumn('licenses.idacct', 'vw_accounts_details.id');
                              if (isset($type)) {
                                 $subquery->where('licenses.type', 'like', "%{$type}%");
                              };

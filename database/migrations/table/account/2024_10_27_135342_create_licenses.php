@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('licenses', function (Blueprint $table) {
             $table->id();
-            $table->integer('userid')->index('idx_licenses_userid');
+            $table->integer('idacct')->index('idx_licenses_idacct');
             $table->string('type')->nullable();
             $table->string('number')->nullable();
             $table->timestamps();

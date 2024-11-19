@@ -12,7 +12,7 @@ class WorkExperience extends Model
     protected $table = 'work_experience';
     
     protected $fillable = [
-        'userid',
+        'idacct',
         'from',
         'to',
         'company',
@@ -21,11 +21,12 @@ class WorkExperience extends Model
     ];
 
     public static function experience($id){
-        $experience = self::where('userid', $id)->get();
+        $experience = self::where('idacct', $id)->get();
 
         $data = [];
         foreach($experience as $item){
             $data[] = array(
+                'id' => $item->id,
                 'from' => $item->from,
                 'to' => $item->to,
                 'company' => $item->company,

@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('trainings_or_exam', function (Blueprint $table) {
             $table->id();
-            $table->integer('userid')->index('idx_trainings_userid');
+            $table->integer('idacct')->index('idx_trainings_idacct');
             $table->date('date')->nullable();
             $table->string('issueorg');
             $table->string('description');

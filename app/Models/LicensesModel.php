@@ -12,18 +12,18 @@ class LicensesModel extends Model
     protected $table = 'licenses';
 
     protected $fillable = [
-        'userid',
+        'idacct',
         'type',
         'number'
     ];
 
     public static function licenses($id){
-        $licenses = self::where('userid', $id)->get();
+        $licenses = self::where('idacct', $id)->get();
 
         $data =[];
         foreach($licenses as $item) {
             $data[] = array(
-                'userid' => $item->userid, 
+                'idacct' => $item->idacct, 
                 'type' => $item->type, 
                 'number' => $item->number
             );

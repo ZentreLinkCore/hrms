@@ -12,25 +12,24 @@ class SchoolBackground extends Model
     protected $table = 'educational';
 
     protected $fillable = [
-        'userid',
+        'idacct',
         'from',
         'to',
         'lvl',
-        'school',
-        'course'
+        'school'
     ];
 
     public static function education($id){
-        $education = self::where('userid', $id)->get();
+        $education = self::where('idacct', $id)->get();
 
         $data = [];
         foreach($education as $item){
             $data[] = array(
+                'id' => $item->id,
                 'from' => $item->from,
                 'to' => $item->to,
                 'lvl' => $item->lvl,
                 'school' => $item->school,
-                'course' => $item->course
             );
         }
 

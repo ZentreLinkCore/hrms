@@ -12,10 +12,11 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('accountjob', function (Blueprint $table) {
-            $table->index('userid', 'idx_accountjob_userid');
+            $table->index('idacct', 'idx_accountjob_idacct');
             $table->index('posid', 'idx_accountjob_posid');
             $table->index('unitid', 'idx_accountjob_unitid');
             $table->index('joblvlid', 'idx_accountjob_joblvlid');
+            $table->index('laborid', 'idx_accountjob_laborid');
             $table->index('paygrpid', 'idx_accountjob_paygrpid');
             $table->index('hdate', 'idx_accountjob_hdate');
             $table->index('rdate', 'idx_accountjob_rdate');
@@ -30,10 +31,11 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('accountjob', function (Blueprint $table) {
-            $table->dropIndex('idx_accountjob_userid');
+            $table->dropIndex('idx_accountjob_idacct');
             $table->dropIndex('idx_accountjob_posid');
             $table->dropIndex('idx_accountjob_unitid');
             $table->dropIndex('idx_accountjob_joblvlid');
+            $table->dropIndex('idx_accountjob_laborid');
             $table->dropIndex('idx_accountjob_paygrpid');
             $table->dropIndex('idx_accountjob_hdate');
             $table->dropIndex('idx_accountjob_rdate');

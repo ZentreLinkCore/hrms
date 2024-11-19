@@ -15,7 +15,7 @@ class TrainingsOrExam extends Seeder
     {
         DB::table('trainings_or_exam')->insert([
             [
-                'userid' => '2',
+                'idacct' => '2',
                 'date' => fake()->dateTimeBetween('-4 years', '-2 years')->format('Y-m-d'),
                 'issueorg' => fake()->words(2, true),
                 'description' => fake()->sentence(),
@@ -26,7 +26,7 @@ class TrainingsOrExam extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '2',
+                'idacct' => '2',
                 'date' => fake()->dateTimeBetween('-4 years', '-2 years')->format('Y-m-d'),
                 'issueorg' => fake()->words(2, true),
                 'description' => fake()->sentence(),
@@ -37,7 +37,7 @@ class TrainingsOrExam extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '3',
+                'idacct' => '3',
                 'date' => fake()->dateTimeBetween('-4 years', '-2 years')->format('Y-m-d'),
                 'issueorg' => fake()->words(2, true),
                 'description' => fake()->sentence(),
@@ -48,7 +48,7 @@ class TrainingsOrExam extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '3',
+                'idacct' => '3',
                 'date' => fake()->dateTimeBetween('-4 years', '-2 years')->format('Y-m-d'),
                 'issueorg' => fake()->words(2, true),
                 'description' => fake()->sentence(),
@@ -59,7 +59,7 @@ class TrainingsOrExam extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '4',
+                'idacct' => '4',
                 'date' => fake()->dateTimeBetween('-4 years', '-2 years')->format('Y-m-d'),
                 'issueorg' => fake()->words(2, true),
                 'description' => fake()->sentence(),
@@ -70,7 +70,7 @@ class TrainingsOrExam extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '4',
+                'idacct' => '4',
                 'date' => fake()->dateTimeBetween('-4 years', '-2 years')->format('Y-m-d'),
                 'issueorg' => fake()->words(2, true),
                 'description' => fake()->sentence(),
@@ -81,7 +81,7 @@ class TrainingsOrExam extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '5',
+                'idacct' => '5',
                 'date' => fake()->dateTimeBetween('-4 years', '-2 years')->format('Y-m-d'),
                 'issueorg' => fake()->words(2, true),
                 'description' => fake()->sentence(),
@@ -92,7 +92,7 @@ class TrainingsOrExam extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '5',
+                'idacct' => '5',
                 'date' => fake()->dateTimeBetween('-4 years', '-2 years')->format('Y-m-d'),
                 'issueorg' => fake()->words(2, true),
                 'description' => fake()->sentence(),
@@ -103,7 +103,7 @@ class TrainingsOrExam extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '6',
+                'idacct' => '6',
                 'date' => fake()->dateTimeBetween('-4 years', '-2 years')->format('Y-m-d'),
                 'issueorg' => fake()->words(2, true),
                 'description' => fake()->sentence(),
@@ -114,7 +114,7 @@ class TrainingsOrExam extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '6',
+                'idacct' => '6',
                 'date' => fake()->dateTimeBetween('-4 years', '-2 years')->format('Y-m-d'),
                 'issueorg' => fake()->words(2, true),
                 'description' => fake()->sentence(),
@@ -125,7 +125,7 @@ class TrainingsOrExam extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '7',
+                'idacct' => '7',
                 'date' => fake()->dateTimeBetween('-4 years', '-2 years')->format('Y-m-d'),
                 'issueorg' => fake()->words(2, true),
                 'description' => fake()->sentence(),
@@ -136,7 +136,7 @@ class TrainingsOrExam extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '7',
+                'idacct' => '7',
                 'date' => fake()->dateTimeBetween('-4 years', '-2 years')->format('Y-m-d'),
                 'issueorg' => fake()->words(2, true),
                 'description' => fake()->sentence(),
@@ -147,7 +147,7 @@ class TrainingsOrExam extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '8',
+                'idacct' => '8',
                 'date' => fake()->dateTimeBetween('-4 years', '-2 years')->format('Y-m-d'),
                 'issueorg' => fake()->words(2, true),
                 'description' => fake()->sentence(),
@@ -158,7 +158,7 @@ class TrainingsOrExam extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '8',
+                'idacct' => '8',
                 'date' => fake()->dateTimeBetween('-4 years', '-2 years')->format('Y-m-d'),
                 'issueorg' => fake()->words(2, true),
                 'description' => fake()->sentence(),
@@ -169,7 +169,7 @@ class TrainingsOrExam extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '9',
+                'idacct' => '9',
                 'date' => fake()->dateTimeBetween('-4 years', '-2 years')->format('Y-m-d'),
                 'issueorg' => fake()->words(2, true),
                 'description' => fake()->sentence(),
@@ -180,7 +180,7 @@ class TrainingsOrExam extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '9',
+                'idacct' => '9',
                 'date' => fake()->dateTimeBetween('-4 years', '-2 years')->format('Y-m-d'),
                 'issueorg' => fake()->words(2, true),
                 'description' => fake()->sentence(),
@@ -191,7 +191,7 @@ class TrainingsOrExam extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '10',
+                'idacct' => '10',
                 'date' => fake()->dateTimeBetween('-4 years', '-2 years')->format('Y-m-d'),
                 'issueorg' => fake()->words(2, true),
                 'description' => fake()->sentence(),
@@ -202,7 +202,7 @@ class TrainingsOrExam extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '10',
+                'idacct' => '10',
                 'date' => fake()->dateTimeBetween('-4 years', '-2 years')->format('Y-m-d'),
                 'issueorg' => fake()->words(2, true),
                 'description' => fake()->sentence(),
@@ -213,7 +213,7 @@ class TrainingsOrExam extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '11',
+                'idacct' => '11',
                 'date' => fake()->dateTimeBetween('-4 years', '-2 years')->format('Y-m-d'),
                 'issueorg' => fake()->words(2, true),
                 'description' => fake()->sentence(),
@@ -224,7 +224,7 @@ class TrainingsOrExam extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '11',
+                'idacct' => '11',
                 'date' => fake()->dateTimeBetween('-4 years', '-2 years')->format('Y-m-d'),
                 'issueorg' => fake()->words(2, true),
                 'description' => fake()->sentence(),
@@ -235,7 +235,7 @@ class TrainingsOrExam extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '12',
+                'idacct' => '12',
                 'date' => fake()->dateTimeBetween('-4 years', '-2 years')->format('Y-m-d'),
                 'issueorg' => fake()->words(2, true),
                 'description' => fake()->sentence(),
@@ -246,7 +246,7 @@ class TrainingsOrExam extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '12',
+                'idacct' => '12',
                 'date' => fake()->dateTimeBetween('-4 years', '-2 years')->format('Y-m-d'),
                 'issueorg' => fake()->words(2, true),
                 'description' => fake()->sentence(),
@@ -257,7 +257,7 @@ class TrainingsOrExam extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '13',
+                'idacct' => '13',
                 'date' => fake()->dateTimeBetween('-4 years', '-2 years')->format('Y-m-d'),
                 'issueorg' => fake()->words(2, true),
                 'description' => fake()->sentence(),
@@ -268,7 +268,7 @@ class TrainingsOrExam extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '13',
+                'idacct' => '13',
                 'date' => fake()->dateTimeBetween('-4 years', '-2 years')->format('Y-m-d'),
                 'issueorg' => fake()->words(2, true),
                 'description' => fake()->sentence(),
@@ -279,7 +279,7 @@ class TrainingsOrExam extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '14',
+                'idacct' => '14',
                 'date' => fake()->dateTimeBetween('-4 years', '-2 years')->format('Y-m-d'),
                 'issueorg' => fake()->words(2, true),
                 'description' => fake()->sentence(),
@@ -290,7 +290,7 @@ class TrainingsOrExam extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '14',
+                'idacct' => '14',
                 'date' => fake()->dateTimeBetween('-4 years', '-2 years')->format('Y-m-d'),
                 'issueorg' => fake()->words(2, true),
                 'description' => fake()->sentence(),
@@ -301,7 +301,7 @@ class TrainingsOrExam extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '15',
+                'idacct' => '15',
                 'date' => fake()->dateTimeBetween('-4 years', '-2 years')->format('Y-m-d'),
                 'issueorg' => fake()->words(2, true),
                 'description' => fake()->sentence(),
@@ -312,7 +312,7 @@ class TrainingsOrExam extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '15',
+                'idacct' => '15',
                 'date' => fake()->dateTimeBetween('-4 years', '-2 years')->format('Y-m-d'),
                 'issueorg' => fake()->words(2, true),
                 'description' => fake()->sentence(),
@@ -323,7 +323,7 @@ class TrainingsOrExam extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '16',
+                'idacct' => '16',
                 'date' => fake()->dateTimeBetween('-4 years', '-2 years')->format('Y-m-d'),
                 'issueorg' => fake()->words(2, true),
                 'description' => fake()->sentence(),
@@ -334,7 +334,7 @@ class TrainingsOrExam extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '16',
+                'idacct' => '16',
                 'date' => fake()->dateTimeBetween('-4 years', '-2 years')->format('Y-m-d'),
                 'issueorg' => fake()->words(2, true),
                 'description' => fake()->sentence(),
@@ -345,7 +345,7 @@ class TrainingsOrExam extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '17',
+                'idacct' => '17',
                 'date' => fake()->dateTimeBetween('-4 years', '-2 years')->format('Y-m-d'),
                 'issueorg' => fake()->words(2, true),
                 'description' => fake()->sentence(),
@@ -356,7 +356,7 @@ class TrainingsOrExam extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '17',
+                'idacct' => '17',
                 'date' => fake()->dateTimeBetween('-4 years', '-2 years')->format('Y-m-d'),
                 'issueorg' => fake()->words(2, true),
                 'description' => fake()->sentence(),
@@ -367,7 +367,7 @@ class TrainingsOrExam extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '18',
+                'idacct' => '18',
                 'date' => fake()->dateTimeBetween('-4 years', '-2 years')->format('Y-m-d'),
                 'issueorg' => fake()->words(2, true),
                 'description' => fake()->sentence(),
@@ -378,7 +378,7 @@ class TrainingsOrExam extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '18',
+                'idacct' => '18',
                 'date' => fake()->dateTimeBetween('-4 years', '-2 years')->format('Y-m-d'),
                 'issueorg' => fake()->words(2, true),
                 'description' => fake()->sentence(),
@@ -389,7 +389,7 @@ class TrainingsOrExam extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '18',
+                'idacct' => '18',
                 'date' => fake()->dateTimeBetween('-4 years', '-2 years')->format('Y-m-d'),
                 'issueorg' => fake()->words(2, true),
                 'description' => fake()->sentence(),
@@ -400,7 +400,7 @@ class TrainingsOrExam extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '18',
+                'idacct' => '18',
                 'date' => fake()->dateTimeBetween('-4 years', '-2 years')->format('Y-m-d'),
                 'issueorg' => fake()->words(2, true),
                 'description' => fake()->sentence(),
@@ -411,7 +411,7 @@ class TrainingsOrExam extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '19',
+                'idacct' => '19',
                 'date' => fake()->dateTimeBetween('-4 years', '-2 years')->format('Y-m-d'),
                 'issueorg' => fake()->words(2, true),
                 'description' => fake()->sentence(),
@@ -422,7 +422,7 @@ class TrainingsOrExam extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '19',
+                'idacct' => '19',
                 'date' => fake()->dateTimeBetween('-4 years', '-2 years')->format('Y-m-d'),
                 'issueorg' => fake()->words(2, true),
                 'description' => fake()->sentence(),
@@ -433,7 +433,7 @@ class TrainingsOrExam extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '20',
+                'idacct' => '20',
                 'date' => fake()->dateTimeBetween('-4 years', '-2 years')->format('Y-m-d'),
                 'issueorg' => fake()->words(2, true),
                 'description' => fake()->sentence(),
@@ -444,7 +444,7 @@ class TrainingsOrExam extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '20',
+                'idacct' => '20',
                 'date' => fake()->dateTimeBetween('-4 years', '-2 years')->format('Y-m-d'),
                 'issueorg' => fake()->words(2, true),
                 'description' => fake()->sentence(),
@@ -455,7 +455,7 @@ class TrainingsOrExam extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '21',
+                'idacct' => '21',
                 'date' => fake()->dateTimeBetween('-4 years', '-2 years')->format('Y-m-d'),
                 'issueorg' => fake()->words(2, true),
                 'description' => fake()->sentence(),
@@ -466,7 +466,7 @@ class TrainingsOrExam extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '21',
+                'idacct' => '21',
                 'date' => fake()->dateTimeBetween('-4 years', '-2 years')->format('Y-m-d'),
                 'issueorg' => fake()->words(2, true),
                 'description' => fake()->sentence(),
@@ -477,7 +477,7 @@ class TrainingsOrExam extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '22',
+                'idacct' => '22',
                 'date' => fake()->dateTimeBetween('-4 years', '-2 years')->format('Y-m-d'),
                 'issueorg' => fake()->words(2, true),
                 'description' => fake()->sentence(),
@@ -488,7 +488,7 @@ class TrainingsOrExam extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '22',
+                'idacct' => '22',
                 'date' => fake()->dateTimeBetween('-4 years', '-2 years')->format('Y-m-d'),
                 'issueorg' => fake()->words(2, true),
                 'description' => fake()->sentence(),

@@ -8,8 +8,6 @@ use App\Models\SchoolBackground;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
-use function PHPUnit\Framework\isNull;
-
 class EducAttainController extends Controller
 {
     public function index(Request $request) {
@@ -19,28 +17,26 @@ class EducAttainController extends Controller
         $school = $request->input('school');
         $entries = $request->input('entries', 10);
 
-        $seletedColumns = ['id', 'empid', 'fullname', 'status', 'unit_id', 'pos_id', 'site'];
+        $selectedColumns = ['a.id', 'a.empid', 'a.fullname', 'a.status'];
 
-        $query = DB::table('vw_users_details')
-                    ->select($seletedColumns)
-                    ->where('id', '!=', 1)
-                    ->orderBy('fullname', 'asc')
-                    ->whereExists(function ($subquery) use ($school) {
-                        $subquery->select(DB::raw(1))
-                                 ->from('educational')
-                                 ->whereColumn('educational.userid', 'vw_users_details.id');
-                                    if (isset($school)) {
-                                        $subquery->where('educational.school', 'like', "%{$school}%");
-                                    }
-                    });
+        $query = DB::table('vw_accounts_details AS a')
+                ->select($selectedColumns)
+                ->leftJoin('educational AS b', 'a.id', '=', 'b.idacct')
+                ->where('a.id', '!=', 1)
+                ->groupBy('a.id')
+                ->orderBy('a.id', 'asc');
+
         if (isset($id)) {
-            $query->where('id', $id);
+            $query->where('a.id', $id);
         }
         if (isset($position)) {
-            $query->where('pos_id', $position);
+            $query->where('a.pos_id', $position);
         }
         if (isset($unit)) {
-            $query->where('unit_id', $unit);
+            $query->where('a.unit_id', $unit);
+        }
+        if (!empty($school)) {
+            $query->where('b.school', 'LIKE', '%'.$school.'%');
         }
 
         $educattain = $query->paginate($entries);
@@ -79,10 +75,9 @@ class EducAttainController extends Controller
         $filter['employees'] = GlobalController::getFilterEmployees();
 
         return response()->json([
-            'list' => $educattain->total(),
             'educattain' => $educattain,
             'filter' => $filter,
-            'column' => count($seletedColumns),
+            'column' => count($selectedColumns),
             'sitenameList' => $sitenameList,
         ]);
     }

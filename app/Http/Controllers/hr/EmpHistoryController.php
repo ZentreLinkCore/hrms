@@ -20,14 +20,14 @@ class EmpHistoryController extends Controller
 
         $seletedColumns = ['id', 'empid', 'fullname', 'idlvl'];
 
-        $query = DB::table('vw_users_details')
+        $query = DB::table('vw_accounts_details')
                     ->select($seletedColumns)
                     ->where('id', '!=', 1)
                     ->orderBy('fullname', 'asc')
                     ->whereExists(function ($subquery) use ($company, $prev_position) {
                         $subquery->select(DB::raw(1))
                                  ->from('work_experience')
-                                 ->whereColumn('work_experience.userid', 'vw_users_details.id');
+                                 ->whereColumn('work_experience.idacct', 'vw_accounts_details.id');
                                     if (isset($company)) {
                                         $subquery->where('work_experience.company', 'like', "%{$company}%");
                                     }

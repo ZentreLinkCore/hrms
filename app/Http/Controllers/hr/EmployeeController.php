@@ -7,7 +7,7 @@ use App\Http\Controllers\global\GlobalController;
 use App\Models\AccountJob;
 use App\Models\SchoolBackground;
 use App\Models\Unit;
-use App\Models\User;
+use App\Models\Account;
 use App\Models\WorkExperience;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -24,8 +24,8 @@ class EmployeeController extends Controller
 
         $accesstype = !empty($request->input('accesstype')) ? $request->input('accesstype') : 1;
 
-        $query = DB::table('vw_users_details')
-                  ->select('access_type', 'profile', 'empid', 'fullname', 'email', 'pos_id', 'contact_number', 'status')
+        $query = DB::table('vw_accounts_details')
+                  ->select('access_type', 'profile', 'empid', 'fullname', 'email', 'pos_id', 'contact_number', 'gender', 'status')
                   ->where('id', '!=', 1)
                   ->where('status', $accesstype);
 
@@ -69,11 +69,11 @@ class EmployeeController extends Controller
     }
 
     public function getEmployeeDetails(Request $request){
-        $employee = DB::table('vw_users_details')
+        $employee = DB::table('vw_accounts_details')
                     ->select('id','empid', 'fname','lname','mname','suffix','nickname','salutation','profile','gender','bdate','birth_place','civil_status',
                              'dependents', 'spouse', 'nationality', 'religion', 'bloodtype', 'height_ft', 'height_inch', 'weight',
                              'addr_street', 'addr_area', 'addr_city', 'addr_prov', 'addr_code', 'address',
-                             'per_street', 'per_area', 'per_city', 'per_prov', 'per_code', 'addr_flag',
+                             'per_street', 'per_area', 'per_city', 'per_prov', 'per_code', 'addr_flag', 'salary',
                              'email', 'contact_number', 'emergency_name', 'emergency_number', 'unit_id', 'pos_id', 'emptype_id', 
                              'laborid', 'idlvl', 'wshift_id', 'wshifttype_id', 'hire_date', 'regular_date', 'separation_date', 'access_type_id', 'access_type', 'site', 'status',
                              'tin_no', 'tin_date', 'sss_no', 'sss_date', 'philhealth_no', 'philhealth_date', 'hdmf_no', 'pag_ibig_date', 'bank_acc_no', 'bankid', 'passport', 'driver_licence', 'prc_licence')
@@ -88,6 +88,10 @@ class EmployeeController extends Controller
             $employee->status_str = 'inactive';
         } else {
             $employee->status_str = 'resign';
+        }
+
+        if(!empty($employee->salary)){
+            $employee->salary = substr(Hash::make($employee->salary), 0, 10);
         }
 
         if(isset($employee->id)){
@@ -202,7 +206,7 @@ class EmployeeController extends Controller
         $emptype = $request->input('emptype');
         $entries = $request->input('entries', 10);
 
-        $query = DB::table('vw_users_details')
+        $query = DB::table('vw_accounts_details')
                 ->select('empid', 'lname', 'fname', 'mname', 'contact_number', 'status', 'idlvl', 'gender', 'pos_id', 'hire_date', 'regular_date',
                         'separation_date', 'unit_id', 'years_of_service', 'tin_no', 'sss_no', 'philhealth_no', 'hdmf_no', 'bank_acc_no', 'emptype_id', 'status')
                 ->where('id', '!=', 1)
@@ -275,8 +279,8 @@ class EmployeeController extends Controller
     }
 
     public function getHead(Request $request){
-        $head = Unit::selectRaw("CONCAT(users.fname, ' ', users.lname) as head")
-                    ->leftJoin('users', 'units.idhead', '=', 'users.id')
+        $head = Unit::selectRaw("CONCAT(accounts.fname, ' ', accounts.lname) as head")
+                    ->leftJoin('accounts', 'units.idhead', '=', 'accounts.id')
                     ->where('units.id', $request->id)
                     ->first();
         return response()->json($head);
@@ -304,11 +308,11 @@ class EmployeeController extends Controller
 
             $file->move(public_path($path), $filename);
 
-            $user = User::where('empid', $empid)->first();
+            $account = Account::where('empid', $empid)->first();
 
-            if ($user) {
-                $user->pic = $filename;
-                $user->save();
+            if ($account) {
+                $account->pic = $filename;
+                $account->save();
                 
                 return response()->json(['success' => true, 'filename' => $filename], 200);
             } else {
@@ -321,16 +325,16 @@ class EmployeeController extends Controller
 
     public function updateEmployee(Request $request){
         if(isset($request->status) && $request->status == 3){
-           $status = User::where('id', $request->id)->update(['status' => $request->status]);
+           $status = Account::where('id', $request->id)->update(['status' => $request->status]);
            if($status){
-                AccountJob::where('userid', $request->id)->update(['sdate' => $request->sdate]);
+                AccountJob::where('idacct', $request->id)->update(['sdate' => $request->sdate]);
            }
         }
 
         if($request->currentTab === 'personal'){
             $validator = Validator::make($request->all(), [
-                'email' => ['required', 'email', Rule::unique('users', 'email')->ignore($request->id),],
-                'empid' => ['required', 'string', Rule::unique('users', 'empid')->ignore($request->id),],
+                'email' => ['required', 'email', Rule::unique('accounts', 'email')->ignore($request->id),],
+                'empid' => ['required', 'string', Rule::unique('accounts', 'empid')->ignore($request->id),],
             ]);
 
             if($validator->fails()){
@@ -338,7 +342,7 @@ class EmployeeController extends Controller
                     'validation_errors'=>$validator->messages(),
                 ], 422);
             }else{
-                User::where('id', $request->id)->update(
+                Account::where('id', $request->id)->update(
                     [
                         'empid' => $request->empid, 
                         'fname' => $request->fname, 
@@ -380,13 +384,13 @@ class EmployeeController extends Controller
                 );
 
                 if($request->status !== 3){
-                    AccountJob::where('userid', $request->id)->update(['sdate' => null]);
+                    AccountJob::where('idacct', $request->id)->update(['sdate' => null]);
                 }
             }
         }
 
         if($request->currentTab === 'assignment'){
-            AccountJob::where('userid', $request->id)->update(
+            AccountJob::where('idacct', $request->id)->update(
                 [
                     'unitid' => $request->unit_id,
                     'posid' => $request->pos_id,
@@ -404,7 +408,7 @@ class EmployeeController extends Controller
         }
 
         if($request->currentTab === 'id_numbers'){
-            User::where('id', $request->id)->update(
+            Account::where('id', $request->id)->update(
                 [
                     'tin'               => $request->tin_no,
                     'sss'               => $request->sss_no,
@@ -428,5 +432,127 @@ class EmployeeController extends Controller
             'tab' => $request->currentTab,
             'message' => 'Upadated Successfully',
         ], 200);
+    }
+
+    public function showSalary(Request $request){
+        $account = AccountJob::select('salary')->where('idacct', $request->idacct)->first();
+
+        if (empty($account->salary)) {
+            return response()->json([
+                'status' => 422,
+                'message' => 'Salary is empty',
+            ], 422);
+        }
+
+        $hashedSalary = Hash::make('admin123');
+        if(isset($account->salary) && !Hash::check($request->password, $hashedSalary)) {
+            $response = response()->json([
+                'message' => 'Unauthorized Access',
+            ], 422);
+        }else{
+            $response = response()->json([
+                'salary' => $account->salary,
+                'message' => 'Access granted.',
+            ], 200);
+        }
+
+        return $response;
+    }
+
+    public function deleteBackground(Request $request){
+        $response = response()->json([
+            'status' => 422,
+            'message' => 'Item not found',
+        ], 422);
+
+        if(!empty($request->type) && isset($request->ids)){
+            if($request->type == 'education'){
+                SchoolBackground::where('id', $request->ids)->delete();
+            }
+            if($request->type == 'experience'){
+                WorkExperience::where('id', $request->ids)->delete();
+            }
+
+
+            $response = response()->json([
+                'status' => 200,
+                'message' => 'Deleted Successfully',
+            ], 200);
+
+        }
+
+        return $response;
+    }
+    
+    public function submitEducation(Request $request){
+        
+        $response = response()->json([
+            'message'=> 'Request data is empty',
+        ], 422);
+
+        if(is_array($request->data)){
+            foreach ($request->data as $item) {
+                if (isset($item['id'])) {      
+                    SchoolBackground::where('id', $item['id'])->update([
+                        'from' => $item['from'],
+                        'to' => $item['to'],
+                        'lvl' => $item['lvl'],
+                        'school' => $item['school']
+                    ]);
+                } else {
+                    SchoolBackground::create([
+                        'idacct'=>$request->idacct,
+                        'from'=>$item['from'],
+                        'to'=>$item['to'],
+                        'lvl'=>$item['lvl'],
+                        'school'=>$item['school']
+                    ]);
+                }
+            }   
+            
+             $response = response()->json([
+                'message'=> 'Your data has been saved successfully',
+            ], 200);
+        }
+
+        
+        return $response;
+    }
+
+    public function submitExperience(Request $request){
+        
+        $response = response()->json([
+            'message'=> 'Request data is empty',
+        ], 422);
+
+        if(is_array($request->data)){
+            foreach ($request->data as $item) {
+                if (isset($item['id'])) {      
+                    WorkExperience::where('id', $item['id'])->update([
+                        'from' => $item['from'],
+                        'to' => $item['to'],
+                        'company' => $item['company'],
+                        'address' => $item['address'],
+                        'position' => $item['position'],
+                    ]);
+                } else {
+                    WorkExperience::create([
+                        'idacct'=>$request->idacct,
+                        'from'=>$item['from'],
+                        'to'=>$item['to'],
+                        'company'=>$item['company'],
+                        'address' => $item['address'],
+                        'position' => $item['position'],
+                    ]);
+                }
+            }   
+            
+             $response = response()->json([
+                'message'=> 'Your data has been saved successfully',
+            ], 200);
+        }
+
+        
+        return $response;
     }
 }

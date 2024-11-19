@@ -12,7 +12,7 @@ class DisciplinaryActionModel extends Model
     protected $table = 'accountdiscipaction';
 
     protected $fillable = [
-        'userid',
+        'idacct',
         'discip_action',
         'penalty',
         'sdate',
@@ -20,12 +20,12 @@ class DisciplinaryActionModel extends Model
     ];
 
     public static function discipaction($id) {
-        $discipaction = self::where('userid', $id)->get();
+        $discipaction = self::where('idacct', $id)->get();
 
         $data = [];
         foreach($discipaction as $item) {
             $data[] = array(
-                'userid' => $item->userid,
+                'idacct' => $item->idacct,
                 'discip_action' => $item->discip_action,
                 'penalty' => $item->penalty,
                 'sdate' => $item->sdate,

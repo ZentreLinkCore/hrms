@@ -15,7 +15,7 @@ class EmploymentHistory extends Seeder
     {
         DB::table('work_experience')->insert([
             [
-                'userid' => '2',
+                'idacct' => '2',
                 'position' => fake()->jobTitle(),
                 'company' => fake()->company(),
                 'address' => fake()->address(),
@@ -25,7 +25,7 @@ class EmploymentHistory extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '2',
+                'idacct' => '2',
                 'position' => fake()->jobTitle(),
                 'company' => fake()->company(),
                 'address' => fake()->address(),
@@ -35,7 +35,7 @@ class EmploymentHistory extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '3',
+                'idacct' => '3',
                 'position' => fake()->jobTitle(),
                 'company' => fake()->company(),
                 'address' => fake()->address(),
@@ -45,7 +45,7 @@ class EmploymentHistory extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '3',
+                'idacct' => '3',
                 'position' => fake()->jobTitle(),
                 'company' => fake()->company(),
                 'address' => fake()->address(),
@@ -55,7 +55,7 @@ class EmploymentHistory extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '4',
+                'idacct' => '4',
                 'position' => fake()->jobTitle(),
                 'company' => fake()->company(),
                 'address' => fake()->address(),
@@ -65,7 +65,7 @@ class EmploymentHistory extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '4',
+                'idacct' => '4',
                 'position' => fake()->jobTitle(),
                 'company' => fake()->company(),
                 'address' => fake()->address(),
@@ -75,7 +75,7 @@ class EmploymentHistory extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '5',
+                'idacct' => '5',
                 'position' => fake()->jobTitle(),
                 'company' => fake()->company(),
                 'address' => fake()->address(),
@@ -85,7 +85,7 @@ class EmploymentHistory extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '5',
+                'idacct' => '5',
                 'position' => fake()->jobTitle(),
                 'company' => fake()->company(),
                 'address' => fake()->address(),
@@ -95,7 +95,7 @@ class EmploymentHistory extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '6',
+                'idacct' => '6',
                 'position' => fake()->jobTitle(),
                 'company' => fake()->company(),
                 'address' => fake()->address(),
@@ -105,7 +105,7 @@ class EmploymentHistory extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '6',
+                'idacct' => '6',
                 'position' => fake()->jobTitle(),
                 'company' => fake()->company(),
                 'address' => fake()->address(),
@@ -115,7 +115,7 @@ class EmploymentHistory extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '7',
+                'idacct' => '7',
                 'position' => fake()->jobTitle(),
                 'company' => fake()->company(),
                 'address' => fake()->address(),
@@ -125,7 +125,7 @@ class EmploymentHistory extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '7',
+                'idacct' => '7',
                 'position' => fake()->jobTitle(),
                 'company' => fake()->company(),
                 'address' => fake()->address(),
@@ -135,7 +135,7 @@ class EmploymentHistory extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '8',
+                'idacct' => '8',
                 'position' => fake()->jobTitle(),
                 'company' => fake()->company(),
                 'address' => fake()->address(),
@@ -145,7 +145,7 @@ class EmploymentHistory extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '8',
+                'idacct' => '8',
                 'position' => fake()->jobTitle(),
                 'company' => fake()->company(),
                 'address' => fake()->address(),
@@ -155,7 +155,7 @@ class EmploymentHistory extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '9',
+                'idacct' => '9',
                 'position' => fake()->jobTitle(),
                 'company' => fake()->company(),
                 'address' => fake()->address(),
@@ -165,7 +165,7 @@ class EmploymentHistory extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '9',
+                'idacct' => '9',
                 'position' => fake()->jobTitle(),
                 'company' => fake()->company(),
                 'address' => fake()->address(),
@@ -175,7 +175,7 @@ class EmploymentHistory extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '10',
+                'idacct' => '10',
                 'position' => fake()->jobTitle(),
                 'company' => fake()->company(),
                 'address' => fake()->address(),
@@ -185,7 +185,7 @@ class EmploymentHistory extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '10',
+                'idacct' => '10',
                 'position' => fake()->jobTitle(),
                 'company' => fake()->company(),
                 'address' => fake()->address(),
@@ -195,7 +195,7 @@ class EmploymentHistory extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '11',
+                'idacct' => '11',
                 'position' => fake()->jobTitle(),
                 'company' => fake()->company(),
                 'address' => fake()->address(),
@@ -205,7 +205,7 @@ class EmploymentHistory extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '11',
+                'idacct' => '11',
                 'position' => fake()->jobTitle(),
                 'company' => fake()->company(),
                 'address' => fake()->address(),
@@ -215,7 +215,7 @@ class EmploymentHistory extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '12',
+                'idacct' => '12',
                 'position' => fake()->jobTitle(),
                 'company' => fake()->company(),
                 'address' => fake()->address(),
@@ -225,7 +225,7 @@ class EmploymentHistory extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'userid' => '12',
+                'idacct' => '12',
                 'position' => fake()->jobTitle(),
                 'company' => fake()->company(),
                 'address' => fake()->address(),

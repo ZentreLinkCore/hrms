@@ -4,7 +4,7 @@
 
 <template>
     <div class="page-content">
-        <Spinner :isVisible="isLoading"/>
+        <Spinner :isVisible="isSpinner"/>
         <nav class="page-breadcrumb">
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="#">Pages</a></li>
@@ -94,6 +94,7 @@
 
                 <div class="card">
                     <!-- Personal Details -->
+                    <Loading :isVisible="isLoading" v-if="isLoadingFormSetup === 'info'"/>
                     <div v-if="currentTab === 'personal'" class="tab-content p-4">
                         <div class="tab-pane active show" id="team-tab" role="tabpanel">
                             <div class="row">
@@ -119,243 +120,227 @@
                                             </div>
                                             <div class="col-md-3 mb-2">
                                                 <div class="form-group">
-                                                    <label for="empid" class="form-label">Empid<span class="text-danger"> *</span></label>
+                                                    <label class="form-label">Empid<span class="text-danger"> *</span></label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.empid || 'N/A' }}</p>
-                                                    <input v-else
-                                                        type="text" 
+                                                    <InputMask v-else 
                                                         v-model="edit.empid" 
-                                                        :class="{'is-invalid': error.empid, 'inline-bottom': true}" 
-                                                        class="form-control" 
-                                                        v-mask="'#####'"
-                                                        placeholder="Enter Employee ID" 
-                                                        v-validate="{ required: 'Empid is required', length: 5 }"
-                                                        @input="clearError('empid')"
-                                                    />
-                                                    <span v-if="!edit.empid" class="error-message text-danger">{{ error.empid }}</span>
+                                                        :class="[`form-control inline-bottom ${error.empid ? 'is-invalid-value' :'' }`]"
+                                                        mask="99999" 
+                                                        placeholder="#####" 
+                                                        @complete="clearError('empid')" />
+                                                    <span v-if="error.empid" class="error-message text-danger">Empid is Required</span>
                                                 </div>
                                             </div>
                                             <div class="col-md-3 mb-2">
                                                 <div class="form-group">
-                                                    <label for="fname" class="form-label">Employee Status<span class="text-danger"> *</span></label>
+                                                    <label class="form-label">Employee Status<span class="text-danger"> *</span></label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" style="text-transform: capitalize;" v-if="isDisabled.personal">{{ edit.status_str || 'N/A' }}</p>
-                                                    <Select v-else
+                                                    <CSelect v-else 
                                                         v-model="edit.status"
                                                         :options="[{value:1, label:'Active'},{value:2, label:'Inactive'},{value:3, label:'Resign'}]"
                                                         :placeholder="'Select Employee Status'"
                                                         :validate="error.status"
                                                         @change="updateStatus()"
-                                                        @clear-error="clearError('status')"
-                                                    />
+                                                        @clear-error="clearError('status')" />
                                                 </div>
                                             </div>
                                             <div class="col-md-3 mb-2">
                                                 <div class="form-group">
-                                                    <label for="fname" class="form-label">Account Type<span class="text-danger"> *</span></label>
+                                                    <label class="form-label">Account Type<span class="text-danger"> *</span></label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.access_type || 'N/A' }}</p>                                                    
-                                                    <Select v-else
+                                                    <CSelect v-else
                                                         v-model="edit.access_type_id"
                                                         :options="options.acctype"
                                                         :placeholder="'Select Account Type'"
                                                         :validate="error.access_type_id"
-                                                        @clear-error="clearError('access_type_id')"
-                                                    />
+                                                        @clear-error="clearError('access_type_id')" />
                                                     <span v-if="error.access_type_id" class='text-danger error-message'>{{ error.access_type_id }}</span>
                                                 </div>
                                             </div>
                                             <div class="col-md-3 mb-2">
                                                 <div class="form-group">
-                                                    <label for="fname" class="form-label">Salutation<span class="text-danger"> *</span></label>
+                                                    <label class="form-label">Salutation<span class="text-danger"> *</span></label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.salutation || 'N/A' }}</p>
-                                                    <Select v-else
+                                                    <CSelect v-else
                                                         v-model="edit.salutation"
                                                         :options="['Mr.', 'Ms.', 'Dr.', 'Engr.', 'Attr.', 'Hon.', 'Sec.']"
                                                         :placeholder="'Select Salutation'"
                                                         :validate="error.salutation"
-                                                        @clear-error="clearError('salutation')"
-                                                    />
+                                                        @clear-error="clearError('salutation')" />
                                                 </div>
                                             </div>
                                             <div class="col-md-3 mb-2">
                                                 <div class="form-group">
-                                                    <label for="fname" class="form-label">Firstname<span class="text-danger"> *</span></label>
+                                                    <label class="form-label">Firstname<span class="text-danger"> *</span></label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.fname || 'N/A' }}</p>
                                                     <input type="text" v-else 
                                                         v-model="edit.fname" 
-                                                        :class="{'is-invalid': error.fname, 'inline-bottom': true}" 
+                                                        :class="{'is-invalid-value': error.fname, 'inline-bottom': true}" 
                                                         class="form-control"
                                                         placeholder="Enter Firstname"
-                                                        v-validate="{ required: 'Firstname is required' }"
                                                         @input="clearError('fname')"
                                                     />
+                                                    <span v-if="error.fname" class="error-message text-danger">Firstname is Required</span>
                                                 </div>
                                             </div>
                                             <div class="col-md-3 mb-2">
                                                 <div class="form-group">
-                                                    <label for="lname" class="form-label">Lastname<span class="text-danger"> *</span></label>
+                                                    <label class="form-label">Lastname<span class="text-danger"> *</span></label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.lname || 'N/A' }}</p>
                                                     <input type="text" v-else 
                                                         v-model="edit.lname" 
-                                                        :class="{'is-invalid': error.lname, 'inline-bottom': true}" 
+                                                        :class="{'is-invalid-value': error.lname, 'inline-bottom': true}" 
                                                         class="form-control"
                                                         placeholder="Enter Lastname"
-                                                        v-validate="{ required: 'Lastname is required' }"
                                                         @input="clearError('lname')"
                                                     />
+                                                    <span v-if="error.lname" class="error-message text-danger">Lastname is Required</span>
                                                 </div>
                                             </div>
                                             <div class="col-md-3 mb-2">
                                                 <div class="form-group">
-                                                    <label for="mname" class="form-label">Middlename</label>
+                                                    <label class="form-label">Middlename</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.mname || 'N/A' }}</p>
                                                     <input type="text" v-model="edit.mname" class="form-control inline-bottom" v-else placeholder="Middlename">
                                                 </div>
                                             </div>
                                             <div class="col-md-3 mb-2">
                                                 <div class="form-group">
-                                                    <label for="Suffix" class="form-label">Suffix</label>
+                                                    <label class="form-label">Suffix</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.suffix || 'N/A' }}</p>
-                                                    <Select v-else
+                                                    <CSelect v-else
                                                         :options="['Jr.','Sr.','III','IV','V']"
                                                         v-model="edit.suffix"
-                                                        :placeholder="'Select Suffix'"
-                                                    />
+                                                        :placeholder="'Select Suffix'" />
                                                 </div>
                                             </div>
                                             <div class="col-md-3 mb-2">
                                                 <div class="form-group">
-                                                    <label for="mname" class="form-label">Nickname</label>
+                                                    <label class="form-label">Nickname</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.nickname || 'N/A' }}</p>
                                                     <input type="text" v-model="edit.nickname" class="form-control inline-bottom" v-else placeholder="Nickname">
                                                 </div>
                                             </div>
                                             <div class="col-md-3 mb-2">
                                                 <div class="form-group">
-                                                    <label for="Gender" class="form-label">Gender<span class="text-danger"> *</span></label>
+                                                    <label class="form-label">Gender<span class="text-danger"> *</span></label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.gender || 'N/A' }}</p>
-                                                    <Select v-else
+                                                    <CSelect v-else
                                                         v-model="edit.gender"
                                                         :options="['Male','Female']"
                                                         :placeholder="'Select Gender'"
                                                         :validate="error.gender"
-                                                        @clear-error="clearError('gender')"
-                                                    />
+                                                        @clear-error="clearError('gender')" />
                                                 </div>
                                             </div>
                                             <div class="col-md-3 mb-2">
                                                 <div class="form-group">
-                                                    <label for="mname" class="form-label">Birthday<span class="text-danger"> *</span></label>
+                                                    <label class="form-label">Birthday<span class="text-danger"> *</span></label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.bdate || 'N/A' }}</p>
-                                                    <DatePicker v-else style="width: 100% !important;"
-                                                        v-model="edit.bdate"
-                                                        dateFormat="yy-mm-dd"
-                                                        :inputClass="[`form-control inline-bottom ${!edit.bdate ? 'is-invalid' :'' }`]"
-                                                        :invalid="!edit.bdate"
+                                                    <v-date-picker v-else style="width: 100% !important;"
+                                                        v-model:value="edit.bdate"
+                                                        format="YYYY-MM-DD"
+                                                        valueType="format"
+                                                        placeholder="Select From"
+                                                        :inputClass="[`form-control inline-bottom ${error.bdate ? 'is-invalid-value' :'' }`]"
+                                                        @change="clearError('bdate')"
                                                     />
-                                                    <span v-if="!edit.bdate" class='text-danger error-message'>Birthday is Required</span>
+                                                    <span v-if="error.bdate" class='text-danger error-message'>Birthday is Required</span>
                                                 </div>
                                             </div>
                                             <div class="col-md-3 mb-2">
                                                 <div class="form-group">
-                                                    <label for="mname" class="form-label">Age</label>
+                                                    <label class="form-label">Age</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ computedAge }}</p>
                                                     <input type="text" class="form-control inline-bottom" :value="computedAge" disabled v-else placeholder="Age">
                                                 </div>
                                             </div>
                                             <div class="col-md-6 mb-2">
                                                 <div class="form-group">
-                                                    <label for="mname" class="form-label">Birth Place</label>
+                                                    <label class="form-label">Birth Place</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal" disabled>Danao City Hospital</p>
                                                     <input type="text" v-model="edit.birth_place" class="form-control inline-bottom" v-else placeholder="Birth Place">
                                                 </div>
                                             </div>
                                             <div class="col-md-3 mb-2">
                                                 <div class="form-group">
-                                                    <label for="Civil Status" class="form-label">Civil Status<span class="text-danger"> *</span></label>
+                                                    <label class="form-label">Civil Status<span class="text-danger"> *</span></label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.civil_status || 'N/A' }}</p>
-                                                    <Select v-else
+                                                    <CSelect v-else
                                                         v-model="edit.civil_status"
                                                         :options="['Single','Married','Divorced','Separated','Widowed','Annulled']"
                                                         :placeholder="'Select Civil Status'"
                                                         :validate="error.civil_status"
-                                                        @clear-error="clearError('civil_status')"
-                                                    />
+                                                        @clear-error="clearError('civil_status')" />
                                                 </div>
                                             </div>
                                             <div class="col-md-3 mb-2">
                                                 <div class="form-group">
-                                                    <label for="mname" class="form-label">Dependents</label>
+                                                    <label class="form-label">Dependents</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.dependents || 'N/A' }}</p>
                                                     <input type="text" v-model="edit.dependents" class="form-control inline-bottom" v-else placeholder="Dependents">
                                                 </div>
                                             </div>
                                             <div class="col-md-4 mb-2">
                                                 <div class="form-group">
-                                                    <label for="mname" class="form-label">Spouse</label>
+                                                    <label class="form-label">Spouse</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.spouse || 'N/A' }}</p>
                                                     <input type="text" v-model="edit.spouse" class="form-control inline-bottom" v-else placeholder="Spouse">
                                                 </div>
                                             </div>
                                             <div class="col-md-4 mb-2">
                                                 <div class="form-group">
-                                                    <label for="Nationality" class="form-label">Nationality<span class="text-danger"> *</span></label>
+                                                    <label class="form-label">Nationality<span class="text-danger"> *</span></label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.nationality_name || 'N/A' }}</p>
-                                                    <Select v-else
+                                                    <CSelect v-else
                                                         v-model="edit.nationality"
                                                         :options="options.nationality"
                                                         :placeholder="'Select Nationality'"
                                                         :validate="error.nationality"
-                                                        @clear-error="clearError('nationality')"
-                                                    />
+                                                        @clear-error="clearError('nationality')" />
                                                 </div>
                                             </div>
                                             <div class="col-md-4 mb-2">
                                                 <div class="form-group">
-                                                    <label for="Religion" class="form-label">Religion<span class="text-danger"> *</span></label>
+                                                    <label class="form-label">Religion<span class="text-danger"> *</span></label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.religion || 'N/A' }}</p>
-                                                    <Select v-else
+                                                    <CSelect v-else
                                                         v-model="edit.religion"
                                                         :options="['Aglipayan','Born Again Christian','Baptism','Roman Catholic','Evangelical','Christian','Iglesia ni Cristo','Islam','Mormon','Protestant','Not Applicable']"
                                                         :placeholder="'Select Religion'"
                                                         :validate="error.religion"
-                                                        @clear-error="clearError('religion')"
-                                                    />
+                                                        @clear-error="clearError('religion')" />
                                                 </div>
                                             </div>
                                             <div class="col-md-4 mb-2">
                                                 <div class="form-group">
-                                                    <label for="mname" class="form-label">Blood Type</label>
+                                                    <label class="form-label">Blood Type</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.bloodtype || 'N/A' }}</p>
-                                                    <Select v-else
+                                                    <CSelect v-else
                                                         :options="['A','A+','A-','B','B+','B-','AB','AB+','AB-','O','O+','O-']"
                                                         v-model="edit.bloodtype"
-                                                        :placeholder="'Blood Type'"
-                                                        >
-                                                    </Select>
+                                                        :placeholder="'Blood Type'" />
                                                 </div>
                                             </div>
                                             <div class="col-md-4 mb-2">
                                                 <div class="form-group">
-                                                    <label for="mname" class="form-label">Height</label>
+                                                    <label class="form-label">Height</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.height || 'N/A' }}</p>
                                                     <div class="d-flex" v-else>
-                                                        <Select class="w-50 me-2"
+                                                        <CSelect class="w-50 me-2"
                                                             v-model="edit.height_ft"
                                                             :options="['1ft','2ft','3ft','4ft','5ft','6ft','7ft','8ft','9ft','10ft']"
-                                                            :placeholder="'--Ft--'"
-                                                            >
-                                                        </Select>
-                                                        <Select class="w-50"
+                                                            :placeholder="'--Ft--'" />
+                                                        <CSelect class="w-50"
                                                             v-model="edit.height_inch"
                                                             :options="['0inch','1inch','2inch','3inch','4inch','5inch','6inch','7inch','8inch','9inch','10inch','11inch']"
-                                                            :placeholder="'--In--'"
-                                                            >
-                                                        </Select>
+                                                            :placeholder="'--In--'" />
                                                     </div>
                                                 </div>
                                             </div>
                                             <div class="col-md-4 mb-2">
                                                 <div class="form-group">
-                                                    <label for="mname" class="form-label">Weight</label>
+                                                    <label class="form-label">Weight</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.weight || 'N/A' }}</p>
                                                     <input type="text" v-model="edit.weight" class="form-control inline-bottom" v-else placeholder="Weight">
                                                 </div>
@@ -363,7 +348,7 @@
                                             <h4 class="card-title mt-3">Contact Information</h4>
                                             <div class="col-md-12 mb-2" v-if="isDisabled.personal" disabled>
                                                 <div class="form-group">
-                                                    <label for="fname" class="form-label">Current Address<span class="text-danger"> *</span></label>
+                                                    <label class="form-label">Current Address<span class="text-danger"> *</span></label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border">{{ edit.address || 'N/A' }}</p>
                                                 </div>
                                             </div>
@@ -372,21 +357,21 @@
                                                     <p class="mb-2">Current Address</p>
                                                     <div :class="[field.class, 'mb-2']" v-for="(field, index) in current_address" :key="index">
                                                         <div class="form-group">
-                                                            <label :for="field.name" class="form-label">{{ field.label }}<span class="text-danger"> *</span></label>
+                                                            <label class="form-label">{{ field.label }}<span class="text-danger"> *</span></label>
                                                             <input type="text"
                                                                 v-model="edit[field.model]" 
-                                                                :class="{'is-invalid': error[field.model], 'inline-bottom': true}" 
+                                                                :class="{'is-invalid-value': error[field.model], 'inline-bottom': true}" 
                                                                 class="form-control"
                                                                 :placeholder="field.placeholder"
-                                                                v-validate="{ required: field.requiredMessage }"
                                                                 @input="clearError(field.model)"
                                                             />
+                                                            <span v-if="error[field.model]" class="error-message text-danger">{{ field.requiredMessage }}</span>
                                                         </div>
                                                     </div>
                                                     <div class="col-md-12 mb-2">
                                                         <div class="form-check">
-                                                            <input class="form-check-input" type="checkbox" id="address" v-model="addrFlag"/>
-                                                            <label class="form-check-label" for="address"> Same With Permanent Address </label>
+                                                            <input class="form-check-input" type="checkbox" id="address" v-model="addrFlag" @change="resetError(addrFlag)"/>
+                                                            <label class="form-check-label"> Same With Permanent Address </label>
                                                         </div>
                                                     </div>
                                                     <div class="col-md-12 mb-2" v-if="!addrFlag">
@@ -394,16 +379,16 @@
                                                         <div class="row">
                                                             <div :class="[field.class, 'mb-2']" v-for="(field, index) in permanent_address" :key="index">
                                                                 <div class="form-group">
-                                                                    <label :for="field.name" class="form-label">{{ field.label }}<span class="text-danger"> *</span></label>
+                                                                    <label class="form-label">{{ field.label }}<span class="text-danger"> *</span></label>
                                                                     <input type="text"
                                                                         :ref="(el) => { emptyFields[index] = el }"
                                                                         v-model="edit[field.model]" 
-                                                                        :class="{'is-invalid': error[field.model], 'inline-bottom': true}" 
+                                                                        :class="{'is-invalid-value': error[field.model], 'inline-bottom': true}" 
                                                                         class="form-control"
                                                                         :placeholder="field.placeholder"
-                                                                        v-validate="{ required: field.requiredMessage }"
                                                                         @input="clearError(field.model)"
                                                                     />
+                                                                    <span v-if="error[field.model]" class="error-message text-danger">{{ field.requiredMessage }}</span>
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -412,16 +397,15 @@
                                             </div>
                                             <div class="col-md-6 mb-2">
                                                 <div class="form-group">
-                                                    <label for="email" class="form-label">Email<span class="text-danger"> *</span></label>
+                                                    <label class="form-label">Email<span class="text-danger"> *</span></label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.email || 'N/A'}}</p>
                                                     <input v-else
                                                         type="text" 
                                                         name="name"
                                                         v-model="edit.email" 
-                                                        :class="{'is-invalid': error.email, 'inline-bottom': true}"
+                                                        :class="{'is-invalid-value': error.email, 'inline-bottom': true}"
                                                         class="form-control" 
                                                         placeholder="Enter Email Address" 
-                                                        v-validate="{ required: 'Email is required', email: true }"
                                                         @input="clearError('email')"
                                                     />
                                                     <span v-if="error.email" class="error-message text-danger">{{ error.email }}</span>
@@ -429,31 +413,27 @@
                                             </div>
                                             <div class="col-md-6 mb-2">
                                                 <div class="form-group">
-                                                    <label for="contact" class="form-label">Contact Number<span class="text-danger"> *</span></label>
+                                                    <label class="form-label">Contact Number<span class="text-danger"> *</span></label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.contact_number || 'N/A' }}</p>
-                                                    <input v-else
-                                                        type="text" 
-                                                        v-mask="'09#########'"
+                                                    <InputMask v-else 
                                                         v-model="edit.contact_number" 
-                                                        :class="{'is-invalid': error.contact_number, 'inline-bottom': true}" 
-                                                        class="form-control" 
-                                                        placeholder="09---------"
-                                                        v-validate="{ required: 'Contact Number is required' }"
-                                                        @input="clearError('contact_number')"
-                                                    />
-                                                    <small class="text-danger">{{ error.contact_number }}</small>
+                                                        :class="[`form-control inline-bottom ${error.contact_number ? 'is-invalid-value' :'' }`]"
+                                                        mask="99999999999" 
+                                                        placeholder="09123456789" 
+                                                        @complete="clearError('contact_number')" />
+                                                    <span v-if="error.contact_number" class="error-message text-danger">Contact Number is Required</span>
                                                 </div>
                                             </div>
                                             <div class="col-md-6 mb-2">
                                                 <div class="form-group">
-                                                    <label for="fname" class="form-label">Contact Person</label>
+                                                    <label class="form-label">Contact Person</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.emergency_name || 'N/A' }}</p>
                                                     <input type="text" v-model="edit.emergency_name" class="form-control inline-bottom" v-else>
                                                 </div>
                                             </div>
                                             <div class="col-md-6 mb-2">
                                                 <div class="form-group">
-                                                    <label for="emergency_contact" class="form-label">Emergency Contact No.</label>
+                                                    <label class="form-label">Emergency Contact No.</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.personal">{{ edit.emergency_number || 'N/A' }}</p>
                                                     <input type="text" v-model="edit.emergency_number" class="form-control inline-bottom" v-else placeholder="Emergency Contact No.">
                                                 </div>
@@ -493,166 +473,164 @@
                                 <div class="row">
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="tin" class="form-label">TIN<span class="text-danger"> *</span></label>
+                                            <label class="form-label">TIN<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.id_numbers">{{ edit.tin_no || 'N/A' }}</p>
-                                            <input type="text" v-else 
+                                            <InputMask v-else 
                                                 v-model="edit.tin_no" 
-                                                class="form-control inline-bottom"
-                                                placeholder="000-000-000"
-                                                v-mask="'###-###-###'"
-                                                v-validate="{ required: 'TIN Number is required' }"
-                                                @input="clearError('tin_no')"
-                                            />
+                                                :class="[`form-control inline-bottom ${error.tin_no ? 'is-invalid-value' :'' }`]"
+                                                mask="999-999-999" 
+                                                placeholder="123-456-789" 
+                                                @complete="clearError('tin_no')" />
+                                            <span v-if="error.tin_no" class="error-message text-danger">TIN Number is Required</span>
                                         </div>
                                     </div>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="mname" class="form-label">Member Since</label>
+                                            <label class="form-label">Member Since</label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.id_numbers">{{ edit.tin_date || 'N/A' }}</p>
-                                            <DatePicker v-else style="width: 100% !important;"
-                                                v-model="edit.tin_date"
-                                                dateFormat="yy-mm-dd"
-                                                placeholder="yy-mm-dd"
+                                            <v-date-picker v-else style="width: 100% !important;"
+                                                v-model:value="edit.tin_date"
+                                                format="YYYY-MM-DD"
+                                                valueType="format"
+                                                placeholder="Select From"
                                                 :inputClass="'form-control inline-bottom'"
                                             />
                                         </div>
                                     </div>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="tin" class="form-label">SSS<span class="text-danger"> *</span></label>
+                                            <label class="form-label">SSS<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.id_numbers">{{ edit.sss_no || 'N/A' }}</p>
-                                            <input type="text" v-else 
+                                            <InputMask v-else 
                                                 v-model="edit.sss_no" 
-                                                class="form-control inline-bottom"
-                                                placeholder="00-00000000-0"
-                                                v-mask="'##-#######-#'"
-                                                v-validate="{ required: 'SSS Number is required' }"
-                                                @input="clearError('sss_no')"
-                                            />
+                                                :class="[`form-control inline-bottom ${error.sss_no ? 'is-invalid-value' :'' }`]"
+                                                mask="99-9999999-9" 
+                                                placeholder="12-3456789-1" 
+                                                @complete="clearError('sss_no')" />
+                                            <span v-if="error.sss_no" class="error-message text-danger">SSS Number is Required</span>
                                         </div>
                                     </div>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="mname" class="form-label">Member Since</label>
+                                            <label class="form-label">Member Since</label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.id_numbers">{{ edit.sss_date || 'N/A' }}</p>
-                                            <DatePicker v-else style="width: 100% !important;"
-                                                v-model="edit.sss_date"
-                                                dateFormat="yy-mm-dd"
-                                                placeholder="yy-mm-dd"
+                                            <v-date-picker v-else style="width: 100% !important;"
+                                                v-model:value="edit.sss_date"
+                                                format="YYYY-MM-DD"
+                                                valueType="format"
+                                                placeholder="Select From"
                                                 :inputClass="'form-control inline-bottom'"
                                             />
                                         </div>
                                     </div>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="tin" class="form-label">Pag-Ibig<span class="text-danger"> *</span></label>
+                                            <label class="form-label">Pag-Ibig<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.id_numbers">{{ edit.hdmf_no || 'N/A' }}</p>
-                                            <input type="text" v-else 
+                                            <InputMask v-else 
                                                 v-model="edit.hdmf_no" 
-                                                class="form-control inline-bottom"
-                                                placeholder="0000-0000-0000"
-                                                v-mask="'####-####-####'"
-                                                v-validate="{ required: 'Pag-Ibig Number is required' }"
-                                                @input="clearError('hdmf_no')"
-                                            />
+                                                :class="[`form-control inline-bottom ${error.hdmf_no ? 'is-invalid-value' :'' }`]"
+                                                mask="9999-9999-9999" 
+                                                placeholder="1234-1234-1234" 
+                                                @complete="clearError('hdmf_no')" />
+                                            <span v-if="error.hdmf_no" class="error-message text-danger">Pag-Ibig Number is Required</span>
                                         </div>
                                     </div>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="mname" class="form-label">Member Since</label>
+                                            <label class="form-label">Member Since</label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.id_numbers">{{ edit.pag_ibig_date || 'N/A' }}</p>
-                                            <DatePicker v-else style="width: 100% !important;"
-                                                v-model="edit.pag_ibig_date"
-                                                dateFormat="yy-mm-dd"
-                                                placeholder="yy-mm-dd"
+                                            <v-date-picker v-else style="width: 100% !important;"
+                                                v-model:value="edit.pag_ibig_date"
+                                                format="YYYY-MM-DD"
+                                                valueType="format"
+                                                placeholder="Select From"
                                                 :inputClass="'form-control inline-bottom'"
                                             />
                                         </div>
                                     </div>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="tin" class="form-label">Philhealth<span class="text-danger"> *</span></label>
+                                            <label class="form-label">Philhealth<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.id_numbers">{{ edit.philhealth_no || 'N/A' }}</p>
-                                            <input type="text" v-else 
+                                            <InputMask v-else 
                                                 v-model="edit.philhealth_no" 
-                                                class="form-control inline-bottom"
-                                                placeholder="0000-0000-0000"
-                                                v-mask="'####-####-####'"
-                                                v-validate="{ required: 'Philhealth Number is required' }"
-                                                @input="clearError('philhealth_no')"
-                                            />
+                                                :class="[`form-control inline-bottom ${error.philhealth_no ? 'is-invalid-value' :'' }`]"
+                                                mask="9999-9999-9999" 
+                                                placeholder="1234-1234-1234" 
+                                                @complete="clearError('philhealth_no')" />
+                                            <span v-if="error.philhealth_no" class="error-message text-danger">Philhealth Number is Required</span>
                                         </div>
                                     </div>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="mname" class="form-label">Member Since</label>
+                                            <label class="form-label">Member Since</label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.id_numbers">{{ edit.philhealth_date || 'N/A' }}</p>
-                                            <DatePicker v-else style="width: 100% !important;"
-                                                v-model="edit.philhealth_date"
-                                                dateFormat="yy-mm-dd"
-                                                placeholder="yy-mm-dd"
+                                            <v-date-picker v-else style="width: 100% !important;"
+                                                v-model:value="edit.philhealth_date"
+                                                format="YYYY-MM-DD"
+                                                valueType="format"
+                                                placeholder="Select From"
                                                 :inputClass="'form-control inline-bottom'"
                                             />
                                         </div>
                                     </div>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="tin" class="form-label">Bank<span class="text-danger"> *</span></label>
+                                            <label class="form-label">Bank<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.id_numbers">{{ edit.banktype || 'N/A' }}</p>
-                                            <Select v-else
+                                            <CSelect v-else
                                                 v-model="edit.bankid"
                                                 :options="options.banktypes"
                                                 :placeholder="'Select Bank'"
                                                 :validate="error.bankid"
-                                                @clear-error="clearError('bank_name')"
-                                            />
+                                                @clear-error="clearError('bank_name')" />
                                         </div>
                                     </div>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="tin" class="form-label">Bank Account No.<span class="text-danger"> *</span></label>
-                                            <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.id_numbers">{{ edit.bank_acc_no || 'N/A' }}</p>
-                                            <input type="text" v-else 
+                                            <label class="form-label">Bank Account No.<span class="text-danger"> *</span></label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.id_numbers">{{ edit.bank_acc_no || 'N/A' }}</p>    
+                                            <InputMask v-else 
                                                 v-model="edit.bank_acc_no" 
-                                                class="form-control inline-bottom"
-                                                placeholder="0000000000000"
-                                                v-mask="'#############'"
-                                                v-validate="{ required: 'Philhealth Number is required' }"
-                                                @input="clearError('bank_acc_no')"
-                                            />
+                                                :class="[`form-control inline-bottom ${error.bank_acc_no ? 'is-invalid-value' :'' }`]"
+                                                mask="9999-9999-99" 
+                                                placeholder="1234-1234-12" 
+                                                @complete="clearError('bank_acc_no')" />
+                                            <span v-if="error.bank_acc_no" class="error-message text-danger">Bank Account Number is Required</span>
                                         </div>
                                     </div>
                                     <div class="col-md-4 mb-2">
                                         <div class="form-group">
-                                            <label for="tin" class="form-label">PRC License</label>
+                                            <label class="form-label">PRC License</label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.id_numbers">{{ edit.prc_licence || 'N/A' }}</p>
-                                            <input type="text" v-else 
+                                            <InputMask v-else 
                                                 v-model="edit.prc_licence" 
                                                 class="form-control inline-bottom"
-                                                placeholder="Select PRC License"
-                                            />
+                                                mask="9999999" 
+                                                placeholder="1234567" />
                                         </div>
                                     </div>
                                     <div class="col-md-4 mb-2">
                                         <div class="form-group">
-                                            <label for="tin" class="form-label">Driver's License</label>
+                                            <label class="form-label">Driver's License</label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.id_numbers">{{ edit.driver_licence || 'N/A' }}</p>
-                                            <input type="text" v-else 
+                                            <InputMask v-else 
                                                 v-model="edit.driver_licence" 
                                                 class="form-control inline-bottom"
-                                                placeholder="Select Driver License"
-                                            />
+                                                mask="aaaa-9999999" 
+                                                placeholder="AABB-CCDDDDD" />
                                         </div>
                                     </div>
                                     <div class="col-md-4 mb-2">
                                         <div class="form-group">
-                                            <label for="tin" class="form-label">Passport Number</label>
+                                            <label class="form-label">Passport Number</label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.id_numbers">{{ edit.passport || 'N/A' }}</p>
-                                            <input type="text" v-else 
+                                            <InputMask v-else 
                                                 v-model="edit.passport" 
                                                 class="form-control inline-bottom"
-                                                placeholder="Select Passport"
-                                            />
+                                                mask="a99999999" 
+                                                placeholder="L12345678" />
                                         </div>
                                     </div>
                                 </div>
@@ -688,170 +666,168 @@
                                 <div class="row">
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="units" class="form-label">Classification<span class="text-danger"> *</span></label>
+                                            <label class="form-label">Classification<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.assignment">{{ edit.unit || 'N/A' }}</p>
-                                            <Select v-else
+                                            <CSelect v-else
                                                 v-model="edit.unit_id"
                                                 :options="options.classification" 
                                                 :placeholder="'Select Classification'"
                                                 :validate="error.unit_id"
                                                 @change="changeUnit(edit.unit_id)"
-                                                @clear-error="clearError('unit_id')"
-                                            />
+                                                @clear-error="clearError('unit_id')" />
                                         </div>
                                     </div>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="position" class="form-label">Position<span class="text-danger"> *</span></label>
+                                            <label class="form-label">Position<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.assignment">{{ edit.position || 'N/A' }}</p>
-                                            <Select v-else
+                                            <CSelect v-else
                                                 v-model="edit.pos_id"
                                                 :options="options.position" 
                                                 :placeholder="'Select Position'"
                                                 :validate="error.pos_id"
-                                                @clear-error="clearError('pos_id')"
-                                            />
+                                                @clear-error="clearError('pos_id')" />
                                         </div>
                                     </div>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="head" class="form-label">Head</label>
+                                            <label class="form-label">Head</label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.assignment">{{ edit.head || 'N/A' }}</p>
                                             <input type="text" v-model="edit.head" class="form-control inline-bottom" v-else placeholder="Head" disabled>
                                         </div>
                                     </div>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="emptype" class="form-label">Employment Type<span class="text-danger"> *</span></label>
+                                            <label class="form-label">Employment Type<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.assignment">{{ edit.emptype || 'N/A' }}</p>
-                                            <Select v-else
+                                            <CSelect v-else
                                                 v-model="edit.emptype_id"
                                                 :options="options.empstat" 
                                                 :placeholder="'Select Type'"
                                                 :validate="error.emptype_id"
-                                                @clear-error="clearError('emptype_id')"
-                                            />
+                                                @clear-error="clearError('emptype_id')" />
                                         </div>
                                     </div>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="joblvl" class="form-label">Job Level<span class="text-danger"> *</span></label>
+                                            <label class="form-label">Job Level<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.assignment">{{ edit.joblvltype || 'N/A' }}</p>
-                                            <Select v-else
+                                            <CSelect v-else
                                                 v-model="edit.idlvl"
                                                 :options="options.joblvl"
                                                 :placeholder="'Select Job Level'"
                                                 :validate="error.idlvl"
-                                                @clear-error="clearError('idlvl')"
-                                            />
+                                                @clear-error="clearError('idlvl')" />
                                         </div>
                                     </div>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="workshift" class="form-label">Work Shift<span class="text-danger"> *</span></label>
+                                            <label class="form-label">Work Shift<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.assignment">{{ edit.wshift || 'N/A' }}</p>
-                                            <Select v-else
+                                            <CSelect v-else
                                                 v-model="edit.wshift_id"
                                                 :options="options.wshift"
                                                 :placeholder="'Select Work Shift'"
                                                 :validate="error.wshift_id"
-                                                @clear-error="clearError('wshift_id')"
-                                            />
+                                                @clear-error="clearError('wshift_id')" />
                                         </div>
                                     </div>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="labortype" class="form-label">Labor Type<span class="text-danger"> *</span></label>
+                                            <label class="form-label">Labor Type<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.assignment">{{ edit.labortype || 'N/A' }}</p>
-                                            <Select v-else
+                                            <CSelect v-else
                                                 v-model="edit.laborid"
                                                 :options="options.labortypes"
                                                 :placeholder="'Select Labor'"
                                                 :validate="error.laborid"
-                                                @clear-error="clearError('laborid')"
-                                            />                                         
+                                                @clear-error="clearError('laborid')" />                                         
                                         </div>
                                     </div>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="shifttype" class="form-label">Shift Type<span class="text-danger"> *</span></label>
+                                            <label class="form-label">Shift Type<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.assignment">{{ edit.wshifttype ||'N/A' }}</p>
-                                            <Select v-else
+                                            <CSelect v-else
                                                 v-model="edit.wshifttype_id"
                                                 :options="options.shifttype"
                                                 :placeholder="'Select Shift Type'"
                                                 :validate="error.wshifttype_id"
-                                                @clear-error="clearError('wshifttype_id')"
-                                            />
+                                                @clear-error="clearError('wshifttype_id')" />
                                         </div>
                                     </div>
                                     <div :class="edit.status == 3 ? 'col-md-4' : 'col-md-6'" class="mb-2">
                                         <div class="form-group">
-                                            <label for="hdate" class="form-label">Hire Date<span class="text-danger"> *</span></label>
+                                            <label class="form-label">Hire Date<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.assignment">{{ edit.hire_date || 'N/A' }}</p>
-                                            <flat-pickr v-else
-                                                type="text" 
-                                                v-model="edit.hire_date" 
-                                                :class="{'is-invalid': error.hire_date, 'inline-bottom': true}" 
-                                                class="form-control" 
-                                                v-validate="{ required: 'Hire Date is required' }"
-                                                @input="clearError('hire_date')" 
+                                            <v-date-picker v-else style="width: 100% !important;"
+                                                v-model:value="edit.hire_date"
+                                                format="YYYY-MM-DD"
+                                                valueType="format"
+                                                placeholder="Select From"
+                                                :inputClass="[`form-control inline-bottom ${error.hire_date ? 'is-invalid-value' :'' }`]"
                                             />
+                                            <span v-if="error.hire_date" class='text-danger error-message'>{{ error.hire_date }}</span>
                                         </div>
                                     </div>
                                     <div :class="edit.status == 3 ? 'col-md-4' : 'col-md-6'" class="mb-2">
                                         <div class="form-group">
-                                            <label for="rdate" class="form-label">Regularization Date<span class="text-danger"> *</span></label>
+                                            <label class="form-label">Regularization Date<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.assignment">{{ edit.regular_date || 'N/A' }}</p>
-                                            <flat-pickr v-else
-                                                type="text" 
-                                                v-model="edit.regular_date" 
-                                                :class="{'is-invalid': error.regular_date, 'inline-bottom': true}" 
-                                                class="form-control"
-                                                v-validate="{ required: 'Regularization Date is required' }"
-                                                @input="clearError('regular_date')" 
+                                            <v-date-picker v-else style="width: 100% !important;"
+                                                v-model:value="edit.regular_date"
+                                                format="YYYY-MM-DD"
+                                                valueType="format"
+                                                placeholder="Select Regularization Date"
+                                                :inputClass="[`form-control inline-bottom ${error.regular_date ? 'is-invalid-value' :'' }`]"
                                             />
+                                            <span v-if="error.regular_date" class='text-danger error-message'>{{ error.regular_date }}</span>
                                         </div>
                                     </div>
                                     <div class="col-md-4 mb-2" v-if="edit.status == 3">
                                         <div class="form-group">
-                                            <label for="sdate" class="form-label">Separation Date</label>
+                                            <label class="form-label">Separation Date</label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.assignment">{{ edit.separation_date || 'N/A' }}</p>
-                                            <flat-pickr type="text" v-model="edit.separation_date" class="form-control inline-bottom" v-else />
+                                            <v-date-picker v-else style="width: 100% !important;"
+                                                v-model:value="edit.separation_date"
+                                                format="YYYY-MM-DD"
+                                                valueType="format"
+                                                placeholder="Select Separation Date"
+                                                inputClass="form-control inline-bottom"
+                                            />
                                         </div>
                                     </div>
                                     <h4 class="card-title mt-3">Company Location</h4>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="company" class="form-label">Company<span class="text-danger"> *</span></label>
+                                            <label class="form-label">Company<span class="text-danger"> *</span></label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.assignment">{{ edit.site_info.name }}</p>
-                                            <Select v-else
+                                            <CSelect v-else
                                                 v-model="edit.site"
                                                 :options="options.site"
                                                 :placeholder="'Select Site'"
                                                 :validate="error.site"
                                                 @change="changeSite(edit.site)"
-                                                @clear-error="clearError('site')"
-                                            />
+                                                @clear-error="clearError('site')" />
                                         </div>
                                     </div>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="company_region" class="form-label">Region</label>
+                                            <label class="form-label">Region</label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.assignment">{{ edit.site_info.regDesc }}</p>
                                             <input type="text" v-model="edit.site_info.regDesc" class="form-control inline-bottom" value="N/A" v-else placeholder="Region" disabled>
                                         </div>
                                     </div>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="province" class="form-label">Province</label>
+                                            <label class="form-label">Province</label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.assignment">{{ edit.site_info.provDesc }}</p>
                                             <input type="text" v-model="edit.site_info.provDesc" class="form-control inline-bottom" value="N/A" v-else placeholder="Province" disabled>
                                         </div>
                                     </div>
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
-                                            <label for="city" class="form-label">City/Municipality</label>
+                                            <label class="form-label">City/Municipality</label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.assignment">{{ edit.site_info.citymunDesc }}</p>
                                             <input type="text" v-model="edit.site_info.citymunDesc" class="form-control inline-bottom" value="N/A" v-else placeholder="City/Municipality" disabled>
                                         </div>
@@ -878,160 +854,178 @@
                                         <i class="icon-lg mdi mdi-dots-horizontal"></i>
                                     </a>
                                     <div class="dropdown-menu" aria-labelledby="dropdownMenuButton7">
-                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;">
+                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="toggleEdit('compensation')">
                                             <i class="icon-sm me-2 mdi mdi-pencil-outline"></i> <span class="">Edit</span></a>
                                         <a class="dropdown-item d-flex align-items-center" href="javascript:;">
                                             <i class="icon-sm me-2 mdi mdi-printer-outline"></i> <span class="">Print</span></a>
                                     </div>
                                 </div>
                             </div>
-                            <div class="row">
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label for="fname" class="form-label">Salary</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">500</p>
+                            <form @submit.prevent="onSubmit">
+                                <div class="row">
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">Salary<span class="text-danger"> *</span></label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.compensation">{{ edit.salary || 0 }}</p>
+                                            <div class="input-icon-right" v-else>
+                                                <InputNumber v-if="showSalary" 
+                                                    v-model="edit.salary" 
+                                                    inputId="minmaxfraction" 
+                                                    inputClass="form-control inline-bottom"
+                                                    :minFractionDigits="2" 
+                                                    :maxFractionDigits="5" fluid
+                                                />
+                                                <input v-else type="password" v-model="edit.salary" class="inline-bottom form-control" disabled/>
+                                                <i :class="`icon-lg mdi ${showSalary ? 'mdi-eye' : 'mdi-eye-off'}`" @click="togglePasswordVisibility"></i>
+                                            </div>
+                                            <span v-if="error.salary" class="error-message text-danger">Salary is Required</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">Effective Date</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">Pay Group</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">Remaining Period</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">With Service Charge</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">Active</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">CBA</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">Non-Member</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">Days in a Month</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">26.08</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">Release Through</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">Bank</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">Basic Pay</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">Default</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">Absences</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">Default</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">Lates</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">Default</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">Undertime</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">Default</p>
+                                        </div>
+                                    </div>
+                                    <h4 class="card-title mt-3">Manual Compensation</h4>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">SSS</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">Default</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">Period</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">SSS Amount</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">0.00</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">Pag-ibig</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">Default</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">Period</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">Pag-ibig Amount</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">0.00</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">Philhealth</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">Default</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">Period</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">Philhealth Amount</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">0.00</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">Internal Revenue</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">Table-Bases</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">Period</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-group">
+                                            <label class="form-label">With Previous Employer</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border">Yes</p>
+                                        </div>
                                     </div>
                                 </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label for="fname" class="form-label">Effective Date</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
-                                    </div>
+                                <div v-if="!isDisabled.compensation" class="d-flex flex-wrap justify-content-end gap-2 mt-3">
+                                    <button type="button" class="btn btn-danger" @click="cancelEdit('compensation')">Cancel</button>
+                                    <button type="submit" class="btn btn-primary">Update</button>
                                 </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label for="fname" class="form-label">Pay Group</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label for="fname" class="form-label">Remaining Period</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label for="fname" class="form-label">With Service Charge</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">Active</p>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label for="fname" class="form-label">CBA</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">Non-Member</p>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label for="fname" class="form-label">Days in a Month</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">26.08</p>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label for="fname" class="form-label">Release Through</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">Bank</p>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label for="fname" class="form-label">Basic Pay</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">Default</p>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label for="fname" class="form-label">Absences</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">Default</p>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label for="fname" class="form-label">Lates</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">Default</p>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label for="fname" class="form-label">Undertime</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">Default</p>
-                                    </div>
-                                </div>
-                                <h4 class="card-title mt-3">Manual Compensation</h4>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label for="fname" class="form-label">SSS</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">Default</p>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label for="fname" class="form-label">Period</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label for="fname" class="form-label">SSS Amount</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">0.00</p>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label for="fname" class="form-label">Pag-ibig</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">Default</p>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label for="fname" class="form-label">Period</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label for="fname" class="form-label">Pag-ibig Amount</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">0.00</p>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label for="fname" class="form-label">Philhealth</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">Default</p>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label for="fname" class="form-label">Period</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label for="fname" class="form-label">Philhealth Amount</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">0.00</p>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label for="fname" class="form-label">Internal Revenue</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">Table-Bases</p>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label for="fname" class="form-label">Period</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-group">
-                                        <label for="fname" class="form-label">With Previous Employer</label>
-                                        <p class="text-muted fw-medium mb-2 bottom-border">Yes</p>
-                                    </div>
-                                </div>
-                            </div>
+                            </form>
                         </div>
                     </div>
 
@@ -1154,21 +1148,18 @@
                                     <i class="icon-lg mdi mdi-dots-horizontal"></i>
                                 </a>
                                 <div class="dropdown-menu" aria-labelledby="dropdownMenuButton7">
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" data-bs-toggle="modal" data-bs-target="#addEducationalModal">
-                                        <i class="icon-sm me-2 mdi mdi-plus-circle-outline"></i> <span class="">Add</span></a>
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" data-bs-toggle="modal" data-bs-target="#updateeducationalModal">
-                                        <i class="icon-sm me-2 mdi mdi-pencil-outline"></i> <span class="">Edit</span></a>
+                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="showModal('education')">
+                                        <i class="icon-sm me-2 mdi mdi-pencil-outline"></i> <span class="">Update</span></a>
                                     <a class="dropdown-item d-flex align-items-center" href="javascript:;">
                                         <i class="icon-sm me-2 mdi mdi-printer-outline"></i> <span class="">Print</span></a>
                                 </div>
                             </div>
                         </div>
-                        <div v-if="Array.isArray(background.education) && background.education.length > 0">
-                            <ul class="list-unstyled work-activity mb-0" v-for="(field, index) in background.education" :key="index">
+                        <div v-if="Array.isArray(display.education) && display.education.length > 0">
+                            <ul class="list-unstyled work-activity mb-0" v-for="(field, index) in display.education" :key="index">
                                 <li class="work-item pb-3" :data-date="field.from + '-' + field.to.toString().slice(-2)">
                                     <h6 class="mb-2">{{ field.lvl }} – Graduated</h6>
-                                    <p :class="{ 'mb-2': field.course }">{{ field.school }}</p>
-                                    <p v-if="field.course">{{ field.course }}</p>
+                                    <p>{{ field.school }}</p>
                                 </li>
                             </ul>
                         </div>
@@ -1190,15 +1181,15 @@
                                     <i class="icon-lg mdi mdi-dots-horizontal"></i>
                                 </a>
                                 <div class="dropdown-menu" aria-labelledby="dropdownMenuButton7">
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" data-bs-toggle="modal" data-bs-target="#experienceModal">
-                                        <i class="icon-sm me-2 mdi mdi-pencil-outline"></i> <span class="">Edit</span></a>
+                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="showModal('experience')">
+                                        <i class="icon-sm me-2 mdi mdi-pencil-outline"></i> <span class="">Update</span></a>
                                     <a class="dropdown-item d-flex align-items-center" href="javascript:;">
                                         <i class="icon-sm me-2 mdi mdi-printer-outline"></i> <span class="">Print</span></a>
                                 </div>
                             </div>
                         </div>
-                        <div v-if="Array.isArray(background.experience) && background.experience.length > 0">
-                            <ul class="list-unstyled work-activity mb-0" v-for="(field, index) in background.experience" :key="index">
+                        <div v-if="Array.isArray(display.experience) && display.experience.length > 0">
+                            <ul class="list-unstyled work-activity mb-0" v-for="(field, index) in display.experience" :key="index">
                                 <li class="work-item pb-3" :data-date="field.to ? field.from + '-' + field.to.toString().slice(-2) : field.from">
                                     <h6 class="lh-base mb-2">{{ field.company }}</h6>
                                     <p class="mb-2">{{ field.address }}</p>
@@ -1214,165 +1205,178 @@
             </div><!-- end col -->
         </div>
 
-        <div class="modal fade" id="addEducationalModal" tabindex="-1" aria-labelledby="educationalModalLabel" aria-hidden="true">
-            <div class="modal-dialog modal-xl">
+        <div class="modal fade" id="educationalModal" tabindex="-1" aria-labelledby="educationalModalLabel">
+            <div class="modal-dialog modal-dialog-scrollable modal-lg">
                 <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Educational Background</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
-                </div>
-                <form @submit.prevent="handleSubmitBackground">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Educational Background</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                    </div>
                     <div class="modal-body">
-                        <div class="mb-2">
-                            <div class="row" v-for="(form, index) in formFields" :key="index">
-                                <div class="col-md-2 mb-2">
+                        <Loading :isVisible="isLoading" v-if="isLoadingFormSetup === 'bg'"/>
+                        <div class="mb-2" v-if="Array.isArray(background.education)">
+                            <div class="row" v-for="(form, index) in background.education" :key="index">
+                                <div class="col-md-7 mb-2">
                                     <div class="d-flex">
-                                        <div class="w-50 me-2">
-                                            <label for="from" class="form-label">From</label>
-                                            <input type="text" 
-                                                    v-model="form.from" 
-                                                    class="form-control inline-bottom" 
-                                                    placeholder="From"
+                                        <div class="me-4">
+                                            <label class="form-label">From</label>
+                                            <v-date-picker style="width: 100% !important;"
+                                                v-model:value="form.from"
+                                                type="year"
+                                                format="YYYY"
+                                                valueType="format"
+                                                placeholder="Select From"
+                                                :inputClass="[`form-control inline-bottom ${error[index]?.from ? 'is-invalid-value' :'' }`]"
+                                                @change="clearFieldError('from', index)"
                                             />
+                                            <span v-if="error[index]?.from" class="text-danger">{{ error[index].from }}</span>
                                         </div>
-                                        <div class="w-50">
-                                            <label for="to" class="form-label">To</label>
-                                            <input type="text" 
-                                                    v-model="form.to" 
-                                                    class="form-control inline-bottom" 
-                                                    placeholder="To"
+                                        <div>
+                                            <label class="form-label">To</label>
+                                            <v-date-picker style="width: 100% !important;"
+                                                v-model:value="form.to"
+                                                type="year"
+                                                format="YYYY"
+                                                valueType="format"
+                                                placeholder="Select To"
+                                                :inputClass="[`form-control inline-bottom ${error[index]?.to ? 'is-invalid-value' :'' }`]"
+                                                @change="clearFieldError('to', index)"
                                             />
+                                            <span v-if="error[index]?.to" class="text-danger">{{ error[index].to }}</span>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-md-2 mb-2">
-                                    <label for="lvl" class="form-label">School Level<span class="text-danger"> *</span></label>
-                                    <Select v-model="form.lvl"
+                                <div class="col-md-5 mb-2">
+                                    <label class="form-label">School Level<span class="text-danger"> *</span></label>
+                                    <CSelect v-model="form.lvl"
                                         :options="['Primary','Secondary','Tertiary']"
-                                        :placeholder="'Empty'"
-                                        :validate="'School Level is required'"
-                                        @change="() => schoolLevel(form.lvl)"
-                                        @clear-error="clearError('lvl')"
-                                    />
+                                        :placeholder="'Select School Level'"
+                                        :validate="error[index]?.lvl" />
                                 </div>
-                                <div :class="['mb-2', course ? 'col-md-4' : 'col-md-8']">
-                                    <label for="lvl" class="form-label">School<span class="text-danger"> *</span></label>
-                                    <div class="d-md-flex">
+                                <div class="col-md-12">
+                                    <label class="form-label">School<span class="text-danger"> *</span></label>
+                                    <div class="form-group">
                                         <input type="text" 
-                                            :ref="(el) => { emptyFields[index] = el }"
-                                            :class="{'me-md-3 mb-1 mb-md-0': !course}"
                                             v-model="form.school" 
-                                            class="form-control inline-bottom" 
-                                            placeholder="Enter School Name" 
-                                            v-validate="{ required: 'School Name is required' }"
-                                            @input="clearError('school')"
+                                            placeholder="Enter School Name"
+                                            class="form-control"
+                                            :class="{'is-invalid-value': error[index]?.school, 'inline-bottom': true}" 
+                                            @input="clearFieldError('school', index)" 
                                         />
-                                        <div v-if="!course" class="trash-icon">
-                                            <i class="icon-xl mdi mdi-trash-can-outline cursor-pointer text-danger float-md-none float-end" @click="removeField(index)"></i>
-                                        </div>
+                                        <span v-if="error[index]?.school" class="text-danger">{{ error[index].school }}</span>
                                     </div>
                                 </div>
-                                <div v-if="course" class="col-md-3 mb-2">
-                                    <label for="course" class="form-label">Course<span class="text-danger"> *</span></label>
-                                    <div class="d-md-flex flex-column">
-                                        <input
-                                            type="text" 
-                                            v-model="form.course" 
-                                            class="form-control inline-bottom me-md-3 mb-1 mb-md-0" 
-                                            placeholder="Enter Course" 
-                                            v-validate="{ required: 'Course is required' }"
-                                            @input="clearError('school')"
-                                        />
-                                        
-                                    </div>
-                                </div>
-                                <div class="col-md-1 trash-icon">
-                                    <label for="course" class="form-label">Course<span class="text-danger"> *</span></label>
-                                    <i class="icon-xl mdi mdi-trash-can-outline cursor-pointer text-danger float-md-none float-end" @click="removeField(index)"></i>
+                                <div class="text-right d-flex justify-content-end">
+                                    <i class="icon-xl mdi mdi-trash-can-outline cursor-pointer text-danger" @click="removeField(index, 'education')"></i>
                                 </div>
                             </div>
-                            <div class="text-right d-flex justify-content-end">
-                                <i class="icon-xl mdi mdi-plus-circle-outline cursor-pointer" @click="addNewField(index)"></i>
+                            <div class="mb-2" v-if="background.education.length == 0">
+                                <p class="text-center text-muted">No educational background has been added yet.</p>
+                            </div>
+                            <div class="text-right d-flex justify-content-end mt-2">
+                                <i class="icon-xl mdi mdi-plus-circle-outline cursor-pointer" @click="addNewField('education')"></i>
                             </div>
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="submit" class="btn btn-primary btn-icon-text">
-                            Add
+                        <button type="submit" class="btn btn-primary btn-icon-text" @click.prevent="handleSubmitBackground">
+                            Update
                         </button>
                     </div>
-                </form>
                 </div>
             </div>
         </div>
 
-        <div class="modal fade" id="experienceModal" tabindex="-1" aria-labelledby="experienceModalLabel" aria-hidden="true">
-            <div class="modal-dialog modal-xl">
+        <div class="modal fade" id="experienceModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-scrollable modal-lg">
                 <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title">Work History</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="mb-2" v-for="(field, index) in background.experience" :key="index">
-                        <div class="row">
-                            <div class="col-md-2 mb-2">
+                    <Loading :isVisible="isLoading" v-if="isLoadingFormSetup === 'bg'"/>
+                    <div class="mb-2" v-if="Array.isArray(background.experience)">
+                        <div class="row" v-for="(field, index) in background.experience" :key="index">
+                            <div class="col-md-6 mb-2">
                                 <div class="d-flex">
-                                    <div class="w-50 me-2">
-                                        <label for="from" class="form-label">From</label>
-                                        <input type="text" 
-                                                v-model="field.from" 
-                                                class="form-control inline-bottom" 
-                                                placeholder="From"
+                                    <div class="me-4">
+                                        <label class="form-label">From</label>
+                                        <v-date-picker style="width: 100% !important;"
+                                            v-model:value="field.from"
+                                            type="year"
+                                            format="YYYY"
+                                            valueType="format"
+                                            placeholder="Select From"
+                                            :inputClass="[`form-control inline-bottom ${error[index]?.fromexperience ? 'is-invalid-value' :'' }`]"
+                                            @change="clearFieldError('fromexperience', index)"
                                         />
+                                        <span v-if="error[index]?.fromexperience" class="text-danger">{{ error[index].fromexperience }}</span>
                                     </div>
-                                    <div class="w-50">
-                                        <label for="to" class="form-label">To</label>
-                                        <input type="text" 
-                                                v-model="field.to" 
-                                                class="form-control inline-bottom" 
-                                                placeholder="To"
+                                    <div>
+                                        <label class="form-label">To</label>
+                                        <v-date-picker style="width: 100% !important;"
+                                            v-model:value="field.to"
+                                            type="year"
+                                            format="YYYY"
+                                            valueType="format"
+                                            placeholder="Select To"
+                                            :inputClass="[`form-control inline-bottom ${error[index]?.toexperience ? 'is-invalid-value' :'' }`]"
+                                            @change="clearFieldError('toexperience', index)"
                                         />
+                                        <span v-if="error[index]?.toexperience" class="text-danger">{{ error[index].toexperience }}</span>
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-md-4 mb-2">
-                                <label for="lvl" class="form-label">Company<span class="text-danger"> *</span></label>
+                            <div class="col-md-6 mb-2">
+                                <label class="form-label">Company<span class="text-danger"> *</span></label>
                                 <input type="text" 
                                     v-model="field.company" 
-                                    class="form-control inline-bottom" 
                                     placeholder="Enter School Name" 
-                                    v-validate="{ required: 'School Name is required' }"
-                                    @input="clearError('school')"
+                                    class="form-control" 
+                                    :class="{'is-invalid-value': error[index]?.company, 'inline-bottom': true}" 
+                                    @input="clearFieldError('company', index)" 
                                 />
+                                <span v-if="error[index]?.company" class="text-danger">{{ error[index].company }}</span>
                             </div>
-                            <div class="col-md-4 mb-2">
-                                <label for="lvl" class="form-label">Address<span class="text-danger"> *</span></label>
+                            <div class="col-md-6 mb-2">
+                                <label class="form-label">Address<span class="text-danger"> *</span></label>
                                 <input
                                     type="text" 
                                     v-model="field.address" 
-                                    class="form-control inline-bottom" 
-                                    placeholder="Enter Address" 
-                                    v-validate="{ required: 'Address is required' }"
-                                    @input="clearError('address')"
+                                    placeholder="Enter Address"
+                                    class="form-control" 
+                                    :class="{'is-invalid-value': error[index]?.address, 'inline-bottom': true}" 
+                                    @input="clearFieldError('address', index)" 
                                 />
+                                <span v-if="error[index]?.address" class="text-danger">{{ error[index].address }}</span>
                             </div>
-                            <div class="col-md-2 mb-2">
-                                <label for="course" class="form-label">Position<span class="text-danger"> *</span></label>
+                            <div class="col-md-6 mb-2">
+                                <label class="form-label">Position<span class="text-danger"> *</span></label>
                                 <input
                                     type="text" 
-                                    v-model="field.position" 
-                                    class="form-control inline-bottom" 
-                                    placeholder="Enter position" 
-                                    v-validate="{ required: 'Position is required' }"
-                                    @input="clearError('position')"
+                                    v-model="field.position"
+                                    placeholder="Enter position"  
+                                    class="form-control" 
+                                    :class="{'is-invalid-value': error[index]?.position, 'inline-bottom': true}" 
+                                    @input="clearFieldError('position', index)" 
                                 />
+                                <span v-if="error[index]?.position" class="text-danger">{{ error[index].position }}</span>
                             </div>
+                            <div class="text-right d-flex justify-content-end">
+                                <i class="icon-xl mdi mdi-trash-can-outline cursor-pointer text-danger" @click="removeField(index, 'experience')"></i>
+                            </div>
+                        </div>
+                        <div class="mb-2" v-if="background.experience.length == 0">
+                            <p class="text-center text-muted">No work experience has been added yet.</p>
+                        </div>
+                        <div class="text-right d-flex justify-content-end mt-2">
+                            <i class="icon-xl mdi mdi-plus-circle-outline cursor-pointer" @click="addNewField('experience')"></i>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-primary btn-icon-text">
+                    <button type="button" class="btn btn-primary btn-icon-text" @click.prevent="handleSubmitExperience">
                         Update
                     </button>
                 </div>
@@ -1383,9 +1387,9 @@
 </template>
 
 <script setup>
-import { onMounted, ref, computed, watch, reactive } from 'vue';
+import { onMounted, ref, computed, watch, reactive, createApp } from 'vue';
 import { useRoute, useRouter } from "vue-router";
-import Spinner from "@/src/components/Spinner.vue";
+import VDatePicker from 'vue-datepicker-next';
 
 const route = useRoute();
 const router = useRouter();
@@ -1394,14 +1398,19 @@ const isDisabled = ref({
     'personal': true,
     'assignment': true,
     'id_numbers': true,
+    'compensation': true,
 })
 
-const isLoading = ref(true);
+const isSpinner = ref(true);
+const isLoading = ref(false);
+const isLoadingFormSetup = ref(null);
 const addrFlag = ref(false);
 const emptyFields = ref([]);
 
 const display = ref({});
-const edit = ref({});
+const edit = ref({
+    salary: 0.00,
+});
 const background = ref({});
 const error = ref({});
 const options = ref([]);
@@ -1426,9 +1435,9 @@ const permanent_address = [
 ];
 
 async function fetchEmployeeDetails(){
-    // if(route.query.empid == 'softdev'){
-    //     router.push({ name: 'hr_employees' });
-    // }
+    if(route.query.empid == 'softdev'){
+        router.push({ name: 'hr_employees' });
+    }
 
     const params = {
         empid: route.query.empid,
@@ -1438,9 +1447,9 @@ async function fetchEmployeeDetails(){
 
         addrFlag.value = res.data.employee.addr_flag === 1 ? true : false;
         edit.value = res.data.employee;
+        edit.value.salary = res.data.employee.salary.replace(/./g, '•');
         background.value = res.data.background;
 
-        console.log(res.data.background);
         display.value = {
             'empid': res.data.employee.empid,
             'fname': res.data.employee.fname,
@@ -1452,9 +1461,11 @@ async function fetchEmployeeDetails(){
             'contact_number': res.data.employee.contact_number,
             'unit': res.data.employee.unit,
             'status_str': res.data.employee.status_str,
+            'education': JSON.parse(JSON.stringify(res.data.background.education)),
+            'experience': JSON.parse(JSON.stringify(res.data.background.experience)),
         };
         options.value = res.data.options;
-        isLoading.value = false;
+        isSpinner.value = false;
 
     }, function(error){
         if(error.status === 404){
@@ -1466,10 +1477,6 @@ async function fetchEmployeeDetails(){
         }
     });
 }
-
-onMounted(async () => {
-    fetchEmployeeDetails();
-});
 
 const profileImage = computed(() => 
   selectedFile.value 
@@ -1498,14 +1505,14 @@ const changeProfile = async () => {
   formData.append('empid', edit.value.empid);
   formData.append('profile_image', selectedFile.value);
 
-  await axios.post("api/hr/updateProfile", formData).then((res) => {
+  await axios.post("api/hr/employeeDetails/updateProfile", formData).then((res) => {
     Swal.fire({
         icon: 'success',
         title: 'Update Profile Successful',
         text: 'Employee details have been updated!',
         confirmButtonText: 'OK',
     }).then(() => {
-        isLoading.value = true;
+        isSpinner.value = true;
         fetchEmployeeDetails();
         isEditingProfile.value = false;
         selectedFile.value = null;
@@ -1536,6 +1543,7 @@ const toggleEdit = (tab) => {
 
 const cancelEdit = (tab) => {
     isDisabled.value[tab] = true;
+    error.value = [];
     fetchEmployeeDetails();
 }
 
@@ -1555,9 +1563,63 @@ const computedAge = computed(() => {
   return age;
 });
 
+const showSalary = ref(false);
+const togglePasswordVisibility = async () => {
+    
+    if(showSalary.value){
+        fetchEmployeeDetails().then(() => {
+            showSalary.value = false;
+        });
+        return;
+    }
+    
+    await Swal.fire({
+        title: "Enter password to Access Salary",
+        input: "password",
+        inputLabel: "Password",
+        inputPlaceholder: "Enter password",
+        inputAttributes: {
+            maxlength: "10",
+            autocapitalize: "off",
+            autocorrect: "off"
+        },
+        showCancelButton: true,
+        confirmButtonText: "Submit",
+        showLoaderOnConfirm: true,
+        preConfirm: async (password) => {
+            if (!password) {
+                Swal.showValidationMessage('Please enter a password');
+                return false;
+            }
+
+            const data = {
+                password: password,
+                idacct: edit.value.id,
+            }
+
+            await axios.post("api/hr/employeeDetails/showSalary", data).then((res) => {
+                edit.value.salary = res.data.salary;
+                showSalary.value = true;
+            }).catch((e) => {
+                Swal.showValidationMessage(e.original.response.data.message);
+            });
+        }
+    });
+}
+
 function clearError(field) {
     if(error.value[field]){
-        error.value[field] = null;
+        delete error.value[field]
+    }
+}
+
+const resetError = (field) => {
+    if(!field){
+        error.value['per_street'] = false;
+        error.value['per_area'] = false;
+        error.value['per_city'] = false;
+        error.value['per_prov'] = false;
+        error.value['per_code'] = false;
     }
 }
 
@@ -1566,60 +1628,57 @@ const validateForm = (formData) => {
     const newErrors = {};
 
     if(currentTab.value == 'personal'){
-        if (!formData.value.status) {
-            newErrors.status = 'Employee Status is required';
+
+        if (!formData.value.empid) newErrors.empid = true;
+        if (!formData.value.fname) newErrors.fname = true;
+        if (!formData.value.lname) newErrors.lname = true;
+        if (!formData.value.bdate) newErrors.bdate = true;
+        if (!formData.value.addr_street) newErrors.addr_street = true;
+        if (!formData.value.addr_area) newErrors.addr_area = true;
+        if (!formData.value.addr_city) newErrors.addr_city = true;
+        if (!formData.value.addr_prov) newErrors.addr_prov = true;
+        if (!formData.value.addr_code) newErrors.addr_code = true;
+        if (!formData.value.contact_number) newErrors.contact_number = true;
+        if (!addrFlag.value){
+            if (!formData.value.per_street) newErrors.per_street = true;
+            if (!formData.value.per_area) newErrors.per_area = true;
+            if (!formData.value.per_city) newErrors.per_city = true;
+            if (!formData.value.per_prov) newErrors.per_prov = true;
+            if (!formData.value.per_code) newErrors.per_code = true;
         }
-        if (!formData.value.salutation) {
-            newErrors.salutation = 'Salutation is required';
-        }
-        if (!formData.value.access_type_id) {
-            newErrors.access_type_id = 'Account Type is required';
-        }
-        if (!formData.value.gender) {
-            newErrors.gender = 'Gender is required';
-        }
-        if (!formData.value.civil_status) {
-            newErrors.civil_status = 'Civil Status is required';
-        }
-        if (!formData.value.nationality) {
-            newErrors.nationality = 'Nationality is required';
-        }
-        if (!formData.value.religion) {
-            newErrors.religion = 'Religion is required';
-        }
+
+        if (!formData.value.email) newErrors.email = 'Email is required';
+        else if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(formData.value.email)) newErrors.email = 'Email is invalid';
+        
+        if (!formData.value.status) newErrors.status = 'Employee Status is required';
+        if (!formData.value.salutation) newErrors.salutation = 'Salutation is required';
+        if (!formData.value.access_type_id) newErrors.access_type_id = 'Account Type is required';
+        if (!formData.value.gender) newErrors.gender = 'Gender is required';
+        if (!formData.value.civil_status) newErrors.civil_status = 'Civil Status is required';
+        if (!formData.value.nationality) newErrors.nationality = 'Nationality is required';
+        if (!formData.value.religion) newErrors.religion = 'Religion is required';
     }
 
     if(currentTab.value == 'id_numbers'){
-        if (!formData.value.bankid) {
-            newErrors.bankid = 'Bank Name is required';
-        }
+        if (!formData.value.tin_no) newErrors.tin_no = true;
+        if (!formData.value.sss_no) newErrors.sss_no = true;
+        if (!formData.value.hdmf_no) newErrors.hdmf_no = true;
+        if (!formData.value.philhealth_no) newErrors.philhealth_no = true;
+        if (!formData.value.bankid) newErrors.bankid = 'Bank Name is required';
+        if (!formData.value.bank_acc_no) newErrors.bank_acc_no = true;
     }
 
     if(currentTab.value == 'assignment'){
-        if (!formData.value.unit_id) {
-            newErrors.unit_id = 'Classification is required';
-        }
-        if (!formData.value.pos_id) {
-            newErrors.pos_id = 'Position is required';
-        }
-        if (!formData.value.emptype_id) {
-            newErrors.emptype_id = 'Employment Type is required';
-        }
-        if (!formData.value.idlvl) {
-            newErrors.idlvl = 'Job Level is required';
-        }
-        if (!formData.value.wshift_id) {
-            newErrors.wshift_id = 'Work Shift is required';
-        }
-        if (!formData.value.laborid) {
-            newErrors.laborid = 'Labor Type is required';
-        }
-        if (!formData.value.wshifttype_id) {
-            newErrors.wshifttype_id = 'Shift Type is required';
-        }
-        if (!formData.value.site) {
-            newErrors.site = 'Company is required';
-        }
+        if (!formData.value.unit_id) newErrors.unit_id = 'Classification is required';
+        if (!formData.value.pos_id) newErrors.pos_id = 'Position is required';
+        if (!formData.value.emptype_id) newErrors.emptype_id = 'Employment Type is required';
+        if (!formData.value.idlvl) newErrors.idlvl = 'Job Level is required';
+        if (!formData.value.wshift_id) newErrors.wshift_id = 'Work Shift is required';
+        if (!formData.value.laborid) newErrors.laborid = 'Labor Type is required';
+        if (!formData.value.hire_date) newErrors.hire_date = 'Hire Date is Required';
+        if (!formData.value.regular_date) newErrors.regular_date = 'Regularization Date is required';
+        if (!formData.value.wshifttype_id) newErrors.wshifttype_id = 'Shift Type is required';
+        if (!formData.value.site) newErrors.site = 'Company is required';
     }
 
     return newErrors;
@@ -1630,128 +1689,128 @@ const onSubmit = async () => {
     const validationErrors = validateForm(edit);
     
     if (Object.keys(validationErrors).length > 0) {
+        Swal.fire({
+            title: 'Warning!',
+            text: 'Please complete all required fields before updating.',
+            icon: 'warning',
+            confirmButtonText: 'OK',
+        });
         error.value = validationErrors;
-    } else {
-        let hasError = false;
+    } else {    
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "You really want to update the employee details?",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, update it!',
+            cancelButtonText: 'Cancel',
+        }).then((result) => {
+            if (result.isConfirmed) {
+                edit.value.currentTab = currentTab.value;
+                isLoading.value = true;
+                isLoadingFormSetup.value = 'info';
+                axios.post("api/hr/employeeDetails/updateEmployeesDetails", edit.value).then((res) => {
+                    fetchEmployeeDetails().then(() => {
+                        isLoading.value = false;
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Updated Successful',
+                            text: 'Employee details have been updated!',
+                            confirmButtonText: 'OK',
+                        });
+                        currentTab.value = res.data.tab;
+                        isDisabled.value[res.data.tab] = true;
+                    })
+                }).catch((e) => {
 
-        console.log(edit.value);
+                    error.value.email = e.validation.email;
+                    error.value.empid = e.validation.empid;
 
-        // const errorMessage = document.querySelector('.error-message');
-        // if (errorMessage) {
-        //     hasError = true;
-        // }
-
-        // emptyFields.value.forEach((input, index) => {
-        //     if (input) {
-        //         input.dispatchEvent(new Event('input'));
-        //         const errorMessage = input.nextElementSibling;
-        //         if (errorMessage && errorMessage.classList.contains('error-message')) {
-        //             hasError = true;
-        //         }
-        //     }
-        // });
-
-        // if (hasError) {
-        //     Swal.fire({
-        //         title: 'Warning!',
-        //         text: 'Please fill in required fields.',
-        //         icon: 'warning',
-        //         confirmButtonText: 'OK',
-        //     });
-        //     return;
-        // }
-            
-        // Swal.fire({
-        //     title: 'Are you sure?',
-        //     text: "You really want to update the employee details?",
-        //     icon: 'warning',
-        //     showCancelButton: true,
-        //     confirmButtonColor: '#3085d6',
-        //     cancelButtonColor: '#d33',
-        //     confirmButtonText: 'Yes, update it!',
-        //     cancelButtonText: 'Cancel',
-        // }).then((result) => {
-        //     if (result.isConfirmed) {
-        //         edit.value.currentTab = currentTab.value;
-        //         axios.post("api/hr/updateEmployeesDetails", edit.value).then((res) => {
-        //             Swal.fire({
-        //                 icon: 'success',
-        //                 title: 'Update Successful',
-        //                 text: 'Employee details have been updated!',
-        //                 confirmButtonText: 'OK',
-        //             }).then(() => {
-        //                 isLoading.value = true;
-        //                 fetchEmployeeDetails();
-        //                 currentTab.value = res.data.tab;
-        //                 isDisabled.value[res.data.tab] = true;
-        //             });
-        //         }).catch((e) => {
-        //             error.value.email = e.validation.email;
-        //             error.value.empid = e.validation.empid;
-
-        //             const obj = Object.keys(e.validation);
-        //             if (obj.length > 1) {
-        //                 Swal.fire({
-        //                     icon: 'warning',
-        //                     title: 'Field Already Taken',
-        //                     text: 'The specified field has already been taken. Please choose a different value.',
-        //                     confirmButtonText: 'Okay',
-        //                 });
-        //             } else {
-        //                 Swal.fire({
-        //                     icon: 'warning',
-        //                     title: 'Field Already Taken',
-        //                     text: e.validation[obj[0]],
-        //                     confirmButtonText: 'Okay',
-        //                 });
-        //             }
-        //         });
-        //     }
-        // });
+                    const obj = Object.keys(e.validation);
+                    if (obj.length > 1) {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Field Already Taken',
+                            text: 'The specified field has already been taken. Please choose a different value.',
+                            confirmButtonText: 'Okay',
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Field Already Taken',
+                            text: e.validation[obj[0]],
+                            confirmButtonText: 'Okay',
+                        });
+                    }
+                });
+            }
+        });
     }
 };
 
-const updateStatus = async (field) => {    
+const updateStatus = async () => {
     if (edit.value.status === 3) {
         let selectedDate = null;
 
         const { value: confirmed } = await Swal.fire({
-            title: "Select Separation date",
-            html: '<input type="text" id="flatpickr-input" class="swal2-input" placeholder="Select a date">',
-            confirmButtonText: 'Update Status',
+            title: "Select Separation Date",
+            html: '<div id="datepicker-container"></div>',
+            confirmButtonText: "Update Status",
             didOpen: () => {
-                flatpickr(Swal.getPopup().querySelector('#flatpickr-input'), {
-                    dateFormat: "Y-m-d",
-                    onChange: (selectedDates, dateStr) => {
-                        selectedDate = dateStr;
-                    }
+                const app = createApp({
+                    components: { VDatePicker },
+                    setup() {
+                        const sdate = ref(null);
+                        const updateDate = (date) => {
+                            selectedDate = date
+                        };
+                        return {
+                            sdate,
+                            updateDate,
+                        };
+                    },
+                    template: `
+                        <VDatePicker 
+                            v-model:value="sdate" 
+                            valueType="format"
+                            format="YYYY-MM-DD"
+                            inputClass="inline-bottom"
+                            placeholder="YYYY-MM-DD"
+                            @change="updateDate"
+                        />
+                    `,
                 });
+                app.mount('#datepicker-container');
             },
             preConfirm: () => {
                 if (!selectedDate) {
                     Swal.showValidationMessage("Please select a separation date");
                 }
                 return selectedDate;
-            }
+            },
         });
 
         if (confirmed) {
             edit.value.currentTab = currentTab.value;
             const params = {
-                'id' : edit.value.id,
-                'status' : edit.value.status,
-                'sdate' : confirmed,
-            }
+                id: edit.value.id,
+                status: edit.value.status,
+                sdate: confirmed,
+            };
+            isLoading.value = true;
+            isLoadingFormSetup.value = 'info';
+            axios.post("api/hr/employeeDetails/updateEmployeesDetails", params).then(() => {
+                fetchEmployeeDetails().then(() => {
+                    isLoading.value = false;
+                });
 
-            axios.post("api/hr/updateEmployeesDetails", params).then((res) => {
                 Swal.fire({
-                    icon: 'success',
-                    title: 'Update Successful',
-                    text: 'Separation Date is '+confirmed,
-                    confirmButtonText: 'OK',
-                }).then(() => {
-                    isLoading.value = true;
-                    fetchEmployeeDetails();
+                    icon: "success",
+                    title: "Update Successful",
+                    text: `Separation Date is ${confirmed}`,
+                    confirmButtonText: "OK",
                 });
             });
         }
@@ -1762,7 +1821,7 @@ const changeUnit = (id) => {
     const params = {
         id: id,
     }
-    axios.post("api/hr/getHead", params).then((res) => {
+    axios.post("api/hr/employeeDetails/getHead", params).then((res) => {
         edit.value.head = res.data.head;
     });
 };
@@ -1771,63 +1830,193 @@ const changeSite = (id) => {
     const params = {
         id: id,
     }
-    axios.post("api/hr/site", params).then((res) => {
+    axios.post("api/hr/employeeDetails/site", params).then((res) => {
         edit.value.site_info = res.data;
     });
 };
 
-const course = ref(false);
-const formFields = reactive([
-    { from: '', to: '', lvl: '', school: '', course: '' }
-]);
+const addNewField = (field) => {
+    if(field == 'education') background.value.education.push({ from: '', to: '', lvl: '', school: '' });
+    if(field == 'experience') background.value.experience.push({ from: '', to: '', company: '', address: '', position: '' });
+};
 
-function schoolLevel(form) {
-    console.log(form);
-    if (form === 'Tertiary') {
-        course.value = true || false;
-    } else {
-        course.value = false;
+const clearFieldError = (field, index) => {
+    if (error.value[index]) {
+        delete error.value[index][field]
     }
 }
 
-const addNewField = () => {
-    course.value = false;
-    formFields.push({ from: '', to: '', lvl: '', school: '', course: '' });
-};
+const removeField = (index, field) => {
 
-const removeField = (index) => {
-    formFields.splice(index, 1);
-};
+    let ids = 0;
+    let checkExisting = false;
+    let fieldtitle;
 
-const handleSubmitBackground = async () => {
-
-    let hasError = false;
-
-    const errorMessage = document.querySelector('.error-message');
-    if (errorMessage) {
-        hasError = true;
+    if (field === 'education' && background.value.education[index]['id']) {
+        ids = background.value.education[index]['id'];
+        checkExisting = true;
+        fieldtitle = 'This Education Background already registered.';
+    }
+    if (field === 'experience' && background.value.experience[index]['id']) {
+        ids = background.value.experience[index]['id'];
+        checkExisting = true;
+        fieldtitle = 'This Work Experience already registered.';
     }
 
-    emptyFields.value.forEach((input, index) => {
-        if (input) {
-            input.dispatchEvent(new Event('input'));
-            const errorMessage = input.nextElementSibling;
-            if (errorMessage && errorMessage.classList.contains('error-message')) {
-                hasError = true;
+    if(checkExisting){
+        Swal.fire({
+            title: fieldtitle,
+            text: "Are you sure you want to delete this background details?",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, delete it!',
+            cancelButtonText: 'Cancel',
+        }).then((result) => {
+            if (result.isConfirmed) {
+                isLoading.value = true;
+
+                const params = {
+                    'type' : field,
+                    'ids' : ids
+                }
+
+                axios.post("api/hr/employeeDetails/deleteBackground", params).then((res) => {
+                    fetchEmployeeDetails().then(() => {
+                        isLoading.value = false;
+                    })
+                });
             }
-        }
+        });
+    }else{
+        if(field === 'education') background.value.education.splice(index, 1);
+        if(field === 'experience') background.value.experience.splice(index, 1);
+        delete error.value[index];
+    }
+};
+
+const handleSubmitBackground = () => {
+    const newErrors = background.value.education.map((form) => {
+        const errors = {};
+
+        if (!form.from) errors.from = "From is required";
+        if (!form.to) errors.to = "To is required";
+        if (!form.lvl) errors.lvl = "School Level is required";
+        if (!form.school) errors.school = "School is required";
+
+        return errors;
     });
 
-    if (hasError) {
+    const filteredErrors = newErrors.filter(error => Object.keys(error).length > 0);
+
+    error.value = newErrors;
+
+    if (filteredErrors.length > 0) {
         Swal.fire({
             title: 'Warning!',
-            text: 'Please fill in required fields.',
+            text: 'Please complete all required fields before saving.',
             icon: 'warning',
             confirmButtonText: 'OK',
         });
-        return;
+    }else{
+        Swal.fire({
+            title: 'Are you sure?',
+            text: 'you want to save this background?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, update it!',
+            cancelButtonText: 'Cancel',
+        }).then( async (result) => {
+            if (result.isConfirmed) {
+
+                const params = {
+                    data : background.value.education,
+                    idacct : edit.value.id,
+                }
+
+                isLoading.value = true;
+                await axios.post("api/hr/employeeDetails/submitEducation", params).then((res) => {
+                    fetchEmployeeDetails().then(() => {
+                        isLoading.value = false;
+                    })
+                }).catch((e) => {
+                    console.log(e);
+                });
+            }
+        });
     }
-    // console.log(formFields);
 }
+
+const handleSubmitExperience = () => {
+    const newErrors = background.value.experience.map((field) => {
+        const errors = {};
+
+        if (!field.from) errors.fromexperience = "From is required";
+        if (!field.to) errors.toexperience = "To is required";
+        if (!field.company) errors.company = "Company is required";
+        if (!field.address) errors.address = "Address is required";
+        if (!field.position) errors.position = "Position is required";
+
+        return errors;
+    });
+
+    const filteredErrors = newErrors.filter(error => Object.keys(error).length > 0);
+
+    error.value = newErrors;
+
+    if (filteredErrors.length > 0) {
+        Swal.fire({
+            title: 'Warning!',
+            text: 'Please complete all required fields before saving.',
+            icon: 'warning',
+            confirmButtonText: 'OK',
+        });
+    }else{
+        Swal.fire({
+            title: 'Are you sure?',
+            text: 'you want to save this background?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, update it!',
+            cancelButtonText: 'Cancel',
+        }).then( async (result) => {
+            if (result.isConfirmed) {
+
+                const params = {
+                    data : background.value.experience,
+                    idacct : edit.value.id,
+                }
+
+                isLoading.value = true;
+                await axios.post("api/hr/employeeDetails/submitExperience", params).then(() => {
+                    fetchEmployeeDetails().then(() => {
+                        isLoading.value = false;
+                    })
+                }).catch((e) => {
+                    console.log(e);
+                });
+            }
+        });
+    }
+}
+
+const showModal = (type) => {
+    if(type == 'education') $('#educationalModal').modal('show');
+    if(type == 'experience') $('#experienceModal').modal('show');
+    isLoading.value = true;
+    isLoadingFormSetup.value = 'bg';
+    fetchEmployeeDetails().then(() => {
+        isLoading.value = false;
+    })
+}
+
+onMounted(async () => {
+    fetchEmployeeDetails();
+});
 
 </script>

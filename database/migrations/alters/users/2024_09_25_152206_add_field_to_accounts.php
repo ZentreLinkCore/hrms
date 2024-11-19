@@ -11,11 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('accounts', function (Blueprint $table) {
             $table->integer('dependents')->nullable()->after('civil_status');
             $table->tinyInteger('addr_flag')->default(0)->comment('0 = current, 1 = permanent')->nullable()->after('remember_token');
-            $table->index('nationality', 'idx_users_nationality');
-            $table->index('bankid', 'idx_users_bankid');
+            $table->index('nationality', 'idx_accounts_nationality');
+            $table->index('bankid', 'idx_accounts_bankid');
         });
     }
 
@@ -24,7 +24,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('accounts', function (Blueprint $table) {
             $table->dropColumn('dependents');
             $table->dropColumn('addr_flag');
             $table->dropColumn('nationality');

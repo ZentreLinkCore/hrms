@@ -19,7 +19,7 @@ class ExamsTakenController extends Controller
 
         $seletedColumns = ['id', 'empid', 'fullname', 'idlvl', 'status', 'unit_id', 'pos_id'];
 
-        $query = DB::table('vw_users_details')
+        $query = DB::table('vw_accounts_details')
                 ->select($seletedColumns)
                 ->where('id', '!=', 1)
                 ->orderBy('fullname', 'asc')
@@ -27,7 +27,7 @@ class ExamsTakenController extends Controller
                     $subquery->select(DB::raw(1))
                              ->from('trainings_or_exam')
                              ->where('type', 'exam')
-                             ->whereColumn('trainings_or_exam.userid', 'vw_users_details.id');
+                             ->whereColumn('trainings_or_exam.idacct', 'vw_accounts_details.id');
                                 if (isset($description)) {
                                     $subquery->where('trainings_or_exam.description', 'like', "%{$description}%");
                                 };

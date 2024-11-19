@@ -12,9 +12,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('accountjob', function (Blueprint $table) {
-            $table->integer('empstat')->nullable()->after('joblvlid');
-            $table->index('empstat', 'idx_accountjob_empstat');
-            $table->index('laborid', 'idx_accountjob_laborid');
+            $table->integer('empstat')->nullable()->after('joblvlid')->index('idx_accountjob_empstat');
+            $table->integer('wshift')->nullable()->after('paygrpid')->index('idx_accountjob_wshift');
+            $table->integer('wshifttype')->nullable()->after('wshift')->index('idx_accountjob_wshifttype');
+            $table->integer('site')->nullable()->after('sdate')->index('idx_accountjob_site');
         });
     }
 
@@ -25,8 +26,9 @@ return new class extends Migration
     {
         Schema::table('accountjob', function (Blueprint $table) {
             $table->dropColumn('empstat');
-            $table->dropIndex('idx_accountjob_empstat');
-            $table->dropIndex('idx_accountjob_laborid');
+            $table->dropColumn('wshift');
+            $table->dropColumn('wshifttype');
+            $table->dropColumn('site');
         });
     }
 };

@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('accountjob', function (Blueprint $table) {
             $table->id();
-            $table->integer('userid');
+            $table->integer('idacct');
             $table->integer('posid')->nullable();
             $table->integer('unitid')->nullable();
             $table->integer('laborid')->nullable();

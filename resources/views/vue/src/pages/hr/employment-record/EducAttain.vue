@@ -306,17 +306,17 @@
                         <div class="row">
                             <div class="col-sm-12">
                                 <div class="mb-3" style="text-align: center;">
-                                    <Select :options="filterOptions.employees" v-model="filter.employee" :placeholder="'Select Employee'" />
+                                    <CSelect :options="filterOptions.employees" v-model="filter.employee" :placeholder="'Select Employee'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <Select :options="filterOptions.positions" v-model="filter.position" :placeholder="'Select Position'" />
+                                    <CSelect :options="filterOptions.positions" v-model="filter.position" :placeholder="'Select Position'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <Select :options="filterOptions.units" v-model="filter.units" :placeholder="'Select Classification'" />
+                                    <CSelect :options="filterOptions.units" v-model="filter.units" :placeholder="'Select Classification'" />
                                 </div>
                             </div>
                             <div class="col-sm-12">
@@ -374,14 +374,12 @@
                                         <tr>
                                             <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">Level</td>
                                             <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">School</td>
-                                            <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">Course</td>
                                             <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">From</td>
                                             <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">To</td>
                                         </tr>
                                         <tr v-for="at in ea.education" :key="at.school">
                                             <td style="padding: 3px; text-align: left;">{{ at.lvl }}</td>
                                             <td style="padding: 3px; text-align: left;">{{ at.school }}</td>
-                                            <td style="padding: 3px; text-align: left;">{{ at.course }}</td>
                                             <td style="padding: 3px; text-align: center;">{{ at.from }}</td>
                                             <td style="padding: 3px; text-align: center;">{{ at.to }}</td>
                                         </tr>
