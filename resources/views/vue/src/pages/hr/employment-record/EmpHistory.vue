@@ -1,4 +1,4 @@
-<style>
+<style scoped>
 @import '/public/assets/css/hr/employment_record.css';
 </style>
 
