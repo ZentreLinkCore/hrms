@@ -19,51 +19,74 @@ class DisciplinaryActionController extends Controller
         $to = $request->input('to');
         $entries = $request->input('entries', 10);
 
-        $seletedColumns = ['id', 'empid', 'fullname'];
+        $selectedColumns = ['a.id', 'a.empid', 'a.fullname', 'a.status', 'a.idlvl', 'a.unit_id', 'a.pos_id'];
 
-        $query = DB::table('vw_accounts_details')
-                ->select($seletedColumns)
-                ->where('id', '!=', 1)
-                ->orderBy('fullname', 'asc')
-                ->whereExists(function ($subquery) use ($type, $from, $to) {
-                    $subquery->select(DB::raw(1))
-                             ->from('accountdiscipaction')
-                             ->whereColumn('accountdiscipaction.idacct', 'vw_accounts_details.id');
-                             if (isset($type)) {
-                                $subquery->where('accountdiscipaction.discip_action', 'like', "%{$type}%");
-                             };
-                             if (isset($from) && isset($to)) {
-                                $subquery->whereBetween('accountdiscipaction.sdate', [$from, $to]);
-                             };
-                });
+        $query = DB::table('vw_accounts_details AS a')
+                ->select($selectedColumns)
+                ->leftJoin('accountdiscipaction AS b', 'a.id', '=', 'b.idacct')
+                ->where('a.id', '!=', 1)
+                ->whereNotNull('discip_action')
+                ->groupBy('a.id', 'a.idlvl', 'a.unit_id', 'a.pos_id')
+                ->orderBy('fullname', 'asc');
 
         if (isset($id)) {
-            $query->where('id', $id);
+            $query->where('a.id', $id);
         }
         if (isset($position)) {
-            $query->where('pos_id', $position);
+            $query->where('a.pos_id', $position);
         }
         if (isset($unit)) {
-            $query->where('unit_id', $unit);
+            $query->where('a.unit_id', $unit);
         }
+        if (!empty($type)) {
+            $query->where('b.discip_action', 'like',  '%'.$type.'%');
+        };
+        if (!empty($from) && isset($to)) {
+            $query->whereBetween('b.sdate', [$from, $to]);
+        };
 
         $discaction = $query->paginate($entries);
+        
+        $joblvl = GlobalController::getFilterJoblvl();
+        $filter['employees'] = GlobalController::getFilterEmployees();
+        $filter['positions'] = GlobalController::getFilterPosition();
+        $filter['units'] = GlobalController::getFilterUnits();
 
         foreach($discaction as $list) {
             if (isset($list->id)) {
                 $list->action = DisciplinaryActionModel::discipaction($list->id);
             }
-        }
 
-        $filter['employees'] = GlobalController::getFilterEmployees();
-        $filter['positions'] = GlobalController::getFilterPosition();
-        $filter['units'] = GlobalController::getFilterUnits();
+            if ($list->status == 1) {
+                $list->status = 'Active';
+            } else if ($list->status == 2) {
+                $list->status = 'Inactive';
+            } else {
+                $list->status = 'Resigned';
+            }
+
+            if (isset($list->idlvl)) {
+                $values = array_column($joblvl, 'value');
+                $index = array_search($list->idlvl, $values);
+                $list->joblvl = $joblvl[$index]['label'];
+            }
+            if (isset($list->unit_id)) {
+                $values = array_column($filter['units'], 'value');
+                $index = array_search($list->unit_id, $values);
+                $list->unitsname = $filter['units'][$index]['label'];
+            }
+            if (isset($list->pos_id)) {
+                $values = array_column($filter['positions'], 'value');
+                $index = array_search($list->pos_id, $values);
+                $list->positionname = $filter['positions'][$index]['label'];
+            }
+        }
 
         return response()->json([
             'list' => $discaction->total(),
             'd_action' => $discaction,
             'filter' => $filter,
-            'column' => count($seletedColumns)
+            'column' => count($selectedColumns)
         ]);
     }
 }
