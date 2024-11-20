@@ -27,7 +27,7 @@ return new class extends Migration
             $table->integer('tk_process_idacct')->nullable()->index('idx_payroll_period_tk_process_idacct');
             $table->timestamp('tk_process_date')->nullable();
             $table->tinyInteger('tk_process_status')->default(0)->comment('0: Open, 1: Closed');
-            $table->integer('pay_process_idacct')->index('idx_payroll_period_pay_process_idacct');
+            $table->integer('pay_process_idacct')->nullable()->index('idx_payroll_period_pay_process_idacct');
             $table->timestamp('pay_process_date')->nullable();
             $table->tinyInteger('pay_process_status')->nullable()->default(0)->comment('0: Open, 1: Closed');
             $table->tinyInteger('status')->default(0)->comment('0: Open, 1: Closed');
