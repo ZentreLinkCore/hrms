@@ -2,18 +2,19 @@
 
 namespace App\Http\Controllers\hr;
 
-use App\Http\Controllers\Controller;
-use App\Http\Controllers\global\GlobalController;
-use App\Models\AccountJob;
-use App\Models\SchoolBackground;
 use App\Models\Unit;
 use App\Models\Account;
-use App\Models\WorkExperience;
+use App\Models\PayPeriod;
+use App\Models\AccountJob;
 use Illuminate\Http\Request;
+use App\Models\WorkExperience;
+use Illuminate\Validation\Rule;
+use App\Models\SchoolBackground;
 use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\Rule;
+use App\Http\Controllers\global\GlobalController;
 
 class EmployeeController extends Controller
 {
@@ -69,15 +70,8 @@ class EmployeeController extends Controller
     }
 
     public function getEmployeeDetails(Request $request){
-        $employee = DB::table('vw_accounts_details')
-                    ->select('id','empid', 'fname','lname','mname','suffix','nickname','salutation','profile','gender','bdate','birth_place','civil_status',
-                             'dependents', 'spouse', 'nationality', 'religion', 'bloodtype', 'height_ft', 'height_inch', 'weight',
-                             'addr_street', 'addr_area', 'addr_city', 'addr_prov', 'addr_code', 'address',
-                             'per_street', 'per_area', 'per_city', 'per_prov', 'per_code', 'addr_flag', 'salary', 'salary_effective_date',
-                             'email', 'contact_number', 'emergency_name', 'emergency_number', 'unit_id', 'pos_id', 'emptype_id', 'idpaygrp',
-                             'laborid', 'idlvl', 'wshift_id', 'wshifttype_id', 'hire_date', 'regular_date', 'separation_date', 'access_type_id', 'access_type', 'site', 'status',
-                             'tin_no', 'tin_date', 'sss_no', 'sss_date', 'philhealth_no', 'philhealth_date', 'hdmf_no', 'pag_ibig_date', 'bank_acc_no', 'bankid', 'passport', 'driver_licence', 'prc_licence')
-                    ->where('empid', $request->empid)->first();
+        $employee = DB::table('vw_accounts_details')->where('empid', $request->empid)->first();
+        
         if (!$employee) {
             return response()->json(['error' => 'Employee not found'], 404);
         }
@@ -112,6 +106,8 @@ class EmployeeController extends Controller
         $laborTypes = config('const.labor_type');
         $shiftTypes = config('const.shift_type');
         $bankTypes = config('const.bank_type');
+        $paytypes = config('const.paytype');
+        $govtypes = config('const.govtype');
 
         $unit = Unit::head($employee->unit_id);
 
@@ -183,6 +179,50 @@ class EmployeeController extends Controller
             $employee->paygrp = $paygrp[$index]['label'];
         }
         
+        if (isset($employee->idbasicpay)) {
+            $values = array_column($paytypes, 'value');
+            $index = array_search($employee->idbasicpay, $values);
+            $employee->basicpay = $paytypes[$index]['label'];
+        }
+        
+        if (isset($employee->idabsences)) {
+            $values = array_column($paytypes, 'value');
+            $index = array_search($employee->idabsences, $values);
+            $employee->absences = $paytypes[$index]['label'];
+        }
+        
+        if (isset($employee->idlates)) {
+            $values = array_column($paytypes, 'value');
+            $index = array_search($employee->idlates, $values);
+            $employee->lates = $paytypes[$index]['label'];
+        }
+        
+        if (isset($employee->idundertime)) {
+            $values = array_column($paytypes, 'value');
+            $index = array_search($employee->idundertime, $values);
+            $employee->undertime = $paytypes[$index]['label'];
+        }
+        
+        if (isset($employee->sss_type_id)) {
+            $values = array_column($govtypes, 'value');
+            $index = array_search($employee->sss_type_id, $values);
+            $employee->sss_type = $govtypes[$index]['label'];
+        }
+        
+        if (isset($employee->ibig_type_id)) {
+            $values = array_column($govtypes, 'value');
+            $index = array_search($employee->ibig_type_id, $values);
+            $employee->ibig_type = $govtypes[$index]['label'];
+        }
+        
+        if (isset($employee->philhealth_type_id)) {
+            $values = array_column($govtypes, 'value');
+            $index = array_search($employee->philhealth_type_id, $values);
+            $employee->philhealth_type = $govtypes[$index]['label'];
+        }
+        
+        $employee->remaining_period = PayPeriod::whereRaw("status = 0 AND year_end = '2024'")->count();
+        
         $options = array(
             'position' => $positions,
             'classification' => $classifications,
@@ -195,6 +235,8 @@ class EmployeeController extends Controller
             'nationality' => $nationality,
             'acctype' => $acctype,
             'banktypes' => $bankTypes,
+            'paytypes' => $paytypes,
+            'govtypes' => $govtypes,
         );
 
         return response()->json([

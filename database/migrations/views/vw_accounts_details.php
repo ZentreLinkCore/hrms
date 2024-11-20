@@ -76,6 +76,7 @@ return new class extends Migration
                 a.addr_flag        AS addr_flag,
                 b.salary		   AS salary,
                 IFNULL(d.effective_date, b.hdate) AS salary_effective_date,
+                b.daysmonth        AS daysmonth,
                 a.tin              AS tin_no,
                 a.tin_date         AS tin_date,
                 a.sss              AS sss_no,
@@ -88,7 +89,26 @@ return new class extends Migration
                 a.bankid           AS bankid,
                 a.passport         AS passport,
                 a.driver_licence   AS driver_licence,
-                a.prc_licence      AS prc_licence
+                a.prc_licence      AS prc_licence,
+                b.payrelease       AS payrelease,
+                b.basicpay         AS idbasicpay,
+                b.absences         AS idabsences,
+                b.lates            AS idlates,
+                b.undertime        AS idundertime,
+                b.cba              AS cba,
+                b.sc_stat          AS sc_stat,
+                b.sss_type         AS sss_type_id,
+                b.sss_period_type  AS sss_period_type,
+                b.sss_amount       AS sss_amount,
+                b.ibig_type        AS ibig_type_id,
+                b.ibig_period_type AS ibig_period_type,
+                b.ibig_amount      AS ibig_amount,
+                b.philhealth_type        AS philhealth_type_id,
+                b.philhealth_period_type AS philhealth_period_type,
+                b.philhealth_amount      AS philhealth_amount,
+                b.internal_revenue      AS internal_revenue,
+                b.internal_revenue_period_type      AS internal_revenue_period_type,
+                b.prev_employeer      AS prev_employeer
             FROM accounts a 
                 LEFT JOIN accountjob b ON a.id = b.idacct
                 LEFT JOIN accesstype c ON a.role_access = c.id

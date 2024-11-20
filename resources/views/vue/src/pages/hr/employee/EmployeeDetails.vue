@@ -886,39 +886,39 @@
                                                     </div>
                                                     <div class="col-md-4">
                                                         <p class="text-muted mb-2">Remaining Period</p>
-                                                        <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
+                                                        <p class="text-muted fw-medium mb-2 bottom-border">{{ edit.remaining_period }}</p>
                                                     </div>
                                                     <div class="col-md-4">
                                                         <p class="text-muted mb-2">Service Charge</p>
-                                                        <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
+                                                        <p class="text-muted fw-medium mb-2 bottom-border">{{ edit.sc_stat == 1 ? 'Active' : 'Inactive' }}</p>
                                                     </div>
                                                     <div class="col-md-4">
                                                         <p class="text-muted mb-2">CBA</p>
-                                                        <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
+                                                        <p class="text-muted fw-medium mb-2 bottom-border">{{ edit.cba || 'N/A' }}</p>
                                                     </div>
                                                     <div class="col-md-4">
                                                         <p class="text-muted mb-2">Days in a Month</p>
-                                                        <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
+                                                        <p class="text-muted fw-medium mb-2 bottom-border">{{ edit.daysmonth }}</p>
                                                     </div>
                                                     <div class="col-md-4">
                                                         <p class="text-muted mb-2">Release Through</p>
-                                                        <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
+                                                        <p class="text-muted fw-medium mb-2 bottom-border">{{ edit.payrelease }}</p>
                                                     </div>
                                                     <div class="col-md-4">
                                                         <p class="text-muted mb-2">Basic Pay</p>
-                                                        <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
+                                                        <p class="text-muted fw-medium mb-2 bottom-border">{{ edit.basicpay }}</p>
                                                     </div>
                                                     <div class="col-md-4">
                                                         <p class="text-muted mb-2">Absences</p>
-                                                        <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
+                                                        <p class="text-muted fw-medium mb-2 bottom-border">{{ edit.absences }}</p>
                                                     </div>
                                                     <div class="col-md-4">
                                                         <p class="text-muted mb-2">Lates</p>
-                                                        <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
+                                                        <p class="text-muted fw-medium mb-2 bottom-border">{{ edit.lates }}</p>
                                                     </div>
                                                     <div class="col-md-4">
                                                         <p class="text-muted mb-2">Undertime</p>
-                                                        <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
+                                                        <p class="text-muted fw-medium mb-2 bottom-border">{{ edit.undertime }}</p>
                                                     </div>
                                                 </div>
                                             </div>
@@ -938,9 +938,9 @@
                                                             <div class="card" style="border: 1px solid #ccc;">
                                                                 <div class="card-body">
                                                                     <div class="ms-1">
-                                                                        <p class="text-muted fw-medium mb-2">SSS: Default</p>
-                                                                        <p class="text-muted fw-medium mb-2">Period: N/A</p>
-                                                                        <p class="text-muted fw-medium mb-2">SSS Amount: 0.00</p>
+                                                                        <p class="text-muted fw-medium mb-2">SSS: {{ edit.sss_type }}</p>
+                                                                        <p class="text-muted fw-medium mb-2">Period: {{ edit.sss_period_type !== 'null' ? edit.sss_period_type : 'Not Set' }}</p>
+                                                                        <p class="text-muted fw-medium mb-2">SSS Amount: {{ edit.sss_amount }}</p>
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -949,9 +949,9 @@
                                                             <div class="card" style="border: 1px solid #ccc;">
                                                                 <div class="card-body">
                                                                     <div class="ms-1">
-                                                                        <p class="text-muted fw-medium mb-2">Pag-ibig: Default</p>
-                                                                        <p class="text-muted fw-medium mb-2">Period: N/A</p>
-                                                                        <p class="text-muted fw-medium mb-2">Pag-ibig Amount: 0.00</p>
+                                                                        <p class="text-muted fw-medium mb-2">Pag-ibig: {{ edit.ibig_type }}</p>
+                                                                        <p class="text-muted fw-medium mb-2">Period: {{ edit.ibig_period_type !== 'null' ? edit.ibig_period_type : 'Not Set' }}</p>
+                                                                        <p class="text-muted fw-medium mb-2">Pag-ibig Amount: {{ edit.ibig_amount }}</p>
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -960,9 +960,9 @@
                                                             <div class="card" style="border: 1px solid #ccc;">
                                                                 <div class="card-body">
                                                                     <div class="ms-1">
-                                                                        <p class="text-muted fw-medium mb-2">Philhealth: Default</p>
-                                                                        <p class="text-muted fw-medium mb-2">Period: N/A</p>
-                                                                        <p class="text-muted fw-medium mb-2">Philhealth Amount: 0.00</p>
+                                                                        <p class="text-muted fw-medium mb-2">Philhealth: {{ edit.philhealth_type }}</p>
+                                                                        <p class="text-muted fw-medium mb-2">Period: {{ edit.philhealth_period_type !== 'null' ? edit.philhealth_period_type : 'Not Set' }}</p>
+                                                                        <p class="text-muted fw-medium mb-2">Philhealth Amount: {{ edit.philhealth_amount }}</p>
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -971,9 +971,9 @@
                                                             <div class="card" style="border: 1px solid #ccc;">
                                                                 <div class="card-body">
                                                                     <div class="ms-1">
-                                                                        <p class="text-muted fw-medium mb-2">Internal Revenue: Table-Bases</p>
-                                                                        <p class="text-muted fw-medium mb-2">Period: N/A</p>
-                                                                        <p class="text-muted fw-medium mb-2">With Previous Employer: Yes</p>
+                                                                        <p class="text-muted fw-medium mb-2">Internal Revenue: {{ edit.internal_revenue }}</p>
+                                                                        <p class="text-muted fw-medium mb-2">Period: {{ edit.internal_revenue_period_type !== 'null' ? edit.internal_revenue_period_type : 'Not Set' }}</p>
+                                                                        <p class="text-muted fw-medium mb-2">With Previous Employer: {{ edit.prev_employeer == 1 ? 'Yes' : 'No'}}</p>
                                                                     </div>
                                                                 </div>
                                                             </div>

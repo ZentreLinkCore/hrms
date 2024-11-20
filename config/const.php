@@ -15,4 +15,15 @@ return [
         ['value' => 1, 'label' => 'Security Bank'],
         ['value' => 2, 'label' => 'BDO'],
     ],
+    'paytype' => [
+        ['value' => 1, 'label' => 'Default'],
+        ['value' => 2, 'label' => 'Custom'],
+        ['value' => 3, 'label' => 'None'],
+    ],
+    'govtype' => [
+        ['value' => 1, 'label' => 'Default'],
+        ['value' => 2, 'label' => 'Actual'],
+        ['value' => 3, 'label' => 'Custom'],
+        ['value' => 4, 'label' => 'Manual'],
+    ]
 ];
