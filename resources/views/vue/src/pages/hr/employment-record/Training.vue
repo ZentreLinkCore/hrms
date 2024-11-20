@@ -117,7 +117,7 @@
                     <div v-if="isGridViewVisible" class="card grid-view transition-fade">
                         <div class="card-body">
                             <div class="d-flex justify-content-between align-items-baseline mb-3">
-                                <h6 class="card-title mb-0">Employment History</h6>
+                                <h6 class="card-title mb-0">Trainings Taken</h6>
                             </div>
                             <div class="row position-relative">
                                 <div class="col-lg-4 chat-aside border-end-lg">
@@ -305,7 +305,7 @@
                     Mandaue City Cebu
                 </p><br>
                 <p style="font-weight: 600; font-size: 16px;">
-                    Trainings History Report
+                    Trainings Taken Report
                 </p>
             </div><br>
             <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
