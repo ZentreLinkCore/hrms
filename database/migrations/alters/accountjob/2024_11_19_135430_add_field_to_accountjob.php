@@ -22,15 +22,15 @@ return new class extends Migration
             
             $table->integer('sss_type')->default(1)->after('sc_stat');
             $table->json('sss_period_type')->after('sss_type')->comment('1: 1st-half, 2: 2nd-half');
-            $table->double('sss_amount', 15, 5)->default('0.00')->after('sss_period_type');
+            $table->decimal('sss_amount', 15,5)->default(0.00)->after('sss_period_type');
             
             $table->integer('ibig_type')->default(1)->after('sss_amount');
             $table->json('ibig_period_type')->after('ibig_type')->comment('1: 1st-half, 2: 2nd-half');
-            $table->double('ibig_amount', 15, 5)->default('0.00')->after('ibig_period_type');
+            $table->decimal('ibig_amount', 15,5)->default(0.00)->after('ibig_period_type');
             
             $table->integer('philhealth_type')->default(1)->after('ibig_amount');
             $table->json('philhealth_period_type')->after('philhealth_type')->comment('1: 1st-half, 2: 2nd-half');
-            $table->double('philhealth_amount', 15, 5)->default('0.00')->after('philhealth_period_type');
+            $table->decimal('philhealth_amount', 15,5)->default(0.00)->after('philhealth_period_type');
             
             $table->string('internal_revenue')->default('Table-Based')->after('philhealth_amount');
             $table->json('internal_revenue_period_type')->after('internal_revenue')->comment('1: 1st-half, 2: 2nd-half');

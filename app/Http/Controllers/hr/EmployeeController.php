@@ -221,6 +221,58 @@ class EmployeeController extends Controller
             $employee->philhealth_type = $govtypes[$index]['label'];
         }
         
+        $sss_type_arr = $employee->sss_period_type !== 'null' ? json_decode($employee->sss_period_type) : [];
+        if(!empty($sss_type_arr) && is_array($sss_type_arr)){
+            $sss_period_type = [];
+            if (in_array(1, $sss_type_arr)) {
+                $sss_period_type[] = '1st half';
+            }
+            if (in_array(2, $sss_type_arr)) {
+                $sss_period_type[] = '2nd half';
+            }
+
+            $employee->sss_period_type = implode(' and ', $sss_period_type);
+        }
+
+        $ibig_type_arr = $employee->ibig_period_type !== 'null' ? json_decode($employee->ibig_period_type) : [];
+        if(!empty($ibig_type_arr) && is_array($ibig_type_arr)){
+            $ibig_period_type = [];
+            if (in_array(1, $ibig_type_arr)) {
+                $ibig_period_type[] = '1st half';
+            }
+            if (in_array(2, $ibig_type_arr)) {
+                $ibig_period_type[] = '2nd half';
+            }
+
+            $employee->ibig_period_type = implode(' and ', $ibig_period_type);
+        }
+
+        $philhealth_type_arr = $employee->philhealth_period_type !== 'null' ? json_decode($employee->philhealth_period_type) : [];
+        if(!empty($philhealth_type_arr) && is_array($philhealth_type_arr)){
+            $philhealth_period_type = [];
+            if (in_array(1, $philhealth_type_arr)) {
+                $philhealth_period_type[] = '1st half';
+            }
+            if (in_array(2, $philhealth_type_arr)) {
+                $philhealth_period_type[] = '2nd half';
+            }
+
+            $employee->philhealth_period_type = implode(' and ', $philhealth_period_type);
+        }
+
+        $internal_revenue_type_arr = $employee->internal_revenue_period_type !== 'null' ? json_decode($employee->internal_revenue_period_type) : [];
+        if(!empty($internal_revenue_type_arr) && is_array($internal_revenue_type_arr)){
+            $internal_revenue_period_type = [];
+            if (in_array(1, $internal_revenue_type_arr)) {
+                $internal_revenue_period_type[] = '1st half';
+            }
+            if (in_array(2, $internal_revenue_type_arr)) {
+                $internal_revenue_period_type[] = '2nd half';
+            }
+
+            $employee->internal_revenue_period_type = implode(' and ', $internal_revenue_period_type);
+        }
+        
         $employee->remaining_period = PayPeriod::whereRaw("status = 0 AND year_end = '2024'")->count();
         
         $options = array(
