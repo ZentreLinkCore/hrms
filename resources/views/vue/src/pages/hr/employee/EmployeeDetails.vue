@@ -1760,6 +1760,7 @@ const toggleEdit = (tab) => {
 const cancelEdit = (tab) => {
     isDisabled.value[tab] = true;
     error.value = [];
+    showSalary.value = false;
     fetchEmployeeDetails();
 }
 
