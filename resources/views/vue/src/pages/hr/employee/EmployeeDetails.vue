@@ -1942,6 +1942,7 @@ const onSubmit = async () => {
                             confirmButtonText: 'OK',
                         });
                         currentTab.value = res.data.tab;
+                        showSalary.value = false;
                         isDisabled.value[res.data.tab] = true;
                     })
                 }).catch((e) => {
