@@ -15,6 +15,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use App\Http\Controllers\global\GlobalController;
+use App\Models\SalaryHistory;
+use Spatie\Backup\Events\DumpingDatabase;
 
 class EmployeeController extends Controller
 {
@@ -221,52 +223,52 @@ class EmployeeController extends Controller
             $employee->philhealth_type = $govtypes[$index]['label'];
         }
         
-        $sss_type_arr = $employee->sss_period_type !== 'null' ? json_decode($employee->sss_period_type) : [];
-        if(!empty($sss_type_arr) && is_array($sss_type_arr)){
+        $employee->sss_type_arr = $employee->sss_period_type !== 'null' ? json_decode($employee->sss_period_type) : [];
+        if(!empty($employee->sss_type_arr) && is_array($employee->sss_type_arr)){
             $sss_period_type = [];
-            if (in_array(1, $sss_type_arr)) {
+            if (in_array(1, $employee->sss_type_arr)) {
                 $sss_period_type[] = '1st half';
             }
-            if (in_array(2, $sss_type_arr)) {
+            if (in_array(2, $employee->sss_type_arr)) {
                 $sss_period_type[] = '2nd half';
             }
 
             $employee->sss_period_type = implode(' and ', $sss_period_type);
         }
 
-        $ibig_type_arr = $employee->ibig_period_type !== 'null' ? json_decode($employee->ibig_period_type) : [];
-        if(!empty($ibig_type_arr) && is_array($ibig_type_arr)){
+        $employee->ibig_type_arr = $employee->ibig_period_type !== 'null' ? json_decode($employee->ibig_period_type) : [];
+        if(!empty($employee->ibig_type_arr) && is_array($employee->ibig_type_arr)){
             $ibig_period_type = [];
-            if (in_array(1, $ibig_type_arr)) {
+            if (in_array(1, $employee->ibig_type_arr)) {
                 $ibig_period_type[] = '1st half';
             }
-            if (in_array(2, $ibig_type_arr)) {
+            if (in_array(2, $employee->ibig_type_arr)) {
                 $ibig_period_type[] = '2nd half';
             }
 
             $employee->ibig_period_type = implode(' and ', $ibig_period_type);
         }
 
-        $philhealth_type_arr = $employee->philhealth_period_type !== 'null' ? json_decode($employee->philhealth_period_type) : [];
-        if(!empty($philhealth_type_arr) && is_array($philhealth_type_arr)){
+        $employee->philhealth_type_arr = $employee->philhealth_period_type !== 'null' ? json_decode($employee->philhealth_period_type) : [];
+        if(!empty($employee->philhealth_type_arr) && is_array($employee->philhealth_type_arr)){
             $philhealth_period_type = [];
-            if (in_array(1, $philhealth_type_arr)) {
+            if (in_array(1, $employee->philhealth_type_arr)) {
                 $philhealth_period_type[] = '1st half';
             }
-            if (in_array(2, $philhealth_type_arr)) {
+            if (in_array(2, $employee->philhealth_type_arr)) {
                 $philhealth_period_type[] = '2nd half';
             }
 
             $employee->philhealth_period_type = implode(' and ', $philhealth_period_type);
         }
 
-        $internal_revenue_type_arr = $employee->internal_revenue_period_type !== 'null' ? json_decode($employee->internal_revenue_period_type) : [];
-        if(!empty($internal_revenue_type_arr) && is_array($internal_revenue_type_arr)){
+        $employee->internal_revenue_type_arr = $employee->internal_revenue_period_type !== 'null' ? json_decode($employee->internal_revenue_period_type) : [];
+        if(!empty($employee->internal_revenue_type_arr) && is_array($employee->internal_revenue_type_arr)){
             $internal_revenue_period_type = [];
-            if (in_array(1, $internal_revenue_type_arr)) {
+            if (in_array(1, $employee->internal_revenue_type_arr)) {
                 $internal_revenue_period_type[] = '1st half';
             }
-            if (in_array(2, $internal_revenue_type_arr)) {
+            if (in_array(2, $employee->internal_revenue_type_arr)) {
                 $internal_revenue_period_type[] = '2nd half';
             }
 
@@ -286,6 +288,7 @@ class EmployeeController extends Controller
             'site' => $site,
             'nationality' => $nationality,
             'acctype' => $acctype,
+            'paygrp' => $paygrp,
             'banktypes' => $bankTypes,
             'paytypes' => $paytypes,
             'govtypes' => $govtypes,
@@ -524,6 +527,52 @@ class EmployeeController extends Controller
                     'passport'          => $request->passport,
                     'driver_licence'    => $request->driver_licence,
                     'prc_licence'       => $request->prc_licence,
+                ]
+            );
+        }
+        
+        if($request->currentTab === 'compensation'){
+            $checkCurrentSalary = AccountJob::select('salary')->where('idacct', $request->id)->first();
+            
+           if($checkCurrentSalary->salary !== $request->salary){
+                $lastInsertedId = DB::table('salary_history')->insertGetId([
+                    'idacct' => $request->id,
+                    'amount' => $request->salary,
+                    'effective_date' => $request->salary_effective_date,
+                    'status' => 1,
+                ]);
+                if($lastInsertedId){
+                    DB::table('salary_history')->whereRaw("idacct = {$request->id} AND id <> {$lastInsertedId}")->update(
+                        [
+                            'status' => 0,                        
+                        ]
+                    );
+                }
+           }
+            
+            AccountJob::where('idacct', $request->id)->update(
+                [
+                    'salary' => is_numeric($request->salary) ? $request->salary : $checkCurrentSalary,
+                    'paygrpid' => $request->idpaygrp,
+                    'sc_stat' => $request->sc_stat,
+                    'cba' => $request->cba,
+                    'payrelease' => $request->payrelease,
+                    'basicpay' => $request->idbasicpay,
+                    'absences' => $request->idabsences,
+                    'lates' => $request->idlates,
+                    'undertime' => $request->idundertime,
+                    'sss_type' => $request->sss_type_id,
+                    'ibig_type' => $request->ibig_type_id,
+                    'internal_revenue' => $request->internal_revenue,
+                    'philhealth_type' => $request->philhealth_type_id,
+                    'sss_period_type' => json_encode($request->sss_type_arr),
+                    'ibig_period_type' => json_encode($request->ibig_type_arr),
+                    'philhealth_period_type' => json_encode($request->philhealth_type_arr),
+                    'internal_revenue_period_type' => json_encode($request->internal_revenue_type_arr),
+                    'sss_amount' => $request->sss_amount,
+                    'ibig_amount' => $request->ibig_amount,
+                    'philhealth_amount' => $request->philhealth_amount,
+                    'prev_employeer' => $request->prev_employeer,
                 ]
             );
         }
