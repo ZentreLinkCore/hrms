@@ -534,7 +534,7 @@ class EmployeeController extends Controller
         if($request->currentTab === 'compensation'){
             $checkCurrentSalary = AccountJob::select('salary')->where('idacct', $request->id)->first();
             
-           if($checkCurrentSalary->salary !== $request->salary){
+           if($checkCurrentSalary->salary !== $request->salary && $request->salary !== '••••••••••'){
                 $lastInsertedId = DB::table('salary_history')->insertGetId([
                     'idacct' => $request->id,
                     'amount' => $request->salary,
@@ -552,7 +552,7 @@ class EmployeeController extends Controller
             
             AccountJob::where('idacct', $request->id)->update(
                 [
-                    'salary' => is_numeric($request->salary) ? $request->salary : $checkCurrentSalary,
+                    'salary' => $request->salary !== '••••••••••' ? $request->salary : $checkCurrentSalary->salary,
                     'paygrpid' => $request->idpaygrp,
                     'sc_stat' => $request->sc_stat,
                     'cba' => $request->cba,
