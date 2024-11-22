@@ -123,6 +123,11 @@
                                     <span class="link-title1">Disciplinary Action</span>
                                 </router-link>
                             </li>
+                            <li class="nav-item">
+                                <router-link class="nav-link" active-class="active" to="/hr/reports/employment-record/awards">
+                                    <span class="link-title1">Employee Awards</span>
+                                </router-link>
+                            </li>
                         </ul>
                     </div>
                 </li>

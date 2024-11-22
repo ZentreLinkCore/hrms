@@ -27,6 +27,7 @@ use Database\Seeders\EmploymentHistory\EmploymentHistory;
 use Database\Seeders\TrainingsOrExam\TrainingsOrExam;
 use Database\Seeders\Licences\LicensesSeeder;
 use Database\Seeders\DisciplinaryAction\DisciplinaryActionSeeder;
+use Database\Seeders\Awards\AwardsSeeder;
 use Database\Seeders\Preferences\PreferencesSeeder;
 use Database\Seeders\PreferencesMeasure\PreferencesMeasure;
 use Illuminate\Database\Seeder;
@@ -64,6 +65,7 @@ class DatabaseSeeder extends Seeder
             TrainingsOrExam::class,
             LicensesSeeder::class,
             DisciplinaryActionSeeder::class,
+            AwardsSeeder::class,
             PreferencesSeeder::class,
             PreferencesMeasure::class,
         ]);
