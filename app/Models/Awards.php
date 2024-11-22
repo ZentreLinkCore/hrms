@@ -1,30 +1,33 @@
 <?php
 
-use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
+namespace App\Models;
 
-return new class extends Migration
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Awards extends Model
 {
-    /**
-     * Run the migrations.
-     */
-    public function up(): void
-    {
-        Schema::create('accountawards', function (Blueprint $table) {
-            $table->id();
-            $table->integer('idacct')->index('idx_awards_idacct');
-            $table->string('title');
-            $table->date('date')->nullable();
-            $table->timestamps();
-        });
-    }
+    use HasFactory;
 
-    /**
-     * Reverse the migrations.
-     */
-    public function down(): void
-    {
-        Schema::dropIfExists('accountawards');
+    protected $table = 'accountawards';
+
+    protected $fillable = [
+        'idacct',
+        'title',
+        'date'
+    ];
+
+    public static function awards($id) {
+        $awards = self::where('idacct', $id)->get();
+
+        $data = [];
+        foreach($awards as $item) {
+            $data[] = array(
+                'idacct' => $item->idacct,
+                'title' => $item->title,
+                'date' => $item->date
+            );
+        }
+        return $data;
     }
-};
+}
