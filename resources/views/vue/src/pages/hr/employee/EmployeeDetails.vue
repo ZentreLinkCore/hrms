@@ -991,8 +991,7 @@
                                                 <label class="form-label">Salary<span class="text-danger"> *</span></label>
                                                 <div class="input-icon-right">
                                                     <InputNumber v-if="showSalary" 
-                                                        v-model="edit.salary" 
-                                                        inputId="minmaxfraction" 
+                                                        v-model="edit.salary"
                                                         inputClass="form-control inline-bottom"
                                                         :minFractionDigits="2" 
                                                         :maxFractionDigits="5" fluid
@@ -1115,12 +1114,12 @@
                                                     <p>Period</p>
                                                     <div class="d-flex gap-3 mt-3">
                                                         <div class="form-check">
-                                                            <input type="checkbox" v-model="edit.sss_type_arr" class="form-check-input" id="check1H" value="1">
-                                                            <label class="form-check-label" for="check1H">1H</label>
+                                                            <input type="checkbox" v-model="edit.sss_type_arr" class="form-check-input" id="check1HSSS" value="1">
+                                                            <label class="form-check-label" for="check1HSSS">1H</label>
                                                         </div>
                                                         <div class="form-check">
-                                                            <input type="checkbox" v-model="edit.sss_type_arr" class="form-check-input" id="check2H" value="2">
-                                                            <label class="form-check-label" for="check2H">2H</label>
+                                                            <input type="checkbox" v-model="edit.sss_type_arr" class="form-check-input" id="check2HSSS" value="2">
+                                                            <label class="form-check-label" for="check2HSSS">2H</label>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -1129,8 +1128,7 @@
                                         <div class="col-md-6 mb-2">
                                             <label class="form-label">SSS Amount</label>
                                             <InputNumber :disabled="edit.sss_type_id !== 4"
-                                                v-model="edit.sss_amount" 
-                                                inputId="minmaxfraction" 
+                                                v-model="edit.sss_amount"
                                                 inputClass="form-control inline-bottom"
                                                 :minFractionDigits="2" 
                                                 :maxFractionDigits="5" fluid
@@ -1149,12 +1147,12 @@
                                                     <p>Period</p>
                                                     <div class="d-flex gap-3 mt-3">
                                                         <div class="form-check">
-                                                            <input type="checkbox" v-model="edit.ibig_type_arr" class="form-check-input" id="check1H" value="1">
-                                                            <label class="form-check-label" for="check1H">1H</label>
+                                                            <input type="checkbox" v-model="edit.ibig_type_arr" class="form-check-input" id="check1HIbig" value="1">
+                                                            <label class="form-check-label" for="check1HIbig">1H</label>
                                                         </div>
                                                         <div class="form-check">
-                                                            <input type="checkbox" v-model="edit.ibig_type_arr" class="form-check-input" id="check2H" value="2">
-                                                            <label class="form-check-label" for="check2H">2H</label>
+                                                            <input type="checkbox" v-model="edit.ibig_type_arr" class="form-check-input" id="check2HIbig" value="2">
+                                                            <label class="form-check-label" for="check2HIbig">2H</label>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -1163,8 +1161,7 @@
                                         <div class="col-md-6 mb-2">
                                             <label class="form-label">Pag-ibig Amount</label>
                                             <InputNumber :disabled="edit.ibig_type_id !== 4"
-                                                v-model="edit.ibig_amount" 
-                                                inputId="minmaxfraction" 
+                                                v-model="edit.ibig_amount"
                                                 inputClass="form-control inline-bottom"
                                                 :minFractionDigits="2" 
                                                 :maxFractionDigits="5" fluid
@@ -1183,12 +1180,12 @@
                                                     <p>Period</p>
                                                     <div class="d-flex gap-3 mt-3">
                                                         <div class="form-check">
-                                                            <input type="checkbox" v-model="edit.philhealth_type_arr" class="form-check-input" id="check1H" value="1">
-                                                            <label class="form-check-label" for="check1H">1H</label>
+                                                            <input type="checkbox" v-model="edit.philhealth_type_arr" class="form-check-input" id="check1HPH" value="1">
+                                                            <label class="form-check-label" for="check1HPH">1H</label>
                                                         </div>
                                                         <div class="form-check">
-                                                            <input type="checkbox" v-model="edit.philhealth_type_arr" class="form-check-input" id="check2H" value="2">
-                                                            <label class="form-check-label" for="check2H">2H</label>
+                                                            <input type="checkbox" v-model="edit.philhealth_type_arr" class="form-check-input" id="check2HPH" value="2">
+                                                            <label class="form-check-label" for="check2HPH">2H</label>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -1197,8 +1194,7 @@
                                         <div class="col-md-6 mb-2">
                                             <label class="form-label">Philhealth Amount</label>
                                             <InputNumber :disabled="edit.philhealth_type_id !== 4"
-                                                v-model="edit.philhealth_amount" 
-                                                inputId="minmaxfraction" 
+                                                v-model="edit.philhealth_amount"
                                                 inputClass="form-control inline-bottom"
                                                 :minFractionDigits="2" 
                                                 :maxFractionDigits="5" fluid
@@ -1217,12 +1213,12 @@
                                                     <p>Period</p>
                                                     <div class="d-flex gap-3 mt-3">
                                                         <div class="form-check">
-                                                            <input type="checkbox" v-model="edit.internal_revenue_type_arr" class="form-check-input" id="check1H" value="1">
-                                                            <label class="form-check-label" for="check1H">1H</label>
+                                                            <input type="checkbox" v-model="edit.internal_revenue_type_arr" class="form-check-input" id="check1HIR" value="1">
+                                                            <label class="form-check-label" for="check1HIR">1H</label>
                                                         </div>
                                                         <div class="form-check">
-                                                            <input type="checkbox" v-model="edit.internal_revenue_type_arr" class="form-check-input" id="check2H" value="2">
-                                                            <label class="form-check-label" for="check2H">2H</label>
+                                                            <input type="checkbox" v-model="edit.internal_revenue_type_arr" class="form-check-input" id="check2HIR" value="2">
+                                                            <label class="form-check-label" for="check2HIR">2H</label>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -1231,7 +1227,7 @@
                                         <div class="col-md-6 mb-2">
                                             <label class="form-label">With Previous Employer</label>
                                             <div class="form-check mt-2">
-                                                <input type="checkbox" class="form-check-input" id="exampleCheck1">
+                                                <input type="checkbox" class="form-check-input" v-model="checkPrevEmployer" @change="showModal('prevEmployer')">
                                                 <p>Yes</p>
                                             </div>
                                         </div>
@@ -1418,6 +1414,126 @@
                     </div><!-- end card-body -->
                 </div><!-- end card -->
             </div><!-- end col -->
+        </div>
+
+        <div class="modal fade" id="prevEmployerModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Previous Employer Info</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="d-flex">
+                                    <p class="w-75 mt-2">Employer Name</p>
+                                    <input type="text" v-model="prev.employer" class="form-control inline-bottom">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="d-flex">
+                                    <p class="w-75 mt-2">TIN ID</p>
+                                    <input type="text" v-model="prev.tin" class="form-control inline-bottom">
+                                </div>
+                            </div>
+                            <div class="col-md-8">
+                                <div class="d-flex">
+                                    <p class="w-75 mt-2">Registered Address</p>
+                                    <input type="text" v-model="prev.registered_address" class="form-control inline-bottom">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="d-flex">
+                                    <p class="w-75 mt-2">Zip Code</p>
+                                    <input type="text" v-model="prev.zip_code" class="form-control inline-bottom">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive mt-3">
+                            <table class="table table-compressed">
+                                <thead>
+                                    <tr>
+                                        <th style="text-align:center"> Gross<br>Income </th>
+                                        <th style="text-align:center"> Taxable<br>Income </th>
+                                        <th style="text-align:center"> Non-Taxable<br>Income </th>
+                                        <th style="text-align:center"> Additional<br>Exclusion </th>
+                                        <th style="text-align:center"> 13th Month<br>Pay </th>
+                                        <th style="text-align:center"> De Minimis<br>Benefits </th>
+                                        <th style="text-align:center"> Tax<br>Withheld </th>
+                                    </tr>
+                                </thead>
+                                <tbody class="table-group-divider">
+                                    <tr>
+                                        <td>
+                                            <InputNumber
+                                                v-model="prev.gross"
+                                                inputClass="form-control inline-bottom"
+                                                :minFractionDigits="2" 
+                                                :maxFractionDigits="5" fluid
+                                            />
+                                        </td>
+                                        <td>
+                                            <InputNumber
+                                                v-model="prev.taxable"
+                                                inputClass="form-control inline-bottom"
+                                                :minFractionDigits="2" 
+                                                :maxFractionDigits="5" fluid
+                                            />
+                                        </td>
+                                        <td>
+                                            <InputNumber
+                                                v-model="prev.nontax"
+                                                inputClass="form-control inline-bottom"
+                                                :minFractionDigits="2" 
+                                                :maxFractionDigits="5" fluid
+                                            />
+                                        </td>
+                                        <td>
+                                            <InputNumber
+                                                v-model="prev.additional"
+                                                inputClass="form-control inline-bottom"
+                                                :minFractionDigits="2" 
+                                                :maxFractionDigits="5" fluid
+                                            />
+                                        </td>
+                                        <td>
+                                            <InputNumber
+                                                v-model="prev.month13th"
+                                                inputClass="form-control inline-bottom"
+                                                :minFractionDigits="2" 
+                                                :maxFractionDigits="5" fluid
+                                            />
+                                        </td>
+                                        <td>
+                                            <InputNumber
+                                                v-model="prev.deminimis"
+                                                inputClass="form-control inline-bottom"
+                                                :minFractionDigits="2" 
+                                                :maxFractionDigits="5" fluid
+                                            />
+                                        </td>
+                                        <td>
+                                            <InputNumber
+                                                v-model="prev.taxwithheld"
+                                                inputClass="form-control inline-bottom"
+                                                :minFractionDigits="2" 
+                                                :maxFractionDigits="5" fluid
+                                            />
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="click" class="btn btn-primary btn-icon-text" @click="confirmPrevEmployer">
+                            Confirm
+                        </button>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <div class="modal fade" id="educationalModal" tabindex="-1">
@@ -1624,6 +1740,15 @@ const addrFlag = ref(false);
 const emptyFields = ref([]);
 
 const display = ref({});
+const prev = ref({
+    gross: 0.00,
+    taxable: 0.00,
+    nontax: 0.00,
+    additional: 0.00,
+    month13th: 0.00,
+    deminimis: 0.00,
+    taxwithheld: 0.00,
+});
 const edit = ref({
     salary: 0.00,
 });
@@ -1918,7 +2043,7 @@ const onSubmit = async () => {
             confirmButtonText: 'OK',
         });
         error.value = validationErrors;
-    } else {    
+    } else {
         Swal.fire({
             title: 'Are you sure?',
             text: "You really want to update the employee details?",
@@ -1930,10 +2055,18 @@ const onSubmit = async () => {
             cancelButtonText: 'Cancel',
         }).then((result) => {
             if (result.isConfirmed) {
+
+                edit.value.checkPrevEmployer = checkPrevEmployer.value;
                 edit.value.currentTab = currentTab.value;
                 isLoading.value = true;
                 isLoadingFormSetup.value = 'info';
-                axios.post("api/hr/employeeDetails/updateEmployeesDetails", edit.value).then((res) => {
+
+                const params = {
+                    data : edit.value,
+                    prev : prev.value
+                }
+
+                axios.post("api/hr/employeeDetails/updateEmployeesDetails", params).then((res) => {
                     fetchEmployeeDetails().then(() => {
                         isLoading.value = false;
                         Swal.fire({
@@ -2228,20 +2361,12 @@ const handleSubmitExperience = () => {
     }
 }
 
-const isCompensation = ref(false);
-const isManualCompensation = ref(false);
+const checkPrevEmployer = ref(false);
 const showModal = (type) => {
     if(type == 'education') $('#educationalModal').modal('show');
     if(type == 'experience') $('#experienceModal').modal('show');
-    if(type == 'compensation') {
-        isManualCompensation.value = false;
-        isCompensation.value = true;
-        $('#compensationModal').modal('show');
-    }
-    if(type == 'manualcompensation') {
-        isCompensation.value = false;
-        isManualCompensation.value = true;
-        $('#compensationModal').modal('show');
+    if(type == 'prevEmployer'){
+        if(checkPrevEmployer.value) $('#prevEmployerModal').modal('show');
     }
     error.value = [];
     isLoading.value = true;
@@ -2249,6 +2374,10 @@ const showModal = (type) => {
     fetchEmployeeDetails().then(() => {
         isLoading.value = false;
     })
+}
+
+const confirmPrevEmployer = () => {
+    $('#prevEmployerModal').modal('hide');
 }
 
 onMounted(async () => {
