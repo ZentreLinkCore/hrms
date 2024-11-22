@@ -218,6 +218,11 @@ const router = createRouter({
               component: () => import('@/src/pages/hr/employment-record/DiscipAction.vue'),
             },
             {
+              path: 'hr/reports/employment-record/awards',
+              name: 'hr_awards',
+              component: () => import('@/src/pages/hr/employment-record/Awards.vue'),
+            },
+            {
               path: 'hr/transaction-logs',
               name: 'hr_trans_logs',
               component: () => import('@/src/pages/hr/TransLogs.vue'),
@@ -226,11 +231,6 @@ const router = createRouter({
               path: 'hr/preference',
               name: 'hr_preference',
               component: () => import('@/src/pages/hr/Preference.vue'),
-            },
-            {
-              path: 'hr/device',
-              name: 'hr_device',
-              component: () => import('@/src/pages/hr/DeviceList.vue'),
             },
             {
               path: 'hr/uploader',
@@ -251,6 +251,11 @@ const router = createRouter({
               path: 'hr/org_data/position',
               name: 'hr_position',
               component: () => import('@/src/pages/hr/org_data/Position.vue'),
+            },
+            {
+              path: 'hr/org_data/approver-matrix',
+              name: 'hr_approver_matrix',
+              component: () => import('@/src/pages/hr/org_data/ApproverMatrix.vue'),
             },
           ],
         },
