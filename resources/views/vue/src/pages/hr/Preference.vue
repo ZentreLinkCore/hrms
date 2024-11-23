@@ -329,7 +329,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/boxicons/2.1.0/css/boxicons.min.css" integrity="sha512-pVCM5+SN2+qwj36KonHToF2p1oIvoU3bsqxphdOIWMYmgr4ZqD3t5DjKvvetKhXGc/ZG5REYTT6ltKfExEei/Q==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
 <script setup>
-import { onMounted, ref, inject } from "vue";
+import { onMounted, ref, inject, getCurrentInstance } from "vue";
 
 const data = ref([]);
 const isLoading = ref(false);
@@ -388,40 +388,21 @@ async function getPreference(params = {}) {
     })
 }
 
-const makeDraggable = (modal) => {
-    const header = modal.querySelector('.draggable-header');
-    let isDragging = false;
-    let startX, startY, initialX, initialY;
-
-    header.addEventListener('mousedown', (e) => {
-        isDragging = true;
-        startX = e.clientX;
-        startY = e.clientY;
-        initialX = modal.getBoundingClientRect().left;
-        initialY = modal.getBoundingClientRect().top;
-    });
-
-    document.addEventListener('mousemove', (e) => {
-        if (isDragging) {
-            const dx = e.clientX - startX;
-            const dy = e.clientY - startY;
-            modal.style.transform = `translate(${initialX + dx}px, ${initialY + dy}px)`;
-        }
-    });
-
-    document.addEventListener('mouseup', () => {
-        isDragging = false;
-    });
-};
-
 onMounted(async () => {
     getPreference();
+
+    const instance = getCurrentInstance();
+    const makeDraggable = instance.appContext.config.globalProperties.$makeDraggable;
 
     const searchModal = document.getElementById('searchFilter');
     const addModal = document.getElementById('addPreference');
 
-    makeDraggable(searchModal);
-    makeDraggable(addModal);
+    if (searchModal) {
+        makeDraggable(searchModal);
+    }
+    if (addModal) {
+        makeDraggable(addModal);
+    }
 });
 
 const exportTable = () => {
