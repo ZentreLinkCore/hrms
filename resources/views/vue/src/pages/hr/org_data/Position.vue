@@ -1,4 +1,6 @@
 <style scoped>
+@import '/public/assets/css/hr/action_button.css';
+
 .status-indicator {
     display: inline-block;
     padding: 5px 10px;
@@ -21,92 +23,6 @@
 
 .table-responsive {
     height: 740px;
-}
-
-.action-button {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background-color: transparent;
-  border: none;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.164);
-  cursor: pointer;
-  transition: 0.3s;
-  overflow: hidden;
-  position: relative;
-  text-decoration: none !important;
-}
-
-.action-button:hover {
-  width: 90px;
-  border-radius: 50px;
-}
-
-.action-button::before {
-  display: none;
-  color: white;
-  transition: 0.3s;
-  font-size: 2px;
-}
-
-.action-button:hover::before {
-  display: block;
-  padding-right: 10px;
-  font-size: 13px;
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.save {
-    color: rgb(234, 241, 234);
-  background-color: rgb(48, 198, 48);
-}
-.save::before {
-  content: "Save";
-}
-
-.cancel {
-    color: rgb(234, 241, 234);
-  background-color: rgb(232, 97, 63);
-}
-.cancel::before {
-  content: "Cancel";
-}
-
-.edit:hover {
-  background-color: rgb(74, 120, 218);
-}
-.edit::before {
-  content: "Edit";
-}
-
-.delete {
-    color: rgb(232, 97, 63);
-}
-
-.delete:hover {
-  background-color: rgb(232, 97, 63);
-}
-
-.delete::before {
-  content: "Delete";
-}
-
-.action-buttons a.edit:hover i {
-    color: rgb(234, 241, 234);
-}
-.action-buttons a.delete:hover i {
-    color: rgb(234, 241, 234);
-}
-.action-buttons a.save:hover i {
-    color: rgb(234, 241, 234);
-}
-.action-buttons a.cancel:hover i {
-    color: rgb(234, 241, 234);
 }
 </style>
 
@@ -135,9 +51,8 @@
                                     <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#addPosition">
                                         <span class="mdi mdi-plus"></span> &nbsp; Add
                                     </a>
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printTable"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
+                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printContent('printTable')"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
                                     <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTable"><span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel</a>
-                                    <!-- <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportToPDF"><span class="mdi mdi-file-pdf-box"></span> &nbsp; Export to PDF</a> -->
                                     <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#searchFilter">
                                         <span class="mdi mdi-magnify"></span> &nbsp; Search
                                     </a>
@@ -184,7 +99,7 @@
                                         <td>
                                             <div v-if="edit.id !== p.id">{{ p.unitname }}</div>
                                             <div v-else>
-                                                <Select 
+                                                <CSelect 
                                                     :options="filterOptions.units" 
                                                     v-model="edit.units"
                                                 />
@@ -201,7 +116,7 @@
                                                 </span>
                                             </div>
                                             <div v-else>
-                                                <Select 
+                                                <CSelect 
                                                     v-model="edit.status"
                                                     :options="[
                                                         {value: 1, label: 'Active'}, 
@@ -250,7 +165,7 @@
 
         <!-- Search Modal -->
         <div class="modal fade" id="searchFilter" tabindex="-1" aria-labelledby="searchFilterLabel" aria-hidden="true">
-            <div class="modal-dialog">
+            <div class="modal-dialog draggable-header">
                 <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="searchFilterLabel">Search</h5>
@@ -294,7 +209,7 @@
 
         <!-- Add Modal -->
         <div class="modal fade" id="addPosition" tabindex="-1" aria-labelledby="addPositionLabel" aria-hidden="true">
-            <div class="modal-dialog">
+            <div class="modal-dialog draggable-header">
                 <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="addPositionLabel">Create Position</h5>
@@ -324,58 +239,6 @@
                     <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="handleAddPosition">
                         <i class="mdi mdi-plus-thick"></i>
                         Add
-                    </button>
-                </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Update Modal -->
-        <div class="modal fade" id="editPosition" tabindex="-1" aria-labelledby="editPositionLabel" aria-hidden="true">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="editPositionLabel">Update Position</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
-                </div>
-                <div class="modal-body">
-                    <form>
-                        <div class="row">
-                            <div class="col-sm-12">
-                                <div class="mb-3">
-                                    <label for="position">Position</label>
-                                    <input id="position" type="text" class="form-control" v-model="edit.position" />
-                                </div>
-                            </div>
-                            <div class="col-sm-4">
-                                <div class="mb-3">
-                                    <label for="idheadname">Status</label>
-                                    <CSelect 
-                                        v-model="edit.status"
-                                        :options="[
-                                            {value: 1, label: 'Active'}, 
-                                            {value: 2, label: 'Disable'}]" 
-                                        :placeholder="'Select Status'" 
-                                    />
-                                </div>
-                            </div>
-                            <div class="col-sm-8">
-                                <div class="mb-3">
-                                    <label for="units">position</label>
-                                    <CSelect :options="filterOptions.units" v-model="edit.units" />
-                                </div>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-primary btn-icon-text btn-danger" data-bs-dismiss="modal" @click="handleReset">
-                        <i class="mdi mdi-cancel"></i>
-                        Cancel
-                    </button>
-                    <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="savePosition">
-                        <i class="mdi mdi-content-save-outline"></i>
-                        Save
                     </button>
                 </div>
                 </div>
@@ -415,8 +278,7 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from "vue";
-import * as XLSX from "xlsx";
+import { onMounted, ref, inject, getCurrentInstance } from "vue";
 
 const data = ref([]);
 const isLoading = ref(false);
@@ -450,6 +312,8 @@ const filterOptions = ref({
     units : []
 });
 
+const printContent = inject('printContent');
+
 async function getPosition(params = {}) {
     isLoading.value = true;
 
@@ -467,19 +331,20 @@ async function getPosition(params = {}) {
 
 onMounted(async () => {
     getPosition();
-});
 
-const printTable = () => {
-  const printContent = document.getElementById('printTable');
-  const newWindow = window.open('', '', 'width=1000,height=700');
-  const style = document.querySelector('style')?.outerHTML || '';
-  const link = document.querySelector('link')?.outerHTML || '';
-  
-  newWindow.document.write(`<html><head>${style}${link}</head><body>${printContent.outerHTML}</body></html>`);
-  newWindow.document.close();
-  newWindow.focus();
-  newWindow.print();
-};
+    const instance = getCurrentInstance();
+    const makeDraggable = instance.appContext.config.globalProperties.$makeDraggable;
+
+    const searchModal = document.getElementById('searchFilter');
+    const addModal = document.getElementById('addPosition');
+
+    if (searchModal) {
+        makeDraggable(searchModal);
+    }
+    if (addModal) {
+        makeDraggable(addModal);
+    }
+});
 
 const exportTable = () => {
     const table = document.getElementById("printTable");
