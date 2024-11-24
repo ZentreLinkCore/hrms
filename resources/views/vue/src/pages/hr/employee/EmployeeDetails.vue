@@ -874,7 +874,7 @@
                                                         <h4 class="card-title mb-4">Compensation</h4>
                                                     </div>
                                                     <div>
-                                                        <span class="badge bg-success cursor-pointer" @click="showModal('salaryhistory')">Show Salary History</span>
+                                                        <span class="badge bg-success cursor-pointer" @click="togglePasswordVisibility('salaryhistory')">Show Salary History</span>
                                                     </div>
                                                 </div>
                                                 <div class="row">
@@ -1004,7 +1004,7 @@
                                                         :maxFractionDigits="5" fluid
                                                     />
                                                     <input v-else type="password" v-model="edit.salary" class="inline-bottom form-control" disabled/>
-                                                    <i :class="`icon-lg mdi ${showSalary ? 'mdi-eye' : 'mdi-eye-off'}`" @click="togglePasswordVisibility"></i>
+                                                    <i :class="`icon-lg mdi ${showSalary ? 'mdi-eye' : 'mdi-eye-off'}`" @click="togglePasswordVisibility('updatesalaryhistor')"></i>
                                                 </div>
                                                 <span v-if="error.salary" class="error-message text-danger">Salary is Required</span>
                                             </div>
@@ -1953,7 +1953,7 @@ const computedAge = computed(() => {
 });
 
 const showSalary = ref(false);
-const togglePasswordVisibility = async () => {
+const togglePasswordVisibility = async (type) => {
     
     if(showSalary.value){
         fetchEmployeeDetails().then(() => {
@@ -1987,8 +1987,23 @@ const togglePasswordVisibility = async () => {
             }
 
             await axios.post("api/hr/employeeDetails/showSalary", data).then((res) => {
-                edit.value.salary = res.data.salary;
-                showSalary.value = true;
+                if(type == 'salaryhistory'){
+                    $('#salaryHistoryModal').modal('show');
+                    isLoading.value = true;
+                    isLoadingFormSetup.value = 'bg';
+                    let params = {
+                        idacct : edit.value.id,
+                    }
+                    axios.post("api/hr/employeeDetails/showSalaryHistory", params).then((response) => {
+                        isLoading.value = false;
+                        salhis.value = response.data
+                    }).catch((e) => {
+                        console.log(e);
+                    });
+                }else{
+                    edit.value.salary = res.data.salary;
+                    showSalary.value = true;
+                }
             }).catch((e) => {
                 Swal.showValidationMessage(e.original.response.data.message);
             });
