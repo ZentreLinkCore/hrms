@@ -14,10 +14,15 @@ import validate from '@/src/directives/validate.js';
 import PrimeVue from 'primevue/config';
 import Aura from '@primevue/themes/aura';
 import DatePicker from 'vue-datepicker-next';
+import { printContent } from '@/src/utils/print-content.js';
+import makeDraggable from '@/src/utils/draggable.js';
 
 const app = createApp(App);
 
 app.provide('initializeTemplate', initializeTemplate);
+app.provide('printContent', printContent);
+app.config.globalProperties.$makeDraggable = makeDraggable;
+
 app.component('FlatPickr', FlatPickr);
 app.component('VScrollbar', PerfectScrollbar);
 app.component('CSelect', CSelect);
