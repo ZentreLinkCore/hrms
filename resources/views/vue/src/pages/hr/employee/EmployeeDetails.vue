@@ -21,7 +21,7 @@
                                 <form @submit.prevent="changeProfile">
                                     <div class="profile-container mx-auto">
                                         <img :src="profileImage" alt="User" class="profile-image">
-                                        <div class="camera-icon" @click="triggerUpload" style="cursor: pointer;">
+                                        <div class="camera-icon cursor-pointer" @click="triggerUpload">
                                             <i class="mdi mdi-camera-outline"></i>
                                         </div>
                                         <input type="file" ref="fileInput" @change="handleFileChange" accept="image/*" style="display: none" />
@@ -87,6 +87,13 @@
                                 </i>
                                 <a class="pt-1px d-none d-md-block nav-link"
                                    :class="{ 'text-primary': currentTab === 'benefits' }" href="#">Benefits</a>
+                            </li>
+                            <li class="ms-3 ps-3 border-start d-flex align-items-center" @click="changeTab('attachment')">
+                                <i class="me-1 icon-md mdi mdi-attachment"
+                                   :class="{ 'text-primary': currentTab === 'attachment' }">
+                                </i>
+                                <a class="pt-1px d-none d-md-block nav-link"
+                                   :class="{ 'text-primary': currentTab === 'attachment' }" href="#">Attachment</a>
                             </li>
                         </ul>
                     </div>
@@ -867,7 +874,7 @@
                                                         <h4 class="card-title mb-4">Compensation</h4>
                                                     </div>
                                                     <div>
-                                                        <a href="javascript:;" class="badge bg-success">Show Salary History</a>
+                                                        <span class="badge bg-success cursor-pointer" @click="showModal('salaryhistory')">Show Salary History</span>
                                                     </div>
                                                 </div>
                                                 <div class="row">
@@ -938,7 +945,7 @@
                                                                 <div class="card-body">
                                                                     <div class="ms-1">
                                                                         <p class="text-muted fw-medium mb-2">SSS: {{ edit.sss_type }}</p>
-                                                                        <p class="text-muted fw-medium mb-2">Period: {{ edit.sss_period_type !== 'null' ? edit.sss_period_type : 'No Deduction' }}</p>
+                                                                        <p class="text-muted fw-medium mb-2">Period: {{ edit.sss_period_type ? edit.sss_period_type : 'No Deduction' }}</p>
                                                                         <p class="text-muted fw-medium mb-2">SSS Amount: {{ isNaN(Number(edit.sss_amount)) ? '0.00' : Number(edit.sss_amount).toFixed(2) }}</p>
                                                                     </div>
                                                                 </div>
@@ -949,7 +956,7 @@
                                                                 <div class="card-body">
                                                                     <div class="ms-1">
                                                                         <p class="text-muted fw-medium mb-2">Pag-ibig: {{ edit.ibig_type }}</p>
-                                                                        <p class="text-muted fw-medium mb-2">Period: {{ edit.ibig_period_type !== 'null' ? edit.ibig_period_type : 'No Deduction' }}</p>
+                                                                        <p class="text-muted fw-medium mb-2">Period: {{ edit.ibig_period_type ? edit.ibig_period_type : 'No Deduction' }}</p>
                                                                         <p class="text-muted fw-medium mb-2">Pag-ibig Amount: {{ isNaN(Number(edit.ibig_amount)) ? '0.00' : Number(edit.ibig_amount).toFixed(2) }}</p>
                                                                     </div>
                                                                 </div>
@@ -960,7 +967,7 @@
                                                                 <div class="card-body">
                                                                     <div class="ms-1">
                                                                         <p class="text-muted fw-medium mb-2">Philhealth: {{ edit.philhealth_type }}</p>
-                                                                        <p class="text-muted fw-medium mb-2">Period: {{ edit.philhealth_period_type !== 'null' ? edit.philhealth_period_type : 'No Deduction' }}</p>
+                                                                        <p class="text-muted fw-medium mb-2">Period: {{ edit.philhealth_period_type ? edit.philhealth_period_type : 'No Deduction' }}</p>
                                                                         <p class="text-muted fw-medium mb-2">Philhealth Amount: {{ isNaN(Number(edit.philhealth_amount)) ? '0.00' : Number(edit.philhealth_amount).toFixed(2) }}</p>
                                                                     </div>
                                                                 </div>
@@ -971,8 +978,8 @@
                                                                 <div class="card-body">
                                                                     <div class="ms-1">
                                                                         <p class="text-muted fw-medium mb-2">Internal Revenue: {{ edit.internal_revenue }}</p>
-                                                                        <p class="text-muted fw-medium mb-2">Period: {{ edit.internal_revenue_period_type !== 'null' ? edit.internal_revenue_period_type : 'Is Deducted' }}</p>
-                                                                        <p class="text-muted fw-medium mb-2">With Previous Employer: {{ edit.prev_employeer == 1 ? 'Yes' : 'No'}}</p>
+                                                                        <p class="text-muted fw-medium mb-2">Period: {{ edit.internal_revenue_period_type ? edit.internal_revenue_period_type : 'Is Deducted' }}</p>
+                                                                        <p class="text-muted fw-medium mb-2">With Previous Employer: {{ edit.prev_employer == 1 ? 'Yes' : 'No'}}</p>
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -1226,9 +1233,14 @@
                                         </div>
                                         <div class="col-md-6 mb-2">
                                             <label class="form-label">With Previous Employer</label>
-                                            <div class="form-check mt-2">
-                                                <input type="checkbox" class="form-check-input" v-model="checkPrevEmployer" @change="showModal('prevEmployer')">
-                                                <p>Yes</p>
+                                            <div class="d-flex">
+                                                <div class="form-check mt-2 me-4">
+                                                    <input type="checkbox" class="form-check-input" v-model="checkPrevEmployer" @change="showModal('prevEmployer')">
+                                                    <p>Yes</p>
+                                                </div>
+                                                <div class="mt-2" v-if="edit.prev_employer === 1">
+                                                    <span class="badge bg-success cursor-pointer" @click="showModal('updatePrevEmployer')">Show Previous Employer</span>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -1416,38 +1428,72 @@
             </div><!-- end col -->
         </div>
 
+        <div class="modal fade" id="salaryHistoryModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Salary History</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <Loading :isVisible="isLoading" v-if="isLoadingFormSetup === 'bg'"/>
+                        <div class="table-responsive">
+                            <table class="table table-compressed">
+                                <thead>
+                                    <tr>
+                                        <th class="text-center">Amount</th>
+                                        <th class="text-center">Effective Date</th>
+                                        <th class="text-center">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="(form, index) in salhis" :key="index">
+                                        <td>{{ isNaN(Number(form.amount)) ? '0.00' : Number(form.amount).toFixed(2) }}</td>
+                                        <td>{{ format(new Date(form.effective_date), 'MMMM d, yyyy') }}</td>
+                                        <td><span :class="`badge ${ form.status == 'Current' ? 'bg-success' : form.status == 'Pending' ? 'bg-info' : 'bg-secondary' }`">{{ form.status }}</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="click" class="btn btn-primary btn-icon-text" data-bs-dismiss="modal">
+                            Close
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="modal fade" id="prevEmployerModal" tabindex="-1">
-            <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
                 <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title">Previous Employer Info</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
                     </div>
                     <div class="modal-body">
+                        <Loading :isVisible="isLoading" v-if="isLoadingFormSetup === 'bg'"/>
                         <div class="row">
-                            <div class="col-md-8">
-                                <div class="d-flex">
-                                    <p class="w-75 mt-2">Employer Name</p>
-                                    <input type="text" v-model="prev.employer" class="form-control inline-bottom">
-                                </div>
+                            <div class="col-md-8 mb-2">
+                                <p>Employer Name</p>
+                                <input type="text" v-model="prev.employer" class="form-control inline-bottom">
                             </div>
-                            <div class="col-md-4">
-                                <div class="d-flex">
-                                    <p class="w-75 mt-2">TIN ID</p>
-                                    <input type="text" v-model="prev.tin" class="form-control inline-bottom">
-                                </div>
+                            <div class="col-md-4 mb-2">
+                                <p>TIN ID</p>
+                                <InputMask
+                                    v-model="prev.tin" 
+                                    class="form-control inline-bottom"
+                                    mask="999-999-999" 
+                                    placeholder="123-456-789" />
                             </div>
-                            <div class="col-md-8">
-                                <div class="d-flex">
-                                    <p class="w-75 mt-2">Registered Address</p>
-                                    <input type="text" v-model="prev.registered_address" class="form-control inline-bottom">
-                                </div>
+                            <div class="col-md-8 mb-2">
+                                <p>Registered Address</p>
+                                <input type="text" v-model="prev.registered_address" class="form-control inline-bottom">
                             </div>
-                            <div class="col-md-4">
-                                <div class="d-flex">
-                                    <p class="w-75 mt-2">Zip Code</p>
-                                    <input type="text" v-model="prev.zip_code" class="form-control inline-bottom">
-                                </div>
+                            <div class="col-md-4 mb-2">
+                                <p>Zip Code</p>
+                                <input type="text" v-model="prev.zip_code" class="form-control inline-bottom">
                             </div>
                         </div>
 
@@ -1790,6 +1836,7 @@ async function fetchEmployeeDetails(){
         edit.value = res.data.employee;
         edit.value.salary = res.data.employee.salary.replace(/./g, '•');
         background.value = res.data.background;
+        checkPrevEmployer.value = res.data.employee.prev_employer === 1 ? true : false;
 
         display.value = {
             'empid': res.data.employee.empid,
@@ -2056,7 +2103,6 @@ const onSubmit = async () => {
         }).then((result) => {
             if (result.isConfirmed) {
 
-                edit.value.checkPrevEmployer = checkPrevEmployer.value;
                 edit.value.currentTab = currentTab.value;
                 isLoading.value = true;
                 isLoadingFormSetup.value = 'info';
@@ -2067,6 +2113,24 @@ const onSubmit = async () => {
                 }
 
                 axios.post("api/hr/employeeDetails/updateEmployeesDetails", params).then((res) => {
+
+                    if(res.data.attachment_flag === 0){
+                        fetchEmployeeDetails().then(() => {
+                            isLoading.value = false;
+                            Swal.fire({
+                                icon: 'warning',
+                                title: 'No Attachment!',
+                                text: 'Upload attachment first to submit Previous Employer Information',
+                                confirmButtonText: 'OK',
+                            });
+                            currentTab.value = res.data.tab;
+                            showSalary.value = false;
+                            isDisabled.value[res.data.tab] = true;
+                        })
+
+                        return;
+                    }
+
                     fetchEmployeeDetails().then(() => {
                         isLoading.value = false;
                         Swal.fire({
@@ -2362,21 +2426,77 @@ const handleSubmitExperience = () => {
 }
 
 const checkPrevEmployer = ref(false);
+const salhis = ref([]);
 const showModal = (type) => {
     if(type == 'education') $('#educationalModal').modal('show');
     if(type == 'experience') $('#experienceModal').modal('show');
-    if(type == 'prevEmployer'){
-        if(checkPrevEmployer.value) $('#prevEmployerModal').modal('show');
+    if(type == 'salaryhistory'){
+        $('#salaryHistoryModal').modal('show');
+        isLoading.value = true;
+        isLoadingFormSetup.value = 'bg';
+        let params = {
+            idacct : edit.value.id,
+        }
+        axios.post("api/hr/employeeDetails/showSalaryHistory", params).then((res) => {
+            isLoading.value = false;
+            salhis.value = res.data
+        }).catch((e) => {
+            console.log(e);
+        });
+    }else if(type == 'prevEmployer'){
+        if(checkPrevEmployer.value) {
+            prev.value = {
+                gross: 0.00,
+                taxable: 0.00,
+                nontax: 0.00,
+                additional: 0.00,
+                month13th: 0.00,
+                deminimis: 0.00,
+                taxwithheld: 0.00,
+            };
+            $('#prevEmployerModal').modal('show');
+        }else{
+            edit.value.prev_employer = 0;
+        }
+    }else if(type == 'updatePrevEmployer') {
+        $('#prevEmployerModal').modal('show');
+        isLoading.value = true;
+        isLoadingFormSetup.value = 'bg';
+        let params = {
+            idacct : edit.value.id,
+        }
+        axios.post("api/hr/employeeDetails/showprevEmployer", params).then((res) => {
+            isLoading.value = false;
+            prev.value = {
+                employer: res.data.prev_employername,
+                tin: res.data.prev_tin,
+                registered_address: res.data.prev_regaddr,
+                zip_code: res.data.prev_code,
+                gross: res.data.prev_gross_amount,
+                taxable: res.data.prev_taxincome,
+                nontax: res.data.prev_nontaxincome,
+                additional: res.data.prev_additional_exclusion,
+                month13th: res.data.prev_13th_month_pay,
+                deminimis: res.data.prev_deminimis,
+                taxwithheld: res.data.prev_wtax,
+            };
+
+            console.log(res);
+        }).catch((e) => {
+            console.log(e);
+        });
+    }else{
+        isLoading.value = true;
+        isLoadingFormSetup.value = 'bg';
+        fetchEmployeeDetails().then(() => {
+            isLoading.value = false;
+        })
     }
     error.value = [];
-    isLoading.value = true;
-    isLoadingFormSetup.value = 'bg';
-    fetchEmployeeDetails().then(() => {
-        isLoading.value = false;
-    })
 }
 
 const confirmPrevEmployer = () => {
+    edit.value.prev_employer = 1;
     $('#prevEmployerModal').modal('hide');
 }
 

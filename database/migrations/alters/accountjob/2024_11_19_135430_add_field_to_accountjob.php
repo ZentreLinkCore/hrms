@@ -21,20 +21,20 @@ return new class extends Migration
             $table->tinyInteger('sc_stat')->default(0)->after('cba')->comment('0: inactive, 1: active');
             
             $table->integer('sss_type')->default(1)->after('sc_stat');
-            $table->json('sss_period_type')->after('sss_type')->comment('1: 1st-half, 2: 2nd-half');
+            $table->json('sss_period_type')->nullable()->after('sss_type')->comment('1: 1st-half, 2: 2nd-half');
             $table->decimal('sss_amount', 15,5)->default(0.00)->after('sss_period_type');
             
             $table->integer('ibig_type')->default(1)->after('sss_amount');
-            $table->json('ibig_period_type')->after('ibig_type')->comment('1: 1st-half, 2: 2nd-half');
+            $table->json('ibig_period_type')->nullable()->after('ibig_type')->comment('1: 1st-half, 2: 2nd-half');
             $table->decimal('ibig_amount', 15,5)->default(0.00)->after('ibig_period_type');
             
             $table->integer('philhealth_type')->default(1)->after('ibig_amount');
-            $table->json('philhealth_period_type')->after('philhealth_type')->comment('1: 1st-half, 2: 2nd-half');
+            $table->json('philhealth_period_type')->nullable()->after('philhealth_type')->comment('1: 1st-half, 2: 2nd-half');
             $table->decimal('philhealth_amount', 15,5)->default(0.00)->after('philhealth_period_type');
             
             $table->string('internal_revenue')->default('Table-Based')->after('philhealth_amount');
-            $table->json('internal_revenue_period_type')->after('internal_revenue')->comment('1: 1st-half, 2: 2nd-half');
-            $table->tinyInteger('prev_employeer')->default(0)->after('internal_revenue_period_type')->comment('0: uncheck, 1: check');
+            $table->json('internal_revenue_period_type')->nullable()->after('internal_revenue')->comment('1: 1st-half, 2: 2nd-half');
+            $table->tinyInteger('prev_employer')->default(0)->after('internal_revenue_period_type')->comment('0: uncheck, 1: check');
         });
     }
 
@@ -62,7 +62,7 @@ return new class extends Migration
             $table->dropColumn('philhealth_amount');
             $table->dropColumn('internal_revenue');
             $table->dropColumn('internal_revenue_period_type');
-            $table->dropColumn('prev_employeer');
+            $table->dropColumn('prev_employer');
         });
     }
 };

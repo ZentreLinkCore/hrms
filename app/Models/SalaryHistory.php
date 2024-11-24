@@ -8,6 +8,8 @@ class SalaryHistory extends Model
 {
     protected $table = 'salary_history';
 
+    public $timestamps = false;
+
     protected $fillable = [
         'idacct',
         'amount',

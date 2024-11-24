@@ -2,20 +2,22 @@
 
 namespace App\Http\Controllers\hr;
 
-use App\Models\Unit;
-use App\Models\Account;
-use App\Models\PayPeriod;
-use App\Models\AccountJob;
-use Illuminate\Http\Request;
-use App\Models\WorkExperience;
-use Illuminate\Validation\Rule;
-use App\Models\SchoolBackground;
-use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\global\GlobalController;
+use App\Models\Account;
+use App\Models\AccountJob;
+use App\Models\PayPeriod;
+use App\Models\SalaryHistory;
+use App\Models\SchoolBackground;
+use App\Models\Unit;
+use App\Models\WorkExperience;
+use App\Models\YtdDetail;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
-use App\Http\Controllers\global\GlobalController;
-use App\Models\SalaryHistory;
+use Illuminate\Validation\Rule;
 use Spatie\Backup\Events\DumpingDatabase;
 
 class EmployeeController extends Controller
@@ -223,7 +225,7 @@ class EmployeeController extends Controller
             $employee->philhealth_type = $govtypes[$index]['label'];
         }
         
-        $employee->sss_type_arr = $employee->sss_period_type !== 'null' ? json_decode($employee->sss_period_type) : [];
+        $employee->sss_type_arr = isset($employee->sss_period_type) ? json_decode($employee->sss_period_type) : [];
         if(!empty($employee->sss_type_arr) && is_array($employee->sss_type_arr)){
             $sss_period_type = [];
             if (in_array(1, $employee->sss_type_arr)) {
@@ -236,7 +238,7 @@ class EmployeeController extends Controller
             $employee->sss_period_type = implode(' and ', $sss_period_type);
         }
 
-        $employee->ibig_type_arr = $employee->ibig_period_type !== 'null' ? json_decode($employee->ibig_period_type) : [];
+        $employee->ibig_type_arr = isset($employee->ibig_period_type) ? json_decode($employee->ibig_period_type) : [];
         if(!empty($employee->ibig_type_arr) && is_array($employee->ibig_type_arr)){
             $ibig_period_type = [];
             if (in_array(1, $employee->ibig_type_arr)) {
@@ -249,7 +251,7 @@ class EmployeeController extends Controller
             $employee->ibig_period_type = implode(' and ', $ibig_period_type);
         }
 
-        $employee->philhealth_type_arr = $employee->philhealth_period_type !== 'null' ? json_decode($employee->philhealth_period_type) : [];
+        $employee->philhealth_type_arr = isset($employee->philhealth_period_type) ? json_decode($employee->philhealth_period_type) : [];
         if(!empty($employee->philhealth_type_arr) && is_array($employee->philhealth_type_arr)){
             $philhealth_period_type = [];
             if (in_array(1, $employee->philhealth_type_arr)) {
@@ -262,7 +264,7 @@ class EmployeeController extends Controller
             $employee->philhealth_period_type = implode(' and ', $philhealth_period_type);
         }
 
-        $employee->internal_revenue_type_arr = $employee->internal_revenue_period_type !== 'null' ? json_decode($employee->internal_revenue_period_type) : [];
+        $employee->internal_revenue_type_arr = isset($employee->internal_revenue_period_type) ? json_decode($employee->internal_revenue_period_type) : [];
         if(!empty($employee->internal_revenue_type_arr) && is_array($employee->internal_revenue_type_arr)){
             $internal_revenue_period_type = [];
             if (in_array(1, $employee->internal_revenue_type_arr)) {
@@ -490,6 +492,12 @@ class EmployeeController extends Controller
                 if($request->data['status'] !== 3){
                     AccountJob::where('idacct', $request->data['id'])->update(['sdate' => null]);
                 }
+
+                $response = array(
+                    'status' => 200,
+                    'tab' => $request->data['currentTab'],
+                    'message' => 'Updated Successfully',
+                );
             }
         }
 
@@ -508,6 +516,12 @@ class EmployeeController extends Controller
                     'sdate'             => isset($request->data['separation_date']) ? $request->data['separation_date'] : null,
                     'site'              => isset($request->data['site']) ? $request->data['site'] : null,
                 ]
+            );
+
+            $response = array(
+                'status' => 200,
+                'tab' => $request->data['currentTab'],
+                'message' => 'Updated Successfully',
             );
         }
 
@@ -529,30 +543,54 @@ class EmployeeController extends Controller
                     'prc_licence'       => isset($request->data['prc_licence']) ? $request->data['prc_licence'] : null,
                 ]
             );
+
+            $response = array(
+                'status' => 200,
+                'tab' => $request->data['currentTab'],
+                'message' => 'Updated Successfully',
+            );
         }
         
         if($request->data['currentTab'] === 'compensation'){
-            $checkCurrentSalary = AccountJob::select('salary')->where('idacct', $request->data['id'])->first();
+            $checkCurrentSalary = AccountJob::select('salary', 'hdate')->where('idacct', $request->data['id'])->first();            
+            $effectiveDate = Carbon::parse($request->data['salary_effective_date']);
+            $status = $effectiveDate->lessThan(now()) ? 1 : 2;
+
+            if ($checkCurrentSalary->salary !== $request->data['salary'] && $request->data['salary'] !== '••••••••••') {            
+                DB::transaction(function () use ($request, $checkCurrentSalary, $effectiveDate, $status) {
+                    // Check if salary history exists
+                    $checksalhis = SalaryHistory::where('idacct', $request->data['id'])->exists();
             
-           if($checkCurrentSalary->salary !== $request->data['salary'] && $request->data['salary'] !== '••••••••••'){
-                $lastInsertedId = DB::table('salary_history')->insertGetId([
-                    'idacct' => $request->data['id'],
-                    'amount' => $request->data['salary'],
-                    'effective_date' => $request->data['salary_effective_date'],
-                    'status' => 1,
-                ]);
-                if($lastInsertedId){
-                    DB::table('salary_history')->whereRaw("idacct = {$request->data['id']} AND id <> {$lastInsertedId}")->update(
-                        [
-                            'status' => 0,                        
-                        ]
-                    );
-                }
-           }
+                    // Insert the current salary into history if no previous record exists
+                    if (!$checksalhis) {
+                        SalaryHistory::create([
+                            'idacct' => $request->data['id'],
+                            'amount' => $checkCurrentSalary->salary,
+                            'effective_date' => $checkCurrentSalary->hdate,
+                            'status' => $status == 2 ? 1 : 0,
+                        ]);
+                    }
             
-            AccountJob::where('idacct', $request->data['id'])->update(
+                    // Insert new salary into history
+                    $lastInsertedId = SalaryHistory::create([
+                        'idacct' => $request->data['id'],
+                        'amount' => $request->data['salary'],
+                        'effective_date' => $request->data['salary_effective_date'],
+                        'status' => $status,
+                    ])->id;
+            
+                    // Update previous salary history records to status 0 if the new record is active
+                    if ($status == 1) {
+                        SalaryHistory::where('idacct', $request->data['id'])
+                            ->where('id', '<>', $lastInsertedId)
+                            ->update(['status' => 0]);
+                    }
+                });
+            }
+            
+            $updatingCompesation = AccountJob::where('idacct', $request->data['id'])->update(
                 [
-                    'salary'                        => isset($request->data['salary']) && $request->data['salary'] !== '••••••••••' ? $request->data['salary'] : $checkCurrentSalary->salary,
+                    'salary'                        => isset($request->data['salary']) && $request->data['salary'] !== '••••••••••' && $status === 1 ? $request->data['salary'] : $checkCurrentSalary->salary,
                     'paygrpid'                      => isset($request->data['idpaygrp']) ? $request->data['idpaygrp'] : null,
                     'sc_stat'                       => isset($request->data['sc_stat']) ? $request->data['sc_stat'] : null,
                     'cba'                           => isset($request->data['cba']) ? $request->data['cba'] : null,
@@ -565,23 +603,112 @@ class EmployeeController extends Controller
                     'ibig_type'                     => isset($request->data['ibig_type_id']) ? $request->data['ibig_type_id'] : null,
                     'internal_revenue'              => isset($request->data['internal_revenue']) ? $request->data['internal_revenue'] : null,
                     'philhealth_type'               => isset($request->data['philhealth_type_id']) ? $request->data['philhealth_type_id'] : null,
-                    'sss_period_type'               => isset($request->data['sss_type_arr']) && is_array($request->data['sss_type_arr']) ? json_encode($request->data['sss_type_arr']) : 'null',
-                    'ibig_period_type'              => isset($request->data['ibig_type_arr']) && is_array($request->data['ibig_type_arr']) ? json_encode($request->data['ibig_type_arr']) : 'null',
-                    'philhealth_period_type'        => isset($request->data['philhealth_type_arr']) && is_array($request->data['philhealth_type_arr']) ? json_encode($request->data['philhealth_type_arr']) : 'null',
-                    'internal_revenue_period_type'  => isset($request->data['internal_revenue_type_arr']) && is_array($request->data['internal_revenue_type_arr']) ? json_encode($request->data['internal_revenue_type_arr']) : 'null',
+                    'sss_period_type'               => isset($request->data['sss_type_arr']) && is_array($request->data['sss_type_arr']) ? json_encode($request->data['sss_type_arr']) : null,
+                    'ibig_period_type'              => isset($request->data['ibig_type_arr']) && is_array($request->data['ibig_type_arr']) ? json_encode($request->data['ibig_type_arr']) : null,
+                    'philhealth_period_type'        => isset($request->data['philhealth_type_arr']) && is_array($request->data['philhealth_type_arr']) ? json_encode($request->data['philhealth_type_arr']) : null,
+                    'internal_revenue_period_type'  => isset($request->data['internal_revenue_type_arr']) && is_array($request->data['internal_revenue_type_arr']) ? json_encode($request->data['internal_revenue_type_arr']) : null,
                     'sss_amount'                    => isset($request->data['sss_amount']) ? $request->data['sss_amount'] : null,
                     'ibig_amount'                   => isset($request->data['ibig_amount']) ? $request->data['ibig_amount'] : null,
                     'philhealth_amount'             => isset($request->data['philhealth_amount']) ? $request->data['philhealth_amount'] : null,
-                    'prev_employeer'                => isset($request->data['prev_employeer']) ? $request->data['prev_employeer'] : null,
+                    'prev_employer'                 => isset($request->data['prev_employer']) && $request->data['prev_employer'] ? 1 : 0,
                 ]
+            );
+
+            if($updatingCompesation){
+                $response = array(
+                    'status' => 200,
+                    'tab' => $request->data['currentTab'],
+                    'message' => 'Updated Successfully',
+                );
+
+                if(isset($request->data['prev_employer']) && $request->data['prev_employer']){
+                    $checkBIRAttachment = DB::table('attachments')
+                            ->where('idacct', $request->data['id'])
+                            ->where('doc_type', 'BIR 2316')->first();
+
+                    if(isset($checkBIRAttachment) && $checkBIRAttachment){
+
+                        $checkytddetail = YtdDetail::where('idacct', $request->data['id'])->exists();
+
+                        if($checkytddetail){
+                            YtdDetail::where('idacct', $request->data['id'])->update([
+                                'prev_employername'         => isset($request->prev['employer']) ? $request->prev['employer'] : null,
+                                'prev_regaddr'              => isset($request->prev['registered_address']) ? $request->prev['registered_address'] : null,
+                                'prev_tin'                  => isset($request->prev['tin']) ? $request->prev['tin'] : null,
+                                'prev_code'                 => isset($request->prev['zip_code']) ? $request->prev['zip_code'] : null,
+                                'prev_gross_amount'         => isset($request->prev['gross']) ? $request->prev['gross'] : 0.00000,
+                                'prev_taxincome'            => isset($request->prev['taxable']) ? $request->prev['taxable'] : 0.00000,
+                                'prev_nontaxincome'         => isset($request->prev['nontax']) ? $request->prev['nontax'] : 0.00000,
+                                'prev_additional_exclusion' => isset($request->prev['additional']) ? $request->prev['additional'] : 0.00000,
+                                'prev_13th_month_pay'       => isset($request->prev['month13th']) ? $request->prev['month13th'] : 0.00000,
+                                'prev_deminimis'            => isset($request->prev['deminimis']) ? $request->prev['deminimis'] : 0.00000,
+                                'prev_wtax'                 => isset($request->prev['taxwithheld']) ? $request->prev['taxwithheld'] : 0.00000,
+                            ]);
+                        }else{
+                            YtdDetail::create([
+                                'idacct'                    =>$request->data['id'],
+                                'idpaygrp'                  =>$request->data['idpaygrp'],
+                                'type'                      =>'Local Employee',
+                                'prev_employername'         => isset($request->prev['employer']) ? $request->prev['employer'] : null,
+                                'prev_regaddr'              => isset($request->prev['registered_address']) ? $request->prev['registered_address'] : null,
+                                'prev_tin'                  => isset($request->prev['tin']) ? $request->prev['tin'] : null,
+                                'prev_code'                 => isset($request->prev['zip_code']) ? $request->prev['zip_code'] : null,
+                                'prev_gross_amount'         => isset($request->prev['gross']) ? $request->prev['gross'] : 0.00000,
+                                'prev_taxincome'            => isset($request->prev['taxable']) ? $request->prev['taxable'] : 0.00000,
+                                'prev_nontaxincome'         => isset($request->prev['nontax']) ? $request->prev['nontax'] : 0.00000,
+                                'prev_additional_exclusion' => isset($request->prev['additional']) ? $request->prev['additional'] : 0.00000,
+                                'prev_13th_month_pay'       => isset($request->prev['month13th']) ? $request->prev['month13th'] : 0.00000,
+                                'prev_deminimis'            => isset($request->prev['deminimis']) ? $request->prev['deminimis'] : 0.00000,
+                                'prev_wtax'                 => isset($request->prev['taxwithheld']) ? $request->prev['taxwithheld'] : 0.00000,
+                            ]);
+                        }
+                    }else{
+                        $response['attachment_flag'] = 0;
+                        $response['tab'] = 'attachment';
+                    }
+                }else{
+                    YtdDetail::where('idacct', $request->data['id'])->update([
+                        'prev_employername'=> null,
+                        'prev_regaddr' => null,
+                        'prev_tin' => null,
+                        'prev_code' => null,
+                        'prev_gross_amount' => 0.00000,
+                        'prev_taxincome' => 0.00000,
+                        'prev_nontaxincome' => 0.00000,
+                        'prev_additional_exclusion' => 0.00000,
+                        'prev_13th_month_pay' => 0.00000,
+                        'prev_deminimis' => 0.00000,
+                        'prev_wtax' => 0.00000,
+                    ]);
+                }
+            }
+        }
+
+        return response()->json($response, 200);
+    }
+
+    public function showSalaryHistory(Request $request){
+
+        $salary_history = SalaryHistory::where('idacct', $request->idacct)->get();
+
+        $statusMap = [
+            0 => 'Old',
+            1 => 'Current',
+            2 => 'Pending',
+        ];
+
+        $data = [];
+        foreach($salary_history as $salhis){
+            $salhis->status = $statusMap[$salhis->status] ?? 'Unknown';
+
+            $data[] = array(
+                'amount' => $salhis->amount,
+                'effective_date' => $salhis->effective_date,
+                'status' => $salhis->status,
             );
         }
 
-        return response()->json([
-            'status' => 200,
-            'tab' => $request->data['currentTab'],
-            'message' => 'Upadated Successfully',
-        ], 200);
+        return response()->json($data, 200);
     }
 
     public function showSalary(Request $request){
@@ -607,6 +734,21 @@ class EmployeeController extends Controller
         }
 
         return $response;
+    }
+
+    public function showprevEmployer(Request $request){
+        $prevEmployer = [];
+        if($request->idacct){
+            $prevEmployer = DB::table('ytd_details')
+                ->select('prev_employername', 'prev_regaddr', 
+                    'prev_tin', 'prev_code', 'prev_gross_amount', 
+                    'prev_taxincome', 'prev_nontaxincome', 'prev_additional_exclusion',
+                    'prev_13th_month_pay', 'prev_deminimis', 'prev_wtax')
+                ->where('idacct', $request->idacct)
+                ->first();
+        }
+
+        return response()->json($prevEmployer);
     }
 
     public function deleteBackground(Request $request){
