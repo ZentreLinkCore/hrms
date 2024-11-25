@@ -687,30 +687,6 @@ class EmployeeController extends Controller
         return response()->json($response, 200);
     }
 
-    public function showSalaryHistory(Request $request){
-
-        $salary_history = SalaryHistory::where('idacct', $request->idacct)->get();
-
-        $statusMap = [
-            0 => 'Old',
-            1 => 'Current',
-            2 => 'Pending',
-        ];
-
-        $data = [];
-        foreach($salary_history as $salhis){
-            $salhis->status = $statusMap[$salhis->status] ?? 'Unknown';
-
-            $data[] = array(
-                'amount' => $salhis->amount,
-                'effective_date' => $salhis->effective_date,
-                'status' => $salhis->status,
-            );
-        }
-
-        return response()->json($data, 200);
-    }
-
     public function showSalary(Request $request){
         $account = AccountJob::select('salary')->where('idacct', $request->idacct)->first();
 
@@ -727,7 +703,27 @@ class EmployeeController extends Controller
                 'message' => 'Unauthorized Access',
             ], 422);
         }else{
+            $salary_history = SalaryHistory::where('idacct', $request->idacct)->get();
+
+            $statusMap = [
+                0 => 'Old',
+                1 => 'Current',
+                2 => 'Pending',
+            ];
+
+            $data = [];
+            foreach($salary_history as $salhis){
+                $salhis->status = $statusMap[$salhis->status] ?? 'Unknown';
+
+                $data[] = array(
+                    'amount' => $salhis->amount,
+                    'effective_date' => $salhis->effective_date,
+                    'status' => $salhis->status,
+                );
+            }
+            
             $response = response()->json([
+                'salary_history' => $data,
                 'salary' => $account->salary,
                 'message' => 'Access granted.',
             ], 200);

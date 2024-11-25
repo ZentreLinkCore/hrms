@@ -1436,7 +1436,6 @@
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
                     </div>
                     <div class="modal-body">
-                        <Loading :isVisible="isLoading" v-if="isLoadingFormSetup === 'bg'"/>
                         <div class="table-responsive">
                             <table class="table table-compressed">
                                 <thead>
@@ -1989,21 +1988,12 @@ const togglePasswordVisibility = async (type) => {
             await axios.post("api/hr/employeeDetails/showSalary", data).then((res) => {
                 if(type == 'salaryhistory'){
                     $('#salaryHistoryModal').modal('show');
-                    isLoading.value = true;
-                    isLoadingFormSetup.value = 'bg';
-                    let params = {
-                        idacct : edit.value.id,
-                    }
-                    axios.post("api/hr/employeeDetails/showSalaryHistory", params).then((response) => {
-                        isLoading.value = false;
-                        salhis.value = response.data
-                    }).catch((e) => {
-                        console.log(e);
-                    });
-                }else{
+                    salhis.value = res.data.salary_history;
                     edit.value.salary = res.data.salary;
-                    showSalary.value = true;
                 }
+                
+                edit.value.salary = Number(res.data.salary).toFixed(2);
+                showSalary.value = true;
             }).catch((e) => {
                 Swal.showValidationMessage(e.original.response.data.message);
             });
@@ -2445,20 +2435,7 @@ const salhis = ref([]);
 const showModal = (type) => {
     if(type == 'education') $('#educationalModal').modal('show');
     if(type == 'experience') $('#experienceModal').modal('show');
-    if(type == 'salaryhistory'){
-        $('#salaryHistoryModal').modal('show');
-        isLoading.value = true;
-        isLoadingFormSetup.value = 'bg';
-        let params = {
-            idacct : edit.value.id,
-        }
-        axios.post("api/hr/employeeDetails/showSalaryHistory", params).then((res) => {
-            isLoading.value = false;
-            salhis.value = res.data
-        }).catch((e) => {
-            console.log(e);
-        });
-    }else if(type == 'prevEmployer'){
+    if(type == 'prevEmployer'){
         if(checkPrevEmployer.value) {
             prev.value = {
                 gross: 0.00,
