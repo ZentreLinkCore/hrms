@@ -118,7 +118,8 @@
     --bs-form-valid-color: #05a34a;
     --bs-form-valid-border-color: #05a34a;
     --bs-form-invalid-color: #ff3366;
-    --bs-form-invalid-border-color: #ff3366
+    --bs-form-invalid-border-color: #ff3366;
+    --bs-card-box: #f5f5f5;
 }
 
 [data-bs-theme=dark] {
@@ -174,7 +175,8 @@
     --bs-form-valid-color: #75b798;
     --bs-form-valid-border-color: #75b798;
     --bs-form-invalid-color: #ea868f;
-    --bs-form-invalid-border-color: #ea868f
+    --bs-form-invalid-border-color: #ea868f;
+    --bs-card-box: #101a2d;
 }
 
 *,

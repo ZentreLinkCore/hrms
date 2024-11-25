@@ -1,3 +1,8 @@
+<template>
+    <div>
+        
+    </div>
+</template>
 <style scoped>
 .status-circle {
     display: inline-block;
