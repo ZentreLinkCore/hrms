@@ -236,7 +236,7 @@
                     </span>
                     <span v-else>{{ placeholder }}</span>
                 </span>
-                <span v-else :class="{ 'placeholder': !selectedLabel }">
+                <span v-else class="placeholder" :style="`${!selectedLabel ? 'color: #999;' : 'color: var(--bs-body-color);' }`">
                     {{ selectedLabel || placeholder }}
                 </span>
                 <i v-if="selectedLabel" class="mdi mdi-close clear-icon" @click.stop="clearSelection"></i>

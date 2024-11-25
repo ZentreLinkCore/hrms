@@ -7,6 +7,7 @@ namespace Database\Seeders;
 use Database\Seeders\Access\AccType;
 use Database\Seeders\Accounjob\UpdateWshift;
 use Database\Seeders\Account\Accounts;
+use Database\Seeders\Allowances\AllowanceType;
 use Database\Seeders\Classification\Units;
 use Database\Seeders\Classification\Unittype;
 use Database\Seeders\Company\Company;
@@ -30,11 +31,7 @@ use Database\Seeders\PreferencesMeasure\PreferencesMeasure;
 use Database\Seeders\Shift\Shift;
 use Database\Seeders\Timesheet\Timesheet;
 use Database\Seeders\TrainingsOrExam\TrainingsOrExam;
-use Database\Seeders\Licences\LicensesSeeder;
-use Database\Seeders\DisciplinaryAction\DisciplinaryActionSeeder;
 use Database\Seeders\Awards\AwardsSeeder;
-use Database\Seeders\Preferences\PreferencesSeeder;
-use Database\Seeders\PreferencesMeasure\PreferencesMeasure;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -74,6 +71,7 @@ class DatabaseSeeder extends Seeder
             PreferencesSeeder::class,
             PreferencesMeasure::class,
             Period::class,
+            AllowanceType::class,
         ]);
     }
 }

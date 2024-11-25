@@ -1259,71 +1259,153 @@
                                 <div class="flex-grow-1 align-items-start">
                                     <h4 class="card-title">Allowances</h4>
                                 </div>
-                                <div class="dropdown">
-                                    <a type="button" id="dropdownMenuButton2" data-bs-toggle="dropdown"
-                                        aria-haspopup="true" aria-expanded="false">
-                                        <i class="icon-lg mdi mdi-dots-horizontal"></i>
-                                    </a>
-                                    <div class="dropdown-menu" aria-labelledby="dropdownMenuButton7">
-                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;">
-                                            <i class="icon-sm me-2 mdi mdi-pencil-outline"></i> <span class="">Edit</span></a>
-                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;">
-                                            <i class="icon-sm me-2 mdi mdi-printer-outline"></i> <span class="">Print</span></a>
-                                    </div>
+                                <div>
+                                    <span class="badge bg-success cursor-pointer" @click="showModal('allowances')">Add Allowances</span>
                                 </div>
                             </div>
                             <div class="row mb-4">
-                                <div class="col-md-12">
-                                    <div class="table-responsive">
-                                        <table class="table table-condensed">
-                                            <thead>
-                                                <tr>
-                                                    <th>Non-Taxable</th>
-                                                    <th>Method</th>
-                                                    <th>Amount</th>
-                                                    <th>Period</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr>
-                                                    <td>Allowance</td>
-                                                    <td>Fixed</td>
-                                                    <td>1000.00</td>
-                                                    <td>2H</td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
+                                <div class="col-md-4">
+                                    <div class="card" style="border: 1px solid #ccc;">
+                                        <div class="card-body">
+                                            <div class="d-flex align-items-center justify-content-between">
+                                                <label class="fs-11px fw-bolder mb-0 text-uppercase">Non-Taxable:</label>
+                                                <div class="dropdown">
+                                                    <a type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal icon-lg text-secondary pb-3px"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+                                                    </a>
+                                                    <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-trash icon-sm me-2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-2 14H7L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><line x1="9" y1="3" x2="15" y2="3"></line><line x1="10" y1="3" x2="10" y2="6"></line><line x1="14" y1="3" x2="14" y2="6"></line></svg> <span class="">Delete</span></a>
+                                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-git-branch icon-sm me-2"><line x1="6" y1="3" x2="6" y2="15"></line><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M18 9a9 9 0 0 1-9 9"></path></svg> <span class="">Update</span></a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <p class="text-secondary">Allowance</p>
+                                            <div class="mt-1">
+                                                <label class="fs-11px fw-bolder mb-0 text-uppercase">Method:</label>
+                                                <p class="text-secondary">Fixed</p>
+                                            </div>
+                                            <div class="mt-1">
+                                                <label class="fs-11px fw-bolder mb-0 text-uppercase">Amount:</label>
+                                                <p class="text-secondary">1000.00</p>
+                                            </div>
+                                            <div class="mt-1">
+                                                <label class="fs-11px fw-bolder mb-0 text-uppercase">Period:</label>
+                                                <p class="text-secondary">2nd Half</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card" style="border: 1px solid #ccc;">
+                                        <div class="card-body">
+                                            <div class="d-flex align-items-center justify-content-between">
+                                                <label class="fs-11px fw-bolder mb-0 text-uppercase">Non-Taxable:</label>
+                                                <div class="dropdown">
+                                                    <a type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal icon-lg text-secondary pb-3px"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+                                                    </a>
+                                                    <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-trash icon-sm me-2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-2 14H7L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><line x1="9" y1="3" x2="15" y2="3"></line><line x1="10" y1="3" x2="10" y2="6"></line><line x1="14" y1="3" x2="14" y2="6"></line></svg> <span class="">Delete</span></a>
+                                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-git-branch icon-sm me-2"><line x1="6" y1="3" x2="6" y2="15"></line><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M18 9a9 9 0 0 1-9 9"></path></svg> <span class="">Update</span></a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <p class="text-secondary">Allowance</p>
+                                            <div class="mt-1">
+                                                <label class="fs-11px fw-bolder mb-0 text-uppercase">Method:</label>
+                                                <p class="text-secondary">Fixed</p>
+                                            </div>
+                                            <div class="mt-1">
+                                                <label class="fs-11px fw-bolder mb-0 text-uppercase">Amount:</label>
+                                                <p class="text-secondary">1000.00</p>
+                                            </div>
+                                            <div class="mt-1">
+                                                <label class="fs-11px fw-bolder mb-0 text-uppercase">Period:</label>
+                                                <p class="text-secondary">2nd Half</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card" style="border: 1px solid #ccc;">
+                                        <div class="card-body">
+                                            <div class="d-flex align-items-center justify-content-between">
+                                                <label class="fs-11px fw-bolder mb-0 text-uppercase">Non-Taxable:</label>
+                                                <div class="dropdown">
+                                                    <a type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal icon-lg text-secondary pb-3px"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+                                                    </a>
+                                                    <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-trash icon-sm me-2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-2 14H7L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><line x1="9" y1="3" x2="15" y2="3"></line><line x1="10" y1="3" x2="10" y2="6"></line><line x1="14" y1="3" x2="14" y2="6"></line></svg> <span class="">Delete</span></a>
+                                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-git-branch icon-sm me-2"><line x1="6" y1="3" x2="6" y2="15"></line><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M18 9a9 9 0 0 1-9 9"></path></svg> <span class="">Update</span></a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <p class="text-secondary">Allowance</p>
+                                            <div class="mt-1">
+                                                <p class="fs-11px fw-bolder mb-0">Method: </p><span class="text-secondary">Fixed</span>
+                                            </div>
+                                            <div class="mt-1">
+                                                <label class="fs-11px fw-bolder mb-0 text-uppercase">Amount:</label>
+                                                <p class="text-secondary">1000.00</p>
+                                            </div>
+                                            <div class="mt-1">
+                                                <label class="fs-11px fw-bolder mb-0 text-uppercase">Period:</label>
+                                                <p class="text-secondary">2nd Half</p>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-                            <h4 class="card-title">Leaves Entitlement</h4>
+                            <div class="d-flex">
+                                <div class="flex-grow-1 align-items-start">
+                                    <h4 class="card-title">Leaves Entitlement</h4>
+                                </div>
+                                <div>
+                                    <span class="badge bg-success cursor-pointer" @click="togglePasswordVisibility('salaryhistory')">Add Leaves</span>
+                                </div>
+                            </div>
                             <div class="row">
-                                <div class="col-md-12">
-                                    <div class="table-responsive">
-                                        <table class="table table-condensed">
-                                            <thead>
-                                                <tr>
-                                                    <th class="text-center">Leaves</th>
-                                                    <th class="text-center"><div>Entitlement</div>(Day/s)</th>
-                                                    <th class="text-center"><div>Used</div>(Day/s)</th>
-                                                    <th class="text-center"><div>Balance</div>(Day/s)</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr>
-                                                    <td>Sick Leave</td>
-                                                    <td class="text-end">10</td>
-                                                    <td class="text-end">0</td>
-                                                    <td class="text-end">10</td>
-                                                </tr>
-                                                <tr>
-                                                    <td>Vacation Leave</td>
-                                                    <td class="text-end">10</td>
-                                                    <td class="text-end">0</td>
-                                                    <td class="text-end">10</td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
+                                <div class="col-md-4">
+                                    <div class="card" style="border: 1px solid #ccc;">
+                                        <div class="card-body">
+                                            <div class="ms-1">
+                                                <h4 class="card-title text-center" style="font-size: 15px;">Sick Leave</h4>
+                                                <p class="text-center" style="font-weight:bold; font-size: 35px;">0</p>
+                                                <p class="text-center mb-3" style="font-size: 15px;">Days Available</p>
+                                                <p class="text-muted fw-medium mb-2">Used(Day/s): 10</p>
+                                                <p class="text-muted fw-medium mb-2">Pending(Day/s): 10</p>
+                                                <p class="text-muted fw-medium mb-2">Entitlement(Day/s): 10</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card" style="border: 1px solid #ccc;">
+                                        <div class="card-body">
+                                            <div class="ms-1">
+                                                <h4 class="card-title text-center" style="font-size: 15px;">Vacation Leave</h4>
+                                                <p class="text-center" style="font-weight:bold; font-size: 35px;">0</p>
+                                                <p class="text-center mb-3" style="font-size: 15px;">Days Available</p>
+                                                <p class="text-muted fw-medium mb-2">Used(Day/s): 10</p>
+                                                <p class="text-muted fw-medium mb-2">Pending(Day/s): 10</p>
+                                                <p class="text-muted fw-medium mb-2">Entitlement(Day/s): 10</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card" style="border: 1px solid #ccc;">
+                                        <div class="card-body">
+                                            <div class="ms-1">
+                                                <h4 class="card-title text-center" style="font-size: 15px;">Sick Leave</h4>
+                                                <p class="text-center" style="font-weight:bold; font-size: 35px;">0</p>
+                                                <p class="text-center mb-3" style="font-size: 15px;">Days Available</p>
+                                                <p class="text-muted fw-medium mb-2">Used(Day/s): 10</p>
+                                                <p class="text-muted fw-medium mb-2">Pending(Day/s): 10</p>
+                                                <p class="text-muted fw-medium mb-2">Entitlement(Day/s): 10</p>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -1436,6 +1518,7 @@
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
                     </div>
                     <div class="modal-body">
+                        <Loading :isVisible="isLoading" v-if="isLoadingFormSetup === 'bg'"/>
                         <div class="table-responsive">
                             <table class="table table-compressed">
                                 <thead>
@@ -1577,6 +1660,86 @@
                             Confirm
                         </button>
                     </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="modal fade" id="allowancesModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Allowance</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                </div>
+                <div class="modal-body">
+                    <Loading :isVisible="isLoading" v-if="isLoadingFormSetup === 'bg'"/>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <span>Non-Taxable</span>
+                                <CSelect
+                                    v-model="edit.allowances"
+                                    :options="options.allowances || []"
+                                    :placeholder="'Select Allowance'" />
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <span>Method</span>
+                                <CSelect
+                                    v-model="edit.allowances"
+                                    :options="options.allowances || []"
+                                    :placeholder="'Select Allowance'" />
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <span>Amount</span>
+                                <CSelect
+                                    v-model="edit.allowances"
+                                    :options="options.allowances || []"
+                                    :placeholder="'Select Allowance'" />
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <span>Period</span>
+                                <CSelect
+                                    v-model="edit.allowances"
+                                    :options="options.allowances || []"
+                                    :placeholder="'Select Allowance'" />
+                            </div>
+                        </div>
+                    </div>
+                    <!-- <table class="table table-compressed">
+                            <thead>
+                                <tr>
+                                    <th class="text-center"> Non-Taxable </th>
+                                    <th class="text-center"> Method </th>
+                                    <th class="text-center"> Amount </th>
+                                    <th class="text-center"> Period </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td v-if="options.allowances && options.allowances.length" style="white-space: normal !important;">
+                                    <CSelect
+                                        v-model="edit.allowances"
+                                        :options="options.allowances"
+                                        :placeholder="'Select Allowance2adsadasdasdasd'" />
+                                    </td>
+                                    <td>Fixed</td>
+                                    <td>0.00</td>
+                                    <td>1st Half</td>
+                                </tr>
+                            </tbody>
+                        </table> -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary btn-icon-text" @click.prevent="handleSubmitExperience">
+                        Update
+                    </button>
+                </div>
                 </div>
             </div>
         </div>
@@ -2435,7 +2598,9 @@ const salhis = ref([]);
 const showModal = (type) => {
     if(type == 'education') $('#educationalModal').modal('show');
     if(type == 'experience') $('#experienceModal').modal('show');
-    if(type == 'prevEmployer'){
+    if(type == 'allowances') {
+        $('#allowancesModal').modal('show');
+    }else if(type == 'prevEmployer'){
         if(checkPrevEmployer.value) {
             prev.value = {
                 gross: 0.00,

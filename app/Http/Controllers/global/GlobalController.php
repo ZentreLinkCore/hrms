@@ -268,4 +268,20 @@ class GlobalController extends Controller
 
         return $filterPrefMeasure;
     }
+    
+    public static function getAllowancesType(){
+        $allowancetype = DB::table('allowances_type')->select('id', 'type')->get();
+
+        $filterAllowanceType = [];
+        if(!empty($allowancetype)){
+            foreach($allowancetype as $type){
+                $filterAllowanceType[] = array(
+                    'value' => $type->id,
+                    'label' => $type->type
+                );
+            }
+        }
+
+        return $filterAllowanceType;
+    }
 }

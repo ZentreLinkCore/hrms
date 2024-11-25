@@ -107,6 +107,7 @@ class EmployeeController extends Controller
         $nationality = GlobalController::getFilterNationality();
         $acctype = GlobalController::getFilterAccType();
         $paygrp = GlobalController::getFilterPayGroup();
+        $allowances = GlobalController::getAllowancesType();
         $laborTypes = config('const.labor_type');
         $shiftTypes = config('const.shift_type');
         $bankTypes = config('const.bank_type');
@@ -294,6 +295,7 @@ class EmployeeController extends Controller
             'banktypes' => $bankTypes,
             'paytypes' => $paytypes,
             'govtypes' => $govtypes,
+            'allowances' => $allowances,
         );
 
         return response()->json([
