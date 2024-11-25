@@ -155,7 +155,7 @@
                 <li class="nav-item" :class="{ 'active': $route.path.startsWith('/hr/org_data/company') }">
                     <router-link class="nav-link" to="/hr/org_data/company">
                         <i class="link-icon" data-feather="inbox"></i>
-                        <span class="link-title">Company</span>
+                        <span class="link-title">Company Profile</span>
                     </router-link>
                 </li>
                 <li class="nav-item" :class="{ 'active': $route.path.startsWith('/hr/org_data/business-units') }">
