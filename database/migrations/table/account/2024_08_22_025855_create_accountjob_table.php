@@ -20,7 +20,7 @@ return new class extends Migration
             $table->integer('joblvlid')->nullable();
             $table->integer('paygrpid')->nullable();
             $table->string('daysmonth')->default('26.0833')->nullable();
-            $table->double('salary', 15, 5)->nullable();
+            $table->decimal('salary', 15,5)->nullable();
             $table->date('hdate')->nullable();
             $table->date('rdate')->nullable();
             $table->date('sdate')->nullable();
