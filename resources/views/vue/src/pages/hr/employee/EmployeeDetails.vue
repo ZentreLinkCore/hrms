@@ -21,7 +21,7 @@
                                 <form @submit.prevent="changeProfile">
                                     <div class="profile-container mx-auto">
                                         <img :src="profileImage" alt="User" class="profile-image">
-                                        <div class="camera-icon" @click="triggerUpload" style="cursor: pointer;">
+                                        <div class="camera-icon cursor-pointer" @click="triggerUpload">
                                             <i class="mdi mdi-camera-outline"></i>
                                         </div>
                                         <input type="file" ref="fileInput" @change="handleFileChange" accept="image/*" style="display: none" />
@@ -87,6 +87,13 @@
                                 </i>
                                 <a class="pt-1px d-none d-md-block nav-link"
                                    :class="{ 'text-primary': currentTab === 'benefits' }" href="#">Benefits</a>
+                            </li>
+                            <li class="ms-3 ps-3 border-start d-flex align-items-center" @click="changeTab('attachment')">
+                                <i class="me-1 icon-md mdi mdi-attachment"
+                                   :class="{ 'text-primary': currentTab === 'attachment' }">
+                                </i>
+                                <a class="pt-1px d-none d-md-block nav-link"
+                                   :class="{ 'text-primary': currentTab === 'attachment' }" href="#">Attachment</a>
                             </li>
                         </ul>
                     </div>
@@ -844,10 +851,7 @@
                     <!-- Compensation -->
                     <div v-if="currentTab === 'compensation'" class="tab-content p-4">
                         <div class="tab-pane active show" id="team-tab" role="tabpanel">
-                            <div class="d-flex">
-                                <div class="flex-grow-1 align-items-start">
-                                    <h4 class="card-title mb-4">Compensation</h4>
-                                </div>
+                            <div class="d-flex justify-content-end">
                                 <div class="dropdown">
                                     <a type="button" id="dropdownMenuButton2" data-bs-toggle="dropdown"
                                         aria-haspopup="true" aria-expanded="false">
@@ -861,171 +865,390 @@
                                     </div>
                                 </div>
                             </div>
-                            <form @submit.prevent="onSubmit">
-                                <div class="row">
-                                    <div class="col-md-4 mb-2">
-                                        <div class="form-group">
-                                            <label class="form-label">Salary<span class="text-danger"> *</span></label>
-                                            <p class="text-muted fw-medium mb-2 bottom-border" v-if="isDisabled.compensation">{{ edit.salary || 0 }}</p>
-                                            <div class="input-icon-right" v-else>
-                                                <InputNumber v-if="showSalary" 
-                                                    v-model="edit.salary" 
-                                                    inputId="minmaxfraction" 
-                                                    inputClass="form-control inline-bottom"
-                                                    :minFractionDigits="2" 
-                                                    :maxFractionDigits="5" fluid
-                                                />
-                                                <input v-else type="password" v-model="edit.salary" class="inline-bottom form-control" disabled/>
-                                                <i :class="`icon-lg mdi ${showSalary ? 'mdi-eye' : 'mdi-eye-off'}`" @click="togglePasswordVisibility"></i>
+                                <div class="row mt-3" v-if="isDisabled.compensation">
+                                    <div class="col-md-12">
+                                        <div class="card" style="background-color: var(--bs-card-box) !important; border: 1px solid #ccc;">
+                                            <div class="card-body">
+                                                <div class="d-flex justify-content-between">
+                                                    <div>
+                                                        <h4 class="card-title mb-4">Compensation</h4>
+                                                    </div>
+                                                    <div>
+                                                        <span class="badge bg-success cursor-pointer" @click="togglePasswordVisibility('salaryhistory')">Show Salary History</span>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-md-4">
+                                                        <p class="text-muted mb-2">Salary</p>
+                                                        <p class="text-muted fw-medium mb-2 bottom-border">{{ edit.salary }}</p>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <p class="text-muted mb-2">Effective Date</p>
+                                                        <p class="text-muted fw-medium mb-2 bottom-border">{{ format(new Date(edit.salary_effective_date), 'MMMM d, yyyy') }}</p>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <p class="text-muted mb-2">Paygroup</p>
+                                                        <p class="text-muted fw-medium mb-2 bottom-border">{{ edit.paygrp }}</p>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <p class="text-muted mb-2">Remaining Period</p>
+                                                        <p class="text-muted fw-medium mb-2 bottom-border">{{ edit.remaining_period }}</p>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <p class="text-muted mb-2">Service Charge</p>
+                                                        <p class="text-muted fw-medium mb-2 bottom-border">{{ edit.sc_stat == 1 ? 'Active' : 'Inactive' }}</p>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <p class="text-muted mb-2">CBA</p>
+                                                        <p class="text-muted fw-medium mb-2 bottom-border">{{ edit.cba || 'N/A' }}</p>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <p class="text-muted mb-2">Days in a Month</p>
+                                                        <p class="text-muted fw-medium mb-2 bottom-border">{{ edit.daysmonth }}</p>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <p class="text-muted mb-2">Release Through</p>
+                                                        <p class="text-muted fw-medium mb-2 bottom-border">{{ edit.payrelease }}</p>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <p class="text-muted mb-2">Basic Pay</p>
+                                                        <p class="text-muted fw-medium mb-2 bottom-border">{{ edit.basicpay }}</p>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <p class="text-muted mb-2">Absences</p>
+                                                        <p class="text-muted fw-medium mb-2 bottom-border">{{ edit.absences }}</p>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <p class="text-muted mb-2">Lates</p>
+                                                        <p class="text-muted fw-medium mb-2 bottom-border">{{ edit.lates }}</p>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <p class="text-muted mb-2">Undertime</p>
+                                                        <p class="text-muted fw-medium mb-2 bottom-border">{{ edit.undertime }}</p>
+                                                    </div>
+                                                </div>
                                             </div>
-                                            <span v-if="error.salary" class="error-message text-danger">Salary is Required</span>
                                         </div>
                                     </div>
-                                    <div class="col-md-4 mb-2">
-                                        <div class="form-group">
-                                            <label class="form-label">Effective Date</label>
-                                            <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
+                                    <div class="col-md-12">
+                                        <div class="card" style="background-color: var(--bs-card-box) !important; border: 1px solid #ccc;">
+                                            <div class="card-body">
+                                                <div class="d-flex justify-content-between">
+                                                    <div>
+                                                        <h4 class="card-title mb-4">Manual Compensation</h4>
+                                                    </div>
+                                                </div>
+                                                <div class="ms-1">
+                                                    <div class="row">
+                                                        <div class="col-md-6">
+                                                            <div class="card" style="border: 1px solid #ccc;">
+                                                                <div class="card-body">
+                                                                    <div class="ms-1">
+                                                                        <p class="text-muted fw-medium mb-2">SSS: {{ edit.sss_type }}</p>
+                                                                        <p class="text-muted fw-medium mb-2">Period: {{ edit.sss_period_type ? edit.sss_period_type : 'No Deduction' }}</p>
+                                                                        <p class="text-muted fw-medium mb-2">SSS Amount: {{ isNaN(Number(edit.sss_amount)) ? '0.00' : Number(edit.sss_amount).toFixed(2) }}</p>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            <div class="card" style="border: 1px solid #ccc;">
+                                                                <div class="card-body">
+                                                                    <div class="ms-1">
+                                                                        <p class="text-muted fw-medium mb-2">Pag-ibig: {{ edit.ibig_type }}</p>
+                                                                        <p class="text-muted fw-medium mb-2">Period: {{ edit.ibig_period_type ? edit.ibig_period_type : 'No Deduction' }}</p>
+                                                                        <p class="text-muted fw-medium mb-2">Pag-ibig Amount: {{ isNaN(Number(edit.ibig_amount)) ? '0.00' : Number(edit.ibig_amount).toFixed(2) }}</p>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            <div class="card" style="border: 1px solid #ccc;">
+                                                                <div class="card-body">
+                                                                    <div class="ms-1">
+                                                                        <p class="text-muted fw-medium mb-2">Philhealth: {{ edit.philhealth_type }}</p>
+                                                                        <p class="text-muted fw-medium mb-2">Period: {{ edit.philhealth_period_type ? edit.philhealth_period_type : 'No Deduction' }}</p>
+                                                                        <p class="text-muted fw-medium mb-2">Philhealth Amount: {{ isNaN(Number(edit.philhealth_amount)) ? '0.00' : Number(edit.philhealth_amount).toFixed(2) }}</p>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            <div class="card" style="border: 1px solid #ccc;">
+                                                                <div class="card-body">
+                                                                    <div class="ms-1">
+                                                                        <p class="text-muted fw-medium mb-2">Internal Revenue: {{ edit.internal_revenue }}</p>
+                                                                        <p class="text-muted fw-medium mb-2">Period: {{ edit.internal_revenue_period_type ? edit.internal_revenue_period_type : 'Is Deducted' }}</p>
+                                                                        <p class="text-muted fw-medium mb-2">With Previous Employer: {{ edit.prev_employer == 1 ? 'Yes' : 'No'}}</p>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
-                                    <div class="col-md-4 mb-2">
-                                        <div class="form-group">
-                                            <label class="form-label">Pay Group</label>
-                                            <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
+                                </div>
+                                <form @submit.prevent="onSubmit" v-if="!isDisabled.compensation">
+                                    <h4 class="card-title">Compensation</h4>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-2">
+                                            <div class="form-group">
+                                                <label class="form-label">Salary<span class="text-danger"> *</span></label>
+                                                <div class="input-icon-right">
+                                                    <InputNumber v-if="showSalary" 
+                                                        v-model="edit.salary"
+                                                        inputClass="form-control inline-bottom"
+                                                        :minFractionDigits="2" 
+                                                        :maxFractionDigits="5" fluid
+                                                    />
+                                                    <input v-else type="password" v-model="edit.salary" class="inline-bottom form-control" disabled/>
+                                                    <i :class="`icon-lg mdi ${showSalary ? 'mdi-eye' : 'mdi-eye-off'}`" @click="togglePasswordVisibility('updatesalaryhistor')"></i>
+                                                </div>
+                                                <span v-if="error.salary" class="error-message text-danger">Salary is Required</span>
+                                            </div>
                                         </div>
-                                    </div>
-                                    <div class="col-md-4 mb-2">
-                                        <div class="form-group">
-                                            <label class="form-label">Remaining Period</label>
-                                            <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
+                                        <div class="col-md-6 mb-2">
+                                            <div class="form-group">
+                                                <label class="form-label">Effective Date</label>
+                                                <v-date-picker style="width: 100% !important;"
+                                                    v-model:value="edit.salary_effective_date"
+                                                    format="YYYY-MM-DD"
+                                                    valueType="format"
+                                                    placeholder="Select Effective Date"
+                                                    inputClass="form-control inline-bottom"
+                                                />
+                                            </div>
                                         </div>
-                                    </div>
-                                    <div class="col-md-4 mb-2">
-                                        <div class="form-group">
-                                            <label class="form-label">With Service Charge</label>
-                                            <p class="text-muted fw-medium mb-2 bottom-border">Active</p>
+                                        <div class="col-md-6 mb-2">
+                                            <div class="form-group">
+                                                <p>Pay Group <span class="text-danger"> *</span></p>
+                                                <CSelect
+                                                    v-model="edit.idpaygrp"
+                                                    :options="options.paygrp"
+                                                    :placeholder="'Select Employee Status'"
+                                                    :validate="error.idpaygrp"
+                                                    @clear-error="clearError('idpaygrp')" />
+                                            </div>
                                         </div>
-                                    </div>
-                                    <div class="col-md-4 mb-2">
-                                        <div class="form-group">
-                                            <label class="form-label">CBA</label>
-                                            <p class="text-muted fw-medium mb-2 bottom-border">Non-Member</p>
+                                        <div class="col-md-6 mb-2">
+                                            <div class="form-group">
+                                                <p>With Service Charge</p>
+                                                <div class="mt-2">
+                                                    <div class="form-check form-check-inline">
+                                                        <input type="radio" v-model="edit.sc_stat" class="form-check-input" name="service_charge" value="1">
+                                                        <p>Active</p>
+                                                    </div>
+                                                    <div class="form-check form-check-inline">
+                                                        <input type="radio" v-model="edit.sc_stat" class="form-check-input" name="service_charge" value="0">
+                                                        <p>Inactive</p>
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </div>
-                                    </div>
-                                    <div class="col-md-4 mb-2">
-                                        <div class="form-group">
-                                            <label class="form-label">Days in a Month</label>
-                                            <p class="text-muted fw-medium mb-2 bottom-border">26.08</p>
+                                        <div class="col-md-6 mb-2">
+                                            <div class="form-group">
+                                                <div class="form-group">
+                                                    <p>CBA</p>
+                                                    <CSelect
+                                                        v-model="edit.cba"
+                                                        :options="['Non Member', 'Member', 'Agency Paying', 'Confi']"
+                                                        :placeholder="'Select CBA'" />
+                                                </div>
+                                            </div>
                                         </div>
-                                    </div>
-                                    <div class="col-md-4 mb-2">
-                                        <div class="form-group">
-                                            <label class="form-label">Release Through</label>
-                                            <p class="text-muted fw-medium mb-2 bottom-border">Bank</p>
+                                        <div class="col-md-6 mb-2">
+                                            <div class="form-group">
+                                                <p>Release Through <span class="text-danger"> *</span></p>
+                                                <CSelect
+                                                    v-model="edit.payrelease"
+                                                    :options="['Bank', 'Cash']"
+                                                    :placeholder="'Select Type'"
+                                                    :validate="error.payrelease"
+                                                    @clear-error="clearError('payrelease')" />
+                                            </div>
                                         </div>
-                                    </div>
-                                    <div class="col-md-4 mb-2">
-                                        <div class="form-group">
-                                            <label class="form-label">Basic Pay</label>
-                                            <p class="text-muted fw-medium mb-2 bottom-border">Default</p>
+                                        <div class="col-md-6 mb-2">
+                                            <div class="form-group">
+                                                <p>Basic Pay</p>
+                                                <CSelect
+                                                    v-model="edit.idbasicpay"
+                                                    :options="options.paytypes"
+                                                    :placeholder="'Select Type'" />
+                                            </div>
                                         </div>
-                                    </div>
-                                    <div class="col-md-4 mb-2">
-                                        <div class="form-group">
-                                            <label class="form-label">Absences</label>
-                                            <p class="text-muted fw-medium mb-2 bottom-border">Default</p>
+                                        <div class="col-md-6 mb-2">
+                                            <div class="form-group">
+                                                <p>Absences</p>
+                                                <CSelect
+                                                    v-model="edit.idabsences"
+                                                    :options="options.paytypes"
+                                                    :placeholder="'Select Type'" />
+                                            </div>
                                         </div>
-                                    </div>
-                                    <div class="col-md-4 mb-2">
-                                        <div class="form-group">
-                                            <label class="form-label">Lates</label>
-                                            <p class="text-muted fw-medium mb-2 bottom-border">Default</p>
+                                        <div class="col-md-6 mb-2">
+                                            <div class="form-group">
+                                                <p>Lates</p>
+                                                <CSelect
+                                                    v-model="edit.idlates"
+                                                    :options="options.paytypes"
+                                                    :placeholder="'Select Type'" />
+                                            </div>
                                         </div>
-                                    </div>
-                                    <div class="col-md-4 mb-2">
-                                        <div class="form-group">
-                                            <label class="form-label">Undertime</label>
-                                            <p class="text-muted fw-medium mb-2 bottom-border">Default</p>
+                                        <div class="col-md-6 mb-2">
+                                            <div class="form-group">
+                                                <p>Undertime</p>
+                                                <CSelect
+                                                    v-model="edit.idundertime"
+                                                    :options="options.paytypes"
+                                                    :placeholder="'Select Type'" />
+                                            </div>
                                         </div>
                                     </div>
                                     <h4 class="card-title mt-3">Manual Compensation</h4>
-                                    <div class="col-md-4 mb-2">
-                                        <div class="form-group">
-                                            <label class="form-label">SSS</label>
-                                            <p class="text-muted fw-medium mb-2 bottom-border">Default</p>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-2">
+                                            <div class="d-flex justify-content-between gap-3">
+                                                <div class="flex-grow-1">
+                                                    <p>SSS</p>
+                                                    <CSelect
+                                                        v-model="edit.sss_type_id"
+                                                        :options="options.govtypes"
+                                                        :placeholder="'Select Type'" />
+                                                </div>
+                                                <div>
+                                                    <p>Period</p>
+                                                    <div class="d-flex gap-3 mt-3">
+                                                        <div class="form-check">
+                                                            <input type="checkbox" v-model="edit.sss_type_arr" class="form-check-input" id="check1HSSS" value="1">
+                                                            <label class="form-check-label" for="check1HSSS">1H</label>
+                                                        </div>
+                                                        <div class="form-check">
+                                                            <input type="checkbox" v-model="edit.sss_type_arr" class="form-check-input" id="check2HSSS" value="2">
+                                                            <label class="form-check-label" for="check2HSSS">2H</label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </div>
-                                    </div>
-                                    <div class="col-md-4 mb-2">
-                                        <div class="form-group">
-                                            <label class="form-label">Period</label>
-                                            <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-4 mb-2">
-                                        <div class="form-group">
+                                        <div class="col-md-6 mb-2">
                                             <label class="form-label">SSS Amount</label>
-                                            <p class="text-muted fw-medium mb-2 bottom-border">0.00</p>
+                                            <InputNumber :disabled="edit.sss_type_id !== 4"
+                                                v-model="edit.sss_amount"
+                                                inputClass="form-control inline-bottom"
+                                                :minFractionDigits="2" 
+                                                :maxFractionDigits="5" fluid
+                                            />
                                         </div>
-                                    </div>
-                                    <div class="col-md-4 mb-2">
-                                        <div class="form-group">
-                                            <label class="form-label">Pag-ibig</label>
-                                            <p class="text-muted fw-medium mb-2 bottom-border">Default</p>
+                                        <div class="col-md-6 mb-2">
+                                            <div class="d-flex justify-content-between gap-3">
+                                                <div class="flex-grow-1">
+                                                    <p>Pag-ibig</p>
+                                                    <CSelect
+                                                        v-model="edit.ibig_type_id"
+                                                        :options="options.govtypes"
+                                                        :placeholder="'Select Type'" />
+                                                </div>
+                                                <div>
+                                                    <p>Period</p>
+                                                    <div class="d-flex gap-3 mt-3">
+                                                        <div class="form-check">
+                                                            <input type="checkbox" v-model="edit.ibig_type_arr" class="form-check-input" id="check1HIbig" value="1">
+                                                            <label class="form-check-label" for="check1HIbig">1H</label>
+                                                        </div>
+                                                        <div class="form-check">
+                                                            <input type="checkbox" v-model="edit.ibig_type_arr" class="form-check-input" id="check2HIbig" value="2">
+                                                            <label class="form-check-label" for="check2HIbig">2H</label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </div>
-                                    </div>
-                                    <div class="col-md-4 mb-2">
-                                        <div class="form-group">
-                                            <label class="form-label">Period</label>
-                                            <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-4 mb-2">
-                                        <div class="form-group">
+                                        <div class="col-md-6 mb-2">
                                             <label class="form-label">Pag-ibig Amount</label>
-                                            <p class="text-muted fw-medium mb-2 bottom-border">0.00</p>
+                                            <InputNumber :disabled="edit.ibig_type_id !== 4"
+                                                v-model="edit.ibig_amount"
+                                                inputClass="form-control inline-bottom"
+                                                :minFractionDigits="2" 
+                                                :maxFractionDigits="5" fluid
+                                            />
                                         </div>
-                                    </div>
-                                    <div class="col-md-4 mb-2">
-                                        <div class="form-group">
-                                            <label class="form-label">Philhealth</label>
-                                            <p class="text-muted fw-medium mb-2 bottom-border">Default</p>
+                                        <div class="col-md-6 mb-2">
+                                            <div class="d-flex justify-content-between gap-3">
+                                                <div class="flex-grow-1">
+                                                    <p>Philhealth</p>
+                                                    <CSelect
+                                                        v-model="edit.philhealth_type_id"
+                                                        :options="options.govtypes"
+                                                        :placeholder="'Select Type'" />
+                                                </div>
+                                                <div>
+                                                    <p>Period</p>
+                                                    <div class="d-flex gap-3 mt-3">
+                                                        <div class="form-check">
+                                                            <input type="checkbox" v-model="edit.philhealth_type_arr" class="form-check-input" id="check1HPH" value="1">
+                                                            <label class="form-check-label" for="check1HPH">1H</label>
+                                                        </div>
+                                                        <div class="form-check">
+                                                            <input type="checkbox" v-model="edit.philhealth_type_arr" class="form-check-input" id="check2HPH" value="2">
+                                                            <label class="form-check-label" for="check2HPH">2H</label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </div>
-                                    </div>
-                                    <div class="col-md-4 mb-2">
-                                        <div class="form-group">
-                                            <label class="form-label">Period</label>
-                                            <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-4 mb-2">
-                                        <div class="form-group">
+                                        <div class="col-md-6 mb-2">
                                             <label class="form-label">Philhealth Amount</label>
-                                            <p class="text-muted fw-medium mb-2 bottom-border">0.00</p>
+                                            <InputNumber :disabled="edit.philhealth_type_id !== 4"
+                                                v-model="edit.philhealth_amount"
+                                                inputClass="form-control inline-bottom"
+                                                :minFractionDigits="2" 
+                                                :maxFractionDigits="5" fluid
+                                            />
                                         </div>
-                                    </div>
-                                    <div class="col-md-4 mb-2">
-                                        <div class="form-group">
-                                            <label class="form-label">Internal Revenue</label>
-                                            <p class="text-muted fw-medium mb-2 bottom-border">Table-Bases</p>
+                                        <div class="col-md-6 mb-2">
+                                            <div class="d-flex justify-content-between gap-3">
+                                                <div class="flex-grow-1">
+                                                    <p>Internal Revenue</p>
+                                                    <CSelect
+                                                        v-model="edit.internal_revenue"
+                                                        :options="['Table-Based', 'Annualized']"
+                                                        :placeholder="'Select Type'" />
+                                                </div>
+                                                <div>
+                                                    <p>Period</p>
+                                                    <div class="d-flex gap-3 mt-3">
+                                                        <div class="form-check">
+                                                            <input type="checkbox" v-model="edit.internal_revenue_type_arr" class="form-check-input" id="check1HIR" value="1">
+                                                            <label class="form-check-label" for="check1HIR">1H</label>
+                                                        </div>
+                                                        <div class="form-check">
+                                                            <input type="checkbox" v-model="edit.internal_revenue_type_arr" class="form-check-input" id="check2HIR" value="2">
+                                                            <label class="form-check-label" for="check2HIR">2H</label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </div>
-                                    </div>
-                                    <div class="col-md-4 mb-2">
-                                        <div class="form-group">
-                                            <label class="form-label">Period</label>
-                                            <p class="text-muted fw-medium mb-2 bottom-border">N/A</p>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-4 mb-2">
-                                        <div class="form-group">
+                                        <div class="col-md-6 mb-2">
                                             <label class="form-label">With Previous Employer</label>
-                                            <p class="text-muted fw-medium mb-2 bottom-border">Yes</p>
+                                            <div class="d-flex">
+                                                <div class="form-check mt-2 me-4">
+                                                    <input type="checkbox" class="form-check-input" v-model="checkPrevEmployer" @change="showModal('prevEmployer')">
+                                                    <p>Yes</p>
+                                                </div>
+                                                <div class="mt-2" v-if="edit.prev_employer === 1">
+                                                    <span class="badge bg-success cursor-pointer" @click="showModal('updatePrevEmployer')">Show Previous Employer</span>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
-                                <div v-if="!isDisabled.compensation" class="d-flex flex-wrap justify-content-end gap-2 mt-3">
-                                    <button type="button" class="btn btn-danger" @click="cancelEdit('compensation')">Cancel</button>
-                                    <button type="submit" class="btn btn-primary">Update</button>
-                                </div>
-                            </form>
+                                    <div v-if="!isDisabled.compensation" class="d-flex flex-wrap justify-content-end gap-2 mt-3">
+                                        <button type="button" class="btn btn-danger" @click="cancelEdit('compensation')">Cancel</button>
+                                        <button type="submit" class="btn btn-primary">Update</button>
+                                    </div>
+                                </form>
                         </div>
                     </div>
 
@@ -1205,7 +1428,161 @@
             </div><!-- end col -->
         </div>
 
-        <div class="modal fade" id="educationalModal" tabindex="-1" aria-labelledby="educationalModalLabel">
+        <div class="modal fade" id="salaryHistoryModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Salary History</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <Loading :isVisible="isLoading" v-if="isLoadingFormSetup === 'bg'"/>
+                        <div class="table-responsive">
+                            <table class="table table-compressed">
+                                <thead>
+                                    <tr>
+                                        <th class="text-center">Amount</th>
+                                        <th class="text-center">Effective Date</th>
+                                        <th class="text-center">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="(form, index) in salhis" :key="index">
+                                        <td>{{ isNaN(Number(form.amount)) ? '0.00' : Number(form.amount).toFixed(2) }}</td>
+                                        <td>{{ format(new Date(form.effective_date), 'MMMM d, yyyy') }}</td>
+                                        <td><span :class="`badge ${ form.status == 'Current' ? 'bg-success' : form.status == 'Pending' ? 'bg-info' : 'bg-secondary' }`">{{ form.status }}</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="click" class="btn btn-primary btn-icon-text" data-bs-dismiss="modal">
+                            Close
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="prevEmployerModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Previous Employer Info</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <Loading :isVisible="isLoading" v-if="isLoadingFormSetup === 'bg'"/>
+                        <div class="row">
+                            <div class="col-md-8 mb-2">
+                                <p>Employer Name</p>
+                                <input type="text" v-model="prev.employer" class="form-control inline-bottom">
+                            </div>
+                            <div class="col-md-4 mb-2">
+                                <p>TIN ID</p>
+                                <InputMask
+                                    v-model="prev.tin" 
+                                    class="form-control inline-bottom"
+                                    mask="999-999-999" 
+                                    placeholder="123-456-789" />
+                            </div>
+                            <div class="col-md-8 mb-2">
+                                <p>Registered Address</p>
+                                <input type="text" v-model="prev.registered_address" class="form-control inline-bottom">
+                            </div>
+                            <div class="col-md-4 mb-2">
+                                <p>Zip Code</p>
+                                <input type="text" v-model="prev.zip_code" class="form-control inline-bottom">
+                            </div>
+                        </div>
+
+                        <div class="table-responsive mt-3">
+                            <table class="table table-compressed">
+                                <thead>
+                                    <tr>
+                                        <th style="text-align:center"> Gross<br>Income </th>
+                                        <th style="text-align:center"> Taxable<br>Income </th>
+                                        <th style="text-align:center"> Non-Taxable<br>Income </th>
+                                        <th style="text-align:center"> Additional<br>Exclusion </th>
+                                        <th style="text-align:center"> 13th Month<br>Pay </th>
+                                        <th style="text-align:center"> De Minimis<br>Benefits </th>
+                                        <th style="text-align:center"> Tax<br>Withheld </th>
+                                    </tr>
+                                </thead>
+                                <tbody class="table-group-divider">
+                                    <tr>
+                                        <td>
+                                            <InputNumber
+                                                v-model="prev.gross"
+                                                inputClass="form-control inline-bottom"
+                                                :minFractionDigits="2" 
+                                                :maxFractionDigits="5" fluid
+                                            />
+                                        </td>
+                                        <td>
+                                            <InputNumber
+                                                v-model="prev.taxable"
+                                                inputClass="form-control inline-bottom"
+                                                :minFractionDigits="2" 
+                                                :maxFractionDigits="5" fluid
+                                            />
+                                        </td>
+                                        <td>
+                                            <InputNumber
+                                                v-model="prev.nontax"
+                                                inputClass="form-control inline-bottom"
+                                                :minFractionDigits="2" 
+                                                :maxFractionDigits="5" fluid
+                                            />
+                                        </td>
+                                        <td>
+                                            <InputNumber
+                                                v-model="prev.additional"
+                                                inputClass="form-control inline-bottom"
+                                                :minFractionDigits="2" 
+                                                :maxFractionDigits="5" fluid
+                                            />
+                                        </td>
+                                        <td>
+                                            <InputNumber
+                                                v-model="prev.month13th"
+                                                inputClass="form-control inline-bottom"
+                                                :minFractionDigits="2" 
+                                                :maxFractionDigits="5" fluid
+                                            />
+                                        </td>
+                                        <td>
+                                            <InputNumber
+                                                v-model="prev.deminimis"
+                                                inputClass="form-control inline-bottom"
+                                                :minFractionDigits="2" 
+                                                :maxFractionDigits="5" fluid
+                                            />
+                                        </td>
+                                        <td>
+                                            <InputNumber
+                                                v-model="prev.taxwithheld"
+                                                inputClass="form-control inline-bottom"
+                                                :minFractionDigits="2" 
+                                                :maxFractionDigits="5" fluid
+                                            />
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="click" class="btn btn-primary btn-icon-text" @click="confirmPrevEmployer">
+                            Confirm
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="educationalModal" tabindex="-1">
             <div class="modal-dialog modal-dialog-scrollable modal-lg">
                 <div class="modal-content">
                     <div class="modal-header">
@@ -1390,6 +1767,7 @@
 import { onMounted, ref, computed, watch, reactive, createApp } from 'vue';
 import { useRoute, useRouter } from "vue-router";
 import VDatePicker from 'vue-datepicker-next';
+import { format } from 'date-fns';
 
 const route = useRoute();
 const router = useRouter();
@@ -1408,6 +1786,15 @@ const addrFlag = ref(false);
 const emptyFields = ref([]);
 
 const display = ref({});
+const prev = ref({
+    gross: 0.00,
+    taxable: 0.00,
+    nontax: 0.00,
+    additional: 0.00,
+    month13th: 0.00,
+    deminimis: 0.00,
+    taxwithheld: 0.00,
+});
 const edit = ref({
     salary: 0.00,
 });
@@ -1449,6 +1836,7 @@ async function fetchEmployeeDetails(){
         edit.value = res.data.employee;
         edit.value.salary = res.data.employee.salary.replace(/./g, '•');
         background.value = res.data.background;
+        checkPrevEmployer.value = res.data.employee.prev_employer === 1 ? true : false;
 
         display.value = {
             'empid': res.data.employee.empid,
@@ -1544,6 +1932,7 @@ const toggleEdit = (tab) => {
 const cancelEdit = (tab) => {
     isDisabled.value[tab] = true;
     error.value = [];
+    showSalary.value = false;
     fetchEmployeeDetails();
 }
 
@@ -1564,7 +1953,7 @@ const computedAge = computed(() => {
 });
 
 const showSalary = ref(false);
-const togglePasswordVisibility = async () => {
+const togglePasswordVisibility = async (type) => {
     
     if(showSalary.value){
         fetchEmployeeDetails().then(() => {
@@ -1598,8 +1987,23 @@ const togglePasswordVisibility = async () => {
             }
 
             await axios.post("api/hr/employeeDetails/showSalary", data).then((res) => {
-                edit.value.salary = res.data.salary;
-                showSalary.value = true;
+                if(type == 'salaryhistory'){
+                    $('#salaryHistoryModal').modal('show');
+                    isLoading.value = true;
+                    isLoadingFormSetup.value = 'bg';
+                    let params = {
+                        idacct : edit.value.id,
+                    }
+                    axios.post("api/hr/employeeDetails/showSalaryHistory", params).then((response) => {
+                        isLoading.value = false;
+                        salhis.value = response.data
+                    }).catch((e) => {
+                        console.log(e);
+                    });
+                }else{
+                    edit.value.salary = res.data.salary;
+                    showSalary.value = true;
+                }
             }).catch((e) => {
                 Swal.showValidationMessage(e.original.response.data.message);
             });
@@ -1680,6 +2084,11 @@ const validateForm = (formData) => {
         if (!formData.value.wshifttype_id) newErrors.wshifttype_id = 'Shift Type is required';
         if (!formData.value.site) newErrors.site = 'Company is required';
     }
+    
+    if(currentTab.value == 'compensation'){
+        if (!formData.value.idpaygrp) newErrors.idpaygrp = 'Paygroup is required';
+        if (!formData.value.payrelease) newErrors.payrelease = 'Release Through is required';
+    }
 
     return newErrors;
 }
@@ -1696,7 +2105,7 @@ const onSubmit = async () => {
             confirmButtonText: 'OK',
         });
         error.value = validationErrors;
-    } else {    
+    } else {
         Swal.fire({
             title: 'Are you sure?',
             text: "You really want to update the employee details?",
@@ -1708,10 +2117,35 @@ const onSubmit = async () => {
             cancelButtonText: 'Cancel',
         }).then((result) => {
             if (result.isConfirmed) {
+
                 edit.value.currentTab = currentTab.value;
                 isLoading.value = true;
                 isLoadingFormSetup.value = 'info';
-                axios.post("api/hr/employeeDetails/updateEmployeesDetails", edit.value).then((res) => {
+
+                const params = {
+                    data : edit.value,
+                    prev : prev.value
+                }
+
+                axios.post("api/hr/employeeDetails/updateEmployeesDetails", params).then((res) => {
+
+                    if(res.data.attachment_flag === 0){
+                        fetchEmployeeDetails().then(() => {
+                            isLoading.value = false;
+                            Swal.fire({
+                                icon: 'warning',
+                                title: 'No Attachment!',
+                                text: 'Upload attachment first to submit Previous Employer Information',
+                                confirmButtonText: 'OK',
+                            });
+                            currentTab.value = res.data.tab;
+                            showSalary.value = false;
+                            isDisabled.value[res.data.tab] = true;
+                        })
+
+                        return;
+                    }
+
                     fetchEmployeeDetails().then(() => {
                         isLoading.value = false;
                         Swal.fire({
@@ -1721,6 +2155,7 @@ const onSubmit = async () => {
                             confirmButtonText: 'OK',
                         });
                         currentTab.value = res.data.tab;
+                        showSalary.value = false;
                         isDisabled.value[res.data.tab] = true;
                     })
                 }).catch((e) => {
@@ -2005,14 +2440,79 @@ const handleSubmitExperience = () => {
     }
 }
 
+const checkPrevEmployer = ref(false);
+const salhis = ref([]);
 const showModal = (type) => {
     if(type == 'education') $('#educationalModal').modal('show');
     if(type == 'experience') $('#experienceModal').modal('show');
-    isLoading.value = true;
-    isLoadingFormSetup.value = 'bg';
-    fetchEmployeeDetails().then(() => {
-        isLoading.value = false;
-    })
+    if(type == 'salaryhistory'){
+        $('#salaryHistoryModal').modal('show');
+        isLoading.value = true;
+        isLoadingFormSetup.value = 'bg';
+        let params = {
+            idacct : edit.value.id,
+        }
+        axios.post("api/hr/employeeDetails/showSalaryHistory", params).then((res) => {
+            isLoading.value = false;
+            salhis.value = res.data
+        }).catch((e) => {
+            console.log(e);
+        });
+    }else if(type == 'prevEmployer'){
+        if(checkPrevEmployer.value) {
+            prev.value = {
+                gross: 0.00,
+                taxable: 0.00,
+                nontax: 0.00,
+                additional: 0.00,
+                month13th: 0.00,
+                deminimis: 0.00,
+                taxwithheld: 0.00,
+            };
+            $('#prevEmployerModal').modal('show');
+        }else{
+            edit.value.prev_employer = 0;
+        }
+    }else if(type == 'updatePrevEmployer') {
+        $('#prevEmployerModal').modal('show');
+        isLoading.value = true;
+        isLoadingFormSetup.value = 'bg';
+        let params = {
+            idacct : edit.value.id,
+        }
+        axios.post("api/hr/employeeDetails/showprevEmployer", params).then((res) => {
+            isLoading.value = false;
+            prev.value = {
+                employer: res.data.prev_employername,
+                tin: res.data.prev_tin,
+                registered_address: res.data.prev_regaddr,
+                zip_code: res.data.prev_code,
+                gross: res.data.prev_gross_amount,
+                taxable: res.data.prev_taxincome,
+                nontax: res.data.prev_nontaxincome,
+                additional: res.data.prev_additional_exclusion,
+                month13th: res.data.prev_13th_month_pay,
+                deminimis: res.data.prev_deminimis,
+                taxwithheld: res.data.prev_wtax,
+            };
+
+            console.log(res);
+        }).catch((e) => {
+            console.log(e);
+        });
+    }else{
+        isLoading.value = true;
+        isLoadingFormSetup.value = 'bg';
+        fetchEmployeeDetails().then(() => {
+            isLoading.value = false;
+        })
+    }
+    error.value = [];
+}
+
+const confirmPrevEmployer = () => {
+    edit.value.prev_employer = 1;
+    $('#prevEmployerModal').modal('hide');
 }
 
 onMounted(async () => {

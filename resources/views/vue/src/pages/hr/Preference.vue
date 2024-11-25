@@ -1,39 +1,29 @@
 <style scoped>
-.avatar-md {
-    height: 5rem;
-    width: 5rem;
+@import '/public/assets/css/hr/action_button.css';
+
+.status-indicator {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 15px;
+    color: white;
+    font-weight: bold;
 }
 
-.img-thumbnail {
-    padding: 0.25rem;
-    background-color: #f1f3f7;
-    border: 1px solid #eff0f2;
-    border-radius: 0.75rem;
+.status-active {
+    background-color: green;
 }
 
-.avatar-title {
-    align-items: center;
-    background-color: #3b76e1;
-    color: #fff;
-    display: flex;
-    font-weight: 500;
-    height: 100%;
-    justify-content: center;
-    width: 100%;
+.status-disabled {
+    background-color: red;
 }
 
-.active-dot {
-  color: green;
+.modal-content {
+    margin-top: 150px;
 }
 
-.inactive-dot {
-  color: grey;
+.table-responsive {
+    height: 740px;
 }
-
-.resign-dot {
-  color: red;
-}
-
 </style>
 
 <template>
@@ -61,7 +51,7 @@
                                     <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#addPreference">
                                         <span class="mdi mdi-plus"></span> &nbsp; Add
                                     </a>
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printTable"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
+                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printContent('printTable')"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
                                     <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTable"><span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel</a>
                                     <!-- <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportToPDF"><span class="mdi mdi-file-pdf-box"></span> &nbsp; Export to PDF</a> -->
                                     <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#searchFilter">
@@ -87,11 +77,12 @@
                             <table class="table table-hover">
                                 <thead>
                                     <tr>
-                                        <th class="custom-th sticky-column">Code</th>
-                                        <th class="custom-th sticky-column">Description</th>
+                                        <th class="custom-th">Code</th>
+                                        <th class="custom-th">Description</th>
                                         <th class="custom-th">Remarks</th>
                                         <th class="custom-th">Measure</th>
                                         <th class="custom-th">Value</th>
+                                        <th class="custom-th" style="text-align: center;">Status</th>
                                         <th class="custom-th" style="text-align: center;">Actions</th>
                                     </tr>
                                 </thead>
@@ -103,17 +94,72 @@
                                         <td :colspan="columnCount + 1" style="text-align: center">"No Records Found."</td>
                                     </tr>
                                     <tr v-else v-for="p in data.data" :key="p.alias">
-                                        <td class="sticky-column">{{ p.alias }}</td>
-                                        <td class="sticky-column">{{ p.prefname }}</td>
-                                        <td>{{ p.remarks }}</td>
-                                        <td>{{ p.measure }}</td>
-                                        <td>{{ p.value }}</td>
+                                        <td>
+                                            <div v-if="edit.id !== p.id">{{ p.alias }}</div>
+                                            <div v-else>
+                                                <input type="text" class="form-control" v-model="edit.code">
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div v-if="edit.id !== p.id">{{ p.prefname }}</div>
+                                            <div v-else>
+                                                <input type="text" class="form-control" v-model="edit.name">
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div v-if="edit.id !== p.id">{{ p.remarks }}</div>
+                                            <div v-else>
+                                                <input type="text" class="form-control" v-model="edit.remarks">
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div v-if="edit.id !== p.id">{{ p.measure }}</div>
+                                            <div v-else>
+                                                <CSelect id="measure" :options="filterOptions.measure" v-model="edit.measure" :placeholder="'Select Status'"/>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div v-if="edit.id !== p.id">{{ p.value }}</div>
+                                            <div v-else>
+                                                <input type="text" class="form-control" v-model="edit.value">
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div v-if="edit.id !== p.id" style="text-align: center;">
+                                                <span class="status-indicator" 
+                                                    :class="{
+                                                        'status-active': p.status === 'Active',
+                                                        'status-disabled': p.status === 'Disable'
+                                                    }">
+                                                    {{ p.status }}
+                                                </span>
+                                            </div>
+                                            <div v-else>
+                                                <CSelect id="status" 
+                                                    v-model="edit.status"
+                                                    :options="[
+                                                        {value: 0, label: 'Disable'}, 
+                                                        {value: 1, label: 'Active'}]" 
+                                                    :placeholder="'Select Status'"
+                                                />
+                                            </div>
+                                        </td>
                                         <td style="display: flex; justify-content: center; text-align: center; align-items: center;">
                                             <div class="action-buttons">
-                                                <a class="edit" href="javascript:;" @click="editPreference(p)" data-bs-toggle="modal" data-bs-target="#editPreference" title="Update">
+                                                <template v-if="edit.id === p.id">
+                                                    <a class="action-button save" href="javascript:;" @click="savePreference" title="Save">
+                                                        <i class="mdi mdi-check"></i>
+                                                    </a>
+                                                    <a class="action-button cancel" href="javascript:;" @click="cancelEdit" title="Cancel">
+                                                        <i class="mdi mdi-close"></i>
+                                                    </a>
+                                                </template>
+                                                <template v-else>
+                                                    <a class="action-button edit" href="javascript:;" @click="edit.id === p.id ? savePreference() : editPreference(p)" title="Update">
                                                     <i class="mdi mdi-pencil"></i>
                                                 </a>
-                                                <a class="delete" href="javascript:;" @click="deletePreference(p)" title="Delete"><i class="mdi mdi-delete"></i></a>
+                                                <a class="action-button delete" href="javascript:;" @click="deletePreference(p)" title="Delete"><i class="mdi mdi-delete"></i></a>
+                                                </template>
                                             </div>
                                         </td>
                                     </tr>
@@ -137,9 +183,9 @@
 
         <!-- Search Modal -->
         <div class="modal fade" id="searchFilter" tabindex="-1" aria-labelledby="searchFilterLabel" aria-hidden="true">
-            <div class="modal-dialog">
+            <div class="modal-dialog draggable-header">
                 <div class="modal-content">
-                <div class="modal-header">
+                <div class="modal-header ">
                     <h5 class="modal-title" id="searchFilterLabel">Search</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
                 </div>
@@ -191,7 +237,7 @@
 
         <!-- Add Modal -->
         <div class="modal fade" id="addPreference" tabindex="-1" aria-labelledby="addPreferenceLabel" aria-hidden="true">
-            <div class="modal-dialog">
+            <div class="modal-dialog draggable-header">
                 <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="addPreferenceLabel">Add Preferences</h5>
@@ -242,76 +288,6 @@
             </div>
         </div>
 
-        <!-- Update Modal -->
-        <div class="modal fade" id="editPreference" tabindex="-1" aria-labelledby="editPreferenceLabel" aria-hidden="true">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="editPreferenceLabel">Update Preferences</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
-                </div>
-                <div class="modal-body">
-                    <form>
-                        <div class="row">
-                            <div class="col-sm-6">
-                                <div class="mb-3">
-                                    <label for="code">Code</label>
-                                    <input id="code" type="text" class="form-control" v-model="edit.code">
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="mb-3">
-                                    <label for="name">Name</label>
-                                    <input id="name" type="text" class="form-control" v-model="edit.name">
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="mb-3">
-                                    <label for="remarks">Remarks</label>
-                                    <input id="remarks" type="text" class="form-control" v-model="edit.remarks">
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="mb-3">
-                                    <label for="value">Value</label>
-                                    <input id="value" type="text" class="form-control" v-model="edit.value" />
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="mb-3">
-                                    <label for="measure">Measure</label>
-                                    <CSelect id="measure" :options="filterOptions.measure" v-model="edit.measure" />
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="mb-3">
-                                    <label for="status">Status</label>
-                                    <CSelect id="status" 
-                                        v-model="edit.status"
-                                        :options="[
-                                            {value: 0, label: 'Disable'}, 
-                                            {value: 1, label: 'Active'}]" 
-                                        :placeholder="'Select Status'"
-                                    />
-                                </div>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-primary btn-icon-text btn-danger" data-bs-dismiss="modal" @click="handleReset">
-                        <i class="mdi mdi-cancel"></i>
-                        Cancel
-                    </button>
-                    <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="savePreference">
-                        <i class="mdi mdi-content-save-outline"></i>
-                        Save
-                    </button>
-                </div>
-                </div>
-            </div>
-        </div>
-
         <!-- For Print / Export / PDF -->
         <div id="printTable" class="print-only">
             <div style="font-family: Verdana, Geneva, Tahoma, sans-serif; border-bottom: 2px solid black;">
@@ -353,8 +329,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/boxicons/2.1.0/css/boxicons.min.css" integrity="sha512-pVCM5+SN2+qwj36KonHToF2p1oIvoU3bsqxphdOIWMYmgr4ZqD3t5DjKvvetKhXGc/ZG5REYTT6ltKfExEei/Q==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
 <script setup>
-import { onMounted, ref } from "vue";
-import * as XLSX from "xlsx";
+import { onMounted, ref, inject, getCurrentInstance } from "vue";
 
 const data = ref([]);
 const isLoading = ref(false);
@@ -399,6 +374,8 @@ const filterOptions = ref({
     measure : [],
 });
 
+const printContent = inject('printContent');
+
 async function getPreference(params = {}) {
     isLoading.value = true;
     await axios.get("api/hr/preferences", { params }).then((res) => {
@@ -411,21 +388,48 @@ async function getPreference(params = {}) {
     })
 }
 
+const makeDraggable = (modal) => {
+    const header = modal.querySelector('.draggable-header');
+    let isDragging = false;
+    let startX, startY, initialX, initialY;
+
+    header.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        initialX = modal.getBoundingClientRect().left;
+        initialY = modal.getBoundingClientRect().top;
+    });
+
+    document.addEventListener('mousemove', (e) => {
+        if (isDragging) {
+            const dx = e.clientX - startX;
+            const dy = e.clientY - startY;
+            modal.style.transform = `translate(${initialX + dx}px, ${initialY + dy}px)`;
+        }
+    });
+
+    document.addEventListener('mouseup', () => {
+        isDragging = false;
+    });
+};
+
 onMounted(async () => {
     getPreference();
-});
 
-const printTable = () => {
-  const printContent = document.getElementById('printTable');
-  const newWindow = window.open('', '', 'width=1000,height=700');
-  const style = document.querySelector('style')?.outerHTML || '';
-  const link = document.querySelector('link')?.outerHTML || '';
-  
-  newWindow.document.write(`<html><head>${style}${link}</head><body>${printContent.outerHTML}</body></html>`);
-  newWindow.document.close();
-  newWindow.focus();
-  newWindow.print();
-};
+    const instance = getCurrentInstance();
+    const makeDraggable = instance.appContext.config.globalProperties.$makeDraggable;
+
+    const searchModal = document.getElementById('searchFilter');
+    const addModal = document.getElementById('addPreference');
+
+    if (searchModal) {
+        makeDraggable(searchModal);
+    }
+    if (addModal) {
+        makeDraggable(addModal);
+    }
+});
 
 const exportTable = () => {
     const table = document.getElementById("printTable");
@@ -466,7 +470,11 @@ const handleAddPreference = async () => {
     try {
         const { data } = await axios.post("api/hr/addPreferences", add.value);
         if (data.success) {
-            add.value = { code: '', name: '', measure: '', value: '' };
+            add.value = { code: '',
+                          name: '',
+                          measure: '',
+                          value: ''
+                        };
             await getPreference();
             $("#addPreference").modal("hide");
             showAlert('success', 'Success!', data.message);
@@ -499,7 +507,11 @@ async function updateEntries(entries) {
     await getPreference(urlData);
 }
 
+let originalData = {};
+
 const editPreference = (preference) => {
+    originalData = { ...preference };
+
     edit.value.id = preference.id;
     edit.value.code = preference.alias;
     edit.value.name = preference.prefname;
@@ -507,6 +519,18 @@ const editPreference = (preference) => {
     edit.value.measure = preference.idmeasure;
     edit.value.value = preference.value;
     edit.value.status = preference.flags;
+};
+
+const cancelEdit = () => {
+    edit.value = {
+        id: '',
+        code: '',
+        name: '',
+        remarks: '',
+        measure: '',
+        value: '',
+        status: ''
+    };
 };
 
 const savePreference = async () => {
@@ -522,6 +546,15 @@ const savePreference = async () => {
         });
 
         if (response.data.success) {
+            edit.value = {
+                id: '',
+                code: '',
+                name: '',
+                remarks: '',
+                measure: '',
+                value: '',
+                status: ''
+            };
             await getPreference();
             $('#editPreference').modal('hide');
             showAlert('success', 'Preferences Updated', response.data.message);

@@ -16,6 +16,7 @@ use App\Http\Controllers\hr\EmpHistoryController;
 use App\Http\Controllers\hr\LicensesController;
 use App\Http\Controllers\hr\TrainingsController;
 use App\Http\Controllers\hr\DisciplinaryActionController;
+use App\Http\Controllers\hr\AwardsController;
 use App\Http\Controllers\hr\TranslogController;
 use App\Http\Controllers\hr\PreferencesController;
 use App\Http\Controllers\hr\BusinessUnitController;
@@ -51,7 +52,9 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
             Route::post('/deleteBackground', [EmployeeController::class, 'deleteBackground']);
 
+            Route::post('/showSalaryHistory', [EmployeeController::class, 'showSalaryHistory']);
             Route::post('/showSalary', [EmployeeController::class, 'showSalary']);
+            Route::post('/showprevEmployer', [EmployeeController::class, 'showprevEmployer']);
         });
 
         Route::get('/hiredDate', [HiredDateController::class, 'index']);
@@ -79,6 +82,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::get('/trainings', [TrainingsController::class, 'index']);
 
         Route::get('/disciplinaryAction', [DisciplinaryActionController::class, 'index']);
+        Route::get('/awards', [AwardsController::class, 'index']);
 
         Route::get('/transLogs', [TranslogController::class, 'index']);
 

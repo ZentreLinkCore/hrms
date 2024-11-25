@@ -16,7 +16,7 @@ return new class extends Migration
             $table->integer('idacct')->index('idx_salary_history_idacct');
             $table->double('amount', 15, 5)->nullable();
             $table->date('effective_date');
-            $table->tinyInteger('status')->default(0)->comment('0 - old, 1 - new');
+            $table->tinyInteger('status')->default(0)->comment('0: old, 1: new, 2: pending');
         });
     }
 
