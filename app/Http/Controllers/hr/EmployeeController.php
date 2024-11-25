@@ -4,16 +4,21 @@ namespace App\Http\Controllers\hr;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\global\GlobalController;
+use App\Models\Account;
 use App\Models\AccountJob;
+use App\Models\PayPeriod;
+use App\Models\SalaryHistory;
 use App\Models\SchoolBackground;
 use App\Models\Unit;
-use App\Models\Account;
 use App\Models\WorkExperience;
+use App\Models\YtdDetail;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
+use Spatie\Backup\Events\DumpingDatabase;
 
 class EmployeeController extends Controller
 {
@@ -69,15 +74,8 @@ class EmployeeController extends Controller
     }
 
     public function getEmployeeDetails(Request $request){
-        $employee = DB::table('vw_accounts_details')
-                    ->select('id','empid', 'fname','lname','mname','suffix','nickname','salutation','profile','gender','bdate','birth_place','civil_status',
-                             'dependents', 'spouse', 'nationality', 'religion', 'bloodtype', 'height_ft', 'height_inch', 'weight',
-                             'addr_street', 'addr_area', 'addr_city', 'addr_prov', 'addr_code', 'address',
-                             'per_street', 'per_area', 'per_city', 'per_prov', 'per_code', 'addr_flag', 'salary',
-                             'email', 'contact_number', 'emergency_name', 'emergency_number', 'unit_id', 'pos_id', 'emptype_id', 
-                             'laborid', 'idlvl', 'wshift_id', 'wshifttype_id', 'hire_date', 'regular_date', 'separation_date', 'access_type_id', 'access_type', 'site', 'status',
-                             'tin_no', 'tin_date', 'sss_no', 'sss_date', 'philhealth_no', 'philhealth_date', 'hdmf_no', 'pag_ibig_date', 'bank_acc_no', 'bankid', 'passport', 'driver_licence', 'prc_licence')
-                    ->where('empid', $request->empid)->first();
+        $employee = DB::table('vw_accounts_details')->where('empid', $request->empid)->first();
+        
         if (!$employee) {
             return response()->json(['error' => 'Employee not found'], 404);
         }
@@ -108,9 +106,12 @@ class EmployeeController extends Controller
         $site = GlobalController::getFilterSite();
         $nationality = GlobalController::getFilterNationality();
         $acctype = GlobalController::getFilterAccType();
+        $paygrp = GlobalController::getFilterPayGroup();
         $laborTypes = config('const.labor_type');
         $shiftTypes = config('const.shift_type');
         $bankTypes = config('const.bank_type');
+        $paytypes = config('const.paytype');
+        $govtypes = config('const.govtype');
 
         $unit = Unit::head($employee->unit_id);
 
@@ -175,6 +176,108 @@ class EmployeeController extends Controller
             $index = array_search($employee->nationality, $values);
             $employee->nationality_name = $nationality[$index]['label'];
         }
+
+        if (isset($employee->idpaygrp)) {
+            $values = array_column($paygrp, 'value');
+            $index = array_search($employee->idpaygrp, $values);
+            $employee->paygrp = $paygrp[$index]['label'];
+        }
+        
+        if (isset($employee->idbasicpay)) {
+            $values = array_column($paytypes, 'value');
+            $index = array_search($employee->idbasicpay, $values);
+            $employee->basicpay = $paytypes[$index]['label'];
+        }
+        
+        if (isset($employee->idabsences)) {
+            $values = array_column($paytypes, 'value');
+            $index = array_search($employee->idabsences, $values);
+            $employee->absences = $paytypes[$index]['label'];
+        }
+        
+        if (isset($employee->idlates)) {
+            $values = array_column($paytypes, 'value');
+            $index = array_search($employee->idlates, $values);
+            $employee->lates = $paytypes[$index]['label'];
+        }
+        
+        if (isset($employee->idundertime)) {
+            $values = array_column($paytypes, 'value');
+            $index = array_search($employee->idundertime, $values);
+            $employee->undertime = $paytypes[$index]['label'];
+        }
+        
+        if (isset($employee->sss_type_id)) {
+            $values = array_column($govtypes, 'value');
+            $index = array_search($employee->sss_type_id, $values);
+            $employee->sss_type = $govtypes[$index]['label'];
+        }
+        
+        if (isset($employee->ibig_type_id)) {
+            $values = array_column($govtypes, 'value');
+            $index = array_search($employee->ibig_type_id, $values);
+            $employee->ibig_type = $govtypes[$index]['label'];
+        }
+        
+        if (isset($employee->philhealth_type_id)) {
+            $values = array_column($govtypes, 'value');
+            $index = array_search($employee->philhealth_type_id, $values);
+            $employee->philhealth_type = $govtypes[$index]['label'];
+        }
+        
+        $employee->sss_type_arr = isset($employee->sss_period_type) ? json_decode($employee->sss_period_type) : [];
+        if(!empty($employee->sss_type_arr) && is_array($employee->sss_type_arr)){
+            $sss_period_type = [];
+            if (in_array(1, $employee->sss_type_arr)) {
+                $sss_period_type[] = '1st half';
+            }
+            if (in_array(2, $employee->sss_type_arr)) {
+                $sss_period_type[] = '2nd half';
+            }
+
+            $employee->sss_period_type = implode(' and ', $sss_period_type);
+        }
+
+        $employee->ibig_type_arr = isset($employee->ibig_period_type) ? json_decode($employee->ibig_period_type) : [];
+        if(!empty($employee->ibig_type_arr) && is_array($employee->ibig_type_arr)){
+            $ibig_period_type = [];
+            if (in_array(1, $employee->ibig_type_arr)) {
+                $ibig_period_type[] = '1st half';
+            }
+            if (in_array(2, $employee->ibig_type_arr)) {
+                $ibig_period_type[] = '2nd half';
+            }
+
+            $employee->ibig_period_type = implode(' and ', $ibig_period_type);
+        }
+
+        $employee->philhealth_type_arr = isset($employee->philhealth_period_type) ? json_decode($employee->philhealth_period_type) : [];
+        if(!empty($employee->philhealth_type_arr) && is_array($employee->philhealth_type_arr)){
+            $philhealth_period_type = [];
+            if (in_array(1, $employee->philhealth_type_arr)) {
+                $philhealth_period_type[] = '1st half';
+            }
+            if (in_array(2, $employee->philhealth_type_arr)) {
+                $philhealth_period_type[] = '2nd half';
+            }
+
+            $employee->philhealth_period_type = implode(' and ', $philhealth_period_type);
+        }
+
+        $employee->internal_revenue_type_arr = isset($employee->internal_revenue_period_type) ? json_decode($employee->internal_revenue_period_type) : [];
+        if(!empty($employee->internal_revenue_type_arr) && is_array($employee->internal_revenue_type_arr)){
+            $internal_revenue_period_type = [];
+            if (in_array(1, $employee->internal_revenue_type_arr)) {
+                $internal_revenue_period_type[] = '1st half';
+            }
+            if (in_array(2, $employee->internal_revenue_type_arr)) {
+                $internal_revenue_period_type[] = '2nd half';
+            }
+
+            $employee->internal_revenue_period_type = implode(' and ', $internal_revenue_period_type);
+        }
+        
+        $employee->remaining_period = PayPeriod::whereRaw("status = 0 AND year_end = '2024'")->count();
         
         $options = array(
             'position' => $positions,
@@ -187,7 +290,10 @@ class EmployeeController extends Controller
             'site' => $site,
             'nationality' => $nationality,
             'acctype' => $acctype,
+            'paygrp' => $paygrp,
             'banktypes' => $bankTypes,
+            'paytypes' => $paytypes,
+            'govtypes' => $govtypes,
         );
 
         return response()->json([
@@ -324,17 +430,17 @@ class EmployeeController extends Controller
     }
 
     public function updateEmployee(Request $request){
-        if(isset($request->status) && $request->status == 3){
-           $status = Account::where('id', $request->id)->update(['status' => $request->status]);
+        if(isset($request->data['status']) && $request->data['status'] == 3){
+           $status = Account::where('id', $request->data['id'])->update(['status' => $request->data['status']]);
            if($status){
-                AccountJob::where('idacct', $request->id)->update(['sdate' => $request->sdate]);
+                AccountJob::where('idacct', $request->data['id'])->update(['sdate' => $request->data['sdate']]);
            }
         }
 
-        if($request->currentTab === 'personal'){
-            $validator = Validator::make($request->all(), [
-                'email' => ['required', 'email', Rule::unique('accounts', 'email')->ignore($request->id),],
-                'empid' => ['required', 'string', Rule::unique('accounts', 'empid')->ignore($request->id),],
+        if($request->data['currentTab'] === 'personal'){
+            $validator = Validator::make($request->data, [
+                'email' => ['required', 'email', Rule::unique('accounts', 'email')->ignore($request->data['id'])],
+                'empid' => ['required', 'string', Rule::unique('accounts', 'empid')->ignore($request->data['id'])],
             ]);
 
             if($validator->fails()){
@@ -342,96 +448,267 @@ class EmployeeController extends Controller
                     'validation_errors'=>$validator->messages(),
                 ], 422);
             }else{
-                Account::where('id', $request->id)->update(
+                Account::where('id', $request->data['id'])->update(
                     [
-                        'empid' => $request->empid, 
-                        'fname' => $request->fname, 
-                        'lname' => $request->lname,
-                        'mname' => $request->mname,
-                        'suffix' => $request->suffix,
-                        'nickname' => $request->nickname,
-                        'salutation' => $request->salutation,
-                        'gender' => $request->gender,
-                        'bdate' => $request->bdate,
-                        'birth_place' => $request->birth_place,
-                        'civil_status' => $request->civil_status,
-                        'dependents' => $request->dependents,
-                        'spouse' => $request->spouse,
-                        'nationality' => $request->nationality,
-                        'religion' => $request->religion,
-                        'bloodtype' => $request->bloodtype,
-                        'height_ft' => $request->height_ft,
-                        'height_inch' => $request->height_inch,
-                        'weight' => $request->weight,
-                        'addr_street' => $request->addr_street,
-                        'addr_area' => $request->addr_area,
-                        'addr_city' => $request->addr_city,
-                        'addr_prov' => $request->addr_prov,
-                        'addr_code' => $request->addr_code,
-                        'addr_flag' => $request->addr_flag,
-                        'per_street' => $request->addr_flag ? $request->addr_street : $request->per_street,
-                        'per_area' => $request->addr_flag ? $request->addr_area : $request->per_area,
-                        'per_city' => $request->addr_flag ? $request->addr_city : $request->per_city,
-                        'per_prov' => $request->addr_flag ? $request->addr_prov : $request->per_prov,
-                        'per_code' => $request->addr_flag ? $request->addr_code : $request->per_code,
-                        'email' => $request->email,
-                        'cnumber' => $request->contact_number,
-                        'emergency_number' => $request->emergency_number,
-                        'emergency_name' => $request->emergency_name,
-                        'status' => $request->status,
-                        'role_access' => $request->access_type_id,
+                        'empid'             => isset($request->data['empid']) ? $request->data['empid'] : null, 
+                        'fname'             => isset($request->data['fname']) ? $request->data['fname'] : null, 
+                        'lname'             => isset($request->data['lname']) ? $request->data['lname'] : null,
+                        'mname'             => isset($request->data['mname']) ? $request->data['mname'] : null,
+                        'suffix'            => isset($request->data['suffix']) ? $request->data['suffix'] : null,
+                        'nickname'          => isset($request->data['nickname']) ? $request->data['nickname'] : null,
+                        'salutation'        => isset($request->data['salutation']) ? $request->data['salutation'] : null,
+                        'gender'            => isset($request->data['gender']) ? $request->data['gender'] : null,
+                        'bdate'             => isset($request->data['bdate']) ? $request->data['bdate'] : null,
+                        'birth_place'       => isset($request->data['birth_place']) ? $request->data['birth_place'] : null,
+                        'civil_status'      => isset($request->data['civil_status']) ? $request->data['civil_status'] : null,
+                        'dependents'        => isset($request->data['dependents']) ? $request->data['dependents'] : null,
+                        'spouse'            => isset($request->data['spouse']) ? $request->data['spouse'] : null,
+                        'nationality'       => isset($request->data['nationality']) ? $request->data['nationality'] : null,
+                        'religion'          => isset($request->data['religion']) ? $request->data['religion'] : null,
+                        'bloodtype'         => isset($request->data['bloodtype']) ? $request->data['bloodtype'] : null,
+                        'height_ft'         => isset($request->data['height_ft']) ? $request->data['height_ft'] : null,
+                        'height_inch'       => isset($request->data['height_inch']) ? $request->data['height_inch'] : null,
+                        'weight'            => isset($request->data['weight']) ? $request->data['weight'] : null,
+                        'addr_street'       => isset($request->data['addr_street']) ? $request->data['addr_street'] : null,
+                        'addr_area'         => isset($request->data['addr_area']) ? $request->data['addr_area'] : null,
+                        'addr_city'         => isset($request->data['addr_city']) ? $request->data['addr_city'] : null,
+                        'addr_prov'         => isset($request->data['addr_prov']) ? $request->data['addr_prov'] : null,
+                        'addr_code'         => isset($request->data['addr_code']) ? $request->data['addr_code'] : null,
+                        'addr_flag'         => isset($request->data['addr_flag']) ? $request->data['addr_flag'] : null,
+                        'per_street'        => $request->data['addr_flag'] ? $request->data['addr_street'] : $request->data['per_street'],
+                        'per_area'          => $request->data['addr_flag'] ? $request->data['addr_area'] : $request->data['per_area'],
+                        'per_city'          => $request->data['addr_flag'] ? $request->data['addr_city'] : $request->data['per_city'],
+                        'per_prov'          => $request->data['addr_flag'] ? $request->data['addr_prov'] : $request->data['per_prov'],
+                        'per_code'          => $request->data['addr_flag'] ? $request->data['addr_code'] : $request->data['per_code'],
+                        'email'             => isset($request->data['email']) ? $request->data['email'] : null,
+                        'cnumber'           => isset($request->data['contact_number']) ? $request->data['contact_number'] : null,
+                        'emergency_number'  => isset($request->data['emergency_number']) ? $request->data['emergency_number'] : null,
+                        'emergency_name'    => isset($request->data['emergency_name']) ? $request->data['emergency_name'] : null,
+                        'status'            => isset($request->data['status']) ? $request->data['status'] : null,
+                        'role_access'       => isset($request->data['access_type_id']) ? $request->data['access_type_id'] : null,
                     ]
                 );
 
-                if($request->status !== 3){
-                    AccountJob::where('idacct', $request->id)->update(['sdate' => null]);
+                if($request->data['status'] !== 3){
+                    AccountJob::where('idacct', $request->data['id'])->update(['sdate' => null]);
+                }
+
+                $response = array(
+                    'status' => 200,
+                    'tab' => $request->data['currentTab'],
+                    'message' => 'Updated Successfully',
+                );
+            }
+        }
+
+        if($request->data['currentTab'] === 'assignment'){
+            AccountJob::where('idacct', $request->data['id'])->update(
+                [
+                    'unitid'            => isset($request->data['unit_id']) ? $request->data['unit_id'] : null,
+                    'posid'             => isset($request->data['pos_id']) ? $request->data['pos_id'] : null,
+                    'empstat'           => isset($request->data['emptype_id']) ? $request->data['emptype_id'] : null,
+                    'joblvlid'          => isset($request->data['idlvl']) ? $request->data['idlvl'] : null,
+                    'wshift'            => isset($request->data['wshift_id']) ? $request->data['wshift_id'] : null,
+                    'laborid'           => isset($request->data['laborid']) ? $request->data['laborid'] : null,
+                    'wshifttype'        => isset($request->data['wshifttype_id']) ? $request->data['wshifttype_id'] : null,
+                    'hdate'             => isset($request->data['hire_date']) ? $request->data['hire_date'] : null,
+                    'rdate'             => isset($request->data['regular_date']) ? $request->data['regular_date'] : null,
+                    'sdate'             => isset($request->data['separation_date']) ? $request->data['separation_date'] : null,
+                    'site'              => isset($request->data['site']) ? $request->data['site'] : null,
+                ]
+            );
+
+            $response = array(
+                'status' => 200,
+                'tab' => $request->data['currentTab'],
+                'message' => 'Updated Successfully',
+            );
+        }
+
+        if($request->data['currentTab'] === 'id_numbers'){
+            Account::where('id', $request->data['id'])->update(
+                [
+                    'tin'               => isset($request->data['tin_no']) ? $request->data['tin_no'] : null,
+                    'sss'               => isset($request->data['sss_no']) ? $request->data['sss_no'] : null,
+                    'philhealth'        => isset($request->data['philhealth_no']) ? $request->data['philhealth_no'] : null,
+                    'pag_ibig'          => isset($request->data['hdmf_no']) ? $request->data['hdmf_no'] : null,
+                    'tin_date'          => isset($request->data['tin_date']) ? $request->data['tin_date'] : null,
+                    'sss_date'          => isset($request->data['sss_date']) ? $request->data['sss_date'] : null,
+                    'philhealth_date'   => isset($request->data['philhealth_date']) ? $request->data['philhealth_date'] : null,
+                    'pag_ibig_date'     => isset($request->data['pag_ibig_date']) ? $request->data['pag_ibig_date'] : null,
+                    'bankid'            => isset($request->data['bankid']) ? $request->data['bankid'] : null,
+                    'bank_account'      => isset($request->data['bank_acc_no']) ? $request->data['bank_acc_no'] : null,
+                    'passport'          => isset($request->data['passport']) ? $request->data['passport'] : null,
+                    'driver_licence'    => isset($request->data['driver_licence']) ? $request->data['driver_licence'] : null,
+                    'prc_licence'       => isset($request->data['prc_licence']) ? $request->data['prc_licence'] : null,
+                ]
+            );
+
+            $response = array(
+                'status' => 200,
+                'tab' => $request->data['currentTab'],
+                'message' => 'Updated Successfully',
+            );
+        }
+        
+        if($request->data['currentTab'] === 'compensation'){
+            $checkCurrentSalary = AccountJob::select('salary', 'hdate')->where('idacct', $request->data['id'])->first();            
+            $effectiveDate = Carbon::parse($request->data['salary_effective_date']);
+            $status = $effectiveDate->lessThan(now()) ? 1 : 2;
+
+            if ($checkCurrentSalary->salary !== $request->data['salary'] && $request->data['salary'] !== '••••••••••') {            
+                DB::transaction(function () use ($request, $checkCurrentSalary, $effectiveDate, $status) {
+                    // Check if salary history exists
+                    $checksalhis = SalaryHistory::where('idacct', $request->data['id'])->exists();
+            
+                    // Insert the current salary into history if no previous record exists
+                    if (!$checksalhis) {
+                        SalaryHistory::create([
+                            'idacct' => $request->data['id'],
+                            'amount' => $checkCurrentSalary->salary,
+                            'effective_date' => $checkCurrentSalary->hdate,
+                            'status' => $status == 2 ? 1 : 0,
+                        ]);
+                    }
+            
+                    // Insert new salary into history
+                    $lastInsertedId = SalaryHistory::create([
+                        'idacct' => $request->data['id'],
+                        'amount' => $request->data['salary'],
+                        'effective_date' => $request->data['salary_effective_date'],
+                        'status' => $status,
+                    ])->id;
+            
+                    // Update previous salary history records to status 0 if the new record is active
+                    if ($status == 1) {
+                        SalaryHistory::where('idacct', $request->data['id'])
+                            ->where('id', '<>', $lastInsertedId)
+                            ->update(['status' => 0]);
+                    }
+                });
+            }
+            
+            $updatingCompesation = AccountJob::where('idacct', $request->data['id'])->update(
+                [
+                    'salary'                        => isset($request->data['salary']) && $request->data['salary'] !== '••••••••••' && $status === 1 ? $request->data['salary'] : $checkCurrentSalary->salary,
+                    'paygrpid'                      => isset($request->data['idpaygrp']) ? $request->data['idpaygrp'] : null,
+                    'sc_stat'                       => isset($request->data['sc_stat']) ? $request->data['sc_stat'] : null,
+                    'cba'                           => isset($request->data['cba']) ? $request->data['cba'] : null,
+                    'payrelease'                    => isset($request->data['payrelease']) ? $request->data['payrelease'] : null,
+                    'basicpay'                      => isset($request->data['idbasicpay']) ? $request->data['idbasicpay'] : null,
+                    'absences'                      => isset($request->data['idabsences']) ? $request->data['idabsences'] : null,
+                    'lates'                         => isset($request->data['idlates']) ? $request->data['idlates'] : null,
+                    'undertime'                     => isset($request->data['idundertime']) ? $request->data['idundertime'] : null,
+                    'sss_type'                      => isset($request->data['sss_type_id']) ? $request->data['sss_type_id'] : null,
+                    'ibig_type'                     => isset($request->data['ibig_type_id']) ? $request->data['ibig_type_id'] : null,
+                    'internal_revenue'              => isset($request->data['internal_revenue']) ? $request->data['internal_revenue'] : null,
+                    'philhealth_type'               => isset($request->data['philhealth_type_id']) ? $request->data['philhealth_type_id'] : null,
+                    'sss_period_type'               => isset($request->data['sss_type_arr']) && is_array($request->data['sss_type_arr']) ? json_encode($request->data['sss_type_arr']) : null,
+                    'ibig_period_type'              => isset($request->data['ibig_type_arr']) && is_array($request->data['ibig_type_arr']) ? json_encode($request->data['ibig_type_arr']) : null,
+                    'philhealth_period_type'        => isset($request->data['philhealth_type_arr']) && is_array($request->data['philhealth_type_arr']) ? json_encode($request->data['philhealth_type_arr']) : null,
+                    'internal_revenue_period_type'  => isset($request->data['internal_revenue_type_arr']) && is_array($request->data['internal_revenue_type_arr']) ? json_encode($request->data['internal_revenue_type_arr']) : null,
+                    'sss_amount'                    => isset($request->data['sss_amount']) ? $request->data['sss_amount'] : null,
+                    'ibig_amount'                   => isset($request->data['ibig_amount']) ? $request->data['ibig_amount'] : null,
+                    'philhealth_amount'             => isset($request->data['philhealth_amount']) ? $request->data['philhealth_amount'] : null,
+                    'prev_employer'                 => isset($request->data['prev_employer']) && $request->data['prev_employer'] ? 1 : 0,
+                ]
+            );
+
+            if($updatingCompesation){
+                $response = array(
+                    'status' => 200,
+                    'tab' => $request->data['currentTab'],
+                    'message' => 'Updated Successfully',
+                );
+
+                if(isset($request->data['prev_employer']) && $request->data['prev_employer']){
+                    $checkBIRAttachment = DB::table('attachments')
+                            ->where('idacct', $request->data['id'])
+                            ->where('doc_type', 'BIR 2316')->first();
+
+                    if(isset($checkBIRAttachment) && $checkBIRAttachment){
+
+                        $checkytddetail = YtdDetail::where('idacct', $request->data['id'])->exists();
+
+                        if($checkytddetail){
+                            YtdDetail::where('idacct', $request->data['id'])->update([
+                                'prev_employername'         => isset($request->prev['employer']) ? $request->prev['employer'] : null,
+                                'prev_regaddr'              => isset($request->prev['registered_address']) ? $request->prev['registered_address'] : null,
+                                'prev_tin'                  => isset($request->prev['tin']) ? $request->prev['tin'] : null,
+                                'prev_code'                 => isset($request->prev['zip_code']) ? $request->prev['zip_code'] : null,
+                                'prev_gross_amount'         => isset($request->prev['gross']) ? $request->prev['gross'] : 0.00000,
+                                'prev_taxincome'            => isset($request->prev['taxable']) ? $request->prev['taxable'] : 0.00000,
+                                'prev_nontaxincome'         => isset($request->prev['nontax']) ? $request->prev['nontax'] : 0.00000,
+                                'prev_additional_exclusion' => isset($request->prev['additional']) ? $request->prev['additional'] : 0.00000,
+                                'prev_13th_month_pay'       => isset($request->prev['month13th']) ? $request->prev['month13th'] : 0.00000,
+                                'prev_deminimis'            => isset($request->prev['deminimis']) ? $request->prev['deminimis'] : 0.00000,
+                                'prev_wtax'                 => isset($request->prev['taxwithheld']) ? $request->prev['taxwithheld'] : 0.00000,
+                            ]);
+                        }else{
+                            YtdDetail::create([
+                                'idacct'                    =>$request->data['id'],
+                                'idpaygrp'                  =>$request->data['idpaygrp'],
+                                'type'                      =>'Local Employee',
+                                'prev_employername'         => isset($request->prev['employer']) ? $request->prev['employer'] : null,
+                                'prev_regaddr'              => isset($request->prev['registered_address']) ? $request->prev['registered_address'] : null,
+                                'prev_tin'                  => isset($request->prev['tin']) ? $request->prev['tin'] : null,
+                                'prev_code'                 => isset($request->prev['zip_code']) ? $request->prev['zip_code'] : null,
+                                'prev_gross_amount'         => isset($request->prev['gross']) ? $request->prev['gross'] : 0.00000,
+                                'prev_taxincome'            => isset($request->prev['taxable']) ? $request->prev['taxable'] : 0.00000,
+                                'prev_nontaxincome'         => isset($request->prev['nontax']) ? $request->prev['nontax'] : 0.00000,
+                                'prev_additional_exclusion' => isset($request->prev['additional']) ? $request->prev['additional'] : 0.00000,
+                                'prev_13th_month_pay'       => isset($request->prev['month13th']) ? $request->prev['month13th'] : 0.00000,
+                                'prev_deminimis'            => isset($request->prev['deminimis']) ? $request->prev['deminimis'] : 0.00000,
+                                'prev_wtax'                 => isset($request->prev['taxwithheld']) ? $request->prev['taxwithheld'] : 0.00000,
+                            ]);
+                        }
+                    }else{
+                        $response['attachment_flag'] = 0;
+                        $response['tab'] = 'attachment';
+                    }
+                }else{
+                    YtdDetail::where('idacct', $request->data['id'])->update([
+                        'prev_employername'=> null,
+                        'prev_regaddr' => null,
+                        'prev_tin' => null,
+                        'prev_code' => null,
+                        'prev_gross_amount' => 0.00000,
+                        'prev_taxincome' => 0.00000,
+                        'prev_nontaxincome' => 0.00000,
+                        'prev_additional_exclusion' => 0.00000,
+                        'prev_13th_month_pay' => 0.00000,
+                        'prev_deminimis' => 0.00000,
+                        'prev_wtax' => 0.00000,
+                    ]);
                 }
             }
         }
 
-        if($request->currentTab === 'assignment'){
-            AccountJob::where('idacct', $request->id)->update(
-                [
-                    'unitid' => $request->unit_id,
-                    'posid' => $request->pos_id,
-                    'empstat' => $request->emptype_id,
-                    'joblvlid' => $request->idlvl,
-                    'wshift' => $request->wshift_id,
-                    'laborid' => $request->laborid,
-                    'wshifttype' => $request->wshifttype_id,
-                    'hdate' => $request->hire_date,
-                    'rdate' => $request->regular_date,
-                    'sdate' => $request->separation_date,
-                    'site' => $request->site,
-                ]
+        return response()->json($response, 200);
+    }
+
+    public function showSalaryHistory(Request $request){
+
+        $salary_history = SalaryHistory::where('idacct', $request->idacct)->get();
+
+        $statusMap = [
+            0 => 'Old',
+            1 => 'Current',
+            2 => 'Pending',
+        ];
+
+        $data = [];
+        foreach($salary_history as $salhis){
+            $salhis->status = $statusMap[$salhis->status] ?? 'Unknown';
+
+            $data[] = array(
+                'amount' => $salhis->amount,
+                'effective_date' => $salhis->effective_date,
+                'status' => $salhis->status,
             );
         }
 
-        if($request->currentTab === 'id_numbers'){
-            Account::where('id', $request->id)->update(
-                [
-                    'tin'               => $request->tin_no,
-                    'sss'               => $request->sss_no,
-                    'philhealth'        => $request->philhealth_no,
-                    'pag_ibig'          => $request->hdmf_no,
-                    'tin_date'          => $request->tin_date,
-                    'sss_date'          => $request->sss_date,
-                    'philhealth_date'   => $request->philhealth_date,
-                    'pag_ibig_date'     => $request->pag_ibig_date,
-                    'bankid'            => $request->bankid,
-                    'bank_account'      => $request->bank_acc_no,
-                    'passport'          => $request->passport,
-                    'driver_licence'    => $request->driver_licence,
-                    'prc_licence'       => $request->prc_licence,
-                ]
-            );
-        }
-
-        return response()->json([
-            'status' => 200,
-            'tab' => $request->currentTab,
-            'message' => 'Upadated Successfully',
-        ], 200);
+        return response()->json($data, 200);
     }
 
     public function showSalary(Request $request){
@@ -457,6 +734,21 @@ class EmployeeController extends Controller
         }
 
         return $response;
+    }
+
+    public function showprevEmployer(Request $request){
+        $prevEmployer = [];
+        if($request->idacct){
+            $prevEmployer = DB::table('ytd_details')
+                ->select('prev_employername', 'prev_regaddr', 
+                    'prev_tin', 'prev_code', 'prev_gross_amount', 
+                    'prev_taxincome', 'prev_nontaxincome', 'prev_additional_exclusion',
+                    'prev_13th_month_pay', 'prev_deminimis', 'prev_wtax')
+                ->where('idacct', $request->idacct)
+                ->first();
+        }
+
+        return response()->json($prevEmployer);
     }
 
     public function deleteBackground(Request $request){
