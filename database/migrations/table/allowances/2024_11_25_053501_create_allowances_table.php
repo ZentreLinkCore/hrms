@@ -15,9 +15,9 @@ return new class extends Migration
             $table->id();
             $table->integer('idacct')->index('idx_allowances_idacct');
             $table->integer('idtype')->index('idx_allowances_idtype');
-            $table->string('method')->nullable();
+            $table->integer('idmethod')->index('idx_allowances_idmethod');
             $table->decimal('amount', 15,5)->default(0.00000);
-            $table->tinyInteger('period')->nullable()->comment('1: 1st-half, 2: 2nd-half');
+            $table->json('period')->nullable()->comment('1: 1st-half, 2: 2nd-half');
             $table->timestamps();
         });
     }

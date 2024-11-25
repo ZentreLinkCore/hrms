@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\global\GlobalController;
 use App\Models\Account;
 use App\Models\AccountJob;
+use App\Models\Allowance;
 use App\Models\PayPeriod;
 use App\Models\SalaryHistory;
 use App\Models\SchoolBackground;
@@ -113,6 +114,7 @@ class EmployeeController extends Controller
         $bankTypes = config('const.bank_type');
         $paytypes = config('const.paytype');
         $govtypes = config('const.govtype');
+        $allowance_method = config('const.allowance_method');
 
         $unit = Unit::head($employee->unit_id);
 
@@ -279,6 +281,44 @@ class EmployeeController extends Controller
         }
         
         $employee->remaining_period = PayPeriod::whereRaw("status = 0 AND year_end = '2024'")->count();
+
+        $getallowances = Allowance::select('allowances.id', 'allowances_type.type', 'allowances.idmethod', 'allowances.amount', 'allowances.period')
+            ->leftJoin('allowances_type', 'allowances.idtype', '=', 'allowances_type.id')
+            ->where('allowances.idacct', $employee->id)->get();
+
+        $benefits = [];
+        if(!empty($getallowances)){
+            foreach($getallowances as $allowance){
+
+                if (isset($allowance->idmethod)) {
+                    $values = array_column($allowance_method, 'value');
+                    $index = array_search($allowance->idmethod, $values);
+                    $allowance->method = $allowance_method[$index]['label'];
+                }
+
+                $allowance->period_arr = isset($allowance->period) ? json_decode($allowance->period) : [];
+                if(!empty($allowance->period_arr) && is_array($allowance->period_arr)){
+                    $period = [];
+                    if (in_array(1, $allowance->period_arr)) {
+                        $period[] = '1st half';
+                    }
+                    if (in_array(2, $allowance->period_arr)) {
+                        $period[] = '2nd half';
+                    }
+
+                    $allowance->period = implode(' and ', $period);
+                }
+
+                $benefits[] = array(
+                    'id'            => $allowance->id ?? 0,
+                    'type'          => $allowance->type ?? '',
+                    'method'        => $allowance->method ?? '',
+                    'amount'        => $allowance->amount ?? 0.00,
+                    'period'        => $allowance->period,
+                    'period_arr'    => $allowance->period_arr,
+                );
+            }
+        }
         
         $options = array(
             'position' => $positions,
@@ -296,12 +336,14 @@ class EmployeeController extends Controller
             'paytypes' => $paytypes,
             'govtypes' => $govtypes,
             'allowances' => $allowances,
+            'allowance_method' => $allowance_method,
         );
 
         return response()->json([
             'employee' => $employee,
             'options' => !empty($options) ? $options : [], 
-            'background' => $background
+            'background' => $background,
+            'allowances' => $benefits
         ]);
     }
 
@@ -769,6 +811,108 @@ class EmployeeController extends Controller
                 'message' => 'Deleted Successfully',
             ], 200);
 
+        }
+
+        return $response;
+    }
+
+    public function addBenefits(Request $request){
+
+        $response = response()->json([
+            'status' => 422,
+            'message' => 'Item not found',
+        ], 422);
+
+        if(isset($request->type) && $request->type == 'allowance'){
+            $existingAllowance = Allowance::where('idacct', $request->benefits['idacct'])
+                ->where('idtype', $request->benefits['allowances'] ?? 0)
+                ->where('idmethod', $request->benefits['method'] ?? 0)
+                ->first();
+
+            if ($existingAllowance) {
+                return response()->json([
+                    'status' => 409,
+                    'message' => 'Duplicate allowance exists.',
+                ], 409);
+            }
+
+            DB::transaction(function () use ($request) {
+                Allowance::create([
+                    'idacct' => $request->benefits['idacct'],
+                    'idtype' => $request->benefits['allowances'] ?? 0,
+                    'idmethod' => $request->benefits['method'] ?? 0,
+                    'amount' => $request->benefits['allowance_amount'] ?? 0.00,
+                    'period' => isset($request->benefits['period']) && is_array($request->benefits['period'])
+                        ? json_encode($request->benefits['period'])
+                        : null,
+                ]);
+            });
+
+            $response = response()->json([
+                'status' => 200,
+                'message' => 'Allowance Submitted Successfully',
+            ]);
+        }
+
+        return $response;
+    }
+
+    public function deleteBenefits(Request $request){
+        $response = response()->json([
+            'status' => 422,
+            'message' => 'Item not found',
+        ], 422);
+
+        if(!empty($request->type) && isset($request->id)){
+            if($request->type == 'allowance'){
+                Allowance::where('id', $request->id)->delete();
+            }
+
+            $response = response()->json([
+                'status' => 200,
+                'message' => 'Deleted Successfully',
+            ], 200);
+        }
+
+        return $response;
+    }
+
+    public function showBenefits(Request $request){
+        $getallowance = Allowance::select('id', 'idtype', 'idmethod', 'amount', 'period')
+            ->where('id', $request->id)->first();
+
+        if(!empty($getallowance->period)){
+            $getallowance->period = isset($getallowance->period) ? json_decode($getallowance->period) : [];
+        }
+
+        return response()->json([
+            'allowance'=> $getallowance,
+        ], 200);
+    }
+
+    public function updateBenefits(Request $request){
+
+        $response = response()->json([
+            'status' => 422,
+            'message' => 'Item not found',
+        ], 422);
+
+        if(!empty($request->data)){
+            if($request->type == 'allowance'){
+                Allowance::where('id', $request->data['id'])->update([
+                    'idtype'    => $request->data['idtype'] ?? 0 ,
+                    'idmethod'  => $request->data['idmethod'] ?? 0 ,
+                    'amount'    => $request->data['amount'] ?? 0.00 ,
+                    'period'    => isset($request->data['period']) && is_array($request->data['period']) 
+                                   ? json_encode($request->data['period']) 
+                                   : null,
+                ]);
+            }
+
+            $response = response()->json([
+                'status' => 200,
+                'message' => 'Updated Successfully',
+            ], 200);
         }
 
         return $response;

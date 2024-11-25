@@ -1264,7 +1264,7 @@
                                 </div>
                             </div>
                             <div class="row mb-4">
-                                <div class="col-md-4">
+                                <div class="col-md-4" v-for="(form, index) in allowances" :key="index">
                                     <div class="card" style="border: 1px solid #ccc;">
                                         <div class="card-body">
                                             <div class="d-flex align-items-center justify-content-between">
@@ -1274,84 +1274,23 @@
                                                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal icon-lg text-secondary pb-3px"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
                                                     </a>
                                                     <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-trash icon-sm me-2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-2 14H7L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><line x1="9" y1="3" x2="15" y2="3"></line><line x1="10" y1="3" x2="10" y2="6"></line><line x1="14" y1="3" x2="14" y2="6"></line></svg> <span class="">Delete</span></a>
-                                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-git-branch icon-sm me-2"><line x1="6" y1="3" x2="6" y2="15"></line><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M18 9a9 9 0 0 1-9 9"></path></svg> <span class="">Update</span></a>
+                                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="removeBenefits('allowance', form.id)"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-trash icon-sm me-2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-2 14H7L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><line x1="9" y1="3" x2="15" y2="3"></line><line x1="10" y1="3" x2="10" y2="6"></line><line x1="14" y1="3" x2="14" y2="6"></line></svg> <span class="">Delete</span></a>
+                                                        <a class="dropdown-item d-flex align-items-center" id="allowance" href="javascript:;" @click="showModal('updateallowance', form.id)"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-git-branch icon-sm me-2"><line x1="6" y1="3" x2="6" y2="15"></line><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M18 9a9 9 0 0 1-9 9"></path></svg> <span class="">Update</span></a>
                                                     </div>
                                                 </div>
                                             </div>
-                                            <p class="text-secondary">Allowance</p>
+                                            <p class="text-secondary">{{ form.type }}</p>
                                             <div class="mt-1">
                                                 <label class="fs-11px fw-bolder mb-0 text-uppercase">Method:</label>
-                                                <p class="text-secondary">Fixed</p>
+                                                <p class="text-secondary">{{ form.method }}</p>
                                             </div>
                                             <div class="mt-1">
                                                 <label class="fs-11px fw-bolder mb-0 text-uppercase">Amount:</label>
-                                                <p class="text-secondary">1000.00</p>
+                                                <p class="text-secondary">{{ formatAmount(form.amount) }}</p>
                                             </div>
                                             <div class="mt-1">
                                                 <label class="fs-11px fw-bolder mb-0 text-uppercase">Period:</label>
-                                                <p class="text-secondary">2nd Half</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-4">
-                                    <div class="card" style="border: 1px solid #ccc;">
-                                        <div class="card-body">
-                                            <div class="d-flex align-items-center justify-content-between">
-                                                <label class="fs-11px fw-bolder mb-0 text-uppercase">Non-Taxable:</label>
-                                                <div class="dropdown">
-                                                    <a type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal icon-lg text-secondary pb-3px"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
-                                                    </a>
-                                                    <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-trash icon-sm me-2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-2 14H7L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><line x1="9" y1="3" x2="15" y2="3"></line><line x1="10" y1="3" x2="10" y2="6"></line><line x1="14" y1="3" x2="14" y2="6"></line></svg> <span class="">Delete</span></a>
-                                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-git-branch icon-sm me-2"><line x1="6" y1="3" x2="6" y2="15"></line><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M18 9a9 9 0 0 1-9 9"></path></svg> <span class="">Update</span></a>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <p class="text-secondary">Allowance</p>
-                                            <div class="mt-1">
-                                                <label class="fs-11px fw-bolder mb-0 text-uppercase">Method:</label>
-                                                <p class="text-secondary">Fixed</p>
-                                            </div>
-                                            <div class="mt-1">
-                                                <label class="fs-11px fw-bolder mb-0 text-uppercase">Amount:</label>
-                                                <p class="text-secondary">1000.00</p>
-                                            </div>
-                                            <div class="mt-1">
-                                                <label class="fs-11px fw-bolder mb-0 text-uppercase">Period:</label>
-                                                <p class="text-secondary">2nd Half</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-4">
-                                    <div class="card" style="border: 1px solid #ccc;">
-                                        <div class="card-body">
-                                            <div class="d-flex align-items-center justify-content-between">
-                                                <label class="fs-11px fw-bolder mb-0 text-uppercase">Non-Taxable:</label>
-                                                <div class="dropdown">
-                                                    <a type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal icon-lg text-secondary pb-3px"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
-                                                    </a>
-                                                    <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-trash icon-sm me-2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-2 14H7L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><line x1="9" y1="3" x2="15" y2="3"></line><line x1="10" y1="3" x2="10" y2="6"></line><line x1="14" y1="3" x2="14" y2="6"></line></svg> <span class="">Delete</span></a>
-                                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-git-branch icon-sm me-2"><line x1="6" y1="3" x2="6" y2="15"></line><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M18 9a9 9 0 0 1-9 9"></path></svg> <span class="">Update</span></a>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <p class="text-secondary">Allowance</p>
-                                            <div class="mt-1">
-                                                <p class="fs-11px fw-bolder mb-0">Method: </p><span class="text-secondary">Fixed</span>
-                                            </div>
-                                            <div class="mt-1">
-                                                <label class="fs-11px fw-bolder mb-0 text-uppercase">Amount:</label>
-                                                <p class="text-secondary">1000.00</p>
-                                            </div>
-                                            <div class="mt-1">
-                                                <label class="fs-11px fw-bolder mb-0 text-uppercase">Period:</label>
-                                                <p class="text-secondary">2nd Half</p>
+                                                <p class="text-secondary">{{ form.period || 'Not Set' }}</p>
                                             </div>
                                         </div>
                                     </div>
@@ -1698,7 +1637,76 @@
         </div>
         
         <div class="modal fade" id="allowancesModal" tabindex="-1">
-            <div class="modal-dialog">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Allowance</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="form-group">
+                                <span>Non-Taxable</span>
+                                <CSelect
+                                    v-model="addbenefits.allowances"
+                                    :options="options.allowances || []"
+                                    :placeholder="'Select Allowance'"
+                                    :validate="error.allowances"
+                                    @clear-error="clearError('allowances')" />
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="form-group">
+                                <span>Method</span>
+                                <CSelect
+                                    v-model="addbenefits.method"
+                                    :options="options.allowance_method || []"
+                                    :placeholder="'Select Method'"
+                                    :validate="error.method"
+                                    @clear-error="clearError('method')" />
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="form-group">
+                                <span>Amount</span>
+                                <InputNumber
+                                    v-model="addbenefits.allowance_amount"
+                                    :inputClass="[`form-control inline-bottom ${error.allowance_amount ? 'is-invalid-value' :'' }`]"
+                                    :minFractionDigits="2" 
+                                    :maxFractionDigits="5" fluid
+                                    @input="clearError('allowance_amount')"
+                                />
+                                <span v-if="error.allowance_amount" class="error-message text-danger">{{ error.allowance_amount }}</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <p>Period</p>
+                            <div class="d-flex gap-3 mt-3">
+                                <div class="form-check">
+                                    <input type="checkbox" v-model="addbenefits.period" class="form-check-input" id="check1H" value="1">
+                                    <label class="form-check-label" for="check1HIR">1H</label>
+                                </div>
+                                <div class="form-check">
+                                    <input type="checkbox" v-model="addbenefits.period" class="form-check-input" id="check2H" value="2">
+                                    <label class="form-check-label" for="check2HIR">2H</label>
+                                </div>
+                                <span v-if="error.period" class="error-message text-danger">{{ error.period }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary btn-icon-text" @click.prevent="handleSubmitBenefits('allowance')">
+                        Submit
+                    </button>
+                </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="updateallowanceModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title">Allowance</h5>
@@ -1707,70 +1715,53 @@
                 <div class="modal-body">
                     <Loading :isVisible="isLoading" v-if="isLoadingFormSetup === 'bg'"/>
                     <div class="row">
-                        <div class="col-md-4">
+                        <div class="col-md-6 mb-3">
                             <div class="form-group">
                                 <span>Non-Taxable</span>
                                 <CSelect
-                                    v-model="edit.allowances"
+                                    v-model="updateAllowance.idtype"
                                     :options="options.allowances || []"
                                     :placeholder="'Select Allowance'" />
                             </div>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-6 mb-3">
                             <div class="form-group">
                                 <span>Method</span>
                                 <CSelect
-                                    v-model="edit.allowances"
-                                    :options="options.allowances || []"
-                                    :placeholder="'Select Allowance'" />
+                                    v-model="updateAllowance.idmethod"
+                                    :options="options.allowance_method || []"
+                                    :placeholder="'Select Method'" />
                             </div>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-6 mb-3">
                             <div class="form-group">
                                 <span>Amount</span>
-                                <CSelect
-                                    v-model="edit.allowances"
-                                    :options="options.allowances || []"
-                                    :placeholder="'Select Allowance'" />
+                                <InputNumber
+                                    v-model="updateAllowance.amount"
+                                    inputClass="form-control inline-bottom"
+                                    :minFractionDigits="2" 
+                                    :maxFractionDigits="5" fluid
+                                />
                             </div>
                         </div>
-                        <div class="col-md-4">
-                            <div class="form-group">
-                                <span>Period</span>
-                                <CSelect
-                                    v-model="edit.allowances"
-                                    :options="options.allowances || []"
-                                    :placeholder="'Select Allowance'" />
+                        <div class="col-md-6 mb-3">
+                            <p>Period</p>
+                            <div class="d-flex gap-3 mt-3">
+                                <div class="form-check">
+                                    <input type="checkbox" v-model="updateAllowance.period" class="form-check-input" id="check1H" value="1">
+                                    <label class="form-check-label" for="check1HIR">1H</label>
+                                </div>
+                                <div class="form-check">
+                                    <input type="checkbox" v-model="updateAllowance.period" class="form-check-input" id="check2H" value="2">
+                                    <label class="form-check-label" for="check2HIR">2H</label>
+                                </div>
                             </div>
                         </div>
                     </div>
-                    <!-- <table class="table table-compressed">
-                            <thead>
-                                <tr>
-                                    <th class="text-center"> Non-Taxable </th>
-                                    <th class="text-center"> Method </th>
-                                    <th class="text-center"> Amount </th>
-                                    <th class="text-center"> Period </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td v-if="options.allowances && options.allowances.length" style="white-space: normal !important;">
-                                    <CSelect
-                                        v-model="edit.allowances"
-                                        :options="options.allowances"
-                                        :placeholder="'Select Allowance2adsadasdasdasd'" />
-                                    </td>
-                                    <td>Fixed</td>
-                                    <td>0.00</td>
-                                    <td>1st Half</td>
-                                </tr>
-                            </tbody>
-                        </table> -->
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-primary btn-icon-text" @click.prevent="handleSubmitExperience">
-                        Update
+                    <button type="button" class="btn btn-primary btn-icon-text" @click.prevent="handleUpdateBenefits('allowance', updateAllowance.id)">
+                        Submit
                     </button>
                 </div>
                 </div>
@@ -1994,6 +1985,7 @@ const edit = ref({
     salary: 0.00,
 });
 const background = ref({});
+const allowances = ref({});
 const error = ref({});
 const options = ref([]);
 const fileInput = ref(null);
@@ -2031,6 +2023,7 @@ async function fetchEmployeeDetails(){
         edit.value = res.data.employee;
         edit.value.salary = res.data.employee.salary.replace(/./g, '•');
         background.value = res.data.background;
+        allowances.value = res.data.allowances;
         checkPrevEmployer.value = res.data.employee.prev_employer === 1 ? true : false;
 
         display.value = {
@@ -2146,6 +2139,14 @@ const computedAge = computed(() => {
 
   return age;
 });
+
+function formatAmount(amount) {
+  return new Intl.NumberFormat('en-US', {
+    style: 'decimal',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  }).format(Number(amount));
+}
 
 const showSalary = ref(false);
 const togglePasswordVisibility = async (type) => {
@@ -2274,6 +2275,12 @@ const validateForm = (formData) => {
     if(currentTab.value == 'compensation'){
         if (!formData.value.idpaygrp) newErrors.idpaygrp = 'Paygroup is required';
         if (!formData.value.payrelease) newErrors.payrelease = 'Release Through is required';
+    }
+
+    if(currentTab.value == 'benefits'){
+        if (!formData.value.allowances) newErrors.allowances = 'Non-Taxable is required';
+        if (!formData.value.method) newErrors.method = 'Method is required';
+        if (!formData.value.allowance_amount) newErrors.allowance_amount = 'Amount is required';
     }
 
     return newErrors;
@@ -2628,11 +2635,31 @@ const handleSubmitExperience = () => {
 
 const checkPrevEmployer = ref(false);
 const salhis = ref([]);
-const showModal = (type) => {
+const updateAllowance = ref({});
+const showModal = (type, id) => {
     if(type == 'education') $('#educationalModal').modal('show');
     if(type == 'experience') $('#experienceModal').modal('show');
     if(type == 'allowances') {
         $('#allowancesModal').modal('show');
+        addbenefits.value = {
+            allowance_amount: 0.00,
+            period: []
+        };
+    }else if(type == 'updateallowance'){
+        $('#updateallowanceModal').modal('show');
+        isLoading.value = true;
+        isLoadingFormSetup.value = 'bg';
+
+        let params = {
+            'type' : type,
+            'id' : id
+        }
+
+        axios.post("api/hr/employeeDetails/showBenefits", params).then((res) => {
+            isLoading.value = false;
+            updateAllowance.value =  res.data.allowance;
+            console.log(updateAllowance.value);
+        });
     }else if(type == 'prevEmployer'){
         if(checkPrevEmployer.value) {
             prev.value = {
@@ -2688,6 +2715,119 @@ const showModal = (type) => {
 const confirmPrevEmployer = () => {
     edit.value.prev_employer = 1;
     $('#prevEmployerModal').modal('hide');
+}
+
+const addbenefits = ref({
+    period: [],
+    allowance_amount: 0.00,
+});
+const handleSubmitBenefits = async (type) => {
+
+    const validationErrors = validateForm(addbenefits);
+    
+    if (Object.keys(validationErrors).length > 0) {
+        Swal.fire({
+            title: 'Warning!',
+            text: 'Please complete all required fields before updating.',
+            icon: 'warning',
+            confirmButtonText: 'OK',
+        });
+        error.value = validationErrors;
+    } else { 
+        addbenefits.value.idacct = edit.value.id;
+
+        let params = {
+            'type' : type,
+            'benefits' : addbenefits.value
+        }
+
+        isLoading.value = true;
+        isLoadingFormSetup.value = 'info';
+        $('#allowancesModal').modal('hide');
+        await axios.post("api/hr/employeeDetails/addBenefits", params).then((res) => {
+            addbenefits.value = {
+                allowance_amount: 0.00,
+                period: []
+            };
+            fetchEmployeeDetails().then(() => {
+                isLoading.value = false;
+                Swal.fire({
+                    icon: 'success',
+                    title: res.data.message,
+                    confirmButtonText: 'OK',
+                });
+            })
+        }).catch((e) => {
+            addbenefits.value = {
+                allowance_amount: 0.00,
+                period: []
+            };
+            isLoading.value = false;
+            Swal.fire({
+                icon: 'warning',
+                title: e.original.response.data.message,
+                confirmButtonText: 'OK',
+            });
+        });
+    }
+}
+
+const removeBenefits = (type, id) => {
+    Swal.fire({
+        title: "Are you sure",
+        text: "You want to delete this Allowance?",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes, delete it!',
+        cancelButtonText: 'Cancel',
+    }).then((result) => {
+        if (result.isConfirmed) {
+            isLoading.value = true;
+            isLoadingFormSetup.value = 'info';
+            $('#allowancesModal').modal('hide');
+
+            let params = {
+                'type' : type,
+                'id' : id
+            }
+            axios.post("api/hr/employeeDetails/deleteBenefits", params).then((res) => {
+                fetchEmployeeDetails().then(() => {
+                    isLoading.value = false;
+                })
+            });
+        }
+    });
+}
+
+const handleUpdateBenefits = async (type, id) => {
+    Swal.fire({
+        title: "Are you sure",
+        text: "You want to update this Allowance?",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes, update it!',
+        cancelButtonText: 'Cancel',
+    }).then((result) => {
+        if (result.isConfirmed) {
+            $('#updateallowanceModal').modal('hide');
+            isLoading.value = true;
+            isLoadingFormSetup.value = 'info';
+
+            let params = {
+                'type' : type,
+                'data' : updateAllowance.value
+            }
+            axios.post("api/hr/employeeDetails/updateBenefits", params).then((res) => {
+                fetchEmployeeDetails().then(() => {
+                    isLoading.value = false;
+                })
+            });
+        }
+    });
 }
 
 onMounted(async () => {
