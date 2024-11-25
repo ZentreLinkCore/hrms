@@ -27,7 +27,7 @@ const store = createStore({
             await axios.get('/sanctum/csrf-cookie');
         },
         async user(context) {
-            const res = await axios.get('api/user');
+            const res = await axios.get('api/account');
             context.commit('user', res.data);
             return res.data;
         },
@@ -58,9 +58,7 @@ const store = createStore({
                         routeName = 'admin_dashboard';
                     }
                     
-                    router.push({ name: routeName }).then(() => {
-                        window.location.reload(); 
-                    });
+                    window.location.href = router.resolve({ name: routeName }).href;
                 }
             }, function(error){
                 swal.fire({
@@ -80,9 +78,7 @@ const store = createStore({
 
                     localStorage.setItem("access", JSON.stringify(access));
                     context.commit("authenticate", access);
-                    router.push({ name: 'employee_dashboard' }).then(() => {
-                        window.location.reload();
-                    });
+                    window.location.href = router.resolve({ name: 'employee_dashboard' }).href;
                 }
             });
         },
@@ -91,9 +87,7 @@ const store = createStore({
                 if (res.status === 200) {
                     localStorage.removeItem("access");
                     context.commit("authenticate", false);
-                    router.push({ name: 'login' }).then(() => {
-                        window.location.reload();
-                    });
+                    window.location.href = router.resolve({ name: 'login' }).href;
                 }
             });
         },

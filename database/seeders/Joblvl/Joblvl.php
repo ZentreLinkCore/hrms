@@ -20,17 +20,27 @@ class Joblvl extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'type' => 'Executive',
+                'type' => 'Executive Assist Manager/Manager',
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
             [
-                'type' => 'Manager',
+                'type' => 'Executive Committee',
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
             [
                 'type' => 'Department Head',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'type' => 'Assistant Department Head',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'type' => 'Section Head',
                 'created_at' => now(),
                 'updated_at' => now(),
             ],

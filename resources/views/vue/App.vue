@@ -1,7 +1,6 @@
 <script setup>
 import { ref } from 'vue';
 import { RouterView, useRouter } from 'vue-router';
-import Spinner from "@/src/components/Spinner.vue";
 
 const loading = ref(false);
 const router = useRouter();

@@ -7,7 +7,7 @@
 .img-thumbnail {
     padding: 0.25rem;
     background-color: #f1f3f7;
-    border: 1px solid #eff0f2;
+    /* border: 1px solid #eff0f2; */
     border-radius: 0.75rem;
 }
 
@@ -42,6 +42,7 @@
         <Spinner :isVisible="isLoading"/>
         <nav class="page-breadcrumb">
             <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="#">HR ACCESS</a></li>
                 <li class="breadcrumb-item"><a href="#">Pages</a></li>
                 <li class="breadcrumb-item active" aria-current="page">Employees</li>
             </ol>
@@ -73,7 +74,10 @@
                 <div class="card">
                     <div class="card-body">
                         <div class="text-center">
-                            <img src="https://bootdey.com/img/Content/avatar/avatar1.png" alt="" class="avatar-md rounded-circle img-thumbnail" />
+                            <img 
+                                :src="emp.profile ? `/assets/images/profile/${emp.profile}` : '/assets/images/profile/default.webp'" alt="" 
+                                :class="`avatar-md rounded-circle img-thumbnail ${getStatusClass(emp.status)}`" 
+                            />
                         </div>
                         <div class="text-center mt-2">
                             <p class="font-size-16">{{ emp.fullname }}</p>
@@ -85,7 +89,7 @@
                         <div class="mt-3 pt-1">
                             <p class="text-muted mb-0"><i class="mdi mdi-badge-account-horizontal font-size-15 align-middle pe-2 text-primary"></i> {{ emp.empid }}</p>
                             <p class="text-muted mb-0 mt-2"><i class="mdi mdi-phone font-size-15 align-middle pe-2 text-primary"></i> {{ emp.contact_number || 'N/A' }}</p>
-                            <p class="text-muted mb-0 mt-2"><i class="mdi mdi-email font-size-15 align-middle pe-2 text-primary"></i> {{ emp.email || 'N/A' }}</p>
+                            <p class="text-muted mb-0 mt-2"><i :class="`mdi ${emp.gender === 'Male' ? 'mdi-gender-male' : emp.gender === 'Female' ? 'mdi-gender-female' : 'mdi-help-circle' } font-size-15 align-middle pe-2 text-primary`"></i> {{ emp.gender || 'N/A' }}</p>
                             <p class="text-muted mb-0 mt-2"><i :class="['mdi', 'mdi-circle',emp.status+'-dot']" class="font-size-15 align-middle pe-2"></i> {{ emp.status }}</p>
                         </div>
                         <div class="d-grid gap-2 pt-4">
@@ -105,8 +109,8 @@
             @page-changed="changePage"
         />
 
-        <div class="modal fade" id="searchFilter" tabindex="-1" aria-labelledby="searchFilterLabel" aria-hidden="true">
-            <div class="modal-dialog">
+        <div class="modal fade" id="searchFilter" tabindex="-1" aria-labelledby="searchFilterLabel">
+            <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title">Search : Employees</h5>
@@ -116,29 +120,26 @@
                     <div class="row">
                         <div class="col-md-12 mb-3">
                             <div class="form-group">
-                                <custom-select
+                                <CSelect
                                     :options="filterEmployees" 
                                     v-model="filter.employee"
-                                    :placeholder="'Select Employees'">
-                                </custom-select>
+                                    :placeholder="'Select Employees'" />
                             </div>
                         </div>
                         <div class="col-md-6 mb-3">
                             <div class="form-group">
-                                <custom-select
+                                <CSelect
                                     :options="filterPosition" 
                                     v-model="filter.position"
-                                    :placeholder="'Select Position'">
-                                </custom-select>
+                                    :placeholder="'Select Position'" />
                             </div>
                         </div>
                         <div class="col-md-6 mb-3">
                             <div class="form-group">
-                                <custom-select
+                                <CSelect
                                     :options="filterUnits" 
                                     v-model="filter.units"
-                                    :placeholder="'Select Classification'">
-                                </custom-select>
+                                    :placeholder="'Select Classification'" />
                             </div>
                         </div>
                     </div>
@@ -174,7 +175,7 @@
 
     async function fetchEmployees(params = {}) {
         isLoading.value = true;
-        await axios.get("api/employees", { params }).then((res) => {
+        await axios.get("api/hr/employees", { params }).then((res) => {
             data.value = res.data.employees;
             filterEmployees.value = res.data.filter.employees;
             filterPosition.value = res.data.filter.positions;
@@ -200,9 +201,22 @@
         fetchEmployees();
     });
 
+    function getStatusClass(status) {
+        switch (status) {
+            case 'active':
+                return 'bg-success';
+            case 'inactive':
+                return 'bg-secondary';
+            case 'resign':
+                return 'bg-danger';
+            default:
+                return '';
+        }
+    }
+
     async function handleSearch() {
         const urlData = {
-            empid: filter.value.employee,
+            id: filter.value.employee,
             position: filter.value.position,
             unit: filter.value.units
         };

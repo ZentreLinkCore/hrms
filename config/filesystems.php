@@ -56,7 +56,10 @@ return [
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
             'throw' => false,
         ],
-
+        'snapshots' => [
+            'driver' => 'local',
+            'root' => storage_path('app/db_snapshots'), // Customize the path if needed
+        ],
     ],
 
     /*

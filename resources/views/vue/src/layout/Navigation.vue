@@ -9,8 +9,8 @@
         <div class="navbar-content">
 
             <div class="logo-mini-wrapper">
-                <img src="/public/assets/images/logo-mini-light.png" class="logo-mini logo-mini-light" alt="logo">
-                <img src="/public/assets/images/logo-mini-dark.png" class="logo-mini logo-mini-dark" alt="logo">
+                <img src="/public/assets/images/logo-sub-mini.png" class="logo-mini logo-mini-light" alt="logo">
+                <img src="/public/assets/images/logo-sub-mini.png" class="logo-mini logo-mini-dark" alt="logo">
             </div>
 
             <ul class="navbar-nav">
@@ -30,37 +30,37 @@
                             <div class="row g-0 p-1">
                                 <div class="col-3 text-center" v-if="props.user.portal_access?.employees_portal_access === 1">                                
                                     <div class="dropdown-item d-flex flex-column align-items-center justify-content-center h-70px clickable" @click="goToDashboard('employee')">
-                                        <i class="icon-lg mb-1 mdi mdi-view-dashboard"></i>
+                                        <i class="icon-lg mb-1 mdi mdi-account-tie"></i>
                                         <p class="fs-12px">Employee</p>
                                     </div>
                                 </div>
                                 <div class="col-3 text-center" v-if="props.user.portal_access?.manager_portal_access === 1">
                                     <div class="dropdown-item d-flex flex-column align-items-center justify-content-center h-70px clickable" @click="goToDashboard('manager')">
-                                        <i class="icon-lg mb-1 mdi mdi-view-dashboard"></i>
+                                        <i class="icon-lg mb-1 mdi mdi-account-multiple"></i>
                                         <p class="fs-12px">Manager</p>
                                     </div>
                                 </div>
                                 <div class="col-3 text-center" v-if="props.user.portal_access?.hr_portal_access === 1">
                                     <div class="dropdown-item d-flex flex-column align-items-center justify-content-center h-70px clickable" @click="goToDashboard('hr')">
-                                        <i class="icon-lg mb-1 mdi mdi-view-dashboard"></i>
+                                        <i class="icon-lg mb-1 mdi mdi-file-account"></i>
                                         <p class="fs-12px">HR</p>
                                     </div>
                                 </div>
                                 <div class="col-3 text-center" v-if="props.user.portal_access?.tk_portal_access === 1">
                                     <div class="dropdown-item d-flex flex-column align-items-center justify-content-center h-70px clickable" @click="goToDashboard('timekeeping')">
-                                        <i class="icon-lg mb-1 mdi mdi-view-dashboard"></i>
+                                        <i class="icon-lg mb-1 mdi mdi-clipboard-text-clock-outline"></i>
                                         <p class="fs-12px">Timekeeping</p>
                                     </div>
                                 </div>
                                 <div class="col-3 text-center" v-if="props.user.portal_access?.payroll_portal_access === 1">
                                     <div class="dropdown-item d-flex flex-column align-items-center justify-content-center h-70px clickable" @click="goToDashboard('payroll')">
-                                        <i class="icon-lg mb-1 mdi mdi-view-dashboard"></i>
+                                        <i class="icon-lg mb-1 mdi mdi-account-cash"></i>
                                         <p class="fs-12px">Payroll</p>
                                     </div>
                                 </div>
                                 <div class="col-3 text-center" v-if="props.user.portal_access?.adm_portal_access === 1">
                                     <div class="dropdown-item d-flex flex-column align-items-center justify-content-center h-70px clickable" @click="goToDashboard('admin')">
-                                        <i class="icon-lg mb-1 mdi mdi-view-dashboard"></i>
+                                        <i class="icon-lg mb-1 mdi mdi-security"></i>
                                         <p class="fs-12px">Admin</p>
                                     </div>
                                 </div>
@@ -81,7 +81,7 @@
                         <div class="p-1">
                             <a href="javascript:;" class="dropdown-item d-flex align-items-center py-2">
                                 <div class="me-3">
-                                    <img class="w-30px h-30px rounded-circle" src="https://cdn.vuetifyjs.com/images/lists/1.jpg"
+                                    <img class="w-30px h-30px rounded-circle" src="/public/assets/images/default.webp"
                                         alt="userr">
                                 </div>
                                 <div class="d-flex justify-content-between flex-grow-1">
@@ -94,7 +94,7 @@
                             </a>
                             <a href="javascript:;" class="dropdown-item d-flex align-items-center py-2">
                                 <div class="me-3">
-                                    <img class="w-30px h-30px rounded-circle" src="https://cdn.vuetifyjs.com/images/lists/1.jpg"
+                                    <img class="w-30px h-30px rounded-circle" src="/public/assets/images/default.webp"
                                         alt="userr">
                                 </div>
                                 <div class="d-flex justify-content-between flex-grow-1">
@@ -107,7 +107,7 @@
                             </a>
                             <a href="javascript:;" class="dropdown-item d-flex align-items-center py-2">
                                 <div class="me-3">
-                                    <img class="w-30px h-30px rounded-circle" src="https://cdn.vuetifyjs.com/images/lists/1.jpg"
+                                    <img class="w-30px h-30px rounded-circle" src="/public/assets/images/default.webp"
                                         alt="userr">
                                 </div>
                                 <div class="d-flex justify-content-between flex-grow-1">
@@ -120,7 +120,7 @@
                             </a>
                             <a href="javascript:;" class="dropdown-item d-flex align-items-center py-2">
                                 <div class="me-3">
-                                    <img class="w-30px h-30px rounded-circle" src="https://cdn.vuetifyjs.com/images/lists/1.jpg"
+                                    <img class="w-30px h-30px rounded-circle" src="/public/assets/images/default.webp"
                                         alt="userr">
                                 </div>
                                 <div class="d-flex justify-content-between flex-grow-1">
@@ -133,7 +133,7 @@
                             </a>
                             <a href="javascript:;" class="dropdown-item d-flex align-items-center py-2">
                                 <div class="me-3">
-                                    <img class="w-30px h-30px rounded-circle" src="https://cdn.vuetifyjs.com/images/lists/1.jpg"
+                                    <img class="w-30px h-30px rounded-circle" src="/public/assets/images/default.webp"
                                         alt="userr">
                                 </div>
                                 <div class="d-flex justify-content-between flex-grow-1">
@@ -187,7 +187,7 @@
                             <a href="javascript:;" class="dropdown-item d-flex align-items-center py-2">
                                 <div
                                     class="w-30px h-30px d-flex align-items-center justify-content-center bg-primary rounded-circle me-3">
-                                    <img class="w-30px h-30px rounded-circle" src="https://cdn.vuetifyjs.com/images/lists/1.jpg"
+                                    <img class="w-30px h-30px rounded-circle" src="/public/assets/images/default.webp"
                                         alt="userr">
                                 </div>
                                 <div class="flex-grow-1 me-2">
@@ -224,13 +224,13 @@
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle" href="#" id="profileDropdown" role="button"
                         data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                        <img class="w-30px h-30px ms-1 rounded-circle" src="https://cdn.vuetifyjs.com/images/lists/1.jpg"
+                        <img class="w-30px h-30px ms-1 rounded-circle" :src="user.profile ? `/assets/images/profile/${user.profile}` : '/assets/images/default.webp'"
                             alt="profile">
                     </a>
                     <div class="dropdown-menu p-0" aria-labelledby="profileDropdown">
                         <div class="d-flex flex-column align-items-center border-bottom px-5 py-3">
                             <div class="mb-3">
-                                <img class="w-80px h-80px rounded-circle" src="https://cdn.vuetifyjs.com/images/lists/1.jpg" alt="">
+                                <img class="w-80px h-80px rounded-circle" :src="user.profile ? `/assets/images/profile/${user.profile}` : '/assets/images/default.webp'" alt="">
                             </div>
                             <div class="text-center">
                                 <p class="fs-16px fw-bolder">{{ user.fname }} {{ user.lname }}</p>
@@ -278,9 +278,6 @@
 <script setup>
 import { computed } from 'vue';
 import ThemeSwitcher from '@/src/components/ThemeSwitcher.vue';
-import { useRouter } from 'vue-router';
-
-const router = useRouter();
 
 const props = defineProps({
     user: Object
@@ -315,9 +312,7 @@ const goToDashboard = (role) => {
     }
 
     if (dashboardPath) {
-        router.push(dashboardPath).then(() => {
-            window.location.reload();
-        });
+        window.location.href = dashboardPath;
     }
 }
 </script>
