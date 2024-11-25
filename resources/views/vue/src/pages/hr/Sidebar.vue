@@ -123,6 +123,11 @@
                                     <span class="link-title1">Disciplinary Action</span>
                                 </router-link>
                             </li>
+                            <li class="nav-item">
+                                <router-link class="nav-link" active-class="active" to="/hr/reports/employment-record/awards">
+                                    <span class="link-title1">Employee Awards</span>
+                                </router-link>
+                            </li>
                         </ul>
                     </div>
                 </li>
@@ -133,18 +138,11 @@
                         <span class="link-title">Preference</span>
                     </router-link>
                 </li>
-                <li class="nav-item nav-category">MAINTENANCE</li>
-                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/hr/device') }">
-                    <router-link class="nav-link" to="/hr/device">
-                        <i class="link-icon" data-feather="smartphone"></i>
-                        <span class="link-title">Device</span>
-                    </router-link>
-                </li>
                 <li class="nav-item nav-category">UPLOADER</li>
                 <li class="nav-item" :class="{ 'active': $route.path.startsWith('/hr/uploader') }">
                     <router-link class="nav-link" to="/hr/uploader">
                         <i class="link-icon" data-feather="upload"></i>
-                        <span class="link-title">Data Uploader</span>
+                        <span class="link-title">File Uploader</span>
                     </router-link>
                 </li>
                 <li class="nav-item nav-category">ORGANIZATIONAL DATA</li>
