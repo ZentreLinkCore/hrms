@@ -18,31 +18,30 @@ class EmpHistoryController extends Controller
         $prev_position = $request->input('prev_position');
         $entries = $request->input('entries', 10);
 
-        $seletedColumns = ['id', 'empid', 'fullname', 'idlvl'];
-
-        $query = DB::table('vw_accounts_details')
-                    ->select($seletedColumns)
-                    ->where('id', '!=', 1)
-                    ->orderBy('fullname', 'asc')
-                    ->whereExists(function ($subquery) use ($company, $prev_position) {
-                        $subquery->select(DB::raw(1))
-                                 ->from('work_experience')
-                                 ->whereColumn('work_experience.idacct', 'vw_accounts_details.id');
-                                    if (isset($company)) {
-                                        $subquery->where('work_experience.company', 'like', "%{$company}%");
-                                    }
-                                    if (isset($prev_position)) {
-                                        $subquery->where('work_experience.position', 'like', "%{$prev_position}%");
-                                    }
-                    });
+        $selectedColumns = ['a.id', 'a.empid', 'a.fullname', 'a.status', 'a.idlvl', 'a.unit_id', 'a.pos_id'];
+        
+        $query = DB::table('vw_accounts_details AS a')
+                ->select($selectedColumns)
+                ->leftJoin('work_experience AS b', 'a.id', '=', 'b.idacct')
+                ->where('a.id', '!=', 1)
+                ->whereNotNull('b.company')
+                ->groupBy('a.id', 'a.idlvl', 'a.unit_id', 'a.pos_id')
+                ->orderBy('a.id', 'asc');
+        
         if (isset($id)) {
-            $query->where('id', $id);
+            $query->where('a.id', $id);
         }
         if (isset($position)) {
-            $query->where('pos_id', $position);
+            $query->where('a.pos_id', $position);
         }
         if (isset($unit)) {
-            $query->where('unit_id', $unit);
+            $query->where('a.unit_id', $unit);
+        }
+        if (!empty($company)) {
+            $query->where('b.company', 'LIKE', '%'.$company.'%');
+        }
+        if (!empty($prev_position)) {
+            $query->where('b.position', 'LIKE', '%'.$prev_position.'%');
         }
 
         $emphistory = $query->paginate($entries);
@@ -56,10 +55,29 @@ class EmpHistoryController extends Controller
             if (isset($history->id)) {
                 $history->experience = WorkExperience::experience($history->id);
             }
+
+            if ($history->status == 1) {
+                $history->status = 'Active';
+            } else if ($history->status == 2) {
+                $history->status = 'Inactive';
+            } else {
+                $history->status = 'Resigned';
+            }
+
             if (isset($history->idlvl)) {
                 $values = array_column($joblvl, 'value');
                 $index = array_search($history->idlvl, $values);
                 $history->joblvl = $joblvl[$index]['label'];
+            }
+            if (isset($history->unit_id)) {
+                $values = array_column($filter['units'], 'value');
+                $index = array_search($history->unit_id, $values);
+                $history->unitsname = $filter['units'][$index]['label'];
+            }
+            if (isset($history->pos_id)) {
+                $values = array_column($filter['positions'], 'value');
+                $index = array_search($history->pos_id, $values);
+                $history->positionname = $filter['positions'][$index]['label'];
             }
         }
 
@@ -67,7 +85,7 @@ class EmpHistoryController extends Controller
             'list' => $emphistory->total(),
             'emphistory' => $emphistory,
             'filter' => $filter,
-            'column' => count($seletedColumns),
+            'column' => count($selectedColumns),
         ]);
     }
 }
