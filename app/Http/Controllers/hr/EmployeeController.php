@@ -844,9 +844,9 @@ class EmployeeController extends Controller
             DB::transaction(function () use ($request) {
                 Allowance::create([
                     'idacct' => $request->data['idacct'],
-                    'idtype' => $request->data['allowances'] ?? 0,
-                    'idmethod' => $request->data['method'] ?? 0,
-                    'amount' => $request->data['allowance_amount'] ?? 0.00,
+                    'idtype' => $request->data['idtype'] ?? 0,
+                    'idmethod' => $request->data['idmethod'] ?? 0,
+                    'amount' => $request->data['amount'] ?? 0.00,
                     'period' => isset($request->data['period']) && is_array($request->data['period'])
                         ? json_encode($request->data['period'])
                         : null,
@@ -861,22 +861,21 @@ class EmployeeController extends Controller
         
         if(isset($request->type) && $request->type == 'leaves'){            
             $existingLeaves = AccountLeave::where('idacct', $request->data['idacct'])
-                ->where('idleave', $request->data['leavestype'] ?? 0)
+                ->where('idleave', $request->data['idleave'] ?? 0)
                 ->first();
 
             if ($existingLeaves) {
                 return response()->json([
                     'status' => 409,
-                    'message' => 'Duplicate leaves exists.',
+                    'message' => 'Duplicate Leaves Entry.',
                 ], 409);
             }
 
             DB::transaction(function () use ($request) {
                 AccountLeave::create([
                     'idacct' => $request->data['idacct'],
-                    'idleave' => $request->data['leavestype'] ?? 0,
-                    'entitle' => $request->data['entitlement'] ?? 0,
-                    'balance' => $request->data['entitlement'] ?? 0,
+                    'idleave' => $request->data['idleave'] ?? 0,
+                    'entitle' => $request->data['entitle'] ?? 0,
                 ]);
             });
 
@@ -951,6 +950,13 @@ class EmployeeController extends Controller
                     'period'    => isset($request->data['period']) && is_array($request->data['period']) 
                                    ? json_encode($request->data['period']) 
                                    : null,
+                ]);
+            }
+
+            if($request->type == 'leaves'){
+                AccountLeave::where('id', $request->data['id'])->update([
+                    'idleave'    => $request->data['idleave'] ?? 0,
+                    'entitle'    => $request->data['entitle'] ?? 0,
                 ]);
             }
 

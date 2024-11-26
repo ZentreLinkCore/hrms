@@ -1263,7 +1263,7 @@
                                     <span class="badge bg-success cursor-pointer" @click="showModal('allowances')">Add Allowances</span>
                                 </div>
                             </div>
-                            <div class="row mb-4">
+                            <div class="row mb-4" v-if="Array.isArray(allowances) && allowances.length > 0">
                                 <div class="col-md-4" v-for="(form, index) in allowances" :key="index">
                                     <div class="card" style="border: 1px solid #ccc;">
                                         <div class="card-body">
@@ -1296,6 +1296,9 @@
                                     </div>
                                 </div>
                             </div>
+                            <div v-else>
+                                <p class="text-center text-muted">No records found for Allowances.</p>
+                            </div>
                             <div class="d-flex">
                                 <div class="flex-grow-1 align-items-start">
                                     <h4 class="card-title">Leaves Entitlement</h4>
@@ -1304,7 +1307,7 @@
                                     <span class="badge bg-success cursor-pointer" @click="showModal('leaves')">Add Leaves</span>
                                 </div>
                             </div>
-                            <div class="row">
+                            <div class="row" v-if="Array.isArray(leaves) && leaves.length > 0">
                                 <div class="col-md-4" v-for="(form, index) in leaves" :key="index">
                                     <div class="card" style="border: 1px solid #ccc;">
                                         <div class="card-body">
@@ -1324,12 +1327,15 @@
                                                 <p class="text-center" style="font-weight:bold; font-size: 35px;">{{ form.balance }}</p>
                                                 <p class="text-center mb-3" style="font-size: 15px;">Days Available</p>
                                                 <p class="text-muted fw-medium mb-2">Used(Day/s): {{ form.used }}</p>
-                                                <p class="text-muted fw-medium mb-2">Pending(Day/s): {{ form.pending_bal }}</p>
+                                                <p class="text-muted fw-medium mb-2">Pending(Day/s): {{ form.pending }}</p>
                                                 <p class="text-muted fw-medium mb-2">Entitlement(Day/s): {{ form.entitle }}</p>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
+                            </div>
+                            <div v-else>
+                                <p class="text-center text-muted">No records found for Leave Entitlements.</p>
                             </div>
                         </div>
                     </div>
@@ -1599,35 +1605,35 @@
                             <div class="form-group">
                                 <span>Non-Taxable</span>
                                 <CSelect
-                                    v-model="addbenefits.allowances"
+                                    v-model="addbenefits.idtype"
                                     :options="options.allowances || []"
                                     :placeholder="'Select Allowance'"
-                                    :validate="error.allowances"
-                                    @clear-error="clearError('allowances')" />
+                                    :validate="error.idtype"
+                                    @clear-error="clearError('idtype')" />
                             </div>
                         </div>
                         <div class="col-md-6 mb-3">
                             <div class="form-group">
                                 <span>Method</span>
                                 <CSelect
-                                    v-model="addbenefits.method"
+                                    v-model="addbenefits.idmethod"
                                     :options="options.allowance_method || []"
                                     :placeholder="'Select Method'"
-                                    :validate="error.method"
-                                    @clear-error="clearError('method')" />
+                                    :validate="error.idmethod"
+                                    @clear-error="clearError('idmethod')" />
                             </div>
                         </div>
                         <div class="col-md-6 mb-3">
                             <div class="form-group">
                                 <span>Amount</span>
                                 <InputNumber
-                                    v-model="addbenefits.allowance_amount"
-                                    :inputClass="[`form-control inline-bottom ${error.allowance_amount ? 'is-invalid-value' :'' }`]"
+                                    v-model="addbenefits.amount"
+                                    :inputClass="[`form-control text-end inline-bottom ${error.amount ? 'is-invalid-value' :'' }`]"
                                     :minFractionDigits="2" 
                                     :maxFractionDigits="5" fluid
                                     @input="clearError('allowance_amount')"
                                 />
-                                <span v-if="error.allowance_amount" class="error-message text-danger">{{ error.allowance_amount }}</span>
+                                <span v-if="error.amount" class="error-message text-danger">{{ error.amount }}</span>
                             </div>
                         </div>
                         <div class="col-md-6 mb-3">
@@ -1671,7 +1677,9 @@
                                 <CSelect
                                     v-model="updateAllowance.idtype"
                                     :options="options.allowances || []"
-                                    :placeholder="'Select Allowance'" />
+                                    :placeholder="'Select Allowance'"
+                                    :validate="error.idtype"
+                                    @clear-error="clearError('idtype')" />
                             </div>
                         </div>
                         <div class="col-md-6 mb-3">
@@ -1680,7 +1688,9 @@
                                 <CSelect
                                     v-model="updateAllowance.idmethod"
                                     :options="options.allowance_method || []"
-                                    :placeholder="'Select Method'" />
+                                    :placeholder="'Select Method'"
+                                    :validate="error.idmethod"
+                                    @clear-error="clearError('idmethod')" />
                             </div>
                         </div>
                         <div class="col-md-6 mb-3">
@@ -1688,10 +1698,12 @@
                                 <span>Amount</span>
                                 <InputNumber
                                     v-model="updateAllowance.amount"
-                                    inputClass="form-control inline-bottom"
+                                    :inputClass="[`form-control text-end inline-bottom ${error.amount ? 'is-invalid-value' :'' }`]"
                                     :minFractionDigits="2" 
                                     :maxFractionDigits="5" fluid
+                                    @input="clearError('amount')"
                                 />
+                                <span v-if="error.amount" class="error-message text-danger">{{ error.amount }}</span>
                             </div>
                         </div>
                         <div class="col-md-6 mb-3">
@@ -1710,7 +1722,7 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-primary btn-icon-text" @click.prevent="handleUpdateBenefitsAndLeaves('allowance', updateAllowance.id)">
+                    <button type="button" class="btn btn-primary btn-icon-text" @click.prevent="handleUpdateBenefitsAndLeaves('allowance')">
                         Submit
                     </button>
                 </div>
@@ -1731,23 +1743,22 @@
                                 <div class="form-group">
                                     <span>Leave types</span>
                                     <CSelect
-                                        v-model="addleaves.leavestype"
+                                        v-model="addleaves.idleave"
                                         :options="options.leaves || []"
                                         :placeholder="'Select Leaves'"
-                                        :validate="error.leavestype"
-                                        @clear-error="clearError('leavestype')" />
+                                        :validate="error.idleave"
+                                        @clear-error="clearError('idleave')" />
                                 </div>
                             </div>
                             <div class="col-md-4 mb-3">
                                 <div class="form-group">
                                     <span>Entitlement(Day/s)</span>
-                                    <InputNumber 
-                                        v-model="addleaves.entitlement" 
-                                        inputId="minmax" 
-                                        :inputClass="[`form-control inline-bottom ${error.entitlement ? 'is-invalid-value' :'' }`]"
-                                        :min="0" :max="100" fluid
-                                        @input="clearError('entitlement')" />
-                                    
+                                    <InputText v-keyfilter.int 
+                                        v-model="addleaves.entitle"
+                                        :class="[`form-control text-end inline-bottom ${error.entitle ? 'is-invalid-value' :'' }`]"
+                                        @input="clearError('entitle')"
+                                    />
+                                    <span v-if="error.entitle" class="error-message text-danger">{{ error.entitle }}</span>
                                 </div>
                             </div>
                         </div>
@@ -1785,19 +1796,18 @@
                             <div class="col-md-4 mb-3">
                                 <div class="form-group">
                                     <span>Entitlement(Day/s)</span>
-                                    <InputNumber 
-                                        v-model="updateLeaves.entitle" 
-                                        inputId="minmax" 
-                                        :inputClass="[`form-control inline-bottom ${error.entitle ? 'is-invalid-value' :'' }`]"
-                                        :min="0" :max="100" fluid
-                                        @input="clearError('entitle')" />
-                                    
+                                    <InputText v-keyfilter.int 
+                                        v-model="updateLeaves.entitle"
+                                        :class="[`form-control text-end inline-bottom ${error.entitle ? 'is-invalid-value' :'' }`]"
+                                        @input="clearError('entitle')"
+                                    />
+                                    <span v-if="error.entitle" class="error-message text-danger">{{ error.entitle }}</span>
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-primary btn-icon-text" @click.prevent="handleUpdateBenefitsAndLeaves('leaves', updateLeaves.id)">
+                        <button type="button" class="btn btn-primary btn-icon-text" @click.prevent="handleUpdateBenefitsAndLeaves('leaves')">
                             Update
                         </button>
                     </div>
@@ -2318,13 +2328,13 @@ const validateForm = (formData, type) => {
 
     if(currentTab.value == 'benefits'){
         if(type == 'allowance'){
-            if (!formData.value.allowances) newErrors.allowances = 'Non-Taxable is required';
-            if (!formData.value.method) newErrors.method = 'Method is required';
-            if (!formData.value.allowance_amount) newErrors.allowance_amount = 'Amount is required';   
+            if (!formData.value.idtype) newErrors.idtype = 'Non-Taxable is required';
+            if (!formData.value.idmethod) newErrors.idmethod = 'Method is required';
+            if (!formData.value.amount) newErrors.amount = 'Amount is required';   
         }
         if(type == 'leaves'){
-            if (!formData.value.leavestype) newErrors.leavestype = 'Leave type is required';
-            if (!formData.value.entitlement) newErrors.entitlement = 'Entitlement is required';   
+            if (!formData.value.idleave) newErrors.idleave = 'Leave type is required';
+            if (!formData.value.entitle) newErrors.entitle = 'Entitlement is required';   
         }
     }
 
@@ -2689,7 +2699,6 @@ const showModal = (type, id) => {
         $('#allowancesModal').modal('show');
         addbenefits.value = {
             allowance_amount: 0.00,
-            entitlement: 0,
             period: []
         };
     }else if(type == 'updateallowance'){
@@ -2710,7 +2719,7 @@ const showModal = (type, id) => {
     }else if (type == 'leaves'){
         $('#leavesModal').modal('show');
         addleaves.value = {
-            entitlement: 0,
+            entitle: 0,
         };
     }else if(type == 'updateleaves'){
         $('#updateleavesModal').modal('show');
@@ -2725,7 +2734,6 @@ const showModal = (type, id) => {
         axios.post("api/hr/employeeDetails/showLeaves", params).then((res) => {
             isLoading.value = false;
             updateLeaves.value =  res.data.leaves;
-            console.log(updateLeaves.value);
         });
     }else if(type == 'prevEmployer'){
         if(checkPrevEmployer.value) {
@@ -2790,7 +2798,7 @@ const addbenefits = ref({
 });
 
 const addleaves = ref({
-    entitlement: 0,
+    entitle: 0,
 });
 const handleSubmitBenefitsAndLeaves = async (type) => {
     
@@ -2830,7 +2838,6 @@ const handleSubmitBenefitsAndLeaves = async (type) => {
         await axios.post("api/hr/employeeDetails/addBenefitsAndLeaves", params).then((res) => {
             addbenefits.value = {
                 allowance_amount: 0.00,
-                entitlement: 0,
                 period: []
             };
             fetchEmployeeDetails().then(() => {
@@ -2844,7 +2851,6 @@ const handleSubmitBenefitsAndLeaves = async (type) => {
         }).catch((e) => {
             addbenefits.value = {
                 allowance_amount: 0.00,
-                entitlement: 0,
                 period: []
             };
             isLoading.value = false;
@@ -2895,33 +2901,66 @@ const removeBenefitsAndLeaves = (type, id) => {
     });
 }
 
-const handleUpdateBenefitsAndLeaves = async (type, id) => {
-    Swal.fire({
-        title: "Are you sure",
-        text: "You want to update this Allowance?",
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#3085d6',
-        cancelButtonColor: '#d33',
-        confirmButtonText: 'Yes, update it!',
-        cancelButtonText: 'Cancel',
-    }).then((result) => {
-        if (result.isConfirmed) {
-            $('#updateallowanceModal').modal('hide');
-            isLoading.value = true;
-            isLoadingFormSetup.value = 'info';
+const handleUpdateBenefitsAndLeaves = async (type) => {
 
-            let params = {
-                'type' : type,
-                'data' : updateAllowance.value
+    const updateMap = {
+        allowance: {
+            data: updateAllowance.value,
+            params: updateAllowance,
+            message: 'You want to update this Allowance?',
+        },
+        leaves: {
+            data: updateLeaves.value,
+            params: updateLeaves,
+            message: 'You want to update this Leave?',
+        },
+    };
+
+    const updateData = updateMap[type]?.data || {};
+    const paramstype = updateMap[type]?.params || {};
+    const textMessage = updateMap[type]?.message || '';
+
+    console.log(paramstype);
+
+    const validationErrors = validateForm(paramstype, type);
+    
+    if (Object.keys(validationErrors).length > 0) {
+        Swal.fire({
+            title: 'Warning!',
+            text: 'Please complete all required fields before updating.',
+            icon: 'warning',
+            confirmButtonText: 'OK',
+        });
+        error.value = validationErrors;
+    } else {
+        Swal.fire({
+            title: "Are you sure",
+            text: textMessage,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, update it!',
+            cancelButtonText: 'Cancel',
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $('#updateallowanceModal').modal('hide');
+                $('#updateleavesModal').modal('hide');
+                isLoading.value = true;
+                isLoadingFormSetup.value = 'info';
+
+                let params = {
+                    'type' : type,
+                    'data' : updateData
+                }
+                axios.post("api/hr/employeeDetails/updateBenefitsAndLeaves", params).then((res) => {
+                    fetchEmployeeDetails().then(() => {
+                        isLoading.value = false;
+                    })
+                });
             }
-            axios.post("api/hr/employeeDetails/updateBenefitsAndLeaves", params).then((res) => {
-                fetchEmployeeDetails().then(() => {
-                    isLoading.value = false;
-                })
-            });
-        }
-    });
+        });
+    }
 }
 
 onMounted(async () => {

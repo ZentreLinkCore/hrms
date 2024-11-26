@@ -15,8 +15,7 @@ class AccountLeave extends Model
     
     public static function getLeaves($id)
     {
-        $leaves = DB::table('vw_account_leaves')->select('id','type', 'entitle', 'used', 'balance', 'pending_bal')
-            ->where('idacct', $id)->get();
+        $leaves = DB::table('vw_leaves_records')->where('idacct', $id)->get();
         
         $data = [];
         foreach($leaves as $item){
@@ -25,8 +24,8 @@ class AccountLeave extends Model
                 'leavetype' => $item->type,
                 'entitle' => $item->entitle,
                 'used' => $item->used,
+                'pending' => $item->pending,
                 'balance' => $item->balance,
-                'pending_bal' => $item->pending_bal,
             );
         }
         

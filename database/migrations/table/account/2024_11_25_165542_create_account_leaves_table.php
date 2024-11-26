@@ -16,9 +16,6 @@ return new class extends Migration
             $table->integer('idacct')->index('idx_account_leaves_idacct');
             $table->integer('idleave')->index('idx_account_leaves_idleave');
             $table->integer('entitle')->default(0);
-            $table->integer('used')->default(0);
-            $table->integer('balance')->default(0);
-            $table->integer('pending_bal')->default(0);
             $table->integer('carry_over')->default(0);
             $table->tinyInteger('isclosed')->default(0)->comment('0: close, 1: not close');
             $table->integer('prev_used')->default(0);
