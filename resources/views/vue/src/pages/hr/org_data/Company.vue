@@ -2,6 +2,24 @@
 .modal-content {
     margin-top: 150px;
 }
+
+.upload-form {
+      display: flex;
+      justify-content: center;
+      text-align: center;
+  }
+
+  .form-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+  }
+
+  @media (min-width: 768px) {
+      .upload-form {
+          justify-content: flex-end;
+      }
+  }
 </style>
 
 <template>
@@ -16,7 +34,142 @@
             </ol>
         </nav>
         <div class="row">
-            <div class="col-lg-8 grid-margin stretch-card">
+            <div class="col-lg-4 grid-margin stretch-card">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-baseline mb-3">
+                            <h6 class="card-title mb-0">Information</h6>
+                            <div class="dropdown">
+                                <button class="btn btn-link p-0" type="button" id="dropdownMenuButton3" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    <i class="icon-lg text-muted pb-3px mdi mdi-dots-horizontal"></i>
+                                </button>
+                                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton3">
+                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><span class="mdi mdi-pencil"></span> &nbsp; Edit</a>
+                                </div>
+                            </div>
+                        </div>
+                        <form id="signupForm">
+                            <div class="mb-3">
+                                <img :src="profileImage" alt="User" class="profile-image">
+                                <div class="camera-icon cursor-pointer" @click="triggerUpload">
+                                    <i class="mdi mdi-camera-outline"></i>
+                                </div>
+                                <input class="form-control" type="file" id="formFile">
+                            </div>
+                            <div class="mb-3">
+                                <label for="name" class="form-label">Name<span class="text-danger"> *</span></label>
+                                <input id="name" class="form-control" name="name" type="text">
+                            </div>
+                            <div class="mb-3">
+                                <label for="industry" class="form-label">Industry<span class="text-danger"> *</span></label>
+                                <input id="industry" class="form-control" name="industry" type="text">
+                            </div>
+                            <div class="mb-3">
+                                <label for="type" class="form-label">Type<span class="text-danger"> *</span></label>
+                                <select class="form-select" name="type" id="type">
+                                    <option selected disabled>Select type</option>
+                                    <option>Public</option>
+                                    <option>Private</option>
+                                    <option>Non-Profi</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="size" class="form-label">Size<span class="text-danger"> *</span></label>
+                                <select class="form-select" name="size" id="size">
+                                    <option selected disabled>Select size</option>
+                                    <option>1-49</option>
+                                    <option>50-99</option>
+                                    <option>100-299</option>
+                                    <option>200-399</option>
+                                    <option>400-499</option>
+                                    <option>500-599</option>
+                                </select>
+                            </div>
+							<div class="d-flex flex-wrap justify-content-end gap-2 mt-3">
+                                <button type="button" class="btn btn-danger">Cancel</button>
+                                <button type="submit" class="btn btn-primary">Update</button>
+                            </div>
+						</form>
+					</div>
+				</div>
+            </div>
+            <div class="col-lg-8">
+                <div class="row">
+                    <!-- Contact Details -->
+                    <div class="col-lg-12 grid-margin stretch-card">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-baseline mb-3">
+                                    <h6 class="card-title mb-0">Contact Details</h6>
+                                </div>
+                                <!-- Contact Details Form -->
+                                <div class="row mb-3">
+                                    <div class="col">
+                                        <label class="form-label">Phone Number<span class="text-danger"> *</span></label>
+                                        <input class="form-control" type="text" />
+                                    </div>
+                                    <div class="col">
+                                        <label class="form-label">Fax Number<span class="text-danger"> *</span></label>
+                                        <input class="form-control" type="text" />
+                                    </div>
+                                </div>
+                                <div class="row mb-3">
+                                    <div class="col">
+                                        <label class="form-label">Email<span class="text-danger"> *</span></label>
+                                        <input class="form-control" type="email" />
+                                    </div>
+                                    <div class="col">
+                                        <label class="form-label">Website<span class="text-danger"> *</span></label>
+                                        <input class="form-control" type="text" />
+                                    </div>
+                                </div>
+                                <div class="d-flex flex-wrap justify-content-end gap-2 mt-3">
+                                    <button type="button" class="btn btn-danger">Cancel</button>
+                                    <button type="submit" class="btn btn-primary">Update</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Government IDs -->
+                    <div class="col-lg-12 grid-margin stretch-card">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-baseline mb-3">
+                                    <h6 class="card-title mb-0">Government ID's</h6>
+                                </div>
+                                <!-- Government IDs Form -->
+                                <div class="row mb-3">
+                                    <div class="col">
+                                        <label class="form-label">TIN<span class="text-danger"> *</span></label>
+                                        <input class="form-control" type="text" />
+                                    </div>
+                                    <div class="col">
+                                        <label class="form-label">SSS<span class="text-danger"> *</span></label>
+                                        <input class="form-control" type="text" />
+                                    </div>
+                                </div>
+                                <div class="row mb-3">
+                                    <div class="col">
+                                        <label class="form-label">Philhealth<span class="text-danger"> *</span></label>
+                                        <input class="form-control" type="text" />
+                                    </div>
+                                    <div class="col">
+                                        <label class="form-label">Pag-ibig<span class="text-danger"> *</span></label>
+                                        <input class="form-control" type="text" />
+                                    </div>
+                                </div>
+                                
+                                <div class="d-flex flex-wrap justify-content-end gap-2 mt-3">
+                                    <button type="button" class="btn btn-danger">Cancel</button>
+                                    <button type="submit" class="btn btn-primary">Update</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+			<div class="col-lg-12 grid-margin stretch-card">
                 <div class="card">
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-baseline mb-3">
@@ -25,157 +178,234 @@
                                 <button class="btn btn-link p-0" type="button" id="dropdownMenuButton3" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                     <i class="icon-lg text-muted pb-3px mdi mdi-dots-horizontal"></i>
                                 </button>
-                                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton7">
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="toggleEdit('id_numbers')">
-                                        <i class="icon-sm me-2 mdi mdi-pencil-outline"></i> <span class="">Edit</span></a>
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;">
-                                        <i class="icon-sm me-2 mdi mdi-printer-outline"></i> <span class="">Print</span></a>
-                                </div>
-                            </div>
-                        </div>
-                        <form>
-                            <div class="col-md-3 mb-2">
-                                <div class="form-group">
-                                    <label class="form-label">Unit No. and Building</label>
-                                    <p class="text-muted fw-medium mb-2 bottom-border"></p>
-                                    <div v-for="c in data.data" :key="c.companyname">{{ c.addr_bldg }}</div>
-                                    <!-- <span v-if="error.empid" class="error-message text-danger">Empid is Required</span> -->
-                                </div>
-                            </div>
-                            <div class="col-md-3 mb-2">
-                                <div class="form-group">
-                                    <label class="form-label">Employee Status<span class="text-danger"> *</span></label>
-                                    <p class="text-muted fw-medium mb-2 bottom-border" style="text-transform: capitalize;"></p>
-                                    <!-- <CSelect 
-                                        :options="[{value:1, label:'Active'},{value:2, label:'Inactive'},{value:3, label:'Resign'}]"
-                                        :placeholder="'Select Employee Status'"/> -->
-                                </div>
-                            </div>
-                            <div class="col-md-3 mb-2">
-                                <div class="form-group">
-                                    <label class="form-label">Account Type<span class="text-danger"> *</span></label>
-                                    <p class="text-muted fw-medium mb-2 bottom-border"></p>                                                    
-                                    <!-- <CSelect
-                                        :options="options.acctype"
-                                        :placeholder="'Select Account Type'"/> -->
-                                    <!-- <span v-if="error.access_type_id" class='text-danger error-message'>{{ error.access_type_id }}</span> -->
-                                </div>
-                            </div>
-                            <div class="col-md-3 mb-2">
-                                <div class="form-group">
-                                    <label class="form-label">Salutation<span class="text-danger"> *</span></label>
-                                    <p class="text-muted fw-medium mb-2 bottom-border"></p>
-                                    <!-- <CSelect
-                                        :options="['Mr.', 'Ms.', 'Dr.', 'Engr.', 'Attr.', 'Hon.', 'Sec.']"
-                                        :placeholder="'Select Salutation'"/> -->
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-            <div class="col-lg-4 grid-margin stretch-card">
-                <div class="card">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-baseline mb-3">
-                            <div class="dropdown">
-                                <button class="btn btn-link p-0" type="button" id="dropdownMenuButton3" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                    <i class="icon-lg text-muted pb-3px mdi mdi-dots-horizontal"></i>
-                                </button>
                                 <div class="dropdown-menu" aria-labelledby="dropdownMenuButton3">
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printTable"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTable"><span class="mdi mdi-file-excel-outline"></span> &nbsp; Export to Excel</a>
-                                    <!-- <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportToPDF"><span class="mdi mdi-file-pdf-box"></span> &nbsp; Export to PDF</a> -->
-                                    <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#searchFilter">
-                                        <span class="mdi mdi-magnify"></span> &nbsp; Search
-                                    </a>
+                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><span class="mdi mdi-pencil"></span> &nbsp; Edit</a>
                                 </div>
                             </div>
                         </div>
-                        <div class="d-flex">
-                            <div class="d-flex align-items-center">
-                                <select v-model="entriesPerPage" @change="updateEntries(entriesPerPage)" class="form-select form-select-sm">
-                                    <option value="10">10</option>
-                                    <option value="20">20</option>
-                                    <option value="30">30</option>
-                                    <option value="50">50</option>
-                                    <option value="100">100</option>
-                                    <option value="500">500</option>
-                                </select>
-                                <label class="ms-2">entries</label>
+                        <div class="row mb-3">
+                            <div class="col">
+                                <label class="form-label">Unit No. and Building<span class="text-danger"> *</span></label>
+                                <input class="form-control mb-4 mb-md-0" data-inputmask="'alias': 'datetime'" data-inputmask-inputformat="dd/mm/yyyy"/>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Street<span class="text-danger"> *</span></label>
+                                <input class="form-control" data-inputmask="'alias': 'datetime'" data-inputmask-inputformat="hh:mm tt" />
                             </div>
                         </div>
-                        <!-- <div class="table-responsive">
-                            <table class="table table-hover">
-                                <thead>
-                                    <tr>
-                                        <th class="custom-th sticky-column">EmpID</th>
-                                        <th class="custom-th sticky-column">Employee Name</th>
-                                        <th class="custom-th">Job Level</th>
-                                        <th class="custom-th">Classification</th>
-                                        <th class="custom-th">Position</th>
-                                        <th class="custom-th">Hired Date</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="table-group-divider">
-                                    <tr v-if="isLoading">
-                                        <td style="text-align: center"></td>
-                                    </tr>
-                                    <tr v-else-if="totalItems == 0">
-                                        <td :colspan="columnCount" style="text-align: center">"No Records Found."</td>
-                                    </tr>
-                                    <tr v-else v-for="hd in data.data" :key="hd.id">
-                                        <td class="sticky-column">{{ hd.empid }}</td>
-                                        <td class="sticky-column">{{ hd.fullname }}</td>
-                                        <td>{{ hd.joblvl }}</td>
-                                        <td>{{ hd.unit }}</td>
-                                        <td>{{ hd.position }}</td>
-                                        <td>{{ hd.hire_date }}</td> 
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div> -->
+                        <div class="row mb-3">
+                            <div class="col">
+                                <label class="form-label">Baranggay<span class="text-danger"> *</span></label>
+                                <input class="form-control mb-4 mb-md-0" data-inputmask="'alias': 'datetime'" data-inputmask-inputformat="dd/mm/yyyy"/>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">City<span class="text-danger"> *</span></label>
+                                <input class="form-control" data-inputmask="'alias': 'datetime'" data-inputmask-inputformat="hh:mm tt" />
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col">
+                                <label class="form-label">Province<span class="text-danger"> *</span></label>
+                                <input class="form-control mb-4 mb-md-0" data-inputmask="'alias': 'datetime'" data-inputmask-inputformat="dd/mm/yyyy"/>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Zip Code<span class="text-danger"> *</span></label>
+                                <input class="form-control" data-inputmask="'alias': 'datetime'" data-inputmask-inputformat="hh:mm tt" />
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">RDO Code<span class="text-danger"> *</span></label>
+                                <input class="form-control" data-inputmask="'alias': 'datetime'" data-inputmask-inputformat="hh:mm tt" />
+                            </div>
+                        </div>
+                        <div class="d-flex flex-wrap justify-content-end gap-2 mt-3">
+                            <button type="button" class="btn btn-danger">Cancel</button>
+                            <button type="submit" class="btn btn-primary">Update</button>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
-
-        <!-- For Print / Export / PDF -->
-        <div id="printTable" class="print-only">
-            <div style="font-family: Verdana, Geneva, Tahoma, sans-serif; border-bottom: 2px solid black;">
-                <p style="text-align: center; font-size: 20px; text-decoration: underline; font-weight: 600;">
-                    Start Up Builder Software Solutions Inc.
-                    <span style="font-size: 11px; font-weight: bold; text-align: left; text-decoration: none;"></span><br>
-                </p>
-                <p style="text-align: center; font-size: 16px;  margin-top: -21px;">
-                    Mandaue City Cebu
-                </p><br>
-                <p style="font-weight: 600; font-size: 16px;">
-                    Employee's Hire Dates Report
-                </p>
-            </div><br>
-            <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
-                <thead>
-                    <tr>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 80px;">EmpID</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Employee Name</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Job Level</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Classification</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Position</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Hired Date</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr v-for="hd in data.data" :key="hd.id">
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ hd.empid }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ hd.fullname }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ hd.joblvl }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ hd.unit }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ hd.position }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ hd.hire_date }}</td> 
-                    </tr>
-                </tbody>
-            </table>
+            <div class="col-lg-12">
+                <div class="row">
+                    <div class="col-lg-4 grid-margin stretch-card">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-baseline mb-3">
+                                    <h6 class="card-title mb-0">Short Profile</h6>
+                                    <div class="dropdown">
+                                        <button class="btn btn-link p-0" type="button" id="dropdownMenuButton3" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                            <i class="icon-lg text-muted pb-3px mdi mdi-dots-horizontal"></i>
+                                        </button>
+                                        <div class="dropdown-menu" aria-labelledby="dropdownMenuButton3">
+                                            <a class="dropdown-item d-flex align-items-center" href="javascript:;"><span class="mdi mdi-pencil"></span> &nbsp; Edit</a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row mb-3">
+                                    <div class="col">
+                                        <textarea id="maxlength-textarea" class="form-control" maxlength="100" rows="8" placeholder="This textarea has a limit of 100 chars."></textarea>
+                                    </div>
+                                </div>
+                                <div class="d-flex flex-wrap justify-content-end gap-2 mt-3">
+                                    <button type="button" class="btn btn-danger">Cancel</button>
+                                    <button type="submit" class="btn btn-primary">Update</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 grid-margin stretch-card">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-baseline mb-3">
+                                    <h6 class="card-title mb-0">Mission</h6>
+                                    <div class="dropdown">
+                                        <button class="btn btn-link p-0" type="button" id="dropdownMenuButton3" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                            <i class="icon-lg text-muted pb-3px mdi mdi-dots-horizontal"></i>
+                                        </button>
+                                        <div class="dropdown-menu" aria-labelledby="dropdownMenuButton3">
+                                            <a class="dropdown-item d-flex align-items-center" href="javascript:;"><span class="mdi mdi-pencil"></span> &nbsp; Edit</a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row mb-3">
+                                    <div class="col">
+                                        <textarea id="maxlength-textarea" class="form-control" maxlength="100" rows="8" placeholder="This textarea has a limit of 100 chars."></textarea>
+                                    </div>
+                                </div>
+                                <div class="d-flex flex-wrap justify-content-end gap-2 mt-3">
+                                    <button type="button" class="btn btn-danger">Cancel</button>
+                                    <button type="submit" class="btn btn-primary">Update</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 grid-margin stretch-card">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-baseline mb-3">
+                                    <h6 class="card-title mb-0">Vision</h6>
+                                    <div class="dropdown">
+                                        <button class="btn btn-link p-0" type="button" id="dropdownMenuButton3" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                            <i class="icon-lg text-muted pb-3px mdi mdi-dots-horizontal"></i>
+                                        </button>
+                                        <div class="dropdown-menu" aria-labelledby="dropdownMenuButton3">
+                                            <a class="dropdown-item d-flex align-items-center" href="javascript:;"><span class="mdi mdi-pencil"></span> &nbsp; Edit</a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row mb-3">
+                                    <div class="col">
+                                        <textarea id="maxlength-textarea" class="form-control" maxlength="100" rows="8" placeholder="This textarea has a limit of 100 chars."></textarea>
+                                    </div>
+                                </div>
+                                <div class="d-flex flex-wrap justify-content-end gap-2 mt-3">
+                                    <button type="button" class="btn btn-danger">Cancel</button>
+                                    <button type="submit" class="btn btn-primary">Update</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-12">
+                <div class="row">
+                    <div class="col-lg-12 grid-margin stretch-card">
+                        <div class="card grid-view">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-baseline mb-3">
+                                    <h6 class="card-title mb-0">Employee's Handbook</h6>
+                                </div>
+                                <div class="row position-relative">
+                                    <div class="col-lg-4 chat-aside border-end-lg">
+                                        <div class="aside-content">
+                                            <div class="aside-header">
+                                                <div class="table-responsive">
+                                                    <table class="table table-hover">
+                                                        <thead>
+                                                            <tr>
+                                                                <th class="custom-th" style="text-align: center; vertical-align: middle">Statement</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody class="table-group-divider">
+                                                            <tr @click="viewStatement(li)">
+                                                                <td>
+                                                                    <div>Code of Conduct Cover</div>
+                                                                    <div>
+                                                                        <input class="form-control" type="file" id="formFile">
+                                                                    </div>
+                                                                </td>
+                                                            </tr>
+                                                            <tr @click="viewStatement(li)">
+                                                                <td>
+                                                                    <div>Aknowledgement</div>
+                                                                    <div>
+                                                                        <input class="form-control" type="file" id="formFile">
+                                                                    </div>
+                                                                </td>
+                                                            </tr>
+                                                            <tr @click="viewStatement(li)">
+                                                                <td>
+                                                                    <div>Code of Discipline Part 1</div>
+                                                                    <div>
+                                                                        <input class="form-control" type="file" id="formFile">
+                                                                    </div>
+                                                                </td>
+                                                            </tr>
+                                                            <tr @click="viewStatement(li)">
+                                                                <td>
+                                                                    <div>Code of Discipline Part 2</div>
+                                                                    <div>
+                                                                        <input class="form-control" type="file" id="formFile">
+                                                                    </div>
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-8 chat-content" style="height: 700px">
+                                        <div class="chat-header border-bottom pb-2">
+                                            <div class="d-flex justify-content-between">
+                                                <div class="d-flex align-items-center">
+                                                    <i data-feather="corner-up-left" id="backToChatList" class="icon-lg me-2 ms-n2 text-secondary d-lg-none"></i>
+                                                    <div>
+                                                        <span style="font-size: 34px;" class="mdi mdi-file-document-outline"></span>
+                                                        <span style="font-size: 24px; padding-left: 10px;">View</span>
+                                                    </div>
+                                                </div>
+                                                <div class="d-flex align-items-center me-n1">
+                                                    <a class="me-3" type="button" data-bs-toggle="tooltip" data-bs-title="Download PDF file" @click="printContent('printLicences')">
+                                                        <span style="font-size: 34px;" class="mdi mdi-briefcase-download-outline"></span>
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="chat-body">
+                                            <div class="table-responsive">
+                                                <table class="table table-bordered">
+                                                    <thead>
+                                                        <tr>
+                                                            <th class="custom-th" style="text-align: center">Document</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody class="table-group-divider">
+                                                        <tr>
+                                                            <td>
+                                                                <div></div>
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </template>
@@ -185,8 +415,6 @@
 <script setup>
 import { onMounted, ref } from "vue";
 import * as XLSX from "xlsx";
-// import jsPDF from "jspdf";  // Import jsPDF
-// import html2canvas from "html2canvas";  // Import html2canvas to capture HTML
 
 const data = ref([]);
 const isLoading = ref(false);
@@ -225,61 +453,6 @@ onMounted(async () => {
     fetchHiredDates();
 });
 
-const printTable = () => {
-  const printContent = document.getElementById('printTable');
-  const newWindow = window.open('', '', 'width=1000,height=700');
-  const style = document.querySelector('style')?.outerHTML || '';
-  const link = document.querySelector('link')?.outerHTML || '';
-  
-  newWindow.document.write(`<html><head>${style}${link}</head><body>${printContent.outerHTML}</body></html>`);
-  newWindow.document.close();
-  newWindow.focus();
-  newWindow.print();
-};
-
-const exportTable = () => {
-    const table = document.getElementById("printTable");
-
-    if (table) {
-        const workbook = XLSX.utils.table_to_book(table, { sheet: "hired_dates" });
-        
-        XLSX.writeFile(workbook, "hireddate.xlsx");
-    } else {
-        console.error("Table element not found!");
-    }
-};
-
-// const exportToPDF = () => {
-//     const table = document.getElementById("hdateTable");
-
-//     // Capture the table as an image using html2canvas
-//     html2canvas(table).then(canvas => {
-//         const imgData = canvas.toDataURL("image/png");
-
-//         const pdf = new jsPDF('p', 'pt', 'a4');
-//         const pageWidth = pdf.internal.pageSize.getWidth();
-//         const pageHeight = pdf.internal.pageSize.getHeight();
-
-//         // Calculate dimensions to fit the image within PDF page
-//         const imgWidth = pageWidth;
-//         const imgHeight = (canvas.height * pageWidth) / canvas.width;
-
-//         pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
-//         pdf.save("hireddate.pdf");
-//     });
-// };
-
-async function handleSearch() {
-    const urlData = {
-        id: filter.value.employee,
-        position: filter.value.position,
-        units: filter.value.units,
-        hiredfrom: filter.value.hiredfrom,
-        hiredto: filter.value.hiredto
-    };
-    await fetchHiredDates(urlData);
-}
-
 async function handleReset() {
     filter.value.employee = '';
     filter.value.position = '';
@@ -288,12 +461,6 @@ async function handleReset() {
     filter.value.hiredto= '';
     await fetchHiredDates();
 };
-
-async function changePage(page) {
-    let filterValue = filter.value;
-    const urlData = { page, entries : entriesPerPage.value , ...filterValue };
-    await fetchHiredDates(urlData);
-}
 
 async function updateEntries(entries) {
     let filterValue = filter.value;
