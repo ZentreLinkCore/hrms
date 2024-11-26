@@ -32,6 +32,7 @@ use Database\Seeders\Shift\Shift;
 use Database\Seeders\Timesheet\Timesheet;
 use Database\Seeders\TrainingsOrExam\TrainingsOrExam;
 use Database\Seeders\Awards\AwardsSeeder;
+use Database\Seeders\Leaves\Leaves;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -72,6 +73,7 @@ class DatabaseSeeder extends Seeder
             PreferencesMeasure::class,
             Period::class,
             AllowanceType::class,
+            Leaves::class,
         ]);
     }
 }

@@ -1274,7 +1274,7 @@
                                                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal icon-lg text-secondary pb-3px"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
                                                     </a>
                                                     <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="removeBenefits('allowance', form.id)"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-trash icon-sm me-2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-2 14H7L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><line x1="9" y1="3" x2="15" y2="3"></line><line x1="10" y1="3" x2="10" y2="6"></line><line x1="14" y1="3" x2="14" y2="6"></line></svg> <span class="">Delete</span></a>
+                                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="removeBenefitsAndLeaves('allowance', form.id)"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-trash icon-sm me-2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-2 14H7L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><line x1="9" y1="3" x2="15" y2="3"></line><line x1="10" y1="3" x2="10" y2="6"></line><line x1="14" y1="3" x2="14" y2="6"></line></svg> <span class="">Delete</span></a>
                                                         <a class="dropdown-item d-flex align-items-center" id="allowance" href="javascript:;" @click="showModal('updateallowance', form.id)"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-git-branch icon-sm me-2"><line x1="6" y1="3" x2="6" y2="15"></line><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M18 9a9 9 0 0 1-9 9"></path></svg> <span class="">Update</span></a>
                                                     </div>
                                                 </div>
@@ -1301,11 +1301,11 @@
                                     <h4 class="card-title">Leaves Entitlement</h4>
                                 </div>
                                 <div>
-                                    <span class="badge bg-success cursor-pointer" @click="togglePasswordVisibility('salaryhistory')">Add Leaves</span>
+                                    <span class="badge bg-success cursor-pointer" @click="showModal('leaves')">Add Leaves</span>
                                 </div>
                             </div>
                             <div class="row">
-                                <div class="col-md-4">
+                                <div class="col-md-4" v-for="(form, index) in leaves" :key="index">
                                     <div class="card" style="border: 1px solid #ccc;">
                                         <div class="card-body">
                                             <div class="d-flex justify-content-end mb-1">
@@ -1314,68 +1314,18 @@
                                                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal icon-lg text-secondary pb-3px"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
                                                     </a>
                                                     <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-trash icon-sm me-2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-2 14H7L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><line x1="9" y1="3" x2="15" y2="3"></line><line x1="10" y1="3" x2="10" y2="6"></line><line x1="14" y1="3" x2="14" y2="6"></line></svg> <span class="">Delete</span></a>
-                                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-git-branch icon-sm me-2"><line x1="6" y1="3" x2="6" y2="15"></line><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M18 9a9 9 0 0 1-9 9"></path></svg> <span class="">Update</span></a>
+                                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="removeBenefitsAndLeaves('leaves', form.id)"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-trash icon-sm me-2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-2 14H7L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><line x1="9" y1="3" x2="15" y2="3"></line><line x1="10" y1="3" x2="10" y2="6"></line><line x1="14" y1="3" x2="14" y2="6"></line></svg> <span class="">Delete</span></a>
+                                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="showModal('updateleaves', form.id)"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-git-branch icon-sm me-2"><line x1="6" y1="3" x2="6" y2="15"></line><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M18 9a9 9 0 0 1-9 9"></path></svg> <span class="">Update</span></a>
                                                     </div>
                                                 </div>
                                             </div>
                                             <div class="ms-1">
-                                                <h4 class="card-title text-center" style="font-size: 15px;">Sick Leave</h4>
-                                                <p class="text-center" style="font-weight:bold; font-size: 35px;">0</p>
+                                                <h4 class="card-title text-center" style="font-size: 15px;">{{ form.leavetype }}</h4>
+                                                <p class="text-center" style="font-weight:bold; font-size: 35px;">{{ form.balance }}</p>
                                                 <p class="text-center mb-3" style="font-size: 15px;">Days Available</p>
-                                                <p class="text-muted fw-medium mb-2">Used(Day/s): 10</p>
-                                                <p class="text-muted fw-medium mb-2">Pending(Day/s): 10</p>
-                                                <p class="text-muted fw-medium mb-2">Entitlement(Day/s): 10</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-4">
-                                    <div class="card" style="border: 1px solid #ccc;">
-                                        <div class="card-body">
-                                            <div class="d-flex justify-content-end mb-1">
-                                                <div class="dropdown">
-                                                    <a type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal icon-lg text-secondary pb-3px"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
-                                                    </a>
-                                                    <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-trash icon-sm me-2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-2 14H7L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><line x1="9" y1="3" x2="15" y2="3"></line><line x1="10" y1="3" x2="10" y2="6"></line><line x1="14" y1="3" x2="14" y2="6"></line></svg> <span class="">Delete</span></a>
-                                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-git-branch icon-sm me-2"><line x1="6" y1="3" x2="6" y2="15"></line><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M18 9a9 9 0 0 1-9 9"></path></svg> <span class="">Update</span></a>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="ms-1">
-                                                <h4 class="card-title text-center" style="font-size: 15px;">Vacation Leave</h4>
-                                                <p class="text-center" style="font-weight:bold; font-size: 35px;">0</p>
-                                                <p class="text-center mb-3" style="font-size: 15px;">Days Available</p>
-                                                <p class="text-muted fw-medium mb-2">Used(Day/s): 10</p>
-                                                <p class="text-muted fw-medium mb-2">Pending(Day/s): 10</p>
-                                                <p class="text-muted fw-medium mb-2">Entitlement(Day/s): 10</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-4">
-                                    <div class="card" style="border: 1px solid #ccc;">
-                                        <div class="card-body">
-                                            <div class="d-flex justify-content-end mb-1">
-                                                <div class="dropdown">
-                                                    <a type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal icon-lg text-secondary pb-3px"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
-                                                    </a>
-                                                    <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-trash icon-sm me-2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-2 14H7L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><line x1="9" y1="3" x2="15" y2="3"></line><line x1="10" y1="3" x2="10" y2="6"></line><line x1="14" y1="3" x2="14" y2="6"></line></svg> <span class="">Delete</span></a>
-                                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-git-branch icon-sm me-2"><line x1="6" y1="3" x2="6" y2="15"></line><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M18 9a9 9 0 0 1-9 9"></path></svg> <span class="">Update</span></a>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="ms-1">
-                                                <h4 class="card-title text-center" style="font-size: 15px;">Sick Leave</h4>
-                                                <p class="text-center" style="font-weight:bold; font-size: 35px;">0</p>
-                                                <p class="text-center mb-3" style="font-size: 15px;">Days Available</p>
-                                                <p class="text-muted fw-medium mb-2">Used(Day/s): 10</p>
-                                                <p class="text-muted fw-medium mb-2">Pending(Day/s): 10</p>
-                                                <p class="text-muted fw-medium mb-2">Entitlement(Day/s): 10</p>
+                                                <p class="text-muted fw-medium mb-2">Used(Day/s): {{ form.used }}</p>
+                                                <p class="text-muted fw-medium mb-2">Pending(Day/s): {{ form.pending_bal }}</p>
+                                                <p class="text-muted fw-medium mb-2">Entitlement(Day/s): {{ form.entitle }}</p>
                                             </div>
                                         </div>
                                     </div>
@@ -1697,7 +1647,7 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-primary btn-icon-text" @click.prevent="handleSubmitBenefits('allowance')">
+                    <button type="button" class="btn btn-primary btn-icon-text" @click.prevent="handleSubmitBenefitsAndLeaves('allowance')">
                         Submit
                     </button>
                 </div>
@@ -1760,10 +1710,97 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-primary btn-icon-text" @click.prevent="handleUpdateBenefits('allowance', updateAllowance.id)">
+                    <button type="button" class="btn btn-primary btn-icon-text" @click.prevent="handleUpdateBenefitsAndLeaves('allowance', updateAllowance.id)">
                         Submit
                     </button>
                 </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="modal fade" id="leavesModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Leaves</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-8 mb-3">
+                                <div class="form-group">
+                                    <span>Leave types</span>
+                                    <CSelect
+                                        v-model="addleaves.leavestype"
+                                        :options="options.leaves || []"
+                                        :placeholder="'Select Leaves'"
+                                        :validate="error.leavestype"
+                                        @clear-error="clearError('leavestype')" />
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="form-group">
+                                    <span>Entitlement(Day/s)</span>
+                                    <InputNumber 
+                                        v-model="addleaves.entitlement" 
+                                        inputId="minmax" 
+                                        :inputClass="[`form-control inline-bottom ${error.entitlement ? 'is-invalid-value' :'' }`]"
+                                        :min="0" :max="100" fluid
+                                        @input="clearError('entitlement')" />
+                                    
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary btn-icon-text" @click.prevent="handleSubmitBenefitsAndLeaves('leaves')">
+                            Submit
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="modal fade" id="updateleavesModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Leaves</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <Loading :isVisible="isLoading" v-if="isLoadingFormSetup === 'bg'"/>
+                        <div class="row">
+                            <div class="col-md-8 mb-3">
+                                <div class="form-group">
+                                    <span>Leave types</span>
+                                    <CSelect
+                                        v-model="updateLeaves.idleave"
+                                        :options="options.leaves || []"
+                                        :placeholder="'Select Leaves'"
+                                        :validate="error.idleave"
+                                        @clear-error="clearError('idleave')" />
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="form-group">
+                                    <span>Entitlement(Day/s)</span>
+                                    <InputNumber 
+                                        v-model="updateLeaves.entitle" 
+                                        inputId="minmax" 
+                                        :inputClass="[`form-control inline-bottom ${error.entitle ? 'is-invalid-value' :'' }`]"
+                                        :min="0" :max="100" fluid
+                                        @input="clearError('entitle')" />
+                                    
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary btn-icon-text" @click.prevent="handleUpdateBenefitsAndLeaves('leaves', updateLeaves.id)">
+                            Update
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1986,6 +2023,7 @@ const edit = ref({
 });
 const background = ref({});
 const allowances = ref({});
+const leaves = ref([]);
 const error = ref({});
 const options = ref([]);
 const fileInput = ref(null);
@@ -2024,6 +2062,7 @@ async function fetchEmployeeDetails(){
         edit.value.salary = res.data.employee.salary.replace(/./g, '•');
         background.value = res.data.background;
         allowances.value = res.data.allowances;
+        leaves.value = res.data.leaves;
         checkPrevEmployer.value = res.data.employee.prev_employer === 1 ? true : false;
 
         display.value = {
@@ -2214,7 +2253,7 @@ const resetError = (field) => {
     }
 }
 
-const validateForm = (formData) => {
+const validateForm = (formData, type) => {
 
     const newErrors = {};
 
@@ -2278,9 +2317,15 @@ const validateForm = (formData) => {
     }
 
     if(currentTab.value == 'benefits'){
-        if (!formData.value.allowances) newErrors.allowances = 'Non-Taxable is required';
-        if (!formData.value.method) newErrors.method = 'Method is required';
-        if (!formData.value.allowance_amount) newErrors.allowance_amount = 'Amount is required';
+        if(type == 'allowance'){
+            if (!formData.value.allowances) newErrors.allowances = 'Non-Taxable is required';
+            if (!formData.value.method) newErrors.method = 'Method is required';
+            if (!formData.value.allowance_amount) newErrors.allowance_amount = 'Amount is required';   
+        }
+        if(type == 'leaves'){
+            if (!formData.value.leavestype) newErrors.leavestype = 'Leave type is required';
+            if (!formData.value.entitlement) newErrors.entitlement = 'Entitlement is required';   
+        }
     }
 
     return newErrors;
@@ -2636,6 +2681,7 @@ const handleSubmitExperience = () => {
 const checkPrevEmployer = ref(false);
 const salhis = ref([]);
 const updateAllowance = ref({});
+const updateLeaves = ref({});
 const showModal = (type, id) => {
     if(type == 'education') $('#educationalModal').modal('show');
     if(type == 'experience') $('#experienceModal').modal('show');
@@ -2643,6 +2689,7 @@ const showModal = (type, id) => {
         $('#allowancesModal').modal('show');
         addbenefits.value = {
             allowance_amount: 0.00,
+            entitlement: 0,
             period: []
         };
     }else if(type == 'updateallowance'){
@@ -2659,6 +2706,26 @@ const showModal = (type, id) => {
             isLoading.value = false;
             updateAllowance.value =  res.data.allowance;
             console.log(updateAllowance.value);
+        });
+    }else if (type == 'leaves'){
+        $('#leavesModal').modal('show');
+        addleaves.value = {
+            entitlement: 0,
+        };
+    }else if(type == 'updateleaves'){
+        $('#updateleavesModal').modal('show');
+        isLoading.value = true;
+        isLoadingFormSetup.value = 'bg';
+
+        let params = {
+            'type' : type,
+            'id' : id
+        }
+
+        axios.post("api/hr/employeeDetails/showLeaves", params).then((res) => {
+            isLoading.value = false;
+            updateLeaves.value =  res.data.leaves;
+            console.log(updateLeaves.value);
         });
     }else if(type == 'prevEmployer'){
         if(checkPrevEmployer.value) {
@@ -2721,9 +2788,26 @@ const addbenefits = ref({
     period: [],
     allowance_amount: 0.00,
 });
-const handleSubmitBenefits = async (type) => {
 
-    const validationErrors = validateForm(addbenefits);
+const addleaves = ref({
+    entitlement: 0,
+});
+const handleSubmitBenefitsAndLeaves = async (type) => {
+    
+    let paramstype;
+    let submitdata = {};
+    if(type == 'allowance'){
+       paramstype = addbenefits;
+       addbenefits.value.idacct = edit.value.id;
+       submitdata = addbenefits.value;
+    }
+    if(type == 'leaves'){
+       paramstype = addleaves
+       addleaves.value.idacct = edit.value.id;
+       submitdata = addleaves.value;
+    }
+    
+    const validationErrors = validateForm(paramstype, type);
     
     if (Object.keys(validationErrors).length > 0) {
         Swal.fire({
@@ -2734,19 +2818,19 @@ const handleSubmitBenefits = async (type) => {
         });
         error.value = validationErrors;
     } else { 
-        addbenefits.value.idacct = edit.value.id;
-
         let params = {
             'type' : type,
-            'benefits' : addbenefits.value
+            'data' : submitdata
         }
 
         isLoading.value = true;
         isLoadingFormSetup.value = 'info';
         $('#allowancesModal').modal('hide');
-        await axios.post("api/hr/employeeDetails/addBenefits", params).then((res) => {
+        $('#leavesModal').modal('hide');
+        await axios.post("api/hr/employeeDetails/addBenefitsAndLeaves", params).then((res) => {
             addbenefits.value = {
                 allowance_amount: 0.00,
+                entitlement: 0,
                 period: []
             };
             fetchEmployeeDetails().then(() => {
@@ -2760,6 +2844,7 @@ const handleSubmitBenefits = async (type) => {
         }).catch((e) => {
             addbenefits.value = {
                 allowance_amount: 0.00,
+                entitlement: 0,
                 period: []
             };
             isLoading.value = false;
@@ -2772,10 +2857,19 @@ const handleSubmitBenefits = async (type) => {
     }
 }
 
-const removeBenefits = (type, id) => {
+const removeBenefitsAndLeaves = (type, id) => {
+    
+    let swaltext = '';
+    if(type == 'allowance'){
+        swaltext = 'You want to delete this Allowance?';
+    }
+    if(type == 'leaves'){
+        swaltext = 'You want to delete this Leaves?';
+    }
+    
     Swal.fire({
         title: "Are you sure",
-        text: "You want to delete this Allowance?",
+        text: swaltext,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#3085d6',
@@ -2792,7 +2886,7 @@ const removeBenefits = (type, id) => {
                 'type' : type,
                 'id' : id
             }
-            axios.post("api/hr/employeeDetails/deleteBenefits", params).then((res) => {
+            axios.post("api/hr/employeeDetails/deleteBenefitsAndLeaves", params).then((res) => {
                 fetchEmployeeDetails().then(() => {
                     isLoading.value = false;
                 })
@@ -2801,7 +2895,7 @@ const removeBenefits = (type, id) => {
     });
 }
 
-const handleUpdateBenefits = async (type, id) => {
+const handleUpdateBenefitsAndLeaves = async (type, id) => {
     Swal.fire({
         title: "Are you sure",
         text: "You want to update this Allowance?",
@@ -2821,7 +2915,7 @@ const handleUpdateBenefits = async (type, id) => {
                 'type' : type,
                 'data' : updateAllowance.value
             }
-            axios.post("api/hr/employeeDetails/updateBenefits", params).then((res) => {
+            axios.post("api/hr/employeeDetails/updateBenefitsAndLeaves", params).then((res) => {
                 fetchEmployeeDetails().then(() => {
                     isLoading.value = false;
                 })

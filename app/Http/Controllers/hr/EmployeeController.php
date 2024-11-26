@@ -2,24 +2,26 @@
 
 namespace App\Http\Controllers\hr;
 
-use App\Http\Controllers\Controller;
-use App\Http\Controllers\global\GlobalController;
+use App\Models\Unit;
+use App\Models\Leave;
 use App\Models\Account;
-use App\Models\AccountJob;
 use App\Models\Allowance;
 use App\Models\PayPeriod;
-use App\Models\SalaryHistory;
-use App\Models\SchoolBackground;
-use App\Models\Unit;
-use App\Models\WorkExperience;
 use App\Models\YtdDetail;
+use App\Models\AccountJob;
+use App\Models\AccountLeave;
 use Illuminate\Http\Request;
+use App\Models\SalaryHistory;
+use App\Models\WorkExperience;
 use Illuminate\Support\Carbon;
+use Illuminate\Validation\Rule;
+use App\Models\SchoolBackground;
 use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\Rule;
 use Spatie\Backup\Events\DumpingDatabase;
+use App\Http\Controllers\global\GlobalController;
 
 class EmployeeController extends Controller
 {
@@ -109,6 +111,7 @@ class EmployeeController extends Controller
         $acctype = GlobalController::getFilterAccType();
         $paygrp = GlobalController::getFilterPayGroup();
         $allowances = GlobalController::getAllowancesType();
+        $leaves = GlobalController::getLeavesType();
         $laborTypes = config('const.labor_type');
         $shiftTypes = config('const.shift_type');
         $bankTypes = config('const.bank_type');
@@ -337,13 +340,15 @@ class EmployeeController extends Controller
             'govtypes' => $govtypes,
             'allowances' => $allowances,
             'allowance_method' => $allowance_method,
+            'leaves' => $leaves,
         );
 
         return response()->json([
             'employee' => $employee,
             'options' => !empty($options) ? $options : [], 
             'background' => $background,
-            'allowances' => $benefits
+            'allowances' => $benefits,
+            'leaves' => AccountLeave::getLeaves($employee->id),
         ]);
     }
 
@@ -816,7 +821,7 @@ class EmployeeController extends Controller
         return $response;
     }
 
-    public function addBenefits(Request $request){
+    public function addBenefitsAndLeaves(Request $request){
 
         $response = response()->json([
             'status' => 422,
@@ -824,9 +829,9 @@ class EmployeeController extends Controller
         ], 422);
 
         if(isset($request->type) && $request->type == 'allowance'){
-            $existingAllowance = Allowance::where('idacct', $request->benefits['idacct'])
-                ->where('idtype', $request->benefits['allowances'] ?? 0)
-                ->where('idmethod', $request->benefits['method'] ?? 0)
+            $existingAllowance = Allowance::where('idacct', $request->data['idacct'])
+                ->where('idtype', $request->data['allowances'] ?? 0)
+                ->where('idmethod', $request->data['method'] ?? 0)
                 ->first();
 
             if ($existingAllowance) {
@@ -838,12 +843,12 @@ class EmployeeController extends Controller
 
             DB::transaction(function () use ($request) {
                 Allowance::create([
-                    'idacct' => $request->benefits['idacct'],
-                    'idtype' => $request->benefits['allowances'] ?? 0,
-                    'idmethod' => $request->benefits['method'] ?? 0,
-                    'amount' => $request->benefits['allowance_amount'] ?? 0.00,
-                    'period' => isset($request->benefits['period']) && is_array($request->benefits['period'])
-                        ? json_encode($request->benefits['period'])
+                    'idacct' => $request->data['idacct'],
+                    'idtype' => $request->data['allowances'] ?? 0,
+                    'idmethod' => $request->data['method'] ?? 0,
+                    'amount' => $request->data['allowance_amount'] ?? 0.00,
+                    'period' => isset($request->data['period']) && is_array($request->data['period'])
+                        ? json_encode($request->data['period'])
                         : null,
                 ]);
             });
@@ -853,11 +858,38 @@ class EmployeeController extends Controller
                 'message' => 'Allowance Submitted Successfully',
             ]);
         }
+        
+        if(isset($request->type) && $request->type == 'leaves'){            
+            $existingLeaves = AccountLeave::where('idacct', $request->data['idacct'])
+                ->where('idleave', $request->data['leavestype'] ?? 0)
+                ->first();
+
+            if ($existingLeaves) {
+                return response()->json([
+                    'status' => 409,
+                    'message' => 'Duplicate leaves exists.',
+                ], 409);
+            }
+
+            DB::transaction(function () use ($request) {
+                AccountLeave::create([
+                    'idacct' => $request->data['idacct'],
+                    'idleave' => $request->data['leavestype'] ?? 0,
+                    'entitle' => $request->data['entitlement'] ?? 0,
+                    'balance' => $request->data['entitlement'] ?? 0,
+                ]);
+            });
+
+            $response = response()->json([
+                'status' => 200,
+                'message' => 'Leaves Submitted Successfully',
+            ]);
+        }
 
         return $response;
     }
 
-    public function deleteBenefits(Request $request){
+    public function deleteBenefitsAndLeaves(Request $request){
         $response = response()->json([
             'status' => 422,
             'message' => 'Item not found',
@@ -866,6 +898,10 @@ class EmployeeController extends Controller
         if(!empty($request->type) && isset($request->id)){
             if($request->type == 'allowance'){
                 Allowance::where('id', $request->id)->delete();
+            }
+            
+            if($request->type == 'leaves'){
+                AccountLeave::where('id', $request->id)->delete();
             }
 
             $response = response()->json([
@@ -889,8 +925,17 @@ class EmployeeController extends Controller
             'allowance'=> $getallowance,
         ], 200);
     }
+    
+    public function showLeaves(Request $request){        
+        $getleave = AccountLeave::select('id', 'idleave', 'entitle')
+            ->where('id', $request->id)->first();
 
-    public function updateBenefits(Request $request){
+        return response()->json([
+            'leaves'=> $getleave,
+        ], 200);
+    }
+
+    public function updateBenefitsAndLeaves(Request $request){
 
         $response = response()->json([
             'status' => 422,
