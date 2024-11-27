@@ -268,4 +268,20 @@ class GlobalController extends Controller
 
         return $filterPrefMeasure;
     }
+
+    public static function getFilterCompanyIndustry(){
+        $compindustry = DB::table('company_industry')->select('id', 'industry')->get();
+
+        $filterCompIndustry = [];
+        if(!empty($compindustry)){
+            foreach($compindustry as $industry){
+                $filterCompIndustry[] = array(
+                    'value' => $industry->id,
+                    'label' => $industry->industry
+                );
+            }
+        }
+
+        return $filterCompIndustry;
+    }
 }

@@ -17,11 +17,37 @@ class CompanyProfileController extends Controller
                         'addr_city', 'addr_prov', 'addr_code', 'mission', 'vision')
                 ->first();
 
-        // $company = $query;
+        $filter['industry'] = GlobalController::getFilterCompanyIndustry();
+
+        if ($query) {
+            if (isset($query->idind)) {
+                $values = array_column($filter['industry'], 'value');
+                $index = array_search($query->idind, $values);
+                if ($index !== false) {
+                    $query->indname = $filter['industry'][$index]['label'];
+                }
+            }
+
+            $query->unittype_desc = match($query->unittype) {
+                1 => 'Public',
+                2 => 'Private',
+                3 => 'Non-Profit',
+                default => 'Unknown'
+            };
+
+            $query->size = match($query->idsize) {
+                1 => '1-49',
+                2 => '50-99',
+                3 => '100-299',
+                4 => '300-399',
+                5 => '400-499',
+                6 => '500-599',
+                default => 'Unknown'
+            };
+        }
 
         return response()->json([
             'company' => $query,
-            // 'filter' => $filter,
         ]);
     }
 }

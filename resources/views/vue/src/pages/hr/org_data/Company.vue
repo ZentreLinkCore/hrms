@@ -20,6 +20,38 @@
           justify-content: flex-end;
       }
   }
+
+  .form-center {
+    display: flex;
+    flex-direction: column; /* Stack elements vertically */
+    align-items: center; /* Horizontally center the elements */
+    justify-content: center; /* Vertically center the elements */
+    text-align: center;
+    margin: 20px auto; /* Add margin for spacing and center on the page */
+}
+
+/* Customize file input */
+.file-input-small {
+    width: 200px; /* Adjust the width as needed */
+    padding: 5px;
+    font-size: 12px;
+    margin-top: 10px; /* Add spacing between elements */
+}
+
+/* Customize profile image */
+.profile-image {
+    width: 115px;
+    height: 115px;
+    object-fit: cover;
+    border-radius: 50%;
+    margin-bottom: 10px;
+}
+
+.custom-disabled:disabled {
+    background-color: transparent;
+    opacity: 1;
+    cursor: not-allowed;
+}
 </style>
 
 <template>
@@ -49,33 +81,74 @@
                             </div>
                         </div>
                         <form id="signupForm">
-                            <div class="mb-3">
-                                <img :src="profileImage" alt="User" class="profile-image">
-                                <div class="camera-icon cursor-pointer" @click="triggerUpload">
-                                    <i class="mdi mdi-camera-outline"></i>
-                                </div>
-                                <input class="form-control" type="file" id="formFile">
+                            <div class="form-center">
+                                <img 
+                                    :src="profileImage" 
+                                    alt="User Profile" 
+                                    class="profile-image"
+                                    @error="profileImage = '/assets/images/logo-sub-mini.png'" 
+                                >
+                                <input 
+                                    class="form-control file-input-small" 
+                                    type="file" 
+                                    id="formFile" 
+                                    @change="uploadProfileImage"
+                                >
                             </div>
                             <div class="mb-3">
                                 <label for="name" class="form-label">Name<span class="text-danger"> *</span></label>
-                                <input id="name" class="form-control" name="name" type="text">
+                                <input 
+                                    id="name" 
+                                    class="form-control custom-disabled" 
+                                    name="name" 
+                                    type="text" 
+                                    v-model="data.companyname" 
+                                    :disabled="!canEdit" 
+                                    placeholder="N/A"
+                                >
                             </div>
                             <div class="mb-3">
                                 <label for="industry" class="form-label">Industry<span class="text-danger"> *</span></label>
-                                <input id="industry" class="form-control" name="industry" type="text">
+                                <input
+                                    id="industry"
+                                    class="form-control custom-disabled"
+                                    name="industry"
+                                    type="text"
+                                    v-model="data.indname"
+                                    :disabled="!canEdit" 
+                                    placeholder="N/A"
+                                >
                             </div>
                             <div class="mb-3">
                                 <label for="type" class="form-label">Type<span class="text-danger"> *</span></label>
-                                <select class="form-select" name="type" id="type">
+                                <input
+                                    id="type"
+                                    class="form-control custom-disabled"
+                                    name="type"
+                                    type="text"
+                                    v-model="data.unittype_desc"
+                                    :disabled="!canEdit" 
+                                    placeholder="N/A"
+                                >
+                                <!-- <select class="form-select" name="type" id="type">
                                     <option selected disabled>Select type</option>
                                     <option>Public</option>
                                     <option>Private</option>
                                     <option>Non-Profi</option>
-                                </select>
+                                </select> -->
                             </div>
                             <div class="mb-3">
                                 <label for="size" class="form-label">Size<span class="text-danger"> *</span></label>
-                                <select class="form-select" name="size" id="size">
+                                <input
+                                    id="size"
+                                    class="form-control custom-disabled"
+                                    name="size"
+                                    type="text"
+                                    v-model="data.size"
+                                    :disabled="!canEdit" 
+                                    placeholder="N/A"
+                                >
+                                <!-- <select class="form-select" name="size" id="size">
                                     <option selected disabled>Select size</option>
                                     <option>1-49</option>
                                     <option>50-99</option>
@@ -83,7 +156,7 @@
                                     <option>200-399</option>
                                     <option>400-499</option>
                                     <option>500-599</option>
-                                </select>
+                                </select> -->
                             </div>
 							<div class="d-flex flex-wrap justify-content-end gap-2 mt-3">
                                 <button type="button" class="btn btn-danger">Cancel</button>
@@ -414,14 +487,14 @@
 
 <script setup>
 import { onMounted, ref } from "vue";
-import * as XLSX from "xlsx";
 
 const data = ref([]);
+const display = ref([]);
 const isLoading = ref(false);
-const entriesPerPage = ref(10);
 
-const totalItems = ref([]);
-const columnCount = ref([]);
+const profileImage = ref('/assets/images/logo-sub-mini.png');
+const selectedFile = ref(null);
+const canEdit = ref(false);
 
 const filter = ref({
     hiredfrom : '',
@@ -435,37 +508,87 @@ const filterOptions = ref({
 
 const edit = ref([]);
 
-async function fetchHiredDates(params = {}) {
+async function fetchCompany(params = {}) {
     isLoading.value = true;
 
     await axios.get("api/hr/companyProfile", { params }).then((res) => {
         data.value = res.data.company;
-        console.log(data.value);
+        
+        profileImage.value = data.value.profile ? data.value.profile : '/assets/images/logo-sub-mini.png';
+
+        // display.value = {
+        //     'employername' : res.data.company.employername,
+        //     'rdo' : res.data.company.rdo,
+        //     'companyname' : res.data.company.companyname,
+        //     'profile' : res.data.company.profile,
+        //     'cnumber' : res.data.company.cnumber,
+        //     'fnumber' : res.data.company.fnumber,
+        //     'email' : res.data.company.email,
+        //     'idtype' : res.data.company.idtype,
+        //     'idind' : res.data.company.idind,
+        //     'idsize' : res.data.company.idsize,
+        //     'website' : res.data.company.website,
+        //     'idbir' : res.data.company.idbir,
+        //     'idsss' : res.data.company.idsss,
+        //     'idibig' : res.data.company.idibig,
+        //     'idhealth' : res.data.company.idhealth,
+        //     'addr_bldg' : res.data.company.addr_bldg,
+        //     'addr_street' : res.data.company.addr_street,
+        //     'addr_brgy' : res.data.company.addr_brgy,
+        //     'addr_city' : res.data.company.addr_city,
+        //     'addr_prov' : res.data.company.addr_prov,
+        //     'addr_code' : res.data.company.addr_code,
+        //     'mission' : res.data.company.mission,
+        //     'vision' : res.data.company.vision,
+        // }
+
+        console.log(display.value);
         filterOptions.value = res.data.filter;
-        totalItems.value = res.data.list;
-        columnCount.value = res.data.column;
-        $("#searchFilter").modal("hide");
         isLoading.value = false;
     })
 }
 
 onMounted(async () => {
-    fetchHiredDates();
+    fetchCompany();
 });
 
-async function handleReset() {
-    filter.value.employee = '';
-    filter.value.position = '';
-    filter.value.units= '';
-    filter.value.hiredfrom= '';
-    filter.value.hiredto= '';
-    await fetchHiredDates();
-};
+// const profileImage = computed(() => 
+//   selectedFile.value 
+//     ? URL.createObjectURL(selectedFile.value)
+//     : edit.value.profile 
+//       ? `/assets/images/profile/${edit.value.profile}`
+//       : '/assets/images/profile/SUB.png'
+// );
+
+async function uploadProfileImage(event) {
+    const file = event.target.files[0];
+    if (file) {
+        const formData = new FormData();
+        formData.append('image', file);
+
+        try {
+            const res = await axios.post("api/hr/uploadProfileImage", formData, {
+                headers: {
+                    'Content-Type': 'multipart/form-data'
+                }
+            });
+
+            if (res.data.imageUrl) {
+                // Update profileImage with the new URL
+                profileImage.value = `${res.data.imageUrl}?t=${Date.now()}`; // Add a timestamp to force refresh
+            } else {
+                console.error('No image URL returned by the server');
+            }
+        } catch (error) {
+            console.error('Error uploading image:', error);
+        }
+    }
+}
 
 async function updateEntries(entries) {
     let filterValue = filter.value;
     const urlData = { entries , ...filterValue };
-    await fetchHiredDates(urlData);
+    await fetchCompany(urlData);
 }
 
 </script>
