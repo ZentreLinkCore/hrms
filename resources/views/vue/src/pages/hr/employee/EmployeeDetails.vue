@@ -1,5 +1,9 @@
 <style>
 @import '/public/assets/css/hr/employee_details.css';
+.p-fileupload-advanced {
+    border: 1px solid rgb(204, 204, 204) !important;
+    background: var(--bs-card-color) !important;
+}
 </style>
 
 <template>
@@ -1252,7 +1256,7 @@
                         </div>
                     </div>
 
-                     <!-- Benefits -->
+                    <!-- Benefits -->
                     <div v-if="currentTab === 'benefits'" class="tab-content p-4">
                         <div class="tab-pane active show" id="team-tab" role="tabpanel">
                             <div class="d-flex">
@@ -1339,6 +1343,35 @@
                             </div>
                         </div>
                     </div>
+                    
+                    <!-- Attachment -->
+                    <div v-if="currentTab === 'attachment'" class="tab-content p-4">
+                        <div class="tab-pane active show" id="team-tab" role="tabpanel">
+                            <div class="d-flex">
+                                <div class="flex-grow-1 align-items-start">
+                                    <h4 class="card-title">Attachments</h4>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <FileUpload name="demo[]" url="/api/upload" @upload="onAdvancedUpload($event)" :multiple="true" accept="image/*,application/pdf" :maxFileSize="1000000">
+                                    <template #empty>
+                                        <span>Drag and drop files to here to upload.</span>
+                                    </template>
+                                    <template #item="{ file }">
+                                        <div class="file-thumbnail">
+                                            <img 
+                                            :src="getFileThumbnail(file)" 
+                                            :alt="file.name" 
+                                            width="50" 
+                                            class="p-fileupload-file-thumbnail"
+                                            />
+                                            <span>{{ file.name }}</span>
+                                        </div>
+                                    </template>
+                                </FileUpload>
+                            </div>
+                        </div>
+                    </div> 
                 </div>
             </div>
 
@@ -2012,6 +2045,8 @@ const isDisabled = ref({
     'assignment': true,
     'id_numbers': true,
     'compensation': true,
+    'benefits': true,
+    'attachment': true,
 })
 
 const isSpinner = ref(true);
@@ -2982,8 +3017,14 @@ const handleUpdateBenefitsAndLeaves = async (type) => {
     }
 }
 
+const onAdvancedUpload = () => {
+    toast.add({ severity: 'info', summary: 'Success', detail: 'File Uploaded', life: 3000 });
+};
+
 onMounted(async () => {
-    fetchEmployeeDetails();
+    await fetchEmployeeDetails();
+    
+    $('.p-fileupload-file-thumbnail').attr('src', '/assets/images/pdf-icon.png');
 });
 
 </script>
