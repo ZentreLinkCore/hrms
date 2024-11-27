@@ -479,11 +479,16 @@ class EmployeeController extends Controller
     }
 
     public function updateEmployee(Request $request){
-        if(isset($request->data['status']) && $request->data['status'] == 3){
-           $status = Account::where('id', $request->data['id'])->update(['status' => $request->data['status']]);
+        if(isset($request->status) && $request->status == 3){
+           $status = Account::where('id', $request->id)->update(['status' => $request->status]);
            if($status){
-                AccountJob::where('idacct', $request->data['id'])->update(['sdate' => $request->data['sdate']]);
+                AccountJob::where('idacct', $request->id)->update(['sdate' => $request->sdate]);
            }
+           
+           return response()->json([
+               'status' => 200,
+               'message' => 'Status Updated Successfully',
+           ], 200);
         }
 
         if($request->data['currentTab'] === 'personal'){

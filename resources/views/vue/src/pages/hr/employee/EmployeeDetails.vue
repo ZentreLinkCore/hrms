@@ -5,6 +5,7 @@
 <template>
     <div class="page-content">
         <Spinner :isVisible="isSpinner"/>
+        <Toast />
         <nav class="page-breadcrumb">
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="#">Pages</a></li>
@@ -161,7 +162,6 @@
                                                         :placeholder="'Select Account Type'"
                                                         :validate="error.access_type_id"
                                                         @clear-error="clearError('access_type_id')" />
-                                                    <span v-if="error.access_type_id" class='text-danger error-message'>{{ error.access_type_id }}</span>
                                                 </div>
                                             </div>
                                             <div class="col-md-3 mb-2">
@@ -2001,7 +2001,9 @@ import { onMounted, ref, computed, watch, reactive, createApp } from 'vue';
 import { useRoute, useRouter } from "vue-router";
 import VDatePicker from 'vue-datepicker-next';
 import { format } from 'date-fns';
+import { useToast } from "primevue/usetoast";
 
+const toast = useToast();
 const route = useRoute();
 const router = useRouter();
 const currentTab = ref('personal');
@@ -2095,10 +2097,11 @@ async function fetchEmployeeDetails(){
     }, function(error){
         if(error.status === 404){
             router.push({ name: 'hr_employees' });
-            Swal.fire({
-                icon: "warning",
-                title: error.original.response.data.error,
-            });
+            toast.add({ 
+                severity: 'warn', 
+                summary: 'Warning', 
+                detail: error.original.response.data.error, 
+                life: 3000 });
         }
     });
 }
@@ -2346,11 +2349,11 @@ const onSubmit = async () => {
     const validationErrors = validateForm(edit);
     
     if (Object.keys(validationErrors).length > 0) {
-        Swal.fire({
-            title: 'Warning!',
-            text: 'Please complete all required fields before updating.',
-            icon: 'warning',
-            confirmButtonText: 'OK',
+        toast.add({ 
+            severity: 'warn', 
+            summary: 'Warning', 
+            detail: 'Please complete all required fields before updating.', 
+            life: 3000 
         });
         error.value = validationErrors;
     } else {
@@ -2380,11 +2383,11 @@ const onSubmit = async () => {
                     if(res.data.attachment_flag === 0){
                         fetchEmployeeDetails().then(() => {
                             isLoading.value = false;
-                            Swal.fire({
-                                icon: 'warning',
-                                title: 'No Attachment!',
-                                text: 'Upload attachment first to submit Previous Employer Information',
-                                confirmButtonText: 'OK',
+                            toast.add({ 
+                                severity: 'warn', 
+                                summary: 'Warning', 
+                                detail: 'Upload attachment first to submit Previous Employer Information', 
+                                life: 3000 
                             });
                             currentTab.value = res.data.tab;
                             showSalary.value = false;
@@ -2396,11 +2399,11 @@ const onSubmit = async () => {
 
                     fetchEmployeeDetails().then(() => {
                         isLoading.value = false;
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Updated Successful',
-                            text: 'Employee details have been updated!',
-                            confirmButtonText: 'OK',
+                        toast.add({ 
+                            severity: 'success', 
+                            summary: 'Success', 
+                            detail: 'Employee details have been updated!', 
+                            life: 3000 
                         });
                         currentTab.value = res.data.tab;
                         showSalary.value = false;
@@ -2413,18 +2416,18 @@ const onSubmit = async () => {
 
                     const obj = Object.keys(e.validation);
                     if (obj.length > 1) {
-                        Swal.fire({
-                            icon: 'warning',
-                            title: 'Field Already Taken',
-                            text: 'The specified field has already been taken. Please choose a different value.',
-                            confirmButtonText: 'Okay',
+                        toast.add({ 
+                            severity: 'warn', 
+                            summary: 'Field Already Taken', 
+                            detail: 'The specified field has already been taken. Please choose a different value.', 
+                            life: 3000 
                         });
                     } else {
-                        Swal.fire({
-                            icon: 'warning',
-                            title: 'Field Already Taken',
-                            text: e.validation[obj[0]],
-                            confirmButtonText: 'Okay',
+                        toast.add({ 
+                            severity: 'warn', 
+                            summary: 'Field Already Taken', 
+                            detail: e.validation[obj[0]], 
+                            life: 3000 
                         });
                     }
                 });
@@ -2487,13 +2490,12 @@ const updateStatus = async () => {
             axios.post("api/hr/employeeDetails/updateEmployeesDetails", params).then(() => {
                 fetchEmployeeDetails().then(() => {
                     isLoading.value = false;
-                });
-
-                Swal.fire({
-                    icon: "success",
-                    title: "Update Successful",
-                    text: `Separation Date is ${confirmed}`,
-                    confirmButtonText: "OK",
+                    toast.add({ 
+                        severity: 'success', 
+                        summary: 'Success', 
+                        detail: `Update Successful Separation Date is ${confirmed}`, 
+                        life: 3000 
+                    });
                 });
             });
         }
@@ -2596,11 +2598,11 @@ const handleSubmitBackground = () => {
     error.value = newErrors;
 
     if (filteredErrors.length > 0) {
-        Swal.fire({
-            title: 'Warning!',
-            text: 'Please complete all required fields before saving.',
-            icon: 'warning',
-            confirmButtonText: 'OK',
+        toast.add({ 
+            severity: 'warn', 
+            summary: 'Warning', 
+            detail: 'Please complete all required fields before saving.', 
+            life: 3000 
         });
     }else{
         Swal.fire({
@@ -2651,11 +2653,11 @@ const handleSubmitExperience = () => {
     error.value = newErrors;
 
     if (filteredErrors.length > 0) {
-        Swal.fire({
-            title: 'Warning!',
-            text: 'Please complete all required fields before saving.',
-            icon: 'warning',
-            confirmButtonText: 'OK',
+        toast.add({ 
+            severity: 'warn', 
+            summary: 'Warning', 
+            detail: 'Please complete all required fields before saving.', 
+            life: 3000 
         });
     }else{
         Swal.fire({
@@ -2800,6 +2802,7 @@ const addbenefits = ref({
 const addleaves = ref({
     entitle: 0,
 });
+
 const handleSubmitBenefitsAndLeaves = async (type) => {
     
     let paramstype;
@@ -2818,11 +2821,11 @@ const handleSubmitBenefitsAndLeaves = async (type) => {
     const validationErrors = validateForm(paramstype, type);
     
     if (Object.keys(validationErrors).length > 0) {
-        Swal.fire({
-            title: 'Warning!',
-            text: 'Please complete all required fields before updating.',
-            icon: 'warning',
-            confirmButtonText: 'OK',
+        toast.add({ 
+            severity: 'warn', 
+            summary: 'Warning', 
+            detail: 'Please complete all required fields before updating.', 
+            life: 3000 
         });
         error.value = validationErrors;
     } else { 
@@ -2842,10 +2845,11 @@ const handleSubmitBenefitsAndLeaves = async (type) => {
             };
             fetchEmployeeDetails().then(() => {
                 isLoading.value = false;
-                Swal.fire({
-                    icon: 'success',
-                    title: res.data.message,
-                    confirmButtonText: 'OK',
+                toast.add({ 
+                    severity: 'success', 
+                    summary: 'Success Message', 
+                    detail: res.data.message, 
+                    life: 3000 
                 });
             })
         }).catch((e) => {
@@ -2854,28 +2858,33 @@ const handleSubmitBenefitsAndLeaves = async (type) => {
                 period: []
             };
             isLoading.value = false;
-            Swal.fire({
-                icon: 'warning',
-                title: e.original.response.data.message,
-                confirmButtonText: 'OK',
+            toast.add({ 
+                severity: 'warn', 
+                summary: 'Warning', 
+                detail: e.original.response.data.message, 
+                life: 3000 
             });
         });
     }
 }
 
 const removeBenefitsAndLeaves = (type, id) => {
+        
+    const swalMap = {
+        allowance: {
+            text: 'You want to delete this Allowance?',
+        },
+        leaves: {
+            text: 'You want to delete this Leaves?',
+        },
+    };
     
-    let swaltext = '';
-    if(type == 'allowance'){
-        swaltext = 'You want to delete this Allowance?';
-    }
-    if(type == 'leaves'){
-        swaltext = 'You want to delete this Leaves?';
-    }
+    const swalText = swalMap[type]?.text || '';
+    
     
     Swal.fire({
         title: "Are you sure",
-        text: swaltext,
+        text: swalText,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#3085d6',
@@ -2894,6 +2903,12 @@ const removeBenefitsAndLeaves = (type, id) => {
             }
             axios.post("api/hr/employeeDetails/deleteBenefitsAndLeaves", params).then((res) => {
                 fetchEmployeeDetails().then(() => {
+                    toast.add({ 
+                        severity: 'success', 
+                        summary: 'Success', 
+                        detail: res.data.message, 
+                        life: 3000 
+                    });
                     isLoading.value = false;
                 })
             });
@@ -2920,16 +2935,14 @@ const handleUpdateBenefitsAndLeaves = async (type) => {
     const paramstype = updateMap[type]?.params || {};
     const textMessage = updateMap[type]?.message || '';
 
-    console.log(paramstype);
-
     const validationErrors = validateForm(paramstype, type);
     
     if (Object.keys(validationErrors).length > 0) {
-        Swal.fire({
-            title: 'Warning!',
-            text: 'Please complete all required fields before updating.',
-            icon: 'warning',
-            confirmButtonText: 'OK',
+        toast.add({ 
+            severity: 'warn', 
+            summary: 'Warning', 
+            detail: 'Please complete all required fields before updating.', 
+            life: 3000 
         });
         error.value = validationErrors;
     } else {
@@ -2956,6 +2969,12 @@ const handleUpdateBenefitsAndLeaves = async (type) => {
                 axios.post("api/hr/employeeDetails/updateBenefitsAndLeaves", params).then((res) => {
                     fetchEmployeeDetails().then(() => {
                         isLoading.value = false;
+                        toast.add({ 
+                            severity: 'success', 
+                            summary: 'Success', 
+                            detail: res.data.message, 
+                            life: 3000 
+                        });
                     })
                 });
             }
