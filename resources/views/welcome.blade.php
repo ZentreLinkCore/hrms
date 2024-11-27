@@ -13,7 +13,7 @@
         <link rel="stylesheet" href="{{asset('assets/vendors/core/core.css')}}">
         @vite('resources/css/app.css')
     </head>
-    <body>
+    <body class="sidebar-dark">
         <div id="app">
             @vite('resources/views/vue/main.js')
         </div>
