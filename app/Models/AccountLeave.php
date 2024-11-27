@@ -15,17 +15,33 @@ class AccountLeave extends Model
     
     public static function getLeaves($id)
     {
-        $leaves = DB::table('vw_leaves_records')->where('idacct', $id)->get();
+        $leaveCounts = LeaveApplication::select('idleave', 'idacct')
+            ->selectRaw('SUM(CASE WHEN `status` = 1 THEN 1 ELSE 0 END) AS used')
+            ->selectRaw('SUM(CASE WHEN `status` = 0 THEN 1 ELSE 0 END) AS pending')
+            ->groupBy('idleave', 'idacct');
+            
+        $leaves_record = self::from('account_leaves AS a')
+            ->leftJoinSub($leaveCounts, 'lc', function ($join) {
+                $join->on('a.idleave', '=', 'lc.idleave')
+                     ->on('a.idacct', '=', 'lc.idacct');
+            })->leftJoin('leaves AS c', 'a.idleave', '=', 'c.id')
+            ->select('a.id', 'a.idacct', 'a.idleave', 'c.type', 'a.entitle',
+            DB::raw('IFNULL(lc.used, 0) AS used'),
+            DB::raw('IFNULL(lc.pending, 0) AS pending'),
+            DB::raw('a.entitle - (IFNULL(lc.used, 0) + IFNULL(lc.pending, 0)) AS balance'),
+            'a.eto_stat')
+            ->where('a.idacct', $id)
+            ->get();
         
         $data = [];
-        foreach($leaves as $item){
+        foreach($leaves_record as $leave){
             $data[] = array(
-                'id' => $item->id,
-                'leavetype' => $item->type,
-                'entitle' => $item->entitle,
-                'used' => $item->used,
-                'pending' => $item->pending,
-                'balance' => $item->balance,
+                'id' => $leave->id,
+                'leavetype' => $leave->type,
+                'entitle' => $leave->entitle,
+                'used' => $leave->used,
+                'pending' => $leave->pending,
+                'balance' => $leave->balance,
             );
         }
         
