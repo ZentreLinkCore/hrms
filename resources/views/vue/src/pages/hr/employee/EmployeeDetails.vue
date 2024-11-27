@@ -1,8 +1,7 @@
 <style>
 @import '/public/assets/css/hr/employee_details.css';
-.p-fileupload-advanced {
-    border: 1px solid rgb(204, 204, 204) !important;
-    background: var(--bs-card-color) !important;
+.p-fileupload-basic {
+    justify-content: start !important;
 }
 </style>
 
@@ -1352,23 +1351,67 @@
                                     <h4 class="card-title">Attachments</h4>
                                 </div>
                             </div>
-                            <div class="row">
-                                <FileUpload name="demo[]" url="/api/upload" @upload="onAdvancedUpload($event)" :multiple="true" accept="image/*,application/pdf" :maxFileSize="1000000">
-                                    <template #empty>
-                                        <span>Drag and drop files to here to upload.</span>
-                                    </template>
-                                    <template #item="{ file }">
-                                        <div class="file-thumbnail">
-                                            <img 
-                                            :src="getFileThumbnail(file)" 
-                                            :alt="file.name" 
-                                            width="50" 
-                                            class="p-fileupload-file-thumbnail"
-                                            />
-                                            <span>{{ file.name }}</span>
+                            <form @submit.prevent="uploadDocument">
+                                <div class="col-md-6">
+                                    <div class="row">
+                                        <div class="col-md-12 mb-3">
+                                            <div class="form-group">
+                                                <label class="form-label">Document Type</label>
+                                                <CSelect 
+                                                    v-model="uploadattachments.doctype"
+                                                    :options="[
+                                                        'Marriage Contract',
+                                                        'Barangay Clearance',
+                                                        'Birth Certificate',
+                                                        'Community Tax Certificate',
+                                                        'Diploma',
+                                                        'Drug Test Result',
+                                                        'Employment Contract',
+                                                        'Laboratory Result',
+                                                        'NBI Clearance',
+                                                        'BIR 2316'
+                                                    ]"
+                                                    :placeholder="'Select Document Type'" 
+                                                />
+                                            </div>
                                         </div>
-                                    </template>
-                                </FileUpload>
+                                        <div class="col-md-12 mb-3">
+                                            <div class="form-group">
+                                                <label class="form-label">Filename</label>
+                                                <input class="form-control" type="file" id="formFile" @change="handleFileUpload">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mb-4">
+                                    <button type="submit" class="btn btn-primary btn-icon-text">
+                                        Upload
+                                    </button>
+                                </div>
+                            </form>
+                            <div class="table-responsive w-100">
+                                <table class="table table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Document Type</th>
+                                            <th>Filename</th>
+                                            <th>Date Upload</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="(form, index) in attachments" :key="index">
+                                            <td>{{ index+1 }}</td>
+                                            <td>{{ form.doc_type }}</td>
+                                            <td>{{ form.filename }}</td>
+                                            <td>{{ format(new Date(form.created_at), 'MMMM d, yyyy') }}</td>
+                                            <td>
+                                                <button type="button" class="btn btn-danger">Delete</button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
                             </div>
                         </div>
                     </div> 
@@ -2076,6 +2119,8 @@ const options = ref([]);
 const fileInput = ref(null);
 const isEditingProfile = ref(false);
 const selectedFile = ref(null);
+const uploadattachments = ref({});
+const attachments = ref({});
 
 const current_address = [
     { class: 'col-md-6', name: 'Street', model: 'addr_street', label: 'Street', placeholder: 'Enter Street', requiredMessage: 'Street is required' },
@@ -2110,6 +2155,7 @@ async function fetchEmployeeDetails(){
         background.value = res.data.background;
         allowances.value = res.data.allowances;
         leaves.value = res.data.leaves;
+        attachments.value = res.data.attachments;
         checkPrevEmployer.value = res.data.employee.prev_employer === 1 ? true : false;
 
         display.value = {
@@ -3017,14 +3063,46 @@ const handleUpdateBenefitsAndLeaves = async (type) => {
     }
 }
 
-const onAdvancedUpload = () => {
-    toast.add({ severity: 'info', summary: 'Success', detail: 'File Uploaded', life: 3000 });
+const handleFileUpload = (event) => {
+  const file = event.target.files[0];
+  uploadattachments.value.file = file;
+};
+
+const uploadDocument = async () => {
+  if (!uploadattachments.value.doctype || !uploadattachments.value.file) {
+    toast.add({ 
+        severity: 'warn', 
+        summary: 'Warning', 
+        detail: 'Please select a document type and upload a file.', 
+        life: 3000 });
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append('id', edit.value.id);
+  formData.append('empid', edit.value.empid);
+  formData.append('doctype', uploadattachments.value.doctype);
+  formData.append('file', uploadattachments.value.file);
+
+
+  isLoading.value = true;
+  isLoadingFormSetup.value = 'info';
+  axios.post("api/hr/employeeDetails/uploadAttachment", formData).then((res) => {
+    fetchEmployeeDetails().then(() => {
+        uploadattachments.value = [];
+        isLoading.value = false;
+        toast.add({ 
+            severity: 'success', 
+            summary: 'Success', 
+            detail: res.data.message, 
+            life: 3000 
+        });
+    })
+  });
 };
 
 onMounted(async () => {
     await fetchEmployeeDetails();
-    
-    $('.p-fileupload-file-thumbnail').attr('src', '/assets/images/pdf-icon.png');
 });
 
 </script>

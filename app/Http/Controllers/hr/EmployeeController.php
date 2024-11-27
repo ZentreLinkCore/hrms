@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Spatie\Backup\Events\DumpingDatabase;
 use App\Http\Controllers\global\GlobalController;
+use App\Models\Attachment;
 
 class EmployeeController extends Controller
 {
@@ -349,6 +350,7 @@ class EmployeeController extends Controller
             'background' => $background,
             'allowances' => $benefits,
             'leaves' => AccountLeave::getLeaves($employee->id),
+            'attachments' => Attachment::getAttachments($employee->id),
         ]);
     }
 
@@ -1044,5 +1046,37 @@ class EmployeeController extends Controller
 
         
         return $response;
+    }
+
+    public function uploadAttachment(Request $request){
+        $request->validate([
+            'doctype' => 'required|string',
+            'file' => 'required|file|max:2048',
+        ]);
+
+        if ($request->hasFile('file')) {
+            $file = $request->file('file');
+            $empid = $request->empid;
+            $formattedDoctype = strtolower(str_replace(' ', '_', $request->doctype));
+            $path = 'assets/attachments/';
+
+            $filename = $formattedDoctype . '_' . $empid . '.' . $file->getClientOriginalExtension();
+
+            $file->move(public_path($path), $filename);
+
+            $attachment = Attachment::create([
+                'idacct' => $request->id,
+                'doc_type' => $request->doctype,
+                'filename' => $filename,
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'File uploaded successfully',
+                'attachment' => $attachment,
+            ]);
+        }
+
+        return response()->json(['success' => false, 'message' => 'No file uploaded'], 400);
     }
 }
