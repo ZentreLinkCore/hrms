@@ -10,8 +10,10 @@
                 <li class="breadcrumb-item active" aria-current="page">Calendar</li>
             </ol>
         </nav>
-        <div class="row">
-            <FullCalendar :options="calendarOptions" />
+        <div class="card">
+            <div class="card-body">
+                <FullCalendar :options="calendarOptions" />
+            </div>
         </div>
     </div>
 </template>
