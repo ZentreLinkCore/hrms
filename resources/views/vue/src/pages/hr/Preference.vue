@@ -1,6 +1,4 @@
 <style scoped>
-@import '/public/assets/css/hr/action_button.css';
-
 .status-indicator {
     display: inline-block;
     padding: 5px 10px;

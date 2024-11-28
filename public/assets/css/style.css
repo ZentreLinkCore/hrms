@@ -9928,6 +9928,10 @@ div.tox .tox-form__group {
     gap: 6rem !important
 }
 
+.gap-8 {
+    gap: 7.5rem !important
+}
+
 .row-gap-0 {
     row-gap: 0 !important
 }
