@@ -24,15 +24,6 @@ import interactionPlugin from '@fullcalendar/interaction'
 
 const calendarOptions = ref({
     plugins: [ dayGridPlugin, interactionPlugin ],
-    initialView: 'dayGridMonth',
-    dateClick: handleDateClick(),
-    events: [
-        { title: 'event 1', date: '2019-04-01' },
-        { title: 'event 2', date: '2019-04-02' }
-    ]
+    initialView: 'dayGridMonth'
 });
-
-const handleDateClick = () => {
-    alert('date click!')
-};
 </script>
