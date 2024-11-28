@@ -1375,7 +1375,7 @@
                                         <div class="col-md-12 mb-3">
                                             <div class="form-group">
                                                 <label class="form-label">Filename</label>
-                                                <input class="form-control" type="file" id="formFile" ref="fileInput" @change="handleFileUpload">
+                                                <input class="form-control" type="file" id="formFile" ref="fileInput" accept="application/pdf"  @change="handleFileUpload">
                                             </div>
                                         </div>
                                     </div>
@@ -1397,7 +1397,7 @@
                                             <th class="text-center">Action</th>
                                         </tr>
                                     </thead>
-                                    <tbody>
+                                    <tbody v-if="Array.isArray(attachments.data) && attachments.data.length > 0">
                                         <tr v-for="(form, index) in attachments.data" :key="index">
                                             <td>{{ index+1 }}</td>
                                             <td>{{ form.doc_type }}</td>
@@ -1412,6 +1412,13 @@
                                                 <button type="button" class="btn btn-danger btn-xs" @click="removeAttachment(form.id)">
                                                     Delete
                                                 </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                    <tbody v-else>
+                                        <tr>
+                                            <td colspan="5" class="text-center">
+                                                <p class="text-center text-muted">No records found for Attachments.</p>
                                             </td>
                                         </tr>
                                     </tbody>
