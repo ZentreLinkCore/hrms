@@ -343,14 +343,16 @@ class EmployeeController extends Controller
             'allowance_method' => $allowance_method,
             'leaves' => $leaves,
         );
+        
+        $attachments = Attachment::getAttachments($employee->id, $request->pages['page'] ?? 1);
 
         return response()->json([
             'employee' => $employee,
-            'options' => !empty($options) ? $options : [], 
+            'options' => $options ?? [], 
             'background' => $background,
             'allowances' => $benefits,
             'leaves' => AccountLeave::getLeaves($employee->id),
-            'attachments' => Attachment::getAttachments($employee->id),
+            'attachments' => $attachments,
         ]);
     }
 
@@ -1058,7 +1060,7 @@ class EmployeeController extends Controller
             $file = $request->file('file');
             $empid = $request->empid;
             $formattedDoctype = strtolower(str_replace(' ', '_', $request->doctype));
-            $path = 'assets/attachments/';
+            $path = 'attachments/';
 
             $filename = $formattedDoctype . '_' . $empid . '.' . $file->getClientOriginalExtension();
 
@@ -1078,5 +1080,30 @@ class EmployeeController extends Controller
         }
 
         return response()->json(['success' => false, 'message' => 'No file uploaded'], 400);
+    }
+    
+    public function deleteAttachment($id){
+        $attachment = Attachment::find($id);
+
+        if ($attachment) {
+            $path = 'attachments/';
+            $filename = $attachment->filename;
+
+            if (file_exists(public_path($path . $filename))) {
+                unlink(public_path($path . $filename));
+            }
+
+            $attachment->delete();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Attachment deleted successfully',
+            ]);
+        }
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Attachment not found',
+        ], 404);
     }
 }

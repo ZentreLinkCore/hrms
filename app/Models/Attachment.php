@@ -15,7 +15,7 @@ class Attachment extends Model
         'idacct','doc_type','filename'
     ];
 
-    public static function getAttachments($id){
-        return self::where('idacct', $id)->get();
+    public static function getAttachments($id, $page){
+        return self::where('idacct', $id)->paginate(5, ['*'], 'page', $page);
     }
 }

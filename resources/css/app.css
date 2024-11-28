@@ -4,6 +4,7 @@
 @import 'jquery-ui/themes/base/all.css';
 @import 'vue3-perfect-scrollbar/style.css';
 @import 'vue-datepicker-next/index.css';
+@import '/public/assets/css/hr/action_button.css';
 
 .inline-bottom {
     border-top: none !important;

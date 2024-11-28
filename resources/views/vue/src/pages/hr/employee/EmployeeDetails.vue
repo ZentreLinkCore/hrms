@@ -1,8 +1,5 @@
 <style>
 @import '/public/assets/css/hr/employee_details.css';
-.p-fileupload-basic {
-    justify-content: start !important;
-}
 </style>
 
 <template>
@@ -1378,7 +1375,7 @@
                                         <div class="col-md-12 mb-3">
                                             <div class="form-group">
                                                 <label class="form-label">Filename</label>
-                                                <input class="form-control" type="file" id="formFile" @change="handleFileUpload">
+                                                <input class="form-control" type="file" id="formFile" ref="fileInput" @change="handleFileUpload">
                                             </div>
                                         </div>
                                     </div>
@@ -1389,30 +1386,44 @@
                                     </button>
                                 </div>
                             </form>
-                            <div class="table-responsive w-100">
+                            <div class="table-responsive w-100 mb-3">
                                 <table class="table table-bordered">
                                     <thead>
                                         <tr>
                                             <th>#</th>
                                             <th>Document Type</th>
                                             <th>Filename</th>
-                                            <th>Date Upload</th>
-                                            <th>Action</th>
+                                            <th class="text-center">Date Upload</th>
+                                            <th class="text-center">Action</th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr v-for="(form, index) in attachments" :key="index">
+                                        <tr v-for="(form, index) in attachments.data" :key="index">
                                             <td>{{ index+1 }}</td>
                                             <td>{{ form.doc_type }}</td>
-                                            <td>{{ form.filename }}</td>
-                                            <td>{{ format(new Date(form.created_at), 'MMMM d, yyyy') }}</td>
                                             <td>
-                                                <button type="button" class="btn btn-danger">Delete</button>
+                                                <a :href="`/attachments/${form.filename}`" class="nav-link text-body">
+                                                    <span class="mdi mdi-file-outline"></span>
+                                                    {{ form.filename }}
+                                                </a>
+                                            </td>
+                                            <td class="text-center">{{ format(new Date(form.created_at), 'yyyy-mm-dd') }}</td>
+                                            <td class="text-center">
+                                                <button type="button" class="btn btn-danger btn-xs" @click="removeAttachment(form.id)">
+                                                    Delete
+                                                </button>
                                             </td>
                                         </tr>
                                     </tbody>
                                 </table>
                             </div>
+                            <Pagination
+                                :data="{ from: attachments.from ?? 0, to: attachments.to ?? 0, total: attachments.total ?? 0 }"
+                                :currentPage="attachments.current_page ?? 1"
+                                :totalPages="attachments.last_page ?? 1"
+                                :limit="3"
+                                @page-changed="changePage"
+                            />
                         </div>
                     </div> 
                 </div>
@@ -2138,13 +2149,14 @@ const permanent_address = [
     { class: 'col-md-4', name: 'Postal Code', model: 'per_code', label: 'Postal Code', placeholder: 'Enter Postal Code', requiredMessage: 'Postal Code is required' },
 ];
 
-async function fetchEmployeeDetails(){
+async function fetchEmployeeDetails(pages = {}){
     if(route.query.empid == 'softdev'){
         router.push({ name: 'hr_employees' });
     }
 
     const params = {
         empid: route.query.empid,
+        pages,
     }; 
 
     await axios.get("api/hr/getEmployeeDetails", { params }).then((res) => {
@@ -3084,12 +3096,12 @@ const uploadDocument = async () => {
   formData.append('doctype', uploadattachments.value.doctype);
   formData.append('file', uploadattachments.value.file);
 
-
   isLoading.value = true;
   isLoadingFormSetup.value = 'info';
   axios.post("api/hr/employeeDetails/uploadAttachment", formData).then((res) => {
     fetchEmployeeDetails().then(() => {
-        uploadattachments.value = [];
+        uploadattachments.value = { doctype: null, file: null };
+        if (fileInput.value) fileInput.value.value = '';
         isLoading.value = false;
         toast.add({ 
             severity: 'success', 
@@ -3100,6 +3112,46 @@ const uploadDocument = async () => {
     })
   });
 };
+
+const removeAttachment = async (id) => {
+    Swal.fire({
+        title: 'Are you sure?',
+        text: "You really want to delete this Attachment?",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes, delete it!',
+        cancelButtonText: 'Cancel',
+    }).then((result) => {
+        if (result.isConfirmed) {
+            
+            isLoading.value = true;
+            isLoadingFormSetup.value = 'info';
+            
+            axios.delete("api/hr/employeeDetails/deleteAttachment/"+id).then((res) => {
+                fetchEmployeeDetails().then(() => {
+                    isLoading.value = false;
+                    toast.add({ 
+                        severity: 'success', 
+                        summary: 'Success', 
+                        detail: res.data.message, 
+                        life: 3000 
+                    });
+                })
+            });
+        }
+    });
+
+}
+
+async function changePage(page) {
+    isLoading.value = true;
+    isLoadingFormSetup.value = 'info';
+    await fetchEmployeeDetails({ page, type: 'attachments' }).then(() => {
+        isLoading.value = false;
+    });
+}
 
 onMounted(async () => {
     await fetchEmployeeDetails();
