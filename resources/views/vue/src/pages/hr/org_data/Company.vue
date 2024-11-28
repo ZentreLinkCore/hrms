@@ -23,11 +23,11 @@
 
   .form-center {
     display: flex;
-    flex-direction: column; /* Stack elements vertically */
-    align-items: center; /* Horizontally center the elements */
-    justify-content: center; /* Vertically center the elements */
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     text-align: center;
-    margin: 20px auto; /* Add margin for spacing and center on the page */
+    margin: 20px auto;
 }
 
 /* Customize file input */
@@ -52,6 +52,11 @@
     opacity: 1;
     cursor: not-allowed;
 }
+
+.active-row {
+  background-color: #5856d1; /* Highlight color */
+  font-weight: bold; /* Optional for emphasis */
+}
 </style>
 
 <template>
@@ -66,176 +71,234 @@
             </ol>
         </nav>
         <div class="row">
-            <div class="col-lg-4 grid-margin stretch-card">
-                <div class="card">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-baseline mb-3">
-                            <h6 class="card-title mb-0">Information</h6>
-                            <div class="dropdown">
-                                <button class="btn btn-link p-0" type="button" id="dropdownMenuButton3" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                    <i class="icon-lg text-muted pb-3px mdi mdi-dots-horizontal"></i>
-                                </button>
-                                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton3">
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><span class="mdi mdi-pencil"></span> &nbsp; Edit</a>
-                                </div>
-                            </div>
-                        </div>
-                        <form id="signupForm">
-                            <div class="form-center">
-                                <img 
-                                    :src="profileImage" 
-                                    alt="User Profile" 
-                                    class="profile-image"
-                                    @error="profileImage = '/assets/images/logo-sub-mini.png'" 
-                                >
-                                <input 
-                                    class="form-control file-input-small" 
-                                    type="file" 
-                                    id="formFile" 
-                                    @change="uploadProfileImage"
-                                >
-                            </div>
-                            <div class="mb-3">
-                                <label for="name" class="form-label">Name<span class="text-danger"> *</span></label>
-                                <input 
-                                    id="name" 
-                                    class="form-control custom-disabled" 
-                                    name="name" 
-                                    type="text" 
-                                    v-model="data.companyname" 
-                                    :disabled="!canEdit" 
-                                    placeholder="N/A"
-                                >
-                            </div>
-                            <div class="mb-3">
-                                <label for="industry" class="form-label">Industry<span class="text-danger"> *</span></label>
-                                <input
-                                    id="industry"
-                                    class="form-control custom-disabled"
-                                    name="industry"
-                                    type="text"
-                                    v-model="data.indname"
-                                    :disabled="!canEdit" 
-                                    placeholder="N/A"
-                                >
-                            </div>
-                            <div class="mb-3">
-                                <label for="type" class="form-label">Type<span class="text-danger"> *</span></label>
-                                <input
-                                    id="type"
-                                    class="form-control custom-disabled"
-                                    name="type"
-                                    type="text"
-                                    v-model="data.unittype_desc"
-                                    :disabled="!canEdit" 
-                                    placeholder="N/A"
-                                >
-                                <!-- <select class="form-select" name="type" id="type">
-                                    <option selected disabled>Select type</option>
-                                    <option>Public</option>
-                                    <option>Private</option>
-                                    <option>Non-Profi</option>
-                                </select> -->
-                            </div>
-                            <div class="mb-3">
-                                <label for="size" class="form-label">Size<span class="text-danger"> *</span></label>
-                                <input
-                                    id="size"
-                                    class="form-control custom-disabled"
-                                    name="size"
-                                    type="text"
-                                    v-model="data.size"
-                                    :disabled="!canEdit" 
-                                    placeholder="N/A"
-                                >
-                                <!-- <select class="form-select" name="size" id="size">
-                                    <option selected disabled>Select size</option>
-                                    <option>1-49</option>
-                                    <option>50-99</option>
-                                    <option>100-299</option>
-                                    <option>200-399</option>
-                                    <option>400-499</option>
-                                    <option>500-599</option>
-                                </select> -->
-                            </div>
-							<div class="d-flex flex-wrap justify-content-end gap-2 mt-3">
-                                <button type="button" class="btn btn-danger">Cancel</button>
-                                <button type="submit" class="btn btn-primary">Update</button>
-                            </div>
-						</form>
-					</div>
-				</div>
-            </div>
-            <div class="col-lg-8">
+            <div class="col-lg-12 grid-margin">
                 <div class="row">
-                    <!-- Contact Details -->
                     <div class="col-lg-12 grid-margin stretch-card">
-                        <div class="card">
+                        <div class="card grid-view">
                             <div class="card-body">
                                 <div class="d-flex justify-content-between align-items-baseline mb-3">
-                                    <h6 class="card-title mb-0">Contact Details</h6>
-                                </div>
-                                <!-- Contact Details Form -->
-                                <div class="row mb-3">
-                                    <div class="col">
-                                        <label class="form-label">Phone Number<span class="text-danger"> *</span></label>
-                                        <input class="form-control" type="text" />
-                                    </div>
-                                    <div class="col">
-                                        <label class="form-label">Fax Number<span class="text-danger"> *</span></label>
-                                        <input class="form-control" type="text" />
+                                    <h6 class="card-title mb-0">Company Profile</h6>
+                                    <div class="dropdown">
+                                        <button class="btn btn-link p-0" type="button" id="dropdownMenuButton3" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                            <i class="icon-lg text-muted pb-3px mdi mdi-dots-horizontal"></i>
+                                        </button>
+                                        <div class="dropdown-menu" aria-labelledby="dropdownMenuButton3">
+                                            <a class="dropdown-item d-flex align-items-center" href="javascript:;"><span class="mdi mdi-pencil"></span> &nbsp; Edit</a>
+                                        </div>
                                     </div>
                                 </div>
-                                <div class="row mb-3">
-                                    <div class="col">
-                                        <label class="form-label">Email<span class="text-danger"> *</span></label>
-                                        <input class="form-control" type="email" />
+                                <div class="row position-relative">
+                                    <div class="col-lg-4 chat-aside border-end-lg">
+                                        <div class="aside-content">
+                                            <div class="aside-header">
+                                                <div class="table-responsive">
+                                                    <h6 class="card-title mb-0">Information</h6>
+                                                    <form id="signupForm">
+                                                        <div class="form-center">
+                                                            <img 
+                                                                :src="profileImage" 
+                                                                alt="User Profile" 
+                                                                class="profile-image"
+                                                                @error="profileImage = '/assets/images/logo-sub-mini.png'" 
+                                                            >
+                                                            <input 
+                                                                class="form-control file-input-small" 
+                                                                type="file" 
+                                                                id="formFile" 
+                                                                @change="uploadProfileImage"
+                                                            >
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <label for="name" class="form-label">Name<span class="text-danger"> *</span></label>
+                                                            <input 
+                                                                id="name" 
+                                                                class="form-control custom-disabled" 
+                                                                name="name" 
+                                                                type="text" 
+                                                                v-model="data.companyname" 
+                                                                :disabled="!canEdit" 
+                                                                placeholder="N/A"
+                                                            >
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <label for="industry" class="form-label">Industry<span class="text-danger"> *</span></label>
+                                                            <input
+                                                                id="industry"
+                                                                class="form-control custom-disabled"
+                                                                name="industry"
+                                                                type="text"
+                                                                v-model="data.indname"
+                                                                :disabled="!canEdit" 
+                                                                placeholder="N/A"
+                                                            >
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <label for="type" class="form-label">Type<span class="text-danger"> *</span></label>
+                                                            <input
+                                                                id="type"
+                                                                class="form-control custom-disabled"
+                                                                name="type"
+                                                                type="text"
+                                                                v-model="data.unittype_desc"
+                                                                :disabled="!canEdit" 
+                                                                placeholder="N/A"
+                                                            >
+                                                            <!-- <select class="form-select" name="type" id="type">
+                                                                <option selected disabled>Select type</option>
+                                                                <option>Public</option>
+                                                                <option>Private</option>
+                                                                <option>Non-Profi</option>
+                                                            </select> -->
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <label for="size" class="form-label">Size<span class="text-danger"> *</span></label>
+                                                            <input
+                                                                id="size"
+                                                                class="form-control custom-disabled"
+                                                                name="size"
+                                                                type="text"
+                                                                v-model="data.size"
+                                                                :disabled="!canEdit" 
+                                                                placeholder="N/A"
+                                                            >
+                                                            <!-- <select class="form-select" name="size" id="size">
+                                                                <option selected disabled>Select size</option>
+                                                                <option>1-49</option>
+                                                                <option>50-99</option>
+                                                                <option>100-299</option>
+                                                                <option>200-399</option>
+                                                                <option>400-499</option>
+                                                                <option>500-599</option>
+                                                            </select> -->
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div class="col">
-                                        <label class="form-label">Website<span class="text-danger"> *</span></label>
-                                        <input class="form-control" type="text" />
-                                    </div>
-                                </div>
-                                <div class="d-flex flex-wrap justify-content-end gap-2 mt-3">
-                                    <button type="button" class="btn btn-danger">Cancel</button>
-                                    <button type="submit" class="btn btn-primary">Update</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                                    <div class="col-lg-8 chat-content">
+                                        <div class="chat-header border-bottom pb-2">
+                                            <div class="d-flex justify-content-between align-items-baseline mb-3">
+                                                <h6 class="card-title mb-0">Contact Details</h6>
+                                            </div>
+                                            <!-- Contact Details Form -->
+                                            <div class="row mb-3">
+                                                <div class="col">
+                                                    <label class="form-label">Phone Number<span class="text-danger"> *</span></label>
+                                                    <input
+                                                        id="cnumber"
+                                                        class="form-control custom-disabled"
+                                                        name="cnumber"
+                                                        type="text"
+                                                        v-model="data.cnumber"
+                                                        :disabled="!canEdit" 
+                                                        placeholder="N/A"
+                                                    >
+                                                </div>
+                                                <div class="col">
+                                                    <label class="form-label">Fax Number<span class="text-danger"> *</span></label>
+                                                    <input
+                                                        id="fnumber"
+                                                        class="form-control custom-disabled"
+                                                        name="fnumber"
+                                                        type="text"
+                                                        v-model="data.fnumber"
+                                                        :disabled="!canEdit" 
+                                                        placeholder="N/A"
+                                                    >
+                                                </div>
+                                            </div>
+                                            <div class="row mb-3">
+                                                <div class="col">
+                                                    <label class="form-label">Email<span class="text-danger"> *</span></label>
+                                                    <input
+                                                        id="email"
+                                                        class="form-control custom-disabled"
+                                                        name="email"
+                                                        type="text"
+                                                        v-model="data.email"
+                                                        :disabled="!canEdit" 
+                                                        placeholder="N/A"
+                                                    >
+                                                </div>
+                                                <div class="col">
+                                                    <label class="form-label">Website<span class="text-danger"> *</span></label>
+                                                    <input
+                                                        id="website"
+                                                        class="form-control custom-disabled"
+                                                        name="website"
+                                                        type="text"
+                                                        v-model="data.website"
+                                                        :disabled="!canEdit" 
+                                                        placeholder="N/A"
+                                                    >
+                                                </div>
+                                            </div>
 
-                    <!-- Government IDs -->
-                    <div class="col-lg-12 grid-margin stretch-card">
-                        <div class="card">
-                            <div class="card-body">
-                                <div class="d-flex justify-content-between align-items-baseline mb-3">
-                                    <h6 class="card-title mb-0">Government ID's</h6>
-                                </div>
-                                <!-- Government IDs Form -->
-                                <div class="row mb-3">
-                                    <div class="col">
-                                        <label class="form-label">TIN<span class="text-danger"> *</span></label>
-                                        <input class="form-control" type="text" />
+                                            <hr class="my-5">
+
+                                            <div class="d-flex justify-content-between align-items-baseline mb-3">
+                                                <h6 class="card-title mb-0">Government ID's</h6>
+                                            </div>
+                                            <!-- Government IDs Form -->
+                                            <div class="row mb-3">
+                                                <div class="col">
+                                                    <label class="form-label">TIN<span class="text-danger"> *</span></label>
+                                                    <input
+                                                        id="idbir"
+                                                        class="form-control custom-disabled"
+                                                        name="idbir"
+                                                        type="text"
+                                                        v-model="data.idbir"
+                                                        :disabled="!canEdit" 
+                                                        placeholder="N/A"
+                                                    >
+                                                </div>
+                                                <div class="col">
+                                                    <label class="form-label">SSS<span class="text-danger"> *</span></label>
+                                                    <input
+                                                        id="idsss"
+                                                        class="form-control custom-disabled"
+                                                        name="idsss"
+                                                        type="text"
+                                                        v-model="data.idsss"
+                                                        :disabled="!canEdit" 
+                                                        placeholder="N/A"
+                                                    >
+                                                </div>
+                                            </div>
+                                            <div class="row mb-3">
+                                                <div class="col">
+                                                    <label class="form-label">Philhealth<span class="text-danger"> *</span></label>
+                                                    <input
+                                                        id="idhealth"
+                                                        class="form-control custom-disabled"
+                                                        name="idhealth"
+                                                        type="text"
+                                                        v-model="data.idhealth"
+                                                        :disabled="!canEdit" 
+                                                        placeholder="N/A"
+                                                    >
+                                                </div>
+                                                <div class="col">
+                                                    <label class="form-label">Pag-ibig<span class="text-danger"> *</span></label>
+                                                    <input
+                                                        id="idibig"
+                                                        class="form-control custom-disabled"
+                                                        name="idibig"
+                                                        type="text"
+                                                        v-model="data.idibig"
+                                                        :disabled="!canEdit" 
+                                                        placeholder="N/A"
+                                                    >
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div class="col">
-                                        <label class="form-label">SSS<span class="text-danger"> *</span></label>
-                                        <input class="form-control" type="text" />
+                                    <div class="d-flex flex-wrap justify-content-end gap-2 mt-3 modal-footer">
+                                        <button type="button" class="btn btn-danger">Cancel</button>
+                                        <button type="submit" class="btn btn-primary">Update</button>
                                     </div>
-                                </div>
-                                <div class="row mb-3">
-                                    <div class="col">
-                                        <label class="form-label">Philhealth<span class="text-danger"> *</span></label>
-                                        <input class="form-control" type="text" />
-                                    </div>
-                                    <div class="col">
-                                        <label class="form-label">Pag-ibig<span class="text-danger"> *</span></label>
-                                        <input class="form-control" type="text" />
-                                    </div>
-                                </div>
-                                
-                                <div class="d-flex flex-wrap justify-content-end gap-2 mt-3">
-                                    <button type="button" class="btn btn-danger">Cancel</button>
-                                    <button type="submit" class="btn btn-primary">Update</button>
                                 </div>
                             </div>
                         </div>
@@ -259,31 +322,79 @@
                         <div class="row mb-3">
                             <div class="col">
                                 <label class="form-label">Unit No. and Building<span class="text-danger"> *</span></label>
-                                <input class="form-control mb-4 mb-md-0" data-inputmask="'alias': 'datetime'" data-inputmask-inputformat="dd/mm/yyyy"/>
+                                <input
+                                    id="addr_bldg"
+                                    class="form-control custom-disabled"
+                                    name="addr_bldg"
+                                    type="text"
+                                    v-model="data.addr_bldg"
+                                    :disabled="!canEdit" 
+                                    placeholder="N/A"
+                                >
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label">Street<span class="text-danger"> *</span></label>
-                                <input class="form-control" data-inputmask="'alias': 'datetime'" data-inputmask-inputformat="hh:mm tt" />
+                                <input
+                                    id="addr_street"
+                                    class="form-control custom-disabled"
+                                    name="addr_street"
+                                    type="text"
+                                    v-model="data.addr_street"
+                                    :disabled="!canEdit" 
+                                    placeholder="N/A"
+                                >
                             </div>
                         </div>
                         <div class="row mb-3">
                             <div class="col">
                                 <label class="form-label">Baranggay<span class="text-danger"> *</span></label>
-                                <input class="form-control mb-4 mb-md-0" data-inputmask="'alias': 'datetime'" data-inputmask-inputformat="dd/mm/yyyy"/>
+                                <input
+                                    id="addr_brgy"
+                                    class="form-control custom-disabled"
+                                    name="addr_brgy"
+                                    type="text"
+                                    v-model="data.addr_brgy"
+                                    :disabled="!canEdit" 
+                                    placeholder="N/A"
+                                >
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label">City<span class="text-danger"> *</span></label>
-                                <input class="form-control" data-inputmask="'alias': 'datetime'" data-inputmask-inputformat="hh:mm tt" />
+                                <input
+                                    id="addr_city"
+                                    class="form-control custom-disabled"
+                                    name="addr_city"
+                                    type="text"
+                                    v-model="data.addr_city"
+                                    :disabled="!canEdit" 
+                                    placeholder="N/A"
+                                >
                             </div>
                         </div>
                         <div class="row mb-3">
                             <div class="col">
                                 <label class="form-label">Province<span class="text-danger"> *</span></label>
-                                <input class="form-control mb-4 mb-md-0" data-inputmask="'alias': 'datetime'" data-inputmask-inputformat="dd/mm/yyyy"/>
+                                <input
+                                    id="addr_prov"
+                                    class="form-control custom-disabled"
+                                    name="addr_prov"
+                                    type="text"
+                                    v-model="data.addr_prov"
+                                    :disabled="!canEdit" 
+                                    placeholder="N/A"
+                                >
                             </div>
                             <div class="col-md-3">
                                 <label class="form-label">Zip Code<span class="text-danger"> *</span></label>
-                                <input class="form-control" data-inputmask="'alias': 'datetime'" data-inputmask-inputformat="hh:mm tt" />
+                                <input
+                                    id="addr_code"
+                                    class="form-control custom-disabled"
+                                    name="addr_code"
+                                    type="text"
+                                    v-model="data.addr_code"
+                                    :disabled="!canEdit" 
+                                    placeholder="N/A"
+                                >
                             </div>
                             <div class="col-md-3">
                                 <label class="form-label">RDO Code<span class="text-danger"> *</span></label>
@@ -399,36 +510,12 @@
                                                             </tr>
                                                         </thead>
                                                         <tbody class="table-group-divider">
-                                                            <tr @click="viewStatement(li)">
-                                                                <td>
-                                                                    <div>Code of Conduct Cover</div>
-                                                                    <div>
-                                                                        <input class="form-control" type="file" id="formFile">
-                                                                    </div>
-                                                                </td>
-                                                            </tr>
-                                                            <tr @click="viewStatement(li)">
-                                                                <td>
-                                                                    <div>Aknowledgement</div>
-                                                                    <div>
-                                                                        <input class="form-control" type="file" id="formFile">
-                                                                    </div>
-                                                                </td>
-                                                            </tr>
-                                                            <tr @click="viewStatement(li)">
-                                                                <td>
-                                                                    <div>Code of Discipline Part 1</div>
-                                                                    <div>
-                                                                        <input class="form-control" type="file" id="formFile">
-                                                                    </div>
-                                                                </td>
-                                                            </tr>
-                                                            <tr @click="viewStatement(li)">
-                                                                <td>
-                                                                    <div>Code of Discipline Part 2</div>
-                                                                    <div>
-                                                                        <input class="form-control" type="file" id="formFile">
-                                                                    </div>
+                                                            <tr v-for="(item, index) in statements" :key="index" @click="highlightRow(index)">
+                                                                <td :class="{ 'active-row': activeRow === index }">
+                                                                <div>{{ item.title }}</div>
+                                                                <div>
+                                                                    <input class="form-control file-input-small" type="file" id="formFile" />
+                                                                </div>
                                                                 </td>
                                                             </tr>
                                                         </tbody>
@@ -507,6 +594,18 @@ const filterOptions = ref({
 });
 
 const edit = ref([]);
+
+const activeRow = ref(null);
+const statements = ref([
+  { title: "Code of Conduct Cover" },
+  { title: "Acknowledgement" },
+  { title: "Code of Discipline Part 1" },
+  { title: "Code of Discipline Part 2" },
+]);
+
+const highlightRow = (index) => {
+  activeRow.value = index;
+};
 
 async function fetchCompany(params = {}) {
     isLoading.value = true;
