@@ -25,6 +25,7 @@ import interactionPlugin from '@fullcalendar/interaction'
 
 const calendarOptions = ref({
     plugins: [ dayGridPlugin, interactionPlugin ],
-    initialView: 'dayGridMonth'
+    initialView: 'dayGridMonth',
+    selectable: true
 });
 </script>
