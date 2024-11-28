@@ -19687,8 +19687,8 @@ body {
 .navbar {
     width: calc(100% - 240px);
     height: 60px;
-    background: var(--bs-body-bg);
-    border-bottom: 1px solid var(--bs-border-color);
+    background: #0c1427;
+    border-bottom: 1px solid #172340;
     display: flex;
     align-items: center;
     padding: 0;
@@ -19807,7 +19807,7 @@ body {
 }
 
 .navbar .navbar-content .navbar-nav .nav-item .nav-link {
-    color: var(--bs-navbar-item-color);
+    color: #7987a1;
     padding: 0;
     position: relative;
     margin-left: auto;

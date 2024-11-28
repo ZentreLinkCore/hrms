@@ -1,6 +1,6 @@
 <template>
     <div class="wrapper">
-        <ContentHeader />
+        <ContentHeader :header="{ title: 'Dashboard', description: 'Test Dashboard' }" />
         
         <div class="page-content" style="margin-top: -80px !important;">
             <div class="row">
