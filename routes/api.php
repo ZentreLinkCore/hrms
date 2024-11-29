@@ -22,6 +22,7 @@ use App\Http\Controllers\hr\PreferencesController;
 use App\Http\Controllers\hr\BusinessUnitController;
 use App\Http\Controllers\hr\PositionController;
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\employee\TKApplicationController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -33,6 +34,11 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::get('/portalAccess', [GlobalController::class, 'portalAccess']);
     Route::get('/account', [AccountController::class, 'index']);
     Route::post('/logout', [AuthController::class, 'logout']);
+    
+    //Employee Controllers
+    Route::prefix('employee')->group(function(){
+        Route::get('/shift_schedule', [TKApplicationController::class, 'index']);
+    });
 
     //HR Controllers
     Route::prefix('hr')->group(function(){

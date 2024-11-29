@@ -166,12 +166,6 @@ class EmployeeController extends Controller
             $employee->banktype = $bankTypes[$index]['label'];
         }
 
-        if (isset($employee->wshift_id)) {
-            $values = array_column($wshift, 'value');
-            $index = array_search($employee->wshift_id, $values);
-            $employee->wshift = $wshift[$index]['label'];
-        }
-
         if ($employee->wshifttype_id) {
             $values = array_column($shiftTypes, 'value');
             $index = array_search($employee->wshifttype_id, $values);

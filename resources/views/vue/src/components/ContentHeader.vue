@@ -3,6 +3,7 @@
     position: relative;
     overflow: hidden;
     height: 250px;
+    border-radius: 1rem; /* Ensure consistent rounding */
 }
 
 .iq-navbar-header .iq-header-img {
@@ -13,8 +14,6 @@
     bottom: 0;
     overflow: hidden;
     z-index: -1;
-    -webkit-border-radius: 1rem;
-    border-radius: 1rem;
 }
 
 .iq-navbar-header .iq-header-img img {
@@ -42,41 +41,53 @@
 }
 
 .iq-navbar-header .iq-welcome-message .text-left {
-    max-width: 60%; /* Adjust as needed */
+    max-width: 60%;
 }
 
 .iq-navbar-header .iq-welcome-message .text-right {
-    max-width: 35%; /* Adjust as needed */
+    max-width: 35%;
     text-align: right;
 }
 
 .iq-navbar-header .iq-welcome-message .header-right-img {
-    width: 100px; /* Adjust size */
+    width: 100px;
     height: auto;
     object-fit: contain;
 }
 
-/* Adjust padding if needed */
-.iq-navbar-header .iq-container {
-    padding: 1rem; /* Adjust as needed */
+.header-bg-color {
+    background-color: #008080;
 }
 
-/* Add a custom background color */
-.header-bg-color {
-    background-color: #008080; /* Replace with your desired background color */
+@media (max-width: 768px) {
+    .iq-navbar-header .iq-welcome-message {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .iq-navbar-header .iq-welcome-message .text-left,
+    .iq-navbar-header .iq-welcome-message .text-right {
+        max-width: 100%;
+    }
 }
 </style>
 
 <template>
     <div class="iq-navbar-header">
-        <div class="iq-header-img" :style="{ backgroundColor: header.bgColor ?? '#008080' }">
+        <div
+            class="iq-header-img"
+            :style="{ backgroundColor: header.bgColor || '#008080' }"
+        >
             <div class="iq-welcome-message d-flex align-items-center justify-content-between">
                 <div class="text-left">
                     <h1 class="fw-bold">{{ header.title }}</h1>
                     <p>{{ header.description }}</p>
                 </div>
-                <div class="text-right">
-                    <img src="/public/assets/images/header/calendar.png" alt="header" class="header-right-img">
+                <div class="text-right" v-if="header.image">
+                    <img :src="header.image"
+                        alt="header"
+                        class="header-right-img"
+                    />
                 </div>
             </div>
         </div>
@@ -90,7 +101,8 @@ const props = defineProps({
         default: () => ({
             title: '',
             description: '',
-            bgColor: '#008080',
+            bgColor: '',
+            image: '',
         }),
     },
 });
