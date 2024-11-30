@@ -5,6 +5,8 @@ import timeGridPlugin from "@fullcalendar/timegrid";
 import listPlugin from "@fullcalendar/list";
 import interactionPlugin, { Draggable } from "@fullcalendar/interaction";
 
+const isLoading = ref(false);
+
 const externalEvents = ref([
     { title: "Birth Day", duration: "01:00" },
     { title: "New Project", duration: "02:00" },
@@ -13,36 +15,22 @@ const externalEvents = ref([
     { title: "Office Trip", duration: "05:00" },
 ]);
 
-const calendarEvents = ref([
-    {
-        title: "Birthday Party",
-        start: "2024-11-15",
-        end: "2024-11-20",
-        description: "Celebrating someone's birthday",
-        backgroundColor: 'rgba(1,104,250, .15)',
-        borderColor: '#0168fa'
-    },
-    {
-        title: "Project Deadline",
-        start: "2024-12-30T09:00:00",
-        end: "2024-12-30T17:00:00",
-        description: "Final date for project submission",
-        backgroundColor: "#4CAF50", // Optional: Customize event colors
-    },
-    {
-        title: "Client Meeting",
-        start: "2024-12-22T14:00:00",
-        end: "2024-12-22T16:00:00",
-        description: "Discuss project progress",
-        backgroundColor: "#007bff", // Optional: Customize event colors
-    },
-]);
+const calendarEvents = ref([]);
+
+const getShiftSchedule = async () => {
+    isLoading.value = true;
+    await axios.get("api/employee/shift_schedule").then((res) => {
+        calendarEvents.value = res.data;
+        calendarOptions.value.events = calendarEvents.value;
+        isLoading.value = false;
+    });
+}
 
 const calendarOptions = ref({
     plugins: [dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin],
     initialView: "dayGridMonth",
-    editable: true,  // Make events editable
-    droppable: true,  // Allow dropping external events onto the calendar
+    editable: true,
+    droppable: true,
     selectable: true,
     headerToolbar: {
         left: "prev,today,next",
@@ -51,25 +39,63 @@ const calendarOptions = ref({
     },
     dayMaxEvents: 2,
     events: calendarEvents.value,
-    eventContent(arg) {
-        const icon = `<span class="mdi mdi-white-balance-sunny"></span>`;
-        return {
-            html: `${icon} ${arg.event.title}`,
-        };
+    // eventContent(arg) {
+    //     const icon = `<span class="mdi mdi-white-balance-sunny"></span>`;
+    //     return {
+    //         html: `${icon} ${arg.event.title}`,
+    //     };
+    // },
+    dateClick(info) {
+        showModal();
+    },
+    eventMouseEnter(info) {
+        const tooltip = document.createElement("div");
+        tooltip.id = "event-tooltip";
+        tooltip.style.position = "absolute";
+        tooltip.style.background = "rgba(0, 0, 0, 0.8)";
+        tooltip.style.color = "#fff";
+        tooltip.style.padding = "10px";
+        tooltip.style.borderRadius = "8px";
+        tooltip.style.fontSize = "14px";
+        tooltip.style.boxShadow = "0 4px 8px rgba(0, 0, 0, 0.2)";
+        tooltip.style.pointerEvents = "none";
+        tooltip.style.zIndex = 1000;
+        tooltip.innerHTML = `
+            <div style="text-align: left;">
+                <strong>${info.event.title}</strong>
+                <div style="margin-top: 5px;">
+                    ${info.event.extendedProps.h_flag == 1 ? `<span style="opacity: 0.8;"></span> ${info.event.extendedProps.description}<br>` : ''}
+                </div>
+            </div>
+        `;
+        document.body.appendChild(tooltip);
+
+        const eventEl = info.el.getBoundingClientRect();
+        tooltip.style.top = `${eventEl.top + window.scrollY + 20}px`;
+        tooltip.style.left = `${eventEl.left + window.scrollX + 10}px`;
+
+        info.el.addEventListener("mouseleave", () => {
+            const tooltip = document.getElementById("event-tooltip");
+            if (tooltip) tooltip.remove();
+        });
     },
     eventReceive(eventInfo) {
         calendarEvents.value.push({
             title: eventInfo.event.title,
             start: eventInfo.event.start,
         });
-        console.log("Event received and added:", calendarEvents.value);
+    },
+    eventDrop(info) {
+        const originalStart = info.oldEvent.start;
+        calendarEvents.value.push({
+            title: info.event.setStart(originalStart),
+            start: info.event.setDates(originalStart),
+        });
     },
 });
 
-const getShiftSchedule = async () => {
-    axios.get("api/employee/shift_schedule").then((res) => {
-        console.log(res);
-    });
+const showModal = () => {
+    $('#applicationModal').modal('show');
 }
 
 onMounted(() => {
@@ -120,8 +146,29 @@ onMounted(() => {
             <!-- Calendar -->
             <div class="col-12 col-md-9">
                 <div class="card">
+                    <Loading :isVisible="isLoading"/>
                     <div class="card-body">
                         <FullCalendar :options="calendarOptions" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="modal fade" id="applicationModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Application</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                    </div>
+                    <div class="modal-body">
+
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary btn-icon-text">
+                            Submit
+                        </button>
                     </div>
                 </div>
             </div>

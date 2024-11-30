@@ -32,6 +32,7 @@ use Database\Seeders\Shift\Shift;
 use Database\Seeders\Timesheet\Timesheet;
 use Database\Seeders\TrainingsOrExam\TrainingsOrExam;
 use Database\Seeders\Awards\AwardsSeeder;
+use Database\Seeders\F00013\Holidays;
 use Database\Seeders\Leaves\Leaves;
 use Illuminate\Database\Seeder;
 
@@ -45,35 +46,36 @@ class DatabaseSeeder extends Seeder
         // Account::factory(10)->create();
 
         $this->call([
-            AccType::class,
-            Units::class,
-            Unittype::class,
-            EmployeeStatus::class,
-            Joblvl::class,
-            Position::class,
-            Accounts::class,
-            Shift::class,
-            Company::class,
-            Industry::class,
-            Site::class,
-            Nationality::class,
-            Municipality::class,
-            Province::class,
-            Region::class,
-            UpdateWshift::class,
-            PayGroup::class,
-            Timesheet::class,
-            Educational::class,
-            EmploymentHistory::class,
-            TrainingsOrExam::class,
-            LicensesSeeder::class,
-            DisciplinaryActionSeeder::class,
-            AwardsSeeder::class,
-            PreferencesSeeder::class,
-            PreferencesMeasure::class,
-            Period::class,
-            AllowanceType::class,
-            Leaves::class,
+            // AccType::class,
+            // Units::class,
+            // Unittype::class,
+            // EmployeeStatus::class,
+            // Joblvl::class,
+            // Position::class,
+            // Accounts::class,
+            // Shift::class,
+            // Company::class,
+            // Industry::class,
+            // Site::class,
+            // Nationality::class,
+            // Municipality::class,
+            // Province::class,
+            // Region::class,
+            // UpdateWshift::class,
+            // PayGroup::class,
+            // Timesheet::class,
+            // Educational::class,
+            // EmploymentHistory::class,
+            // TrainingsOrExam::class,
+            // LicensesSeeder::class,
+            // DisciplinaryActionSeeder::class,
+            // AwardsSeeder::class,
+            // PreferencesSeeder::class,
+            // PreferencesMeasure::class,
+            // Period::class,
+            // AllowanceType::class,
+            // Leaves::class,
+            Holidays::class,
         ]);
     }
 }
