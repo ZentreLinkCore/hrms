@@ -1,3 +1,74 @@
+<template>
+    <div class="page-content">
+        <nav class="page-breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="#">Pages</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Timekeeping Application</li>
+            </ol>
+        </nav>
+        <div class="row">
+            <!-- Draggable Events -->
+            <div class="col-xl-3 mb-3">
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <h6 class="card-title">Select Application</h6>
+                        <div>
+                            <div v-for="(event, index) in externalEvents"
+                                :key="event.title"
+                                :class="['fc-event cursor-pointer', { active: selectedEvent === index }]"
+                                @click="selectEvent(index)">
+                                {{ event.title }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-body">
+                        <h6 class="card-title">Select Application</h6>
+                        <div>
+                            <div v-for="(event, index) in externalEvents"
+                                :key="event.title"
+                                :class="['fc-event cursor-pointer', { active: selectedEvent === index }]"
+                                @click="selectEvent(index)">
+                                {{ event.title }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calendar -->
+            <div class="col-xl-9">
+                <div class="card">
+                    <Loading :isVisible="isLoading"/>
+                    <div class="card-body">
+                        <FullCalendar :options="calendarOptions" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="applicationModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Application</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                    </div>
+                    <div class="modal-body">
+
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary btn-icon-text">
+                            Submit
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
 <script setup>
 import { ref, onMounted } from "vue";
 import dayGridPlugin from "@fullcalendar/daygrid";
@@ -8,11 +79,10 @@ import interactionPlugin, { Draggable } from "@fullcalendar/interaction";
 const isLoading = ref(false);
 
 const externalEvents = ref([
-    { title: "Birth Day", duration: "01:00" },
-    { title: "New Project", duration: "02:00" },
-    { title: "Anniversary", duration: "03:00" },
-    { title: "Client Meeting", duration: "01:30" },
-    { title: "Office Trip", duration: "05:00" },
+    { title: "Change Shift (CS)", duration: "01:00" },
+    { title: "Attendance Adjustment (AA)", duration: "02:00" },
+    { title: "Overtime (OT)", duration: "03:00" },
+    { title: "Office Business Trip (OBT)", duration: "05:00" },
 ]);
 
 const calendarEvents = ref([]);
@@ -33,9 +103,8 @@ const calendarOptions = ref({
     droppable: true,
     selectable: true,
     headerToolbar: {
-        left: "prev,today,next",
-        center: "title",
-        right: "dayGridMonth,timeGridWeek,timeGridDay,listMonth",
+        left: "title",
+        right: "prev,today,next",
     },
     dayMaxEvents: 2,
     events: calendarEvents.value,
@@ -99,79 +168,6 @@ const showModal = () => {
 }
 
 onMounted(() => {
-    const draggableEl = document.getElementById("external-events");
-    new Draggable(draggableEl, {
-        itemSelector: ".fc-event",
-        eventData(eventEl) {
-            return {
-                title: eventEl.innerText.trim(),
-                duration: "01:00",
-            };
-        },
-    });
-    
     getShiftSchedule();
 });
 </script>
-
-<template>
-    <div class="page-content">
-        <nav class="page-breadcrumb">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="#">Pages</a></li>
-                <li class="breadcrumb-item active" aria-current="page">Timekeeping Application</li>
-            </ol>
-        </nav>
-        <div class="row">
-            <!-- Draggable Events -->
-            <div class="col-md-3 d-none d-md-block">
-                <div class="card">
-                    <div class="card-body">
-                        <h6 class="card-title mb-4">Draggable Events</h6>
-                        <div id="external-events" class="external-events">
-                            <h6 class="mb-2 text-secondary">Drag Events to Calendar</h6>
-                            <div
-                                class="fc-event"
-                                v-for="event in externalEvents"
-                                :key="event.title"
-                                :data-event="JSON.stringify(event)"
-                            >
-                                {{ event.title }}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Calendar -->
-            <div class="col-12 col-md-9">
-                <div class="card">
-                    <Loading :isVisible="isLoading"/>
-                    <div class="card-body">
-                        <FullCalendar :options="calendarOptions" />
-                    </div>
-                </div>
-            </div>
-        </div>
-
-
-        <div class="modal fade" id="applicationModal" tabindex="-1">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title">Application</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
-                    </div>
-                    <div class="modal-body">
-
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-primary btn-icon-text">
-                            Submit
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</template>
