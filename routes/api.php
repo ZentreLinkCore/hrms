@@ -19,6 +19,7 @@ use App\Http\Controllers\hr\DisciplinaryActionController;
 use App\Http\Controllers\hr\AwardsController;
 use App\Http\Controllers\hr\TranslogController;
 use App\Http\Controllers\hr\PreferencesController;
+use App\Http\Controllers\hr\CompanyProfileController;
 use App\Http\Controllers\hr\BusinessUnitController;
 use App\Http\Controllers\hr\PositionController;
 use App\Http\Controllers\AccountController;
@@ -55,15 +56,6 @@ Route::middleware(['auth:sanctum'])->group(function () {
             Route::post('/showSalaryHistory', [EmployeeController::class, 'showSalaryHistory']);
             Route::post('/showSalary', [EmployeeController::class, 'showSalary']);
             Route::post('/showprevEmployer', [EmployeeController::class, 'showprevEmployer']);
-
-            Route::post('/addBenefitsAndLeaves', [EmployeeController::class, 'addBenefitsAndLeaves']);
-            Route::post('/deleteBenefitsAndLeaves', [EmployeeController::class, 'deleteBenefitsAndLeaves']);
-            Route::post('/showBenefits', [EmployeeController::class, 'showBenefits']);
-            Route::post('/showLeaves', [EmployeeController::class, 'showLeaves']);
-            Route::post('/updateBenefitsAndLeaves', [EmployeeController::class, 'updateBenefitsAndLeaves']);
-            
-            Route::post('/uploadAttachment', [EmployeeController::class, 'uploadAttachment']);
-            Route::delete('/deleteAttachment/{id}', [EmployeeController::class, 'deleteAttachment']);
         });
 
         Route::get('/hiredDate', [HiredDateController::class, 'index']);
@@ -92,6 +84,11 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
         Route::get('/disciplinaryAction', [DisciplinaryActionController::class, 'index']);
         Route::get('/awards', [AwardsController::class, 'index']);
+
+        // Company Profile
+        Route::get('/companyProfile', [CompanyProfileController::class, 'index']);
+        Route::post('/uploadProfileImage', [CompanyProfileController::class, 'updateProfileImage']);
+        Route::post('/updateCompanyProfile', [CompanyProfileController::class, 'updateCompanyProfile']);
 
         Route::get('/transLogs', [TranslogController::class, 'index']);
 
