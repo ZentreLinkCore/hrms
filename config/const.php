@@ -25,5 +25,13 @@ return [
         ['value' => 2, 'label' => 'Actual'],
         ['value' => 3, 'label' => 'Custom'],
         ['value' => 4, 'label' => 'Manual'],
+    ],
+    'allowance_method' => [
+        ['value' => 1, 'label' => 'Fixed'],
+        ['value' => 2, 'label' => 'Tenure'],
+        ['value' => 3, 'label' => 'Days Worked'],
+        ['value' => 4, 'label' => 'Calendar Month'],
+        ['value' => 5, 'label' => 'Salary(%)'],
+        ['value' => 6, 'label' => 'Earnings(%)'],
     ]
 ];

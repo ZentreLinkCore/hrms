@@ -16,6 +16,7 @@ import Aura from '@primevue/themes/aura';
 import DatePicker from 'vue-datepicker-next';
 import makeDraggable from '@/src/utils/draggable.js';
 import { printContent } from '@/src/utils/print-content.js';
+import ToastService from 'primevue/toastservice';
 
 const app = createApp(App);
 
@@ -43,6 +44,7 @@ app.use(PrimeVue, {
     }
 });
 
+app.use(ToastService);
 app.use(router);
 app.use(store);
 app.mount('#app');
