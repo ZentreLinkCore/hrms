@@ -85,7 +85,10 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::get('/disciplinaryAction', [DisciplinaryActionController::class, 'index']);
         Route::get('/awards', [AwardsController::class, 'index']);
 
+        // Company Profile
         Route::get('/companyProfile', [CompanyProfileController::class, 'index']);
+        Route::post('/uploadProfileImage', [CompanyProfileController::class, 'updateProfileImage']);
+        Route::post('/updateCompanyProfile', [CompanyProfileController::class, 'updateCompanyProfile']);
 
         Route::get('/transLogs', [TranslogController::class, 'index']);
 
