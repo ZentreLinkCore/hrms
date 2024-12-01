@@ -108,13 +108,13 @@
                                                             </div>
                                                         </div>
                                                         <div class="mb-3">
-                                                        <label for="name" class="form-label">Name<span class="text-danger"> *</span></label>
+                                                        <label for="name" class="form-label">Name</label>
                                                         <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit">{{ data.companyname }}</p>
                                                         <input v-else id="name" class="form-control inline-bottom" name="name" v-model="edit.companyname" placeholder="N/A" />
                                                         <span v-if="errors.companyname" class="text-danger">{{ errors.companyname }}</span>
                                                     </div>
                                                         <div class="mb-3">
-                                                            <label for="industry" class="form-label">Industry<span class="text-danger"> *</span></label>
+                                                            <label for="industry" class="form-label">Industry</label>
                                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit">{{ data.indname || 'N/A' }}</p>
                                                             <CSelect v-else
                                                                 v-model="edit.idind"
@@ -122,7 +122,7 @@
                                                             />
                                                         </div>
                                                         <div class="mb-3">
-                                                            <label for="type" class="form-label">Type<span class="text-danger"> *</span></label>
+                                                            <label for="type" class="form-label">Type</label>
                                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit">{{ data.unittype_desc || 'N/A' }}</p>
                                                             <CSelect v-else 
                                                                 v-model="edit.unittype"
@@ -131,7 +131,7 @@
                                                             />
                                                         </div>
                                                         <div class="mb-3">
-                                                            <label for="size" class="form-label">Size<span class="text-danger"> *</span></label>
+                                                            <label for="size" class="form-label">Size</label>
                                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit">{{ data.size || 'N/A' }}</p>
                                                             <CSelect v-else 
                                                                 v-model="edit.idsize"
@@ -178,24 +178,24 @@
                                             <!-- Contact Details Form -->
                                             <div class="row mb-3">
                                                 <div class="col">
-                                                    <label class="form-label">Phone Number<span class="text-danger"> *</span></label>
+                                                    <label class="form-label">Phone Number</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit">{{ data.cnumber || 'N/A' }}</p>
                                                     <input v-else id="cnumber" class="form-control inline-bottom" name="cnumber" v-model="edit.cnumber" placeholder="N/A" />
                                                 </div>
                                                 <div class="col">
-                                                    <label class="form-label">Fax Number<span class="text-danger"> *</span></label>
+                                                    <label class="form-label">Fax Number</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit">{{ data.fnumber || 'N/A' }}</p>
                                                     <input v-else id="fnumber" class="form-control inline-bottom" name="fnumber" v-model="edit.fnumber" placeholder="N/A" />
                                                 </div>
                                             </div>
                                             <div class="row mb-3">
                                                 <div class="col">
-                                                    <label class="form-label">Email<span class="text-danger"> *</span></label>
+                                                    <label class="form-label">Email</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit">{{ data.email || 'N/A' }}</p>
                                                     <input v-else id="email" class="form-control inline-bottom" name="email" v-model="edit.email" placeholder="N/A" />
                                                 </div>
                                                 <div class="col">
-                                                    <label class="form-label">Website<span class="text-danger"> *</span></label>
+                                                    <label class="form-label">Website</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit">{{ data.website || 'N/A' }}</p>
                                                     <input v-else id="website" class="form-control inline-bottom" name="website" v-model="edit.website" placeholder="N/A" />
                                                 </div>
@@ -209,24 +209,34 @@
                                             <!-- Government IDs Form -->
                                             <div class="row mb-3">
                                                 <div class="col">
-                                                    <label class="form-label">TIN<span class="text-danger"> *</span></label>
-                                                    <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit">{{ data.idbir || 'N/A' }}</p>
-                                                    <input v-else id="idbir" class="form-control inline-bottom" name="idbir" v-model="edit.idbir" placeholder="N/A" />
+                                                    <label class="form-label">TIN</label>
+                                                    <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit">
+                                                    {{ formatTIN(data.idbir) || 'N/A' }}
+                                                    </p>
+                                                    <input
+                                                    v-else
+                                                    id="idbir"
+                                                    class="form-control inline-bottom"
+                                                    name="idbir"
+                                                    v-model="edit.idbir"
+                                                    placeholder="XXX-XX-XXXX"
+                                                    @input="formatInputTIN"
+                                                    />
                                                 </div>
                                                 <div class="col">
-                                                    <label class="form-label">SSS<span class="text-danger"> *</span></label>
+                                                    <label class="form-label">SSS</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit">{{ data.idsss || 'N/A' }}</p>
                                                     <input v-else id="idsss" class="form-control inline-bottom" name="idsss" v-model="edit.idsss" placeholder="N/A" />
                                                 </div>
                                             </div>
                                             <div class="row mb-3">
                                                 <div class="col">
-                                                    <label class="form-label">Philhealth<span class="text-danger"> *</span></label>
+                                                    <label class="form-label">Philhealth</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit">{{ data.idhealth || 'N/A' }}</p>
                                                     <input v-else id="idhealth" class="form-control inline-bottom" name="idhealth" v-model="edit.idhealth" placeholder="N/A" />
                                                 </div>
                                                 <div class="col">
-                                                    <label class="form-label">Pag-ibig<span class="text-danger"> *</span></label>
+                                                    <label class="form-label">Pag-ibig</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit">{{ data.idibig || 'N/A' }}</p>
                                                     <input v-else id="idibig" class="form-control inline-bottom" name="idibig" v-model="edit.idibig" placeholder="N/A" />
                                                 </div>
@@ -235,52 +245,44 @@
                                         <div class="chat-header border-bottom pb-2" v-if="currentTab === 'address'">
                                             <div class="d-flex justify-content-between align-items-baseline mb-3">
                                                 <h6 class="card-title mb-0">Address</h6>
-                                                <div class="dropdown">
-                                                    <button class="btn btn-link p-0" type="button" id="dropdownMenuButton3" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                                        <i class="icon-lg text-muted pb-3px mdi mdi-dots-horizontal"></i>
-                                                    </button>
-                                                    <div class="dropdown-menu" aria-labelledby="dropdownMenuButton3">
-                                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;"><span class="mdi mdi-pencil"></span> &nbsp; Edit</a>
-                                                    </div>
-                                                </div>
                                             </div>
                                             <div class="row mb-3">
                                                 <div class="col">
-                                                <label class="form-label">Unit No. and Building<span class="text-danger"> *</span></label>
+                                                <label class="form-label">Unit No. and Building</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit">{{ data.addr_bldg || 'N/A' }}</p>
                                                     <input v-else id="addr_bldg" class="form-control inline-bottom" name="addr_bldg" v-model="edit.addr_bldg" placeholder="N/A" />
                                                 </div>
                                                 <div class="col-md-6">
-                                                    <label class="form-label">Street<span class="text-danger"> *</span></label>
+                                                    <label class="form-label">Street</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit">{{ data.addr_street || 'N/A' }}</p>
                                                     <input v-else id="addr_street" class="form-control inline-bottom" name="addr_street" v-model="edit.addr_street" placeholder="N/A" />
                                                 </div>
                                             </div>
                                             <div class="row mb-3">
                                                 <div class="col">
-                                                    <label class="form-label">Baranggay<span class="text-danger"> *</span></label>
+                                                    <label class="form-label">Baranggay</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit">{{ data.addr_brgy || 'N/A' }}</p>
                                                     <input v-else id="addr_brgy" class="form-control inline-bottom" name="addr_brgy" v-model="edit.addr_brgy" placeholder="N/A" />
                                                 </div>
                                                 <div class="col-md-6">
-                                                    <label class="form-label">City<span class="text-danger"> *</span></label>
+                                                    <label class="form-label">City</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit">{{ data.addr_city || 'N/A' }}</p>
                                                     <input v-else id="addr_city" class="form-control inline-bottom" name="addr_city" v-model="edit.addr_city" placeholder="N/A" />
                                                 </div>
                                             </div>
                                             <div class="row mb-3">
                                                 <div class="col">
-                                                    <label class="form-label">Province<span class="text-danger"> *</span></label>
+                                                    <label class="form-label">Province</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit">{{ data.addr_code || 'N/A' }}</p>
                                                     <input v-else id="addr_code" class="form-control inline-bottom" name="addr_prov" v-model="edit.addr_prov" placeholder="N/A" />
                                                 </div>
                                                 <div class="col-md-3">
-                                                    <label class="form-label">Zip Code<span class="text-danger"> *</span></label>
+                                                    <label class="form-label">Zip Code</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit">{{ data.addr_code || 'N/A' }}</p>
                                                     <input v-else id="addr_code" class="form-control inline-bottom" name="addr_code" v-model="edit.addr_code" placeholder="N/A" />
                                                 </div>
                                                 <div class="col-md-3">
-                                                    <label class="form-label">RDO Code<span class="text-danger"> *</span></label>
+                                                    <label class="form-label">RDO Code</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit">{{ data.rdo || 'N/A' }}</p>
                                                     <input v-else id="rdo" class="form-control inline-bottom" name="rdo" v-model="edit.rdo" placeholder="N/A" />
                                                 </div>
@@ -289,18 +291,10 @@
                                         <div class="chat-header border-bottom pb-2" v-if="currentTab === 'mission_vision'">
                                             <div class="d-flex justify-content-between align-items-baseline mb-3">
                                                 <h6 class="card-title mb-0">Mission</h6>
-                                                <div class="dropdown">
-                                                    <button class="btn btn-link p-0" type="button" id="dropdownMenuButton3" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                                        <i class="icon-lg text-muted pb-3px mdi mdi-dots-horizontal"></i>
-                                                    </button>
-                                                    <div class="dropdown-menu" aria-labelledby="dropdownMenuButton3">
-                                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;"><span class="mdi mdi-pencil"></span> &nbsp; Edit</a>
-                                                    </div>
-                                                </div>
                                             </div>
                                             <div class="row mb-3">
                                                 <div class="col">
-                                                    <textarea id="maxlength-textarea" class="form-control" maxlength="100" rows="8" placeholder="This textarea has a limit of 100 chars." v-model="data.mission"></textarea>
+                                                    <textarea id="maxlength-textarea" class="form-control" maxlength="1000" rows="8" placeholder="This textarea has a limit of 100 chars." v-model="data.mission"></textarea>
                                                 </div>
                                             </div>
 
@@ -311,7 +305,7 @@
                                             </div>
                                             <div class="row mb-3">
                                                 <div class="col">
-                                                    <textarea id="maxlength-textarea" class="form-control" maxlength="100" rows="8" placeholder="This textarea has a limit of 100 chars." v-model="data.vision"></textarea>
+                                                    <textarea id="maxlength-textarea" class="form-control" maxlength="1000" rows="8" placeholder="This textarea has a limit of 100 chars." v-model="data.vision"></textarea>
                                                 </div>
                                             </div>
                                         </div>
@@ -443,28 +437,25 @@ const highlightRow = (index) => {
 };
 
 const validate = () => {
-    errors.value = {}; // Clear previous errors
+  errors.value = {}; // Clear previous errors
 
-    // Validate company name
-    if (!edit.value.companyname) {
-        errors.value.companyname = "Company name is required.";
-    } else if (edit.value.companyname.length > 255) {
-        errors.value.companyname = "Company name cannot exceed 255 characters.";
-    }
+  if (!edit.value.companyname || edit.value.companyname.trim() === '') {
+    errors.value.companyname = "Company name is required.";
+  } else if (edit.value.companyname.length > 10) {
+    errors.value.companyname = "Company name cannot exceed 10 characters.";
+  }
 
-    // Validate email
-    if (!edit.value.email) {
-        errors.value.email = "Email is required.";
-    } else if (!/\S+@\S+\.\S+/.test(edit.value.email)) {
-        errors.value.email = "Email is invalid.";
-    } else if (edit.value.email.length > 255) {
-        errors.value.email = "Email cannot exceed 255 characters.";
-    }
+  if (!edit.value.email || edit.value.email.trim() === '') {
+    errors.value.email = "Email is required.";
+  } else if (!/\S+@\S+\.\S+/.test(edit.value.email)) {
+    errors.value.email = "Email is invalid.";
+  } else if (edit.value.email.length > 255) {
+    errors.value.email = "Email cannot exceed 255 characters.";
+  }
 
-    // Add other field validations similarly...
-
-    return Object.keys(errors.value).length === 0; // Return true if no errors
+  return Object.keys(errors.value).length === 0; // Return true if no errors
 };
+
 
 async function fetchCompany(params = {}) {
     isLoading.value = true;
@@ -484,6 +475,22 @@ async function fetchCompany(params = {}) {
 onMounted(async () => {
     fetchCompany();
 });
+
+// TIN Formatter
+const formatTIN = (tin) => {
+  if (!tin) return ''; // Return empty if no TIN
+  return tin.replace(/(\d{3})(\d{2})(\d{4})/, '$1-$2-$3');
+};
+
+// Real-Time TIN Input Formatting
+const formatInputTIN = (event) => {
+  const input = event.target.value.replace(/\D/g, ''); // Remove non-numeric characters
+  if (input.length <= 9) {
+    edit.value.idbir = input.replace(/(\d{3})(\d{0,2})(\d{0,4})/, (_, g1, g2, g3) => {
+      return [g1, g2, g3].filter(Boolean).join('-');
+    });
+  }
+};
 
 const profileImage = computed(() => 
   selectedFile.value 
