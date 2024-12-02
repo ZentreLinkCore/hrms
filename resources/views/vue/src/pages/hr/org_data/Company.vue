@@ -99,27 +99,29 @@
                                                     <form id="signupForm" @submit.prevent="handleSubmit">
                                                         <div class="form-center">
                                                             <img :src="profileImage" alt="User" class="profile-image">
-                                                            <div v-if="isUploading" class="spinner-border text-primary mt-2" role="status">
-                                                                <span class="visually-hidden">Loading...</span>
+                                                                <div v-if="isUploading" class="spinner-border text-primary mt-2" role="status">
+                                                                    <span class="visually-hidden">Loading...</span>
+                                                                </div>
+                                                                <input class="form-control file-input-small" type="file" id="formFile"  @change="handleFileChange" :disabled="isUploading">
+                                                                <div class="mt-3" v-if="isEditingProfile && !isSaved">
+                                                                    <button type="submit" class="btn btn-outline-primary" :disabled="isUploading" @click="saveProfile">Save</button>
+                                                                </div>
                                                             </div>
-                                                            <input class="form-control file-input-small" type="file" id="formFile"  @change="handleFileChange" :disabled="isUploading">
-                                                            <div class="mt-3" v-if="isEditingProfile && !isSaved">
-                                                                <button type="submit" class="btn btn-outline-primary" :disabled="isUploading" @click="saveProfile">Save</button>
-                                                            </div>
+                                                            <div class="mb-3">
+                                                            <label for="name" class="form-label">Name</label>
+                                                            <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit">{{ data.companyname }}</p>
+                                                            <input v-else id="name" class="form-control inline-bottom" name="name" v-model="edit.companyname" placeholder="Enter Company Name" />
+                                                            <span v-if="errors.companyname" class="text-danger">{{ errors.companyname }}</span>
                                                         </div>
-                                                        <div class="mb-3">
-                                                        <label for="name" class="form-label">Name</label>
-                                                        <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit">{{ data.companyname }}</p>
-                                                        <input v-else id="name" class="form-control inline-bottom" name="name" v-model="edit.companyname" placeholder="N/A" />
-                                                        <span v-if="errors.companyname" class="text-danger">{{ errors.companyname }}</span>
-                                                    </div>
                                                         <div class="mb-3">
                                                             <label for="industry" class="form-label">Industry</label>
                                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit">{{ data.indname || 'N/A' }}</p>
                                                             <CSelect v-else
                                                                 v-model="edit.idind"
                                                                 :options="filterOptions.industry" 
+                                                                placeholder="Select Industry"
                                                             />
+                                                            <span v-if="errors.idind" class="text-danger">{{ errors.idind }}</span>
                                                         </div>
                                                         <div class="mb-3">
                                                             <label for="type" class="form-label">Type</label>
@@ -129,6 +131,7 @@
                                                                 :options="[{value:1, label:'Public'},{value:2, label:'Private'},{value:3, label:'Non-Profit'}]"
                                                                 :placeholder="'Select Company Type'"
                                                             />
+                                                            <span v-if="errors.unittype" class="text-danger">{{ errors.unittype }}</span>
                                                         </div>
                                                         <div class="mb-3">
                                                             <label for="size" class="form-label">Size</label>
@@ -136,8 +139,9 @@
                                                             <CSelect v-else 
                                                                 v-model="edit.idsize"
                                                                 :options="[{value:1, label:'1-49'},{value:2, label:'50-99'},{value:3, label:'100-299'},{value:4, label:'200-399'},{value:5, label:'400-499'},{value:6, label:'500-599'}]"
-                                                                :placeholder="'Select Company Type'"
+                                                                :placeholder="'Select Company Size'"
                                                             />
+                                                            <span v-if="errors.idsize" class="text-danger">{{ errors.idsize }}</span>
                                                         </div>
                                                     </form>
                                                 </div>
@@ -180,7 +184,8 @@
                                                 <div class="col">
                                                     <label class="form-label">Phone Number</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit">{{ data.cnumber || 'N/A' }}</p>
-                                                    <input v-else id="cnumber" class="form-control inline-bottom" name="cnumber" v-model="edit.cnumber" placeholder="N/A" />
+                                                    <input v-else id="cnumber" class="form-control inline-bottom" name="cnumber" v-model="edit.cnumber" placeholder="XXXX-XXX-XXXX" @input="formatPhoneNumber"/>
+                                                    <span v-if="errors.cnumber" class="text-danger">{{ errors.cnumber }}</span> 
                                                 </div>
                                                 <div class="col">
                                                     <label class="form-label">Fax Number</label>
@@ -211,17 +216,18 @@
                                                 <div class="col">
                                                     <label class="form-label">TIN</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit">
-                                                    {{ formatTIN(data.idbir) || 'N/A' }}
+                                                        {{ formatTIN(data.idbir) || 'N/A' }}
                                                     </p>
                                                     <input
-                                                    v-else
-                                                    id="idbir"
-                                                    class="form-control inline-bottom"
-                                                    name="idbir"
-                                                    v-model="edit.idbir"
-                                                    placeholder="XXX-XX-XXXX"
-                                                    @input="formatInputTIN"
+                                                        v-else
+                                                        id="idbir"
+                                                        class="form-control inline-bottom"
+                                                        name="idbir"
+                                                        v-model="edit.idbir"
+                                                        placeholder="XXX-XXX-XXX-XXX"
+                                                        @input="formatInputTIN"
                                                     />
+                                                    <span v-if="errors.idbir" class="text-danger">{{ errors.idbir }}</span>
                                                 </div>
                                                 <div class="col">
                                                     <label class="form-label">SSS</label>
@@ -312,7 +318,7 @@
                                     </div>
                                     <div class="d-flex flex-wrap justify-content-end gap-2 mt-3 modal-footer">
                                         <button @click="cancelEdit" v-if="canEdit" class="btn btn-danger">Cancel</button>
-                                        <button v-if="canEdit" class="btn btn-primary" @click="saveData">Save</button>
+                                        <button v-if="canEdit" class="btn btn-primary" @click="handleSubmit">Save</button>
                                     </div>
                                 </div>
                             </div>
@@ -421,6 +427,7 @@ const filterOptions = ref({
 });
 
 const edit = ref({});
+
 const errors = ref({});
 const originalData = ref({});
 
@@ -435,27 +442,6 @@ const statements = ref([
 const highlightRow = (index) => {
   activeRow.value = index;
 };
-
-const validate = () => {
-  errors.value = {}; // Clear previous errors
-
-  if (!edit.value.companyname || edit.value.companyname.trim() === '') {
-    errors.value.companyname = "Company name is required.";
-  } else if (edit.value.companyname.length > 10) {
-    errors.value.companyname = "Company name cannot exceed 10 characters.";
-  }
-
-  if (!edit.value.email || edit.value.email.trim() === '') {
-    errors.value.email = "Email is required.";
-  } else if (!/\S+@\S+\.\S+/.test(edit.value.email)) {
-    errors.value.email = "Email is invalid.";
-  } else if (edit.value.email.length > 255) {
-    errors.value.email = "Email cannot exceed 255 characters.";
-  }
-
-  return Object.keys(errors.value).length === 0; // Return true if no errors
-};
-
 
 async function fetchCompany(params = {}) {
     isLoading.value = true;
@@ -476,20 +462,85 @@ onMounted(async () => {
     fetchCompany();
 });
 
-// TIN Formatter
 const formatTIN = (tin) => {
   if (!tin) return ''; // Return empty if no TIN
-  return tin.replace(/(\d{3})(\d{2})(\d{4})/, '$1-$2-$3');
+  return tin.replace(/(\d{3})(\d{3})(\d{3})(\d{3})/, '$1-$2-$3-$4');
 };
 
-// Real-Time TIN Input Formatting
 const formatInputTIN = (event) => {
-  const input = event.target.value.replace(/\D/g, ''); // Remove non-numeric characters
-  if (input.length <= 9) {
-    edit.value.idbir = input.replace(/(\d{3})(\d{0,2})(\d{0,4})/, (_, g1, g2, g3) => {
-      return [g1, g2, g3].filter(Boolean).join('-');
-    });
-  }
+    const input = event.target.value.replace(/\D/g, ''); // Remove non-numeric characters
+    if (input.length <= 12) {
+        edit.value.idbir = input.replace(/(\d{3})(\d{0,3})(\d{0,3})(\d{0,3})/, (_, g1, g2, g3, g4) => {
+            return [g1, g2, g3, g4].filter(Boolean).join('-');
+        });
+    }
+};
+
+const formatPhoneNumber = () => {
+    let number = edit.value.cnumber.trim();
+
+    if (number.startsWith('+639')) {
+        number = '09' + number.slice(4);
+    }
+
+    number = number.replace(/\D/g, '').slice(0, 11);
+
+    if (number.length === 11) {
+        edit.value.cnumber = `${number.slice(0, 4)}-${number.slice(4, 7)}-${number.slice(7)}`;
+    } else {
+        edit.value.cnumber = number;
+    }
+};
+
+const validate = () => {
+    errors.value = {}; // Clear previous errors
+
+    // Validate company name
+    if (!edit.value.companyname || edit.value.companyname.trim() === '') {
+        errors.value.companyname = "Company name is required.";
+    }
+
+    // Validate industry
+    if (!edit.value.idind || String(edit.value.idind).trim() === '') {
+        errors.value.idind = "Industry is required.";
+    }
+
+    // Validate Unit Type
+    if (!edit.value.unittype || String(edit.value.unittype).trim() === '') {
+        errors.value.unittype = "Unit Type is required.";
+    }
+
+    // Validate Size
+    if (!edit.value.idsize || String(edit.value.idsize).trim() === '') {
+        errors.value.idsize = "Company Size is required.";
+    }
+
+    // Validate email
+    if (!edit.value.email || edit.value.email.trim() === '') {
+        errors.value.email = "Email is required.";
+    }
+
+    // Validate idbir
+    if (!edit.value .idbir || edit.value.idbir.trim() === '') {
+        errors.value.idbir = "ID Number is required.";
+    } else if (!/^(\d{3}-\d{3}-\d{3}-\d{3})$/.test(edit.value.idbir)) {
+        errors.value.idbir = "TIN Number must be in the format 000-000-000-000.";
+    } else if (edit.value.idbir.replace(/-/g, '').length > 12) {
+        errors.value.idbir = "TIN Number cannot exceed 12 digits.";
+    }
+
+    // Validate phone number
+    if (!edit.value.cnumber || String(edit.value.cnumber).trim() === '') {
+        edit.value.cnumber = "N/A";
+    } else {
+        const phonePattern = /^\d{4}-\d{3}-\d{4}$/;
+        if (!phonePattern.test(edit.value.cnumber)) {
+            errors.value.cnumber = "Phone number must be in the format XXXX-XXX-XXXX.";
+        }
+    }
+
+    console.log('Validation errors:', errors.value);
+    return Object.keys(errors.value).length === 0;
 };
 
 const profileImage = computed(() => 
@@ -541,29 +592,19 @@ const changeTab = (tab) => {
     error.value = {};
 }
 
-async function updateEntries(entries) {
-    let filterValue = filter.value;
-    const urlData = { entries , ...filterValue };
-    await fetchCompany(urlData);
-}
-
-// Enable edit mode
 function toggleEdit() {
     if (!canEdit.value) {
         edit.value = { ...data.value };
     }
     canEdit.value = !canEdit.value;
-
-    console.log('Can edit :', edit.value);
 }
 
-// Cancel edit and revert changes
+
 function cancelEdit() {
     edit.value = { ...originalData.value };
     canEdit.value = false;
 }
 
-// Save changes
 async function saveData() {
     const res = await axios.post("api/hr/updateCompanyProfile", edit.value);
     if (res.data.success) {
@@ -597,6 +638,8 @@ const showAlert = (icon, title, text) => {
 const handleSubmit = () => {
     if (validate()) {
         saveData();
+    } else {
+        console.log('Validation failed:', errors.value); // For debugging
     }
 };
 
