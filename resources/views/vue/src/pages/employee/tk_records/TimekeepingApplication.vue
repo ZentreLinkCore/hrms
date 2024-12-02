@@ -1,18 +1,25 @@
 <style>
+    .app_event {
+        margin-bottom: 5px;
+        background: rgba(101, 113, 255, .2);
+        color: var(--bs-body-color);
+        font-weight: 500;
+    }
+
     .nav-link.cs-tab.active {
-        background-color: rgb(253, 126, 20);
+        background-color: #40e0d0;
     }
 
     .nav-link.aa-tab.active {
-        background-color: rgb(40,167,69);
+        background-color: #8a2be2;
     }
 
     .nav-link.ot-tab.active {
-        background-color: rgb(183,127,221);
+        background-color: #8d6e63;
     }
 
     .nav-link.obt-tab.active {        
-        background-color: rgb(0, 204, 204);
+        background-color: #00bbf0;
     }
     
     .nav-link.all-tab:hover {
@@ -21,20 +28,38 @@
     }
     
     .nav-link.cs-tab:hover {
-        background-color: rgb(253, 126, 20);
+        background-color: #40e0d0;
         color: var(--bs-nav-pills-link-active-color) !important;
     }
     .nav-link.aa-tab:hover {
-        background-color: rgb(40,167,69);
+        background-color: #8a2be2;
         color: var(--bs-nav-pills-link-active-color) !important;
     }
     .nav-link.ot-tab:hover {
-        background-color: rgb(183,127,221);
+        background-color: #8d6e63;
         color: var(--bs-nav-pills-link-active-color) !important;
     }
     .nav-link.obt-tab:hover {
-        background-color: rgb(0, 204, 204);
+        background-color: #00bbf0;
         color: var(--bs-nav-pills-link-active-color) !important;
+    }
+
+    .my-card {
+        position: absolute;
+        top: -20px;
+        left: 50%; /* Horizontally center the card relative to the parent */
+        transform: translateX(-50%); /* Adjust to center it perfectly */
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        display: flex; /* Flexbox for inner content */
+        align-items: center; /* Center content vertically */
+        justify-content: center; /* Center content horizontally */
+        background-color: white; /* Optional: Add background for better visibility */
+        box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.2); /* Optional: Add shadow for better visualization */
+    }
+    .row>* {
+        padding-left: 0 !important;
     }
 </style>
 
@@ -47,35 +72,92 @@
             </ol>
         </nav>
         <div class="row">
-            <!-- Draggable Events -->
             <div class="col-xl-3 mb-3">
-                <div class="card">
+                <div class="card mb-3">
                     <div class="card-body">
                         <h6 class="card-title">Select Application</h6>
-                        <div class="row">
-                            <div class="col-12">
-                                <div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
-                                    <a v-for="(event, index) in externalEvents" 
-                                        :key="index" 
-                                        :class="[event.class,{ active: selectedApplication === event.params }]"
-                                        data-bs-toggle="pill" 
-                                        role="tab" 
-                                        @click="selectApplication(event.params)">
-                                        {{ event.text }}
-                                    </a>
-                                </div>
-                            </div>
+                        <div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+                            <a v-for="(event, index) in externalEvents" 
+                                :key="index" 
+                                :class="[event.class,{ active: selectedApplication === event.params }]"
+                                data-bs-toggle="pill" 
+                                role="tab" 
+                                @click="selectApplication(event.params)">
+                                <span :class="event.icon"></span> 
+                                {{ event.text }}
+                            </a>
                         </div>
                     </div>
                 </div>
             </div>
 
             <!-- Calendar -->
-            <div class="col-xl-9">
+            <div class="col-xl-9 mb-3">
                 <div class="card">
                     <Loading :isVisible="isLoading"/>
                     <div class="card-body">
                         <FullCalendar :options="calendarOptions" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-12">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="row mt-4">
+                            <div class="col-md-3 mb-4">
+                                <div class="card border-info mx-sm-1 p-3">
+                                    <div class="card border-info shadow text-info p-3 my-card" >
+                                        <span class="mdi mdi-account-sync" aria-hidden="true"></span>
+                                    </div>
+                                    <div class="ms-1">
+                                        <div class="text-info text-center my-3"><p>Changes Shift</p></div>
+                                        <p class="text-muted fw-medium mb-2">Pending: </p>
+                                        <p class="text-muted fw-medium mb-2">Approve: </p>
+                                        <p class="text-muted fw-medium mb-2">Disapprove: </p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-4">
+                                <div class="card border-info mx-sm-1 p-3">
+                                    <div class="card border-info shadow text-info p-3 my-card" >
+                                        <span class="mdi mdi-account-sync" aria-hidden="true"></span>
+                                    </div>
+                                    <div class="ms-1">
+                                        <div class="text-info text-center my-3"><p>Attendance Adjustment</p></div>
+                                        <p class="text-muted fw-medium mb-2">Pending: </p>
+                                        <p class="text-muted fw-medium mb-2">Approve: </p>
+                                        <p class="text-muted fw-medium mb-2">Disapprove: </p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-4">
+                                <div class="card border-info mx-sm-1 p-3">
+                                    <div class="card border-info shadow text-info p-3 my-card" >
+                                        <span class="mdi mdi-account-sync" aria-hidden="true"></span>
+                                    </div>
+                                    <div class="ms-1">
+                                        <div class="text-info text-center my-3"><p>Overtime</p></div>
+                                        <p class="text-muted fw-medium mb-2">Pending: </p>
+                                        <p class="text-muted fw-medium mb-2">Approve: </p>
+                                        <p class="text-muted fw-medium mb-2">Disapprove: </p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card border-info mx-sm-1 p-3">
+                                    <div class="card border-info shadow text-info p-3 my-card" >
+                                        <span class="mdi mdi-account-sync" aria-hidden="true"></span>
+                                    </div>
+                                    <div class="ms-1">
+                                        <div class="text-info text-center my-3"><p>Official Business Trip</p></div>
+                                        <p class="text-muted fw-medium mb-2">Pending: </p>
+                                        <p class="text-muted fw-medium mb-2">Approve: </p>
+                                        <p class="text-muted fw-medium mb-2">Disapprove: </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -116,11 +198,11 @@ const route = useRoute()
 const isLoading = ref(false);
 
 const externalEvents = ref([
-    { text: "Show All Application", class: 'cursor-pointer nav-link all-tab' },
-    { text: "Change Shift (CS)", class: 'cursor-pointer nav-link cs-tab', params: 'cs' },
-    { text: "Attendance Adjustment (AA)", class: 'cursor-pointer nav-link aa-tab', params: 'aa' },
-    { text: "Overtime (OT)", class: 'cursor-pointer nav-link ot-tab', params: 'ot' },
-    { text: "Office Business Trip (OBT)", class: 'cursor-pointer nav-link obt-tab', params: 'obt' },
+    { text: "Show All Application", class: 'app_event cursor-pointer nav-link all-tab', icon: 'icon-sm mdi mdi-application-cog'},
+    { text: "Change Shift (CS)", class: 'app_event cursor-pointer nav-link cs-tab', params: 'cs', icon: 'icon-lg mdi mdi-account-sync'},
+    { text: "Attendance Adjustment (AA)", class: 'app_event cursor-pointer nav-link aa-tab', params: 'aa', icon: 'icon-lg mdi mdi-account-check'},
+    { text: "Overtime (OT)", class: 'app_event cursor-pointer nav-link ot-tab', params: 'ot', icon: 'icon-sm mdi mdi-clock-plus'},
+    { text: "Office Business Trip (OBT)", class: 'app_event cursor-pointer nav-link obt-tab', params: 'obt', icon: 'icon-sm mdi mdi-airplane-clock'},
 ]);
 
 const selectedApplication = computed(() => route.query.application)

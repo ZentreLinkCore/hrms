@@ -22974,13 +22974,9 @@ span.flatpickr-weekday {
     border-radius: 2px;
     background: rgba(101, 113, 255, .2);
     border: 0;
-    border-left: 3px solid #6571ff;
+    /* border-left: 3px solid #6571ff; */
     color: var(--bs-body-color);
     font-weight: 500
-}
-
-.fc-h-event .fc-event-main {
-    color: var(--bs-body-color)
 }
 
 .flot-chart-wrapper .flot-chart {

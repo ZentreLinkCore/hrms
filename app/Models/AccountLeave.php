@@ -15,7 +15,7 @@ class AccountLeave extends Model
     
     public static function getLeaves($id)
     {
-        $leaveCounts = LeaveApplication::select('idleave', 'idacct')
+        $leaveCounts = AppLeave::select('idleave', 'idacct')
             ->selectRaw('SUM(CASE WHEN `status` = 1 THEN 1 ELSE 0 END) AS used')
             ->selectRaw('SUM(CASE WHEN `status` = 0 THEN 1 ELSE 0 END) AS pending')
             ->groupBy('idleave', 'idacct');
