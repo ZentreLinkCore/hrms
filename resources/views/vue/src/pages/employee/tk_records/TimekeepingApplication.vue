@@ -1,3 +1,43 @@
+<style>
+    .nav-link.cs-tab.active {
+        background-color: rgb(253, 126, 20);
+    }
+
+    .nav-link.aa-tab.active {
+        background-color: rgb(40,167,69);
+    }
+
+    .nav-link.ot-tab.active {
+        background-color: rgb(183,127,221);
+    }
+
+    .nav-link.obt-tab.active {        
+        background-color: rgb(0, 204, 204);
+    }
+    
+    .nav-link.all-tab:hover {
+        background-color: var(--bs-nav-pills-link-active-bg);;
+        color: var(--bs-nav-pills-link-active-color) !important;
+    }
+    
+    .nav-link.cs-tab:hover {
+        background-color: rgb(253, 126, 20);
+        color: var(--bs-nav-pills-link-active-color) !important;
+    }
+    .nav-link.aa-tab:hover {
+        background-color: rgb(40,167,69);
+        color: var(--bs-nav-pills-link-active-color) !important;
+    }
+    .nav-link.ot-tab:hover {
+        background-color: rgb(183,127,221);
+        color: var(--bs-nav-pills-link-active-color) !important;
+    }
+    .nav-link.obt-tab:hover {
+        background-color: rgb(0, 204, 204);
+        color: var(--bs-nav-pills-link-active-color) !important;
+    }
+</style>
+
 <template>
     <div class="page-content">
         <nav class="page-breadcrumb">
@@ -9,28 +49,21 @@
         <div class="row">
             <!-- Draggable Events -->
             <div class="col-xl-3 mb-3">
-                <div class="card mb-3">
-                    <div class="card-body">
-                        <h6 class="card-title">Select Application</h6>
-                        <div>
-                            <div v-for="(event, index) in externalEvents"
-                                :key="event.title"
-                                :class="['fc-event cursor-pointer', { active: selectedEvent === index }]"
-                                @click="selectEvent(index)">
-                                {{ event.title }}
-                            </div>
-                        </div>
-                    </div>
-                </div>
                 <div class="card">
                     <div class="card-body">
                         <h6 class="card-title">Select Application</h6>
-                        <div>
-                            <div v-for="(event, index) in externalEvents"
-                                :key="event.title"
-                                :class="['fc-event cursor-pointer', { active: selectedEvent === index }]"
-                                @click="selectEvent(index)">
-                                {{ event.title }}
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+                                    <a v-for="(event, index) in externalEvents" 
+                                        :key="index" 
+                                        :class="[event.class,{ active: selectedApplication === event.params }]"
+                                        data-bs-toggle="pill" 
+                                        role="tab" 
+                                        @click="selectApplication(event.params)">
+                                        {{ event.text }}
+                                    </a>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -70,28 +103,42 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
+import { ref, onMounted, computed } from "vue";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import timeGridPlugin from "@fullcalendar/timegrid";
 import listPlugin from "@fullcalendar/list";
 import interactionPlugin, { Draggable } from "@fullcalendar/interaction";
+import { useRouter, useRoute } from 'vue-router'
+
+const router = useRouter()
+const route = useRoute()
 
 const isLoading = ref(false);
 
 const externalEvents = ref([
-    { title: "Change Shift (CS)", duration: "01:00" },
-    { title: "Attendance Adjustment (AA)", duration: "02:00" },
-    { title: "Overtime (OT)", duration: "03:00" },
-    { title: "Office Business Trip (OBT)", duration: "05:00" },
+    { text: "Show All Application", class: 'cursor-pointer nav-link all-tab' },
+    { text: "Change Shift (CS)", class: 'cursor-pointer nav-link cs-tab', params: 'cs' },
+    { text: "Attendance Adjustment (AA)", class: 'cursor-pointer nav-link aa-tab', params: 'aa' },
+    { text: "Overtime (OT)", class: 'cursor-pointer nav-link ot-tab', params: 'ot' },
+    { text: "Office Business Trip (OBT)", class: 'cursor-pointer nav-link obt-tab', params: 'obt' },
 ]);
 
+const selectedApplication = computed(() => route.query.application)
 const calendarEvents = ref([]);
-
+const applicationEvents = ref([]);
 const getShiftSchedule = async () => {
     isLoading.value = true;
-    await axios.get("api/employee/shift_schedule").then((res) => {
-        calendarEvents.value = res.data;
-        calendarOptions.value.events = calendarEvents.value;
+    const params = {
+        application: selectedApplication.value,
+    }; 
+    await axios.get("api/employee/shift_schedule", { params }).then((res) => {
+        calendarEvents.value = res.data.schedule;
+        applicationEvents.value = res.data.application;
+        
+        calendarOptions.value.eventSources = [
+            { events: calendarEvents.value },
+            { events: applicationEvents.value }
+        ];
         isLoading.value = false;
     });
 }
@@ -107,13 +154,37 @@ const calendarOptions = ref({
         right: "prev,today,next",
     },
     dayMaxEvents: 2,
-    events: calendarEvents.value,
-    // eventContent(arg) {
-    //     const icon = `<span class="mdi mdi-white-balance-sunny"></span>`;
-    //     return {
-    //         html: `${icon} ${arg.event.title}`,
-    //     };
-    // },
+    events: [],
+    eventSources: [],
+    eventOrder: (a, b) => {
+        const isCalendarEventA = a.extendedProps && a.extendedProps.isApplication !== true;
+        const isCalendarEventB = b.extendedProps && b.extendedProps.isApplication !== true;
+
+        if (isCalendarEventA && !isCalendarEventB) {
+            return -1;
+        }
+
+        if (!isCalendarEventA && isCalendarEventB) {
+            return 1;
+        }
+        
+        return a.start - b.start;
+    },
+    eventResize(info) {
+        const startDate = info.event.start;
+        const endDate = info.event.end;
+        
+        if (endDate && startDate.toDateString() !== endDate.toDateString()) {
+            info.revert();
+        }
+    },
+    eventContent(arg) {
+        if (arg.event.extendedProps && arg.event.extendedProps.icon) {
+            const icon = arg.event.extendedProps.icon;
+            return { html: `<div class="fc-event-title fc-sticky">${icon} ${arg.event.title}</div>`};
+        }
+        return { html: `<div class="fc-event-title fc-sticky">${arg.event.title}</div>` };
+    },
     dateClick(info) {
         showModal();
     },
@@ -155,16 +226,20 @@ const calendarOptions = ref({
         });
     },
     eventDrop(info) {
-        const originalStart = info.oldEvent.start;
-        calendarEvents.value.push({
-            title: info.event.setStart(originalStart),
-            start: info.event.setDates(originalStart),
-        });
+        info.revert();
     },
 });
 
 const showModal = () => {
     $('#applicationModal').modal('show');
+}
+
+const selectApplication = async (type) => {
+    await router.push({
+        path: '/employee/pages/tk-record/tk-applications',
+        query: { application: type }
+    });
+    getShiftSchedule();
 }
 
 onMounted(() => {

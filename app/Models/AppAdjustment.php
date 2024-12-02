@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class LeaveApplication extends Model
+class AppAdjustment extends Model
 {
-    protected $table = 'app_leave';
+    protected $table = 'app_adjustment';
 }
