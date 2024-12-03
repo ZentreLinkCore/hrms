@@ -102,19 +102,105 @@ class CompanyProfileController extends Controller
 
     public function updateCompanyProfile(Request $request) {
         $company = Company::first();
-
+    
         if (!$company) {
             return response()->json(['success' => false, 'message' => 'Company not found'], 404);
         }
-
-        // Update the company profile with validated data
+    
+        $oldValues = $company->only([
+            'companyname', 'email', 'cnumber', 'fnumber', 'website', 'idind', 
+            'idsize', 'unittype', 'idbir', 'idsss', 'idhealth', 'idibig', 
+            'addr_bldg', 'addr_street', 'addr_brgy', 'addr_city', 'addr_prov', 
+            'addr_code', 'mission', 'vision'
+        ]);
+    
         $company->update($request->only([
             'companyname', 'email', 'cnumber', 'fnumber', 'website', 'idind', 
             'idsize', 'unittype', 'idbir', 'idsss', 'idhealth', 'idibig', 
             'addr_bldg', 'addr_street', 'addr_brgy', 'addr_city', 'addr_prov', 
             'addr_code', 'mission', 'vision'
         ]));
+    
+        $createdBy = auth()->id();
+        $ipAddress = $request->ip();
+    
+        $fieldLogMap = [
+            'companyname' => 'Company Name Updated',
+            'email' => 'Company Email Updated',
+            'cnumber' => 'Company Contact Number Updated',
+            'fnumber' => 'Company Fax Number Updated',
+            'website' => 'Company Website Updated',
+            'idind' => 'Company Industry Updated',
+            'idsize' => 'Company Size Updated',
+            'unittype' => 'Company Unit Type Updated',
+            'idbir' => 'Company BIR ID Updated',
+            'idsss' => 'Company SSS ID Updated',
+            'idhealth' => 'Company Health ID Updated',
+            'idibig' => 'Company Pag-IBIG ID Updated',
+            'addr_bldg' => 'Company Building Address Updated',
+            'addr_street' => 'Company Street Address Updated',
+            'addr_brgy' => 'Company Barangay Address Updated',
+            'addr_city' => 'Company City Address Updated',
+            'addr_prov' => 'Company Province Address Updated',
+            'addr_code' => 'Company Address Code Updated',
+            'mission' => 'Company Mission Updated',
+            'vision' => 'Company Vision Updated',
+        ];
+    
+        $industryMap = GlobalController::getFilterCompanyIndustry();
+        $sizeMap = [
+            1 => '1-49',
+            2 => '50-99',
+            3 => '100-299',
+            4 => '300-399',
+            5 => '400-499',
+            6 => '500-599',
+        ];
+        $unitTypeMap = [
+            1 => 'Public',
+            2 => 'Private',
+            3 => 'Non-Profit',
+        ];
 
+        $oldDescriptiveValues = $oldValues;
+
+        if (isset($oldDescriptiveValues['idind'])) {
+            $index = array_search($oldDescriptiveValues['idind'], array_column($industryMap, 'value'));
+            $oldDescriptiveValues['idind'] = $index !== false ? $industryMap[$index]['label'] : 'Unknown';
+        }
+        $oldDescriptiveValues['idsize'] = $sizeMap[$oldValues['idsize']] ?? 'Unknown';
+        $oldDescriptiveValues['unittype'] = $unitTypeMap[$oldValues['unittype']] ?? 'Unknown';
+    
+        foreach ($oldValues as $key => $oldValue) {
+            if ($oldValue != $company->{$key}) {
+                $newValue = $company->{$key};
+
+                if ($key == 'idind') {
+                    $newValueLabel = array_column($industryMap, 'value');
+                    $index = array_search($newValue, $newValueLabel);
+                    $newValue = $index !== false ? $industryMap[$index]['label'] : 'Unknown';
+                } elseif ($key == 'idsize') {
+                    $newValue = $sizeMap[$newValue] ?? 'Unknown';
+                } elseif ($key == 'unittype') {
+                    $newValue = $unitTypeMap[$newValue] ?? 'Unknown';
+                } else {
+                    $newValue = $company->{$key};
+                }
+
+                DB::table('translog')->insert([
+                    'date' => now()->toDateString(),
+                    'time' => now()-> toTimeString(),
+                    'module' => 'HR Access',
+                    'action' => $fieldLogMap[$key],  // Use the mapping for the action
+                    'oldvalue' => $oldDescriptiveValues[$key],
+                    'newvalue' => $newValue,
+                    'createdby' => $createdBy,
+                    'ip_address' => $ipAddress,
+                    'mac_address' => null,
+                ]);
+            }
+        }
+    
         return response()->json(['success' => true, 'message' => 'Company profile updated successfully'], 200);
     }
 

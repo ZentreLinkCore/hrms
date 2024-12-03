@@ -152,7 +152,7 @@
                                         <div class="d-flex justify-content-center p-3 rounded-bottom">
                                             <ul class="d-flex align-items-center m-0 p-0">
                                                 <li class="d-flex align-items-center" @click="changeTab('contact_gov')">
-                                                    <i class="me-1 icon-md  mdi mdi-book-open-blank-variant"
+                                                    <i class="me-1 icon-md mdi mdi-information-slab-box-outline"
                                                     :class="{ 'text-primary': currentTab === 'contact_gov' }">
                                                     </i>
                                                     <a class="pt-1px d-none d-md-block nav-link" 
@@ -171,6 +171,13 @@
                                                     </i>
                                                     <a class="pt-1px d-none d-md-block nav-link"
                                                     :class="{ 'text-primary': currentTab === 'mission_vision' }" href="#">Mission/Vision</a>
+                                                </li>
+                                                <li class="ms-3 ps-3 border-start d-flex align-items-center" @click="changeTab('emp_handbook')">
+                                                    <i class="me-1 icon-md mdi mdi-book-open-blank-variant"
+                                                    :class="{ 'text-primary': currentTab === 'emp_handbook' }">
+                                                    </i>
+                                                    <a class="pt-1px d-none d-md-block nav-link"
+                                                    :class="{ 'text-primary': currentTab === 'emp_handbook' }" href="#">Employee's Handbook</a>
                                                 </li>
                                             </ul>
                                         </div>
@@ -191,6 +198,7 @@
                                                     <label class="form-label">Fax Number</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit">{{ data.fnumber || 'N/A' }}</p>
                                                     <input v-else id="fnumber" class="form-control inline-bottom" name="fnumber" v-model="edit.fnumber" placeholder="N/A" />
+                                                    <span v-if="errors.fnumber" class="text-danger">{{ errors.fnumber }}</span>
                                                 </div>
                                             </div>
                                             <div class="row mb-3">
@@ -198,11 +206,13 @@
                                                     <label class="form-label">Email</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit">{{ data.email || 'N/A' }}</p>
                                                     <input v-else id="email" class="form-control inline-bottom" name="email" v-model="edit.email" placeholder="N/A" />
+                                                    <span v-if="errors.email" class="text-danger">{{ errors.email }}</span>
                                                 </div>
                                                 <div class="col">
                                                     <label class="form-label">Website</label>
                                                     <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit">{{ data.website || 'N/A' }}</p>
                                                     <input v-else id="website" class="form-control inline-bottom" name="website" v-model="edit.website" placeholder="N/A" />
+                                                    <span v-if="errors.website" class="text-danger">{{ errors.website }}</span>
                                                 </div>
                                             </div>
 
@@ -231,20 +241,46 @@
                                                 </div>
                                                 <div class="col">
                                                     <label class="form-label">SSS</label>
-                                                    <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit">{{ data.idsss || 'N/A' }}</p>
-                                                    <input v-else id="idsss" class="form-control inline-bottom" name="idsss" v-model="edit.idsss" placeholder="N/A" />
+                                                    <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit">{{ formatSSS(data.idsss) || 'N/A' }}</p>
+                                                    <input
+                                                        v-else
+                                                        id="idsss"
+                                                        class="form-control inline-bottom"
+                                                        name="idsss"
+                                                        v-model="edit.idsss"
+                                                        placeholder="XX-XXXXXXX-X"
+                                                        @input="formatInputSSS"
+                                                    />
+                                                    <span v-if="errors.idsss" class="text-danger">{{ errors.idsss }}</span>
                                                 </div>
                                             </div>
                                             <div class="row mb-3">
                                                 <div class="col">
                                                     <label class="form-label">Philhealth</label>
-                                                    <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit">{{ data.idhealth || 'N/A' }}</p>
-                                                    <input v-else id="idhealth" class="form-control inline-bottom" name="idhealth" v-model="edit.idhealth" placeholder="N/A" />
+                                                    <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit">{{ formatPhilhealth(data.idhealth) || 'N/A' }}</p>
+                                                    <input
+                                                        v-else
+                                                        id="idhealth"
+                                                        class="form-control inline-bottom"
+                                                        name="idhealth" v-model="edit.idhealth"
+                                                        placeholder="XX-XXXXXXXXX-X"
+                                                        @input="formatInputPhilhealth"
+                                                    />
+                                                    <span v-if="errors.idhealth" class="text-danger">{{ errors.idhealth }}</span>
                                                 </div>
                                                 <div class="col">
                                                     <label class="form-label">Pag-ibig</label>
-                                                    <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit">{{ data.idibig || 'N/A' }}</p>
-                                                    <input v-else id="idibig" class="form-control inline-bottom" name="idibig" v-model="edit.idibig" placeholder="N/A" />
+                                                    <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit">{{ formatPagIbig(data.idibig) || 'N/A' }}</p>
+                                                    <input
+                                                        v-else
+                                                        id="idibig"
+                                                        class="form-control inline-bottom"
+                                                        name="idibig"
+                                                        v-model="edit.idibig"
+                                                        placeholder="XXXX-XXXX-XXXX"
+                                                        @input="formatInputPagIbig"
+                                                    />
+                                                    <span v-if="errors.idibig" class="text-danger">{{ errors.idibig }}</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -315,86 +351,26 @@
                                                 </div>
                                             </div>
                                         </div>
+                                        <div class="chat-header border-bottom pb-2" v-if="currentTab === 'emp_handbook'">
+                                            <div class="row">
+                                                <div v-for="(item, index) in statements" :key="index" @click="highlightRow(index)" class="col-xl-3 col-sm-6 mb-4">
+                                                    <div class="card">
+                                                        <div class="card-body d-flex flex-column justify-content-center align-items-center" style="height: 190px; border-radius: 6px;" :class="{ 'active-row': activeRow === index }">
+                                                            <div class="text-center mb-3">
+                                                                {{ item.title }}
+                                                            </div>
+                                                            <div>
+                                                                <input class="form-control file-input-small" type="file" id="formFile" />
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
                                     <div class="d-flex flex-wrap justify-content-end gap-2 mt-3 modal-footer">
                                         <button @click="cancelEdit" v-if="canEdit" class="btn btn-danger">Cancel</button>
                                         <button v-if="canEdit" class="btn btn-primary" @click="handleSubmit">Save</button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-lg-12">
-                <div class="row">
-                    <div class="col-lg-12 grid-margin stretch-card">
-                        <div class="card grid-view">
-                            <div class="card-body">
-                                <div class="d-flex justify-content-between align-items-baseline mb-3">
-                                    <h6 class="card-title mb-0">Employee's Handbook</h6>
-                                </div>
-                                <div class="row position-relative">
-                                    <div class="col-lg-4 chat-aside border-end-lg">
-                                        <div class="aside-content">
-                                            <div class="aside-header">
-                                                <div class="table-responsive">
-                                                    <table class="table table-hover">
-                                                        <thead>
-                                                            <tr>
-                                                                <th class="custom-th" style="text-align: center; vertical-align: middle">Statement</th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody class="table-group-divider">
-                                                            <tr v-for="(item, index) in statements" :key="index" @click="highlightRow(index)">
-                                                                <td :class="{ 'active-row': activeRow === index }">
-                                                                <div>{{ item.title }}</div>
-                                                                <div>
-                                                                    <input class="form-control file-input-small" type="file" id="formFile" />
-                                                                </div>
-                                                                </td>
-                                                            </tr>
-                                                        </tbody>
-                                                    </table>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-lg-8 chat-content" style="height: 700px">
-                                        <div class="chat-header border-bottom pb-2">
-                                            <div class="d-flex justify-content-between">
-                                                <div class="d-flex align-items-center">
-                                                    <i data-feather="corner-up-left" id="backToChatList" class="icon-lg me-2 ms-n2 text-secondary d-lg-none"></i>
-                                                    <div>
-                                                        <span style="font-size: 34px;" class="mdi mdi-file-document-outline"></span>
-                                                        <span style="font-size: 24px; padding-left: 10px;">View</span>
-                                                    </div>
-                                                </div>
-                                                <div class="d-flex align-items-center me-n1">
-                                                    <a class="me-3" type="button" data-bs-toggle="tooltip" data-bs-title="Download PDF file" @click="printContent('printLicences')">
-                                                        <span style="font-size: 34px;" class="mdi mdi-briefcase-download-outline"></span>
-                                                    </a>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="chat-body">
-                                            <div class="table-responsive">
-                                                <table class="table table-bordered">
-                                                    <thead>
-                                                        <tr>
-                                                            <th class="custom-th" style="text-align: center">Document</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody class="table-group-divider">
-                                                        <tr>
-                                                            <td>
-                                                                <div></div>
-                                                            </td>
-                                                        </tr>
-                                                    </tbody>
-                                                </table>
-                                            </div>
-                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -463,15 +439,57 @@ onMounted(async () => {
 });
 
 const formatTIN = (tin) => {
-  if (!tin) return ''; // Return empty if no TIN
+  if (!tin) return '';
   return tin.replace(/(\d{3})(\d{3})(\d{3})(\d{3})/, '$1-$2-$3-$4');
 };
 
 const formatInputTIN = (event) => {
-    const input = event.target.value.replace(/\D/g, ''); // Remove non-numeric characters
+    const input = event.target.value.replace(/\D/g, '');
     if (input.length <= 12) {
         edit.value.idbir = input.replace(/(\d{3})(\d{0,3})(\d{0,3})(\d{0,3})/, (_, g1, g2, g3, g4) => {
             return [g1, g2, g3, g4].filter(Boolean).join('-');
+        });
+    }
+};
+
+const formatSSS = (sss) => {
+  if (!sss) return '';
+  return sss.replace(/(\d{2})(\d{7})(\d{1})/, '$1-$2-$3');
+};
+
+const formatInputSSS = (event) => {
+    const input = event.target.value.replace(/\D/g, '');
+    if (input.length <= 10) {
+        edit.value.idsss = input.replace(/(\d{2})(\d{0,7})(\d{0,1})/, (_, g1, g2, g3) => {
+            return [g1, g2, g3].filter(Boolean).join('-');
+        });
+    }
+};
+
+const formatPhilhealth = (philhealth) => {
+  if (!philhealth) return '';
+  return philhealth.replace(/(\d{2})(\d{9})(\d{1})/, '$1-$2-$3');
+};
+
+const formatInputPhilhealth = (event) => {
+    const input = event.target.value.replace(/\D/g, '');
+    if (input.length <= 10) {
+        edit.value.idhealth = input.replace(/(\d{2})(\d{0,9})(\d{0,1})/, (_, g1, g2, g3) => {
+            return [g1, g2, g3].filter(Boolean).join('-');
+        });
+    }
+};
+
+const formatPagIbig = (pagibig) => {
+  if (!pagibig) return '';
+  return pagibig.replace(/(\d{4})(\d{4})(\d{4})/, '$1-$2-$3');
+};
+
+const formatInputPagIbig = (event) => {
+    const input = event.target.value.replace(/\D/g, '');
+    if (input.length <= 10) {
+        edit.value.idibig = input.replace(/(\d{4})(\d{0,4})(\d{0,4})/, (_, g1, g2, g3) => {
+            return [g1, g2, g3].filter(Boolean).join('-');
         });
     }
 };
@@ -515,31 +533,64 @@ const validate = () => {
         errors.value.idsize = "Company Size is required.";
     }
 
-    // Validate email
-    if (!edit.value.email || edit.value.email.trim() === '') {
-        errors.value.email = "Email is required.";
-    }
-
     // Validate idbir
-    if (!edit.value .idbir || edit.value.idbir.trim() === '') {
-        errors.value.idbir = "ID Number is required.";
-    } else if (!/^(\d{3}-\d{3}-\d{3}-\d{3})$/.test(edit.value.idbir)) {
-        errors.value.idbir = "TIN Number must be in the format 000-000-000-000.";
+    if (!edit.value.idbir || edit.value.idbir.trim() === '') {
+        edit.value.idbir = "N/A";
     } else if (edit.value.idbir.replace(/-/g, '').length > 12) {
         errors.value.idbir = "TIN Number cannot exceed 12 digits.";
+    }
+
+    // Validate idsss
+    if (!edit.value.idsss || edit.value.idsss.trim() === '') {
+        edit.value.idsss = "N/A";
+    } else if (edit.value.idsss.replace(/-/g, '').length > 10) {
+        errors.value.idsss = "SSS Number cannot exceed 10 digits.";
+    }
+
+    // Validate idhealth
+    if (!edit.value.idhealth || edit.value.idhealth.trim() === '') {
+        edit.value.idhealth = "N/A";
+    } else if (edit.value.idhealth.replace(/-/g, '').length > 12) {
+        errors.value.idhealth = "Philhealth Number cannot exceed 12 digits.";
+    }
+
+    // Validate idibig
+    if (!edit.value.idibig || edit.value.idibig.trim() === '') {
+        edit.value.idibig = "N/A";
+    } else if (edit.value.idibig.replace(/-/g, '').length > 12) {
+        errors.value.idibig = "Philhealth Number cannot exceed 12 digits.";
     }
 
     // Validate phone number
     if (!edit.value.cnumber || String(edit.value.cnumber).trim() === '') {
         edit.value.cnumber = "N/A";
     } else {
-        const phonePattern = /^\d{4}-\d{3}-\d{4}$/;
-        if (!phonePattern.test(edit.value.cnumber)) {
-            errors.value.cnumber = "Phone number must be in the format XXXX-XXX-XXXX.";
+        const phonePattern = /^[\d-]+$/;
+        if (!phonePattern.test(edit.value.cnumber) || edit.value.cnumber.length > 13) {
+            errors.value.cnumber = "Phone number must only contain numbers and hyphens, and cannot exceed 11 characters.";
         }
     }
 
-    console.log('Validation errors:', errors.value);
+    // Validate Email
+    if (!edit.value.email || String(edit.value.email).trim() === '') {
+            edit.value.email = "N/A";
+        } else {
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailPattern.test(edit.value.email)) {
+                errors.value.email = "Please enter a valid email address.";
+            }
+        }
+
+    // Validate Website
+    if (!edit.value.website || String(edit.value.website).trim() === '') {
+        edit.value.website = "N/A";
+    } else {
+        const websitePattern = /^(https?:\/\/)?(www\.)?[a-zA-Z0-9-]+\.[a-zA-Z]{2,}([\/\w .-]*)*\/?$/;
+        if (!websitePattern.test(edit.value.website)) {
+            errors.value.website = "Please enter a valid website URL.";
+        }
+    }
+
     return Object.keys(errors.value).length === 0;
 };
 
@@ -638,8 +689,6 @@ const showAlert = (icon, title, text) => {
 const handleSubmit = () => {
     if (validate()) {
         saveData();
-    } else {
-        console.log('Validation failed:', errors.value); // For debugging
     }
 };
 
