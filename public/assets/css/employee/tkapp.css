@@ -1,0 +1,113 @@
+.app_event {
+    margin-bottom: 5px;
+    background: rgba(101, 113, 255, .2);
+    color: var(--bs-body-color);
+    font-weight: 500;
+}
+
+.nav-link.cs-tab.active {
+    background-color: #40e0d0;
+}
+
+.nav-link.aa-tab.active {
+    background-color: #8a2be2;
+}
+
+.nav-link.ot-tab.active {
+    background-color: #8d6e63;
+}
+
+.nav-link.obt-tab.active {        
+    background-color: #00bbf0;
+}
+
+.nav-link.all-tab:hover {
+    background-color: var(--bs-nav-pills-link-active-bg);;
+    color: var(--bs-nav-pills-link-active-color) !important;
+}
+
+.nav-link.cs-tab:hover {
+    background-color: #40e0d0;
+    color: var(--bs-nav-pills-link-active-color) !important;
+}
+.nav-link.aa-tab:hover {
+    background-color: #8a2be2;
+    color: var(--bs-nav-pills-link-active-color) !important;
+}
+.nav-link.ot-tab:hover {
+    background-color: #8d6e63;
+    color: var(--bs-nav-pills-link-active-color) !important;
+}
+.nav-link.obt-tab:hover {
+    background-color: #00bbf0;
+    color: var(--bs-nav-pills-link-active-color) !important;
+}
+
+.row>* {
+    padding-left: 0 !important;
+}
+
+.calendar_plan{
+    margin:10px 0 20px;
+}
+.cl_plan{
+    width: 100%;
+    height: 100px;
+    background-image: linear-gradient(-222deg, #FF8494, #ffa9b7);
+    box-shadow: -2px 4px 6px 0px rgba(119, 56, 56, 0.75);
+    padding: 0.5rem;
+    color: #fff;
+}
+.cl_copy{
+    font-size:20px;
+    display: inline-block;
+}
+
+.ce_title{
+    font-size:14px;
+}
+
+.event_item{
+    display: flex;
+    align-items: center;
+    margin: 5px;
+    padding:5px;
+    cursor: pointer;
+    &:hover{
+        background-image: linear-gradient(-222deg, #FF8494, #ffa9b7);
+        .ei_Dot{
+            background-color: #fff;
+        }
+        .ei_Copy,.ei_Title{
+            color:#fff;
+        }
+    }
+}
+
+.ei_Dot,.ei_Title{
+    display:inline-block;
+}
+
+.ei_Dot{
+    border-radius:50%;
+    width:10px;
+    height: 10px;
+    box-shadow: 0px 0px 52px -18px rgba(0, 0, 0, 0.75);
+}
+.dot_active{
+    background-color: #FF8494;
+}
+
+.ei_Title{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    margin-left:10px;
+    color: var(--bs-body-color);
+}
+
+.ei_Copy{
+    font-size:12px;
+    margin-left:21px;
+}

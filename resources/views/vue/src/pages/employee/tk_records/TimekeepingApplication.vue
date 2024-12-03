@@ -1,121 +1,5 @@
 <style>
-    .app_event {
-        margin-bottom: 5px;
-        background: rgba(101, 113, 255, .2);
-        color: var(--bs-body-color);
-        font-weight: 500;
-    }
-
-    .nav-link.cs-tab.active {
-        background-color: #40e0d0;
-    }
-
-    .nav-link.aa-tab.active {
-        background-color: #8a2be2;
-    }
-
-    .nav-link.ot-tab.active {
-        background-color: #8d6e63;
-        &:hover{
-            background-color: #8d6e63;
-            color: var(--bs-nav-pills-link-active-color) !important;
-        }
-    }
-
-    .nav-link.obt-tab.active {        
-        background-color: #00bbf0;
-    }
-    
-    .nav-link.all-tab:hover {
-        background-color: var(--bs-nav-pills-link-active-bg);;
-        color: var(--bs-nav-pills-link-active-color) !important;
-    }
-    
-    .nav-link.cs-tab:hover {
-        background-color: #40e0d0;
-        color: var(--bs-nav-pills-link-active-color) !important;
-    }
-    .nav-link.aa-tab:hover {
-        background-color: #8a2be2;
-        color: var(--bs-nav-pills-link-active-color) !important;
-    }
-    .nav-link.ot-tab:hover {
-        background-color: #8d6e63;
-        color: var(--bs-nav-pills-link-active-color) !important;
-    }
-    .nav-link.obt-tab:hover {
-        background-color: #00bbf0;
-        color: var(--bs-nav-pills-link-active-color) !important;
-    }
-
-    .row>* {
-        padding-left: 0 !important;
-    }
-    
-    .calendar_plan{
-        margin:10px 0 20px;
-    }
-    .cl_plan{
-        width: 100%;
-        height: 100px;
-        background-image: linear-gradient(-222deg, #FF8494, #ffa9b7);
-        box-shadow: 0px 0px 52px -18px rgba(119, 56, 56, 0.75);
-        padding: 0.5rem;
-        color: #fff;
-    }
-    .cl_copy{
-        font-size:20px;
-        display: inline-block;
-    }
-
-    .ce_title{
-        font-size:14px;
-    }
-
-    .event_item{
-        display: flex;
-        align-items: center;
-        margin: 5px;
-        padding:5px;
-        cursor: pointer;
-        &:hover{
-            background-image: linear-gradient(-222deg, #FF8494, #ffa9b7);
-            .ei_Dot{
-                background-color: #fff;
-            }
-            .ei_Copy,.ei_Title{
-                color:#fff;
-            }
-        }
-    }
-
-    .ei_Dot,.ei_Title{
-        display:inline-block;
-    }
-
-    .ei_Dot{
-        border-radius:50%;
-        width:10px;
-        height: 10px;
-        box-shadow: 0px 0px 52px -18px rgba(0, 0, 0, 0.75);
-    }
-    .dot_active{
-        background-color: #FF8494;
-    }
-
-    .ei_Title{
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        width: 100%;
-        margin-left:10px;
-        color: var(--bs-body-color);
-    }
-
-    .ei_Copy{
-        font-size:12px;
-        margin-left:21px;
-    }
+    @import '/public/assets/css/employee/tkapp.css';
 </style>
 
 <template>
@@ -127,15 +11,12 @@
             </ol>
         </nav>
         <div class="row">
-            <div class="col-xl-3 mb-3">
-                <div class="card mb-3">
+            <div class="col-xl-3 mb-3 order-2 order-md-1">
+                <div class="card mb-3 d-none d-md-block">
                     <div class="card-body">
                         <h6 class="card-title">Select Application</h6>
-                        <div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist"
-                            aria-orientation="vertical">
-                            <a v-for="(event, index) in externalEvents" :key="index"
-                                :class="[event.class,{ active: selectedApplication === event.params }]"
-                                data-bs-toggle="pill" role="tab" @click="selectApplication(event.params)">
+                        <div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+                            <a v-for="(event, index) in externalEvents" :key="index" :class="[event.class,{ active: selectedApplication === event.params }]" data-bs-toggle="pill" role="tab" @click="selectApplication(event.params)">
                                 <span :class="event.icon"></span>
                                 {{ event.text }}
                             </a>
@@ -144,8 +25,8 @@
                 </div>
                 <div class="card">
                     <div class="card-body">
-                         <div class="text-center">
-                            <p class="fw-medium mb-2" style="font-size: 12px;">Cutoff Period 12-01-2024 - 12-31-2024</p>
+                        <div class="text-center">
+                            <p class="fw-medium mb-2" style="font-size: 13px;">Cutoff Period 12-01-2024 - 12-31-2024</p>
                         </div>
                         <div class="calendar_plan">
                             <div class="cl_plan">
@@ -178,10 +59,32 @@
             </div>
 
             <!-- Calendar -->
-            <div class="col-xl-9 mb-3">
+            <div class="col-xl-9 mb-3 order-1 order-md-2">
                 <div class="card">
                     <Loading :isVisible="isLoading" />
-                    <div class="card-body">
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-md-none d-flex justify-content-end">
+                            <div class="dropdown">
+                                <a type="button" id="dropdownMenuButton2" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    <i class="icon-lg mdi mdi-dots-horizontal"></i>
+                                </a>
+                                <div class="dropdown-menu p-3" aria-labelledby="dropdownMenuButton2" style="min-width: 290px;z-index: 900;">
+                                    <div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+                                        <a v-for="(event, index) in externalEvents" 
+                                        :key="index" 
+                                        :class="[event.class, { active: selectedApplication === event.params }]" 
+                                        data-bs-toggle="pill" 
+                                        role="tab" 
+                                        @click="selectApplication(event.params)">
+                                            <span :class="event.icon"></span>
+                                            {{ event.text }}
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Full Calendar -->
                         <FullCalendar :options="calendarOptions" />
                     </div>
                 </div>
