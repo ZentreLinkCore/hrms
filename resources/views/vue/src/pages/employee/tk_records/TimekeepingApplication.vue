@@ -16,6 +16,10 @@
 
     .nav-link.ot-tab.active {
         background-color: #8d6e63;
+        &:hover{
+            background-color: #8d6e63;
+            color: var(--bs-nav-pills-link-active-color) !important;
+        }
     }
 
     .nav-link.obt-tab.active {        
@@ -44,22 +48,73 @@
         color: var(--bs-nav-pills-link-active-color) !important;
     }
 
-    .my-card {
-        position: absolute;
-        top: -20px;
-        left: 50%; /* Horizontally center the card relative to the parent */
-        transform: translateX(-50%); /* Adjust to center it perfectly */
-        border-radius: 50%;
-        width: 50px;
-        height: 50px;
-        display: flex; /* Flexbox for inner content */
-        align-items: center; /* Center content vertically */
-        justify-content: center; /* Center content horizontally */
-        background-color: white; /* Optional: Add background for better visibility */
-        box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.2); /* Optional: Add shadow for better visualization */
-    }
     .row>* {
         padding-left: 0 !important;
+    }
+    
+    .calendar_plan{
+        margin:10px 0 20px;
+    }
+    .cl_plan{
+        width: 100%;
+        height: 100px;
+        background-image: linear-gradient(-222deg, #FF8494, #ffa9b7);
+        box-shadow: 0px 0px 52px -18px rgba(119, 56, 56, 0.75);
+        padding: 0.5rem;
+        color: #fff;
+    }
+    .cl_copy{
+        font-size:20px;
+        display: inline-block;
+    }
+
+    .ce_title{
+        font-size:14px;
+    }
+
+    .event_item{
+        display: flex;
+        align-items: center;
+        margin: 5px;
+        padding:5px;
+        cursor: pointer;
+        &:hover{
+            background-image: linear-gradient(-222deg, #FF8494, #ffa9b7);
+            .ei_Dot{
+                background-color: #fff;
+            }
+            .ei_Copy,.ei_Title{
+                color:#fff;
+            }
+        }
+    }
+
+    .ei_Dot,.ei_Title{
+        display:inline-block;
+    }
+
+    .ei_Dot{
+        border-radius:50%;
+        width:10px;
+        height: 10px;
+        box-shadow: 0px 0px 52px -18px rgba(0, 0, 0, 0.75);
+    }
+    .dot_active{
+        background-color: #FF8494;
+    }
+
+    .ei_Title{
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        margin-left:10px;
+        color: var(--bs-body-color);
+    }
+
+    .ei_Copy{
+        font-size:12px;
+        margin-left:21px;
     }
 </style>
 
@@ -76,16 +131,47 @@
                 <div class="card mb-3">
                     <div class="card-body">
                         <h6 class="card-title">Select Application</h6>
-                        <div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
-                            <a v-for="(event, index) in externalEvents" 
-                                :key="index" 
+                        <div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist"
+                            aria-orientation="vertical">
+                            <a v-for="(event, index) in externalEvents" :key="index"
                                 :class="[event.class,{ active: selectedApplication === event.params }]"
-                                data-bs-toggle="pill" 
-                                role="tab" 
-                                @click="selectApplication(event.params)">
-                                <span :class="event.icon"></span> 
+                                data-bs-toggle="pill" role="tab" @click="selectApplication(event.params)">
+                                <span :class="event.icon"></span>
                                 {{ event.text }}
                             </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-body">
+                         <div class="text-center">
+                            <p class="fw-medium mb-2" style="font-size: 12px;">Cutoff Period 12-01-2024 - 12-31-2024</p>
+                        </div>
+                        <div class="calendar_plan">
+                            <div class="cl_plan">
+                                <div class="cl_title">Today</div>
+                                <div class="cl_copy">{{ currentDate }}</div>
+                                <p class="fw-medium mt-3">On duty</p>
+                            </div>
+                        </div>
+                        <div class="calendar_events">
+                            <p class="ce_title">Applications Status</p>
+                            <div class="event_item">
+                                <div class="ei_Dot dot_active"></div>
+                                <div class="ei_Title">Change Shift <span class="badge bg-secondary fw-bolder ms-auto">4</span></div>
+                            </div>
+                            <div class="event_item">
+                                <div class="ei_Dot dot_active"></div>
+                                <div class="ei_Title">Attendance Adjustment <span class="badge bg-secondary fw-bolder ms-auto">4</span></div>
+                            </div>
+                            <div class="event_item">
+                                <div class="ei_Dot dot_active"></div>
+                                <div class="ei_Title">Overtime <span class="badge bg-secondary fw-bolder ms-auto">4</span></div>
+                            </div>
+                            <div class="event_item">
+                                <div class="ei_Dot dot_active"></div>
+                                <div class="ei_Title">Official Business Trip <span class="badge bg-secondary fw-bolder ms-auto">4</span></div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -94,70 +180,9 @@
             <!-- Calendar -->
             <div class="col-xl-9 mb-3">
                 <div class="card">
-                    <Loading :isVisible="isLoading"/>
+                    <Loading :isVisible="isLoading" />
                     <div class="card-body">
                         <FullCalendar :options="calendarOptions" />
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-xl-12">
-                <div class="card">
-                    <div class="card-body">
-                        <div class="row mt-4">
-                            <div class="col-md-3 mb-4">
-                                <div class="card border-info mx-sm-1 p-3">
-                                    <div class="card border-info shadow text-info p-3 my-card" >
-                                        <span class="mdi mdi-account-sync" aria-hidden="true"></span>
-                                    </div>
-                                    <div class="ms-1">
-                                        <div class="text-info text-center my-3"><p>Changes Shift</p></div>
-                                        <p class="text-muted fw-medium mb-2">Pending: </p>
-                                        <p class="text-muted fw-medium mb-2">Approve: </p>
-                                        <p class="text-muted fw-medium mb-2">Disapprove: </p>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-3 mb-4">
-                                <div class="card border-info mx-sm-1 p-3">
-                                    <div class="card border-info shadow text-info p-3 my-card" >
-                                        <span class="mdi mdi-account-sync" aria-hidden="true"></span>
-                                    </div>
-                                    <div class="ms-1">
-                                        <div class="text-info text-center my-3"><p>Attendance Adjustment</p></div>
-                                        <p class="text-muted fw-medium mb-2">Pending: </p>
-                                        <p class="text-muted fw-medium mb-2">Approve: </p>
-                                        <p class="text-muted fw-medium mb-2">Disapprove: </p>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-3 mb-4">
-                                <div class="card border-info mx-sm-1 p-3">
-                                    <div class="card border-info shadow text-info p-3 my-card" >
-                                        <span class="mdi mdi-account-sync" aria-hidden="true"></span>
-                                    </div>
-                                    <div class="ms-1">
-                                        <div class="text-info text-center my-3"><p>Overtime</p></div>
-                                        <p class="text-muted fw-medium mb-2">Pending: </p>
-                                        <p class="text-muted fw-medium mb-2">Approve: </p>
-                                        <p class="text-muted fw-medium mb-2">Disapprove: </p>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="card border-info mx-sm-1 p-3">
-                                    <div class="card border-info shadow text-info p-3 my-card" >
-                                        <span class="mdi mdi-account-sync" aria-hidden="true"></span>
-                                    </div>
-                                    <div class="ms-1">
-                                        <div class="text-info text-center my-3"><p>Official Business Trip</p></div>
-                                        <p class="text-muted fw-medium mb-2">Pending: </p>
-                                        <p class="text-muted fw-medium mb-2">Approve: </p>
-                                        <p class="text-muted fw-medium mb-2">Disapprove: </p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
                     </div>
                 </div>
             </div>
@@ -198,12 +223,34 @@ const route = useRoute()
 const isLoading = ref(false);
 
 const externalEvents = ref([
-    { text: "Show All Application", class: 'app_event cursor-pointer nav-link all-tab', icon: 'icon-sm mdi mdi-application-cog'},
-    { text: "Change Shift (CS)", class: 'app_event cursor-pointer nav-link cs-tab', params: 'cs', icon: 'icon-lg mdi mdi-account-sync'},
-    { text: "Attendance Adjustment (AA)", class: 'app_event cursor-pointer nav-link aa-tab', params: 'aa', icon: 'icon-lg mdi mdi-account-check'},
-    { text: "Overtime (OT)", class: 'app_event cursor-pointer nav-link ot-tab', params: 'ot', icon: 'icon-sm mdi mdi-clock-plus'},
-    { text: "Office Business Trip (OBT)", class: 'app_event cursor-pointer nav-link obt-tab', params: 'obt', icon: 'icon-sm mdi mdi-airplane-clock'},
+    { id:'1', text: "Show All Application", class: 'app_event cursor-pointer nav-link all-tab', icon: 'icon-sm mdi mdi-application-cog'},
+    { id:'2', text: "Change Shift (CS)", class: 'app_event cursor-pointer nav-link cs-tab', params: 'cs', icon: 'icon-lg mdi mdi-account-sync'},
+    { id:'3', text: "Attendance Adjustment (AA)", class: 'app_event cursor-pointer nav-link aa-tab', params: 'aa', icon: 'icon-lg mdi mdi-account-check'},
+    { id:'4', text: "Overtime (OT)", class: 'app_event cursor-pointer nav-link ot-tab', params: 'ot', icon: 'icon-sm mdi mdi-clock-plus'},
+    { id:'5', text: "Office Business Trip (OBT)", class: 'app_event cursor-pointer nav-link obt-tab', params: 'obt', icon: 'icon-sm mdi mdi-airplane-clock'},
 ]);
+
+const currentDate = ref(formatCurrentDate());
+
+function formatCurrentDate() {
+    const date = new Date();
+
+    const day = date.getDate();
+    const month = date.toLocaleString('default', { month: 'long' });
+    const year = date.getFullYear();
+
+    const ordinalSuffix = (day) => {
+        if (day > 3 && day < 21) return 'th';
+        switch (day % 10) {
+            case 1: return 'st';
+            case 2: return 'nd';
+            case 3: return 'rd';
+            default: return 'th';
+        }
+    };
+
+    return `${day}${ordinalSuffix(day)} ${month} ${year}`;
+}
 
 const selectedApplication = computed(() => route.query.application)
 const calendarEvents = ref([]);
@@ -313,6 +360,12 @@ const calendarOptions = ref({
 });
 
 const showModal = () => {
+    console.log();
+    if(!selectedApplication.value){
+        alert('Invalid application type');
+        return;
+    }
+    
     $('#applicationModal').modal('show');
 }
 
