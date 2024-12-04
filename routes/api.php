@@ -98,6 +98,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::get('/companyProfile', [CompanyProfileController::class, 'index']);
         Route::post('/uploadProfileImage', [CompanyProfileController::class, 'updateProfileImage']);
         Route::post('/updateCompanyProfile', [CompanyProfileController::class, 'updateCompanyProfile']);
+        Route::post('/addCompanyAttachment', [CompanyProfileController::class, 'addCompanyAttachment']);
 
         Route::get('/transLogs', [TranslogController::class, 'index']);
 

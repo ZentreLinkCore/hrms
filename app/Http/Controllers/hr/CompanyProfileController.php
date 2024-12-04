@@ -5,16 +5,18 @@ namespace App\Http\Controllers\hr;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\global\GlobalController;
 use App\Models\Company;
+use App\Models\CompanyAttachment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
+use Carbon\Carbon;
 
 class CompanyProfileController extends Controller
 {
     public function index(Request $request) {
         $query = DB::table('company')
-                ->select('unittype', 'employername', 'rdo', 'companyname', 'profile', 'cnumber',
+                ->select('id','unittype', 'employername', 'rdo', 'companyname', 'profile', 'cnumber',
                         'fnumber', 'email', 'idtype', 'idind', 'idsize', 'website', 'idbir',
                         'idsss', 'idibig', 'idhealth', 'addr_bldg', 'addr_street', 'addr_brgy',
                         'addr_city', 'addr_prov', 'addr_code', 'mission', 'vision')
@@ -47,11 +49,23 @@ class CompanyProfileController extends Controller
                 6 => '500-599',
                 default => 'Unknown'
             };
+
+            $attachments = DB::table('company_attachment')
+            ->where('company_id', $query->id)
+            ->get();
+
+            $attachments_object = [];
+            foreach ($attachments as $attachment) {
+                $attachments_object[$attachment->id] = $attachment;
+            }
+
+            $query->attachments = $attachments_object;
         }
 
         return response()->json([
             'company' => $query,
-            'filter' => $filter
+            'filter' => $filter,
+            'attachment' => $query->attachments
         ]);
     }
 
@@ -202,6 +216,38 @@ class CompanyProfileController extends Controller
         }
     
         return response()->json(['success' => true, 'message' => 'Company profile updated successfully'], 200);
+    }
+
+    public function addCompanyAttachment(Request $request) {
+        $createdBy = auth()->id();
+        $ipAddress = $request->ip();
+
+        $attachementID = DB::table('company_attachment')->insertGetId([
+            'company_id' => 1,
+            'doctype' => $request->input('doctype'),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $newattachment = CompanyAttachment::where('id', $attachementID)->first();
+
+        DB::table('translog')->insert([
+            'date' => Carbon::now()->toDateString(),
+            'time' => Carbon::now()->toTimeString(),
+            'module' => 'HR Access',
+            'action' => 'New statement added for Company\'s Profile, Employee\'s Handbook',
+            'oldvalue' => '',
+            'newvalue' => 'Document Type : ' . $request->input('doctype'),
+            'createdby' => $createdBy,
+            'ip_address' => $ipAddress,
+            'mac_address' => null,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Company Attachemnt added successfully.',
+            'position' => $newattachment,
+        ], 201);
     }
 
 }

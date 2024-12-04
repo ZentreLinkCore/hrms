@@ -52,13 +52,25 @@
 }
 
 .active-row {
-  background-color: #5856d1;
+  background-color: #6a9bb9;
   font-weight: bold;
 }
 
 .bottom-border {
     border-bottom: 1px solid #ccc;
     padding: 5px;
+}
+
+/* Default text style for the doctype */
+.hover-text {
+    transition: color 0.3s ease, transform 0.3s ease;
+}
+
+/* Hover effect */
+.hover-text:hover {
+    color: #4868ca75; /* Change text color on hover */
+    transform: scale(1.1); /* Slightly enlarge the text */
+    cursor: pointer; /* Change cursor to indicate interactiveness */
 }
 </style>
 
@@ -352,15 +364,33 @@
                                             </div>
                                         </div>
                                         <div class="chat-header border-bottom pb-2" v-if="currentTab === 'emp_handbook'">
+                                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                                <div class="col-md-6">
+                                                    <!-- You can add other content here if needed -->
+                                                </div>
+                                                <div>
+                                                    <button type="button" class="btn btn-outline-primary btn-icon-text" style="border: none;border-radius: 50%" data-bs-toggle="modal" data-bs-target="#addCompanyAttachment">
+                                                        <i class="icon-lg mdi mdi-plus-circle"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
                                             <div class="row">
-                                                <div v-for="(item, index) in statements" :key="index" @click="highlightRow(index)" class="col-xl-3 col-sm-6 mb-4">
+                                                <div v-for="(at, index) in attachment" :key="at.company_id" @click="highlightRow(index)" class="col-xl-3 col-sm-6 mb-4">
                                                     <div class="card">
                                                         <div class="card-body d-flex flex-column justify-content-center align-items-center" style="height: 190px; border-radius: 6px;" :class="{ 'active-row': activeRow === index }">
-                                                            <div class="text-center mb-3">
-                                                                {{ item.title }}
+                                                            <div class="text-center mb-3 hover-text">
+                                                                {{ at.doctype }}
                                                             </div>
-                                                            <div>
-                                                                <input class="form-control file-input-small" type="file" id="formFile" />
+                                                            <div style="display: flex;">
+                                                                <a class="action-button edit" href="javascript:;" title="Edit">
+                                                                    <i class="mdi mdi-upload"></i>
+                                                                </a>
+                                                                <a class="action-button delete" href="javascript:;" title="Delete">
+                                                                    <i class="mdi mdi-file-pdf-box"></i>
+                                                                </a>
+                                                                <a class="action-button delete" href="javascript:;" title="Delete">
+                                                                    <i class="mdi mdi-delete"></i>
+                                                                </a>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -380,14 +410,52 @@
             </div>
         </div>
     </div>
+
+    <!-- Add Modal -->
+    <div class="modal fade" id="addCompanyAttachment" tabindex="-1" aria-labelledby="addCompanyAttachmentLabel" aria-hidden="true">
+        <div class="modal-dialog draggable-header">
+            <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addCompanyAttachmentLabel">Create Statement</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+            </div>
+            <div class="modal-body">
+                <form @submit.prevent="handleAttachment">
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="mb-3" style="text-align: center;">
+                                <input type="text"
+                                    class="form-control"
+                                    v-model="add.doctype"
+                                    :placeholder="'Enter Document Type'"
+                                />
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary btn-icon-text btn-danger" data-bs-dismiss="modal">
+                    <i class="mdi mdi-cancel"></i>
+                    Cancel
+                </button>
+                <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="handleAttachment">
+                    <i class="mdi mdi-plus-thick"></i>
+                    Add
+                </button>
+            </div>
+            </div>
+        </div>
+    </div>
 </template>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/boxicons/2.1.0/css/boxicons.min.css" integrity="sha512-pVCM5+SN2+qwj36KonHToF2p1oIvoU3bsqxphdOIWMYmgr4ZqD3t5DjKvvetKhXGc/ZG5REYTT6ltKfExEei/Q==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
 <script setup>
-import { onMounted, ref, computed } from "vue";
+import { onMounted, ref, computed, getCurrentInstance } from "vue";
 
 const data = ref([]);
+const attachment = ref({});
 const isLoading = ref(false);
 const isUploading = ref(false);
 
@@ -397,6 +465,12 @@ const isEditingProfile = ref(false);
 const isSaved = ref(false);
 
 const currentTab = ref('contact_gov');
+const isDisabled = ref({
+    'contact_gov': true,
+    'address': true,
+    'mission_vision': true,
+    'emp_handbook': true,
+})
 
 const filterOptions = ref({
     industry : [],
@@ -404,16 +478,14 @@ const filterOptions = ref({
 
 const edit = ref({});
 
+const add = ref({
+    doctype : '',
+});
+
 const errors = ref({});
 const originalData = ref({});
 
 const activeRow = ref(null);
-const statements = ref([
-  { title: "Code of Conduct Cover" },
-  { title: "Acknowledgement" },
-  { title: "Code of Discipline Part 1" },
-  { title: "Code of Discipline Part 2" },
-]);
 
 const highlightRow = (index) => {
   activeRow.value = index;
@@ -424,6 +496,7 @@ async function fetchCompany(params = {}) {
     try {
         const res = await axios.get("api/hr/companyProfile", { params });
         data.value = res.data.company;
+        attachment.value = res.data.attachment;
         edit.value = { ...data.value };
         originalData.value = { ...data.value };
         filterOptions.value = res.data.filter;
@@ -436,6 +509,14 @@ async function fetchCompany(params = {}) {
 
 onMounted(async () => {
     fetchCompany();
+    
+    const instance = getCurrentInstance();
+    const makeDraggable = instance.appContext.config.globalProperties.$makeDraggable;
+    const addModal = document.getElementById('addCompanyAttachment');
+    
+    if (addModal) {
+        makeDraggable(addModal);
+    }
 });
 
 const formatTIN = (tin) => {
@@ -640,7 +721,7 @@ const saveProfile = () => {
 const changeTab = (tab) => {
     currentTab.value = tab;
     isDisabled.value[tab] = true;
-    error.value = {};
+    errors.value = {};
 }
 
 function toggleEdit() {
@@ -689,6 +770,36 @@ const showAlert = (icon, title, text) => {
 const handleSubmit = () => {
     if (validate()) {
         saveData();
+    }
+};
+
+const handleAttachment = async () => {
+    const fields = ['doctype'];
+    errors.value = Object.fromEntries(fields.map(f => [f, '']));
+
+    const valid = fields.every(field => {
+        if (!add.value[field]) errors.value[field] = `${field.charAt(0).toUpperCase() + field.slice(1)} is required.`;
+        return !!add.value[field];
+    });
+
+    if (!valid) {
+        showAlert('error', 'Validation Error', Object.values(errors.value).filter(Boolean).join('\n'));
+        return;
+    }
+
+    try {
+        const { data } = await axios.post("api/hr/addCompanyAttachment", add.value);
+        if (data.success) {
+            add.value = { doctype: '',
+                        };
+            await fetchCompany();
+            $("#addCompanyAttachment").modal("hide");
+            showAlert('success', 'Success!', data.message);
+        } else {
+            showAlert('error', 'Error!', data.message);
+        }
+    } catch (error) {
+        showAlert('error', error.response?.status === 422 ? 'Validation Error' : error.response ? 'Server Error' : 'Network Error', error.response?.data?.message || 'An error occurred while adding the position. Please try again.');
     }
 };
 

@@ -2172,6 +2172,7 @@ async function fetchEmployeeDetails(pages = {}){
         edit.value = res.data.employee;
         edit.value.salary = res.data.employee.salary.replace(/./g, '•');
         background.value = res.data.background;
+        console.log(background.value);
         allowances.value = res.data.allowances;
         leaves.value = res.data.leaves;
         attachments.value = res.data.attachments;
