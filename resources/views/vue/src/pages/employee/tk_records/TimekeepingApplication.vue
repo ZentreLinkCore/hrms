@@ -1,5 +1,68 @@
 <style>
     @import '/public/assets/css/employee/tkapp.css';
+    .modal-content {
+        border: 3px solid #40e0d0;
+        border-radius: 10px;
+    }
+    
+    .modal-content .modal-header {
+        background-color: #40e0d0;
+        color: #fff;
+        border: none;
+    }
+    
+    .modal-content .modal-header h5 {
+        font-size: 20px;
+    }
+    
+    .modal-content .modal-body {
+        background-color: #fff;
+    }
+    
+    .modal-content .modal-footer {
+        background-color: #40e0d0;
+        border: none;
+        padding: 20px 50px;
+    }
+    
+    .modal-content .close {
+        color: #40e0d0;
+        background: #fff;
+        font-size: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        width: 40px;
+        height: 40px;
+        border: 3px solid #40e0d0;
+        box-shadow: -2px 2px 6px 0px rgba(0, 0, 0, 0.2);
+        border-radius: 50%;
+        position: absolute;
+        top: -10px;
+        right: -10px;
+        z-index: 1;
+        transition: all 0.3s;
+        line-height: normal;
+        padding: 0;
+    }
+
+    button.close {
+        padding: 0;
+        cursor: pointer;
+        background: none;
+        border: none;
+    }
+    
+    .mx-icon-calendar, .mx-icon-clear {
+        color: rgba(70, 70, 70, 70) !important;   
+    }
+    
+    .btn-success {
+        padding: 0 10px; 
+        margin: 0;
+        border-radius: 0;
+    }
 </style>
 
 <template>
@@ -10,7 +73,7 @@
                 <li class="breadcrumb-item active" aria-current="page">Timekeeping Application</li>
             </ol>
         </nav>
-        <div class="row">
+        <div class="row spacing">
             <div class="col-xl-3 mb-3 order-2 order-md-1">
                 <div class="card mb-3 d-none d-md-block">
                     <div class="card-body">
@@ -91,21 +154,44 @@
             </div>
         </div>
 
-        <div class="modal fade" id="applicationModal" tabindex="-1">
+        <div class="modal fade" id="applicationModal" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
                     <div class="modal-header">
-                        <h5 class="modal-title">Application</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                        <h5 class="modal-title">Apply Change Shift</h5>
                     </div>
                     <div class="modal-body">
-
+                        <div class="row">
+                            <div class="col-6">
+                                <v-date-picker style="width: 100% !important;"
+                                    format="YYYY-MM-DD"
+                                    valueType="format"
+                                    placeholder="Date From"
+                                    inputClass="form-control inline-bottom"
+                                />  
+                            </div>
+                            <div class="col-6">
+                                <v-date-picker style="width: 100% !important;"
+                                    format="YYYY-MM-DD"
+                                    valueType="format"
+                                    placeholder="Date To"
+                                    inputClass="form-control inline-bottom"
+                                />  
+                            </div>
+                            <div class="col-12 mt-3 d-flex justify-content-between">
+                                <button class="btn btn-success">Reset</button>
+                                <button class="btn btn-success">Generate</button>
+                            </div>
+                            <div class="col-12 mt-3">
+                                <span class="text-black-50">Remarks</span>
+                                <textarea class="form-control" style="background-color: #fff; border-color: #7987a166; color: #00000080;" rows="3"></textarea>
+                            </div>
+                        </div>
                     </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-primary btn-icon-text">
-                            Submit
-                        </button>
-                    </div>
+                    <div class="modal-footer"></div>    
                 </div>
             </div>
         </div>
