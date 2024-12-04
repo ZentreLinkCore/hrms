@@ -1,5 +1,9 @@
 <style>
     @import '/public/assets/css/employee/tkapp.css';
+    .modal-dialog {
+        max-width: 600px;
+    }
+
     .modal-content {
         border: 3px solid #40e0d0;
         border-radius: 10px;
@@ -22,7 +26,6 @@
     .modal-content .modal-footer {
         background-color: #40e0d0;
         border: none;
-        padding: 20px 50px;
     }
     
     .modal-content .close {
@@ -57,11 +60,68 @@
     .mx-icon-calendar, .mx-icon-clear {
         color: rgba(70, 70, 70, 70) !important;   
     }
-    
-    .btn-success {
-        padding: 0 10px; 
-        margin: 0;
-        border-radius: 0;
+
+    @keyframes clickEffect {
+        0% {
+            transform: scale(1);
+        }
+        50% {
+            transform: scale(0.9);
+        }
+        100% {
+            transform: scale(1);
+        }
+    }
+
+    .button-cs {
+        display: inline-block;
+        background: #66d1d1;
+        color: #fff;
+        text-transform: uppercase;
+        padding: 5px 20px;
+        border: none;
+        border-bottom: 2px solid #00baba;
+        border-radius: 5px;
+        box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.4);
+        -webkit-transition: all ease-in-out 300ms;
+        transition: all ease-in-out 300ms;
+    }
+    .button-cs:active {
+        background: #4ca6a6;
+    }
+
+    .button-aa {
+        display: inline-block;
+        background: #8a2be2;
+        color: #fff;
+        text-transform: uppercase;
+        padding: 5px 20px;
+        border: none;
+        border-bottom: 2px solid #6e0cc8;
+        border-radius: 5px;
+        box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.4);
+        -webkit-transition: all ease-in-out 300ms;
+        transition: all ease-in-out 300ms;
+    }
+    .button-aa:active {
+        background: #6e0cc8;
+    }
+
+    .button-submit {
+        display: inline-block;
+        background: #ff8000;
+        color: #fff;
+        text-transform: uppercase;
+        padding: 5px 20px;
+        border: none;
+        border-bottom: 2px solid #c86500;
+        border-radius: 5px;
+        box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.4);
+        -webkit-transition: all ease-in-out 300ms;
+        transition: all ease-in-out 300ms;
+    }
+    .button-submit:active {
+        background: #df7100;
     }
 </style>
 
@@ -154,7 +214,7 @@
             </div>
         </div>
 
-        <div class="modal fade" id="applicationModal" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+        <div class="modal fade" id="changeShiftModal" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
@@ -182,8 +242,28 @@
                                 />  
                             </div>
                             <div class="col-12 mt-3 d-flex justify-content-between">
-                                <button class="btn btn-success">Reset</button>
-                                <button class="btn btn-success">Generate</button>
+                                <button type="button" class="button-cs" @click="resetGeneratedData">Reset</button>
+                                <button type="button" class="button-cs" @click="generateData(cs)">Generate</button>
+                            </div>
+                            <div class="col-12" v-if="showGeneratedData">
+                                <div class="table-responsive w-100 mt-3">
+                                    <table class="table table-bordered">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-center">Date</th>
+                                                <th class="text-center">Shift</th>
+                                                <th class="text-center">Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="table-group-divider">
+                                            <tr>
+                                                <td>2024-12-04</td>
+                                                <td>AD 8:00AM - 6:00PM</td>
+                                                <td>AD 8:00AM - 6:00PM</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                             <div class="col-12 mt-3">
                                 <span class="text-black-50">Remarks</span>
@@ -191,7 +271,83 @@
                             </div>
                         </div>
                     </div>
-                    <div class="modal-footer"></div>    
+                    <div class="modal-footer">
+                        <button type="button" class="button-submit">Submit</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="attendanceAdjustmentModal" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content" style="border: 3px solid #8a2be2;">
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close" style="color: #8a2be2; border: 3px solid #8a2be2;">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                    <div class="modal-header" style="background-color: #8a2be2;">
+                        <h5 class="modal-title">Apply Attendance Adjustment</h5>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-6">
+                                <v-date-picker style="width: 100% !important;"
+                                    format="YYYY-MM-DD"
+                                    valueType="format"
+                                    placeholder="Date From"
+                                    inputClass="form-control inline-bottom"
+                                />  
+                            </div>
+                            <div class="col-6">
+                                <v-date-picker style="width: 100% !important;"
+                                    format="YYYY-MM-DD"
+                                    valueType="format"
+                                    placeholder="Date To"
+                                    inputClass="form-control inline-bottom"
+                                />  
+                            </div>
+                            <div class="col-12 mt-3 d-flex justify-content-between">
+                                <button type="button" class="button-aa" @click="resetGeneratedData">Reset</button>
+                                <button type="button" class="button-aa" @click="generateData(cs)">Generate</button>
+                            </div>
+                            <div class="col-12" v-if="showGeneratedData">
+                                <div class="table-responsive w-100 mt-3">
+                                    <table class="table table-bordered">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-center">Date</th>
+                                                <th class="text-center">Shift</th>
+                                                <th class="text-center">In</th>
+                                                <th class="text-center">Out</th>
+                                                <th class="text-center">Hours</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="table-group-divider">
+                                            <tr>
+                                                <td>2024-12-04</td>
+                                                <td>AD 8:00AM - 6:00PM</td>
+                                                <td>11:50 PM</td>
+                                                <td>11:50 PM</td>
+                                                <td>8.00</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="col-12 mt-3">
+                                <span class="text-black-50">Remarks</span>
+                                <textarea class="form-control" style="background-color: #fff; border-color: #7987a166; color: #00000080;" rows="3"></textarea>
+                            </div>
+                            <div class="col-12 mt-3">
+                                <div class="form-group">
+                                    <label class="form-label">File</label>
+                                    <input class="form-control" type="file" id="formFile">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer" style="background-color: #8a2be2;">
+                        <button type="button" class="button-submit">Submit</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -349,13 +505,19 @@ const calendarOptions = ref({
 });
 
 const showModal = () => {
-    console.log();
+    console.log(selectedApplication.value);
     if(!selectedApplication.value){
         alert('Invalid application type');
         return;
     }
     
-    $('#applicationModal').modal('show');
+    if(selectedApplication.value == 'cs'){
+        $('#changeShiftModal').modal('show');
+    }
+
+    if(selectedApplication.value == 'aa'){
+        $('#attendanceAdjustmentModal').modal('show');
+    }
 }
 
 const selectApplication = async (type) => {
@@ -364,6 +526,15 @@ const selectApplication = async (type) => {
         query: { application: type }
     });
     getShiftSchedule();
+}
+
+const showGeneratedData = ref(false);
+const generateData = (type) => {
+    showGeneratedData.value = true;
+}
+
+const resetGeneratedData = () => {
+    showGeneratedData.value = false;
 }
 
 onMounted(() => {
