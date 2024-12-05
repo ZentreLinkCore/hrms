@@ -142,7 +142,7 @@
     .table tbody td {
         background-color: #fff;
         color: rgba(0, 0, 0, .5);
-        text-align: center;
+        /* text-align: center; */
         vertical-align: middle;
         padding: 8px;
     }
@@ -153,10 +153,18 @@
         border-radius: 0;
         color: rgba(0, 0, 0, .5);
     }
+
+    .loader-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 50px;
+    }
 </style>
 
 <template>
     <div class="page-content">
+        <Toast />
         <nav class="page-breadcrumb">
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="#">Pages</a></li>
@@ -238,7 +246,7 @@
                         </div>
 
                         <!-- Full Calendar -->
-                        <FullCalendar :options="calendarOptions" />
+                        <FullCalendar :options="calendarOptions"  ref="calendarRef"/>
                     </div>
                 </div>
             </div>
@@ -257,6 +265,7 @@
                         <div class="row">
                             <div class="col-6">
                                 <v-date-picker style="width: 100% !important;"
+                                    v-model:value="selectedDate.startDate"
                                     format="YYYY-MM-DD"
                                     valueType="format"
                                     placeholder="Date From"
@@ -265,6 +274,7 @@
                             </div>
                             <div class="col-6">
                                 <v-date-picker style="width: 100% !important;"
+                                    v-model:value="selectedDate.endDate"
                                     format="YYYY-MM-DD"
                                     valueType="format"
                                     placeholder="Date To"
@@ -273,25 +283,32 @@
                             </div>
                             <div class="col-12 mt-3 d-flex justify-content-between">
                                 <button type="button" class="button-cs" @click="resetGeneratedData">Reset</button>
-                                <button type="button" class="button-cs" @click="generateData(cs)">Generate</button>
+                                <button type="button" class="button-cs" @click="generateSchedule(selectedDate)">Generate</button>
                             </div>
                             <div class="col-12" v-if="showGeneratedData">
                                 <div class="table-responsive w-100 mt-3">
-                                    <table class="table table-bordered">
+                                    <table class="table">
                                         <thead class="head-cs">
                                             <tr>
-                                                <th class="text-center">Date</th>
-                                                <th class="text-center">Shift</th>
-                                                <th class="text-center">Action</th>
+                                                <th>Date</th>
+                                                <th>Shift</th>
+                                                <th>Action</th>
                                             </tr>
                                         </thead>
                                         <tbody class="table-group-divider">
-                                            <tr>
-                                                <td>2024-12-04</td>
-                                                <td>AD 8:00AM - 6:00PM</td>
+                                            <tr v-if="isSmallSpinner">
+                                                <td colspan="3">
+                                                    <div class="loader-container">
+                                                        <SmallSpinner :isVisible="isSmallSpinner" />
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            <tr v-else v-for="(cs, index) in generated_events" :key="index">
+                                                <td>{{ cs.start }}</td>
+                                                <td>{{ cs.title }}</td>
                                                 <td>
-                                                    <select class="form-control select-inline">
-                                                        <option value="" selected>Select Shift</option>
+                                                    <select class="form-control select-inline" v-model="cs.newshift">
+                                                        <option value="" disabled>Select Shift</option>
                                                         <option v-for="(data, index) in option.shift" :key="index" :value="data.value">{{ data.label }}</option>
                                                     </select>
                                                 </td>
@@ -302,12 +319,12 @@
                             </div>
                             <div class="col-12 mt-3">
                                 <span class="text-black-50">Remarks</span>
-                                <textarea class="form-control" style="background-color: #fff; border-color: #7987a166; color: #00000080;" rows="3"></textarea>
+                                <textarea class="form-control" v-model="generated_events.remarks" style="background-color: #fff; border-color: #7987a166; color: #00000080;" rows="3"></textarea>
                             </div>
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="button-submit">Submit</button>
+                        <button type="button" class="button-submit" @click="submitApplication()">Submit</button>
                     </div>
                 </div>
             </div>
@@ -326,6 +343,7 @@
                         <div class="row">
                             <div class="col-6">
                                 <v-date-picker style="width: 100% !important;"
+                                    v-model:value="selectedDate.startDate"
                                     format="YYYY-MM-DD"
                                     valueType="format"
                                     placeholder="Date From"
@@ -334,6 +352,7 @@
                             </div>
                             <div class="col-6">
                                 <v-date-picker style="width: 100% !important;"
+                                    v-model:value="selectedDate.endDate"
                                     format="YYYY-MM-DD"
                                     valueType="format"
                                     placeholder="Date To"
@@ -342,7 +361,7 @@
                             </div>
                             <div class="col-12 mt-3 d-flex justify-content-between">
                                 <button type="button" class="button-aa" @click="resetGeneratedData">Reset</button>
-                                <button type="button" class="button-aa" @click="generateData(cs)">Generate</button>
+                                <button type="button" class="button-aa" @click="generateSchedule(generateSchedule)">Generate</button>
                             </div>
                             <div class="col-12" v-if="showGeneratedData">
                                 <div class="table-responsive mt-3"> 
@@ -412,6 +431,10 @@ import timeGridPlugin from "@fullcalendar/timegrid";
 import listPlugin from "@fullcalendar/list";
 import interactionPlugin, { Draggable } from "@fullcalendar/interaction";
 import { useRouter, useRoute } from 'vue-router'
+import SmallSpinner from "@/src/components/Preloader/SmallSpinner.vue";
+import { useToast } from "primevue/usetoast";
+
+const toast = useToast();
 
 const router = useRouter()
 const route = useRoute()
@@ -470,22 +493,11 @@ const getShiftSchedule = async () => {
     });
 }
 
-const showModal = (info) => {
-    console.log(info);
-    if(!selectedApplication.value){
-        alert('Invalid application type');
-        return;
-    }
-    
-    if(selectedApplication.value == 'cs'){
-        $('#changeShiftModal').modal('show');
-    }
-
-    if(selectedApplication.value == 'aa'){
-        $('#attendanceAdjustmentModal').modal('show');
-    }
-}
-
+const selectedDate = ref({
+    startDate: null,
+    endDate: null
+});
+const calendarRef = ref(null);
 const calendarOptions = ref({
     plugins: [dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin],
     initialView: "dayGridMonth",
@@ -496,7 +508,6 @@ const calendarOptions = ref({
         left: "title",
         right: "prev,today,next",
     },
-    select: showModal,
     dayMaxEvents: 2,
     events: [],
     eventSources: [],
@@ -530,7 +541,23 @@ const calendarOptions = ref({
         return { html: `<div class="fc-event-title fc-sticky">${arg.event.title}</div>` };
     },
     dateClick(info) {
-        showModal();
+        if(selectedApplication.value == 'cs'){
+            selectedDate.value = { startDate: info.dateStr, endDate: info.dateStr };
+            $('#changeShiftModal').modal('show');
+        }
+    },
+    select(info){
+        if(selectedApplication.value == 'aa'){
+            const startDate = info.startStr;
+            const endDate = new Date(info.end);
+
+            selectedDate.value = { 
+                startDate: startDate, 
+                endDate: endDate.toISOString().split("T")[0]
+            };
+
+            $('#attendanceAdjustmentModal').modal('show');
+        }
     },
     eventMouseEnter(info) {
         const tooltip = document.createElement("div");
@@ -583,12 +610,49 @@ const selectApplication = async (type) => {
 }
 
 const showGeneratedData = ref(false);
-const generateData = (type) => {
+const generated_events = ref([]);
+const isSmallSpinner = ref(false);
+const generateSchedule = (date) => {
     showGeneratedData.value = true;
+    isSmallSpinner.value = true;
+
+    const params = {
+        'type' : selectedApplication.value,
+        'date' : date,
+    }
+
+    axios.post("api/employee/generate_schedule", params).then((res) => {
+        if(res.data.type == 'cs'){
+            generated_events.value = res.data.generated_events;
+            isSmallSpinner.value = false;
+        }
+    });
 }
 
 const resetGeneratedData = () => {
     showGeneratedData.value = false;
+}
+
+const submitApplication = async () => {
+    $('#changeShiftModal').modal('hide');
+    isLoading.value = true;
+
+    const params = {
+        'type' : selectedApplication.value,
+        'data' : generated_events.value,
+        'remarks' : generated_events.value.remarks,
+    }
+    axios.post("api/employee/submit_application", params).then((res) => {
+        getShiftSchedule().then(() => {
+            isLoading.value = false;
+            toast.add({ 
+                severity: 'success', 
+                summary: 'Success Message', 
+                detail: res.data.message, 
+                life: 3000 
+            });
+        })
+    });
 }
 
 onMounted(() => {

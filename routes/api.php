@@ -38,6 +38,9 @@ Route::middleware(['auth:sanctum'])->group(function () {
     //Employee Controllers
     Route::prefix('employee')->group(function(){
         Route::get('/shift_schedule', [TKApplicationController::class, 'index']);
+
+        Route::post('/generate_schedule', [TKApplicationController::class, 'generate_schedule']);
+        Route::post('/submit_application', [TKApplicationController::class, 'submit_application']);
     });
 
     //HR Controllers
