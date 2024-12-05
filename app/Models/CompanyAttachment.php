@@ -9,7 +9,7 @@ class CompanyAttachment extends Model
 {
     use HasFactory;
 
-    protected $table = 'company_attachment';
+    protected $table = 'employee_handbook';
 
     protected $fillable = [
         'company_id',

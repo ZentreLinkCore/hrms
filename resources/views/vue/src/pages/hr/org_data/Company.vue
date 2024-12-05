@@ -1,4 +1,6 @@
 <style scoped>
+@import '/public/assets/css/hr/action_button.css';
+
 .modal-content {
     margin-top: 150px;
 }
@@ -52,7 +54,7 @@
 }
 
 .active-row {
-  background-color: #6a9bb9;
+  background-color: #16024957;
   font-weight: bold;
 }
 
@@ -61,16 +63,15 @@
     padding: 5px;
 }
 
-/* Default text style for the doctype */
 .hover-text {
     transition: color 0.3s ease, transform 0.3s ease;
 }
 
-/* Hover effect */
+
 .hover-text:hover {
-    color: #4868ca75; /* Change text color on hover */
-    transform: scale(1.1); /* Slightly enlarge the text */
-    cursor: pointer; /* Change cursor to indicate interactiveness */
+    color: #474f59d7;
+    transform: scale(1.2);
+    cursor: pointer;
 }
 </style>
 
@@ -376,19 +377,20 @@
                                             </div>
                                             <div class="row">
                                                 <div v-for="(at, index) in attachment" :key="at.company_id" @click="highlightRow(index)" class="col-xl-3 col-sm-6 mb-4">
-                                                    <div class="card">
+                                                    <div class="card action-buttons" style="background-color: #6d6baf17;">
                                                         <div class="card-body d-flex flex-column justify-content-center align-items-center" style="height: 190px; border-radius: 6px;" :class="{ 'active-row': activeRow === index }">
                                                             <div class="text-center mb-3 hover-text">
                                                                 {{ at.doctype }}
                                                             </div>
                                                             <div style="display: flex;">
-                                                                <a class="action-button edit" href="javascript:;" title="Edit">
-                                                                    <i class="mdi mdi-upload"></i>
-                                                                </a>
-                                                                <a class="action-button delete" href="javascript:;" title="Delete">
+                                                                <label class="action-button upload" title="Upload">
+                                                                    <i class="mdi mdi-upload" style="font-size: 24px;"></i>
+                                                                    <input type="file" @change="uploadFile(at.id, $event)" style="display: none;">
+                                                                </label>
+                                                                <a class="action-button pdf" href="javascript:;" title="View PDF">
                                                                     <i class="mdi mdi-file-pdf-box"></i>
                                                                 </a>
-                                                                <a class="action-button delete" href="javascript:;" title="Delete">
+                                                                <a class="action-button delete" href="javascript:;" title="Delete" @click="deleteAttachment(at)">
                                                                     <i class="mdi mdi-delete"></i>
                                                                 </a>
                                                             </div>
@@ -801,6 +803,68 @@ const handleAttachment = async () => {
     } catch (error) {
         showAlert('error', error.response?.status === 422 ? 'Validation Error' : error.response ? 'Server Error' : 'Network Error', error.response?.data?.message || 'An error occurred while adding the position. Please try again.');
     }
+};
+
+const deleteAttachment = async (attachment) => {
+    const confirmDelete = await Swal.fire({
+        title: 'Are you sure?',
+        text: `You want to delete the attachment for company employee's handbook?`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes, delete it!'
+    });
+
+    if (confirmDelete.isConfirmed) {
+        try {
+            const response = await axios.post('/api/hr/deleteAttachment', {
+                id: attachment.id,
+                attachment: attachment.doctype
+            });
+
+            if (response.data.success) {
+                await fetchCompany();
+                showAlert('success', 'Deleted!', response.data.message);
+            } else {
+                showAlert('error', 'Error!', response.data.message);
+            }
+        } catch (error) {
+            console.error('Error deleting position:', error);
+            showAlert('error', 'Error', 'An error occurred while deleting the attachment.');
+        }
+    }
+};
+
+const uploadFile = async (companyId, event) => {
+  const file = event.target.files[0];
+  if (!file) {
+    alert("No file selected");
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("company_id", companyId);
+
+  try {
+    const response = await axios.post("/api/hr/uploadAttachment", formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    });
+
+    if (response.data.success) {
+      alert("File uploaded successfully");
+      // Optionally refresh the attachment data
+      await fetchCompany();
+    } else {
+      alert(response.data.message || "Failed to upload file");
+    }
+  } catch (error) {
+    console.error("Error uploading file:", error);
+    alert("An error occurred while uploading the file");
+  }
 };
 
 </script>

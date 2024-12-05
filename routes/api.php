@@ -99,6 +99,8 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/uploadProfileImage', [CompanyProfileController::class, 'updateProfileImage']);
         Route::post('/updateCompanyProfile', [CompanyProfileController::class, 'updateCompanyProfile']);
         Route::post('/addCompanyAttachment', [CompanyProfileController::class, 'addCompanyAttachment']);
+        Route::post('/deleteAttachment', [CompanyProfileController::class, 'deleteAttachment']);
+        Route::post('/uploadAttachment', [CompanyProfileController::class, 'uploadAttachment']);
 
         Route::get('/transLogs', [TranslogController::class, 'index']);
 

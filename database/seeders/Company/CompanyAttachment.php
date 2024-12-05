@@ -13,7 +13,7 @@ class CompanyAttachment extends Seeder
      */
     public function run(): void
     {
-        DB::table('company_attachment')->insert([
+        DB::table('employee_handbook')->insert([
             [
                 'company_id' => 1,
                 'doctype' => 'Code of Conduct Cover',

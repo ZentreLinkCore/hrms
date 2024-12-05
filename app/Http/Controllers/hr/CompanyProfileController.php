@@ -50,7 +50,7 @@ class CompanyProfileController extends Controller
                 default => 'Unknown'
             };
 
-            $attachments = DB::table('company_attachment')
+            $attachments = DB::table('employee_handbook')
             ->where('company_id', $query->id)
             ->get();
 
@@ -222,7 +222,7 @@ class CompanyProfileController extends Controller
         $createdBy = auth()->id();
         $ipAddress = $request->ip();
 
-        $attachementID = DB::table('company_attachment')->insertGetId([
+        $attachementID = DB::table('employee_handbook')->insertGetId([
             'company_id' => 1,
             'doctype' => $request->input('doctype'),
             'created_at' => now(),
@@ -248,6 +248,85 @@ class CompanyProfileController extends Controller
             'message' => 'Company Attachemnt added successfully.',
             'position' => $newattachment,
         ], 201);
+    }
+
+    public function deleteAttachment(Request $request) {
+        $createdBy = auth()->id();
+        $ipAddress = $request->ip();
+
+        $deleted = DB::table('employee_handbook')->where('id', $request->id)->delete();
+
+        DB::table('translog')->insert([
+            'date' => now()->toDateString(),
+            'time' => now()->toTimeString(),
+            'module' => 'HR Access',
+            'action' => 'Company Employee Handbook Attachment "' . $request->input('attachment') . '" Deleted.',
+            'oldvalue' => '',
+            'newvalue' => '',
+            'createdby' => $createdBy,
+            'ip_address' => $ipAddress,
+            'mac_address' => '',
+        ]);
+
+        if ($deleted) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Employee handbook attachment deleted successfully.',
+            ]);
+        }
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Employee handbook attachment not found or could not be deleted.',
+        ], 404);
+    }
+
+    public function uploadAttachment(Request $request) {
+        // Validate the uploaded file
+        $request->validate([
+            'attachment' => 'required|file|mimes:pdf|max:2048', // Adjust the validation rules as needed
+        ]);
+    
+        $createdBy = auth()->id();
+        $ipAddress = $request->ip();
+    
+        if ($request->hasFile('attachment')) {
+            $file = $request->file('attachment');
+            $originalFilename = $file->getClientOriginalName();
+            $path = 'assets/documents/attachments/'; // Define the path where you want to store the file
+    
+            // Move the file to the specified path
+            $file->move(public_path($path), $originalFilename);
+    
+            // Insert the attachment record into the database
+            $attachmentID = DB::table('employee_handbook')->insertGetId([
+                'company_id' => 1, // Adjust this as necessary
+                'attachment' => $originalFilename, // Store the filename in the 'attachment' field
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+    
+            // Log the action
+            DB::table('translog')->insert([
+                'date' => now()->toDateString(),
+                'time' => now()->toTimeString(),
+                'module' => 'HR Access',
+                'action' => 'New attachment uploaded for Company\'s Profile, Employee\'s Handbook',
+                'oldvalue' => '',
+                'newvalue' => 'Document Type: ' . $originalFilename,
+                'createdby' => $createdBy,
+                'ip_address' => $ipAddress,
+                'mac_address' => null,
+            ]);
+    
+            return response()->json([
+                'success' => true,
+                'message' => 'Attachment uploaded successfully.',
+                'attachment_id' => $attachmentID,
+            ], 201);
+        }
+    
+        return response()->json(['success' => false, 'message' => 'No file uploaded'], 400);
     }
 
 }
