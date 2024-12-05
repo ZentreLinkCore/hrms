@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use App\Models\AppAdjustment;
 use App\Models\AppChangeShift;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\global\GlobalController;
 use App\Models\AppOfficialBusinessTrip;
 use App\Models\AppOvertime;
 use Illuminate\Support\Facades\Auth;
@@ -77,9 +78,16 @@ class TKApplicationController extends Controller
             ];
         }, $dateArray);
         
+        $shift = GlobalController::getFilterShift();
+        
+        $options = array(
+            'shift' => $shift,
+        );
+        
         $data = array(
             'schedule' => $calendar ?? [],
             'application' => $this->getApplication($request->application),
+            'options' => $options,
         );
 
         return response()->json($data);

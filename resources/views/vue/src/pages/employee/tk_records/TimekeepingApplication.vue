@@ -123,6 +123,36 @@
     .button-submit:active {
         background: #df7100;
     }
+    
+    .table {
+        --bs-table-border-color: #e9ecef;
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .table .head-cs th {
+        background-color: #40e0d0;
+        color: #fff;
+    }
+    
+    .table .head-aa th {
+        background-color: #8a2be2;
+        color: #fff;
+    }
+    .table tbody td {
+        background-color: #fff;
+        color: rgba(0, 0, 0, .5);
+        text-align: center;
+        vertical-align: middle;
+        padding: 8px;
+    }
+    
+    .select-inline {
+        border: none;
+        border-bottom: 1px solid #ccc;
+        border-radius: 0;
+        color: rgba(0, 0, 0, .5);
+    }
 </style>
 
 <template>
@@ -248,7 +278,7 @@
                             <div class="col-12" v-if="showGeneratedData">
                                 <div class="table-responsive w-100 mt-3">
                                     <table class="table table-bordered">
-                                        <thead>
+                                        <thead class="head-cs">
                                             <tr>
                                                 <th class="text-center">Date</th>
                                                 <th class="text-center">Shift</th>
@@ -259,7 +289,12 @@
                                             <tr>
                                                 <td>2024-12-04</td>
                                                 <td>AD 8:00AM - 6:00PM</td>
-                                                <td>AD 8:00AM - 6:00PM</td>
+                                                <td>
+                                                    <select class="form-control select-inline">
+                                                        <option value="" selected>Select Shift</option>
+                                                        <option v-for="(data, index) in option.shift" :key="index" :value="data.value">{{ data.label }}</option>
+                                                    </select>
+                                                </td>
                                             </tr>
                                         </tbody>
                                     </table>
@@ -310,9 +345,9 @@
                                 <button type="button" class="button-aa" @click="generateData(cs)">Generate</button>
                             </div>
                             <div class="col-12" v-if="showGeneratedData">
-                                <div class="table-responsive w-100 mt-3">
-                                    <table class="table table-bordered">
-                                        <thead>
+                                <div class="table-responsive mt-3"> 
+                                    <table class="table">
+                                        <thead class="head-aa">
                                             <tr>
                                                 <th class="text-center">Date</th>
                                                 <th class="text-center">Shift</th>
@@ -325,8 +360,24 @@
                                             <tr>
                                                 <td>2024-12-04</td>
                                                 <td>AD 8:00AM - 6:00PM</td>
-                                                <td>11:50 PM</td>
-                                                <td>11:50 PM</td>
+                                                <td>
+                                                    <v-date-picker style="width: 100% !important;"
+                                                        format="hh:mm a"
+                                                        value-type="format"
+                                                        type="time"
+                                                        placeholder="time in"
+                                                        inputClass="form-control inline-bottom"
+                                                    />
+                                                </td>
+                                                <td>
+                                                    <v-date-picker style="width: 100% !important;"
+                                                        format="hh:mm a"
+                                                        value-type="format"
+                                                        type="time"
+                                                        placeholder="time out"
+                                                        inputClass="form-control inline-bottom"
+                                                    />
+                                                </td>
                                                 <td>8.00</td>
                                             </tr>
                                         </tbody>
@@ -339,8 +390,8 @@
                             </div>
                             <div class="col-12 mt-3">
                                 <div class="form-group">
-                                    <label class="form-label">File</label>
-                                    <input class="form-control" type="file" id="formFile">
+                                    <span class="text-black-50">File</span>
+                                    <input class="form-control" type="file" id="formFile" style="background-color: #fff;border: 1px solid #e9ecef; color: #000;">
                                 </div>
                             </div>
                         </div>
@@ -400,6 +451,7 @@ function formatCurrentDate() {
 const selectedApplication = computed(() => route.query.application)
 const calendarEvents = ref([]);
 const applicationEvents = ref([]);
+const option = ref([]);
 const getShiftSchedule = async () => {
     isLoading.value = true;
     const params = {
@@ -408,6 +460,7 @@ const getShiftSchedule = async () => {
     await axios.get("api/employee/shift_schedule", { params }).then((res) => {
         calendarEvents.value = res.data.schedule;
         applicationEvents.value = res.data.application;
+        option.value = res.data.options;
         
         calendarOptions.value.eventSources = [
             { events: calendarEvents.value },
@@ -415,6 +468,22 @@ const getShiftSchedule = async () => {
         ];
         isLoading.value = false;
     });
+}
+
+const showModal = (info) => {
+    console.log(info);
+    if(!selectedApplication.value){
+        alert('Invalid application type');
+        return;
+    }
+    
+    if(selectedApplication.value == 'cs'){
+        $('#changeShiftModal').modal('show');
+    }
+
+    if(selectedApplication.value == 'aa'){
+        $('#attendanceAdjustmentModal').modal('show');
+    }
 }
 
 const calendarOptions = ref({
@@ -427,6 +496,7 @@ const calendarOptions = ref({
         left: "title",
         right: "prev,today,next",
     },
+    select: showModal,
     dayMaxEvents: 2,
     events: [],
     eventSources: [],
@@ -503,22 +573,6 @@ const calendarOptions = ref({
         info.revert();
     },
 });
-
-const showModal = () => {
-    console.log(selectedApplication.value);
-    if(!selectedApplication.value){
-        alert('Invalid application type');
-        return;
-    }
-    
-    if(selectedApplication.value == 'cs'){
-        $('#changeShiftModal').modal('show');
-    }
-
-    if(selectedApplication.value == 'aa'){
-        $('#attendanceAdjustmentModal').modal('show');
-    }
-}
 
 const selectApplication = async (type) => {
     await router.push({
