@@ -160,6 +160,10 @@
         align-items: center;
         height: 50px;
     }
+    
+    .inline-bottom {
+        color: rgba(0, 0, 0, .5) !important;
+    }
 </style>
 
 <template>
@@ -307,7 +311,7 @@
                                                 <td>{{ cs.start }}</td>
                                                 <td>{{ cs.title }}</td>
                                                 <td>
-                                                    <select class="form-control select-inline" v-model="cs.newshift">
+                                                    <select class="form-control select-inline" v-model="cs.newshift" style="background-color: #fff;">
                                                         <option value="" disabled>Select Shift</option>
                                                         <option v-for="(data, index) in option.shift" :key="index" :value="data.value">{{ data.label }}</option>
                                                     </select>
@@ -361,7 +365,7 @@
                             </div>
                             <div class="col-12 mt-3 d-flex justify-content-between">
                                 <button type="button" class="button-aa" @click="resetGeneratedData">Reset</button>
-                                <button type="button" class="button-aa" @click="generateSchedule(generateSchedule)">Generate</button>
+                                <button type="button" class="button-aa" @click="generateSchedule(selectedDate)">Generate</button>
                             </div>
                             <div class="col-12" v-if="showGeneratedData">
                                 <div class="table-responsive mt-3"> 
@@ -376,11 +380,19 @@
                                             </tr>
                                         </thead>
                                         <tbody class="table-group-divider">
-                                            <tr>
-                                                <td>2024-12-04</td>
-                                                <td>AD 8:00AM - 6:00PM</td>
+                                            <tr v-if="isSmallSpinner">
+                                                <td colspan="5">
+                                                    <div class="loader-container">
+                                                        <SmallSpinner :isVisible="isSmallSpinner" />
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            <tr v-else v-for="(aa, index) in generated_events" :key="index">
+                                                <td>{{ aa.start }}</td>
+                                                <td>{{ aa.title }}</td>
                                                 <td>
                                                     <v-date-picker style="width: 100% !important;"
+                                                        v-model:value="aa.timein"
                                                         format="hh:mm a"
                                                         value-type="format"
                                                         type="time"
@@ -390,6 +402,7 @@
                                                 </td>
                                                 <td>
                                                     <v-date-picker style="width: 100% !important;"
+                                                    v-model:value="aa.timeout"
                                                         format="hh:mm a"
                                                         value-type="format"
                                                         type="time"
@@ -397,7 +410,7 @@
                                                         inputClass="form-control inline-bottom"
                                                     />
                                                 </td>
-                                                <td>8.00</td>
+                                                <td class="text-center">{{ calculateHours(aa.break, aa.timein, aa.timeout) }}</td>
                                             </tr>
                                         </tbody>
                                     </table>
@@ -541,23 +554,25 @@ const calendarOptions = ref({
         return { html: `<div class="fc-event-title fc-sticky">${arg.event.title}</div>` };
     },
     dateClick(info) {
-        if(selectedApplication.value == 'cs'){
-            selectedDate.value = { startDate: info.dateStr, endDate: info.dateStr };
-            $('#changeShiftModal').modal('show');
-        }
+        showGeneratedData.value = false;
+        generated_events.value = [];
+        selectedDate.value = { startDate: info.dateStr, endDate: info.dateStr };
+        
+        if(selectedApplication.value == 'cs') $('#changeShiftModal').modal('show');
+        if(selectedApplication.value == 'aa') $('#attendanceAdjustmentModal').modal('show');
     },
     select(info){
-        if(selectedApplication.value == 'aa'){
-            const startDate = info.startStr;
-            const endDate = new Date(info.end);
+        // if(selectedApplication.value == 'aa'){
+        //     const startDate = info.startStr;
+        //     const endDate = new Date(info.end);
 
-            selectedDate.value = { 
-                startDate: startDate, 
-                endDate: endDate.toISOString().split("T")[0]
-            };
+        //     selectedDate.value = { 
+        //         startDate: startDate, 
+        //         endDate: endDate.toISOString().split("T")[0]
+        //     };
 
-            $('#attendanceAdjustmentModal').modal('show');
-        }
+        //     $('#attendanceAdjustmentModal').modal('show');
+        // }
     },
     eventMouseEnter(info) {
         const tooltip = document.createElement("div");
@@ -622,10 +637,8 @@ const generateSchedule = (date) => {
     }
 
     axios.post("api/employee/generate_schedule", params).then((res) => {
-        if(res.data.type == 'cs'){
-            generated_events.value = res.data.generated_events;
-            isSmallSpinner.value = false;
-        }
+        generated_events.value = res.data.generated_events;
+        isSmallSpinner.value = false;
     });
 }
 
@@ -653,6 +666,34 @@ const submitApplication = async () => {
             });
         })
     });
+}
+
+const calculateHours = (breakDuration, timein, timeout) => {
+    if (!timein || !timeout) return "0.00";
+
+    const parseTime = (time) => {
+        const [hour, minute, period] = time.match(/(\d+):(\d+)\s*(AM|PM)/i).slice(1);
+        let hours = parseInt(hour, 10);
+        if (period.toUpperCase() === "PM" && hours !== 12) hours += 12;
+        if (period.toUpperCase() === "AM" && hours === 12) hours = 0;
+        return { hours, minutes: parseInt(minute, 10) };
+    };
+
+    const timeIn = parseTime(timein);
+    const timeOut = parseTime(timeout);
+
+    // Convert to minutes
+    const timeInMinutes = timeIn.hours * 60 + timeIn.minutes;
+    const timeOutMinutes = timeOut.hours * 60 + timeOut.minutes;
+
+    // Calculate duration in minutes
+    let totalMinutes = timeOutMinutes - timeInMinutes;
+    if (totalMinutes < 0) totalMinutes += 24 * 60;
+
+    // Convert back to hours and subtract break duration
+    const totalHours = totalMinutes / 60 - breakDuration;
+
+    return totalHours > 0 ? totalHours.toFixed(2) : "0.00";
 }
 
 onMounted(() => {

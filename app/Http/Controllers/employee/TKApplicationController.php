@@ -2,21 +2,22 @@
 
 namespace App\Http\Controllers\employee;
 
-use App\Http\Controllers\Controller;
-use App\Http\Controllers\global\GlobalController;
-use App\Models\AccountJob;
-use App\Models\AppAdjustment;
-use App\Models\AppChangeShift;
-use App\Models\AppOfficialBusinessTrip;
-use App\Models\AppOvertime;
+use DateTime;
+use DatePeriod;
+use DateInterval;
+use App\Models\Shift;
 use App\Models\Holiday;
 use App\Models\PayPeriod;
-use DateInterval;
-use DatePeriod;
-use DateTime;
+use App\Models\AccountJob;
+use App\Models\AppOvertime;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use App\Models\AppAdjustment;
+use App\Models\AppChangeShift;
 use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
+use App\Models\AppOfficialBusinessTrip;
+use App\Http\Controllers\global\GlobalController;
 
 class TKApplicationController extends Controller
 {
@@ -48,20 +49,18 @@ class TKApplicationController extends Controller
         $payperiod = PayPeriod::current_payperiod();
 
         if ($request->type === 'cs'){
-            $item_cs = [];
-            foreach($calendarEvents as $cs){
-                $item_cs[] = array(
-                    'idpayperiod'   => $payperiod['id'],
-                    'oldshift'      => $cs['idshift'],
-                    'title'         => $cs['title'],
-                    'start'         => $cs['start'],
-                    'end'           => $cs['end'],
-                );
-            };
-
+            $change_shift = $this->changeShiftApp($calendarEvents, $payperiod);
             $response = array(
                 'type' => $request->type,
-                'generated_events' => $item_cs,
+                'generated_events' => $change_shift,
+            );
+        }
+        
+        if ($request->type === 'aa'){
+            $aa = $this->attendanceAdjustmentApp($calendarEvents, $payperiod);
+            $response = array(
+                'type' => $request->type,
+                'generated_events' => $aa,
             );
         }
 
@@ -173,13 +172,34 @@ class TKApplicationController extends Controller
         );
 
         $sched = $shiftSched ? array_merge($defaultSchedule, [
-            'Monday' => $shiftSched->shiftmon == 1 ? $shiftSched->type : 'Restday',
-            'Tuesday' => $shiftSched->shifttue == 1 ? $shiftSched->type : 'Restday',
-            'Wednesday' => $shiftSched->shiftwed == 1 ? $shiftSched->type : 'Restday',
-            'Thursday' => $shiftSched->shiftthu == 1 ? $shiftSched->type : 'Restday',
-            'Friday' => $shiftSched->shiftfri == 1 ? $shiftSched->type : 'Restday',
-            'Saturday' => $shiftSched->shiftsat == 1 ? $shiftSched->type : 'Restday',
-            'Sunday' => $shiftSched->shiftsun == 1 ? $shiftSched->type : 'Restday',
+            'Monday' => [
+                'type' => $shiftSched->shiftmon != 1 ? $shiftSched->type : 'Restday',
+                'id' => $shiftSched->shiftmon,
+            ],
+            'Tuesday' => [
+                'type' => $shiftSched->shifttue != 1 ? $shiftSched->type : 'Restday',
+                'id' => $shiftSched->shifttue,
+            ],
+            'Wednesday' => [
+                'type' => $shiftSched->shiftwed != 1 ? $shiftSched->type : 'Restday',
+                'id' => $shiftSched->shiftwed,
+            ],
+            'Thursday' => [
+                'type' => $shiftSched->shiftthu != 1 ? $shiftSched->type : 'Restday',
+                'id' => $shiftSched->shiftthu,
+            ],
+            'Friday' => [
+                'type' => $shiftSched->shiftfri != 1 ? $shiftSched->type : 'Restday',
+                'id' => $shiftSched->shiftfri,
+            ],
+            'Saturday' => [
+                'type' => $shiftSched->shiftsat != 1 ? $shiftSched->type : 'Restday',
+                'id' => $shiftSched->shiftsat,
+            ],
+            'Sunday' => [
+                'type' => $shiftSched->shiftsun != 1 ? $shiftSched->type : 'Restday',
+                'id' => $shiftSched->shiftsun,
+            ],
         ]) : $defaultSchedule;
 
         $startDate = new DateTime($calendarDates['startDate']);
@@ -207,12 +227,12 @@ class TKApplicationController extends Controller
             $holidayType = $holidays[$formattedDate]['type'] ?? null;
             $holidayName = $holidays[$formattedDate]['name'] ?? null;
             $holidayFlag = $holidays[$formattedDate]['flag'] ?? 0;
-            $isRestday = $sched[$dayOfWeek] === 'Restday';
+            $isRestday = $sched[$dayOfWeek]['type'] === 'Restday';
             $bgColor = $holidayFlag == 1 ? '#f10075' : ($isRestday ? '#008080' : '#ea6f4e');
 
             return [
-                'idshift' => $shiftSched['id'] ?? 0,
-                'title' => $holidayType ?? $sched[$dayOfWeek],
+                'idshift' => $sched[$dayOfWeek]['id'] ?? 0,
+                'title' => $holidayType ?? $sched[$dayOfWeek]['type'],
                 'start' => $formattedDate,
                 'end' => $formattedDate,
                 'description' => $holidayName,
@@ -223,4 +243,40 @@ class TKApplicationController extends Controller
 
         return $calendar;
     }
+    
+    private function changeShiftApp($calendar, $period) {
+        $cshift = [];
+        foreach($calendar as $cs){
+            $cshift[] = array(
+                'idpayperiod'   => $period['id'],
+                'oldshift'      => $cs['idshift'],
+                'title'         => $cs['title'],
+                'start'         => $cs['start'],
+                'end'           => $cs['end'],
+            );
+        };
+        
+        return $cshift;
+    }
+    
+    private function attendanceAdjustmentApp($calendar, $period){        
+        $shiftIds = array_column($calendar, 'idshift');
+        $shifts = Shift::whereIn('id', $shiftIds)->get()->keyBy('id');
+        
+        $attendance = array_map(function ($aa) use ($period, $shifts) {
+            $shift = $shifts->get($aa['idshift']);
+            
+            return [
+                'idpayperiod' => $period['id'],
+                'idshift'     => $aa['idshift'],
+                'title'       => $aa['title'],
+                'start'       => $aa['start'],
+                'end'         => $aa['end'],
+                'break'       => $shift ? $shift->break : null,
+            ];
+        }, $calendar);
+        
+        return $attendance;
+    }
+
 }

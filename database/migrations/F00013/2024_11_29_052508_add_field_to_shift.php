@@ -12,13 +12,13 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('shift', function (Blueprint $table) {
-            $table->tinyInteger('shiftmon')->default(1)->after('reghrs')->comment('0: restday, 1: work day');
-            $table->tinyInteger('shifttue')->default(1)->after('shiftmon')->comment('0: restday, 1: work day');
-            $table->tinyInteger('shiftwed')->default(1)->after('shifttue')->comment('0: restday, 1: work day');
-            $table->tinyInteger('shiftthu')->default(1)->after('shiftwed')->comment('0: restday, 1: work day');
-            $table->tinyInteger('shiftfri')->default(1)->after('shiftthu')->comment('0: restday, 1: work day');
-            $table->tinyInteger('shiftsat')->default(0)->after('shiftfri')->comment('0: restday, 1: work day');
-            $table->tinyInteger('shiftsun')->default(0)->after('shiftsat')->comment('0: restday, 1: work day');
+            $table->integer('shiftmon')->default(1)->index('idx_shift_shiftmon')->after('reghrs');
+            $table->integer('shifttue')->default(1)->index('idx_shift_shifttue')->after('shiftmon');
+            $table->integer('shiftwed')->default(1)->index('idx_shift_shiftwed')->after('shifttue');
+            $table->integer('shiftthu')->default(1)->index('idx_shift_shiftthu')->after('shiftwed');
+            $table->integer('shiftfri')->default(1)->index('idx_shift_shiftfri')->after('shiftthu');
+            $table->integer('shiftsat')->default(1)->index('idx_shift_shiftsat')->after('shiftfri');
+            $table->integer('shiftsun')->default(1)->index('idx_shift_shiftsun')->after('shiftsat');
         });
     }
 
