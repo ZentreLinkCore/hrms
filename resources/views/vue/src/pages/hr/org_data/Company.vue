@@ -116,7 +116,7 @@
                                                                     <span class="visually-hidden">Loading...</span>
                                                                 </div>
                                                                 <input class="form-control file-input-small" type="file" id="formFile"  @change="handleFileChange" :disabled="isUploading">
-                                                                <div class="mt-3" v-if="isEditingProfile && !isSaved">
+                                                                <div class="mt-3" v-if="isEditingProfile && !isSavedAttachement">
                                                                     <button type="submit" class="btn btn-outline-primary" :disabled="isUploading" @click="saveProfile">Save</button>
                                                                 </div>
                                                             </div>
@@ -377,21 +377,25 @@
                                             </div>
                                             <div class="row">
                                                 <div v-for="(at, index) in attachment" :key="at.company_id" @click="highlightRow(index)" class="col-xl-3 col-sm-6 mb-4">
-                                                    <div class="card action-buttons" style="background-color: #6d6baf17;">
-                                                        <div class="card-body d-flex flex-column justify-content-center align-items-center" style="height: 190px; border-radius: 6px;" :class="{ 'active-row': activeRow === index }">
+                                                    <div class="card action-buttons">
+                                                        <div class="card-body d-flex flex-column justify-content-center align-items-center" style="height: 225px; border-radius: 6px;" :class="{ 'active-row': activeRow === index }">
                                                             <div class="text-center mb-3 hover-text">
                                                                 {{ at.doctype }}
                                                             </div>
                                                             <div style="display: flex;">
-                                                                <label class="action-button upload" title="Upload">
-                                                                    <i class="mdi mdi-upload" style="font-size: 24px;"></i>
-                                                                    <input type="file" @change="uploadFile(at.id, $event)" style="display: none;">
-                                                                </label>
                                                                 <a class="action-button pdf" href="javascript:;" title="View PDF">
                                                                     <i class="mdi mdi-file-pdf-box"></i>
                                                                 </a>
                                                                 <a class="action-button delete" href="javascript:;" title="Delete" @click="deleteAttachment(at)">
                                                                     <i class="mdi mdi-delete"></i>
+                                                                </a>
+                                                            </div>
+                                                            <div>
+                                                                <input class="form-control file-input-small" type="file" id="formFile" ref="fileInput" accept="application/pdf"  @change="handleFileUpload">
+                                                            </div>
+                                                            <div class="mt-3" v-if="isEditingAttachment"> <!-- && !isSaved -->
+                                                                <a class="action-button upload" href="javascript:;" title="Upload">
+                                                                    <i class="mdi mdi-upload"></i>
                                                                 </a>
                                                             </div>
                                                         </div>
@@ -464,7 +468,10 @@ const isUploading = ref(false);
 const selectedFile = ref(null);
 const canEdit = ref(false);
 const isEditingProfile = ref(false);
+const isEditingAttachment = ref(false);
 const isSaved = ref(false);
+const isSavedAttachement = ref(false);
+const uploadattachments = ref({});
 
 const currentTab = ref('contact_gov');
 const isDisabled = ref({
@@ -693,6 +700,16 @@ const handleFileChange = (event) => {
   }
 };
 
+const handleFileUpload = (event) => {
+  const file = event.target.files[0];
+  uploadattachments.value.file = file;
+
+  if (file) {
+    uploadattachments.value.file = file
+    isEditingAttachment.value = true;
+  }
+};
+
 const uploadProfileImage = async () => {
   if (!selectedFile.value) return;
   const formData = new FormData();
@@ -835,36 +852,4 @@ const deleteAttachment = async (attachment) => {
         }
     }
 };
-
-const uploadFile = async (companyId, event) => {
-  const file = event.target.files[0];
-  if (!file) {
-    alert("No file selected");
-    return;
-  }
-
-  const formData = new FormData();
-  formData.append("file", file);
-  formData.append("company_id", companyId);
-
-  try {
-    const response = await axios.post("/api/hr/uploadAttachment", formData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    });
-
-    if (response.data.success) {
-      alert("File uploaded successfully");
-      // Optionally refresh the attachment data
-      await fetchCompany();
-    } else {
-      alert(response.data.message || "Failed to upload file");
-    }
-  } catch (error) {
-    console.error("Error uploading file:", error);
-    alert("An error occurred while uploading the file");
-  }
-};
-
 </script>

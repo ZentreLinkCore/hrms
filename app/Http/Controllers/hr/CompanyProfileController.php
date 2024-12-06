@@ -281,52 +281,33 @@ class CompanyProfileController extends Controller
         ], 404);
     }
 
-    public function uploadAttachment(Request $request) {
-        // Validate the uploaded file
+    public function uploadAttachment(Request $request){
         $request->validate([
-            'attachment' => 'required|file|mimes:pdf|max:2048', // Adjust the validation rules as needed
+            'file' => 'required|file|max:2048',
+            // 'attachmentId' => 'required|integer|exists:attachments,id',
         ]);
-    
-        $createdBy = auth()->id();
-        $ipAddress = $request->ip();
-    
-        if ($request->hasFile('attachment')) {
-            $file = $request->file('attachment');
-            $originalFilename = $file->getClientOriginalName();
-            $path = 'assets/documents/attachments/'; // Define the path where you want to store the file
-    
-            // Move the file to the specified path
-            $file->move(public_path($path), $originalFilename);
-    
-            // Insert the attachment record into the database
-            $attachmentID = DB::table('employee_handbook')->insertGetId([
-                'company_id' => 1, // Adjust this as necessary
-                'attachment' => $originalFilename, // Store the filename in the 'attachment' field
-                'created_at' => now(),
-                'updated_at' => now(),
+
+        if ($request->hasFile('file')) {
+            $file = $request->file('file');
+            $formattedDoctype = strtolower(str_replace(' ', '_', $request->docType));
+            $path = 'attachments/';
+
+            $filename = $formattedDoctype . '.' . $file->getClientOriginalExtension();
+
+            $file->move(public_path($path), $filename);
+
+            $attachment = CompanyAttachment::create([
+                'id' => $request->id,
+                'attachment' => $filename,
             ]);
-    
-            // Log the action
-            DB::table('translog')->insert([
-                'date' => now()->toDateString(),
-                'time' => now()->toTimeString(),
-                'module' => 'HR Access',
-                'action' => 'New attachment uploaded for Company\'s Profile, Employee\'s Handbook',
-                'oldvalue' => '',
-                'newvalue' => 'Document Type: ' . $originalFilename,
-                'createdby' => $createdBy,
-                'ip_address' => $ipAddress,
-                'mac_address' => null,
-            ]);
-    
+
             return response()->json([
                 'success' => true,
-                'message' => 'Attachment uploaded successfully.',
-                'attachment_id' => $attachmentID,
-            ], 201);
+                'message' => 'File uploaded successfully',
+                'attachment' => $attachment,
+            ]);
         }
-    
+
         return response()->json(['success' => false, 'message' => 'No file uploaded'], 400);
     }
-
 }
