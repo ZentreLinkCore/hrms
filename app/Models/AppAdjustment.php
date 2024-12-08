@@ -7,4 +7,17 @@ use Illuminate\Database\Eloquent\Model;
 class AppAdjustment extends Model
 {
     protected $table = 'app_adjustment';
+
+    protected $fillable = [
+        'docnumber',  // Add this line
+        'idacct',
+        'idshift',
+        'date',
+        'stime',
+        'etime',
+        'hrs',
+        'remarks',
+        'idpayperiod',
+        'file',
+    ];
 }

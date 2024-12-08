@@ -2,22 +2,23 @@
 
 namespace App\Http\Controllers\employee;
 
-use DateTime;
-use DatePeriod;
-use DateInterval;
-use App\Models\Shift;
-use App\Models\Holiday;
-use App\Models\PayPeriod;
+use App\Http\Controllers\Controller;
+use App\Http\Controllers\global\GlobalController;
 use App\Models\AccountJob;
-use App\Models\AppOvertime;
-use Illuminate\Http\Request;
 use App\Models\AppAdjustment;
 use App\Models\AppChangeShift;
-use Illuminate\Support\Facades\DB;
-use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Auth;
 use App\Models\AppOfficialBusinessTrip;
-use App\Http\Controllers\global\GlobalController;
+use App\Models\AppOvertime;
+use App\Models\Holiday;
+use App\Models\PayPeriod;
+use App\Models\Shift;
+use DateInterval;
+use DatePeriod;
+use DateTime;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 
 class TKApplicationController extends Controller
 {
@@ -84,6 +85,37 @@ class TKApplicationController extends Controller
                         'newshiftid' => $item['newshift'] ?? 0,
                         'date' => $item['start'] ?? null,
                         'remarks' => $request->remarks ?? null,
+                        'idpayperiod' => $item['idpayperiod'] ?? 0,
+                    ]);
+                }
+            });
+
+            $response = array(
+                'message' => 'Change Shift Application Submitted Successfully',
+            );
+        }
+
+        if($request->type == 'aa' && isset($request->type)){
+            DB::transaction(function () use ($request, $items) {
+                $ctr = 1;
+        
+                foreach ($items as $item) {
+                    $docnumber = "AA" . Auth::id() . strtotime(now()) . $ctr;
+                    $ctr++;
+
+                    $timein = date('H:i:s', strtotime($item['timein']));
+                    $timeout = date('H:i:s', strtotime($item['timeout']));
+        
+                    AppAdjustment::create([
+                        'docnumber' => $docnumber,
+                        'idacct' => Auth::id(),
+                        'idshift' => $item['idshift'] ?? 0,
+                        'date' => $item['start'] ?? null,
+                        'stime' => $timein ?? null,
+                        'etime' => $timeout ?? null,
+                        'hrs' => $item['hrs'] ?? 0.00,
+                        'remarks' => $request->remarks ?? null,
+                        'file' => $this->uploadFile($docnumber, $request),
                         'idpayperiod' => $item['idpayperiod'] ?? 0,
                     ]);
                 }
@@ -278,5 +310,37 @@ class TKApplicationController extends Controller
         
         return $attendance;
     }
+
+    public function uploadFile($docnumber, $request)
+    {
+        if ($request->hasFile('file')) {
+
+            $file = $request->file('file');
+
+            $validator = Validator::make(
+                ['file' => $file],
+                ['file' => 'image|mimes:jpeg,png,jpg,gif,webp|max:2048']
+            );
+
+            if ($validator->fails()) {
+                return response()->json(['success' => false, 'message' => 'File validation failed: ' . implode(', ', $validator->errors()->all())], 400);
+            }
+
+            $path = 'assets/images/application/' . $request->type . '/';
+
+            $filename = $docnumber . '.' . $file->getClientOriginalExtension();
+
+            if (!file_exists(public_path($path))) {
+                mkdir(public_path($path), 0755, true);
+            }
+
+            $file->move(public_path($path), $filename);
+
+            return $filename;
+        }
+
+        return null;
+    }
+
 
 }

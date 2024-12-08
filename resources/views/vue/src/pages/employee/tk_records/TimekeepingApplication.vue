@@ -1,169 +1,5 @@
 <style>
     @import '/public/assets/css/employee/tkapp.css';
-    .modal-dialog {
-        max-width: 600px;
-    }
-
-    .modal-content {
-        border: 3px solid #40e0d0;
-        border-radius: 10px;
-    }
-    
-    .modal-content .modal-header {
-        background-color: #40e0d0;
-        color: #fff;
-        border: none;
-    }
-    
-    .modal-content .modal-header h5 {
-        font-size: 20px;
-    }
-    
-    .modal-content .modal-body {
-        background-color: #fff;
-    }
-    
-    .modal-content .modal-footer {
-        background-color: #40e0d0;
-        border: none;
-    }
-    
-    .modal-content .close {
-        color: #40e0d0;
-        background: #fff;
-        font-size: 40px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-        width: 40px;
-        height: 40px;
-        border: 3px solid #40e0d0;
-        box-shadow: -2px 2px 6px 0px rgba(0, 0, 0, 0.2);
-        border-radius: 50%;
-        position: absolute;
-        top: -10px;
-        right: -10px;
-        z-index: 1;
-        transition: all 0.3s;
-        line-height: normal;
-        padding: 0;
-    }
-
-    button.close {
-        padding: 0;
-        cursor: pointer;
-        background: none;
-        border: none;
-    }
-    
-    .mx-icon-calendar, .mx-icon-clear {
-        color: rgba(70, 70, 70, 70) !important;   
-    }
-
-    @keyframes clickEffect {
-        0% {
-            transform: scale(1);
-        }
-        50% {
-            transform: scale(0.9);
-        }
-        100% {
-            transform: scale(1);
-        }
-    }
-
-    .button-cs {
-        display: inline-block;
-        background: #66d1d1;
-        color: #fff;
-        text-transform: uppercase;
-        padding: 5px 20px;
-        border: none;
-        border-bottom: 2px solid #00baba;
-        border-radius: 5px;
-        box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.4);
-        -webkit-transition: all ease-in-out 300ms;
-        transition: all ease-in-out 300ms;
-    }
-    .button-cs:active {
-        background: #4ca6a6;
-    }
-
-    .button-aa {
-        display: inline-block;
-        background: #8a2be2;
-        color: #fff;
-        text-transform: uppercase;
-        padding: 5px 20px;
-        border: none;
-        border-bottom: 2px solid #6e0cc8;
-        border-radius: 5px;
-        box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.4);
-        -webkit-transition: all ease-in-out 300ms;
-        transition: all ease-in-out 300ms;
-    }
-    .button-aa:active {
-        background: #6e0cc8;
-    }
-
-    .button-submit {
-        display: inline-block;
-        background: #ff8000;
-        color: #fff;
-        text-transform: uppercase;
-        padding: 5px 20px;
-        border: none;
-        border-bottom: 2px solid #c86500;
-        border-radius: 5px;
-        box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.4);
-        -webkit-transition: all ease-in-out 300ms;
-        transition: all ease-in-out 300ms;
-    }
-    .button-submit:active {
-        background: #df7100;
-    }
-    
-    .table {
-        --bs-table-border-color: #e9ecef;
-        width: 100%;
-        border-collapse: collapse;
-    }
-    
-    .table .head-cs th {
-        background-color: #40e0d0;
-        color: #fff;
-    }
-    
-    .table .head-aa th {
-        background-color: #8a2be2;
-        color: #fff;
-    }
-    .table tbody td {
-        background-color: #fff;
-        color: rgba(0, 0, 0, .5);
-        /* text-align: center; */
-        vertical-align: middle;
-        padding: 8px;
-    }
-    
-    .select-inline {
-        border: none;
-        border-bottom: 1px solid #ccc;
-        border-radius: 0;
-        color: rgba(0, 0, 0, .5);
-    }
-
-    .loader-container {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        height: 50px;
-    }
-    
-    .inline-bottom {
-        color: rgba(0, 0, 0, .5) !important;
-    }
 </style>
 
 <template>
@@ -267,7 +103,7 @@
                     </div>
                     <div class="modal-body">
                         <div class="row">
-                            <div class="col-6">
+                            <div class="col-6 mb-3">
                                 <v-date-picker style="width: 100% !important;"
                                     v-model:value="selectedDate.startDate"
                                     format="YYYY-MM-DD"
@@ -276,7 +112,7 @@
                                     inputClass="form-control inline-bottom"
                                 />  
                             </div>
-                            <div class="col-6">
+                            <div class="col-6 mb-3">
                                 <v-date-picker style="width: 100% !important;"
                                     v-model:value="selectedDate.endDate"
                                     format="YYYY-MM-DD"
@@ -285,41 +121,34 @@
                                     inputClass="form-control inline-bottom"
                                 />  
                             </div>
-                            <div class="col-12 mt-3 d-flex justify-content-between">
+                            <div class="col-12 mb-3 d-flex justify-content-between">
                                 <button type="button" class="button-cs" @click="resetGeneratedData">Reset</button>
                                 <button type="button" class="button-cs" @click="generateSchedule(selectedDate)">Generate</button>
                             </div>
-                            <div class="col-12" v-if="showGeneratedData">
-                                <div class="table-responsive w-100 mt-3">
-                                    <table class="table">
-                                        <thead class="head-cs">
-                                            <tr>
-                                                <th>Date</th>
-                                                <th>Shift</th>
-                                                <th>Action</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody class="table-group-divider">
-                                            <tr v-if="isSmallSpinner">
-                                                <td colspan="3">
-                                                    <div class="loader-container">
-                                                        <SmallSpinner :isVisible="isSmallSpinner" />
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                            <tr v-else v-for="(cs, index) in generated_events" :key="index">
-                                                <td>{{ cs.start }}</td>
-                                                <td>{{ cs.title }}</td>
-                                                <td>
-                                                    <select class="form-control select-inline" v-model="cs.newshift" style="background-color: #fff;">
-                                                        <option value="" disabled>Select Shift</option>
-                                                        <option v-for="(data, index) in option.shift" :key="index" :value="data.value">{{ data.label }}</option>
-                                                    </select>
-                                                </td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
+                            <div class="col-12 mb-3" v-if="showGeneratedData">
+                                <ul class="responsive-table">
+                                    <li class="table-header table-header-cs">
+                                        <div class="col col-2 text-center">Date</div>
+                                        <div class="col col-4 text-center">Shift</div>
+                                        <div class="col col-4 text-center">Action</div>
+                                    </li>
+                                    <li class="table-row" v-if="isSmallSpinner">
+                                        <div class="loader-container">
+                                            <SmallSpinner :isVisible="isSmallSpinner" style="color: #40e0d0;" />
+                                        </div>
+                                    </li>
+                                    <li class="table-row" v-else v-for="(cs, index) in generated_events" :key="index">
+                                        <div class="col col-2 text-center" data-label="Date:"><span class="col-text">{{ cs.start }}</span></div>
+                                        <div class="col col-4 text-center" data-label="Shift:"><span class="col-text">{{ cs.title }}</span></div>
+                                        <div class="col col-4 text-center" data-label="Action:">
+                                            <c-select class="w-100"
+                                                v-model="cs.newshift"
+                                                :options="option.shift"
+                                                :placeholder="'Select Shift'"
+                                            />
+                                        </div>
+                                    </li>
+                                </ul>
                             </div>
                             <div class="col-12 mt-3">
                                 <span class="text-black-50">Remarks</span>
@@ -335,7 +164,7 @@
         </div>
 
         <div class="modal fade" id="attendanceAdjustmentModal" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
-            <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-dialog modal-dialog-centered modal-sm">
                 <div class="modal-content" style="border: 3px solid #8a2be2;">
                     <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close" style="color: #8a2be2; border: 3px solid #8a2be2;">
                         <span aria-hidden="true">×</span>
@@ -345,7 +174,7 @@
                     </div>
                     <div class="modal-body">
                         <div class="row">
-                            <div class="col-6">
+                            <div class="col-6 mb-3">
                                 <v-date-picker style="width: 100% !important;"
                                     v-model:value="selectedDate.startDate"
                                     format="YYYY-MM-DD"
@@ -354,7 +183,7 @@
                                     inputClass="form-control inline-bottom"
                                 />  
                             </div>
-                            <div class="col-6">
+                            <div class="col-6 mb-3">
                                 <v-date-picker style="width: 100% !important;"
                                     v-model:value="selectedDate.endDate"
                                     format="YYYY-MM-DD"
@@ -363,73 +192,69 @@
                                     inputClass="form-control inline-bottom"
                                 />  
                             </div>
-                            <div class="col-12 mt-3 d-flex justify-content-between">
+                            <div class="col-12 mb-3 d-flex justify-content-between">
                                 <button type="button" class="button-aa" @click="resetGeneratedData">Reset</button>
                                 <button type="button" class="button-aa" @click="generateSchedule(selectedDate)">Generate</button>
                             </div>
                             <div class="col-12" v-if="showGeneratedData">
-                                <div class="table-responsive mt-3"> 
-                                    <table class="table">
-                                        <thead class="head-aa">
-                                            <tr>
-                                                <th class="text-center">Date</th>
-                                                <th class="text-center">Shift</th>
-                                                <th class="text-center">In</th>
-                                                <th class="text-center">Out</th>
-                                                <th class="text-center">Hours</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody class="table-group-divider">
-                                            <tr v-if="isSmallSpinner">
-                                                <td colspan="5">
-                                                    <div class="loader-container">
-                                                        <SmallSpinner :isVisible="isSmallSpinner" />
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                            <tr v-else v-for="(aa, index) in generated_events" :key="index">
-                                                <td>{{ aa.start }}</td>
-                                                <td>{{ aa.title }}</td>
-                                                <td>
-                                                    <v-date-picker style="width: 100% !important;"
-                                                        v-model:value="aa.timein"
-                                                        format="hh:mm a"
-                                                        value-type="format"
-                                                        type="time"
-                                                        placeholder="time in"
-                                                        inputClass="form-control inline-bottom"
-                                                    />
-                                                </td>
-                                                <td>
-                                                    <v-date-picker style="width: 100% !important;"
-                                                    v-model:value="aa.timeout"
-                                                        format="hh:mm a"
-                                                        value-type="format"
-                                                        type="time"
-                                                        placeholder="time out"
-                                                        inputClass="form-control inline-bottom"
-                                                    />
-                                                </td>
-                                                <td class="text-center">{{ calculateHours(aa.break, aa.timein, aa.timeout) }}</td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
+
+                                <ul class="responsive-table">
+                                    <li class="table-header table-header-aa">
+                                        <div class="col col-date-aa text-center">Date</div>
+                                        <div class="col col-shift-aa text-center">Shift</div>
+                                        <div class="col col-time-aa text-center">In</div>
+                                        <div class="col col-time-aa text-center">Out</div>
+                                        <div class="col text-center">Hours</div>
+                                    </li>
+                                    <li class="table-row" v-if="isSmallSpinner">
+                                        <div class="loader-container">
+                                            <SmallSpinner :isVisible="isSmallSpinner" style="color: #40e0d0;" />
+                                        </div>
+                                    </li>
+                                    <li class="table-row" v-else v-for="(form, index) in generated_events" :key="index">
+                                        <div class="col col-date-aa text-center" data-label="Date:"><span class="col-text">{{ form.start }}</span></div>
+                                        <div class="col col-shift-aa text-center" data-label="Shift:"><span class="col-text">{{ form.title }}</span></div>
+                                        <div class="col col-time-aa text-center" data-label="In:">
+                                            <v-date-picker style="width: 100% !important;"
+                                                v-model:value="form.timein"
+                                                format="hh:mm a"
+                                                value-type="format"
+                                                type="time"
+                                                placeholder="time in"
+                                                inputClass="form-control inline-bottom font-size-aa"
+                                            />
+                                        </div>
+                                        <div class="col col-time-aa text-center" data-label="Out:">
+                                            <v-date-picker style="width: 100% !important;"
+                                                v-model:value="form.timeout"
+                                                    format="hh:mm a"
+                                                    value-type="format"
+                                                    type="time"
+                                                    placeholder="time out"
+                                                    inputClass="form-control inline-bottom font-size-aa"
+                                                />
+                                        </div>
+                                        <div class="col text-center" data-label="Hours:"><span class="col-text">{{ calculateHours(form.break, form.timein, form.timeout) }}</span></div>
+                                    </li>
+                                </ul>
                             </div>
-                            <div class="col-12 mt-3">
+                            <div class="col-12 mb-3">
                                 <span class="text-black-50">Remarks</span>
-                                <textarea class="form-control" style="background-color: #fff; border-color: #7987a166; color: #00000080;" rows="3"></textarea>
+                                <textarea class="form-control" v-model="generated_events.remarks" style="background-color: #fff; border-color: #7987a166; color: #00000080;" rows="3"></textarea>
                             </div>
-                            <div class="col-12 mt-3">
+                            <div class="col-12">
                                 <div class="form-group">
                                     <span class="text-black-50">File</span>
-                                    <input class="form-control" type="file" id="formFile" style="background-color: #fff;border: 1px solid #e9ecef; color: #000;">
+                                    <input class="form-control" 
+                                        type="file" id="formFile" 
+                                        style="background-color: #fff; border: 1px solid #e9ecef; color: #000;"
+                                        @change="handleFileChange">
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div class="modal-footer" style="background-color: #8a2be2;">
-                        <button type="button" class="button-submit">Submit</button>
+                        <button type="button" class="button-submit" @click="submitApplication()">Submit</button>
                     </div>
                 </div>
             </div>
@@ -442,7 +267,7 @@ import { ref, onMounted, computed } from "vue";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import timeGridPlugin from "@fullcalendar/timegrid";
 import listPlugin from "@fullcalendar/list";
-import interactionPlugin, { Draggable } from "@fullcalendar/interaction";
+import interactionPlugin from "@fullcalendar/interaction";
 import { useRouter, useRoute } from 'vue-router'
 import SmallSpinner from "@/src/components/Preloader/SmallSpinner.vue";
 import { useToast } from "primevue/usetoast";
@@ -646,14 +471,29 @@ const resetGeneratedData = () => {
     showGeneratedData.value = false;
 }
 
+const selectedFile = ref(null);
+const handleFileChange = (event) => {
+    const file = event.target.files[0];
+    if (file) {
+        selectedFile.value = file;
+    }
+}
+
 const submitApplication = async () => {
     $('#changeShiftModal').modal('hide');
+    $('#attendanceAdjustmentModal').modal('hide');
     isLoading.value = true;
+
+    if(selectedApplication.value == 'aa') {
+        generated_events.value.forEach((form) => {
+            form.hrs = calculateHours(form.break, form.timein, form.timeout);
+        });
+    }
 
     const params = {
         'type' : selectedApplication.value,
         'data' : generated_events.value,
-        'remarks' : generated_events.value.remarks,
+        'file' : selectedFile.value,
     }
     axios.post("api/employee/submit_application", params).then((res) => {
         getShiftSchedule().then(() => {
