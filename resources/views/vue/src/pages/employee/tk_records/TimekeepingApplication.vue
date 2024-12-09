@@ -246,15 +246,16 @@
                                 <div class="form-group">
                                     <span class="text-black-50">File</span>
                                     <input class="form-control" 
-                                        type="file" id="formFile" 
+                                        type="file" id="formFile" ref="fileInput"
                                         style="background-color: #fff; border: 1px solid #e9ecef; color: #000;"
+                                        accept="image/*,application/pdf"
                                         @change="handleFileChange">
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div class="modal-footer" style="background-color: #8a2be2;">
-                        <button type="button" class="button-submit" @click="submitApplication()">Submit</button>
+                        <button type="button" class="button-submit" :disabled="isSubmitDisabled" @click="submitApplication()">Submit</button>
                     </div>
                 </div>
             </div>
@@ -263,7 +264,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from "vue";
+import { ref, onMounted, computed, nextTick } from "vue";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import timeGridPlugin from "@fullcalendar/timegrid";
 import listPlugin from "@fullcalendar/list";
@@ -384,7 +385,11 @@ const calendarOptions = ref({
         selectedDate.value = { startDate: info.dateStr, endDate: info.dateStr };
         
         if(selectedApplication.value == 'cs') $('#changeShiftModal').modal('show');
-        if(selectedApplication.value == 'aa') $('#attendanceAdjustmentModal').modal('show');
+        if(selectedApplication.value == 'aa') {
+            $('#attendanceAdjustmentModal').modal('show');
+            if (fileInput.value) fileInput.value.value = '';
+            selectedFile.value = null;
+        };
     },
     select(info){
         // if(selectedApplication.value == 'aa'){
@@ -472,6 +477,7 @@ const resetGeneratedData = () => {
 }
 
 const selectedFile = ref(null);
+const fileInput = ref(null);
 const handleFileChange = (event) => {
     const file = event.target.files[0];
     if (file) {
@@ -479,10 +485,15 @@ const handleFileChange = (event) => {
     }
 }
 
+const isSubmitDisabled = computed(() => {
+    return !showGeneratedData.value || 
+        generated_events.value.some(form => !form.timein || !form.timeout || !showGeneratedData.value);
+});
+
 const submitApplication = async () => {
     $('#changeShiftModal').modal('hide');
     $('#attendanceAdjustmentModal').modal('hide');
-    isLoading.value = true;
+    // isLoading.value = true;
 
     if(selectedApplication.value == 'aa') {
         generated_events.value.forEach((form) => {

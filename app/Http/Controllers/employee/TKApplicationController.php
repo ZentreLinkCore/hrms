@@ -99,14 +99,14 @@ class TKApplicationController extends Controller
             DB::transaction(function () use ($request, $items) {
                 $ctr = 1;
         
-                foreach ($items as $item) {
+                foreach ($items as $index => $item) {
                     $docnumber = "AA" . Auth::id() . strtotime(now()) . $ctr;
                     $ctr++;
 
                     $timein = date('H:i:s', strtotime($item['timein']));
                     $timeout = date('H:i:s', strtotime($item['timeout']));
         
-                    AppAdjustment::create([
+                    $adjustment = AppAdjustment::create([
                         'docnumber' => $docnumber,
                         'idacct' => Auth::id(),
                         'idshift' => $item['idshift'] ?? 0,
@@ -115,9 +115,15 @@ class TKApplicationController extends Controller
                         'etime' => $timeout ?? null,
                         'hrs' => $item['hrs'] ?? 0.00,
                         'remarks' => $request->remarks ?? null,
-                        'file' => $this->uploadFile($docnumber, $request),
                         'idpayperiod' => $item['idpayperiod'] ?? 0,
                     ]);
+                    
+                    if(isset($adjustment) && $adjustment){
+                        if ($request->hasFile("file")) {
+                            $file = $request->file("file");
+                            $this->uploadFile($adjustment, $file, 'aa');
+                        }
+                    }
                 }
             });
 
@@ -311,35 +317,23 @@ class TKApplicationController extends Controller
         return $attendance;
     }
 
-    public function uploadFile($docnumber, $request)
+    public function uploadFile($adjustment, $file, $type)
     {
-        if ($request->hasFile('file')) {
-
-            $file = $request->file('file');
-
-            $validator = Validator::make(
-                ['file' => $file],
-                ['file' => 'image|mimes:jpeg,png,jpg,gif,webp|max:2048']
-            );
-
-            if ($validator->fails()) {
-                return response()->json(['success' => false, 'message' => 'File validation failed: ' . implode(', ', $validator->errors()->all())], 400);
-            }
-
-            $path = 'assets/images/application/' . $request->type . '/';
-
-            $filename = $docnumber . '.' . $file->getClientOriginalExtension();
-
-            if (!file_exists(public_path($path))) {
-                mkdir(public_path($path), 0755, true);
-            }
-
-            $file->move(public_path($path), $filename);
-
-            return $filename;
+        if ($file) {
+            $filename = $adjustment->docnumber . '_' . time() . '.' . $file->getClientOriginalExtension();
+            
+            $path = 'application/' . $type;
+            
+            $file->storeAs($path, $filename, 'public');
+            
+            $adjustment->update([
+                'file' => $filename,
+            ]);
+            
+            return true;
         }
 
-        return null;
+        return false;
     }
 
 
