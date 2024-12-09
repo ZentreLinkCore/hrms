@@ -128,9 +128,9 @@
                             <div class="col-12 mb-3" v-if="showGeneratedData">
                                 <ul class="responsive-table">
                                     <li class="table-header table-header-cs">
-                                        <div class="col col-2 text-center">Date</div>
-                                        <div class="col col-4 text-center">Shift</div>
-                                        <div class="col col-4 text-center">Action</div>
+                                        <div class="col col-date-cs text-center">Date</div>
+                                        <div class="col col-shift-cs text-center">Shift</div>
+                                        <div class="col col-action-cs text-center">Action</div>
                                     </li>
                                     <li class="table-row" v-if="isSmallSpinner">
                                         <div class="loader-container">
@@ -138,9 +138,9 @@
                                         </div>
                                     </li>
                                     <li class="table-row" v-else v-for="(cs, index) in generated_events" :key="index">
-                                        <div class="col col-2 text-center" data-label="Date:"><span class="col-text">{{ cs.start }}</span></div>
-                                        <div class="col col-4 text-center" data-label="Shift:"><span class="col-text">{{ cs.title }}</span></div>
-                                        <div class="col col-4 text-center" data-label="Action:">
+                                        <div class="col col-date-cs text-center" data-label="Date:"><span class="col-text">{{ cs.start }}</span></div>
+                                        <div class="col col-shift-cs text-center" data-label="Shift:"><span class="col-text">{{ cs.title }}</span></div>
+                                        <div class="col col-action-cs text-center" data-label="Action:">
                                             <c-select class="w-100"
                                                 v-model="cs.newshift"
                                                 :options="option.shift"
@@ -157,7 +157,7 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="button-submit" @click="submitApplication()">Submit</button>
+                        <button type="button" class="button-submit" :disabled="isSubmitDisabled" @click="submitApplication()">Submit</button>
                     </div>
                 </div>
             </div>
@@ -208,15 +208,15 @@
                                     </li>
                                     <li class="table-row" v-if="isSmallSpinner">
                                         <div class="loader-container">
-                                            <SmallSpinner :isVisible="isSmallSpinner" style="color: #40e0d0;" />
+                                            <SmallSpinner :isVisible="isSmallSpinner" style="color: #8a2be2;" />
                                         </div>
                                     </li>
-                                    <li class="table-row" v-else v-for="(form, index) in generated_events" :key="index">
-                                        <div class="col col-date-aa text-center" data-label="Date:"><span class="col-text">{{ form.start }}</span></div>
-                                        <div class="col col-shift-aa text-center" data-label="Shift:"><span class="col-text">{{ form.title }}</span></div>
+                                    <li class="table-row" v-else v-for="(aa, index) in generated_events" :key="index">
+                                        <div class="col col-date-aa text-center" data-label="Date:"><span class="col-text">{{ aa.start }}</span></div>
+                                        <div class="col col-shift-aa text-center" data-label="Shift:"><span class="col-text">{{ aa.title }}</span></div>
                                         <div class="col col-time-aa text-center" data-label="In:">
                                             <v-date-picker style="width: 100% !important;"
-                                                v-model:value="form.timein"
+                                                v-model:value="aa.timein"
                                                 format="hh:mm a"
                                                 value-type="format"
                                                 type="time"
@@ -226,7 +226,7 @@
                                         </div>
                                         <div class="col col-time-aa text-center" data-label="Out:">
                                             <v-date-picker style="width: 100% !important;"
-                                                v-model:value="form.timeout"
+                                                v-model:value="aa.timeout"
                                                     format="hh:mm a"
                                                     value-type="format"
                                                     type="time"
@@ -234,7 +234,7 @@
                                                     inputClass="form-control inline-bottom font-size-aa"
                                                 />
                                         </div>
-                                        <div class="col text-center" data-label="Hours:"><span class="col-text">{{ calculateHours(form.break, form.timein, form.timeout) }}</span></div>
+                                        <div class="col text-center" data-label="Hours:"><span class="col-text">{{ calculateHours(aa.break, aa.timein, aa.timeout) }}</span></div>
                                     </li>
                                 </ul>
                             </div>
@@ -486,8 +486,14 @@ const handleFileChange = (event) => {
 }
 
 const isSubmitDisabled = computed(() => {
-    return !showGeneratedData.value || 
-        generated_events.value.some(form => !form.timein || !form.timeout || !showGeneratedData.value);
+    if(selectedApplication.value == 'cs'){
+        return !generated_events.value.length || !generated_events.value.remarks ||
+        generated_events.value.some(cs => !cs.newshift);
+    }
+    if(selectedApplication.value == 'aa'){
+        return !generated_events.value.length || !generated_events.value.remarks ||
+            generated_events.value.some(aa => !aa.timein || !aa.timeout);   
+    }
 });
 
 const submitApplication = async () => {
@@ -496,8 +502,8 @@ const submitApplication = async () => {
     // isLoading.value = true;
 
     if(selectedApplication.value == 'aa') {
-        generated_events.value.forEach((form) => {
-            form.hrs = calculateHours(form.break, form.timein, form.timeout);
+        generated_events.value.forEach((aa) => {
+            aa.hrs = calculateHours(aa.break, aa.timein, aa.timeout);
         });
     }
 

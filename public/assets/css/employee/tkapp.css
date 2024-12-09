@@ -237,6 +237,12 @@ button.close {
     background: #df7100;
 }
 
+.button-submit:disabled {
+    background-color: #7987a1;
+    border-bottom: 2px solid #555;
+    cursor: not-allowed;
+}
+
 .table {
     --bs-table-border-color: #e9ecef;
     width: 100%;
@@ -303,6 +309,21 @@ button.close {
         padding: 10px;
     }
 
+    .col-date-cs {
+        flex: 0 0 auto;
+        width: 25%;
+    }
+
+    .col-shift-cs {
+        flex: 0 0 auto;
+        width: 30%;
+    }
+
+    .col-action-cs {
+        flex: 0 0 auto;
+        width: 45%;
+    }
+
     .col-date-aa {
         flex: 0 0 auto;
         width: 15%;
@@ -323,6 +344,10 @@ button.close {
         justify-content: center;
         height: 50px;
         flex: 1;
+    }
+
+    .select-box {
+        font-size: 12px;
     }
 
     .select-box .placeholder {

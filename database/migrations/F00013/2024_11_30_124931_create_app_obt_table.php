@@ -16,8 +16,7 @@ return new class extends Migration
             $table->string('docnumber')->nullable();
             $table->integer('idacct')->index('idx_app_obt_idacct');
             $table->integer('idshift')->index('idx_app_obt_idshift');
-            $table->date('date_from')->index('idx_app_obt_date_from');
-            $table->date('date_to')->index('idx_app_obt_date_to');
+            $table->date('date')->index('idx_app_obt_date');
             $table->time('stime')->nullable();
             $table->time('etime')->nullable();
             $table->string('obt_type')->nullable();

@@ -142,10 +142,10 @@ class TKApplicationController extends Controller
         $processRecords = function ($records, $title, $backgroundColor, $type) {
             return $records->map(function ($record) use ($title, $backgroundColor, $type) {
                 $icon = $record->status == 1 ? 'text-success' : ($record->status == 2 ? 'text-danger' : 'text-warning');
-                
-                if(in_array($type, ['ot', 'obt'])) {
-                    $start = $record->date_from;
-                    $end = $record->date_to;
+
+                if($type == 'obt'){
+                    $start = $record->sdate;
+                    $end = $record->edate;
                 }else{
                     $start = $end = $record->date;
                 }
@@ -188,7 +188,11 @@ class TKApplicationController extends Controller
         }
 
         if ($type === 'obt' || $type === null) {
-            $obt = AppOfficialBusinessTrip::where('idacct', Auth::id())->get();
+            $obt = AppOfficialBusinessTrip::selectRaw('MIN(date) AS sdate, MAX(date) AS edate, status')
+                ->where('idacct', Auth::id())
+                ->groupBy('created_at', 'status')
+                ->orderBy('status', 'asc')
+                ->get();
             $applications = array_merge(
                 $applications,
                 $processRecords($obt, 'Official Business Trip', '#00bbf0', 'obt')
