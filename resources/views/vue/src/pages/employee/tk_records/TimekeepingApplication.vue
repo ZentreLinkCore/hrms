@@ -92,7 +92,7 @@
             </div>
         </div>
 
-        <div class="modal fade" id="changeShiftModal" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+        <div class="modal fade" id="changeShiftModal" tabindex="-1" role="dialog">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
@@ -163,7 +163,7 @@
             </div>
         </div>
 
-        <div class="modal fade" id="attendanceAdjustmentModal" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+        <div class="modal fade" id="attendanceAdjustmentModal" tabindex="-1" role="dialog">
             <div class="modal-dialog modal-dialog-centered modal-sm">
                 <div class="modal-content" style="border: 3px solid #8a2be2;">
                     <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close" style="color: #8a2be2; border: 3px solid #8a2be2;">
@@ -260,6 +260,85 @@
                 </div>
             </div>
         </div>
+        
+        <div class="modal fade" id="obtModal" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-dialog-centered modal-sm">
+                <div class="modal-content" style="border: 3px solid #00bbf0;">
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close" style="color: #00bbf0; border: 3px solid #00bbf0;">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                    <div class="modal-header" style="background-color: #00bbf0;">
+                        <h5 class="modal-title">Apply Official Business Trip</h5>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-6 mb-3">
+                                <v-date-picker style="width: 100% !important;"
+                                    v-model:value="selectedDate.startDate"
+                                    format="YYYY-MM-DD"
+                                    valueType="format"
+                                    placeholder="Date From"
+                                    inputClass="form-control inline-bottom"
+                                />  
+                            </div>
+                            <div class="col-6 mb-3">
+                                <v-date-picker style="width: 100% !important;"
+                                    v-model:value="selectedDate.endDate"
+                                    format="YYYY-MM-DD"
+                                    valueType="format"
+                                    placeholder="Date To"
+                                    inputClass="form-control inline-bottom"
+                                />  
+                            </div>
+                            <div class="col-12 mb-3 d-flex justify-content-between">
+                                <button type="button" class="button-obt" @click="resetGeneratedData">Reset</button>
+                                <button type="button" class="button-obt" @click="generateSchedule(selectedDate)">Generate</button>
+                            </div>
+                            <div class="col-12" v-if="showGeneratedData">
+
+                                <ul class="responsive-table">
+                                    <li class="table-header table-header-obt">
+                                        <div class="col col-date-aa text-center">Date</div>
+                                        <div class="col col-shift-aa text-center">Shift</div>
+                                        <div class="col col-hrs-obt text-center">Hours</div>
+                                        <div class="col col-action-obt text-center">Action</div>
+                                        <div class="col text-center">Start Time</div>
+                                        <div class="col text-center">End Time</div>
+                                    </li>
+                                    <li class="table-row">
+                                        <div class="col col-date-aa text-center" data-label="Date:"><span class="col-text">2024-12-02</span></div>
+                                        <div class="col col-shift-aa text-center" data-label="Shift:"><span class="col-text">AD 7:00AM - 5:00PM</span></div>
+                                        <div class="col col-hrs-obt text-center" data-label="Hours:"><span class="col-text">9</span></div>
+                                        <div class="col col-action-obt text-center" data-label="Action:">
+                                            <c-select class="w-100"
+                                                :options="['Whole','1st Half','2nd Half']"
+                                                :placeholder="'Select Shift'"
+                                            />
+                                        </div>
+                                        <div class="col text-center" data-label="Start Time:"><span class="col-text">07:00:00</span></div>
+                                        <div class="col text-center" data-label="End Time:"><span class="col-text">17:00:00</span></div>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <span class="text-black-50">OBT Type</span>
+                                <c-select class="w-100"
+                                    :options="['Convension','Exhibitions','Meeting','Out of Town','Out of Country','Product Expo','Seminar','Training','Others']"
+                                    :placeholder="'Type'"
+                                />
+                            </div>
+                            <div class="col-12 mb-3">
+                                <span class="text-black-50">Remarks</span>
+                                <textarea class="form-control" v-model="generated_events.remarks" style="background-color: #fff; border-color: #7987a166; color: #00000080;" rows="3"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer" style="background-color: #00bbf0;">
+                        <button type="button" class="button-submit" :disabled="isSubmitDisabled" @click="submitApplication()">Submit</button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
@@ -343,6 +422,10 @@ const calendarOptions = ref({
     editable: true,
     droppable: true,
     selectable: true,
+    selectMirror: true,
+    selectLongPressDelay: 0,
+    eventLongPressDelay: 0,
+    longPressDelay: 0,
     headerToolbar: {
         left: "title",
         right: "prev,today,next",
@@ -392,17 +475,17 @@ const calendarOptions = ref({
         };
     },
     select(info){
-        // if(selectedApplication.value == 'aa'){
-        //     const startDate = info.startStr;
-        //     const endDate = new Date(info.end);
+        if(selectedApplication.value === 'obt'){
+            const startDate = info.startStr;
+            const endDate = new Date(info.end);
 
-        //     selectedDate.value = { 
-        //         startDate: startDate, 
-        //         endDate: endDate.toISOString().split("T")[0]
-        //     };
+            selectedDate.value = { 
+                startDate: startDate, 
+                endDate: endDate.toISOString().split("T")[0]
+            };
 
-        //     $('#attendanceAdjustmentModal').modal('show');
-        // }
+            $('#obtModal').modal('show');
+        }
     },
     eventMouseEnter(info) {
         const tooltip = document.createElement("div");

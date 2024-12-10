@@ -220,6 +220,23 @@ button.close {
     background: #6e0cc8;
 }
 
+.button-obt {
+    display: inline-block;
+    background: #00bbf0;
+    color: #fff;
+    text-transform: uppercase;
+    padding: 5px 20px;
+    border: none;
+    border-bottom: 2px solid #0e6f8a;
+    border-radius: 5px;
+    box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.4);
+    -webkit-transition: all ease-in-out 300ms;
+    transition: all ease-in-out 300ms;
+}
+.button-obt:active {
+    background: #0e6f8a;
+}
+
 .button-submit {
     display: inline-block;
     background: #ff8000;
@@ -280,6 +297,7 @@ button.close {
 
     .table-header-cs{
         background-color: #40e0d0;
+        align-items: center;
         color: #fff;
         font-size: 12px;
         text-transform: uppercase;
@@ -288,6 +306,16 @@ button.close {
     
     .table-header-aa{
         background-color: #8a2be2;
+        align-items: center;
+        color: #fff;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+    }
+    
+    .table-header-obt{
+        background-color: #00bbf0;
+        align-items: center;
         color: #fff;
         font-size: 12px;
         text-transform: uppercase;
@@ -338,6 +366,16 @@ button.close {
         flex: 0 0 auto;
         width: 21%;
     }
+    
+    .col-hrs-obt {
+        flex: 0 0 auto;
+        width: 10%;
+    }
+    
+    .col-action-obt {
+        flex: 0 0 auto;
+        width: 23%;
+    }
 
     .loader-container {
         display: flex;
@@ -356,6 +394,9 @@ button.close {
 
     .font-size-aa {
         font-size: 12px !important;
+    }
+    .placeholder {
+        color: #6C7A89 !important;
     }
 
     @media all and (max-width: 767px) {
