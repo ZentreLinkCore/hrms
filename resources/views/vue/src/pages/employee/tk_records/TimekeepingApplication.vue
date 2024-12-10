@@ -305,9 +305,14 @@
                                         <div class="col text-center">Start Time</div>
                                         <div class="col text-center">End Time</div>
                                     </li>
-                                    <li class="table-row">
-                                        <div class="col col-date-aa text-center" data-label="Date:"><span class="col-text">2024-12-02</span></div>
-                                        <div class="col col-shift-aa text-center" data-label="Shift:"><span class="col-text">AD 7:00AM - 5:00PM</span></div>
+                                    <li class="table-row" v-if="isSmallSpinner">
+                                        <div class="loader-container">
+                                            <SmallSpinner :isVisible="isSmallSpinner" style="color: #00bbf0;" />
+                                        </div>
+                                    </li>
+                                    <li class="table-row" v-else v-for="(obt, index) in generated_events" :key="index">
+                                        <div class="col col-date-aa text-center" data-label="Date:"><span class="col-text">{{ obt.start }}</span></div>
+                                        <div class="col col-shift-aa text-center" data-label="Shift:"><span class="col-text">{{ obt.title }}</span></div>
                                         <div class="col col-hrs-obt text-center" data-label="Hours:"><span class="col-text">9</span></div>
                                         <div class="col col-action-obt text-center" data-label="Action:">
                                             <c-select class="w-100"
@@ -315,8 +320,8 @@
                                                 :placeholder="'Select Shift'"
                                             />
                                         </div>
-                                        <div class="col text-center" data-label="Start Time:"><span class="col-text">07:00:00</span></div>
-                                        <div class="col text-center" data-label="End Time:"><span class="col-text">17:00:00</span></div>
+                                        <div class="col text-center" data-label="Start Time:"><span class="col-text">{{ obt.stime }}</span></div>
+                                        <div class="col text-center" data-label="End Time:"><span class="col-text">{{ obt.ftime }}</span></div>
                                     </li>
                                 </ul>
                             </div>

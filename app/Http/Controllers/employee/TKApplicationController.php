@@ -49,21 +49,22 @@ class TKApplicationController extends Controller
 
         $payperiod = PayPeriod::current_payperiod();
 
-        if ($request->type === 'cs'){
-            $change_shift = $this->changeShiftApp($calendarEvents, $payperiod);
-            $response = array(
-                'type' => $request->type,
-                'generated_events' => $change_shift,
-            );
+        if($request->type === 'cs'){
+            $events = $this->changeShiftApp($calendarEvents, $payperiod);
         }
         
-        if ($request->type === 'aa'){
-            $aa = $this->attendanceAdjustmentApp($calendarEvents, $payperiod);
-            $response = array(
-                'type' => $request->type,
-                'generated_events' => $aa,
-            );
+        if($request->type === 'aa'){
+            $events = $this->attendanceAdjustmentApp($calendarEvents, $payperiod);
         }
+        
+        if($request->type === 'obt'){
+            $events = $this->obtApp($calendarEvents, $payperiod);
+        }
+
+        $response = array(
+            'type' => $request->type,
+            'generated_events' => $events,
+        );
 
         return response()->json($response, 200);
     }
@@ -138,7 +139,6 @@ class TKApplicationController extends Controller
     private function getApplication($type) {
         $applications = [];
 
-        // Helper function to process records
         $processRecords = function ($records, $title, $backgroundColor, $type) {
             return $records->map(function ($record) use ($title, $backgroundColor, $type) {
                 $icon = $record->status == 1 ? 'text-success' : ($record->status == 2 ? 'text-danger' : 'text-warning');
@@ -308,6 +308,28 @@ class TKApplicationController extends Controller
         }, $calendar);
         
         return $attendance;
+    }
+    
+    private function obtApp($calendar, $period){        
+        $shiftIds = array_column($calendar, 'idshift');
+        $shifts = Shift::whereIn('id', $shiftIds)->get()->keyBy('id');
+        
+        $obtrip = array_map(function ($obt) use ($period, $shifts) {
+            $shift = $shifts->get($obt['idshift']);
+            
+            return [
+                'idpayperiod' => $period['id'],
+                'idshift'     => $obt['idshift'],
+                'title'       => $obt['title'],
+                'start'       => $obt['start'],
+                'end'         => $obt['end'],
+                'stime'       => isset($shift->stime) && $shift->stime ? $shift->stime : 0,
+                'ftime'       => isset($shift->ftime) && $shift->ftime ? $shift->ftime : 0,
+                'break'       => $shift ? $shift->break : null,
+            ];
+        }, $calendar);
+        
+        return $obtrip;
     }
 
     public function uploadFile($adjustment, $file, $type)
