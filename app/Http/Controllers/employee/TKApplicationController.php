@@ -326,6 +326,9 @@ class TKApplicationController extends Controller
                 'stime'       => isset($shift->stime) && $shift->stime ? $shift->stime : 0,
                 'ftime'       => isset($shift->ftime) && $shift->ftime ? $shift->ftime : 0,
                 'break'       => $shift ? $shift->break : null,
+                'breakin'     => $shift->breakin ?? 0,
+                'breakout'    => $shift->breakout ?? 0,
+                'reghrs'      => $shift->reghrs ?? 0,
             ];
         }, $calendar);
         

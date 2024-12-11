@@ -313,11 +313,17 @@
                                     <li class="table-row" v-else v-for="(obt, index) in generated_events" :key="index">
                                         <div class="col col-date-aa text-center" data-label="Date:"><span class="col-text">{{ obt.start }}</span></div>
                                         <div class="col col-shift-aa text-center" data-label="Shift:"><span class="col-text">{{ obt.title }}</span></div>
-                                        <div class="col col-hrs-obt text-center" data-label="Hours:"><span class="col-text">9</span></div>
+                                        <div class="col col-hrs-obt text-center" data-label="Hours:"><span class="col-text">{{ obt.reghrs }}</span></div>
                                         <div class="col col-action-obt text-center" data-label="Action:">
                                             <c-select class="w-100"
-                                                :options="['Whole','1st Half','2nd Half']"
-                                                :placeholder="'Select Shift'"
+                                                v-model="obt.period"
+                                                :options="[
+                                                    {value:1, label:'Whole'},
+                                                    {value:2, label:'1st Half'},
+                                                    {value:3, label:'2nd Half'}
+                                                ]"
+                                                :placeholder="'Select Period'"
+                                                @change="changePeriod(obt)"
                                             />
                                         </div>
                                         <div class="col text-center" data-label="Start Time:"><span class="col-text">{{ obt.stime }}</span></div>
@@ -329,7 +335,7 @@
                                 <span class="text-black-50">OBT Type</span>
                                 <c-select class="w-100"
                                     :options="['Convension','Exhibitions','Meeting','Out of Town','Out of Country','Product Expo','Seminar','Training','Others']"
-                                    :placeholder="'Type'"
+                                    :placeholder="'Select Type'"
                                 />
                             </div>
                             <div class="col-12 mb-3">
@@ -639,6 +645,20 @@ const calculateHours = (breakDuration, timein, timeout) => {
     const totalHours = totalMinutes / 60 - breakDuration;
 
     return totalHours > 0 ? totalHours.toFixed(2) : "0.00";
+}
+
+const changePeriod = (obt) => {
+        
+    const origftime = obt.ftime;
+    const newftime = obt.ftime;
+    
+    if(obt.period == 2){       
+        obt.reghrs = obt.reghrs / 2;
+        obt.ftime = obt.breakin;
+    }else if(obt.period == 3){
+        obt.reghrs = obt.reghrs / 2;
+        obt.stime = obt.breakout;
+    }
 }
 
 onMounted(() => {

@@ -285,6 +285,10 @@ button.close {
     color: rgba(0, 0, 0, .5) !important;
 }
 
+.placeholder {
+    color: #6C7A89 !important;
+}
+
 .responsive-table {
     padding: 0;
     li {
