@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('app_overtime', function (Blueprint $table) {
             $table->id();
+            $table->string('docnumber')->nullable();
             $table->integer('idacct')->index('idx_app_overtime_idacct');
             $table->integer('idshift')->index('idx_app_overtime_idshift');
             $table->date('date_from')->index('idx_app_overtime_date_from');

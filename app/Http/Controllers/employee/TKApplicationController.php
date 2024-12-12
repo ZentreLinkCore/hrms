@@ -62,7 +62,7 @@ class TKApplicationController extends Controller
         }
         
         if($request->type === 'ot'){
-            $events = $this->overtimeApp($calendarEvents, $payperiod);
+            $events = $this->overtimeApp($calendarEvents, $payperiod, $request);
         }
 
         $response = array(
@@ -368,33 +368,38 @@ class TKApplicationController extends Controller
         return $obtrip;
     }
     
-    private function overtimeApp($calendar, $period){        
+    private function overtimeApp($calendar, $period, $request){        
         
         $shiftIds = array_column($calendar, 'idshift');
-        $shifts = Shift::where('id', $shiftIds[0])->get()->keyBy('id');
+        $shifts = Shift::where('id', $shiftIds[0])->first();
+
+        $checkAAFileApprove = AppAdjustment::whereRaw("date = '".$request['date']['startDate']."' AND status = 1")->first();
+
+        if(isset($checkAAFileApprove) && $checkAAFileApprove){
+            $shifts = Shift::where('id', $checkAAFileApprove['idshift'])->first();
+            if(($shiftIds[0] != 1) || ($calendar[0]['h_flag'] == 1)){
+                $stime = $shifts['ftime'];
+                $etime = $checkAAFileApprove['etime'];
+            }else if(($shiftIds[0] == 1) || ($calendar[0]['h_flag']) != 1){
+                $stime = $checkAAFileApprove['stime'];
+                $etime = $checkAAFileApprove['etime']; 
+            }
+        }else{
+            $stime = 0;
+            $etime = 0;
+        }
+
+        $overtime = array(
+            'idpayperiod' => $period['id'],
+            'idshift' => $shiftIds[0],
+            'dfrom' => $request['date']['startDate'],
+            'efrom' => $request['date']['endDate'],
+            'stime' => $stime,
+            'etime' => $etime,
+        );
         
-        // dump($shifts);
-        // die();
-        
-        $obtrip = array_map(function ($obt) use ($period, $shifts) {
-            $shift = $shifts->get($obt['idshift']);
-            
-            return [
-                'idpayperiod' => $period['id'],
-                'idshift'     => $obt['idshift'],
-                'title'       => $obt['title'],
-                'start'       => $obt['start'],
-                'end'         => $obt['end'],
-                'stime'       => isset($shift->stime) && $shift->stime ? $shift->stime : 0,
-                'ftime'       => isset($shift->ftime) && $shift->ftime ? $shift->ftime : 0,
-                'break'       => $shift ? $shift->break : null,
-                'breakin'     => $shift->breakin ?? 0,
-                'breakout'    => $shift->breakout ?? 0,
-                'reghrs'      => $shift->reghrs ?? 0,
-            ];
-        }, $calendar);
-        
-        return $obtrip;
+        dump($overtime);
+        die();
     }
 
     public function uploadFile($adjustment, $file, $type)
