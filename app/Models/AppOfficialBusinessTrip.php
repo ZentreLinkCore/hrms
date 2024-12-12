@@ -10,4 +10,17 @@ class AppOfficialBusinessTrip extends Model
     use HasFactory;
 
     protected $table = 'app_obt';
+    
+    protected $fillable = [
+        'docnumber',
+        'idacct',
+        'idshift',
+        'date',
+        'stime',
+        'etime',
+        'obt_type',
+        'hrs',
+        'remarks',
+        'idpayperiod',
+    ];
 }

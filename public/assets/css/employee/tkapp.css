@@ -220,6 +220,23 @@ button.close {
     background: #6e0cc8;
 }
 
+.button-ot {
+    display: inline-block;
+    background: #8d6e63;
+    color: #fff;
+    text-transform: uppercase;
+    padding: 5px 20px;
+    border: none;
+    border-bottom: 2px solid #5e534f;
+    border-radius: 5px;
+    box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.4);
+    -webkit-transition: all ease-in-out 300ms;
+    transition: all ease-in-out 300ms;
+}
+.button-ot:active {
+    background: #5e534f;
+}
+
 .button-obt {
     display: inline-block;
     background: #00bbf0;
@@ -310,6 +327,15 @@ button.close {
     
     .table-header-aa{
         background-color: #8a2be2;
+        align-items: center;
+        color: #fff;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+    }
+    
+    .table-header-ot{
+        background-color: #8d6e63;
         align-items: center;
         color: #fff;
         font-size: 12px;

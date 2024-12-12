@@ -17,7 +17,6 @@ import DatePicker from 'vue-datepicker-next';
 import makeDraggable from '@/src/utils/draggable.js';
 import { printContent } from '@/src/utils/print-content.js';
 import ToastService from 'primevue/toastservice';
-import FullCalendar from "@fullcalendar/vue3";
 
 const app = createApp(App);
 
@@ -32,7 +31,6 @@ app.component('Pagination', Pagination);
 app.component('Spinner', Spinner);
 app.component('Loading', Loading);
 app.component('VDatePicker', DatePicker);
-app.component("FullCalendar", FullCalendar);
 
 app.directive('validate', validate);
 

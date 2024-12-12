@@ -261,6 +261,92 @@
             </div>
         </div>
         
+        <div class="modal fade" id="overtimeModal" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-dialog-centered modal-sm">
+                <div class="modal-content" style="border: 3px solid #8d6e63;">
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close" style="color: #8d6e63; border: 3px solid #8d6e63;">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                    <div class="modal-header" style="background-color: #8d6e63;">
+                        <h5 class="modal-title">Apply Overtime</h5>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-6 mb-3">
+                                <v-date-picker style="width: 100% !important;"
+                                    v-model:value="selectedDate.startDate"
+                                    format="YYYY-MM-DD"
+                                    valueType="format"
+                                    placeholder="Date From"
+                                    inputClass="form-control inline-bottom"
+                                    disabled
+                                />  
+                            </div>
+                            <div class="col-6 mb-3">
+                                <v-date-picker style="width: 100% !important;"
+                                    v-model:value="selectedDate.endDate"
+                                    format="YYYY-MM-DD"
+                                    valueType="format"
+                                    placeholder="Date To"
+                                    inputClass="form-control inline-bottom"
+                                    :disabled-date="disableDate"
+                                />  
+                            </div>
+                            <div class="col-12 mb-3 d-flex justify-content-between">
+                                <button type="button" class="button-ot" @click="resetGeneratedData">Reset</button>
+                                <button type="button" class="button-ot" @click="generateSchedule(selectedDate)">Generate</button>
+                            </div>
+                            <div class="col-12" v-if="showGeneratedData">
+
+                                <ul class="responsive-table">
+                                    <li class="table-header table-header-ot">
+                                        <div class="col text-center">Shift</div>
+                                        <div class="col text-center">Start Time</div>
+                                        <div class="col text-center">End Time</div>
+                                        <div class="col text-center">Planhours</div>
+                                    </li>
+                                    <!-- <li class="table-row" v-if="isSmallSpinner">
+                                        <div class="loader-container">
+                                            <SmallSpinner :isVisible="isSmallSpinner" style="color: #8d6e63;" />
+                                        </div>
+                                    </li> -->
+                                    <li class="table-row">
+                                        <div class="col text-center" data-label="Shift:">AD 7:00AM - 5:00PM</div>
+                                        <div class="col text-center" data-label="Start Time:">
+                                            <v-date-picker style="width: 100% !important;"
+                                                format="hh:mm a"
+                                                value-type="format"
+                                                type="time"
+                                                placeholder="time in"
+                                                inputClass="form-control inline-bottom font-size-aa"
+                                            />
+                                        </div>
+                                        <div class="col text-center" data-label="End Time:">
+                                            <v-date-picker style="width: 100% !important;"
+                                                format="hh:mm a"
+                                                value-type="format"
+                                                type="time"
+                                                placeholder="time in"
+                                                inputClass="form-control inline-bottom font-size-aa"
+                                            />
+                                        </div>
+                                        <div class="col text-center" data-label="Planhours:"><span class="col-text">2</span></div>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <span class="text-black-50">Remarks</span>
+                                <textarea class="form-control" v-model="generated_events.remarks" style="background-color: #fff; border-color: #7987a166; color: #00000080;" rows="3"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer" style="background-color: #8d6e63;">
+                        <button type="button" class="button-submit" :disabled="isSubmitDisabled" @click="submitApplication()">Submit</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
         <div class="modal fade" id="obtModal" tabindex="-1" role="dialog">
             <div class="modal-dialog modal-dialog-centered modal-sm">
                 <div class="modal-content" style="border: 3px solid #00bbf0;">
@@ -334,6 +420,7 @@
                             <div class="col-12 mb-3">
                                 <span class="text-black-50">OBT Type</span>
                                 <c-select class="w-100"
+                                    v-model="generated_events.type"
                                     :options="['Convension','Exhibitions','Meeting','Out of Town','Out of Country','Product Expo','Seminar','Training','Others']"
                                     :placeholder="'Select Type'"
                                 />
@@ -355,6 +442,7 @@
 
 <script setup>
 import { ref, onMounted, computed, nextTick } from "vue";
+import FullCalendar from "@fullcalendar/vue3";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import timeGridPlugin from "@fullcalendar/timegrid";
 import listPlugin from "@fullcalendar/list";
@@ -486,6 +574,8 @@ const calendarOptions = ref({
         };
     },
     select(info){
+        showGeneratedData.value = false;
+        generated_events.value = [];
         if(selectedApplication.value === 'obt'){
             const startDate = info.startStr;
             const endDate = new Date(info.end);
@@ -496,6 +586,24 @@ const calendarOptions = ref({
             };
 
             $('#obtModal').modal('show');
+        }
+        if(selectedApplication.value === 'ot'){
+            const startDate = new Date(info.startStr);
+            const endDate = new Date(info.end);
+            
+            const diffInTime = endDate.getTime() - startDate.getTime();
+            const diffInDays = diffInTime / (1000 * 3600 * 24);
+            
+            if (diffInDays > 2) {
+                return;
+            }
+
+            selectedDate.value = { 
+                startDate: startDate.toISOString().split("T")[0],
+                endDate: endDate.toISOString().split("T")[0]
+            };
+
+            $('#overtimeModal').modal('show');
         }
     },
     eventMouseEnter(info) {
@@ -540,6 +648,21 @@ const calendarOptions = ref({
     },
 });
 
+const disableDate = (date) => {
+    if (!selectedDate.value.startDate) return true;
+
+    const startDate = new Date(selectedDate.value.startDate);
+    startDate.setHours(0, 0, 0, 0);
+
+    const currentDate = new Date(date);
+    currentDate.setHours(0, 0, 0, 0);
+    
+    const diffInTime = currentDate.getTime() - startDate.getTime();
+    const diffInDays = diffInTime / (1000 * 3600 * 24);
+
+    return diffInDays < 0 || diffInDays > 1;
+}
+
 const selectApplication = async (type) => {
     await router.push({
         path: '/employee/pages/tk-record/tk-applications',
@@ -551,7 +674,7 @@ const selectApplication = async (type) => {
 const showGeneratedData = ref(false);
 const generated_events = ref([]);
 const isSmallSpinner = ref(false);
-const generateSchedule = (date) => {
+const generateSchedule = async (date) => {
     showGeneratedData.value = true;
     isSmallSpinner.value = true;
 
@@ -560,9 +683,17 @@ const generateSchedule = (date) => {
         'date' : date,
     }
 
-    axios.post("api/employee/generate_schedule", params).then((res) => {
+    await axios.post("api/employee/generate_schedule", params).then((res) => {
         generated_events.value = res.data.generated_events;
         isSmallSpinner.value = false;
+        if(selectedApplication.value == 'obt'){
+            generated_events.value.forEach((obt) => {
+                obt.period = 1;
+                obt.origstime = obt.stime;
+                obt.origftime = obt.ftime;
+                obt.origreghrs = obt.reghrs;
+            });
+        }
     });
 }
 
@@ -588,24 +719,39 @@ const isSubmitDisabled = computed(() => {
         return !generated_events.value.length || !generated_events.value.remarks ||
             generated_events.value.some(aa => !aa.timein || !aa.timeout);   
     }
+    if(selectedApplication.value == 'obt'){
+        return !generated_events.value.length || !generated_events.value.remarks || 
+            !generated_events.value.type || generated_events.value.some(obt => !obt.period);   
+    }
 });
 
-const submitApplication = async () => {
+const submitApplication = () => {
     $('#changeShiftModal').modal('hide');
     $('#attendanceAdjustmentModal').modal('hide');
-    // isLoading.value = true;
+    $('#obtModal').modal('hide');
+    isLoading.value = true;
 
+    const additional = {
+        'type' : selectedApplication.value,
+        'remarks' : generated_events.value.remarks,
+    };
+    
     if(selectedApplication.value == 'aa') {
         generated_events.value.forEach((aa) => {
             aa.hrs = calculateHours(aa.break, aa.timein, aa.timeout);
         });
     }
+    
+    if(selectedApplication.value == 'obt'){
+        additional['obt_type'] = generated_events.value.type;
+    }
 
     const params = {
-        'type' : selectedApplication.value,
+        'additional' : additional,
         'data' : generated_events.value,
         'file' : selectedFile.value,
     }
+    
     axios.post("api/employee/submit_application", params).then((res) => {
         getShiftSchedule().then(() => {
             isLoading.value = false;
@@ -648,16 +794,18 @@ const calculateHours = (breakDuration, timein, timeout) => {
 }
 
 const changePeriod = (obt) => {
-        
-    const origftime = obt.ftime;
-    const newftime = obt.ftime;
-    
-    if(obt.period == 2){       
-        obt.reghrs = obt.reghrs / 2;
+    if(obt.period == 2){
+        obt.reghrs = obt.origreghrs / 2;
         obt.ftime = obt.breakin;
+        obt.stime = obt.origstime;
     }else if(obt.period == 3){
-        obt.reghrs = obt.reghrs / 2;
+        obt.reghrs = obt.origreghrs / 2;
         obt.stime = obt.breakout;
+        obt.ftime = obt.origftime;
+    }else{
+        obt.reghrs = obt.origreghrs;
+        obt.stime = obt.origstime;
+        obt.ftime = obt.origftime;
     }
 }
 

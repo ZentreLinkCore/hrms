@@ -60,6 +60,10 @@ class TKApplicationController extends Controller
         if($request->type === 'obt'){
             $events = $this->obtApp($calendarEvents, $payperiod);
         }
+        
+        if($request->type === 'ot'){
+            $events = $this->overtimeApp($calendarEvents, $payperiod);
+        }
 
         $response = array(
             'type' => $request->type,
@@ -71,9 +75,10 @@ class TKApplicationController extends Controller
 
     public function submit_application(Request $request){
         $items = $request->data;
+        $additional = $request->additional;
 
-        if($request->type == 'cs' && isset($request->type)){
-            DB::transaction(function () use ($request, $items) {
+        if($additional['type'] == 'cs' && isset($additional['type'])){
+            DB::transaction(function () use ($additional, $items) {
                 $ctr=1;
                 foreach($items as $item){
                     $docnumber = "CS".Auth::id().strtotime(now()).$ctr;
@@ -85,7 +90,7 @@ class TKApplicationController extends Controller
                         'oldshiftid' => $item['oldshift'] ?? 0,
                         'newshiftid' => $item['newshift'] ?? 0,
                         'date' => $item['start'] ?? null,
-                        'remarks' => $request->remarks ?? null,
+                        'remarks' => $additional['remarks'] ?? null,
                         'idpayperiod' => $item['idpayperiod'] ?? 0,
                     ]);
                 }
@@ -96,8 +101,8 @@ class TKApplicationController extends Controller
             );
         }
 
-        if($request->type == 'aa' && isset($request->type)){
-            DB::transaction(function () use ($request, $items) {
+        if($additional['type'] == 'aa' && isset($additional['type'])){
+            DB::transaction(function () use ($request, $additional, $items) {
                 $ctr = 1;
         
                 foreach ($items as $index => $item) {
@@ -115,7 +120,7 @@ class TKApplicationController extends Controller
                         'stime' => $timein ?? null,
                         'etime' => $timeout ?? null,
                         'hrs' => $item['hrs'] ?? 0.00,
-                        'remarks' => $request->remarks ?? null,
+                        'remarks' => $additional['remarks'] ?? null,
                         'idpayperiod' => $item['idpayperiod'] ?? 0,
                     ]);
                     
@@ -129,7 +134,35 @@ class TKApplicationController extends Controller
             });
 
             $response = array(
-                'message' => 'Change Shift Application Submitted Successfully',
+                'message' => 'Attendance Adjustment Application Submitted Successfully',
+            );
+        }
+        
+        if($additional['type'] == 'obt' && isset($additional['type'])){
+            DB::transaction(function () use ($additional, $items) {
+                $ctr = 1;
+        
+                foreach ($items as $index => $item) {
+                    $docnumber = "OBT" . Auth::id() . strtotime(now()) . $ctr;
+                    $ctr++;
+        
+                    AppOfficialBusinessTrip::create([
+                        'docnumber' => $docnumber,
+                        'idacct' => Auth::id(),
+                        'idshift' => $item['idshift'] ?? 0,
+                        'date' => $item['start'] ?? null,
+                        'stime' => $item['stime'] ?? null,
+                        'etime' => $item['ftime'] ?? null,
+                        'obt_type' => $additional['obt_type'] ?? null,
+                        'hrs' => $item['reghrs'] ?? 0,
+                        'remarks' => $additional['remarks'] ?? null,
+                        'idpayperiod' => $item['idpayperiod'] ?? 0,
+                    ]);
+                }
+            });
+
+            $response = array(
+                'message' => 'Official Business Trip Application Submitted Successfully',
             );
         }
 
@@ -313,6 +346,35 @@ class TKApplicationController extends Controller
     private function obtApp($calendar, $period){        
         $shiftIds = array_column($calendar, 'idshift');
         $shifts = Shift::whereIn('id', $shiftIds)->get()->keyBy('id');
+        
+        $obtrip = array_map(function ($obt) use ($period, $shifts) {
+            $shift = $shifts->get($obt['idshift']);
+            
+            return [
+                'idpayperiod' => $period['id'],
+                'idshift'     => $obt['idshift'],
+                'title'       => $obt['title'],
+                'start'       => $obt['start'],
+                'end'         => $obt['end'],
+                'stime'       => isset($shift->stime) && $shift->stime ? $shift->stime : 0,
+                'ftime'       => isset($shift->ftime) && $shift->ftime ? $shift->ftime : 0,
+                'break'       => $shift ? $shift->break : null,
+                'breakin'     => $shift->breakin ?? 0,
+                'breakout'    => $shift->breakout ?? 0,
+                'reghrs'      => $shift->reghrs ?? 0,
+            ];
+        }, $calendar);
+        
+        return $obtrip;
+    }
+    
+    private function overtimeApp($calendar, $period){        
+        
+        $shiftIds = array_column($calendar, 'idshift');
+        $shifts = Shift::where('id', $shiftIds[0])->get()->keyBy('id');
+        
+        // dump($shifts);
+        // die();
         
         $obtrip = array_map(function ($obt) use ($period, $shifts) {
             $shift = $shifts->get($obt['idshift']);

@@ -9,7 +9,7 @@ class AppAdjustment extends Model
     protected $table = 'app_adjustment';
 
     protected $fillable = [
-        'docnumber',  // Add this line
+        'docnumber',
         'idacct',
         'idshift',
         'date',
