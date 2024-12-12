@@ -8,6 +8,7 @@ use App\Models\Company;
 use App\Models\CompanyAttachment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Carbon\Carbon;
@@ -281,43 +282,40 @@ class CompanyProfileController extends Controller
         ], 404);
     }
 
-    public function uploadAttachment(Request $request) {
+    public function uploadAttachment(Request $request){
         $request->validate([
-            'attachment' => 'required|file|mimes:pdf',
+            'attachment' => 'required|file|mimes:pdf|max:2048',
             'id' => 'required|integer',
         ]);
-    
-        $file = $request->file('attachment');
-        $fileName = time() . '.' . $file->getClientOriginalExtension();
-        $path = 'emp_handbook/';
-        $file->storeAs($path, $fileName, 'public');
-    
-        $attachment = CompanyAttachment::find($request->input('id'));
-        if (!$attachment) {
-            return response()->json(['message' => 'Attachment not found'], 404);
+
+        if ($request->hasFile('attachment')) {
+            $file = $request->file('attachment');
+            
+            $path = 'assets/documents/emp_handbook/';
+            
+            $directoryPath = public_path($path);
+            if (!is_dir($directoryPath)) {
+                mkdir($directoryPath, 0775, true);
+            }
+
+            $filename = time() . '.' . $file->getClientOriginalExtension();
+            $file->move($directoryPath, $filename);
+
+            $attachment = CompanyAttachment::find($request->input('id'));
+            if (!$attachment) {
+                return response()->json(['message' => 'Attachment not found'], 404);
+            }
+
+            $attachment->update(['attachment' => $filename]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'File uploaded successfully',
+                'attachment' => $attachment,
+            ]);
         }
-    
-        $oldFilePath = public_path($path . $attachment->attachment);
-        if (file_exists($oldFilePath)) {
-            unlink($oldFilePath);
-        }
-    
-        $oldAttachment = $attachment->attachment;
-        $attachment->update(['attachment' => $fileName]);
-    
-        DB::table('translog')->insert([
-            'date' => now()->toDateString(),
-            'time' => now()->toTimeString(),
-            'module' => 'HR Access',
-            'action' => 'Attachment for ' . $request->input('doctype') . ' updated.', 
-            'oldvalue' => $oldAttachment,
-            'newvalue' => $fileName,
-            'createdby' => auth()->id(),
-            'ip_address' => $request->ip(),
-            'mac_address' => null,
-        ]);
-    
-        return response()->json(['message' => 'Attachment updated successfully']);
+
+        return response()->json(['success' => false, 'message' => 'No file uploaded'], 400);
     }
-    
+
 }

@@ -479,8 +479,7 @@ const editingAttachmentId = ref(null);
 const isSpinner = ref(true);
 
 const getAttachmentPath = (filename) => {
-  const basePath = '/storage/emp_handbook/';
-  return basePath + filename;
+  return `/assets/documents/emp_handbook/${filename}`
 };
 
 const isEditingAttachment = (id) => {
@@ -507,13 +506,20 @@ const uploadAttachment = async (event, attachment) => {
     formData.append('id', attachment.id);
     formData.append('doctype', attachment.doctype);
 
-    await axios.post('api/hr/uploadAttachment', formData).then((res) => {
-        showAlert('success', 'Attachment Uploaded', `Attachment for ${attachment.doctype} uploaded!`);
-
-        isSpinner.value = true;
-        fetchCompany();
-        editingAttachmentId.value = '';
-    })
+    try {
+        const res = await axios.post('api/hr/uploadAttachment', formData);
+        
+        if (res.data.success) {
+            showAlert('success', 'Attachment Uploaded', `Attachment for ${attachment.doctype} uploaded!`);
+            isSpinner.value = true;
+            fetchCompany();
+            editingAttachmentId.value = '';
+        } else {
+            showAlert('error', 'Upload Failed', res.data.message || 'There was an issue with the upload.');
+        }
+    } catch (error) {
+        showAlert('error', 'Upload Failed', error.response ? error.response.data.message : 'An unexpected error occurred.');
+    }
 };
 
 const isSaved = ref(false);
