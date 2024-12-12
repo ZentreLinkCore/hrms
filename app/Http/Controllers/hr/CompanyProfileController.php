@@ -281,42 +281,43 @@ class CompanyProfileController extends Controller
         ], 404);
     }
 
-    public function uploadAttachment(Request $request){
+    public function uploadAttachment(Request $request) {
         $request->validate([
             'attachment' => 'required|file|mimes:pdf',
             'id' => 'required|integer',
         ]);
     
         $file = $request->file('attachment');
-        $path = 'emp_handbook/';
         $fileName = time() . '.' . $file->getClientOriginalExtension();
+        $path = 'emp_handbook/';
+        $file->storeAs($path, $fileName, 'public');
     
-        $storedFile = $this->storeFile($file, $path, $fileName);
-        $attachment = $this->updateAttachment($request->input('id'), $fileName);
-
+        $attachment = CompanyAttachment::find($request->input('id'));
         if (!$attachment) {
-            return response()->json(['message' => 'Attachment not found with ID ' . $request->input('id')], 404);
+            return response()->json(['message' => 'Attachment not found'], 404);
         }
-
+    
+        $oldFilePath = public_path($path . $attachment->attachment);
+        if (file_exists($oldFilePath)) {
+            unlink($oldFilePath);
+        }
+    
+        $oldAttachment = $attachment->attachment;
+        $attachment->update(['attachment' => $fileName]);
+    
+        DB::table('translog')->insert([
+            'date' => now()->toDateString(),
+            'time' => now()->toTimeString(),
+            'module' => 'HR Access',
+            'action' => 'Attachment for ' . $request->input('doctype') . ' updated.', 
+            'oldvalue' => $oldAttachment,
+            'newvalue' => $fileName,
+            'createdby' => auth()->id(),
+            'ip_address' => $request->ip(),
+            'mac_address' => null,
+        ]);
+    
         return response()->json(['message' => 'Attachment updated successfully']);
     }
-    private function storeFile($file, $path, $fileName){
-        return $file->storeAs($path, $fileName, 'public');
-    }
-
-    private function updateAttachment($id, $fileName){
-        $path = 'emp_handbook/';
-        $attachment = CompanyAttachment::find($id);
-        if ($attachment) {
-            $oldFilePath = public_path($path . $attachment->attachment);
-            if (file_exists($oldFilePath)) {
-                unlink($oldFilePath);
-            }
-
-            $attachment->attachment = $fileName;
-            $attachment->save();
-            return $attachment;
-        }
-        return null;
-    }
+    
 }

@@ -476,6 +476,7 @@ const selectedFile = ref(null);
 const canEdit = ref(false);
 const isEditingProfile = ref(false);
 const editingAttachmentId = ref(null);
+const isSpinner = ref(true);
 
 const getAttachmentPath = (filename) => {
   const basePath = '/storage/emp_handbook/';
@@ -509,6 +510,7 @@ const uploadAttachment = async (event, attachment) => {
     await axios.post('api/hr/uploadAttachment', formData).then((res) => {
         showAlert('success', 'Attachment Uploaded', `Attachment for ${attachment.doctype} uploaded!`);
 
+        isSpinner.value = true;
         fetchCompany();
         editingAttachmentId.value = '';
     })

@@ -17,8 +17,8 @@ return new class extends Migration
             $table->time('time');
             $table->string('module', 150);
             $table->string('action');
-            $table->string('oldvalue');
-            $table->string('newvalue');
+            $table->string('oldvalue')->nullable();
+            $table->string('newvalue')->nullable();;
             $table->integer('createdby')->index('idx_translog_createdby');
             $table->string('ip_address');
             $table->string('mac_address')->nullable();
