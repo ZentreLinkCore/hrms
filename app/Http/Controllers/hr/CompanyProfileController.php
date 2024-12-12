@@ -283,31 +283,40 @@ class CompanyProfileController extends Controller
 
     public function uploadAttachment(Request $request){
         $request->validate([
-            'file' => 'required|file|max:2048',
-            // 'attachmentId' => 'required|integer|exists:attachments,id',
+            'attachment' => 'required|file|mimes:pdf',
+            'id' => 'required|integer',
         ]);
+    
+        $file = $request->file('attachment');
+        $path = 'emp_handbook/';
+        $fileName = time() . '.' . $file->getClientOriginalExtension();
+    
+        $storedFile = $this->storeFile($file, $path, $fileName);
+        $attachment = $this->updateAttachment($request->input('id'), $fileName);
 
-        if ($request->hasFile('file')) {
-            $file = $request->file('file');
-            $formattedDoctype = strtolower(str_replace(' ', '_', $request->docType));
-            $path = 'attachments/';
-
-            $filename = $formattedDoctype . '.' . $file->getClientOriginalExtension();
-
-            $file->move(public_path($path), $filename);
-
-            $attachment = CompanyAttachment::create([
-                'id' => $request->id,
-                'attachment' => $filename,
-            ]);
-
-            return response()->json([
-                'success' => true,
-                'message' => 'File uploaded successfully',
-                'attachment' => $attachment,
-            ]);
+        if (!$attachment) {
+            return response()->json(['message' => 'Attachment not found with ID ' . $request->input('id')], 404);
         }
 
-        return response()->json(['success' => false, 'message' => 'No file uploaded'], 400);
+        return response()->json(['message' => 'Attachment updated successfully']);
+    }
+    private function storeFile($file, $path, $fileName){
+        return $file->storeAs($path, $fileName, 'public');
+    }
+
+    private function updateAttachment($id, $fileName){
+        $path = 'emp_handbook/';
+        $attachment = CompanyAttachment::find($id);
+        if ($attachment) {
+            $oldFilePath = public_path($path . $attachment->attachment);
+            if (file_exists($oldFilePath)) {
+                unlink($oldFilePath);
+            }
+
+            $attachment->attachment = $fileName;
+            $attachment->save();
+            return $attachment;
+        }
+        return null;
     }
 }

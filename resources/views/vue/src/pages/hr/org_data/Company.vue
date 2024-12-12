@@ -383,19 +383,25 @@
                                                                 {{ at.doctype }}
                                                             </div>
                                                             <div style="display: flex;">
-                                                                <a class="action-button pdf" href="javascript:;" title="View PDF">
+                                                                <a class="action-button pdf" :href="getAttachmentPath(at.attachment)" target="_blank" rel="noopener noreferrer" title="View PDF" v-if="at.attachment">
                                                                     <i class="mdi mdi-file-pdf-box"></i>
                                                                 </a>
                                                                 <a class="action-button delete" href="javascript:;" title="Delete" @click="deleteAttachment(at)">
                                                                     <i class="mdi mdi-delete"></i>
                                                                 </a>
-                                                            </div>
-                                                            <div>
-                                                                <input class="form-control file-input-small" type="file" id="formFile" ref="fileInput" accept="application/pdf"  @change="handleFileUpload">
-                                                            </div>
-                                                            <div class="mt-3" v-if="isEditingAttachment"> <!-- && !isSaved -->
-                                                                <a class="action-button upload" href="javascript:;" title="Upload">
+                                                                <a class="action-button upload" href="javascript:;" title="Edit" @click="editAttachment(at)">
                                                                     <i class="mdi mdi-upload"></i>
+                                                                </a>
+                                                            </div>
+                                                            <div v-if="isEditingAttachment(at.id)">
+                                                                <input class="form-control file-input-small" type="file" id="formFile" ref="fileInput" accept="application/pdf" @change="handleFileUpload($event, at)">
+                                                            </div>
+                                                            <div class="mt-3 d-inline-flex gap-2" v-if="isEditingAttachment(at.id)">
+                                                                <a class="save1" href="javascript:;" title="Save" @click="uploadAttachment($event, at)">
+                                                                    <i class="mdi mdi-content-save-check-outline"></i>
+                                                                </a>
+                                                                <a class="cancel1" href="javascript:;" title="Cancel" @click="cancelEditAttachment(at)">
+                                                                    <i class="mdi mdi-cancel"></i>
                                                                 </a>
                                                             </div>
                                                         </div>
@@ -461,6 +467,7 @@
 import { onMounted, ref, computed, getCurrentInstance } from "vue";
 
 const data = ref([]);
+const fileInput = ref(null);
 const attachment = ref({});
 const isLoading = ref(false);
 const isUploading = ref(false);
@@ -468,10 +475,47 @@ const isUploading = ref(false);
 const selectedFile = ref(null);
 const canEdit = ref(false);
 const isEditingProfile = ref(false);
-const isEditingAttachment = ref(false);
+const editingAttachmentId = ref(null);
+
+const getAttachmentPath = (filename) => {
+  const basePath = '/storage/emp_handbook/';
+  return basePath + filename;
+};
+
+const isEditingAttachment = (id) => {
+    return editingAttachmentId.value === id;
+};
+
+const editAttachment = (attachment) => {
+    editingAttachmentId.value = attachment.id;
+};
+
+const cancelEditAttachment = () => {
+    editingAttachmentId.value = '';
+};
+
+const handleFileUpload = (event, attachment) => {
+    fileInput.value = event.target;
+};
+
+const uploadAttachment = async (event, attachment) => {
+    const file = fileInput.value.files[0];
+
+    const formData = new FormData();
+    formData.append('attachment', file);
+    formData.append('id', attachment.id);
+    formData.append('doctype', attachment.doctype);
+
+    await axios.post('api/hr/uploadAttachment', formData).then((res) => {
+        showAlert('success', 'Attachment Uploaded', `Attachment for ${attachment.doctype} uploaded!`);
+
+        fetchCompany();
+        editingAttachmentId.value = '';
+    })
+};
+
 const isSaved = ref(false);
 const isSavedAttachement = ref(false);
-const uploadattachments = ref({});
 
 const currentTab = ref('contact_gov');
 const isDisabled = ref({
@@ -697,16 +741,6 @@ const handleFileChange = (event) => {
   if (file) {
     selectedFile.value = file;
     isEditingProfile.value = true;
-  }
-};
-
-const handleFileUpload = (event) => {
-  const file = event.target.files[0];
-  uploadattachments.value.file = file;
-
-  if (file) {
-    uploadattachments.value.file = file
-    isEditingAttachment.value = true;
   }
 };
 

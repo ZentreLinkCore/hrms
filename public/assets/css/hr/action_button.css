@@ -83,6 +83,22 @@
     content: "Upload";
   }
 
+  .save1 {
+    color:  rgb(20, 140, 60);
+  }
+
+  .save1:hover {
+    color: rgb(234, 241, 234);
+  }
+
+  .cancel1 {
+    color:  rgb(232, 97, 63);
+  }
+
+  .cancel1:hover {
+    color: rgb(234, 241, 234);
+  }
+
   .pdf {
     color: rgb(230, 109, 11);
   }
