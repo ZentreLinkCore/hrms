@@ -12,6 +12,7 @@ use App\Models\AppOvertime;
 use App\Models\Holiday;
 use App\Models\PayPeriod;
 use App\Models\Shift;
+use Barryvdh\Debugbar\Twig\Extension\Dump;
 use DateInterval;
 use DatePeriod;
 use DateTime;
@@ -138,6 +139,31 @@ class TKApplicationController extends Controller
             );
         }
         
+        if($additional['type'] == 'ot' && isset($additional['type'])){
+            
+            DB::transaction(function () use ($additional, $items) {
+                $docnumber = "OT" . Auth::id() . strtotime(now());
+    
+                AppOvertime::create([
+                    'docnumber' => $docnumber,
+                    'idacct' => Auth::id(),
+                    'idshift' => $items['idshift'] ?? 0,
+                    'date_from' => $items['dfrom'] ?? null,
+                    'date_to' => $items['dto'] ?? null,
+                    'stime' => $items['stime'] ?? null,
+                    'etime' => $items['etime'] ?? null,
+                    'planhrs' => $items['planhrs'] ?? 0.00,
+                    'hrs' => $items['reghrs'] ?? 0.00,
+                    'remarks' => $additional['remarks'] ?? null,
+                    'idpayperiod' => $items['idpayperiod'] ?? 0,
+                ]);
+            });
+
+            $response = array(
+                'message' => 'Overtime Application Submitted Successfully',
+            );
+        }
+        
         if($additional['type'] == 'obt' && isset($additional['type'])){
             DB::transaction(function () use ($additional, $items) {
                 $ctr = 1;
@@ -175,7 +201,14 @@ class TKApplicationController extends Controller
         $processRecords = function ($records, $title, $backgroundColor, $type) {
             return $records->map(function ($record) use ($title, $backgroundColor, $type) {
                 $icon = $record->status == 1 ? 'text-success' : ($record->status == 2 ? 'text-danger' : 'text-warning');
-                $start = $end = $record->date;
+                
+                if($type == 'ot'){
+                    $start = $record->date_from;
+                    $end = $record->date_to;
+                }else{
+                    $start = $end = $record->date;
+                }
+                
                 return [
                     'title' => $title,
                     'start' => $start,
@@ -373,14 +406,21 @@ class TKApplicationController extends Controller
         $shiftIds = array_column($calendar, 'idshift');
         $shifts = Shift::where('id', $shiftIds[0])->first();
 
-        $checkAAFileApprove = AppAdjustment::whereRaw("date = '".$request['date']['startDate']."' AND status = 1")->first();
+        $checkAAFileApprove = AppAdjustment::checkApproved($request['date']);
+        
+        $account = AccountJob::where('idacct', Auth::id())->first();
 
         if(isset($checkAAFileApprove) && $checkAAFileApprove){
             $shifts = Shift::where('id', $checkAAFileApprove['idshift'])->first();
-            if(($shiftIds[0] != 1) || ($calendar[0]['h_flag'] == 1)){
-                $stime = $shifts['ftime'];
-                $etime = $checkAAFileApprove['etime'];
-            }else if(($shiftIds[0] == 1) || ($calendar[0]['h_flag']) != 1){
+            if(($shiftIds[0] != 1)){
+                if($account['joblvlid'] < 8 && $calendar[0]['h_flag'] == 1){
+                    $stime = $shifts['stime'];
+                    $etime = $checkAAFileApprove['etime'];
+                }else{
+                    $stime = $shifts['ftime'];
+                    $etime = $checkAAFileApprove['etime'];
+                }
+            }else if(($shiftIds[0] == 1)){
                 $stime = $checkAAFileApprove['stime'];
                 $etime = $checkAAFileApprove['etime']; 
             }
@@ -390,20 +430,21 @@ class TKApplicationController extends Controller
         }
 
         $overtime = array(
-            'idpayperiod' => $period['id'],
-            'idshift' => $shiftIds[0],
-            'dfrom' => $request['date']['startDate'],
-            'efrom' => $request['date']['endDate'],
-            'stime' => $stime,
-            'etime' => $etime,
+            'idpayperiod'   => $period['id'],
+            'idshift'       => $shiftIds[0],
+            'title'         => $calendar[0]['title'],
+            'dfrom'         => $request['date']['startDate'],
+            'dto'           => $request['date']['endDate'],
+            'stime'         => $stime,
+            'etime'         => $etime,
+            'reghrs'        => $shifts['reghrs'],
+            'eto_stat'      => $account['joblvlid'] < 8 ? 1 : 0,
         );
         
-        dump($overtime);
-        die();
+        return $overtime;
     }
 
-    public function uploadFile($adjustment, $file, $type)
-    {
+    public function uploadFile($adjustment, $file, $type){
         if ($file) {
             $filename = $adjustment->docnumber . '_' . time() . '.' . $file->getClientOriginalExtension();
             
@@ -420,6 +461,15 @@ class TKApplicationController extends Controller
 
         return false;
     }
-
+    
+    public function checkExistingLogs(Request $request){
+        $checkAAFileApprove = AppAdjustment::checkApproved($request['date']);
+        
+        if(isset($checkAAFileApprove) && $checkAAFileApprove ){
+            return response()->json(true);
+        }else{
+            return response()->json(false);
+        }
+    }
 
 }

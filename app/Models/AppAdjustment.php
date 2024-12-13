@@ -20,4 +20,10 @@ class AppAdjustment extends Model
         'idpayperiod',
         'file',
     ];
+    
+    public static function checkApproved($date){
+        $approveAA = self::whereRaw("date = '".$date['startDate']."' AND status = 1")->first();
+        
+        return $approveAA;
+    }
 }

@@ -1,5 +1,9 @@
 <style>
     @import '/public/assets/css/employee/tkapp.css';
+    input[type="time"]::-webkit-calendar-picker-indicator {
+        filter: invert(0) brightness(0);
+        cursor: pointer;
+    }
 </style>
 
 <template>
@@ -305,32 +309,20 @@
                                         <div class="col text-center">End Time</div>
                                         <div class="col text-center">Planhours</div>
                                     </li>
-                                    <!-- <li class="table-row" v-if="isSmallSpinner">
+                                    <li class="table-row" v-if="isSmallSpinner">
                                         <div class="loader-container">
                                             <SmallSpinner :isVisible="isSmallSpinner" style="color: #8d6e63;" />
                                         </div>
-                                    </li> -->
-                                    <li class="table-row">
-                                        <div class="col text-center" data-label="Shift:">AD 7:00AM - 5:00PM</div>
+                                    </li>
+                                    <li class="table-row" v-else>
+                                        <div class="col text-center" data-label="Shift:">{{ generated_events.title }}</div>
                                         <div class="col text-center" data-label="Start Time:">
-                                            <v-date-picker style="width: 100% !important;"
-                                                format="hh:mm a"
-                                                value-type="format"
-                                                type="time"
-                                                placeholder="time in"
-                                                inputClass="form-control inline-bottom font-size-aa"
-                                            />
+                                            <input type="time" v-model="generated_events.stime" class="form-control inline-bottom font-size-aa" disabled/>
                                         </div>
                                         <div class="col text-center" data-label="End Time:">
-                                            <v-date-picker style="width: 100% !important;"
-                                                format="hh:mm a"
-                                                value-type="format"
-                                                type="time"
-                                                placeholder="time in"
-                                                inputClass="form-control inline-bottom font-size-aa"
-                                            />
+                                            <input type="time" v-model="generated_events.etime" class="form-control inline-bottom font-size-aa"/>
                                         </div>
-                                        <div class="col text-center" data-label="Planhours:"><span class="col-text">2</span></div>
+                                        <div class="col text-center" data-label="Planhours:"><span class="col-text">{{ planhrs }} hrs</span></div>
                                     </li>
                                 </ul>
                             </div>
@@ -441,7 +433,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed, nextTick } from "vue";
+import { ref, onMounted, computed, nextTick, reactive } from "vue";
 import FullCalendar from "@fullcalendar/vue3";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import timeGridPlugin from "@fullcalendar/timegrid";
@@ -489,7 +481,7 @@ function formatCurrentDate() {
 }
 
 const selectedApplication = computed(() => route.query.application)
-const calendarEvents = ref([]);
+const calendarEvents = ref({});
 const applicationEvents = ref([]);
 const option = ref([]);
 const getShiftSchedule = async () => {
@@ -602,8 +594,23 @@ const calendarOptions = ref({
                 startDate: startDate.toISOString().split("T")[0],
                 endDate: endDate.toISOString().split("T")[0]
             };
-
-            $('#overtimeModal').modal('show');
+            
+            const params = {
+                'date' : selectedDate.value,
+            }
+            
+            axios.post("api/employee/checkExistingLogs", params).then((res) => {
+                if(res.data){
+                    $('#overtimeModal').modal('show');
+                }else{
+                    toast.add({ 
+                        severity: 'warn', 
+                        summary: 'Warning', 
+                        detail: 'Incomplete / No Logs', 
+                        life: 3000 
+                    });
+                }
+            });
         }
     },
     eventMouseEnter(info) {
@@ -672,7 +679,7 @@ const selectApplication = async (type) => {
 }
 
 const showGeneratedData = ref(false);
-const generated_events = ref([]);
+const generated_events = ref({});
 const isSmallSpinner = ref(false);
 const generateSchedule = async (date) => {
     showGeneratedData.value = true;
@@ -694,8 +701,34 @@ const generateSchedule = async (date) => {
                 obt.origreghrs = obt.reghrs;
             });
         }
+        if(selectedApplication.value == 'ot'){
+            generated_events.value = res.data.generated_events;
+        }
     });
 }
+
+const planhrs = computed(() => {
+    if (!generated_events.value.stime || !generated_events.value.etime) {
+    return 0;
+    }
+    
+    const [startHours, startMinutes] = generated_events.value.stime.split(":").map(Number);
+    const [endHours, endMinutes] = generated_events.value.etime.split(":").map(Number);
+
+    const startDate = new Date(0, 0, 0, startHours, startMinutes, 0);
+    const endDate = new Date(0, 0, 0, endHours, endMinutes, 0);
+    
+    const diff = endDate - startDate;
+
+    if (diff < 0) {
+        return 0;
+    }
+    
+    const diffHours = Math.floor(diff / (1000 * 60 * 60));
+    const diffMinutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+
+    return diffHours;
+});
 
 const resetGeneratedData = () => {
     showGeneratedData.value = false;
@@ -719,6 +752,9 @@ const isSubmitDisabled = computed(() => {
         return !generated_events.value.length || !generated_events.value.remarks ||
             generated_events.value.some(aa => !aa.timein || !aa.timeout);   
     }
+    if(selectedApplication.value == 'ot'){
+        return !generated_events.value || !generated_events.value.remarks;   
+    }
     if(selectedApplication.value == 'obt'){
         return !generated_events.value.length || !generated_events.value.remarks || 
             !generated_events.value.type || generated_events.value.some(obt => !obt.period);   
@@ -728,6 +764,7 @@ const isSubmitDisabled = computed(() => {
 const submitApplication = () => {
     $('#changeShiftModal').modal('hide');
     $('#attendanceAdjustmentModal').modal('hide');
+    $('#overtimeModal').modal('hide');
     $('#obtModal').modal('hide');
     isLoading.value = true;
 
@@ -740,6 +777,10 @@ const submitApplication = () => {
         generated_events.value.forEach((aa) => {
             aa.hrs = calculateHours(aa.break, aa.timein, aa.timeout);
         });
+    }
+    
+    if(selectedApplication.value == 'ot') {
+        generated_events.value.planhrs = planhrs.value;
     }
     
     if(selectedApplication.value == 'obt'){

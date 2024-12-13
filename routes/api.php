@@ -41,6 +41,8 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
         Route::post('/generate_schedule', [TKApplicationController::class, 'generate_schedule']);
         Route::post('/submit_application', [TKApplicationController::class, 'submit_application']);
+        
+        Route::post('/checkExistingLogs', [TKApplicationController::class, 'checkExistingLogs']);
     });
 
     //HR Controllers
