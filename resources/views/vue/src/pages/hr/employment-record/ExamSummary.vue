@@ -1,38 +1,5 @@
 <style scoped>
-.modal-content {
-    margin-top: 150px;
-}
-
-.table-responsive {
-    height: 740px;
-}
-
-.status-circle {
-    display: inline-block;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    margin-right: 5px;
-}
-
-.transition-fade {
-    transition: opacity 0.4s ease-in-out;
-}
-
-.transition-fade-enter-active,
-.transition-fade-leave-active {
-    opacity: 1;
-    transition: opacity 0.5s ease-in-out;
-}
-
-.transition-fade-enter,
-.transition-fade-leave-to {
-    opacity: 0;
-}
-
-.highlighted-row {
-  background-color: #5856d1;
-}
+@import '/public/assets/css/hr/employment_record.css';
 </style>
 
 <template>
@@ -52,6 +19,10 @@
             </div>
             <div class="col-md-6">
                 <div class="d-flex flex-wrap align-items-center justify-content-end gap-2 mb-3">
+                    <button type="button" class="btn btn-outline-primary btn-icon-text" @click="goBack">
+                        <i class="icon-lg mdi mdi-arrow-left-bold-circle"></i>
+                        Back
+                    </button>
                     <button type="button" class="btn btn-outline-primary btn-icon-text" @click="isGridViewVisible = !isGridViewVisible">
                         <i class="icon-lg" :class="isGridViewVisible ? 'mdi mdi-view-list' : 'mdi mdi-view-grid'"></i>
                     </button>
@@ -73,7 +44,6 @@
                                         <div class="dropdown-menu" aria-labelledby="dropdownMenuButton3">
                                             <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printContent('printTable')"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
                                             <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTable"><span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel</a>
-                                            <!-- <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportToPDF"><span class="mdi mdi-file-pdf-box"></span> &nbsp; Export to PDF</a> -->
                                             <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#searchFilter">
                                                 <span class="mdi mdi-magnify"></span> &nbsp; Search
                                             </a>
@@ -277,7 +247,7 @@
 
         <!-- Search Modal -->
         <div class="modal fade" id="searchFilter" tabindex="-1" aria-labelledby="searchFilterLabel" aria-hidden="true">
-            <div class="modal-dialog">
+            <div class="modal-dialog draggable-header">
                 <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="searchFilterLabel">Search</h5>
@@ -422,8 +392,10 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/boxicons/2.1.0/css/boxicons.min.css" integrity="sha512-pVCM5+SN2+qwj36KonHToF2p1oIvoU3bsqxphdOIWMYmgr4ZqD3t5DjKvvetKhXGc/ZG5REYTT6ltKfExEei/Q==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
 <script setup>
-import { onMounted, ref } from "vue";
-import * as XLSX from "xlsx";
+import { onMounted, ref, inject, getCurrentInstance } from "vue";
+import { useRouter } from "vue-router";
+
+const router = useRouter();
 
 const data = ref([]);
 const selectedEmployee = ref(null);
@@ -435,6 +407,8 @@ const totalItems = ref([]);
 const columnCount = ref([]);
 const isGridViewVisible = ref(true);
 
+const printContent = inject('printContent');
+
 const filter = ref({
     description : '',
 });
@@ -444,11 +418,13 @@ const filterOptions = ref({
     units : [],
 });
 
+const goBack = () => {
+    router.back();
+};
+
 const viewEmployee = (employee) => {
     selectedEmployee.value = employee;
     selectedEmployeeId.value = employee.id;
-
-    console.log(selectedEmployee.value);
 };
 
 async function getExamsTaken(params = {}) {
@@ -466,6 +442,15 @@ async function getExamsTaken(params = {}) {
 
 onMounted(async () => {
     getExamsTaken();
+
+    const instance = getCurrentInstance();
+    const makeDraggable = instance.appContext.config.globalProperties.$makeDraggable;
+
+    const searchModal = document.getElementById('searchFilter');
+
+    if (searchModal) {
+        makeDraggable(searchModal);
+    }
 });
 
 function getStatusColor(status) {
@@ -477,18 +462,6 @@ function getStatusColor(status) {
         return "red";
     }
 }
-
-const printContent = (elementId) => {
-  const printContent = document.getElementById(elementId);
-  const newWindow = window.open('', '', 'width=1000,height=700');
-  const style = document.querySelector('style')?.outerHTML || '';
-  const link = document.querySelector('link')?.outerHTML || '';
-  
-  newWindow.document.write(`<html><head>${style}${link}</head><body>${printContent.outerHTML}</body></html>`);
-  newWindow.document.close();
-  newWindow.focus();
-  newWindow.print();
-};
 
 const exportTable = () => {
     const table = document.getElementById("printTable");

@@ -1,19 +1,33 @@
 <style scoped>
-.modal-content {
-    margin-top: 150px;
-}
+@import '/public/assets/css/hr/employment_record.css';
 </style>
 
 <template>
     <div class="page-content">
         <!-- Render Spinner while loading -->
-        <nav class="page-breadcrumb">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="#">Reports</a></li>
-                <li class="breadcrumb-item active" aria-current="page">Employment Record</li>
-                <li class="breadcrumb-item active" aria-current="page">Employment Movement</li>
-            </ol>
-        </nav>
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <nav class="page-breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="#">HR ACCESS</a></li>
+                        <li class="breadcrumb-item"><a href="#">Reports</a></li>
+                        <li class="breadcrumb-item"><a href="#">Employment Record</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Employment Movement</li>
+                    </ol>
+                </nav>
+            </div>
+            <div class="col-md-6">
+                <div class="d-flex flex-wrap align-items-center justify-content-end gap-2 mb-3">
+                    <button type="button" class="btn btn-outline-primary btn-icon-text" @click="goBack">
+                        <i class="icon-lg mdi mdi-arrow-left-bold-circle"></i>
+                        Back
+                    </button>
+                    <button type="button" class="btn btn-outline-primary btn-icon-text" @click="isGridViewVisible = !isGridViewVisible">
+                        <i class="icon-lg" :class="isGridViewVisible ? 'mdi mdi-view-list' : 'mdi mdi-view-grid'"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
         <div class="row">
             <div class="col-lg-12 grid-margin stretch-card">
                 <div class="card">
@@ -29,7 +43,6 @@
                                     <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTable"><span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel</a>
                                     <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportToPDF"><span class="mdi mdi-file-pdf-box"></span> &nbsp; Export to PDF</a>
                                     <a class="dropdown-item d-flex align-items-center" href="javascript:;"><span class="mdi mdi-magnify"></span> &nbsp; Search</a>
-                                    <!-- <a class="dropdown-item d-flex align-items-center" href="javascript:;"><i data-feather="trash" class="icon-sm me-2"></i> <span class="">Delete</span></a> -->
                                 </div>
                             </div>
                         </div>
@@ -144,6 +157,13 @@ import { ref } from "vue";
 import * as XLSX from "xlsx";
 import jsPDF from "jspdf";  // Import jsPDF
 import html2canvas from "html2canvas";  // Import html2canvas to capture HTML
+import { useRouter } from "vue-router";
+
+const router = useRouter();
+
+const goBack = () => {
+    router.back();
+};
 
 const entriesPerPage = ref('10');
 

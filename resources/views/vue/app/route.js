@@ -223,6 +223,11 @@ const router = createRouter({
               component: () => import('@/src/pages/hr/employment-record/Awards.vue'),
             },
             {
+              path: 'hr/reports/employment-record',
+              name: 'hr_employment_record',
+              component: () => import('@/src/pages/hr/EmploymentRecord.vue'),
+            },
+            {
               path: 'hr/transaction-logs',
               name: 'hr_trans_logs',
               component: () => import('@/src/pages/hr/TransLogs.vue'),
