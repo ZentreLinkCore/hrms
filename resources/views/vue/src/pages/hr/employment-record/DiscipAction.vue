@@ -19,6 +19,10 @@
             </div>
             <div class="col-md-6">
                 <div class="d-flex flex-wrap align-items-center justify-content-end gap-2 mb-3">
+                    <button type="button" class="btn btn-outline-primary btn-icon-text" @click="goBack">
+                        <i class="icon-lg mdi mdi-arrow-left-bold-circle"></i>
+                        Back
+                    </button>
                     <button type="button" class="btn btn-outline-primary btn-icon-text" @click="isGridViewVisible = !isGridViewVisible">
                         <i class="icon-lg" :class="isGridViewVisible ? 'mdi mdi-view-list' : 'mdi mdi-view-grid'"></i>
                     </button>
@@ -240,7 +244,7 @@
 
         <!-- Search Modal -->
         <div class="modal fade" id="searchFilter" tabindex="-1" aria-labelledby="searchFilterLabel" aria-hidden="true">
-            <div class="modal-dialog">
+            <div class="modal-dialog draggable-header">
                 <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="searchFilterLabel">Search</h5>
@@ -392,7 +396,10 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/boxicons/2.1.0/css/boxicons.min.css" integrity="sha512-pVCM5+SN2+qwj36KonHToF2p1oIvoU3bsqxphdOIWMYmgr4ZqD3t5DjKvvetKhXGc/ZG5REYTT6ltKfExEei/Q==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
 <script setup>
-import { onMounted, ref, inject } from "vue";
+import { onMounted, ref, inject, getCurrentInstance } from "vue";
+import { useRouter } from "vue-router";
+
+const router = useRouter();
 
 const data = ref([]);
 const selectedEmployee = ref(null);
@@ -417,11 +424,13 @@ const filterOptions = ref({
     units : [],
 });
 
+const goBack = () => {
+    router.back();
+};
+
 const viewEmployee = (employee) => {
     selectedEmployee.value = employee;
     selectedEmployeeId.value = employee.id;
-
-    console.log(selectedEmployee.value);
 };
 
 async function getDiscipAction(params = {}) {
@@ -440,6 +449,15 @@ async function getDiscipAction(params = {}) {
 
 onMounted(async () => {
     getDiscipAction();
+
+    const instance = getCurrentInstance();
+    const makeDraggable = instance.appContext.config.globalProperties.$makeDraggable;
+
+    const searchModal = document.getElementById('searchFilter');
+
+    if (searchModal) {
+        makeDraggable(searchModal);
+    }
 });
 
 function getStatusColor(status) {
