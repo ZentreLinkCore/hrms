@@ -8,14 +8,26 @@
     <div class="page-content">
         <!-- Render Spinner while loading -->
         <Spinner :isVisible="isLoading"/>
-        <nav class="page-breadcrumb">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="#">HR ACCESS</a></li>
-                <li class="breadcrumb-item"><a href="#">Reports</a></li>
-                <li class="breadcrumb-item"><a href="#">Masterfile Reports</a></li>
-                <li class="breadcrumb-item active" aria-current="page">Birthday</li>
-            </ol>
-        </nav>
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <nav class="page-breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="#">HR ACCESS</a></li>
+                        <li class="breadcrumb-item"><a href="#">Reports</a></li>
+                        <li class="breadcrumb-item"><a href="#">Masterfile Reports</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Birthday</li>
+                    </ol>
+                </nav>
+            </div>
+            <div class="col-md-6">
+                <div class="d-flex flex-wrap align-items-center justify-content-end gap-2 mb-3">
+                    <button type="button" class="btn btn-outline-primary btn-icon-text" @click="goBack">
+                        <i class="icon-lg mdi mdi-arrow-left-bold-circle"></i>
+                        Back
+                    </button>
+                </div>
+            </div>
+        </div>
         <div class="row">
             <div class="col-lg-12 grid-margin stretch-card">
                 <div class="card">
@@ -27,9 +39,8 @@
                                     <i class="icon-lg text-muted pb-3px mdi mdi-dots-horizontal"></i>
                                 </button>
                                 <div class="dropdown-menu" aria-labelledby="dropdownMenuButton3">
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printTable"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
+                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printContent('printTable')"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
                                     <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTable"><span class="mdi mdi-file-excel-outline"></span> &nbsp; Export to Excel</a>
-                                    <!-- <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportToPDF"><span class="mdi mdi-file-pdf-box"></span> &nbsp; Export to PDF</a> -->
                                     <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#searchFilter">
                                         <span class="mdi mdi-magnify"></span> &nbsp; Search
                                     </a>
@@ -96,7 +107,7 @@
 
         <!-- Search Modal -->
         <div class="modal fade" id="searchFilter" tabindex="-1" aria-labelledby="searchFilterLabel" aria-hidden="true">
-            <div class="modal-dialog">
+            <div class="modal-dialog draggable-header">
                 <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="searchFilterLabel">Search : Birthday</h5>
@@ -188,10 +199,10 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from "vue";
-import * as XLSX from "xlsx";
-// import jsPDF from "jspdf";  // Import jsPDF
-// import html2canvas from "html2canvas";  // Import html2canvas to capture HTML
+import { onMounted, ref, inject, getCurrentInstance } from "vue";
+import { useRouter } from "vue-router";
+
+const router = useRouter();
 
 const data = ref([]);
 const isLoading = ref(false);
@@ -199,6 +210,8 @@ const entriesPerPage = ref(10);
 
 const totalItems = ref([]);
 const columnCount = ref([]);
+
+const printContent = inject('printContent');
 
 const filter = ref({
     bdatefrom : '',
@@ -209,6 +222,10 @@ const filterOptions = ref({
     positions : [],
     units : [],
 });
+
+const goBack = () => {
+    router.back();
+};
 
 async function fetchBirthDate(params = {}) {
     isLoading.value = true;
@@ -226,19 +243,16 @@ async function fetchBirthDate(params = {}) {
 
 onMounted(async () => {
     fetchBirthDate();
-});
 
-const printTable = () => {
-  const printContent = document.getElementById('printTable');
-  const newWindow = window.open('', '', 'width=1000,height=700');
-  const style = document.querySelector('style')?.outerHTML || '';
-  const link = document.querySelector('link')?.outerHTML || '';
-  
-  newWindow.document.write(`<html><head>${style}${link}</head><body>${printContent.outerHTML}</body></html>`);
-  newWindow.document.close();
-  newWindow.focus();
-  newWindow.print();
-};
+    const instance = getCurrentInstance();
+    const makeDraggable = instance.appContext.config.globalProperties.$makeDraggable;
+
+    const searchModal = document.getElementById('searchFilter');
+
+    if (searchModal) {
+        makeDraggable(searchModal);
+    }
+});
 
 const exportTable = () => {
     const table = document.getElementById("printTable");
@@ -251,26 +265,6 @@ const exportTable = () => {
         console.error("Table element not found!");
     }
 };
-
-// const exportToPDF = () => {
-//     const table = document.getElementById("bdateTable");
-
-//     // Capture the table as an image using html2canvas
-//     html2canvas(table).then(canvas => {
-//         const imgData = canvas.toDataURL("image/png");
-
-//         const pdf = new jsPDF('p', 'pt', 'a4');
-//         const pageWidth = pdf.internal.pageSize.getWidth();
-//         const pageHeight = pdf.internal.pageSize.getHeight();
-
-//         // Calculate dimensions to fit the image within PDF page
-//         const imgWidth = pageWidth;
-//         const imgHeight = (canvas.height * pageWidth) / canvas.width;
-
-//         pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
-//         pdf.save("birthday.pdf");
-//     });
-// };
 
 async function handleSearch() {
     const urlData = {

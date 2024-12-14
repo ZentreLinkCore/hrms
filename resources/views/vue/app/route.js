@@ -183,6 +183,11 @@ const router = createRouter({
               component: () => import('@/src/pages/hr/master-file-reports/DailyTemp.vue'),
             },
             {
+              path: 'hr/reports/master-file-reports',
+              name: 'hr_master_file_reports',
+              component: () => import('@/src/pages/hr/MasterFileReports.vue'),
+            },
+            {
               path: 'hr/reports/employment-record/educational-attainment',
               name: 'hr_educ_attain',
               component: () => import('@/src/pages/hr/employment-record/EducAttain.vue'),
