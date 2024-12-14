@@ -70,46 +70,6 @@
   .delete::before {
     content: "Delete";
   }
-
-  .upload {
-    color:  rgb(20, 140, 60);
-  }
-
-  .upload:hover {
-    background-color: rgb(20, 140, 60);
-  }
-  
-  .upload::before {
-    content: "Upload";
-  }
-
-  .save1 {
-    color:  rgb(20, 140, 60);
-  }
-
-  .save1:hover {
-    color: rgb(234, 241, 234);
-  }
-
-  .cancel1 {
-    color:  rgb(232, 97, 63);
-  }
-
-  .cancel1:hover {
-    color: rgb(234, 241, 234);
-  }
-
-  .pdf {
-    color: rgb(230, 109, 11);
-  }
-
-  .pdf:hover {
-    background-color: rgb(230, 109, 11);
-  }
-  
-  .pdf::before {
-    content: "View";
-  }
   
   .action-buttons a.edit:hover i {
       color: rgb(234, 241, 234);
@@ -121,11 +81,5 @@
       color: rgb(234, 241, 234);
   }
   .action-buttons a.cancel:hover i {
-      color: rgb(234, 241, 234);
-  }
-  .action-buttons a.upload:hover i {
-      color: rgb(234, 241, 234);
-  }
-  .action-buttons a.pdf:hover i {
       color: rgb(234, 241, 234);
   }
