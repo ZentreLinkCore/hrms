@@ -215,8 +215,10 @@ class TKApplicationController extends Controller
                     'end' => $end,
                     'backgroundColor' => $backgroundColor,
                     'extendedProps' => [
+                        'id' => $record->id,
                         'isApplication' => true,
                         'status' => $record->status,
+                        'type' => $type,
                         'icon' => '<span class="icon-xs mdi mdi-circle ' . $icon . ' me-1"></span>',
                     ]
                 ];
@@ -471,6 +473,46 @@ class TKApplicationController extends Controller
         }else{
             return response()->json(false);
         }
+    }
+
+    public function cancel_application(Request $request){
+        if(empty($request['id'])){
+            return response()->json([
+                'status' => 404,
+                'message' => 'Something Went Wrong!!',
+            ], 404);
+        }
+
+        if($request['type'] == 'cs'){
+            AppChangeShift::where('id', $request['id'])->delete();
+
+            $response = array(
+                'message' => 'Change Shift Successfully Cancelled',
+            );
+        }
+        if($request['type'] == 'aa'){
+            AppAdjustment::where('id', $request['id'])->delete();
+
+            $response = array(
+                'message' => 'Attendance Adjustment Successfully Cancelled',
+            );
+        }
+        if($request['type'] == 'ot'){
+            AppOvertime::where('id', $request['id'])->delete();
+
+            $response = array(
+                'message' => 'Overtime Successfully Cancelled',
+            );
+        }
+        if($request['type'] == 'obt'){
+            AppOfficialBusinessTrip::where('id', $request['id'])->delete();
+
+            $response = array(
+                'message' => 'Official Business Trip Successfully Cancelled',
+            );
+        }
+
+        return response()->json($response, 200);
     }
 
 }

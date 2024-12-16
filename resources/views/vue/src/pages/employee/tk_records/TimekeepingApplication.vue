@@ -6,11 +6,35 @@
     }
     
     .box-content {
+        color: #fff;
         text-align: center;
         width: 49%;
-        padding: 15px 15px 0;
-        margin: 0 0 10px 0;
         display: inline-block;
+        cursor: pointer;
+        transition: all 0.3s ease-in-out;
+    }
+
+    .icon-document {
+        font-size: 60px;
+    }
+
+    .title {
+        color: #fff;
+        font-size: 17px;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .header-wrapper {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+    }
+
+    .arrow-icon {
+        position: absolute;
+        left: 10px;
     }
 </style>
 
@@ -438,27 +462,45 @@
             </div>
         </div>
         
-        <div class="modal fade" id="cancelEvents" tabindex="-1" role="dialog">
+        <div class="modal fade" id="cancelEventsModal" tabindex="-1" role="dialog">
             <div class="modal-dialog modal-dialog-centered" style="max-width: 400px;">
-                <div class="modal-content" style="border: 3px solid #00bbf0;">
-                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close" style="color: #00bbf0; border: 3px solid #00bbf0;">
+                <div class="modal-content" style="border: 3px solid #33528d;">
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close" style="color: #33528d; border: 3px solid #33528d;">
                         <span aria-hidden="true">×</span>
                     </button>
-                    <div class="modal-body" style="background-color: #00bbf0;">
-                        <h3 class="title text-center my-3">Lorem, ipsum dolor.</h3>
-                        <div class="box-content left">
-                            <div class="icon">
-                                <i class="mdi mdi-file-document-edit"></i>
+                    <div class="modal-body" style="background-color: #33528d;">
+                        <div v-if="!viewApp">
+                            <div class="box-content left">
+                                <div class="icon-document">
+                                    <i class="mdi mdi-file-document-edit"></i>
+                                </div>
+                                <h4 class="title mb-3">View File Application</h4>
+                                <button type="button" class="button-submit" @click="viewApp = true">View</button>
                             </div>
-                            <h4 class="title">View File Application</h4>
-                            <button type="button" class="button-submit" :disabled="isSubmitDisabled" @click="submitApplication()">View</button>
+                            <div class="box-content right" style="border-left: 4px dashed #dcdcdc;">
+                                <div class="icon-document">
+                                    <i class="mdi mdi-file-cancel"></i>
+                                </div>
+                                <h4 class="title mb-3">Cancel File Application</h4>
+                                <button type="button" class="button-submit" @click="CancelApplication">Cancel</button>
+                            </div>
                         </div>
-                        <div class="box-content right" style="border-left: 4px dashed #dcdcdc;">
-                            <div class="icon">
-                                <i class="mdi mdi-file-cancel"></i>
+                        <div v-else>
+                            <div class="header-wrapper">
+                                <span class="icon-lg mdi mdi-arrow-left arrow-icon cursor-pointer" @click="viewApp = false"></span>
+                                <h3 class="title">{{ eventDetails.title }}</h3>
                             </div>
-                            <h4 class="title">Cancel File Application</h4>
-                            <button type="button" class="button-submit" :disabled="isSubmitDisabled" @click="submitApplication()">Cancel</button>
+
+                            <div class="mt-3">
+                                <div class="ms-1">
+                                    <p class="text-muted fw-medium mb-2">Docnumber: CS117335875993</p>
+                                    <p class="text-muted fw-medium mb-2">Date: 2024-12-04</p>
+                                    <p class="text-muted fw-medium mb-2">Shift: OP 8:00AM - 4:00PM</p>
+                                    <p class="text-muted fw-medium mb-2">Remarks: Test View</p>
+                                    <p class="text-muted fw-medium mb-2">Status: Pending</p>
+                                    <p class="text-muted fw-medium mb-2">Approver: John Lloyd</p>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -541,7 +583,9 @@ const selectedDate = ref({
     startDate: null,
     endDate: null
 });
+const eventDetails = ref({});
 const calendarRef = ref(null);
+const viewApp = ref(false);
 const calendarOptions = ref({
     plugins: [dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin],
     initialView: "dayGridMonth",
@@ -590,8 +634,19 @@ const calendarOptions = ref({
     },
     eventClick(info) {
         const event = info.event;
-        if (event.extendedProps && event.extendedProps.isApplication) {
-            $('#cancelEvents').modal('show');
+        if (event.extendedProps && event.extendedProps.isApplication && event.extendedProps.status === 0) {
+            viewApp.value = false;
+            const popover = document.querySelector('.fc-theme-standard .fc-popover');
+            if (popover) {
+                popover.style.display = 'none';
+            }
+            console.log(event);
+            eventDetails.value = {
+                'id': event.extendedProps.id,
+                'title': event.title,
+                'type': event.extendedProps.type,
+            };
+            $('#cancelEventsModal').modal('show');
         }
     },
     dateClick(info) {
@@ -889,6 +944,35 @@ const changePeriod = (obt) => {
         obt.stime = obt.origstime;
         obt.ftime = obt.origftime;
     }
+}
+
+const CancelApplication = () => {
+    Swal.fire({
+        title: 'Are you sure?',
+        text: 'you want to cancel this Application?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes, cancel it!',
+        cancelButtonText: 'Cancel',
+    }).then( async (result) => {
+        if (result.isConfirmed) {
+            $('#cancelEventsModal').modal('hide');
+            isLoading.value = true;
+            axios.post("api/employee/cancel_application", eventDetails.value).then((res) => {
+                getShiftSchedule().then(() => {
+                    isLoading.value = false;
+                    toast.add({ 
+                        severity: 'success', 
+                        summary: 'Success Message', 
+                        detail: res.data.message, 
+                        life: 3000 
+                    });
+                })
+            });
+        }
+    });
 }
 
 onMounted(() => {
