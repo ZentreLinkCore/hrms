@@ -216,6 +216,7 @@ class TKApplicationController extends Controller
                     'backgroundColor' => $backgroundColor,
                     'extendedProps' => [
                         'isApplication' => true,
+                        'status' => $record->status,
                         'icon' => '<span class="icon-xs mdi mdi-circle ' . $icon . ' me-1"></span>',
                     ]
                 ];

@@ -4,6 +4,14 @@
         filter: invert(0) brightness(0);
         cursor: pointer;
     }
+    
+    .box-content {
+        text-align: center;
+        width: 49%;
+        padding: 15px 15px 0;
+        margin: 0 0 10px 0;
+        display: inline-block;
+    }
 </style>
 
 <template>
@@ -429,6 +437,33 @@
                 </div>
             </div>
         </div>
+        
+        <div class="modal fade" id="cancelEvents" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-dialog-centered" style="max-width: 400px;">
+                <div class="modal-content" style="border: 3px solid #00bbf0;">
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close" style="color: #00bbf0; border: 3px solid #00bbf0;">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                    <div class="modal-body" style="background-color: #00bbf0;">
+                        <h3 class="title text-center my-3">Lorem, ipsum dolor.</h3>
+                        <div class="box-content left">
+                            <div class="icon">
+                                <i class="mdi mdi-file-document-edit"></i>
+                            </div>
+                            <h4 class="title">View File Application</h4>
+                            <button type="button" class="button-submit" :disabled="isSubmitDisabled" @click="submitApplication()">View</button>
+                        </div>
+                        <div class="box-content right" style="border-left: 4px dashed #dcdcdc;">
+                            <div class="icon">
+                                <i class="mdi mdi-file-cancel"></i>
+                            </div>
+                            <h4 class="title">Cancel File Application</h4>
+                            <button type="button" class="button-submit" :disabled="isSubmitDisabled" @click="submitApplication()">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
@@ -552,6 +587,12 @@ const calendarOptions = ref({
             return { html: `<div class="fc-event-title fc-sticky">${icon} ${arg.event.title}</div>`};
         }
         return { html: `<div class="fc-event-title fc-sticky">${arg.event.title}</div>` };
+    },
+    eventClick(info) {
+        const event = info.event;
+        if (event.extendedProps && event.extendedProps.isApplication) {
+            $('#cancelEvents').modal('show');
+        }
     },
     dateClick(info) {
         showGeneratedData.value = false;
