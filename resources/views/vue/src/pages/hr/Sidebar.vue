@@ -32,52 +32,11 @@
                         <span class="link-title">Employee Masterlist</span>
                     </router-link>
                 </li>
-                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/hr/reports/master-file-reports/') }">
-                    <a class="nav-link" data-bs-toggle="collapse" href="#masterFile" role="button"
-                        aria-expanded="false" aria-controls="masterFile">
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/hr/reports/master-file-reports') }">
+                    <router-link class="nav-link" to="/hr/reports/master-file-reports">
                         <i class="link-icon" data-feather="file-minus"></i>
                         <span class="link-title">Masterfile Reports</span>
-                        <i class="link-arrow" data-feather="chevron-down"></i>
-                    </a>
-                    <div class="collapse" id="masterFile">
-                        <ul class="nav sub-menu">
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/hr/reports/master-file-reports/hiredate">
-                                    <span class="link-title1">Hired Dates</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/hr/reports/master-file-reports/birthday">
-                                    <span class="link-title1">Birthday</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/hr/reports/master-file-reports/contacts">
-                                    <span class="link-title1">Contacts</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/hr/reports/master-file-reports/classification">
-                                    <span class="link-title1">Classifications</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/hr/reports/master-file-reports/compensation-benefits">
-                                    <span class="link-title1">Compensation & Benefits</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/hr/reports/master-file-reports/resignee">
-                                    <span class="link-title1">Resigned Employees</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/hr/reports/master-file-reports/daily-temperature">
-                                    <span class="link-title1">Daily Temperature</span>
-                                </router-link>
-                            </li>
-                        </ul>
-                    </div>
+                    </router-link>
                 </li>
                 <li class="nav-item" :class="{ 'active': $route.path.startsWith('/hr/reports/employment-record') }">
                     <router-link class="nav-link" to="/hr/reports/employment-record">
