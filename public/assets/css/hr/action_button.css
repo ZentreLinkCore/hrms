@@ -1,85 +1,131 @@
 .action-button {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background-color: transparent;
-    border: none;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.164);
-    cursor: pointer;
-    transition: 0.3s;
-    overflow: hidden;
-    position: relative;
-    text-decoration: none !important;
-  }
-  
-  .action-button:hover {
-    width: 90px;
-    border-radius: 50px;
-  }
-  
-  .action-button::before {
-    display: none;
-    color: white;
-    transition: 0.3s;
-    font-size: 2px;
-  }
-  
-  .action-button:hover::before {
-    display: block;
-    padding-right: 10px;
-    font-size: 13px;
-    opacity: 1;
-    transform: translateY(0);
-  }
-  
-  .save {
-      color: rgb(234, 241, 234);
-    background-color: rgb(48, 198, 48);
-  }
-  .save::before {
-    content: "Save";
-  }
-  
-  .cancel {
-      color: rgb(234, 241, 234);
-    background-color: rgb(232, 97, 63);
-  }
-  .cancel::before {
-    content: "Cancel";
-  }
-  
-  .edit:hover {
-    background-color: rgb(74, 120, 218);
-  }
-  .edit::before {
-    content: "Edit";
-  }
-  
-  .delete {
-      color: rgb(232, 97, 63);
-  }
-  
-  .delete:hover {
-    background-color: rgb(232, 97, 63);
-  }
-  
-  .delete::before {
-    content: "Delete";
-  }
-  
-  .action-buttons a.edit:hover i {
-      color: rgb(234, 241, 234);
-  }
-  .action-buttons a.delete:hover i {
-      color: rgb(234, 241, 234);
-  }
-  .action-buttons a.save:hover i {
-      color: rgb(234, 241, 234);
-  }
-  .action-buttons a.cancel:hover i {
-      color: rgb(234, 241, 234);
-  }
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: transparent;
+  border: none;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.164);
+  cursor: pointer;
+  transition: 0.3s;
+  overflow: hidden;
+  position: relative;
+  text-decoration: none !important;
+}
+
+.action-button:hover {
+  width: 90px;
+  border-radius: 50px;
+}
+
+.action-button::before {
+  display: none;
+  color: white;
+  transition: 0.3s;
+  font-size: 2px;
+}
+
+.action-button:hover::before {
+  display: block;
+  padding-right: 10px;
+  font-size: 13px;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.save {
+    color: rgb(234, 241, 234);
+  background-color: rgb(48, 198, 48);
+}
+.save::before {
+  content: "Save";
+}
+
+.cancel {
+    color: rgb(234, 241, 234);
+  background-color: rgb(232, 97, 63);
+}
+.cancel::before {
+  content: "Cancel";
+}
+
+.edit:hover {
+  background-color: rgb(74, 120, 218);
+}
+.edit::before {
+  content: "Edit";
+}
+
+.delete {
+    color: rgb(232, 97, 63);
+}
+
+.delete:hover {
+  background-color: rgb(232, 97, 63);
+}
+
+.delete::before {
+  content: "Delete";
+}
+
+.upload {
+  color:  rgb(20, 140, 60);
+}
+
+.upload:hover {
+  background-color: rgb(20, 140, 60);
+}
+
+.upload::before {
+  content: "Upload";
+}
+
+.save1 {
+  color:  rgb(20, 140, 60);
+}
+
+.save1:hover {
+  color: rgb(234, 241, 234);
+}
+
+.cancel1 {
+  color:  rgb(232, 97, 63);
+}
+
+.cancel1:hover {
+  color: rgb(234, 241, 234);
+}
+
+.pdf {
+  color: rgb(230, 109, 11);
+}
+
+.pdf:hover {
+  background-color: rgb(230, 109, 11);
+}
+
+.pdf::before {
+  content: "View";
+}
+
+.action-buttons a.edit:hover i {
+    color: rgb(234, 241, 234);
+}
+.action-buttons a.delete:hover i {
+    color: rgb(234, 241, 234);
+}
+.action-buttons a.save:hover i {
+    color: rgb(234, 241, 234);
+}
+.action-buttons a.cancel:hover i {
+    color: rgb(234, 241, 234);
+}
+.action-buttons a.upload:hover i {
+    color: rgb(234, 241, 234);
+}
+.action-buttons a.pdf:hover i {
+    color: rgb(234, 241, 234);
+}
