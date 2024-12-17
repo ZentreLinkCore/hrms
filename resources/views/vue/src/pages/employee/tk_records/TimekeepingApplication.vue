@@ -161,7 +161,7 @@
                                 <button type="button" class="button-cs" @click="resetGeneratedData">Reset</button>
                                 <button type="button" class="button-cs" @click="generateSchedule(selectedDate)">Generate</button>
                             </div>
-                            <div class="col-12 mb-3" v-if="showGeneratedData">
+                            <div class="col-12" v-if="showGeneratedData">
                                 <ul class="responsive-table">
                                     <li class="table-header table-header-cs">
                                         <div class="col col-date-cs text-center">Date</div>
@@ -186,7 +186,7 @@
                                     </li>
                                 </ul>
                             </div>
-                            <div class="col-12 mt-3">
+                            <div class="col-12">
                                 <span class="text-black-50">Remarks</span>
                                 <textarea class="form-control" v-model="generated_events.remarks" style="background-color: #fff; border-color: #7987a166; color: #00000080;" rows="3"></textarea>
                             </div>
@@ -493,11 +493,11 @@
 
                             <div class="mt-3">
                                 <div class="ms-1">
-                                    <p class="text-muted fw-medium mb-2">Docnumber: CS117335875993</p>
-                                    <p class="text-muted fw-medium mb-2">Date: 2024-12-04</p>
-                                    <p class="text-muted fw-medium mb-2">Shift: OP 8:00AM - 4:00PM</p>
-                                    <p class="text-muted fw-medium mb-2">Remarks: Test View</p>
-                                    <p class="text-muted fw-medium mb-2">Status: Pending</p>
+                                    <p class="text-muted fw-medium mb-2">Docnumber: {{ eventDetails.docnumber }}</p>
+                                    <p class="text-muted fw-medium mb-2" v-if="eventDetails.type != 'ot'">Date: {{ eventDetails.date }}</p>
+                                    <p class="text-muted fw-medium mb-2" v-if="eventDetails.newshift">Shift: {{ eventDetails.newshift }}</p>
+                                    <p class="text-muted fw-medium mb-2">Remarks: {{ eventDetails.remarks }}</p>
+                                    <p class="text-muted fw-medium mb-2">Status: {{ eventDetails.status == 0 ? 'Pending' : eventDetails.status == 1 ? 'Approved' : 'Dissapproved' }}</p>
                                     <p class="text-muted fw-medium mb-2">Approver: John Lloyd</p>
                                 </div>
                             </div>
@@ -640,12 +640,20 @@ const calendarOptions = ref({
             if (popover) {
                 popover.style.display = 'none';
             }
-            console.log(event);
             eventDetails.value = {
                 'id': event.extendedProps.id,
+                'docnumber': event.extendedProps.docnumber,
+                'date': event.startStr,
                 'title': event.title,
+                'remarks': event.extendedProps.remarks,
+                'status': event.extendedProps.status,
                 'type': event.extendedProps.type,
             };
+            
+            if(event.extendedProps.type == 'cs'){
+                eventDetails.value.newshift = event.extendedProps.newshift;
+            };
+            
             $('#cancelEventsModal').modal('show');
         }
     },
@@ -898,7 +906,15 @@ const submitApplication = () => {
                 detail: res.data.message, 
                 life: 3000 
             });
-        })
+        });
+    }).catch((e) => {
+        isLoading.value = false;
+        toast.add({ 
+            severity: 'warn', 
+            summary: 'Warning', 
+            detail: e.original.response.data.message, 
+            life: 3000 
+        });
     });
 }
 

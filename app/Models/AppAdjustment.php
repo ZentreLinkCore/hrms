@@ -21,9 +21,9 @@ class AppAdjustment extends Model
         'file',
     ];
     
-    public static function checkApproved($date){
-        $approveAA = self::whereRaw("date = '".$date['startDate']."' AND status = 1")->first();
+    public static function checkApproved($date, $idacct){
+        $approved = self::whereRaw("idacct = '".$idacct."' AND date = '".$date['startDate']."' AND status = 1")->first();
         
-        return $approveAA;
+        return $approved;
     }
 }

@@ -20,6 +20,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use PDO;
 
 class TKApplicationController extends Controller
 {
@@ -55,7 +56,7 @@ class TKApplicationController extends Controller
         }
         
         if($request->type === 'aa'){
-            $events = $this->attendanceAdjustmentApp($calendarEvents, $payperiod);
+            $events = $this->attendanceAdjustmentApp($calendarEvents, $payperiod, $request);
         }
         
         if($request->type === 'obt'){
@@ -79,21 +80,47 @@ class TKApplicationController extends Controller
         $additional = $request->additional;
 
         if($additional['type'] == 'cs' && isset($additional['type'])){
+            foreach ($items as $item) {
+                $exists = AppChangeShift::where('idacct', Auth::id())
+                    ->where('date', $item['start'] ?? null)
+                    ->whereIn('status', [0, 1])
+                    ->exists();
+        
+                if ($exists) {
+                    return response()->json([
+                        'message' => 'Change Shift Application on this date already exists',
+                    ], 409);
+                }
+            }
+            
             DB::transaction(function () use ($additional, $items) {
                 $ctr=1;
                 foreach($items as $item){
                     $docnumber = "CS".Auth::id().strtotime(now()).$ctr;
                     $ctr++;
+                    
+                    $exists = AppChangeShift::where('idacct', Auth::id())
+                        ->where('date', $item['start'] ?? null)
+                        ->whereIn('status', [0,1])
+                        ->exists();
+                    
+                    if($exists){                        
+                        return response()->json([
+                            'message' => 'Change Shift Application Already Exists',
+                        ], 409);
+                    }
 
-                    AppChangeShift::create([
-                        'docnumber' => $docnumber,
-                        'idacct' => Auth::id(),
-                        'oldshiftid' => $item['oldshift'] ?? 0,
-                        'newshiftid' => $item['newshift'] ?? 0,
-                        'date' => $item['start'] ?? null,
-                        'remarks' => $additional['remarks'] ?? null,
-                        'idpayperiod' => $item['idpayperiod'] ?? 0,
-                    ]);
+                    if (!$exists) {
+                        AppChangeShift::create([
+                            'docnumber' => $docnumber,
+                            'idacct' => Auth::id(),
+                            'oldshiftid' => $item['oldshift'] ?? 0,
+                            'newshiftid' => $item['newshift'] ?? 0,
+                            'date' => $item['start'] ?? null,
+                            'remarks' => $additional['remarks'] ?? null,
+                            'idpayperiod' => $item['idpayperiod'] ?? 0,
+                        ]);
+                    }
                 }
             });
 
@@ -103,6 +130,19 @@ class TKApplicationController extends Controller
         }
 
         if($additional['type'] == 'aa' && isset($additional['type'])){
+            foreach ($items as $item) {
+                $exists = AppAdjustment::where('idacct', Auth::id())
+                    ->where('date', $item['start'] ?? null)
+                    ->whereIn('status', [0, 1])
+                    ->exists();
+        
+                if ($exists) {
+                    return response()->json([
+                        'message' => 'Attendance Adjustment on this date already exists',
+                    ], 409);
+                }
+            }
+            
             DB::transaction(function () use ($request, $additional, $items) {
                 $ctr = 1;
         
@@ -209,24 +249,35 @@ class TKApplicationController extends Controller
                     $start = $end = $record->date;
                 }
                 
+                $extendedProps = [
+                    'id' => $record->id,
+                    'docnumber' => $record->docnumber,
+                    'remarks' => $record->remarks,
+                    'isApplication' => true,
+                    'status' => $record->status,
+                    'type' => $type,
+                    'icon' => '<span class="icon-xs mdi mdi-circle ' . $icon . ' me-1"></span>',
+                ];
+                
+                if ($type == 'cs' && isset($record->type) && $record->type) {
+                    $extendedProps['newshift'] = $record->type;
+                }
+                
                 return [
                     'title' => $title,
                     'start' => $start,
                     'end' => $end,
                     'backgroundColor' => $backgroundColor,
-                    'extendedProps' => [
-                        'id' => $record->id,
-                        'isApplication' => true,
-                        'status' => $record->status,
-                        'type' => $type,
-                        'icon' => '<span class="icon-xs mdi mdi-circle ' . $icon . ' me-1"></span>',
-                    ]
+                    'extendedProps' => $extendedProps,
                 ];
             })->toArray();
         };
 
         if ($type === 'cs' || $type === null) {
-            $changeShift = AppChangeShift::where('idacct', Auth::id())->get();
+            $changeShift = AppChangeShift::app_shift(Auth::id());
+            
+            // $applications['extendedProps']['newshift'] = $changeShift[''];
+            
             $applications = array_merge(
                 $applications,
                 $processRecords($changeShift, 'Change Shift', '#40e0d0', 'cs')
@@ -256,7 +307,7 @@ class TKApplicationController extends Controller
                 $processRecords($obt, 'Official Business Trip', '#00bbf0', 'obt')
             );
         }
-
+        
         return $applications;
     }
 
@@ -359,23 +410,32 @@ class TKApplicationController extends Controller
         return $cshift;
     }
     
-    private function attendanceAdjustmentApp($calendar, $period){        
-        $shiftIds = array_column($calendar, 'idshift');
+    private function attendanceAdjustmentApp($calendar, $period) {
+        $shiftIds = [];
+        $adjustedCalendar = array_map(function ($aa) use (&$shiftIds) {
+            $checkApproved = AppChangeShift::checkApproved($aa['start'], Auth::id());
+
+            $shiftId = $checkApproved ? $checkApproved['newshiftid'] : $aa['idshift'];
+            $shiftIds[] = $shiftId;
+
+            return array_merge($aa, ['computedShiftId' => $shiftId]);
+        }, $calendar);
+
         $shifts = Shift::whereIn('id', $shiftIds)->get()->keyBy('id');
-        
+
         $attendance = array_map(function ($aa) use ($period, $shifts) {
-            $shift = $shifts->get($aa['idshift']);
-            
+            $shift = $shifts->get($aa['computedShiftId']);
+
             return [
                 'idpayperiod' => $period['id'],
-                'idshift'     => $aa['idshift'],
-                'title'       => $aa['title'],
+                'idshift'     => $shift ? $shift->id : null,
+                'title'       => $shift ? $shift->type : null,
                 'start'       => $aa['start'],
                 'end'         => $aa['end'],
                 'break'       => $shift ? $shift->break : null,
             ];
-        }, $calendar);
-        
+        }, $adjustedCalendar);
+
         return $attendance;
     }
     
@@ -409,7 +469,7 @@ class TKApplicationController extends Controller
         $shiftIds = array_column($calendar, 'idshift');
         $shifts = Shift::where('id', $shiftIds[0])->first();
 
-        $checkAAFileApprove = AppAdjustment::checkApproved($request['date']);
+        $checkAAFileApprove = AppAdjustment::checkApproved($request['date'], Auth::id());
         
         $account = AccountJob::where('idacct', Auth::id())->first();
 
