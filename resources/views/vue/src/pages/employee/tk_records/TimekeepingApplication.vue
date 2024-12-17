@@ -16,6 +16,7 @@
 
     .icon-document {
         font-size: 60px;
+        color: #fff;
     }
 
     .title {
@@ -35,6 +36,49 @@
     .arrow-icon {
         position: absolute;
         left: 10px;
+    }
+
+    .box-application {
+        background-color: transparent;
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 0px 15px 5px rgba(0, 0, 0, 0.08);;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        cursor: pointer;
+    }
+
+    .box-application.cs:hover {
+        box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.15);
+        transform: translateY(-5px);
+        background-color: #40e0d0;
+    }
+
+    .box-application.aa:hover {
+        box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.15);
+        transform: translateY(-5px);
+        background-color: #8a2be2;
+    }
+
+    .box-application.ot:hover {
+        box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.15);
+        transform: translateY(-5px);
+        background-color: #6571ff;
+    }
+
+    .box-application.obt:hover {
+        box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.15);
+        transform: translateY(-5px);
+        background-color: #00bbf0;
+    }
+
+    .box-application.leave:hover {
+        box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.15);
+        transform: translateY(-5px);
+        background-color: #fbbc06;
+    }
+
+    .box-application:hover .icon-document i {
+        color: #fff !important;
     }
 </style>
 
@@ -192,7 +236,8 @@
                             </div>
                         </div>
                     </div>
-                    <div class="modal-footer">
+                    <div class="modal-footer d-flex justify-content-between w-100">
+                        <button type="button" class="button-submit" @click="backApplication">Back</button>
                         <button type="button" class="button-submit" :disabled="isSubmitDisabled" @click="submitApplication()">Submit</button>
                     </div>
                 </div>
@@ -290,7 +335,8 @@
                             </div>
                         </div>
                     </div>
-                    <div class="modal-footer" style="background-color: #8a2be2;">
+                    <div class="modal-footer justify-content-between w-100" style="background-color: #8a2be2;">
+                        <button type="button" class="button-submit" @click="backApplication">Back</button>
                         <button type="button" class="button-submit" :disabled="isSubmitDisabled" @click="submitApplication()">Submit</button>
                     </div>
                 </div>
@@ -364,7 +410,8 @@
                             </div>
                         </div>
                     </div>
-                    <div class="modal-footer" style="background-color: #8d6e63;">
+                    <div class="modal-footer justify-content-between w-100" style="background-color: #8d6e63;">
+                        <button type="button" class="button-submit" @click="backApplication">Back</button>
                         <button type="button" class="button-submit" :disabled="isSubmitDisabled" @click="submitApplication()">Submit</button>
                     </div>
                 </div>
@@ -455,7 +502,8 @@
                             </div>
                         </div>
                     </div>
-                    <div class="modal-footer" style="background-color: #00bbf0;">
+                    <div class="modal-footer justify-content-between w-100" style="background-color: #00bbf0;">
+                        <button type="button" class="button-submit" @click="backApplication">Back</button>
                         <button type="button" class="button-submit" :disabled="isSubmitDisabled" @click="submitApplication()">Submit</button>
                     </div>
                 </div>
@@ -514,56 +562,22 @@
                         <span aria-hidden="true">×</span>
                     </button>
                     <div class="modal-body" style="background-color: #33528d;">
+                        <div class="header-wrapper mb-3">
+                            <h3 class="title">Filing Application</h3>
+                        </div>
                         <div class="container">
-                            <div class="row g-4"> <!-- Flexbox grid with spacing -->
-                                <!-- Change Shift -->
-                                <div class="col-md-6 d-flex justify-content-center">
-                                <div class="box-application text-center">
-                                    <div class="icon-document">
-                                    <i class="mdi mdi-account-sync display-4"></i>
+                            <div class="row">
+                                <div :class="`${app.class} mb-3`" v-for="(app, index) in applications" :key="index">
+                                    <div :class="`card box-application ${app.params}`" @click="showApplication(app.params)">
+                                        <div class="card-body d-flex justify-content-center p-0">
+                                            <div class="text-center">
+                                                <div class="icon-document">
+                                                    <i :class="`mdi ${app.icon} display-4`" :style="`color: ${app.color}`"></i>
+                                                </div>
+                                                <h4 class="title mb-3" v-html="app.text"></h4>
+                                            </div>
+                                        </div>  
                                     </div>
-                                    <h4 class="title mb-3">Change <br> Shift</h4>
-                                </div>
-                                </div>
-
-                                <!-- Attendance Adjustment -->
-                                <div class="col-md-6 d-flex justify-content-center">
-                                <div class="box-application text-center">
-                                    <div class="icon-document">
-                                    <i class="mdi mdi-account-check display-4"></i>
-                                    </div>
-                                    <h4 class="title mb-3">Attendance Adjustment</h4>
-                                </div>
-                                </div>
-
-                                <!-- Overtime -->
-                                <div class="col-md-6 d-flex justify-content-center">
-                                <div class="box-application text-center">
-                                    <div class="icon-document">
-                                    <i class="mdi mdi-clock-plus display-4"></i>
-                                    </div>
-                                    <h4 class="title mb-3">Overtime</h4>
-                                </div>
-                                </div>
-
-                                <!-- Leaves -->
-                                <div class="col-md-6 d-flex justify-content-center">
-                                <div class="box-application text-center">
-                                    <div class="icon-document">
-                                    <i class="mdi mdi-layers-plus display-4"></i>
-                                    </div>
-                                    <h4 class="title mb-3">Leaves</h4>
-                                </div>
-                                </div>
-
-                                <!-- OBT -->
-                                <div class="col-md-6 d-flex justify-content-center">
-                                <div class="box-application text-center">
-                                    <div class="icon-document">
-                                    <i class="mdi mdi-airplane-clock display-4"></i>
-                                    </div>
-                                    <h4 class="title mb-3">OBT</h4>
-                                </div>
                                 </div>
                             </div>
                         </div>
@@ -599,6 +613,15 @@ const externalEvents = ref([
     { id:'4', text: "Overtime (OT)", class: 'app_event cursor-pointer nav-link ot-tab', params: 'ot', icon: 'icon-sm mdi mdi-clock-plus'},
     { id:'5', text: "Office Business Trip (OBT)", class: 'app_event cursor-pointer nav-link obt-tab', params: 'obt', icon: 'icon-sm mdi mdi-airplane-clock'},
 ]);
+
+const applications = ref([
+    { id:'1', text: "Change <br> Shift", class: 'col-md-6', params: 'cs', icon: 'mdi-account-sync', color: '#40e0d0'},
+    { id:'2', text: "Attendance Adjustment", class: 'col-md-6', params: 'aa', icon: 'mdi-account-check', color: '#8a2be2'},
+    { id:'3', text: "Overtime", class: 'col-md-6', params: 'ot', icon: 'mdi-clock-plus', color: '#6571ff'},
+    { id:'4', text: "OBT", class: 'col-md-6', params: 'obt', icon: 'mdi-airplane-clock', color: '#00bbf0'},
+    { id:'6', text: "Leaves", class: 'col-md-12', params: 'leave', icon: 'mdi-layers-plus', color: '#fbbc06'},
+]);
+
 
 const currentDate = ref(formatCurrentDate());
 
@@ -737,8 +760,7 @@ const calendarOptions = ref({
     select(info){
         showGeneratedData.value = false;
         generated_events.value = [];
-        
-        
+
         if(selectedApplication.value === 'obt'){
             const startDate = info.startStr;
             const endDate = new Date(info.end);
@@ -1057,6 +1079,36 @@ const CancelApplication = () => {
             });
         }
     });
+}
+
+const showApplication = (type) => {
+    if(type === 'cs'){
+        $('#changeShiftModal').modal('show');
+        $('#applicationModal').modal('hide');
+    }
+
+    if(type === 'aa'){
+        $('#attendanceAdjustmentModal').modal('show');
+        $('#applicationModal').modal('hide');
+    }
+
+    if(type === 'ot'){
+        $('#overtimeModal').modal('show');
+        $('#applicationModal').modal('hide');
+    }
+
+    if(type === 'obt'){
+        $('#obtModal').modal('show');
+        $('#applicationModal').modal('hide');
+    }
+}
+
+const backApplication = () => {
+    $('#changeShiftModal').modal('hide');
+    $('#attendanceAdjustmentModal').modal('hide');
+    $('#overtimeModal').modal('hide');
+    $('#obtModal').modal('hide');
+    $('#applicationModal').modal('show');
 }
 
 onMounted(() => {
