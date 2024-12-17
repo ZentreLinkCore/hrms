@@ -180,6 +180,16 @@ class TKApplicationController extends Controller
         }
         
         if($additional['type'] == 'ot' && isset($additional['type'])){
+            $exists = AppOvertime::where('idacct', Auth::id())
+                ->where('date_from', $items['dfrom'] ?? null)
+                ->whereIn('status', [0, 1])
+                ->exists();
+    
+            if ($exists) {
+                return response()->json([
+                    'message' => 'Overtime Application on this date already exists',
+                ], 409);
+            }
             
             DB::transaction(function () use ($additional, $items) {
                 $docnumber = "OT" . Auth::id() . strtotime(now());
@@ -205,6 +215,18 @@ class TKApplicationController extends Controller
         }
         
         if($additional['type'] == 'obt' && isset($additional['type'])){
+            foreach ($items as $item) {
+                $exists = AppOfficialBusinessTrip::where('idacct', Auth::id())
+                    ->where('date', $item['start'] ?? null)
+                    ->whereIn('status', [0, 1])
+                    ->exists();
+        
+                if ($exists) {
+                    return response()->json([
+                        'message' => 'Official Business Trip Application on this date already exists',
+                    ], 409);
+                }
+            }
             DB::transaction(function () use ($additional, $items) {
                 $ctr = 1;
         
@@ -526,7 +548,7 @@ class TKApplicationController extends Controller
     }
     
     public function checkExistingLogs(Request $request){
-        $checkAAFileApprove = AppAdjustment::checkApproved($request['date']);
+        $checkAAFileApprove = AppAdjustment::checkApproved($request['date'], Auth::id());
         
         if(isset($checkAAFileApprove) && $checkAAFileApprove ){
             return response()->json(true);

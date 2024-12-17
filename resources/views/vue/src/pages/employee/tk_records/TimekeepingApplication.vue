@@ -506,6 +506,71 @@
                 </div>
             </div>
         </div>
+        
+        <div class="modal fade" id="applicationModal" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-dialog-centered" style="max-width: 400px;">
+                <div class="modal-content" style="border: 3px solid #33528d;">
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close" style="color: #33528d; border: 3px solid #33528d;">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                    <div class="modal-body" style="background-color: #33528d;">
+                        <div class="container">
+                            <div class="row g-4"> <!-- Flexbox grid with spacing -->
+                                <!-- Change Shift -->
+                                <div class="col-md-6 d-flex justify-content-center">
+                                <div class="box-application text-center">
+                                    <div class="icon-document">
+                                    <i class="mdi mdi-account-sync display-4"></i>
+                                    </div>
+                                    <h4 class="title mb-3">Change <br> Shift</h4>
+                                </div>
+                                </div>
+
+                                <!-- Attendance Adjustment -->
+                                <div class="col-md-6 d-flex justify-content-center">
+                                <div class="box-application text-center">
+                                    <div class="icon-document">
+                                    <i class="mdi mdi-account-check display-4"></i>
+                                    </div>
+                                    <h4 class="title mb-3">Attendance Adjustment</h4>
+                                </div>
+                                </div>
+
+                                <!-- Overtime -->
+                                <div class="col-md-6 d-flex justify-content-center">
+                                <div class="box-application text-center">
+                                    <div class="icon-document">
+                                    <i class="mdi mdi-clock-plus display-4"></i>
+                                    </div>
+                                    <h4 class="title mb-3">Overtime</h4>
+                                </div>
+                                </div>
+
+                                <!-- Leaves -->
+                                <div class="col-md-6 d-flex justify-content-center">
+                                <div class="box-application text-center">
+                                    <div class="icon-document">
+                                    <i class="mdi mdi-layers-plus display-4"></i>
+                                    </div>
+                                    <h4 class="title mb-3">Leaves</h4>
+                                </div>
+                                </div>
+
+                                <!-- OBT -->
+                                <div class="col-md-6 d-flex justify-content-center">
+                                <div class="box-application text-center">
+                                    <div class="icon-document">
+                                    <i class="mdi mdi-airplane-clock display-4"></i>
+                                    </div>
+                                    <h4 class="title mb-3">OBT</h4>
+                                </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
@@ -672,6 +737,8 @@ const calendarOptions = ref({
     select(info){
         showGeneratedData.value = false;
         generated_events.value = [];
+        
+        
         if(selectedApplication.value === 'obt'){
             const startDate = info.startStr;
             const endDate = new Date(info.end);
@@ -682,8 +749,7 @@ const calendarOptions = ref({
             };
 
             $('#obtModal').modal('show');
-        }
-        if(selectedApplication.value === 'ot'){
+        }else if(selectedApplication.value === 'ot'){
             const startDate = new Date(info.startStr);
             const endDate = new Date(info.end);
             
@@ -715,6 +781,8 @@ const calendarOptions = ref({
                     });
                 }
             });
+        }else{
+            $('#applicationModal').modal('show');
         }
     },
     eventMouseEnter(info) {
