@@ -13,6 +13,8 @@ import Loading from "@/src/components/Preloader/Loading.vue";
 import validate from '@/src/directives/validate.js';
 import PrimeVue from 'primevue/config';
 import Aura from '@primevue/themes/aura';
+import Tree from 'primevue/tree';
+import OrganizationChart from 'primevue/organizationchart';
 import DatePicker from 'vue-datepicker-next';
 import makeDraggable from '@/src/utils/draggable.js';
 import { printContent } from '@/src/utils/print-content.js';
@@ -31,6 +33,8 @@ app.component('Pagination', Pagination);
 app.component('Spinner', Spinner);
 app.component('Loading', Loading);
 app.component('VDatePicker', DatePicker);
+app.component('Tree', Tree);
+app.component('OrganizationChart', OrganizationChart);
 
 app.directive('validate', validate);
 

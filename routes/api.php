@@ -19,6 +19,7 @@ use App\Http\Controllers\hr\DisciplinaryActionController;
 use App\Http\Controllers\hr\AwardsController;
 use App\Http\Controllers\hr\TranslogController;
 use App\Http\Controllers\hr\PreferencesController;
+use App\Http\Controllers\hr\StructureController;
 use App\Http\Controllers\hr\CompanyProfileController;
 use App\Http\Controllers\hr\BusinessUnitController;
 use App\Http\Controllers\hr\PositionController;
@@ -93,6 +94,9 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
         Route::get('/disciplinaryAction', [DisciplinaryActionController::class, 'index']);
         Route::get('/awards', [AwardsController::class, 'index']);
+
+        Route::get('/structure1', [StructureController::class, 'index1']);
+        Route::get('/structure', [StructureController::class, 'index']);
 
         // Company Profile
         Route::get('/companyProfile', [CompanyProfileController::class, 'index']);

@@ -253,6 +253,11 @@ const router = createRouter({
               component: () => import('@/src/pages/hr/employee/EmployeeDetails.vue'),
             },
             {
+              path: 'hr/org_data/structure',
+              name: 'hr_structure',
+              component: () => import('@/src/pages/hr/org_data/Structure.vue'),
+            },
+            {
               path: 'hr/org_data/company',
               name: 'hr_company',
               component: () => import('@/src/pages/hr/org_data/Company.vue'),
