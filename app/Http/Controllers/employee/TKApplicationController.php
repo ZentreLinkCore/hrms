@@ -24,7 +24,7 @@ use PDO;
 
 class TKApplicationController extends Controller
 {
-    public function index(Request $request) {   
+    public function index() {   
         $calendarDates = array(
             'startDate' => '2023-01-01',
             'endDate' => '2026-01-01',
@@ -37,7 +37,7 @@ class TKApplicationController extends Controller
         
         $data = array(
             'schedule' => $this->calendarEvents($calendarDates) ?? [],
-            'application' => $this->getApplication($request->application),
+            'application' => $this->getApplication(),
             'options' => $options,
         );
 
@@ -257,20 +257,20 @@ class TKApplicationController extends Controller
         return response()->json($response, 200);
     }
 
-    private function getApplication($type) {
+    private function getApplication() {
         $applications = [];
 
         $processRecords = function ($records, $title, $backgroundColor, $type) {
             return $records->map(function ($record) use ($title, $backgroundColor, $type) {
                 $icon = $record->status == 1 ? 'text-success' : ($record->status == 2 ? 'text-danger' : 'text-warning');
-                
-                if($type == 'ot'){
+
+                if ($type == 'ot') {
                     $start = $record->date_from;
                     $end = $record->date_to;
-                }else{
+                } else {
                     $start = $end = $record->date;
                 }
-                
+
                 $extendedProps = [
                     'id' => $record->id,
                     'docnumber' => $record->docnumber,
@@ -280,11 +280,11 @@ class TKApplicationController extends Controller
                     'type' => $type,
                     'icon' => '<span class="icon-xs mdi mdi-circle ' . $icon . ' me-1"></span>',
                 ];
-                
+
                 if ($type == 'cs' && isset($record->type) && $record->type) {
                     $extendedProps['newshift'] = $record->type;
                 }
-                
+
                 return [
                     'title' => $title,
                     'start' => $start,
@@ -295,41 +295,39 @@ class TKApplicationController extends Controller
             })->toArray();
         };
 
-        if ($type === 'cs' || $type === null) {
-            $changeShift = AppChangeShift::app_shift(Auth::id());
-            
-            // $applications['extendedProps']['newshift'] = $changeShift[''];
-            
+        $changeShift = AppChangeShift::app_shift(Auth::id());
+        if(isset($changeShift) && $changeShift){
             $applications = array_merge(
                 $applications,
                 $processRecords($changeShift, 'Change Shift', '#40e0d0', 'cs')
             );
+            
         }
 
-        if ($type === 'aa' || $type === null) {
-            $adjustment = AppAdjustment::where('idacct', Auth::id())->get();
+        $adjustment = AppAdjustment::where('idacct', Auth::id())->get();
+        if(isset($adjustment) && $adjustment){
             $applications = array_merge(
                 $applications,
                 $processRecords($adjustment, 'Attendance Adjustment', '#8a2be2', 'aa')
-            );
+            );   
         }
-        
-        if ($type === 'ot' || $type === null) {
-            $overtime = AppOvertime::where('idacct', Auth::id())->get();
+
+        $overtime = AppOvertime::where('idacct', Auth::id())->get();
+        if(isset($overtime) && $overtime){
             $applications = array_merge(
                 $applications,
                 $processRecords($overtime, 'Overtime', '#8d6e63', 'ot')
             );
         }
 
-        if ($type === 'obt' || $type === null) {
-            $obt = AppOfficialBusinessTrip::where('idacct', Auth::id())->get();
+        $obtrip = AppOfficialBusinessTrip::where('idacct', Auth::id())->get();
+        if(isset($obtrip) && $obtrip){
             $applications = array_merge(
                 $applications,
-                $processRecords($obt, 'Official Business Trip', '#00bbf0', 'obt')
+                $processRecords($obtrip, 'Official Business Trip', '#00bbf0', 'obt')
             );
         }
-        
+
         return $applications;
     }
 

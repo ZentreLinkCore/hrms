@@ -645,16 +645,14 @@ function formatCurrentDate() {
     return `${day}${ordinalSuffix(day)} ${month} ${year}`;
 }
 
-const selectedApplication = computed(() => route.query.application)
+const selectedApplication = ref();
 const calendarEvents = ref({});
 const applicationEvents = ref([]);
 const option = ref([]);
 const getShiftSchedule = async () => {
     isLoading.value = true;
-    const params = {
-        application: selectedApplication.value,
-    }; 
-    await axios.get("api/employee/shift_schedule", { params }).then((res) => {
+    
+    await axios.get("api/employee/shift_schedule").then((res) => {
         calendarEvents.value = res.data.schedule;
         applicationEvents.value = res.data.application;
         option.value = res.data.options;
@@ -674,6 +672,7 @@ const selectedDate = ref({
 const eventDetails = ref({});
 const calendarRef = ref(null);
 const viewApp = ref(false);
+const eventsInfo = ref({});
 const calendarOptions = ref({
     plugins: [dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin],
     initialView: "dayGridMonth",
@@ -745,67 +744,9 @@ const calendarOptions = ref({
             $('#cancelEventsModal').modal('show');
         }
     },
-    dateClick(info) {
-        showGeneratedData.value = false;
-        generated_events.value = [];
-        selectedDate.value = { startDate: info.dateStr, endDate: info.dateStr };
-        
-        if(selectedApplication.value == 'cs') $('#changeShiftModal').modal('show');
-        if(selectedApplication.value == 'aa') {
-            $('#attendanceAdjustmentModal').modal('show');
-            if (fileInput.value) fileInput.value.value = '';
-            selectedFile.value = null;
-        };
-    },
     select(info){
-        showGeneratedData.value = false;
-        generated_events.value = [];
-
-        if(selectedApplication.value === 'obt'){
-            const startDate = info.startStr;
-            const endDate = new Date(info.end);
-
-            selectedDate.value = { 
-                startDate: startDate, 
-                endDate: endDate.toISOString().split("T")[0]
-            };
-
-            $('#obtModal').modal('show');
-        }else if(selectedApplication.value === 'ot'){
-            const startDate = new Date(info.startStr);
-            const endDate = new Date(info.end);
-            
-            const diffInTime = endDate.getTime() - startDate.getTime();
-            const diffInDays = diffInTime / (1000 * 3600 * 24);
-            
-            if (diffInDays > 2) {
-                return;
-            }
-
-            selectedDate.value = { 
-                startDate: startDate.toISOString().split("T")[0],
-                endDate: endDate.toISOString().split("T")[0]
-            };
-            
-            const params = {
-                'date' : selectedDate.value,
-            }
-            
-            axios.post("api/employee/checkExistingLogs", params).then((res) => {
-                if(res.data){
-                    $('#overtimeModal').modal('show');
-                }else{
-                    toast.add({ 
-                        severity: 'warn', 
-                        summary: 'Warning', 
-                        detail: 'Incomplete / No Logs', 
-                        life: 3000 
-                    });
-                }
-            });
-        }else{
-            $('#applicationModal').modal('show');
-        }
+        $('#applicationModal').modal('show');
+        eventsInfo.value = info;
     },
     eventMouseEnter(info) {
         const tooltip = document.createElement("div");
@@ -1082,22 +1023,68 @@ const CancelApplication = () => {
 }
 
 const showApplication = (type) => {
+    showGeneratedData.value = false;
+    generated_events.value = {};
+    
+    const startDate = new Date(eventsInfo.value.startStr);
+    const endDate = new Date(eventsInfo.value.end);
+
+    selectedDate.value = { 
+        startDate: startDate.toISOString().split("T")[0],
+        endDate: endDate.toISOString().split("T")[0]
+    };
+    
     if(type === 'cs'){
+        selectedApplication.value = 'cs';
         $('#changeShiftModal').modal('show');
         $('#applicationModal').modal('hide');
     }
 
     if(type === 'aa'){
+        selectedApplication.value = 'aa';
         $('#attendanceAdjustmentModal').modal('show');
         $('#applicationModal').modal('hide');
+        if (fileInput.value) fileInput.value.value = '';
+        selectedFile.value = null;
     }
 
     if(type === 'ot'){
-        $('#overtimeModal').modal('show');
+        selectedApplication.value = 'ot';
+        
+        const diffInTime = endDate.getTime() - startDate.getTime();
+        const diffInDays = diffInTime / (1000 * 3600 * 24);
+        
+        if (diffInDays > 2) {
+            toast.add({ 
+                severity: 'warn', 
+                summary: 'Warning', 
+                detail: 'Not allowed to file more than 2 days', 
+                life: 3000 
+            });
+            return;
+        }
+        
+        const params = {
+            'date' : selectedDate.value,
+        }
+        
         $('#applicationModal').modal('hide');
+        axios.post("api/employee/checkExistingLogs", params).then((res) => {
+            if(res.data){
+                $('#overtimeModal').modal('show');
+            }else{
+                toast.add({ 
+                    severity: 'warn', 
+                    summary: 'Warning', 
+                    detail: 'Incomplete / No Logs', 
+                    life: 3000 
+                });
+            }
+        });
     }
 
-    if(type === 'obt'){
+    if(type === 'obt'){        
+        selectedApplication.value = 'obt';
         $('#obtModal').modal('show');
         $('#applicationModal').modal('hide');
     }
