@@ -262,7 +262,11 @@ class TKApplicationController extends Controller
 
         $processRecords = function ($records, $title, $backgroundColor, $type) {
             return $records->map(function ($record) use ($title, $backgroundColor, $type) {
-                $icon = $record->status == 1 ? 'text-success' : ($record->status == 2 ? 'text-danger' : 'text-warning');
+                $icon = match ($record->status) {
+                    1 => 'text-success',
+                    2 => 'text-danger',
+                    0 => 'text-warning',
+                };
 
                 if ($type == 'ot') {
                     $start = $record->date_from;
