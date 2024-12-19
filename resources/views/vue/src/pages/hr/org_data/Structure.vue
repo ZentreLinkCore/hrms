@@ -39,26 +39,6 @@
                 </div>
             </div>
         </div>
-
-        <div class="row">
-            <div class="col-lg-12 grid-margin stretch-card">
-                <div class="card">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-baseline mb-3">
-                            <h6 class="card-title mb-0">Structure</h6>
-                        </div>
-                        <div class="tree-container">
-                            <Tree 
-                                v-if="!isLoading" 
-                                :value="data" 
-                                :loading="isLoading" 
-                                loadingIcon="pi pi-spin pi-spinner" 
-                            />
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
     </div>
 </template>
 
