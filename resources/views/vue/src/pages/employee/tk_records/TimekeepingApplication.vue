@@ -93,17 +93,6 @@
         </nav>
         <div class="row spacing">
             <div class="col-xl-3 mb-3 order-2 order-md-1">
-                <div class="card mb-3 d-none d-md-block">
-                    <div class="card-body">
-                        <h6 class="card-title">Select Application</h6>
-                        <div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
-                            <a v-for="(event, index) in externalEvents" :key="index" :class="[event.class,{ active: selectedApplication === event.params }]" data-bs-toggle="pill" role="tab" @click="selectApplication(event.params)">
-                                <span :class="event.icon"></span>
-                                {{ event.text }}
-                            </a>
-                        </div>
-                    </div>
-                </div>
                 <div class="card">
                     <div class="card-body">
                         <div class="text-center">
@@ -116,23 +105,150 @@
                                 <p class="fw-medium mt-3">On duty</p>
                             </div>
                         </div>
+                        <div class="calendar_events mb-3">
+                            <p class="ce_title mb-3">Applications Status</p>
+                            
+                            <div class="accordion">
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingCS">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseCS" aria-expanded="true" aria-controls="collapseCS">
+                                            Change Shift
+                                        </button>
+                                    </h2>
+                                    <div id="collapseCS" class="accordion-collapse collapse" aria-labelledby="headingOBT" data-bs-parent="#FaqAccordion" style="">
+                                        <div class="accordion-body">
+                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
+                                                <span>Pending</span>
+                                                <span class="badge bg-warning fw-bolder">{{ app_stat.cshift?.pending ?? 0 }}</span>
+                                            </div>
+                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
+                                                <span>Approved</span>
+                                                <span class="badge bg-success fw-bolder">{{ app_stat.cshift?.approved ?? 0 }}</span>
+                                            </div>
+                                            <div class="leave_item d-flex justify-content-between align-items-center py-2" style="border-bottom: 1px solid #e9ecef;">
+                                                <span>Declined</span>
+                                                <span class="badge bg-danger fw-bolder">{{ app_stat.cshift?.declined ?? 0 }}</span>
+                                            </div>
+                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
+                                                <span>Total</span>
+                                                <span class="badge bg-secondary fw-bolder">{{ app_stat.cshift?.total ?? 0 }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingAA">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseAA" aria-expanded="true" aria-controls="collapseAA">
+                                            Attendance Adjustment
+                                        </button>
+                                    </h2>
+                                    <div id="collapseAA" class="accordion-collapse collapse" aria-labelledby="headingOBT" data-bs-parent="#FaqAccordion" style="">
+                                        <div class="accordion-body">
+                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
+                                                <span>Pending</span>
+                                                <span class="badge bg-warning fw-bolder">{{ app_stat.adjustment?.pending ?? 0 }}</span>
+                                            </div>
+                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
+                                                <span>Approved</span>
+                                                <span class="badge bg-success fw-bolder">{{ app_stat.adjustment?.approved ?? 0 }}</span>
+                                            </div>
+                                            <div class="leave_item d-flex justify-content-between align-items-center py-2" style="border-bottom: 1px solid #e9ecef;">
+                                                <span>Declined</span>
+                                                <span class="badge bg-danger fw-bolder">{{ app_stat.adjustment?.declined ?? 0 }}</span>
+                                            </div>
+                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
+                                                <span>Total</span>
+                                                <span class="badge bg-secondary fw-bolder">{{ app_stat.adjustment?.total ?? 0 }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingOT">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOT" aria-expanded="true" aria-controls="collapseOT">
+                                            Overtime
+                                        </button>
+                                    </h2>
+                                    <div id="collapseOT" class="accordion-collapse collapse" aria-labelledby="headingOBT" data-bs-parent="#FaqAccordion" style="">
+                                        <div class="accordion-body">
+                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
+                                                <span>Pending</span>
+                                                <span class="badge bg-warning fw-bolder">{{ app_stat.overtime?.pending ?? 0 }}</span>
+                                            </div>
+                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
+                                                <span>Approved</span>
+                                                <span class="badge bg-success fw-bolder">{{ app_stat.overtime?.approved ?? 0 }}</span>
+                                            </div>
+                                            <div class="leave_item d-flex justify-content-between align-items-center py-2" style="border-bottom: 1px solid #e9ecef;">
+                                                <span>Declined</span>
+                                                <span class="badge bg-danger fw-bolder">{{ app_stat.overtime?.declined ?? 0 }}</span>
+                                            </div>
+                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
+                                                <span>Total</span>
+                                                <span class="badge bg-secondary fw-bolder">{{ app_stat.overtime?.total ?? 0 }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingOBT">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOBT" aria-expanded="true" aria-controls="collapseOBT">
+                                            Official Business Trip
+                                        </button>
+                                    </h2>
+                                    <div id="collapseOBT" class="accordion-collapse collapse" aria-labelledby="headingOBT" data-bs-parent="#FaqAccordion" style="">
+                                        <div class="accordion-body">
+                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
+                                                <span>Pending</span>
+                                                <span class="badge bg-warning fw-bolder">{{ app_stat.obtrip?.pending ?? 0 }}</span>
+                                            </div>
+                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
+                                                <span>Approved</span>
+                                                <span class="badge bg-success fw-bolder">{{ app_stat.obtrip?.approved ?? 0 }}</span>
+                                            </div>
+                                            <div class="leave_item d-flex justify-content-between align-items-center py-2" style="border-bottom: 1px solid #e9ecef;">
+                                                <span>Declined</span>
+                                                <span class="badge bg-danger fw-bolder">{{ app_stat.obtrip?.declined ?? 0 }}</span>
+                                            </div>
+                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
+                                                <span>Total</span>
+                                                <span class="badge bg-secondary fw-bolder">{{ app_stat.obtrip?.total ?? 0 }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                         <div class="calendar_events">
-                            <p class="ce_title">Applications Status</p>
-                            <div class="event_item">
-                                <div class="ei_Dot dot_active"></div>
-                                <div class="ei_Title">Change Shift <span class="badge bg-secondary fw-bolder ms-auto">4</span></div>
-                            </div>
-                            <div class="event_item">
-                                <div class="ei_Dot dot_active"></div>
-                                <div class="ei_Title">Attendance Adjustment <span class="badge bg-secondary fw-bolder ms-auto">4</span></div>
-                            </div>
-                            <div class="event_item">
-                                <div class="ei_Dot dot_active"></div>
-                                <div class="ei_Title">Overtime <span class="badge bg-secondary fw-bolder ms-auto">4</span></div>
-                            </div>
-                            <div class="event_item">
-                                <div class="ei_Dot dot_active"></div>
-                                <div class="ei_Title">Official Business Trip <span class="badge bg-secondary fw-bolder ms-auto">4</span></div>
+                            <p class="ce_title mb-3" v-if="available_leaves.length > 0">Available Leaves</p>
+                            <div class="accordion">
+                                <div class="accordion-item" v-for="(leave, index) in available_leaves" :key="index">
+                                    <h2 class="accordion-header" :id="`heading${index}`">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" :data-bs-target="`#collapse${index}`" aria-expanded="true" :aria-controls="`collapse${index}`">
+                                            {{ leave.leavetype }}
+                                        </button>
+                                    </h2>
+                                    <div :id="`collapse${index}`" class="accordion-collapse collapse" :aria-labelledby="`heading${index}`" data-bs-parent="#FaqAccordion" style="">
+                                        <div class="accordion-body">
+                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
+                                                <span>Pending for Approval</span>
+                                                <span class="badge bg-warning fw-bolder">{{ leave.pending }}</span>
+                                            </div>
+                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
+                                                <span>Used Leaves</span>
+                                                <span class="badge bg-success fw-bolder">{{ leave.used }}</span>
+                                            </div>
+                                            <div class="leave_item d-flex justify-content-between align-items-center py-2" style="border-bottom: 1px solid #e9ecef;">
+                                                <span>Leave Balanced</span>
+                                                <span class="badge bg-primary fw-bolder">{{ leave.balance }}</span>
+                                            </div>
+                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
+                                                <span>Total</span>
+                                                <span class="badge bg-secondary fw-bolder">{{ leave.entitle }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -143,30 +259,9 @@
             <div class="col-xl-9 mb-3 order-1 order-md-2">
                 <div class="card">
                     <Loading :isVisible="isLoading" />
-                    <div class="card-body d-flex flex-column">
-                        <div class="d-md-none d-flex justify-content-end">
-                            <div class="dropdown">
-                                <a type="button" id="dropdownMenuButton2" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                    <i class="icon-lg mdi mdi-dots-horizontal"></i>
-                                </a>
-                                <div class="dropdown-menu p-3" aria-labelledby="dropdownMenuButton2" style="min-width: 290px;z-index: 900;">
-                                    <div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
-                                        <a v-for="(event, index) in externalEvents" 
-                                        :key="index" 
-                                        :class="[event.class, { active: selectedApplication === event.params }]" 
-                                        data-bs-toggle="pill" 
-                                        role="tab" 
-                                        @click="selectApplication(event.params)">
-                                            <span :class="event.icon"></span>
-                                            {{ event.text }}
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
+                    <div class="card-body">
                         <!-- Full Calendar -->
-                        <FullCalendar :options="calendarOptions"  ref="calendarRef"/>
+                        <FullCalendar :options="calendarOptions" ref="calendarRef"/>
                     </div>
                 </div>
             </div>
@@ -589,30 +684,17 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed, nextTick, reactive } from "vue";
+import { ref, onMounted, computed, reactive } from "vue";
 import FullCalendar from "@fullcalendar/vue3";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import timeGridPlugin from "@fullcalendar/timegrid";
 import listPlugin from "@fullcalendar/list";
 import interactionPlugin from "@fullcalendar/interaction";
-import { useRouter, useRoute } from 'vue-router'
 import SmallSpinner from "@/src/components/Preloader/SmallSpinner.vue";
 import { useToast } from "primevue/usetoast";
 
 const toast = useToast();
-
-const router = useRouter()
-const route = useRoute()
-
 const isLoading = ref(false);
-
-const externalEvents = ref([
-    { id:'1', text: "Show All Application", class: 'app_event cursor-pointer nav-link all-tab', icon: 'icon-sm mdi mdi-application-cog'},
-    { id:'2', text: "Change Shift (CS)", class: 'app_event cursor-pointer nav-link cs-tab', params: 'cs', icon: 'icon-lg mdi mdi-account-sync'},
-    { id:'3', text: "Attendance Adjustment (AA)", class: 'app_event cursor-pointer nav-link aa-tab', params: 'aa', icon: 'icon-lg mdi mdi-account-check'},
-    { id:'4', text: "Overtime (OT)", class: 'app_event cursor-pointer nav-link ot-tab', params: 'ot', icon: 'icon-sm mdi mdi-clock-plus'},
-    { id:'5', text: "Office Business Trip (OBT)", class: 'app_event cursor-pointer nav-link obt-tab', params: 'obt', icon: 'icon-sm mdi mdi-airplane-clock'},
-]);
 
 const applications = ref([
     { id:'1', text: "Change <br> Shift", class: 'col-md-6', params: 'cs', icon: 'mdi-account-sync', color: '#40e0d0'},
@@ -649,6 +731,8 @@ const selectedApplication = ref();
 const calendarEvents = ref({});
 const applicationEvents = ref([]);
 const option = ref([]);
+const app_stat = ref({});
+const available_leaves = ref({});
 const getShiftSchedule = async () => {
     isLoading.value = true;
     
@@ -656,6 +740,8 @@ const getShiftSchedule = async () => {
         calendarEvents.value = res.data.schedule;
         applicationEvents.value = res.data.application;
         option.value = res.data.options;
+        app_stat.value = res.data.app_stat;
+        available_leaves.value = res.data.leaves;
         
         calendarOptions.value.eventSources = [
             { events: calendarEvents.value },
@@ -803,14 +889,6 @@ const disableDate = (date) => {
     const diffInDays = diffInTime / (1000 * 3600 * 24);
 
     return diffInDays < 0 || diffInDays > 1;
-}
-
-const selectApplication = async (type) => {
-    await router.push({
-        path: '/employee/pages/tk-record/tk-applications',
-        query: { application: type }
-    });
-    getShiftSchedule();
 }
 
 const showGeneratedData = ref(false);

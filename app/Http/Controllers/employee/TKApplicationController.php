@@ -2,25 +2,26 @@
 
 namespace App\Http\Controllers\employee;
 
-use App\Http\Controllers\Controller;
-use App\Http\Controllers\global\GlobalController;
-use App\Models\AccountJob;
-use App\Models\AppAdjustment;
-use App\Models\AppChangeShift;
-use App\Models\AppOfficialBusinessTrip;
-use App\Models\AppOvertime;
+use PDO;
+use DateTime;
+use DatePeriod;
+use DateInterval;
+use App\Models\Shift;
 use App\Models\Holiday;
 use App\Models\PayPeriod;
-use App\Models\Shift;
-use Barryvdh\Debugbar\Twig\Extension\Dump;
-use DateInterval;
-use DatePeriod;
-use DateTime;
+use App\Models\AccountJob;
+use App\Models\AppOvertime;
+use App\Models\AccountLeave;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use App\Models\AppAdjustment;
+use App\Models\AppChangeShift;
 use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
+use App\Models\AppOfficialBusinessTrip;
 use Illuminate\Support\Facades\Validator;
-use PDO;
+use Barryvdh\Debugbar\Twig\Extension\Dump;
+use App\Http\Controllers\global\GlobalController;
 
 class TKApplicationController extends Controller
 {
@@ -39,6 +40,8 @@ class TKApplicationController extends Controller
             'schedule' => $this->calendarEvents($calendarDates) ?? [],
             'application' => $this->getApplication(),
             'options' => $options,
+            'app_stat' => $this->appStatus(),
+            'leaves' => AccountLeave::getLeaves(Auth::id()),
         );
 
         return response()->json($data);
@@ -597,6 +600,44 @@ class TKApplicationController extends Controller
         }
 
         return response()->json($response, 200);
+    }
+    
+    private function appStatus(){
+        $cshift = AppChangeShift::where('idacct', Auth::id())
+            ->selectRaw('
+                SUM(IF(status = 0, 1, 0)) AS pending, 
+                SUM(IF(status = 1, 1, 0)) AS approved, 
+                SUM(IF(status = 2, 1, 0)) AS declined,
+                COUNT(id) as total')
+            ->first();
+        $adjustment = AppAdjustment::where('idacct', Auth::id())
+            ->selectRaw('
+                SUM(IF(status = 0, 1, 0)) AS pending, 
+                SUM(IF(status = 1, 1, 0)) AS approved, 
+                SUM(IF(status = 2, 1, 0)) AS declined,
+                COUNT(id) as total')
+            ->first();
+        $overtime = AppOvertime::where('idacct', Auth::id())
+            ->selectRaw('
+                SUM(IF(status = 0, 1, 0)) AS pending, 
+                SUM(IF(status = 1, 1, 0)) AS approved, 
+                SUM(IF(status = 2, 1, 0)) AS declined,
+                COUNT(id) as total')
+            ->first();
+        $obtrip = AppOfficialBusinessTrip::where('idacct', Auth::id())
+            ->selectRaw('
+                SUM(IF(status = 0, 1, 0)) AS pending, 
+                SUM(IF(status = 1, 1, 0)) AS approved, 
+                SUM(IF(status = 2, 1, 0)) AS declined,
+                COUNT(id) as total')
+            ->first();
+            
+        return array(
+            'cshift' => $cshift,
+            'adjustment' => $adjustment,
+            'overtime' => $overtime,
+            'obtrip' => $obtrip,
+        );
     }
 
 }
