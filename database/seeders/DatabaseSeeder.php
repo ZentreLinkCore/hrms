@@ -34,6 +34,7 @@ use Database\Seeders\Timesheet\Timesheet;
 use Database\Seeders\TrainingsOrExam\TrainingsOrExam;
 use Database\Seeders\Awards\AwardsSeeder;
 use Database\Seeders\Leaves\Leaves;
+use Database\Seeders\ExcelUploader\ExcelUploaderSeeder;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -76,6 +77,7 @@ class DatabaseSeeder extends Seeder
             Period::class,
             AllowanceType::class,
             Leaves::class,
+            ExcelUploaderSeeder::class,
         ]);
     }
 }
