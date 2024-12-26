@@ -1,85 +1,5 @@
 <style>
     @import '/public/assets/css/employee/tkapp.css';
-    input[type="time"]::-webkit-calendar-picker-indicator {
-        filter: invert(0) brightness(0);
-        cursor: pointer;
-    }
-    
-    .box-content {
-        color: #fff;
-        text-align: center;
-        width: 49%;
-        display: inline-block;
-        cursor: pointer;
-        transition: all 0.3s ease-in-out;
-    }
-
-    .icon-document {
-        font-size: 60px;
-        color: #fff;
-    }
-
-    .title {
-        color: #fff;
-        font-size: 17px;
-        font-weight: 600;
-        text-transform: uppercase;
-    }
-
-    .header-wrapper {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        position: relative;
-    }
-
-    .arrow-icon {
-        position: absolute;
-        left: 10px;
-    }
-
-    .box-application {
-        background-color: transparent;
-        border: none;
-        border-radius: 10px;
-        box-shadow: 0 0px 15px 5px rgba(0, 0, 0, 0.08);;
-        transition: transform 0.3s ease, box-shadow 0.3s ease;
-        cursor: pointer;
-    }
-
-    .box-application.cs:hover {
-        box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.15);
-        transform: translateY(-5px);
-        background-color: #40e0d0;
-    }
-
-    .box-application.aa:hover {
-        box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.15);
-        transform: translateY(-5px);
-        background-color: #8a2be2;
-    }
-
-    .box-application.ot:hover {
-        box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.15);
-        transform: translateY(-5px);
-        background-color: #6571ff;
-    }
-
-    .box-application.obt:hover {
-        box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.15);
-        transform: translateY(-5px);
-        background-color: #00bbf0;
-    }
-
-    .box-application.leave:hover {
-        box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.15);
-        transform: translateY(-5px);
-        background-color: #fbbc06;
-    }
-
-    .box-application:hover .icon-document i {
-        color: #fff !important;
-    }
 </style>
 
 <template>
@@ -95,14 +15,10 @@
             <div class="col-xl-3 mb-3 order-2 order-md-1">
                 <div class="card">
                     <div class="card-body">
-                        <div class="text-center">
-                            <p class="fw-medium mb-2" style="font-size: 13px;">Cutoff Period 12-01-2024 - 12-31-2024</p>
-                        </div>
                         <div class="calendar_plan">
                             <div class="cl_plan">
-                                <div class="cl_title">Today</div>
-                                <div class="cl_copy">{{ currentDate }}</div>
-                                <p class="fw-medium mt-3">On duty</p>
+                                <div class="cl_title">Cutoff Period</div>
+                                <div class="cl_copy">{{ period }}</div>
                             </div>
                         </div>
                         <div class="calendar_events mb-3">
@@ -285,6 +201,7 @@
                                     valueType="format"
                                     placeholder="Date From"
                                     inputClass="form-control inline-bottom"
+                                    :disabled-date="disableDate"
                                 />  
                             </div>
                             <div class="col-6 mb-3">
@@ -294,6 +211,7 @@
                                     valueType="format"
                                     placeholder="Date To"
                                     inputClass="form-control inline-bottom"
+                                    :disabled-date="disableDate"
                                 />  
                             </div>
                             <div class="col-12 mb-3 d-flex justify-content-between">
@@ -357,6 +275,7 @@
                                     valueType="format"
                                     placeholder="Date From"
                                     inputClass="form-control inline-bottom"
+                                    :disabled-date="disableDate"
                                 />  
                             </div>
                             <div class="col-6 mb-3">
@@ -366,6 +285,7 @@
                                     valueType="format"
                                     placeholder="Date To"
                                     inputClass="form-control inline-bottom"
+                                    :disabled-date="disableDate"
                                 />  
                             </div>
                             <div class="col-12 mb-3 d-flex justify-content-between">
@@ -531,6 +451,7 @@
                                     valueType="format"
                                     placeholder="Date From"
                                     inputClass="form-control inline-bottom"
+                                    :disabled-date="disableDate"
                                 />  
                             </div>
                             <div class="col-6 mb-3">
@@ -540,6 +461,7 @@
                                     valueType="format"
                                     placeholder="Date To"
                                     inputClass="form-control inline-bottom"
+                                    :disabled-date="disableDate"
                                 />  
                             </div>
                             <div class="col-12 mb-3 d-flex justify-content-between">
@@ -575,7 +497,7 @@
                                                     {value:3, label:'2nd Half'}
                                                 ]"
                                                 :placeholder="'Select Period'"
-                                                @change="changePeriod(obt)"
+                                                @change="changePeriod(obt, 'obt')"
                                             />
                                         </div>
                                         <div class="col text-center" data-label="Start Time:"><span class="col-text">{{ obt.stime }}</span></div>
@@ -604,6 +526,98 @@
                 </div>
             </div>
         </div>
+
+        <div class="modal fade" id="leaveModal" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-dialog-centered modal-sm">
+                <div class="modal-content" :style="`border: 3px solid ${leaveinfo.color}`">
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close" :style="`color: ${leaveinfo.color}; border: 3px solid ${leaveinfo.color};`">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                    <div class="modal-header" :style="`background-color: ${leaveinfo.color}`">
+                        <h5 class="modal-title">Apply {{ leaveinfo.title }}</h5>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-6 mb-3">
+                                <v-date-picker style="width: 100% !important;"
+                                    v-model:value="selectedDate.startDate"
+                                    format="YYYY-MM-DD"
+                                    valueType="format"
+                                    placeholder="Date From"
+                                    inputClass="form-control inline-bottom"
+                                    :disabled-date="disableDate"
+                                />  
+                            </div>
+                            <div class="col-6 mb-3">
+                                <v-date-picker style="width: 100% !important;"
+                                    v-model:value="selectedDate.endDate"
+                                    format="YYYY-MM-DD"
+                                    valueType="format"
+                                    placeholder="Date To"
+                                    inputClass="form-control inline-bottom"
+                                    :disabled-date="disableDate"
+                                />  
+                            </div>
+                            <div class="col-12 mb-3 d-flex justify-content-between">
+                                <button type="button" class="button-leave" @click="resetGeneratedData">Reset</button>
+                                <button type="button" class="button-leave" @click="generateSchedule(selectedDate)">Generate</button>
+                            </div>
+                            <div class="col-12" v-if="showGeneratedData">
+
+                                <ul class="responsive-table">
+                                    <li class="table-header table-header-leave" :style="{'--leavebg-color': leaveinfo.color}">
+                                        <div class="col text-center">Date</div>
+                                        <div class="col text-center">Shift</div>
+                                        <div class="col text-center">Days</div>
+                                        <div class="col text-center">Action</div>
+                                    </li>
+                                    <li class="table-row" v-if="isSmallSpinner">
+                                        <div class="loader-container">
+                                            <SmallSpinner :isVisible="isSmallSpinner" :style="`color: ${leaveinfo.color}`" />
+                                        </div>
+                                    </li>
+                                    <li class="table-row" v-else v-for="(leave, index) in generated_events" :key="index">
+                                        <div class="col text-center" data-label="Date:"><span class="col-text">{{ leave.start }}</span></div>
+                                        <div class="col text-center" data-label="Shift:"><span class="col-text">{{ leave.title }}</span></div>
+                                        <div class="col text-center" data-label="Days:"><span class="col-text">{{ leave.days }}</span></div>
+                                        <div class="col text-center" data-label="Action:">
+                                            <c-select class="w-100"
+                                             v-model="leave.period"
+                                                :options="[
+                                                    {value:1, label:'Whole'},
+                                                    {value:2, label:'1st Half'},
+                                                    {value:3, label:'2nd Half'}
+                                                ]"
+                                                :placeholder="'Select Period'"
+                                                @change="changePeriod(leave, 'leave')"
+                                            />
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <span class="text-black-50">Remarks</span>
+                                <textarea class="form-control" v-model="generated_events.remarks" style="background-color: #fff; border-color: #7987a166; color: #00000080;" rows="3"></textarea>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-group">
+                                    <span class="text-black-50">File</span>
+                                    <input class="form-control" 
+                                        type="file" id="formFile" ref="fileInput"
+                                        style="background-color: #fff; border: 1px solid #e9ecef; color: #000;"
+                                        accept="image/*,application/pdf"
+                                        @change="handleFileChange">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer justify-content-between w-100" :style="`background-color: ${leaveinfo.color};`">
+                        <button type="button" class="button-submit" @click="backApplication">Back</button>
+                        <button type="button" class="button-submit" :disabled="isSubmitDisabled" @click="submitApplication()">Submit</button>
+                    </div>
+                </div>
+            </div>
+        </div>
         
         <div class="modal fade" id="cancelEventsModal" tabindex="-1" role="dialog">
             <div class="modal-dialog modal-dialog-centered" style="max-width: 400px;">
@@ -625,7 +639,7 @@
                                     <i class="mdi mdi-file-cancel"></i>
                                 </div>
                                 <h4 class="title mb-3">Cancel File Application</h4>
-                                <button type="button" class="button-submit" @click="CancelApplication">Cancel</button>
+                                <button type="button" class="button-submit" @click="cancelApplication">Cancel</button>
                             </div>
                         </div>
                         <div v-else>
@@ -635,7 +649,7 @@
                             </div>
 
                             <div class="mt-3">
-                                <div class="ms-1">
+                                <div class="ms-1 nav-item-leave">
                                     <p class="text-muted fw-medium mb-2">Docnumber: {{ eventDetails.docnumber }}</p>
                                     <p class="text-muted fw-medium mb-2" v-if="eventDetails.type != 'ot'">Date: {{ eventDetails.date }}</p>
                                     <p class="text-muted fw-medium mb-2" v-if="eventDetails.newshift">Shift: {{ eventDetails.newshift }}</p>
@@ -657,23 +671,44 @@
                         <span aria-hidden="true">×</span>
                     </button>
                     <div class="modal-body" style="background-color: #33528d;">
-                        <div class="header-wrapper mb-3">
-                            <h3 class="title">Filing Application</h3>
-                        </div>
-                        <div class="container">
-                            <div class="row">
-                                <div :class="`${app.class} mb-3`" v-for="(app, index) in applications" :key="index">
-                                    <div :class="`card box-application ${app.params}`" @click="showApplication(app.params)">
-                                        <div class="card-body d-flex justify-content-center p-0">
-                                            <div class="text-center">
-                                                <div class="icon-document">
-                                                    <i :class="`mdi ${app.icon} display-4`" :style="`color: ${app.color}`"></i>
+                        <div v-if="!viewApp">
+                            <div class="header-wrapper mb-3">
+                                <h3 class="title">Filing Application</h3>
+                            </div>
+                            <div class="container">
+                                <div class="row">
+                                    <div :class="`${app.class} mb-3`" v-for="(app, index) in applications" :key="index">
+                                        <div :class="`card box-application ${app.params}`" @click="showApplication(app.params)">
+                                            <div class="card-body d-flex justify-content-center p-0">
+                                                <div class="text-center">
+                                                    <div class="icon-document">
+                                                        <i :class="`mdi ${app.icon} display-4`" :style="`color: ${app.color}`"></i>
+                                                    </div>
+                                                    <h4 class="title mb-3" v-html="app.text"></h4>
                                                 </div>
-                                                <h4 class="title mb-3" v-html="app.text"></h4>
                                             </div>
-                                        </div>  
+                                        </div>
                                     </div>
                                 </div>
+                            </div>
+                        </div>
+                        <div v-else class="fade-in">
+                            <div class="header-wrapper">
+                                <span class="icon-lg mdi mdi-arrow-left arrow-icon cursor-pointer" @click="viewApp = false"></span>
+                                <h3 class="title">Select Leave</h3>
+                            </div>
+                            <div class="mt-3">
+                                <ul class="nav flex-column">
+                                    <li class="nav-item-leave" v-for="(leave, index) in available_leaves" 
+                                        :key="index" 
+                                        :style="{color: '#fff', '--hover-color': leave.color}"
+                                        @click="showLeaveApp(leave)">
+                                        <a class="nav-link d-flex align-items-center hover-effect" href="#">
+                                            {{ leave.leavetype }}
+                                            <span class="badge bg-secondary fw-bolder ms-auto">{{ leave.balance }}</span>
+                                        </a>
+                                    </li>
+                                </ul>
                             </div>
                         </div>
                     </div>
@@ -692,9 +727,11 @@ import listPlugin from "@fullcalendar/list";
 import interactionPlugin from "@fullcalendar/interaction";
 import SmallSpinner from "@/src/components/Preloader/SmallSpinner.vue";
 import { useToast } from "primevue/usetoast";
+import { format, parseISO } from 'date-fns';
 
 const toast = useToast();
 const isLoading = ref(false);
+const leaveinfo = ref({});
 
 const applications = ref([
     { id:'1', text: "Change <br> Shift", class: 'col-md-6', params: 'cs', icon: 'mdi-account-sync', color: '#40e0d0'},
@@ -704,35 +741,14 @@ const applications = ref([
     { id:'6', text: "Leaves", class: 'col-md-12', params: 'leave', icon: 'mdi-layers-plus', color: '#fbbc06'},
 ]);
 
-
-const currentDate = ref(formatCurrentDate());
-
-function formatCurrentDate() {
-    const date = new Date();
-
-    const day = date.getDate();
-    const month = date.toLocaleString('default', { month: 'long' });
-    const year = date.getFullYear();
-
-    const ordinalSuffix = (day) => {
-        if (day > 3 && day < 21) return 'th';
-        switch (day % 10) {
-            case 1: return 'st';
-            case 2: return 'nd';
-            case 3: return 'rd';
-            default: return 'th';
-        }
-    };
-
-    return `${day}${ordinalSuffix(day)} ${month} ${year}`;
-}
-
 const selectedApplication = ref();
 const calendarEvents = ref({});
 const applicationEvents = ref([]);
 const option = ref([]);
 const app_stat = ref({});
 const available_leaves = ref({});
+const cutoff_period = ref({});
+const period = ref('');
 const getShiftSchedule = async () => {
     isLoading.value = true;
     
@@ -742,6 +758,12 @@ const getShiftSchedule = async () => {
         option.value = res.data.options;
         app_stat.value = res.data.app_stat;
         available_leaves.value = res.data.leaves;
+        cutoff_period.value = res.data.cutoff_period;
+
+        let formattedPeriod = cutoff_period.value.period_start+' - '+cutoff_period.value.period_end;
+        const [startDate, endDate] = formattedPeriod.split(' - ').map(parseISO);
+        const getFormattedDate = (date) => format(date, 'do MMMM yyyy').replace('1th', '1st').replace('2th', '2nd').replace('3th', '3rd');
+        period.value = `${getFormattedDate(startDate)} to ${getFormattedDate(endDate)}`;
         
         calendarOptions.value.eventSources = [
             { events: calendarEvents.value },
@@ -831,7 +853,19 @@ const calendarOptions = ref({
         }
     },
     select(info){
+        
+        if(cutoff_period.value.period_start > info.startStr && cutoff_period.value.status === 0){
+            toast.add({ 
+                severity: 'warn', 
+                summary: 'Warning', 
+                detail: 'Filing is not allowed as the cutoff period has already been closed.', 
+                life: 3000 
+            });
+            return;
+        }
+
         $('#applicationModal').modal('show');
+        viewApp.value = false;
         eventsInfo.value = info;
     },
     eventMouseEnter(info) {
@@ -877,18 +911,26 @@ const calendarOptions = ref({
 });
 
 const disableDate = (date) => {
-    if (!selectedDate.value.startDate) return true;
+    if(selectedApplication.value == 'ot') {
+        if (!selectedDate.value.startDate) return true;
 
-    const startDate = new Date(selectedDate.value.startDate);
-    startDate.setHours(0, 0, 0, 0);
+        const startDate = new Date(selectedDate.value.startDate);
+        startDate.setHours(0, 0, 0, 0);
 
-    const currentDate = new Date(date);
-    currentDate.setHours(0, 0, 0, 0);
-    
-    const diffInTime = currentDate.getTime() - startDate.getTime();
-    const diffInDays = diffInTime / (1000 * 3600 * 24);
+        const currentDate = new Date(date);
+        currentDate.setHours(0, 0, 0, 0);
+        
+        const diffInTime = currentDate.getTime() - startDate.getTime();
+        const diffInDays = diffInTime / (1000 * 3600 * 24);
 
-    return diffInDays < 0 || diffInDays > 1;
+        return diffInDays < 0 || diffInDays > 1;
+    } else { 
+        const cutoffDate = new Date(cutoff_period.value.period_start);
+        cutoffDate.setDate(cutoffDate.getDate() - 1);
+
+        const currentDate = new Date(date);
+        return currentDate <= cutoffDate;
+    }
 }
 
 const showGeneratedData = ref(false);
@@ -916,6 +958,15 @@ const generateSchedule = async (date) => {
         }
         if(selectedApplication.value == 'ot'){
             generated_events.value = res.data.generated_events;
+        }
+        if(selectedApplication.value == 'leave'){
+            generated_events.value.forEach((leave) => {
+                leave.period = 1;
+                leave.origreghrs = leave.reghrs;
+                leave.origdays = leave.days;
+                leave.origstime = leave.stime;
+                leave.origetime = leave.etime;
+            });
         }
     });
 }
@@ -972,6 +1023,9 @@ const isSubmitDisabled = computed(() => {
         return !generated_events.value.length || !generated_events.value.remarks || 
             !generated_events.value.type || generated_events.value.some(obt => !obt.period);   
     }
+    if(selectedApplication.value == 'leave'){
+        return !generated_events.value.length || !generated_events.value.remarks;   
+    }
 });
 
 const submitApplication = () => {
@@ -979,6 +1033,7 @@ const submitApplication = () => {
     $('#attendanceAdjustmentModal').modal('hide');
     $('#overtimeModal').modal('hide');
     $('#obtModal').modal('hide');
+    $('#leaveModal').modal('hide');
     isLoading.value = true;
 
     const additional = {
@@ -998,6 +1053,12 @@ const submitApplication = () => {
     
     if(selectedApplication.value == 'obt'){
         additional['obt_type'] = generated_events.value.type;
+    }
+
+    if(selectedApplication.value == 'leave') {
+        generated_events.value.forEach((leave) => {
+            leave.idleave = leaveinfo.value.idleave;
+        });
     }
 
     const params = {
@@ -1055,23 +1116,43 @@ const calculateHours = (breakDuration, timein, timeout) => {
     return totalHours > 0 ? totalHours.toFixed(2) : "0.00";
 }
 
-const changePeriod = (obt) => {
-    if(obt.period == 2){
-        obt.reghrs = obt.origreghrs / 2;
-        obt.ftime = obt.breakin;
-        obt.stime = obt.origstime;
-    }else if(obt.period == 3){
-        obt.reghrs = obt.origreghrs / 2;
-        obt.stime = obt.breakout;
-        obt.ftime = obt.origftime;
-    }else{
-        obt.reghrs = obt.origreghrs;
-        obt.stime = obt.origstime;
-        obt.ftime = obt.origftime;
+const changePeriod = (data, type) => {
+    if(type == 'obt'){
+        if(data.period == 2){
+            data.reghrs = data.origreghrs / 2;
+            data.ftime = data.breakin;
+            data.stime = data.origstime;
+        }else if(data.period == 3){
+            data.reghrs = data.origreghrs / 2;
+            data.stime = data.breakout;
+            data.ftime = data.origftime;
+        }else{
+            data.reghrs = data.origreghrs;
+            data.stime = data.origstime;
+            data.ftime = data.origftime;
+        }
+    }
+
+    if(type == 'leave'){
+        if(data.period == 2){
+            data.reghrs = data.origreghrs / 2;
+            data.days = data.origdays / 2;
+            data.etime = data.breakin;
+            data.stime = data.origstime;
+        }else if(data.period == 3){
+            data.reghrs = data.origreghrs / 2;
+            data.days = data.origdays / 2;
+            data.stime = data.breakout;
+            data.etime = data.origetime;
+        }else{
+            data.days = data.origdays;
+            data.stime = data.origstime;
+            data.etime = data.origetime;
+        }
     }
 }
 
-const CancelApplication = () => {
+const cancelApplication = () => {
     Swal.fire({
         title: 'Are you sure?',
         text: 'you want to cancel this Application?',
@@ -1166,6 +1247,36 @@ const showApplication = (type) => {
         $('#obtModal').modal('show');
         $('#applicationModal').modal('hide');
     }
+
+    if(type === 'leave'){
+        viewApp.value = true;
+    }
+}
+
+const showLeaveApp = (leave) => {
+    showGeneratedData.value = false;
+    generated_events.value = {};
+    selectedApplication.value = 'leave';
+
+    if(leave.balance == 0){
+        toast.add({ 
+            severity: 'warn', 
+            summary: 'Warning', 
+            detail: 'Insufficient '+leave.leavetype, 
+            life: 3000 
+        });
+        $('#applicationModal').modal('hide');
+        return;
+    }
+
+    leaveinfo.value = {
+        idleave : leave.idleave,
+        color : leave.color,
+        title : leave.leavetype,
+    };
+
+    $('#leaveModal').modal('show');
+    $('#applicationModal').modal('hide');
 }
 
 const backApplication = () => {
@@ -1173,6 +1284,7 @@ const backApplication = () => {
     $('#attendanceAdjustmentModal').modal('hide');
     $('#overtimeModal').modal('hide');
     $('#obtModal').modal('hide');
+    $('#leaveModal').modal('hide');
     $('#applicationModal').modal('show');
 }
 

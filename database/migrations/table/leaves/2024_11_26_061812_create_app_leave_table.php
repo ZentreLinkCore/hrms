@@ -17,10 +17,12 @@ return new class extends Migration
             $table->integer('idacct')->nullable()->index('idx_app_leave_idacct');
             $table->integer('idleave')->nullable()->index('idx_app_leave_idleave');
             $table->integer('idshift')->nullable()->index('idx_app_leave_idshift');
+            $table->date('date')->nullable()->index('idx_app_leave_date');
             $table->integer('idtimeleavetype')->nullable()->index('idx_app_leave_idtimeleavetype');
-            $table->date('stime')->nullable()->index('idx_app_leave_stime');
-            $table->date('etime')->nullable()->index('idx_app_leave_etime');
+            $table->time('stime')->nullable();
+            $table->time('etime')->nullable();
             $table->string('hrs', 10)->nullable();
+            $table->string('days', 10)->nullable();
             $table->text('remarks')->nullable();
             $table->string('file')->nullable();
             $table->integer('idpayperiod')->nullable()->index('idx_app_leave_idpayperiod');

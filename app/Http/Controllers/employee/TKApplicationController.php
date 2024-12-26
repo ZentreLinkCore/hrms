@@ -22,6 +22,7 @@ use App\Models\AppOfficialBusinessTrip;
 use Illuminate\Support\Facades\Validator;
 use Barryvdh\Debugbar\Twig\Extension\Dump;
 use App\Http\Controllers\global\GlobalController;
+use App\Models\AppLeave;
 
 class TKApplicationController extends Controller
 {
@@ -42,6 +43,7 @@ class TKApplicationController extends Controller
             'options' => $options,
             'app_stat' => $this->appStatus(),
             'leaves' => AccountLeave::getLeaves(Auth::id()),
+            'cutoff_period' => PayPeriod::current_payperiod(),
         );
 
         return response()->json($data);
@@ -68,6 +70,10 @@ class TKApplicationController extends Controller
         
         if($request->type === 'ot'){
             $events = $this->overtimeApp($calendarEvents, $payperiod, $request);
+        }
+
+        if($request->type === 'leave'){
+            $events = $this->leaveApp($calendarEvents, $payperiod, $request);
         }
 
         $response = array(
@@ -257,6 +263,55 @@ class TKApplicationController extends Controller
             );
         }
 
+        if($additional['type'] == 'leave' && isset($additional['type'])){
+            foreach ($items as $item) {
+                $exists = AppLeave::where('idacct', Auth::id())
+                    ->where('date', $item['start'] ?? null)
+                    ->whereIn('status', [0, 1])
+                    ->exists();
+        
+                if ($exists) {
+                    return response()->json([
+                        'message' => 'A Leave Application is already recorded for the selected date.',
+                    ], 409);
+                }
+            }
+            DB::transaction(function () use ($request, $additional, $items) {
+                $ctr = 1;
+        
+                foreach ($items as $index => $item) {
+                    $docnumber = "LV" . Auth::id() . strtotime(now()) . $ctr;
+                    $ctr++;
+        
+                    $leave = AppLeave::create([
+                        'docnumber' => $docnumber,
+                        'idacct' => Auth::id(),
+                        'idleave' => $item['idleave'] ?? 0,
+                        'idshift' => $item['idshift'] ?? 0,
+                        'date' => $item['start'] ?? null,
+                        'idtimeleavetype' => $item['period'] ?? 0,
+                        'stime' => $item['stime'] ?? null,
+                        'etime' => $item['etime'] ?? null,
+                        'hrs' => $item['reghrs'] ?? 0,
+                        'days' => $item['days'] ?? 0,
+                        'remarks' => $additional['remarks'] ?? null,
+                        'idpayperiod' => $item['idpayperiod'] ?? 0,
+                    ]);
+
+                    if(isset($leave) && $leave){
+                        if ($request->hasFile("file")) {
+                            $file = $request->file("file");
+                            $this->uploadFile($leave, $file, 'leave');
+                        }
+                    }
+                }
+            });
+
+            $response = array(
+                'message' => 'Leave Application Application Submitted Successfully',
+            );
+        }
+
         return response()->json($response, 200);
     }
 
@@ -290,6 +345,11 @@ class TKApplicationController extends Controller
 
                 if ($type == 'cs' && isset($record->type) && $record->type) {
                     $extendedProps['newshift'] = $record->type;
+                }
+
+                if ($type == 'leave' && isset($record->type) && $record->type) {
+                    $title = $record['type'];
+                    $backgroundColor = $record['color'];
                 }
 
                 return [
@@ -332,6 +392,14 @@ class TKApplicationController extends Controller
             $applications = array_merge(
                 $applications,
                 $processRecords($obtrip, 'Official Business Trip', '#00bbf0', 'obt')
+            );
+        }
+
+        $leaves = AppLeave::app_leave(Auth::id());
+        if(isset($leaves) && $leaves){
+            $applications = array_merge(
+                $applications,
+                $processRecords($leaves, 'Leaves', '#ffffff', 'leave')
             );
         }
 
@@ -534,15 +602,58 @@ class TKApplicationController extends Controller
         return $overtime;
     }
 
-    public function uploadFile($adjustment, $file, $type){
+    private function leaveApp($calendar, $period, $request){        
+        $shiftIds = [];
+        $adjustedCalendar = array_map(function ($aa) use (&$shiftIds) {
+            $checkApproved = AppChangeShift::checkApproved($aa['start'], Auth::id());
+
+            $shiftId = $checkApproved ? $checkApproved['newshiftid'] : $aa['idshift'];
+            $shiftIds[] = $shiftId;
+
+            return array_merge($aa, ['computedShiftId' => $shiftId]);
+        }, $calendar);
+
+        $shifts = Shift::whereIn('id', $shiftIds)->get()->keyBy('id');
+
+        $leave = array_map(function ($aa) use ($period, $shifts) {
+            $shift = $shifts->get($aa['computedShiftId']);
+
+            if($shift['reghrs'] == 10){
+                $days = $shift['reghrs'] / 10;
+            }else if($shift['reghrs'] == 9){
+                $days = $shift['reghrs'] / 9;
+            }else if($shift['reghrs'] == 8){
+                $days = $shift['reghrs'] / 8;
+            }
+
+            return [
+                'idpayperiod' => $period['id'],
+                'idshift'     => $shift ? $shift->id : null,
+                'title'       => $shift ? $shift->type : null,
+                'start'       => $aa['start'],
+                'end'         => $aa['end'],
+                'break'       => $shift ? $shift->break : null,
+                'breakin'     => $shift['breakin'] ?? 0,
+                'breakout'    => $shift['breakout'] ?? 0,
+                'stime'       => $shift['stime'],
+                'etime'       => $shift['ftime'],
+                'reghrs'      => $shift['reghrs'] ?? 0,
+                'days'        => $days ?? 0,
+            ];
+        }, $adjustedCalendar);
+
+        return $leave;
+    }
+
+    public function uploadFile($app, $file, $type){
         if ($file) {
-            $filename = $adjustment->docnumber . '_' . time() . '.' . $file->getClientOriginalExtension();
+            $filename = $app->docnumber . '_' . time() . '.' . $file->getClientOriginalExtension();
             
             $path = 'application/' . $type;
             
             $file->storeAs($path, $filename, 'public');
             
-            $adjustment->update([
+            $app->update([
                 'file' => $filename,
             ]);
             
@@ -596,6 +707,13 @@ class TKApplicationController extends Controller
 
             $response = array(
                 'message' => 'Official Business Trip Successfully Cancelled',
+            );
+        }
+        if($request['type'] == 'leave'){
+            AppLeave::where('id', $request['id'])->delete();
+
+            $response = array(
+                'message' => 'Leave Application Successfully Cancelled',
             );
         }
 

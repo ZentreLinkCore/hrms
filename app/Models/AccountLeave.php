@@ -29,19 +29,20 @@ class AccountLeave extends Model
             DB::raw('IFNULL(lc.used, 0) AS used'),
             DB::raw('IFNULL(lc.pending, 0) AS pending'),
             DB::raw('a.entitle - (IFNULL(lc.used, 0) + IFNULL(lc.pending, 0)) AS balance'),
-            'a.eto_stat')
+            'a.eto_stat', 'c.color')
             ->where('a.idacct', $id)
             ->get();
         
         $data = [];
         foreach($leaves_record as $leave){
             $data[] = array(
-                'id' => $leave->id,
+                'idleave' => $leave->idleave,
                 'leavetype' => $leave->type,
                 'entitle' => $leave->entitle,
                 'used' => $leave->used,
                 'pending' => $leave->pending,
                 'balance' => $leave->balance,
+                'color' => $leave->color,
             );
         }
         

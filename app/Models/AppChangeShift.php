@@ -13,10 +13,9 @@ class AppChangeShift extends Model
     ];
     
     public static function app_shift($idacct) {
-        $appShift = self::where('idacct', $idacct)
+        $appShift = self::where('app_shift.idacct', $idacct)
             ->leftJoin('shift', 'app_shift.newshiftid', '=', 'shift.id')
             ->select('app_shift.*', 'shift.type')
-            ->where('app_shift.idacct', $idacct)
             ->get();
             
         return $appShift;
