@@ -1,54 +1,61 @@
-<style scoped>
-.avatar-md {
-    height: 5rem;
-    width: 5rem;
-}
+<script setup>
+import { ref, onMounted } from "vue";
+import dayGridPlugin from "@fullcalendar/daygrid";
+import timeGridPlugin from "@fullcalendar/timegrid";
+import listPlugin from "@fullcalendar/list";
+import interactionPlugin, { Draggable } from "@fullcalendar/interaction";
 
-.img-thumbnail {
-    padding: 0.25rem;
-    background-color: #f1f3f7;
-    border: 1px solid #eff0f2;
-    border-radius: 0.75rem;
-}
+const externalEvents = ref([
+    { title: "Birth Day", duration: "01:00" },
+    { title: "New Project", duration: "02:00" },
+    { title: "Anniversary", duration: "03:00" },
+    { title: "Client Meeting", duration: "01:30" },
+    { title: "Office Trip", duration: "05:00" },
+]);
 
-.avatar-title {
-    align-items: center;
-    background-color: #3b76e1;
-    color: #fff;
-    display: flex;
-    font-weight: 500;
-    height: 100%;
-    justify-content: center;
-    width: 100%;
-}
+// Store the calendar events
+const calendarEvents = ref([]);
 
-.active-dot {
-  color: green;
-}
+const calendarOptions = ref({
+    plugins: [dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin],
+    initialView: "dayGridMonth",
+    editable: true,  // Make events editable
+    droppable: true,  // Allow dropping external events onto the calendar
+    selectable: true,
+    headerToolbar: {
+        left: "prev,today,next",
+        center: "title",
+        right: "dayGridMonth,timeGridWeek,timeGridDay,listMonth",
+    },
+    events: calendarEvents.value,
+    eventContent(arg) {
+        const icon = `<span class="mdi mdi-white-balance-sunny"></span>`;
+        return {
+            html: `${icon} ${arg.event.title}`,
+        };
+    },
+    eventReceive(eventInfo) {
+        calendarEvents.value.push({
+            title: eventInfo.event.title,
+            start: eventInfo.event.start,
+        });
+        console.log("Event received and added:", calendarEvents.value);
+    },
+});
 
-.inactive-dot {
-  color: grey;
-}
-
-.resign-dot {
-  color: red;
-}
-
-@media print {
-    body * {
-        visibility: hidden;
-    }
-    #deviceListTable, #deviceListTable * {
-        visibility: visible;
-    }
-    #deviceListTable {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-    }
-}
-</style>
+onMounted(() => {
+    const draggableEl = document.getElementById("external-events");
+    new Draggable(draggableEl, {
+        itemSelector: ".fc-event",
+        eventData(eventEl) {
+            return {
+                title: eventEl.innerText.trim(),
+                duration: "01:00",
+            };
+        },
+    });
+});
+</script>
 
 <template>
     <div class="page-content">
@@ -59,53 +66,35 @@
                 <li class="breadcrumb-item active" aria-current="page">Calendar</li>
             </ol>
         </nav>
+        <div class="row">
+            <!-- Draggable Events -->
+            <div class="col-md-3 d-none d-md-block">
+                <div class="card">
+                    <div class="card-body">
+                        <h6 class="card-title mb-4">Draggable Events</h6>
+                        <div id="external-events" class="external-events">
+                            <h6 class="mb-2 text-secondary">Drag Events to Calendar</h6>
+                            <div
+                                class="fc-event"
+                                v-for="event in externalEvents"
+                                :key="event.title"
+                                :data-event="JSON.stringify(event)"
+                            >
+                                {{ event.title }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calendar -->
+            <div class="col-12 col-md-9">
+                <div class="card">
+                    <div class="card-body">
+                        <FullCalendar :options="calendarOptions" />
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
-
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/boxicons/2.1.0/css/boxicons.min.css" integrity="sha512-pVCM5+SN2+qwj36KonHToF2p1oIvoU3bsqxphdOIWMYmgr4ZqD3t5DjKvvetKhXGc/ZG5REYTT6ltKfExEei/Q==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-
-<script setup>
-import { ref } from "vue";
-import * as XLSX from "xlsx";
-import jsPDF from "jspdf";  // Import jsPDF
-import html2canvas from "html2canvas";  // Import html2canvas to capture HTML
-
-const entriesPerPage = ref('10');
-
-const printTable = () => {
-    window.print();
-};
-
-const exportTable = () => {
-    const table = document.getElementById("deviceListTable");
-
-    if (table) {
-        const workbook = XLSX.utils.table_to_book(table, { sheet: "Calendar" });
-        
-        XLSX.writeFile(workbook, "device_list.xlsx");
-    } else {
-        console.error("Table element not found!");
-    }
-};
-
-const exportToPDF = () => {
-    const table = document.getElementById("deviceListTable");
-
-    // Capture the table as an image using html2canvas
-    html2canvas(table).then(canvas => {
-        const imgData = canvas.toDataURL("image/png");
-
-        const pdf = new jsPDF('p', 'pt', 'a4');
-        const pageWidth = pdf.internal.pageSize.getWidth();
-        const pageHeight = pdf.internal.pageSize.getHeight();
-
-        // Calculate dimensions to fit the image within PDF page
-        const imgWidth = pageWidth;
-        const imgHeight = (canvas.height * pageWidth) / canvas.width;
-
-        pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
-        pdf.save("device_list.pdf");
-    });
-};
-
-</script>

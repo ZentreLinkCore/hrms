@@ -1,4 +1,10 @@
 <style scoped>
+.card {
+    box-shadow: 0 4px 25px 0 rgba(0, 0, 0, 0.1);
+    /* border: none;
+    border-radius: 0.5rem; */
+}
+
 .avatar-md {
     height: 5rem;
     width: 5rem;

@@ -28,4 +28,10 @@ class PayPeriod extends Model
         'pay_process_status',
         'status',
     ];
+
+    public static function current_payperiod() {
+        $payperiod = self::where('status', 0)->first();
+
+        return $payperiod;
+    }
 }
