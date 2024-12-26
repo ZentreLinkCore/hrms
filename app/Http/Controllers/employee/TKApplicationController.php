@@ -1,0 +1,761 @@
+<?php
+
+namespace App\Http\Controllers\employee;
+
+use PDO;
+use DateTime;
+use DatePeriod;
+use DateInterval;
+use App\Models\Shift;
+use App\Models\Holiday;
+use App\Models\PayPeriod;
+use App\Models\AccountJob;
+use App\Models\AppOvertime;
+use App\Models\AccountLeave;
+use Illuminate\Http\Request;
+use App\Models\AppAdjustment;
+use App\Models\AppChangeShift;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
+use App\Models\AppOfficialBusinessTrip;
+use Illuminate\Support\Facades\Validator;
+use Barryvdh\Debugbar\Twig\Extension\Dump;
+use App\Http\Controllers\global\GlobalController;
+use App\Models\AppLeave;
+
+class TKApplicationController extends Controller
+{
+    public function index() {   
+        $calendarDates = array(
+            'startDate' => '2023-01-01',
+            'endDate' => '2026-01-01',
+        );
+
+        $shift = GlobalController::getFilterShift();
+        $options = array(
+            'shift' => $shift,
+        );
+        
+        $data = array(
+            'schedule' => $this->calendarEvents($calendarDates) ?? [],
+            'application' => $this->getApplication(),
+            'options' => $options,
+            'app_stat' => $this->appStatus(),
+            'leaves' => AccountLeave::getLeaves(Auth::id()),
+            'cutoff_period' => PayPeriod::current_payperiod(),
+        );
+
+        return response()->json($data);
+    }
+
+    public function generate_schedule(Request $request) {
+        $params = $request->date;
+
+        $calendarEvents = $this->calendarEvents($params);
+
+        $payperiod = PayPeriod::current_payperiod();
+
+        if($request->type === 'cs'){
+            $events = $this->changeShiftApp($calendarEvents, $payperiod);
+        }
+        
+        if($request->type === 'aa'){
+            $events = $this->attendanceAdjustmentApp($calendarEvents, $payperiod, $request);
+        }
+        
+        if($request->type === 'obt'){
+            $events = $this->obtApp($calendarEvents, $payperiod);
+        }
+        
+        if($request->type === 'ot'){
+            $events = $this->overtimeApp($calendarEvents, $payperiod, $request);
+        }
+
+        if($request->type === 'leave'){
+            $events = $this->leaveApp($calendarEvents, $payperiod, $request);
+        }
+
+        $response = array(
+            'type' => $request->type,
+            'generated_events' => $events,
+        );
+
+        return response()->json($response, 200);
+    }
+
+    public function submit_application(Request $request){
+        $items = $request->data;
+        $additional = $request->additional;
+
+        if($additional['type'] == 'cs' && isset($additional['type'])){
+            foreach ($items as $item) {
+                $exists = AppChangeShift::where('idacct', Auth::id())
+                    ->where('date', $item['start'] ?? null)
+                    ->whereIn('status', [0, 1])
+                    ->exists();
+        
+                if ($exists) {
+                    return response()->json([
+                        'message' => 'Change Shift Application on this date already exists',
+                    ], 409);
+                }
+            }
+            
+            DB::transaction(function () use ($additional, $items) {
+                $ctr=1;
+                foreach($items as $item){
+                    $docnumber = "CS".Auth::id().strtotime(now()).$ctr;
+                    $ctr++;
+                    
+                    $exists = AppChangeShift::where('idacct', Auth::id())
+                        ->where('date', $item['start'] ?? null)
+                        ->whereIn('status', [0,1])
+                        ->exists();
+                    
+                    if($exists){                        
+                        return response()->json([
+                            'message' => 'Change Shift Application Already Exists',
+                        ], 409);
+                    }
+
+                    if (!$exists) {
+                        AppChangeShift::create([
+                            'docnumber' => $docnumber,
+                            'idacct' => Auth::id(),
+                            'oldshiftid' => $item['oldshift'] ?? 0,
+                            'newshiftid' => $item['newshift'] ?? 0,
+                            'date' => $item['start'] ?? null,
+                            'remarks' => $additional['remarks'] ?? null,
+                            'idpayperiod' => $item['idpayperiod'] ?? 0,
+                        ]);
+                    }
+                }
+            });
+
+            $response = array(
+                'message' => 'Change Shift Application Submitted Successfully',
+            );
+        }
+
+        if($additional['type'] == 'aa' && isset($additional['type'])){
+            foreach ($items as $item) {
+                $exists = AppAdjustment::where('idacct', Auth::id())
+                    ->where('date', $item['start'] ?? null)
+                    ->whereIn('status', [0, 1])
+                    ->exists();
+        
+                if ($exists) {
+                    return response()->json([
+                        'message' => 'Attendance Adjustment on this date already exists',
+                    ], 409);
+                }
+            }
+            
+            DB::transaction(function () use ($request, $additional, $items) {
+                $ctr = 1;
+        
+                foreach ($items as $index => $item) {
+                    $docnumber = "AA" . Auth::id() . strtotime(now()) . $ctr;
+                    $ctr++;
+
+                    $timein = date('H:i:s', strtotime($item['timein']));
+                    $timeout = date('H:i:s', strtotime($item['timeout']));
+        
+                    $adjustment = AppAdjustment::create([
+                        'docnumber' => $docnumber,
+                        'idacct' => Auth::id(),
+                        'idshift' => $item['idshift'] ?? 0,
+                        'date' => $item['start'] ?? null,
+                        'stime' => $timein ?? null,
+                        'etime' => $timeout ?? null,
+                        'hrs' => $item['hrs'] ?? 0.00,
+                        'remarks' => $additional['remarks'] ?? null,
+                        'idpayperiod' => $item['idpayperiod'] ?? 0,
+                    ]);
+                    
+                    if(isset($adjustment) && $adjustment){
+                        if ($request->hasFile("file")) {
+                            $file = $request->file("file");
+                            $this->uploadFile($adjustment, $file, 'aa');
+                        }
+                    }
+                }
+            });
+
+            $response = array(
+                'message' => 'Attendance Adjustment Application Submitted Successfully',
+            );
+        }
+        
+        if($additional['type'] == 'ot' && isset($additional['type'])){
+            $exists = AppOvertime::where('idacct', Auth::id())
+                ->where('date_from', $items['dfrom'] ?? null)
+                ->whereIn('status', [0, 1])
+                ->exists();
+    
+            if ($exists) {
+                return response()->json([
+                    'message' => 'Overtime Application on this date already exists',
+                ], 409);
+            }
+            
+            DB::transaction(function () use ($additional, $items) {
+                $docnumber = "OT" . Auth::id() . strtotime(now());
+    
+                AppOvertime::create([
+                    'docnumber' => $docnumber,
+                    'idacct' => Auth::id(),
+                    'idshift' => $items['idshift'] ?? 0,
+                    'date_from' => $items['dfrom'] ?? null,
+                    'date_to' => $items['dto'] ?? null,
+                    'stime' => $items['stime'] ?? null,
+                    'etime' => $items['etime'] ?? null,
+                    'planhrs' => $items['planhrs'] ?? 0.00,
+                    'hrs' => $items['reghrs'] ?? 0.00,
+                    'remarks' => $additional['remarks'] ?? null,
+                    'idpayperiod' => $items['idpayperiod'] ?? 0,
+                ]);
+            });
+
+            $response = array(
+                'message' => 'Overtime Application Submitted Successfully',
+            );
+        }
+        
+        if($additional['type'] == 'obt' && isset($additional['type'])){
+            foreach ($items as $item) {
+                $exists = AppOfficialBusinessTrip::where('idacct', Auth::id())
+                    ->where('date', $item['start'] ?? null)
+                    ->whereIn('status', [0, 1])
+                    ->exists();
+        
+                if ($exists) {
+                    return response()->json([
+                        'message' => 'Official Business Trip Application on this date already exists',
+                    ], 409);
+                }
+            }
+            DB::transaction(function () use ($additional, $items) {
+                $ctr = 1;
+        
+                foreach ($items as $index => $item) {
+                    $docnumber = "OBT" . Auth::id() . strtotime(now()) . $ctr;
+                    $ctr++;
+        
+                    AppOfficialBusinessTrip::create([
+                        'docnumber' => $docnumber,
+                        'idacct' => Auth::id(),
+                        'idshift' => $item['idshift'] ?? 0,
+                        'date' => $item['start'] ?? null,
+                        'stime' => $item['stime'] ?? null,
+                        'etime' => $item['ftime'] ?? null,
+                        'obt_type' => $additional['obt_type'] ?? null,
+                        'hrs' => $item['reghrs'] ?? 0,
+                        'remarks' => $additional['remarks'] ?? null,
+                        'idpayperiod' => $item['idpayperiod'] ?? 0,
+                    ]);
+                }
+            });
+
+            $response = array(
+                'message' => 'Official Business Trip Application Submitted Successfully',
+            );
+        }
+
+        if($additional['type'] == 'leave' && isset($additional['type'])){
+            foreach ($items as $item) {
+                $exists = AppLeave::where('idacct', Auth::id())
+                    ->where('date', $item['start'] ?? null)
+                    ->whereIn('status', [0, 1])
+                    ->exists();
+        
+                if ($exists) {
+                    return response()->json([
+                        'message' => 'A Leave Application is already recorded for the selected date.',
+                    ], 409);
+                }
+            }
+            DB::transaction(function () use ($request, $additional, $items) {
+                $ctr = 1;
+        
+                foreach ($items as $index => $item) {
+                    $docnumber = "LV" . Auth::id() . strtotime(now()) . $ctr;
+                    $ctr++;
+        
+                    $leave = AppLeave::create([
+                        'docnumber' => $docnumber,
+                        'idacct' => Auth::id(),
+                        'idleave' => $item['idleave'] ?? 0,
+                        'idshift' => $item['idshift'] ?? 0,
+                        'date' => $item['start'] ?? null,
+                        'idtimeleavetype' => $item['period'] ?? 0,
+                        'stime' => $item['stime'] ?? null,
+                        'etime' => $item['etime'] ?? null,
+                        'hrs' => $item['reghrs'] ?? 0,
+                        'days' => $item['days'] ?? 0,
+                        'remarks' => $additional['remarks'] ?? null,
+                        'idpayperiod' => $item['idpayperiod'] ?? 0,
+                    ]);
+
+                    if(isset($leave) && $leave){
+                        if ($request->hasFile("file")) {
+                            $file = $request->file("file");
+                            $this->uploadFile($leave, $file, 'leave');
+                        }
+                    }
+                }
+            });
+
+            $response = array(
+                'message' => 'Leave Application Application Submitted Successfully',
+            );
+        }
+
+        return response()->json($response, 200);
+    }
+
+    private function getApplication() {
+        $applications = [];
+
+        $processRecords = function ($records, $title, $backgroundColor, $type) {
+            return $records->map(function ($record) use ($title, $backgroundColor, $type) {
+                $icon = match ($record->status) {
+                    1 => 'text-success',
+                    2 => 'text-danger',
+                    0 => 'text-warning',
+                };
+
+                if ($type == 'ot') {
+                    $start = $record->date_from;
+                    $end = $record->date_to;
+                } else {
+                    $start = $end = $record->date;
+                }
+
+                $extendedProps = [
+                    'id' => $record->id,
+                    'docnumber' => $record->docnumber,
+                    'remarks' => $record->remarks,
+                    'isApplication' => true,
+                    'status' => $record->status,
+                    'type' => $type,
+                    'icon' => '<span class="icon-xs mdi mdi-circle ' . $icon . ' me-1"></span>',
+                ];
+
+                if ($type == 'cs' && isset($record->type) && $record->type) {
+                    $extendedProps['newshift'] = $record->type;
+                }
+
+                if ($type == 'leave' && isset($record->type) && $record->type) {
+                    $title = $record['type'];
+                    $backgroundColor = $record['color'];
+                }
+
+                return [
+                    'title' => $title,
+                    'start' => $start,
+                    'end' => $end,
+                    'backgroundColor' => $backgroundColor,
+                    'extendedProps' => $extendedProps,
+                ];
+            })->toArray();
+        };
+
+        $changeShift = AppChangeShift::app_shift(Auth::id());
+        if(isset($changeShift) && $changeShift){
+            $applications = array_merge(
+                $applications,
+                $processRecords($changeShift, 'Change Shift', '#40e0d0', 'cs')
+            );
+            
+        }
+
+        $adjustment = AppAdjustment::where('idacct', Auth::id())->get();
+        if(isset($adjustment) && $adjustment){
+            $applications = array_merge(
+                $applications,
+                $processRecords($adjustment, 'Attendance Adjustment', '#8a2be2', 'aa')
+            );   
+        }
+
+        $overtime = AppOvertime::where('idacct', Auth::id())->get();
+        if(isset($overtime) && $overtime){
+            $applications = array_merge(
+                $applications,
+                $processRecords($overtime, 'Overtime', '#8d6e63', 'ot')
+            );
+        }
+
+        $obtrip = AppOfficialBusinessTrip::where('idacct', Auth::id())->get();
+        if(isset($obtrip) && $obtrip){
+            $applications = array_merge(
+                $applications,
+                $processRecords($obtrip, 'Official Business Trip', '#00bbf0', 'obt')
+            );
+        }
+
+        $leaves = AppLeave::app_leave(Auth::id());
+        if(isset($leaves) && $leaves){
+            $applications = array_merge(
+                $applications,
+                $processRecords($leaves, 'Leaves', '#ffffff', 'leave')
+            );
+        }
+
+        return $applications;
+    }
+
+    private function calendarEvents($calendarDates) {
+        $shiftSched = AccountJob::where('idacct', Auth::id())
+            ->select('shift.*')
+            ->leftJoin('shift', 'accountjob.wshift', '=', 'shift.id')
+            ->first();
+
+        $defaultSchedule = array_fill_keys(
+            ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], 
+            'Restday'
+        );
+
+        $sched = $shiftSched ? array_merge($defaultSchedule, [
+            'Monday' => [
+                'type' => $shiftSched->shiftmon != 1 ? $shiftSched->type : 'Restday',
+                'id' => $shiftSched->shiftmon,
+            ],
+            'Tuesday' => [
+                'type' => $shiftSched->shifttue != 1 ? $shiftSched->type : 'Restday',
+                'id' => $shiftSched->shifttue,
+            ],
+            'Wednesday' => [
+                'type' => $shiftSched->shiftwed != 1 ? $shiftSched->type : 'Restday',
+                'id' => $shiftSched->shiftwed,
+            ],
+            'Thursday' => [
+                'type' => $shiftSched->shiftthu != 1 ? $shiftSched->type : 'Restday',
+                'id' => $shiftSched->shiftthu,
+            ],
+            'Friday' => [
+                'type' => $shiftSched->shiftfri != 1 ? $shiftSched->type : 'Restday',
+                'id' => $shiftSched->shiftfri,
+            ],
+            'Saturday' => [
+                'type' => $shiftSched->shiftsat != 1 ? $shiftSched->type : 'Restday',
+                'id' => $shiftSched->shiftsat,
+            ],
+            'Sunday' => [
+                'type' => $shiftSched->shiftsun != 1 ? $shiftSched->type : 'Restday',
+                'id' => $shiftSched->shiftsun,
+            ],
+        ]) : $defaultSchedule;
+
+        $startDate = new DateTime($calendarDates['startDate']);
+        $endDate = new DateTime($calendarDates['endDate']);
+        $endDate->modify('+1 day');
+        $dateArray = iterator_to_array(new DatePeriod($startDate, new DateInterval('P1D'), $endDate));
+
+        $holidays = Holiday::whereBetween('holidays.date', [$calendarDates['startDate'], $calendarDates['endDate']])
+            ->leftJoin('holiday_type', 'holidays.idtype', '=', 'holiday_type.id')
+            ->select('holidays.date', 'holiday_type.type', 'holidays.name')
+            ->get()
+            ->mapWithKeys(function ($holiday) {
+                return [
+                    $holiday->date => [
+                        'type' => $holiday->type,
+                        'name' => $holiday->name,
+                        'flag' => 1,
+                    ]
+                ];
+            });
+
+        $calendar = array_map(function ($date) use ($sched, $holidays, $shiftSched) {
+            $formattedDate = $date->format('Y-m-d');
+            $dayOfWeek = $date->format('l');
+            $holidayType = $holidays[$formattedDate]['type'] ?? null;
+            $holidayName = $holidays[$formattedDate]['name'] ?? null;
+            $holidayFlag = $holidays[$formattedDate]['flag'] ?? 0;
+            $isRestday = $sched[$dayOfWeek]['type'] === 'Restday';
+            $bgColor = $holidayFlag == 1 ? '#f10075' : ($isRestday ? '#008080' : '#ea6f4e');
+
+            return [
+                'idshift' => $sched[$dayOfWeek]['id'] ?? 0,
+                'title' => $holidayType ?? $sched[$dayOfWeek]['type'],
+                'start' => $formattedDate,
+                'end' => $formattedDate,
+                'description' => $holidayName,
+                'h_flag' => $holidayFlag,
+                'backgroundColor' => $bgColor,
+            ];
+        }, $dateArray);
+
+        return $calendar;
+    }
+    
+    private function changeShiftApp($calendar, $period) {
+        $cshift = [];
+        foreach($calendar as $cs){
+            $cshift[] = array(
+                'idpayperiod'   => $period['id'],
+                'oldshift'      => $cs['idshift'],
+                'title'         => $cs['title'],
+                'start'         => $cs['start'],
+                'end'           => $cs['end'],
+            );
+        };
+        
+        return $cshift;
+    }
+    
+    private function attendanceAdjustmentApp($calendar, $period) {
+        $shiftIds = [];
+        $adjustedCalendar = array_map(function ($aa) use (&$shiftIds) {
+            $checkApproved = AppChangeShift::checkApproved($aa['start'], Auth::id());
+
+            $shiftId = $checkApproved ? $checkApproved['newshiftid'] : $aa['idshift'];
+            $shiftIds[] = $shiftId;
+
+            return array_merge($aa, ['computedShiftId' => $shiftId]);
+        }, $calendar);
+
+        $shifts = Shift::whereIn('id', $shiftIds)->get()->keyBy('id');
+
+        $attendance = array_map(function ($aa) use ($period, $shifts) {
+            $shift = $shifts->get($aa['computedShiftId']);
+
+            return [
+                'idpayperiod' => $period['id'],
+                'idshift'     => $shift ? $shift->id : null,
+                'title'       => $shift ? $shift->type : null,
+                'start'       => $aa['start'],
+                'end'         => $aa['end'],
+                'break'       => $shift ? $shift->break : null,
+            ];
+        }, $adjustedCalendar);
+
+        return $attendance;
+    }
+    
+    private function obtApp($calendar, $period){        
+        $shiftIds = array_column($calendar, 'idshift');
+        $shifts = Shift::whereIn('id', $shiftIds)->get()->keyBy('id');
+        
+        $obtrip = array_map(function ($obt) use ($period, $shifts) {
+            $shift = $shifts->get($obt['idshift']);
+            
+            return [
+                'idpayperiod' => $period['id'],
+                'idshift'     => $obt['idshift'],
+                'title'       => $obt['title'],
+                'start'       => $obt['start'],
+                'end'         => $obt['end'],
+                'stime'       => isset($shift->stime) && $shift->stime ? $shift->stime : 0,
+                'ftime'       => isset($shift->ftime) && $shift->ftime ? $shift->ftime : 0,
+                'break'       => $shift ? $shift->break : null,
+                'breakin'     => $shift->breakin ?? 0,
+                'breakout'    => $shift->breakout ?? 0,
+                'reghrs'      => $shift->reghrs ?? 0,
+            ];
+        }, $calendar);
+        
+        return $obtrip;
+    }
+    
+    private function overtimeApp($calendar, $period, $request){        
+        
+        $shiftIds = array_column($calendar, 'idshift');
+        $shifts = Shift::where('id', $shiftIds[0])->first();
+
+        $checkAAFileApprove = AppAdjustment::checkApproved($request['date'], Auth::id());
+        
+        $account = AccountJob::where('idacct', Auth::id())->first();
+
+        if(isset($checkAAFileApprove) && $checkAAFileApprove){
+            $shifts = Shift::where('id', $checkAAFileApprove['idshift'])->first();
+            if(($shiftIds[0] != 1)){
+                if($account['joblvlid'] < 8 && $calendar[0]['h_flag'] == 1){
+                    $stime = $shifts['stime'];
+                    $etime = $checkAAFileApprove['etime'];
+                }else{
+                    $stime = $shifts['ftime'];
+                    $etime = $checkAAFileApprove['etime'];
+                }
+            }else if(($shiftIds[0] == 1)){
+                $stime = $checkAAFileApprove['stime'];
+                $etime = $checkAAFileApprove['etime']; 
+            }
+        }else{
+            $stime = 0;
+            $etime = 0;
+        }
+
+        $overtime = array(
+            'idpayperiod'   => $period['id'],
+            'idshift'       => $shiftIds[0],
+            'title'         => $calendar[0]['title'],
+            'dfrom'         => $request['date']['startDate'],
+            'dto'           => $request['date']['endDate'],
+            'stime'         => $stime,
+            'etime'         => $etime,
+            'reghrs'        => $shifts['reghrs'],
+            'eto_stat'      => $account['joblvlid'] < 8 ? 1 : 0,
+        );
+        
+        return $overtime;
+    }
+
+    private function leaveApp($calendar, $period, $request){        
+        $shiftIds = [];
+        $adjustedCalendar = array_map(function ($aa) use (&$shiftIds) {
+            $checkApproved = AppChangeShift::checkApproved($aa['start'], Auth::id());
+
+            $shiftId = $checkApproved ? $checkApproved['newshiftid'] : $aa['idshift'];
+            $shiftIds[] = $shiftId;
+
+            return array_merge($aa, ['computedShiftId' => $shiftId]);
+        }, $calendar);
+
+        $shifts = Shift::whereIn('id', $shiftIds)->get()->keyBy('id');
+
+        $leave = array_map(function ($aa) use ($period, $shifts) {
+            $shift = $shifts->get($aa['computedShiftId']);
+
+            if($shift['reghrs'] == 10){
+                $days = $shift['reghrs'] / 10;
+            }else if($shift['reghrs'] == 9){
+                $days = $shift['reghrs'] / 9;
+            }else if($shift['reghrs'] == 8){
+                $days = $shift['reghrs'] / 8;
+            }
+
+            return [
+                'idpayperiod' => $period['id'],
+                'idshift'     => $shift ? $shift->id : null,
+                'title'       => $shift ? $shift->type : null,
+                'start'       => $aa['start'],
+                'end'         => $aa['end'],
+                'break'       => $shift ? $shift->break : null,
+                'breakin'     => $shift['breakin'] ?? 0,
+                'breakout'    => $shift['breakout'] ?? 0,
+                'stime'       => $shift['stime'],
+                'etime'       => $shift['ftime'],
+                'reghrs'      => $shift['reghrs'] ?? 0,
+                'days'        => $days ?? 0,
+            ];
+        }, $adjustedCalendar);
+
+        return $leave;
+    }
+
+    public function uploadFile($app, $file, $type){
+        if ($file) {
+            $filename = $app->docnumber . '_' . time() . '.' . $file->getClientOriginalExtension();
+            
+            $path = 'application/' . $type;
+            
+            $file->storeAs($path, $filename, 'public');
+            
+            $app->update([
+                'file' => $filename,
+            ]);
+            
+            return true;
+        }
+
+        return false;
+    }
+    
+    public function checkExistingLogs(Request $request){
+        $checkAAFileApprove = AppAdjustment::checkApproved($request['date'], Auth::id());
+        
+        if(isset($checkAAFileApprove) && $checkAAFileApprove ){
+            return response()->json(true);
+        }else{
+            return response()->json(false);
+        }
+    }
+
+    public function cancel_application(Request $request){
+        if(empty($request['id'])){
+            return response()->json([
+                'status' => 404,
+                'message' => 'Something Went Wrong!!',
+            ], 404);
+        }
+
+        if($request['type'] == 'cs'){
+            AppChangeShift::where('id', $request['id'])->delete();
+
+            $response = array(
+                'message' => 'Change Shift Successfully Cancelled',
+            );
+        }
+        if($request['type'] == 'aa'){
+            AppAdjustment::where('id', $request['id'])->delete();
+
+            $response = array(
+                'message' => 'Attendance Adjustment Successfully Cancelled',
+            );
+        }
+        if($request['type'] == 'ot'){
+            AppOvertime::where('id', $request['id'])->delete();
+
+            $response = array(
+                'message' => 'Overtime Successfully Cancelled',
+            );
+        }
+        if($request['type'] == 'obt'){
+            AppOfficialBusinessTrip::where('id', $request['id'])->delete();
+
+            $response = array(
+                'message' => 'Official Business Trip Successfully Cancelled',
+            );
+        }
+        if($request['type'] == 'leave'){
+            AppLeave::where('id', $request['id'])->delete();
+
+            $response = array(
+                'message' => 'Leave Application Successfully Cancelled',
+            );
+        }
+
+        return response()->json($response, 200);
+    }
+    
+    private function appStatus(){
+        $cshift = AppChangeShift::where('idacct', Auth::id())
+            ->selectRaw('
+                SUM(IF(status = 0, 1, 0)) AS pending, 
+                SUM(IF(status = 1, 1, 0)) AS approved, 
+                SUM(IF(status = 2, 1, 0)) AS declined,
+                COUNT(id) as total')
+            ->first();
+        $adjustment = AppAdjustment::where('idacct', Auth::id())
+            ->selectRaw('
+                SUM(IF(status = 0, 1, 0)) AS pending, 
+                SUM(IF(status = 1, 1, 0)) AS approved, 
+                SUM(IF(status = 2, 1, 0)) AS declined,
+                COUNT(id) as total')
+            ->first();
+        $overtime = AppOvertime::where('idacct', Auth::id())
+            ->selectRaw('
+                SUM(IF(status = 0, 1, 0)) AS pending, 
+                SUM(IF(status = 1, 1, 0)) AS approved, 
+                SUM(IF(status = 2, 1, 0)) AS declined,
+                COUNT(id) as total')
+            ->first();
+        $obtrip = AppOfficialBusinessTrip::where('idacct', Auth::id())
+            ->selectRaw('
+                SUM(IF(status = 0, 1, 0)) AS pending, 
+                SUM(IF(status = 1, 1, 0)) AS approved, 
+                SUM(IF(status = 2, 1, 0)) AS declined,
+                COUNT(id) as total')
+            ->first();
+            
+        return array(
+            'cshift' => $cshift,
+            'adjustment' => $adjustment,
+            'overtime' => $overtime,
+            'obtrip' => $obtrip,
+        );
+    }
+
+}
