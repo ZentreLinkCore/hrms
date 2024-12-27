@@ -12,139 +12,85 @@
         </div>
         <div class="sidebar-body">
             <ul class="nav" id="sidebarNav">
-                <li class="nav-item nav-category">Main</li>
-                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/employee/dashboard/') }" >              
+                <li class="nav-item nav-category">MAIN</li>
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/employee/dashboard') }">              
                     <router-link class="nav-link" to="/employee/dashboard">
                         <i class="link-icon" data-feather="box"></i>
                         <span class="link-title">Dashboard</span>
                     </router-link>
                 </li>
-                <li class="nav-item nav-category">Pages</li>
-                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/employee/pages/tk-records/') }">
-                    <a class="nav-link" data-bs-toggle="collapse" href="#tkRecords" role="button"
-                        aria-expanded="false" aria-controls="tkRecords">
-                        <i class="link-icon" data-feather="clock"></i>
-                        <span class="link-title">Timekeeping Records</span>
-                        <i class="link-arrow" data-feather="chevron-down"></i>
-                    </a>
-                    <div class="collapse" id="tkRecords">
-                        <ul class="nav sub-menu">
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/employee/pages/tk-record/calendar">
-                                    <span class="link-title1">Calendar</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/employee/pages/tk-record/timesheet-details">
-                                    <span class="link-title1">Timesheet Details</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/employee/pages/tk-record/tk-applications">
-                                    <span class="link-title1">Timekeeping Applications</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/employee/pages/tk-record/leave-applications">
-                                    <span class="link-title1">Leave Applications</span>
-                                </router-link>
-                            </li>
-                        </ul>
-                    </div>
+
+                <li class="nav-item nav-category">TIMEKEEPING RECORDS</li>
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/employee/pages/tk-record/calendar') }">
+                    <router-link class="nav-link" to="/employee/pages/tk-record/calendar">
+                        <i class="link-icon" data-feather="calendar"></i>
+                        <span class="link-title">Calendar</span>
+                    </router-link>
                 </li>
-                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/employee/pages/application-status/') }">
-                    <a class="nav-link" data-bs-toggle="collapse" href="#appStatus" role="button"
-                        aria-expanded="false" aria-controls="appStatus">
-                        <i class="link-icon" data-feather="check-circle"></i>
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/employee/pages/tk-record/timesheet-details') }">
+                    <router-link class="nav-link" to="/employee/pages/tk-record/timesheet-details">
+                        <i class="link-icon" data-feather="file-text"></i>
+                        <span class="link-title">Timesheet Details</span>
+                    </router-link>
+                </li>
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/employee/pages/tk-record/tk-applications') }">
+                    <router-link class="nav-link" to="/employee/pages/tk-record/tk-applications">
+                        <i class="link-icon" data-feather="book"></i>
+                        <span class="link-title">Timekeeping Applications</span>
+                    </router-link>
+                </li>
+
+                <li class="nav-item nav-category">STATUS</li>
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/employee/status/application-status') }">
+                    <router-link class="nav-link" to="/employee/status/application-status">
+                        <i class="link-icon" data-feather="pie-chart"></i>
                         <span class="link-title">Application Status</span>
-                        <i class="link-arrow" data-feather="chevron-down"></i>
-                    </a>
-                    <div class="collapse" id="appStatus">
-                        <ul class="nav sub-menu">
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/employee/pages/application-status/logsheet">
-                                    <span class="link-title1">Logsheet</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/employee/pages/application-status/change-shift">
-                                    <span class="link-title1">Change Shift</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/employee/pages/application-status/overtime">
-                                    <span class="link-title1">Overtime</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/employee/pages/application-status/obtrip">
-                                    <span class="link-title1">Official Business Trip</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/employee/pages/application-status/leaves">
-                                    <span class="link-title1">Leaves</span>
-                                </router-link>
-                            </li>
-                        </ul>
-                    </div>
+                    </router-link>
                 </li>
-                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/employee/pages/compensation/') }">
-                    <a class="nav-link" data-bs-toggle="collapse" href="#compensation" role="button"
-                        aria-expanded="false" aria-controls="compensation">
-                        <i class="link-icon" data-feather="credit-card"></i>
-                        <span class="link-title">Compensation</span>
-                        <i class="link-arrow" data-feather="chevron-down"></i>
-                    </a>
-                    <div class="collapse" id="compensation">
-                        <ul class="nav sub-menu">
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/employee/pages/compensation/pay-slip">
-                                    <span class="link-title1">Pay Slip</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/employee/pages/compensation/loans">
-                                    <span class="link-title1">Loans</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/employee/pages/compensation/compensation-and-benefits">
-                                    <span class="link-title1">Compensation and Benefits</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/employee/pages/compensation/year-to=date">
-                                    <span class="link-title1">Year to Date</span>
-                                </router-link>
-                            </li>
-                        </ul>
-                    </div>
+
+                <li class="nav-item nav-category">COMPENSATION</li>
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/employee/pages/compensation/pay-slip') }">
+                    <router-link class="nav-link" to="/employee/pages/compensation/pay-slip">
+                        <i class="link-icon" data-feather="columns"></i>
+                        <span class="link-title">Pay Slip</span>
+                    </router-link>
                 </li>
-                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/employee/pages/employee-profile/') }">
-                    <a class="nav-link" data-bs-toggle="collapse" href="#empProfile" role="button"
-                        aria-expanded="false" aria-controls="empProfile">
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/employee/pages/compensation/loans') }">
+                    <router-link class="nav-link" to="/employee/pages/compensation/loans">
+                        <i class="link-icon" data-feather="file-minus"></i>
+                        <span class="link-title">Loans</span>
+                    </router-link>
+                </li>
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/employee/pages/compensation/compensation-and-benefits') }">
+                    <router-link class="nav-link" to="/employee/pages/compensation/compensation-and-benefits">
+                        <i class="link-icon" data-feather="file-plus"></i>
+                        <span class="link-title">Compensation and Benefits</span>
+                    </router-link>
+                </li>
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/employee/pages/compensation/year-to-date') }">
+                    <router-link class="nav-link" to="/employee/pages/compensation/year-to-date">
+                        <i class="link-icon" data-feather="book-open"></i>
+                        <span class="link-title">Year to Date</span>
+                    </router-link>
+                </li>
+
+                <li class="nav-item nav-category">EMPLOYEE PROFILE</li>
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/employee/pages/employee-profile/employee-details') }">
+                    <router-link class="nav-link" to="/employee/pages/employee-profile/employee-details">
                         <i class="link-icon" data-feather="user-check"></i>
-                        <span class="link-title">Employee Profile</span>
-                        <i class="link-arrow" data-feather="chevron-down"></i>
-                    </a>
-                    <div class="collapse" id="empProfile">
-                        <ul class="nav sub-menu">
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/employee/pages/employee-profile/employee-details">
-                                    <span class="link-title1">Employee Details</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/employee/pages/employee-profile/change-request">
-                                    <span class="link-title1">Change Request</span>
-                                </router-link>
-                            </li>
-                        </ul>
-                    </div>
+                        <span class="link-title">Employee Details</span>
+                    </router-link>
                 </li>
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/employee/pages/employee-profile/change-request') }">
+                    <router-link class="nav-link" to="/employee/pages/employee-profile/change-request">
+                        <i class="link-icon" data-feather="user-x"></i>
+                        <span class="link-title">Change Request</span>
+                    </router-link>
+                </li>
+
+                <li class="nav-item nav-category">Announcement</li>
                 <li class="nav-item" :class="{ 'active': $route.path.startsWith('/employee/pages/announcement') }">
-                    <router-link class="nav-link" to="/employee//pages/announcement">
+                    <router-link class="nav-link" to="/employee/pages/announcement">
                         <i class="link-icon" data-feather="volume-2"></i>
                         <span class="link-title">Announcement</span>
                     </router-link>
