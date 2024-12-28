@@ -1,39 +1,5 @@
 <style scoped>
-.modal-content {
-    margin-top: 150px;
-}
-
-.status-indicator {
-    display: inline-block;
-    padding: 5px 10px;
-    border-radius: 15px;
-    color: white;
-    font-weight: 600;
-}
-
-.status-approved {
-    background-color: green;
-}
-
-.status-disapproved {
-    background-color: red;
-}
-
-.status-pending {
-    background-color: #FBBC06;
-}
-
-.approvers-approved {
-    color: green;
-}
-
-.approvers-disapproved {
-    color: red;
-}
-
-.approvers-pending {
-    color: #FBBC06;
-}
+    @import '/public/assets/css/hr/app_status.css';
 </style>
 
 <template>
