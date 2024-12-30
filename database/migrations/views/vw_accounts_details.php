@@ -59,6 +59,7 @@ return new class extends Migration
                 b.joblvlid                                  AS idlvl,
                 b.paygrpid		                            AS idpaygrp,
                 b.wshift                                    AS wshift_id,
+                e.type                                      AS wshift,
                 b.wshifttype                                AS wshifttype_id,
                 b.hdate                                     AS hire_date,
                 b.rdate                                     AS regular_date,
@@ -113,6 +114,7 @@ return new class extends Migration
                 LEFT JOIN accountjob b ON a.id = b.idacct
                 LEFT JOIN accesstype c ON a.role_access = c.id
                 LEFT JOIN salary_history d ON a.id = d.idacct AND d.status = 1
+                LEFT JOIN shift e ON b.wshift = e.id
         ");
     }
 
