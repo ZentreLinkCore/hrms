@@ -317,4 +317,20 @@ class GlobalController extends Controller
 
         return $filterCompIndustry;
     }
+
+    public static function getFilterExcelUploader(){
+        $exceluploader = DB::table('excel_uploader')->select('id', 'template')->get();
+
+        $filterExcelUploader = [];
+        if(!empty($exceluploader)){
+            foreach($exceluploader as $uploader){
+                $filterExcelUploader[] = array(
+                    'value' => $uploader->id,
+                    'label' => $uploader->template
+                );
+            }
+        }
+
+        return $filterExcelUploader;
+    }
 }

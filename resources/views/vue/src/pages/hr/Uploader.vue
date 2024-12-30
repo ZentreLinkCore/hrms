@@ -29,7 +29,7 @@
             </ol>
         </nav>
         <div class="row">
-            <div class="col-md-6 grid-margin stretch-card">
+            <div class="col-md-4 grid-margin stretch-card">
                 <div class="card">
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-baseline mb-3">
@@ -66,10 +66,10 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-6 grid-margin stretch-card">
+            <div class="col-md-8 grid-margin stretch-card">
                 <div class="card">
                     <div class="card-body">
-                        <p class="text-muted mb-3">Error Logs</p>
+                        <p class="text-muted mb-3">Preview</p>
                         <div class="table-responsive" style="height: 200px !important;">
                             <table class="table table-bordered">
                                 <thead>
@@ -91,7 +91,7 @@
             </div>
         </div>
         
-        <div class="dt-row">
+        <!-- <div class="dt-row">
             <div class="col-lg-12 stretch-card">
                 <div class="card">
                     <div class="card-body">
@@ -123,7 +123,7 @@
                     </div>
                 </div>
             </div>
-        </div>
+        </div> -->
     </div>
 </template>
 
@@ -140,22 +140,17 @@ onMounted(() => {
         maxFilesize: 2,
         acceptedFiles: ".xlsx",
         init() {
-            console.log("Dropzone initialized");
-
-            // When a file is added, show the cancel button
             this.on("addedfile", function(file) {
-                document.getElementById("cancelButton").style.display = "inline-block";  // Show cancel button
+                document.getElementById("cancelButton").style.display = "inline-block";
             });
 
-            // When a file is removed, hide the cancel button
             this.on("removedfile", function() {
-                document.getElementById("cancelButton").style.display = "none";  // Hide cancel button
+                document.getElementById("cancelButton").style.display = "none";
             });
 
-            // Cancel the file upload when the cancel button is clicked
             document.getElementById("cancelButton").addEventListener("click", function() {
-                dropzone.removeAllFiles(true);  // Removes all files and cancels any ongoing uploads
-                document.getElementById("cancelButton").style.display = "none";  // Hide cancel button after cancellation
+                dropzone.removeAllFiles(true); 
+                document.getElementById("cancelButton").style.display = "none"; 
             });
         },
     });
