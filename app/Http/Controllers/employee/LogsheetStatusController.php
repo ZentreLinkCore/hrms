@@ -17,7 +17,7 @@ class LogsheetStatusController extends Controller
         $userId = Auth::id();
         $entries = $request->input('entries', 10);
 
-        $selectedColumns = ['idacct', 'date', 'stime', 'etime', 'remarks', 'approver1', 'approver1_at', 'approver1_stat',
+        $selectedColumns = ['id','idacct', 'date', 'stime', 'etime', 'remarks', 'approver1', 'approver1_at', 'approver1_stat',
                             'approver2', 'approver2_at', 'approver2_stat', 'approver3', 'approver3_at', 'approver3_stat',
                             'approver4', 'approver4_at', 'approver4_stat', 'approver5', 'approver5_at', 'approver5_stat',
                             'date_approve', 'status'];
