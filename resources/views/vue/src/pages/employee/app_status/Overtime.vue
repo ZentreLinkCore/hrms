@@ -1,49 +1,31 @@
 <style scoped>
-.avatar-md {
-    height: 5rem;
-    width: 5rem;
-}
-
-.img-thumbnail {
-    padding: 0.25rem;
-    background-color: #f1f3f7;
-    border: 1px solid #eff0f2;
-    border-radius: 0.75rem;
-}
-
-.avatar-title {
-    align-items: center;
-    background-color: #3b76e1;
-    color: #fff;
-    display: flex;
-    font-weight: 500;
-    height: 100%;
-    justify-content: center;
-    width: 100%;
-}
-
-.active-dot {
-  color: green;
-}
-
-.inactive-dot {
-  color: grey;
-}
-
-.resign-dot {
-  color: red;
-}
+    @import '/public/assets/css/hr/app_status.css';
 </style>
 
 <template>
     <div class="page-content">
-        <nav class="page-breadcrumb">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="#">Pages</a></li>
-                <li class="breadcrumb-item"><a href="#">Application Status</a></li>
-                <li class="breadcrumb-item active" aria-current="page">Overtime</li>
-            </ol>
-        </nav>
+        <!-- Render Spinner while loading -->
+        <Spinner :isVisible="isLoading"/>
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <nav class="page-breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="#">EMPLOYEE ACCESS</a></li>
+                        <li class="breadcrumb-item"><a href="#">Status</a></li>
+                        <li class="breadcrumb-item"><a href="#">Application Status</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Overtime</li>
+                    </ol>
+                </nav>
+            </div>
+            <div class="col-md-6">
+                <div class="d-flex flex-wrap align-items-center justify-content-end gap-2 mb-3">
+                    <button type="button" class="btn btn-outline-primary btn-icon-text" @click="goBack">
+                        <i class="icon-lg mdi mdi-arrow-left-bold-circle"></i>
+                        Back
+                    </button>
+                </div>
+            </div>
+        </div>
         <div class="row">
             <div class="col-lg-12 grid-margin stretch-card">
                 <div class="card">
@@ -55,151 +37,159 @@
                                     <i class="icon-lg text-muted pb-3px mdi mdi-dots-horizontal"></i>
                                 </button>
                                 <div class="dropdown-menu" aria-labelledby="dropdownMenuButton3">
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printTable"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTable"><span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel</a>
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportToPDF"><span class="mdi mdi-file-pdf-box"></span> &nbsp; Export to PDF</a>
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><span class="mdi mdi-magnify"></span> &nbsp; Search</a>
+                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printContent('printTable')"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
+                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTable"><span class="mdi mdi-file-excel-outline"></span> &nbsp; Export to Excel</a>
+                                    <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#searchFilter">
+                                        <span class="mdi mdi-magnify"></span> &nbsp; Search
+                                    </a>
                                 </div>
                             </div>
                         </div>
                         <div class="d-flex">
                             <div class="d-flex align-items-center">
-                                <select v-model="entriesPerPage" @change="updateEntries" class="form-select form-select-sm">
+                                <select v-model="entriesPerPage" @change="updateEntries(entriesPerPage)" class="form-select form-select-sm">
                                     <option value="10">10</option>
                                     <option value="20">20</option>
                                     <option value="30">30</option>
                                     <option value="50">50</option>
-                                    <option value="all">All</option>
+                                    <option value="100">100</option>
+                                    <option value="500">500</option>
                                 </select>
                                 <label class="ms-2">entries</label>
                             </div>
                         </div>
                         <div class="table-responsive">
-                            <table class="table table-striped" id="printTable">
+                            <table class="table table-hover">
                                 <thead>
                                     <tr>
-                                        <th>Date Applied</th>
-                                        <th>Actual OT Application</th>
-                                        <th>Actual Units<br>(Hours)</th>
-                                        <th>Approver 1</th>
-                                        <th>Approver 2</th>
-                                        <th>Approver 3</th>
-                                        <th>Reason</th>
-                                        <th>Overtime Type</th>
-                                        <th>Status</th>
+                                        <th class="custom-th sticky-column">Date Applied</th>
+                                        <th class="custom-th">Application</th>
+                                        <th class="custom-th">Actual Units</th>
+                                        <th class="custom-th">Reason</th>
+                                        <th class="custom-th">Type</th>
+                                        <th class="custom-th">Approvers</th>
+                                        <th class="custom-th">Date Approve<br>(Last Approver)</th>
+                                        <th class="custom-th" style="text-align: center;">Status</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr>
-                                        <td>January 31, 2024</td>
-                                        <td>8:00 PM - 10:00 PM</td>
-                                        <td>2.00</td>
-                                        <td>Test, Admin  S.</td>
-                                        <td>Superior, Admin  A.</td>
-                                        <td>Approver3, Admin  A.</td>
-                                        <td>Server Down</td>
-                                        <td>OT Premimum</td>
-                                        <td>Active</td>
+                                    <tr v-if="isLoading">
+                                        <td style="text-align: center"></td>
                                     </tr>
-                                    
-                                    <tr>
-                                        <td>January 31, 2024</td>
-                                        <td>8:00 PM - 10:00 PM</td>
-                                        <td>2.00</td>
-                                        <td>Test, Admin  S.</td>
-                                        <td>Superior, Admin  A.</td>
-                                        <td>Approver3, Admin  A.</td>
-                                        <td>Server Down</td>
-                                        <td>OT Premimum</td>
-                                        <td>Active</td>
+                                    <tr v-else-if="totalItems == 0">
+                                        <td :colspan="columnCount" style="text-align: center">"No Records Found."</td>
                                     </tr>
-                                    <tr>
-                                        <td>January 31, 2024</td>
-                                        <td>8:00 PM - 10:00 PM</td>
-                                        <td>2.00</td>
-                                        <td>Test, Admin  S.</td>
-                                        <td>Superior, Admin  A.</td>
-                                        <td>Approver3, Admin  A.</td>
-                                        <td>Server Down</td>
-                                        <td>OT Premimum</td>
-                                        <td>Active</td>
-                                    </tr>
-                                    <tr>
-                                        <td>January 31, 2024</td>
-                                        <td>8:00 PM - 10:00 PM</td>
-                                        <td>2.00</td>
-                                        <td>Test, Admin  S.</td>
-                                        <td>Superior, Admin  A.</td>
-                                        <td>Approver3, Admin  A.</td>
-                                        <td>Server Down</td>
-                                        <td>OT Premimum</td>
-                                        <td>Active</td>
-                                    </tr>
-                                    <tr>
-                                        <td>January 31, 2024</td>
-                                        <td>8:00 PM - 10:00 PM</td>
-                                        <td>2.00</td>
-                                        <td>Test, Admin  S.</td>
-                                        <td>Superior, Admin  A.</td>
-                                        <td>Approver3, Admin  A.</td>
-                                        <td>Server Down</td>
-                                        <td>OT Premimum</td>
-                                        <td>Active</td>
-                                    </tr>
-                                    <tr>
-                                        <td>January 31, 2024</td>
-                                        <td>8:00 PM - 10:00 PM</td>
-                                        <td>2.00</td>
-                                        <td>Test, Admin  S.</td>
-                                        <td>Superior, Admin  A.</td>
-                                        <td>Approver3, Admin  A.</td>
-                                        <td>Server Down</td>
-                                        <td>OT Premimum</td>
-                                        <td>Active</td>
-                                    </tr>
-                                    <tr>
-                                        <td>January 31, 2024</td>
-                                        <td>8:00 PM - 10:00 PM</td>
-                                        <td>2.00</td>
-                                        <td>Test, Admin  S.</td>
-                                        <td>Superior, Admin  A.</td>
-                                        <td>Approver3, Admin  A.</td>
-                                        <td>Server Down</td>
-                                        <td>OT Premimum</td>
-                                        <td>Active</td>
-                                    </tr>
-                                    <tr>
-                                        <td>January 31, 2024</td>
-                                        <td>8:00 PM - 10:00 PM</td>
-                                        <td>2.00</td>
-                                        <td>Test, Admin  S.</td>
-                                        <td>Superior, Admin  A.</td>
-                                        <td>Approver3, Admin  A.</td>
-                                        <td>Server Down</td>
-                                        <td>OT Premimum</td>
-                                        <td>Active</td>
-                                    </tr>
-                                    <tr>
-                                        <td>January 31, 2024</td>
-                                        <td>8:00 PM - 10:00 PM</td>
-                                        <td>2.00</td>
-                                        <td>Test, Admin  S.</td>
-                                        <td>Superior, Admin  A.</td>
-                                        <td>Approver3, Admin  A.</td>
-                                        <td>Server Down</td>
-                                        <td>OT Premimum</td>
-                                        <td>Active</td>
-                                    </tr>
-                                    <tr>
-                                        <td>January 31, 2024</td>
-                                        <td>8:00 PM - 10:00 PM</td>
-                                        <td>2.00</td>
-                                        <td>Test, Admin  S.</td>
-                                        <td>Superior, Admin  A.</td>
-                                        <td>Approver3, Admin  A.</td>
-                                        <td>Server Down</td>
-                                        <td>OT Premimum</td>
-                                        <td>Active</td>
+                                    <tr v-else v-for="ot in data.data" :key="ot.id">
+                                        <td class="sticky-column">{{ ot.date_from }}</td>
+                                        <td>{{ ot.stime }} - {{ ot.etime }}</td>
+                                        <td>{{ parseFloat(ot.hrs).toFixed(2) }}</td>
+                                        <td>{{ ot.remarks }}</td>
+                                        <td>{{ ot.eto_statname }}</td>
+                                        <td>
+                                            <div class="approver-container" v-if="ot.approver1_name != null">
+                                                <span class="approver-label">Approver 1 : </span>
+                                                <div class="approver-status">
+                                                    <span
+                                                    class="status-circle"
+                                                    :style="{
+                                                        backgroundColor: ot.approver1_stat === 1
+                                                        ? 'green'
+                                                        : ot.approver1_stat === 2
+                                                        ? 'red'
+                                                        : ot.approver1_stat === 3
+                                                        ? '#FBBC06'
+                                                        : 'transparent',
+                                                    }"
+                                                    ></span>
+                                                </div>
+                                                <span class="approver-name">{{ ot.approver1_name }}</span>
+                                            </div>
+                                            <div class="approver-container" v-if="ot.approver2_name != null">
+                                                <span class="approver-label">Approver 2 : </span>
+                                                <div class="approver-status">
+                                                    <span
+                                                    class="status-circle"
+                                                    :style="{
+                                                        backgroundColor: ot.approver2_stat === 1
+                                                        ? 'green'
+                                                        : ot.approver2_stat === 2
+                                                        ? 'red'
+                                                        : ot.approver2_stat === 3
+                                                        ? '#FBBC06'
+                                                        : 'transparent',
+                                                    }"
+                                                    ></span>
+                                                </div>
+                                                <span class="approver-name">{{ ot.approver2_name }}</span>
+                                            </div>
+                                            <div class="approver-container" v-if="ot.approver3_name != null">
+                                                <span class="approver-label">Approver 3 : </span>
+                                                <div class="approver-status">
+                                                    <span
+                                                    class="status-circle"
+                                                    :style="{
+                                                        backgroundColor: ot.approver3_stat === 1
+                                                        ? 'green'
+                                                        : ot.approver3_stat === 2
+                                                        ? 'red'
+                                                        : ot.approver3_stat === 3
+                                                        ? '#FBBC06'
+                                                        : 'transparent',
+                                                    }"
+                                                    ></span>
+                                                </div>
+                                                <span class="approver-name">{{ ot.approver3_name }}</span>
+                                            </div>
+                                            <div class="approver-container" v-if="ot.approver4_name != null">
+                                                <span class="approver-label">Approver 4 : </span>
+                                                <div class="approver-status">
+                                                    <span
+                                                    class="status-circle"
+                                                    :style="{
+                                                        backgroundColor: ot.approver4_stat === 1
+                                                        ? 'green'
+                                                        : ot.approver4_stat === 2
+                                                        ? 'red'
+                                                        : ot.approver4_stat === 3
+                                                        ? '#FBBC06'
+                                                        : 'transparent',
+                                                    }"
+                                                    ></span>
+                                                </div>
+                                                <span class="approver-name">{{ ot.approver4_name }}</span>
+                                            </div>
+                                            <div class="approver-container" v-if="ot.approver5_name != null">
+                                                <span class="approver-label">Approver 5 : </span>
+                                                <div class="approver-status">
+                                                    <span
+                                                    class="status-circle"
+                                                    :style="{
+                                                        backgroundColor: ot.approver5_stat === 1
+                                                        ? 'green'
+                                                        : ot.approver5_stat === 2
+                                                        ? 'red'
+                                                        : ot.approver5_stat === 3
+                                                        ? '#FBBC06'
+                                                        : 'transparent',
+                                                    }"
+                                                    ></span>
+                                                </div>
+                                                <span class="approver-name">{{ ot.approver5_name }}</span>
+                                            </div>
+                                        </td>
+                                        <td>{{ ot.date_approve }}</td>
+                                        <td style="text-align: center;">
+                                            <div>
+                                                <span class="status-indicator"
+                                                        :class="{
+                                                            'status-approved': ot.statname === 'Approved',
+                                                            'status-disapproved': ot.statname === 'Disapproved',
+                                                            'status-pending': ot.statname.includes('Pending')
+                                                        }">
+                                                        {{ ot.statname }}
+                                                </span>
+                                            </div>
+                                        </td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -208,75 +198,239 @@
                 </div>
             </div>
         </div>
-        <div class="row g-0 align-items-center pb-4">
-            <div class="col-sm-6">
-                <div><p class="mb-sm-0">Showing 1 to 10 of 57 entries</p></div>
-            </div>
-            <div class="col-sm-6">
-                <div class="float-sm-end">
-                    <ul class="pagination mb-sm-0">
-                        <li class="page-item disabled">
-                            <a href="#" class="page-link"><i class="mdi mdi-chevron-left"></i></a>
-                        </li>
-                        <li class="page-item active"><a href="#" class="page-link">1</a></li>
-                        <li class="page-item"><a href="#" class="page-link">2</a></li>
-                        <li class="page-item"><a href="#" class="page-link">3</a></li>
-                        <li class="page-item"><a href="#" class="page-link">4</a></li>
-                        <li class="page-item"><a href="#" class="page-link">5</a></li>
-                        <li class="page-item">
-                            <a href="#" class="page-link"><i class="mdi mdi-chevron-right"></i></a>
-                        </li>
-                    </ul>
+
+        <!-- Pagination -->
+        <Pagination
+            :data="{ from: data.from, to: data.to, total: data.total }"
+            :currentPage="data.current_page || 1"
+            :totalPages="data.last_page || 1"
+            :limit="3"
+            :isLoading="isLoading"
+            @page-changed="changePage"
+        />
+
+        <!-- Search Modal -->
+        <div class="modal fade" id="searchFilter" tabindex="-1" aria-labelledby="searchFilterLabel" aria-hidden="true">
+            <div class="modal-dialog draggable-header">
+                <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="searchFilterLabel">Search :</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <CSelect 
+                                        v-model="filter.status"
+                                        :options="[
+                                            {value: 1, label: 'Approved'}, 
+                                            {value: 2, label: 'Disapproved'}, 
+                                            {value: 0, label: 'Pending'}]" 
+                                        :placeholder="'Select Status'" 
+                                    />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <CSelect 
+                                        v-model="filter.ottype"
+                                        :options="[
+                                            {value: 0, label: 'Overtime Premium'}, 
+                                            {value: 1, label: 'Extra Rest Day'}]" 
+                                        :placeholder="'Select Overtime Type'" 
+                                    />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <flat-pickr type="text" v-model="filter.datefilefrom" class="form-control inline-bottom" :placeholder="'Date Filed From'" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <flat-pickr type="text" v-model="filter.datefileto" class="form-control inline-bottom" :placeholder="'Date Filed To'" />
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary btn-icon-text btn-danger" @click="handleReset">
+                        <i class="btn-icon-prepend" data-feather="refresh-ccw"></i>
+                        Reset
+                    </button>
+                    <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="handleSearch">
+                        <i class="btn-icon-prepend" data-feather="search"></i>
+                        Search
+                    </button>
+                </div>
                 </div>
             </div>
+        </div>
+
+        <!-- For Print / Export / PDF -->
+        <div id="printTable" class="print-only">
+            <div style="font-family: Verdana, Geneva, Tahoma, sans-serif; border-bottom: 2px solid black;">
+                <p style="text-align: center; font-size: 20px; text-decoration: underline; font-weight: 600;">
+                    Start Up Builder Software Solutions Inc.
+                    <span style="font-size: 11px; font-weight: bold; text-align: left; text-decoration: none;"></span><br>
+                </p>
+                <p style="text-align: center; font-size: 16px;  margin-top: -21px;">
+                    Mandaue City Cebu
+                </p><br><br>
+                <p style="text-align: center; font-size: 16px;  margin-top: -21px;">
+                    {{ employee }}
+                </p><br>
+                <p style="font-weight: 600; font-size: 16px;">
+                    Overtime Status
+                </p>
+            </div><br>
+            <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
+                <thead>
+                    <tr>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 80px;">Date Applied</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Application</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Actual Units</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Reason</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Type</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Approvers</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Date Approve<br>(Last Approver)</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="ot in data.data" :key="ot.id">
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ ot.date_from }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ ot.stime }} - {{ ot.etime }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ parseFloat(ot.hrs).toFixed(2) }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ ot.remarks }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ ot.eto_statname }}</td>
+                        <td style="padding: 3px; border: 1px solid black;">
+                            <div class="approver-container" v-if="ot.approver1_name != null">
+                                <span class="approver-label">Approver 1 : </span><br>
+                                <span class="approver-name" style="font-weight: 800;">{{ ot.approver1_name }}</span>
+                            </div>
+                            <div class="approver-container" v-if="ot.approver2_name != null">
+                                <span class="approver-label">Approver 2 : </span><br>
+                                <span class="approver-name" style="font-weight: 800;">{{ ot.approver2_name }}</span>
+                            </div>
+                            <div class="approver-container" v-if="ot.approver3_name != null">
+                                <span class="approver-label">Approver 3 : </span><br>
+                                <span class="approver-name" style="font-weight: 800;">{{ ot.approver3_name }}</span>
+                            </div>
+                            <div class="approver-container" v-if="ot.approver4_name != null">
+                                <span class="approver-label">Approver 4 : </span><br>
+                                <span class="approver-name" style="font-weight: 800;">{{ ot.approver4_name }}</span>
+                            </div>
+                            <div class="approver-container" v-if="ot.approver5_name != null">
+                                <span class="approver-label">Approver 5 : </span><br>
+                                <span class="approver-name" style="font-weight: 800;">{{ ot.approver5_name }}</span>
+                            </div>
+                        </td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ ot.date_approve }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ ot.statname }}</td>
+                    </tr>
+                </tbody>
+            </table>
         </div>
     </div>
 </template>
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/boxicons/2.1.0/css/boxicons.min.css" integrity="sha512-pVCM5+SN2+qwj36KonHToF2p1oIvoU3bsqxphdOIWMYmgr4ZqD3t5DjKvvetKhXGc/ZG5REYTT6ltKfExEei/Q==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-
 <script setup>
-import { ref } from "vue";
-import * as XLSX from "xlsx";
-import jsPDF from "jspdf";  // Import jsPDF
-import html2canvas from "html2canvas";  // Import html2canvas to capture HTML
+import { onMounted, ref, inject, getCurrentInstance } from "vue";
+import { useRouter } from "vue-router";
 
-const entriesPerPage = ref('10');
+const router = useRouter();
 
-const printTable = () => {
-    window.print();
+const data = ref([]);
+const employee = ref([]);
+const isLoading = ref(false);
+const entriesPerPage = ref(10);
+
+const totalItems = ref([]);
+const columnCount = ref([]);
+
+const printContent = inject('printContent');
+
+const filter = ref({
+    status : '',
+    ottype : '',
+    datefilefrom : '',
+    datefileto : ''
+});
+
+const goBack = () => {
+    router.back();
 };
 
+async function getOvertime(params = {}) {
+    isLoading.value = true;
+
+    await axios.get("api/employee/overtime", { params }).then((res) => {
+        data.value = res.data.ot;
+        employee.value = res.data.empname;
+        totalItems.value = res.data.list;
+        columnCount.value = res.data.column;
+
+        $("#searchFilter").modal("hide");
+        isLoading.value = false;
+    })
+}
+
+onMounted(async () => {
+    getOvertime();
+
+    const instance = getCurrentInstance();
+    const makeDraggable = instance.appContext.config.globalProperties.$makeDraggable;
+
+    const searchModal = document.getElementById('searchFilter');
+
+    if (searchModal) {
+        makeDraggable(searchModal);
+    }
+});
+
 const exportTable = () => {
-    const table = document.getElementById("deviceListTable");
+    const table = document.getElementById("printTable");
 
     if (table) {
-        const workbook = XLSX.utils.table_to_book(table, { sheet: "Calendar" });
+        const workbook = XLSX.utils.table_to_book(table, { sheet: "ot" });
         
-        XLSX.writeFile(workbook, "device_list.xlsx");
+        XLSX.writeFile(workbook, "overtime.xlsx");
     } else {
         console.error("Table element not found!");
     }
 };
 
-const exportToPDF = () => {
-    const table = document.getElementById("deviceListTable");
+async function handleSearch() {
+    const urlData = {
+        status: filter.value.status,
+        ottype: filter.value.ottype,
+        datefilefrom: filter.value.datefilefrom,
+        datefileto: filter.value.datefileto
+    };
+    await getOvertime(urlData);
+}
 
-    // Capture the table as an image using html2canvas
-    html2canvas(table).then(canvas => {
-        const imgData = canvas.toDataURL("image/png");
-
-        const pdf = new jsPDF('p', 'pt', 'a4');
-        const pageWidth = pdf.internal.pageSize.getWidth();
-        const pageHeight = pdf.internal.pageSize.getHeight();
-
-        // Calculate dimensions to fit the image within PDF page
-        const imgWidth = pageWidth;
-        const imgHeight = (canvas.height * pageWidth) / canvas.width;
-
-        pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
-        pdf.save("device_list.pdf");
-    });
+async function handleReset() {
+    filter.value.status = '';
+    filter.value.ottype = '';
+    filter.value.datefilefrom = '';
+    filter.value.datefileto = '';
+    await getOvertime();
 };
 
+async function changePage(page) {
+    let filterValue = filter.value;
+    const urlData = { page, entries : entriesPerPage.value , ...filterValue };
+    await getOvertime(urlData);
+}
+
+async function updateEntries(entries) {
+    let filterValue = filter.value;
+    const urlData = { entries , ...filterValue };
+    await getOvertime(urlData);
+}
 </script>
