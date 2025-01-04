@@ -27,7 +27,7 @@
             </div>
         </div>
         <div class="row">
-            <div class="col-lg-12 grid-margin stretch-card">
+            <div class="col-lg-12 stretch-card">
                 <div class="card">
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-baseline mb-3">
@@ -65,12 +65,8 @@
                                         <th class="custom-th sticky-column">Date Applied</th>
                                         <th class="custom-th">Actual Time Logs</th>
                                         <th class="custom-th">Reason</th>
-                                        <th class="custom-th">Approver 1</th>
-                                        <th class="custom-th">Approver 2</th>
-                                        <th class="custom-th">Approver 3</th>
-                                        <th class="custom-th">Approver 4</th>
-                                        <th class="custom-th">Approver 5</th>
-                                        <th class="custom-th" style="text-align: center;">Date Approve<br>(Last Approver)</th>
+                                        <th class="custom-th text-center">Approvers</th>
+                                        <th class="custom-th">Date Approve<br>(Last Approver)</th>
                                         <th class="custom-th">Status</th>
                                     </tr>
                                 </thead>
@@ -86,58 +82,95 @@
                                         <td>{{ l.stime }} - {{ l.etime }}</td>
                                         <td>{{ l.remarks }}</td>
                                         <td>
-                                            <div>
-                                                <span :class="{
-                                                    'approvers-approved': l.approver1_stat === 1,
-                                                    'approvers-disapproved': l.approver1_stat === 2,
-                                                    'approvers-pending': l.approver1_stat === 3
-                                                    }">
-                                                    {{ l.approver1_name }}
-                                                </span>
+                                            <div class="approver-container" v-if="l.approver1_name != null">
+                                                <span class="approver-label">Approver 1 : </span>
+                                                <div class="approver-status">
+                                                    <span
+                                                    class="status-circle"
+                                                    :style="{
+                                                        backgroundColor: l.approver1_stat === 1
+                                                        ? 'green'
+                                                        : l.approver1_stat === 2
+                                                        ? 'red'
+                                                        : l.approver1_stat === 3
+                                                        ? '#FBBC06'
+                                                        : 'transparent',
+                                                    }"
+                                                    ></span>
+                                                </div>
+                                                <span class="approver-name">{{ l.approver1_name }}</span>
                                             </div>
-                                        </td>
-                                        <td>
-                                            <div>
-                                                <span :class="{
-                                                    'approvers-approved': l.approver2_stat === 1,
-                                                    'approvers-disapproved': l.approver2_stat === 2,
-                                                    'approvers-pending': l.approver2_stat === 3
-                                                    }">
-                                                    {{ l.approver2_name }}
-                                                </span>
+                                            <div class="approver-container" v-if="l.approver2_name != null">
+                                                <span class="approver-label">Approver 2 : </span>
+                                                <div class="approver-status">
+                                                    <span
+                                                    class="status-circle"
+                                                    :style="{
+                                                        backgroundColor: l.approver2_stat === 1
+                                                        ? 'green'
+                                                        : l.approver2_stat === 2
+                                                        ? 'red'
+                                                        : l.approver2_stat === 3
+                                                        ? '#FBBC06'
+                                                        : 'transparent',
+                                                    }"
+                                                    ></span>
+                                                    <span class="approver-name">{{ l.approver2_name }}</span>
+                                                </div>
                                             </div>
-                                        </td>
-                                        <td>
-                                            <div>
-                                                <span :class="{
-                                                    'approvers-approved': l.approver3_stat === 1,
-                                                    'approvers-disapproved': l.approver3_stat === 2,
-                                                    'approvers-pending': l.approver3_stat === 3
-                                                    }">
-                                                    {{ l.approver3_name }}
-                                                </span>
+                                            <div class="approver-container" v-if="l.approver3_name != null">
+                                                <span class="approver-label">Approver 3 : </span>
+                                                <div class="approver-status">
+                                                    <span
+                                                    class="status-circle"
+                                                    :style="{
+                                                        backgroundColor: l.approver3_stat === 1
+                                                        ? 'green'
+                                                        : l.approver3_stat === 2
+                                                        ? 'red'
+                                                        : l.approver3_stat === 3
+                                                        ? '#FBBC06'
+                                                        : 'transparent',
+                                                    }"
+                                                    ></span>
+                                                    <span class="approver-name">{{ l.approver3_name }}</span>
+                                                </div>
                                             </div>
-                                        </td>
-                                        <td>
-                                            <div>
-                                                <span :class="{
-                                                    'approvers-approved': l.approver4_stat === 1,
-                                                    'approvers-disapproved': l.approver4_stat === 2,
-                                                    'approvers-pending': l.approver4_stat === 3
-                                                    }">
-                                                    {{ l.approver4_name }}
-                                                </span>
+                                            <div class="approver-container" v-if="l.approver4_name != null">
+                                                <span class="approver-label">Approver 4 : </span>
+                                                <div class="approver-status">
+                                                    <span
+                                                    class="status-circle"
+                                                    :style="{
+                                                        backgroundColor: l.approver4_stat === 1
+                                                        ? 'green'
+                                                        : l.approver4_stat === 2
+                                                        ? 'red'
+                                                        : l.approver4_stat === 3
+                                                        ? '#FBBC06'
+                                                        : 'transparent',
+                                                    }"
+                                                    ></span>
+                                                    <span class="approver-name">{{ l.approver4_name }}</span>
+                                                </div>
                                             </div>
-                                        </td>
-                                        <td>
-                                            <div>
-                                                <span :class="{
-                                                    'approvers-approved': l.approver5_stat === 1,
-                                                    'approvers-disapproved': l.approver5_stat === 2,
-                                                    'approvers-pending': l.approver5_stat === 3
-                                                    }">
-                                                    {{ l.approver5_name }}
-                                                </span>
+                                            <div class="approver-container" v-if="l.approver5_name != null">
+                                                <span class="approver-label">Approver 5 : </span>
+                                                <div class="approver-status">
+                                                    <span
+                                                    class="status-circle"
+                                                    :style="{
+                                                        backgroundColor: l.approver5_stat === 1
+                                                        ? 'green'
+                                                        : l.approver5_stat === 2
+                                                        ? 'red'
+                                                        : l.approver5_stat === 3
+                                                        ? '#FBBC06'
+                                                        : 'transparent',
+                                                    }"
+                                                    ></span>
+                                                    <span class="approver-name">{{ l.approver5_name }}</span>
+                                                </div>
                                             </div>
                                         </td>
                                         <td>{{ l.date_approve }}</td>
@@ -245,12 +278,8 @@
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 80px;">Date Applied</th>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Actual Time Logs</th>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Reason</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Approver 1</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Approver 2</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Approver 3</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Approver 4</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Approver 5</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Date Approve</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Approvers</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Date Approve<br>(Last Approver)</th>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Status</th>
                     </tr>
                 </thead>
@@ -259,11 +288,36 @@
                         <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ l.date }}</td>
                         <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ l.stime }} - {{ l.etime }}</td>
                         <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ l.remarks }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ l.approver1_name }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ l.approver2_name }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ l.approver3_name }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ l.approver4_name }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ l.approver5_name }}</td>
+                        <td style="padding: 3px; border: 1px solid black;">
+                            <div class="approver-container" v-if="l.approver1_name != null">
+                                <span class="approver-label">Approver 1 : </span><br>
+                                <span class="approver-name" style="font-weight: 800;">{{ l.approver1_name }}</span>
+                            </div>
+                            <div class="approver-container" v-if="l.approver2_name != null">
+                                <span class="approver-label">Approver 2 : </span><br>
+                                <div class="approver-status">
+                                    <span class="approver-name" style="font-weight: 800;">{{ l.approver2_name }}</span>
+                                </div>
+                            </div>
+                            <div class="approver-container" v-if="l.approver3_name != null">
+                                <span class="approver-label">Approver 3 : </span><br>
+                                <div class="approver-status">
+                                    <span class="approver-name" style="font-weight: 800;">{{ l.approver3_name }}</span>
+                                </div>
+                            </div>
+                            <div class="approver-container" v-if="l.approver4_name != null">
+                                <span class="approver-label">Approver 4 : </span><br>
+                                <div class="approver-status">
+                                    <span class="approver-name" style="font-weight: 800;">{{ l.approver4_name }}</span>
+                                </div>
+                            </div>
+                            <div class="approver-container" v-if="l.approver5_name != null">
+                                <span class="approver-label">Approver 5 : </span><br>
+                                <div class="approver-status">
+                                    <span class="approver-name" style="font-weight: 800;">{{ l.approver5_name }}</span>
+                                </div>
+                            </div>
+                        </td>
                         <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ l.date_approve }}</td>
                         <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ l.statname }}</td>
                     </tr>
