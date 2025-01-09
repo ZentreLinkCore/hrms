@@ -25,6 +25,7 @@ use App\Http\Controllers\hr\PositionController;
 use App\Http\Controllers\AccountController;
 
 use App\Http\Controllers\employee\TKApplicationController;
+use App\Http\Controllers\employee\LogsheetStatusController;
 use App\Http\Controllers\employee\ChangeShiftStatusController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -42,6 +43,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::prefix('employee')->group(function(){
         Route::get('/shift_schedule', [TKApplicationController::class, 'index']);
         
+        Route::get('/logsheet', [LogsheetStatusController::class, 'index']);
         Route::get('/changeshift', [ChangeShiftStatusController::class, 'index']);
 
         Route::post('/generate_schedule', [TKApplicationController::class, 'generate_schedule']);

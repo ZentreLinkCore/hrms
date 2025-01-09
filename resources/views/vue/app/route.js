@@ -71,27 +71,32 @@ const router = createRouter({
               component: () => import('@/src/pages/employee/tk_records/LeaveApplication.vue'),
             },
             {
-              path: 'employee/pages/application-status/logsheet',
+              path: 'employee/status/application-status',
+              name: 'emp_appstat',
+              component: () => import('@/src/pages/employee/ApplicationStatus.vue'),
+            },
+            {
+              path: 'employee/status/application-status/logsheet',
               name: 'emp_appstat_logsheet',
               component: () => import('@/src/pages/employee/app_status/LogSheet.vue'),
             },
             {
-              path: 'employee/pages/application-status/change-shift',
+              path: 'employee/status/application-status/change-shift',
               name: 'emp_appstat_cs',
               component: () => import('@/src/pages/employee/app_status/ChangeShift.vue'),
             },
             {
-              path: 'employee/pages/application-status/overtime',
+              path: 'employee/status/application-status/overtime',
               name: 'emp_appstat_ot',
               component: () => import('@/src/pages/employee/app_status/Overtime.vue'),
             },
             {
-              path: 'employee/pages/application-status/obtrip',
+              path: 'employee/status/application-status/obtrip',
               name: 'emp_appstat_obt',
               component: () => import('@/src/pages/employee/app_status/ObTrip.vue'),
             },
             {
-              path: 'employee/pages/application-status/leaves',
+              path: 'employee/status/application-status/leaves',
               name: 'emp_appstat_leave',
               component: () => import('@/src/pages/employee/app_status/LeavesApp.vue'),
             },
