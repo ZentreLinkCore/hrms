@@ -31,7 +31,7 @@ Route::post('/register', [AuthController::class, 'register']);
 
 Route::middleware(['auth:sanctum'])->group(function () {
     Route::get('/portalAccess', [GlobalController::class, 'portalAccess']);
-    Route::get('/account', [AccountController::class, 'index']);
+    Route::post('/account', [AccountController::class, 'index']);
     Route::post('/logout', [AuthController::class, 'logout']);
 
     //HR Controllers
