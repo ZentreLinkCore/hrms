@@ -44,6 +44,9 @@ Route::middleware(['auth:sanctum'])->group(function () {
     //Employee Controllers
     Route::prefix('employee')->group(function(){
         Route::get('/shift_schedule', [TKApplicationController::class, 'index']);
+        
+        Route::get('/logsheet', [LogsheetStatusController::class, 'index']);
+        Route::get('/changeshift', [ChangeShiftStatusController::class, 'index']);
 
         Route::get('/logsheet', [LogsheetStatusController::class, 'index']);
         Route::get('/changeshift', [ChangeShiftStatusController::class, 'index']);
