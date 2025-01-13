@@ -19,6 +19,7 @@ use App\Http\Controllers\hr\DisciplinaryActionController;
 use App\Http\Controllers\hr\AwardsController;
 use App\Http\Controllers\hr\TranslogController;
 use App\Http\Controllers\hr\PreferencesController;
+use App\Http\Controllers\hr\StructureController;
 use App\Http\Controllers\hr\CompanyProfileController;
 use App\Http\Controllers\hr\BusinessUnitController;
 use App\Http\Controllers\hr\PositionController;
@@ -27,6 +28,9 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\employee\TKApplicationController;
 use App\Http\Controllers\employee\LogsheetStatusController;
 use App\Http\Controllers\employee\ChangeShiftStatusController;
+use App\Http\Controllers\employee\OvertimeStatusController;
+use App\Http\Controllers\employee\OBTripStatusController;
+use App\Http\Controllers\employee\LeaveStatusController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -45,6 +49,12 @@ Route::middleware(['auth:sanctum'])->group(function () {
         
         Route::get('/logsheet', [LogsheetStatusController::class, 'index']);
         Route::get('/changeshift', [ChangeShiftStatusController::class, 'index']);
+
+        Route::get('/logsheet', [LogsheetStatusController::class, 'index']);
+        Route::get('/changeshift', [ChangeShiftStatusController::class, 'index']);
+        Route::get('/overtime', [OvertimeStatusController::class, 'index']);
+        Route::get('/obtrip', [OBTripStatusController::class, 'index']);
+        Route::get('/leaves', [LeaveStatusController::class, 'index']);
 
         Route::post('/generate_schedule', [TKApplicationController::class, 'generate_schedule']);
         Route::post('/submit_application', [TKApplicationController::class, 'submit_application']);
@@ -111,6 +121,9 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
         Route::get('/disciplinaryAction', [DisciplinaryActionController::class, 'index']);
         Route::get('/awards', [AwardsController::class, 'index']);
+
+        Route::get('/structure1', [StructureController::class, 'index1']);
+        Route::get('/structure', [StructureController::class, 'index']);
 
         // Company Profile
         Route::get('/companyProfile', [CompanyProfileController::class, 'index']);
