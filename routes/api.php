@@ -31,6 +31,8 @@ use App\Http\Controllers\employee\ChangeShiftStatusController;
 use App\Http\Controllers\employee\OvertimeStatusController;
 use App\Http\Controllers\employee\OBTripStatusController;
 use App\Http\Controllers\employee\LeaveStatusController;
+use App\Http\Controllers\employee\EmployeeDetailsController;
+
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -55,6 +57,9 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::get('/overtime', [OvertimeStatusController::class, 'index']);
         Route::get('/obtrip', [OBTripStatusController::class, 'index']);
         Route::get('/leaves', [LeaveStatusController::class, 'index']);
+
+        Route::get('/employee_details', [EmployeeDetailsController::class, 'index']);
+
 
         Route::post('/generate_schedule', [TKApplicationController::class, 'generate_schedule']);
         Route::post('/submit_application', [TKApplicationController::class, 'submit_application']);
