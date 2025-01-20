@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Auth;
 
 class AccountController extends Controller
 {
-    public function index(Request $request){
+    public function index(){
         $account = DB::table('vw_accounts_details')->where('id', Auth::id())->first();
 
         if (isset($account->access_type_id)) {
@@ -28,14 +28,6 @@ class AccountController extends Controller
                 ->first();
 
             $account->portal_access = $this->getPortalAccess($access);
-        }
-
-        $fingerprint = Fingerprint::checkFingerprint($account->id);
-        if ($this->isFingerprintNotRegistered($fingerprint)) {
-            return response()->json([
-                'message' => $this->getFingerprintMessage($fingerprint),
-                'status' => false
-            ]);
         }
 
         return response()->json($account);
@@ -65,19 +57,5 @@ class AccountController extends Controller
         }
 
         return $portalAccess;
-    }
-
-    private function isFingerprintNotRegistered($fingerprint)
-    {
-        return empty($fingerprint->finger_left) || empty($fingerprint->finger_right);
-    }
-
-    private function getFingerprintMessage($fingerprint)
-    {
-        if (empty($fingerprint->finger_left) && empty($fingerprint->finger_right)) {
-            return 'Please register your fingerprints';
-        }
-
-        return empty($fingerprint->finger_left) ? 'Left fingerprint is not yet registered' : 'Right fingerprint is not yet registered';
     }
 }

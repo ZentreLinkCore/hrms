@@ -27,8 +27,7 @@ const store = createStore({
             await axios.get('/sanctum/csrf-cookie');
         },
         async user(context) {
-            const params = {mobile:false};
-            const res = await axios.post('api/account',params);
+            const res = await axios.get('api/account');
             context.commit('user', res.data);
             return res.data;
         },

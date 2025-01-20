@@ -17,7 +17,21 @@ import DatePicker from 'vue-datepicker-next';
 import makeDraggable from '@/src/utils/draggable.js';
 import { printContent } from '@/src/utils/print-content.js';
 
-const app = createApp(App);
+function isMobileDevice() {
+    return /Mobi|Android/i.test(navigator.userAgent);
+}
+
+let AppMobile;
+let mobileRouter;
+try {
+    AppMobile = (await import('@/src/mobile/AppMobile.vue')).default;
+    mobileRouter = (await import('@/src/mobile/router/routes.js')).default;
+} catch (e) {
+    AppMobile = null;
+    mobileRouter = null;
+}
+
+const app = createApp(isMobileDevice() && AppMobile ? AppMobile : App);
 
 app.provide('initializeTemplate', initializeTemplate);
 app.config.globalProperties.$makeDraggable = makeDraggable;
@@ -43,6 +57,6 @@ app.use(PrimeVue, {
     }
 });
 
-app.use(router);
+app.use(isMobileDevice() ? mobileRouter : router);
 app.use(store);
 app.mount('#app');
