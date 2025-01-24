@@ -3,10 +3,10 @@ import { createRouter, createWebHistory } from 'vue-router';
 const routes = [
     {
         path: "/",
-        redirect: "/mobile/login",
+        redirect: "/login",
     },
     {
-        path: "/mobile",
+        path: "/",
         component: () => import("@/src/mobile/layout/AuthLayout.vue"),
         meta: { isGuest: true },
         children: [
@@ -18,7 +18,7 @@ const routes = [
         ],
     },
     {
-        path: '/mobile',
+        path: '/',
         component: () => import('@/src/mobile/layout/DashboardLayout.vue'),
         meta: { requiresAuth: true },
         name: 'dashboard',
