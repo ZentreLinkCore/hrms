@@ -19,9 +19,18 @@ use App\Http\Controllers\hr\DisciplinaryActionController;
 use App\Http\Controllers\hr\AwardsController;
 use App\Http\Controllers\hr\TranslogController;
 use App\Http\Controllers\hr\PreferencesController;
+use App\Http\Controllers\hr\StructureController;
+use App\Http\Controllers\hr\CompanyProfileController;
 use App\Http\Controllers\hr\BusinessUnitController;
 use App\Http\Controllers\hr\PositionController;
 use App\Http\Controllers\AccountController;
+
+use App\Http\Controllers\employee\TKApplicationController;
+use App\Http\Controllers\employee\LogsheetStatusController;
+use App\Http\Controllers\employee\ChangeShiftStatusController;
+use App\Http\Controllers\employee\OvertimeStatusController;
+use App\Http\Controllers\employee\OBTripStatusController;
+use App\Http\Controllers\employee\LeaveStatusController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -33,6 +42,26 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::get('/portalAccess', [GlobalController::class, 'portalAccess']);
     Route::get('/account', [AccountController::class, 'index']);
     Route::post('/logout', [AuthController::class, 'logout']);
+    
+    //Employee Controllers
+    Route::prefix('employee')->group(function(){
+        Route::get('/shift_schedule', [TKApplicationController::class, 'index']);
+        
+        Route::get('/logsheet', [LogsheetStatusController::class, 'index']);
+        Route::get('/changeshift', [ChangeShiftStatusController::class, 'index']);
+
+        Route::get('/logsheet', [LogsheetStatusController::class, 'index']);
+        Route::get('/changeshift', [ChangeShiftStatusController::class, 'index']);
+        Route::get('/overtime', [OvertimeStatusController::class, 'index']);
+        Route::get('/obtrip', [OBTripStatusController::class, 'index']);
+        Route::get('/leaves', [LeaveStatusController::class, 'index']);
+
+        Route::post('/generate_schedule', [TKApplicationController::class, 'generate_schedule']);
+        Route::post('/submit_application', [TKApplicationController::class, 'submit_application']);
+        
+        Route::post('/checkExistingLogs', [TKApplicationController::class, 'checkExistingLogs']);
+        Route::post('/cancel_application', [TKApplicationController::class, 'cancel_application']);
+    });
 
     //HR Controllers
     Route::prefix('hr')->group(function(){
@@ -55,6 +84,15 @@ Route::middleware(['auth:sanctum'])->group(function () {
             Route::post('/showSalaryHistory', [EmployeeController::class, 'showSalaryHistory']);
             Route::post('/showSalary', [EmployeeController::class, 'showSalary']);
             Route::post('/showprevEmployer', [EmployeeController::class, 'showprevEmployer']);
+
+            Route::post('/addBenefitsAndLeaves', [EmployeeController::class, 'addBenefitsAndLeaves']);
+            Route::post('/deleteBenefitsAndLeaves', [EmployeeController::class, 'deleteBenefitsAndLeaves']);
+            Route::post('/showBenefits', [EmployeeController::class, 'showBenefits']);
+            Route::post('/showLeaves', [EmployeeController::class, 'showLeaves']);
+            Route::post('/updateBenefitsAndLeaves', [EmployeeController::class, 'updateBenefitsAndLeaves']);
+            
+            Route::post('/uploadAttachment', [EmployeeController::class, 'uploadAttachment']);
+            Route::delete('/deleteAttachment/{id}', [EmployeeController::class, 'deleteAttachment']);
         });
 
         Route::get('/hiredDate', [HiredDateController::class, 'index']);
@@ -83,6 +121,17 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
         Route::get('/disciplinaryAction', [DisciplinaryActionController::class, 'index']);
         Route::get('/awards', [AwardsController::class, 'index']);
+
+        Route::get('/structure1', [StructureController::class, 'index1']);
+        Route::get('/structure', [StructureController::class, 'index']);
+
+        // Company Profile
+        Route::get('/companyProfile', [CompanyProfileController::class, 'index']);
+        Route::post('/uploadProfileImage', [CompanyProfileController::class, 'updateProfileImage']);
+        Route::post('/updateCompanyProfile', [CompanyProfileController::class, 'updateCompanyProfile']);
+        Route::post('/addCompanyAttachment', [CompanyProfileController::class, 'addCompanyAttachment']);
+        Route::post('/deleteAttachment', [CompanyProfileController::class, 'deleteAttachment']);
+        Route::post('/uploadAttachment', [CompanyProfileController::class, 'uploadAttachment']);
 
         Route::get('/transLogs', [TranslogController::class, 'index']);
 
