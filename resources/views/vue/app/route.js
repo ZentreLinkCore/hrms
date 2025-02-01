@@ -71,27 +71,32 @@ const router = createRouter({
               component: () => import('@/src/pages/employee/tk_records/LeaveApplication.vue'),
             },
             {
-              path: 'employee/pages/application-status/logsheet',
+              path: 'employee/status/application-status',
+              name: 'emp_appstat',
+              component: () => import('@/src/pages/employee/ApplicationStatus.vue'),
+            },
+            {
+              path: 'employee/status/application-status/logsheet',
               name: 'emp_appstat_logsheet',
               component: () => import('@/src/pages/employee/app_status/LogSheet.vue'),
             },
             {
-              path: 'employee/pages/application-status/change-shift',
+              path: 'employee/status/application-status/change-shift',
               name: 'emp_appstat_cs',
               component: () => import('@/src/pages/employee/app_status/ChangeShift.vue'),
             },
             {
-              path: 'employee/pages/application-status/overtime',
+              path: 'employee/status/application-status/overtime',
               name: 'emp_appstat_ot',
               component: () => import('@/src/pages/employee/app_status/Overtime.vue'),
             },
             {
-              path: 'employee/pages/application-status/obtrip',
+              path: 'employee/status/application-status/obtrip',
               name: 'emp_appstat_obt',
               component: () => import('@/src/pages/employee/app_status/ObTrip.vue'),
             },
             {
-              path: 'employee/pages/application-status/leaves',
+              path: 'employee/status/application-status/leaves',
               name: 'emp_appstat_leave',
               component: () => import('@/src/pages/employee/app_status/LeavesApp.vue'),
             },
@@ -183,6 +188,11 @@ const router = createRouter({
               component: () => import('@/src/pages/hr/master-file-reports/DailyTemp.vue'),
             },
             {
+              path: 'hr/reports/master-file-reports',
+              name: 'hr_master_file_reports',
+              component: () => import('@/src/pages/hr/MasterFileReports.vue'),
+            },
+            {
               path: 'hr/reports/employment-record/educational-attainment',
               name: 'hr_educ_attain',
               component: () => import('@/src/pages/hr/employment-record/EducAttain.vue'),
@@ -223,6 +233,11 @@ const router = createRouter({
               component: () => import('@/src/pages/hr/employment-record/Awards.vue'),
             },
             {
+              path: 'hr/reports/employment-record',
+              name: 'hr_employment_record',
+              component: () => import('@/src/pages/hr/EmploymentRecord.vue'),
+            },
+            {
               path: 'hr/transaction-logs',
               name: 'hr_trans_logs',
               component: () => import('@/src/pages/hr/TransLogs.vue'),
@@ -241,6 +256,11 @@ const router = createRouter({
               path: 'hr/employees/details',
               name: 'hr_employee_details',
               component: () => import('@/src/pages/hr/employee/EmployeeDetails.vue'),
+            },
+            {
+              path: 'hr/org_data/company',
+              name: 'hr_company',
+              component: () => import('@/src/pages/hr/org_data/Company.vue'),
             },
             {
               path: 'hr/org_data/business-units',

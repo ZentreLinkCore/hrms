@@ -4,6 +4,7 @@ namespace App\Http\Controllers\global;
 
 use App\Http\Controllers\Controller;
 use App\Models\Account;
+use App\Models\Leave;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -267,5 +268,53 @@ class GlobalController extends Controller
         }
 
         return $filterPrefMeasure;
+    }
+    
+    public static function getAllowancesType(){
+        $allowancetype = DB::table('allowances_type')->select('id', 'type')->get();
+
+        $filterAllowanceType = [];
+        if(!empty($allowancetype)){
+            foreach($allowancetype as $type){
+                $filterAllowanceType[] = array(
+                    'value' => $type->id,
+                    'label' => $type->type
+                );
+            }
+        }
+
+        return $filterAllowanceType;
+    }
+    
+    public static function getLeavesType(){
+        $leavestype = Leave::select('id', 'type')->get();
+
+        $filterLeaveType = [];
+        if(!empty($leavestype)){
+            foreach($leavestype as $type){
+                $filterLeaveType[] = array(
+                    'value' => $type->id,
+                    'label' => $type->type
+                );
+            }
+        }
+
+        return $filterLeaveType;
+    }
+
+    public static function getFilterCompanyIndustry(){
+        $compindustry = DB::table('company_industry')->select('id', 'industry')->get();
+
+        $filterCompIndustry = [];
+        if(!empty($compindustry)){
+            foreach($compindustry as $industry){
+                $filterCompIndustry[] = array(
+                    'value' => $industry->id,
+                    'label' => $industry->industry
+                );
+            }
+        }
+
+        return $filterCompIndustry;
     }
 }

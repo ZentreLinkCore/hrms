@@ -21,7 +21,7 @@ router.afterEach(() => {
 
 <template>
   <div>
-    <Spinner :isVisible="loading" />
-    <RouterView />
+    <Spinner v-if="loading" :isVisible="loading" />
+    <RouterView v-else />
   </div>
 </template>
