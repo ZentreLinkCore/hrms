@@ -413,6 +413,11 @@ const router = createRouter({
               name: 'payroll_gov_bir',
               component: () => import('@/src/pages/payroll/gov-routines/BIRDashboard.vue'),
             },
+            {
+              path: 'payroll/acc-classification/chart-of-account',
+              name: 'payroll_chart_of_account',
+              component: () => import('@/src/pages/payroll/acc-classification/ChartOfAccount.vue'),
+            },
           ],
         },
       ],
