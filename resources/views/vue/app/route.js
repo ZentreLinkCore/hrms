@@ -364,6 +364,11 @@ const router = createRouter({
               component: () => import('@/src/pages/payroll/Dashboard.vue'),
             },
             {
+              path: 'payroll/pay-entries/entries',
+              name: 'payroll_pay_entries',
+              component: () => import('@/src/pages/payroll/entries/PayrollEntries.vue'),
+            },
+            {
               path: 'payroll/reports/tk-reports',
               name: 'payroll_tk_reports',
               component: () => import('@/src/pages/payroll/reports/TKReports.vue'),
