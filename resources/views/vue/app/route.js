@@ -393,6 +393,26 @@ const router = createRouter({
               name: 'payroll_transaction-logs',
               component: () => import('@/src/pages/payroll/reports/TransactionLogs.vue'),
             },
+            {
+              path: 'payroll/gov-routines/sss',
+              name: 'payroll_gov_sss',
+              component: () => import('@/src/pages/payroll/gov-routines/SSSDashboard.vue'),
+            },
+            {
+              path: 'payroll/gov-routines/philhealth',
+              name: 'payroll_gov_philhealth',
+              component: () => import('@/src/pages/payroll/gov-routines/Philhealth.vue'),
+            },
+            {
+              path: 'payroll/gov-routines/pagibig',
+              name: 'payroll_gov_pagibig',
+              component: () => import('@/src/pages/payroll/gov-routines/Pagibig.vue'),
+            },
+            {
+              path: 'payroll/gov-routines/bir',
+              name: 'payroll_gov_bir',
+              component: () => import('@/src/pages/payroll/gov-routines/BIRDashboard.vue'),
+            },
           ],
         },
       ],
