@@ -359,15 +359,30 @@ const router = createRouter({
               component: () => import('@/src/pages/payroll/Dashboard.vue'),
             },
             {
-              path: 'payroll/reports/payroll-register',
-              name: 'payroll_payreg',
-              component: () => import('@/src/pages/payroll/reports/PayrollRegister.vue'),
+              path: 'payroll/reports/tk-reports',
+              name: 'payroll_tk_reports',
+              component: () => import('@/src/pages/payroll/reports/TKReports.vue'),
             },
             {
-              path: 'payroll/reports/payroll-summary',
-              name: 'payroll_appcancellation',
-              component: () => import('@/src/pages/payroll/reports/PayrollSummary.vue'),
-            }
+              path: 'payroll/reports/timesheet-adjustment',
+              name: 'payroll_timesheet_adjustment',
+              component: () => import('@/src/pages/payroll/reports/TKAdjustmentReports.vue'),
+            },
+            {
+              path: 'payroll/reports/preports',
+              name: 'payroll_preports',
+              component: () => import('@/src/pages/payroll/reports/PayrollReports.vue'),
+            },
+            {
+              path: 'payroll/reports/prooflist',
+              name: 'payroll_prooflist',
+              component: () => import('@/src/pages/payroll/reports/Prooflist.vue'),
+            },
+            {
+              path: 'payroll/reports/transaction-logs',
+              name: 'payroll_transaction-logs',
+              component: () => import('@/src/pages/payroll/reports/TransactionLogs.vue'),
+            },
           ],
         },
       ],
