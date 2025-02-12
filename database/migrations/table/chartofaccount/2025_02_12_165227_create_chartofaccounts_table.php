@@ -11,8 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('chart_of_accounts', function (Blueprint $table) {
+        Schema::create('chartofaccounts', function (Blueprint $table) {
             $table->id();
+            $table->string('code')->index('idx_coa_code');
+            $table->string('desc');
+            $table->string('type')->nullable();
+            $table->integer('status')->comment('1=Active, 0=Disable');
             $table->timestamps();
         });
     }
@@ -22,6 +26,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('chart_of_accounts');
+        Schema::dropIfExists('chartofaccounts');
     }
 };
