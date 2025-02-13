@@ -191,4 +191,55 @@ class ChartofAccountController extends Controller
             'message' => 'Chart of Account not found or could not be deleted.',
         ], 404);
     }
+
+    public function sapcode(Request $request) {
+        // $desc = $request->input(key: 'desc');
+        // $type = $request->input(key: 'type');
+        // $status = $request->input(key: 'status');
+        $entries = $request->input('entries', 10);
+
+        $selectedColumns = ['id','sapcodes', 'desc', 'coaid', 'status'];
+        
+        $query = DB::table('sapcodes')
+                ->select($selectedColumns)
+                ->orderBy('id');
+        
+        // if (isset($status)) {
+        //     // gamit para filtering
+        //     $query->where('status', '=', $status);
+        // }else{
+        //     // default
+        //     $query->where('status', '=', 1);
+        // }
+
+        // if (isset($desc)) {
+        //     $query->where('id', '=', $desc);
+        // }
+        // if (isset($type)) {
+        //     $query->where('type', 'like', "%$type%");
+        // }
+        
+        $sapcode = $query->paginate($entries);
+
+        $filter['coa_desc'] = GlobalController::getFilterChartofAccount();
+
+        foreach ($sapcode as $sap) {
+            if (isset($sap->coaid)) {
+                $values = array_column($filter['coa_desc'], 'value');
+                $index = array_search($sap->coaid, $values);
+                $sap->coa_desc = $filter['coa_desc'][$index]['label'];
+            }
+
+            $sap->statname = $sap->status == 1 ? 'Active' : 'Disable';
+        }
+
+        return response()->json([
+            'list' => $sapcode->total(),
+            'sapcode' => $sapcode,
+            'filter' => $filter,
+            'column' => count($selectedColumns)
+        ]);
+    }
+
+    
 }

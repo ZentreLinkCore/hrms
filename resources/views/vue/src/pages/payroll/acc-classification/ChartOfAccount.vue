@@ -167,12 +167,16 @@
                                         <i class="icon-lg text-muted pb-3px mdi mdi-dots-horizontal"></i>
                                     </button>
                                     <div class="dropdown-menu" aria-labelledby="dropdownMenuButton3">
-                                        <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#addChartofAccount">
+                                        <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal"
+                                            :data-bs-target="currentTab === 'chart_of_account' ? '#addChartofAccount' : '#addSAPCode'">
                                             <span class="mdi mdi-plus"></span> &nbsp; Add
                                         </a>
-                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printContent('printTable')"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
+                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printContent(currentTab === 'chart_of_account' ? 'printCOA' : 'printSAPcode')">
+                                            <span class="mdi mdi-printer-outline"></span> &nbsp; Print
+                                        </a>
                                         <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTable"><span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel</a>
-                                        <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#searchFilter">
+                                        <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal"
+                                            :data-bs-target="currentTab === 'chart_of_account' ? '#searchCOA' : '#searchSAPCode'">
                                             <span class="mdi mdi-magnify"></span> &nbsp; Search
                                         </a>
                                     </div>
@@ -268,6 +272,96 @@
                                     </tbody>
                                 </table>
                             </div>
+
+                            <!-- SAP Codes -->
+                            <div class="table-responsive" v-if="currentTab === 'sap_code'">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th class="custom-th">SAP GL Code</th>
+                                            <th class="custom-th">Description</th>
+                                            <th class="custom-th">Chart of Accounts</th>
+                                            <th class="custom-th">Status</th>
+                                            <th class="custom-th" style="text-align: center;">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-if="isLoading">
+                                            <td style="text-align: center"></td>
+                                        </tr>
+                                        <tr v-else-if="totalItems == 0">
+                                            <td :colspan="columnCount" style="text-align: center">"No Records Found."</td>
+                                        </tr>
+                                        <tr v-else v-for="sp in data.data" :key="sp.sapcodes">
+                                            <td>
+                                                <div v-if="edit.id !== sp.id">{{ sp.sapcodes }}</div>
+                                                <!-- <div v-else>
+                                                    <input id="code" type="text" class="form-control" v-model="edit.code" />
+                                                </div> -->
+                                            </td>
+                                            <td>
+                                                <div v-if="edit.id !== sp.id">{{ sp.desc }}</div>
+                                                <!-- <div v-else>
+                                                    <input id="coa_desc" type="text" class="form-control" v-model="edit.coa_desc" />
+                                                </div> -->
+                                            </td>
+                                            <td>
+                                                <div v-if="edit.id !== sp.id">{{ sp.coa_desc }}</div>
+                                                <!-- <div v-else>
+                                                    <CSelect 
+                                                        v-model="edit.type"
+                                                        :options="[
+                                                            {value: 'Asset', label: 'Asset'}, 
+                                                            {value: 'Expense', label: 'Expense'}, 
+                                                            {value: 'Liability', label: 'Liability'}]" 
+                                                        :placeholder="'Select Type'"
+                                                    />
+                                                </div> -->
+                                            </td>
+                                            <td>
+                                                <div v-if="edit.id !== sp.id">
+                                                    <span class="status-indicator"
+                                                        :class="{
+                                                                'status-active': sp.statname === 'Active',
+                                                                'status-disabled': sp.statname === 'Disable'
+                                                            }">
+                                                            {{ sp.statname }}
+                                                    </span>
+                                                </div>
+                                                <!-- <div v-else>
+                                                    <CSelect 
+                                                        v-model="edit.status"
+                                                        :options="[
+                                                            {value: 1, label: 'Active'}, 
+                                                            {value: 0, label: 'Disable'}]" 
+                                                        :placeholder="'Select Status'" 
+                                                    />
+                                                </div> -->
+                                            </td>
+                                            <td style="display: flex; justify-content: center; text-align: center; align-items: center;">
+                                                <div class="action-buttons">
+                                                    <template v-if="edit.id === sp.id">
+                                                        <a class="action-button save" href="javascript:;" @click="saveChartofAccount" title="Save">
+                                                            <i class="mdi mdi-check"></i>
+                                                        </a>
+                                                        <a class="action-button cancel" href="javascript:;" @click="cancelEdit" title="Cancel">
+                                                            <i class="mdi mdi-close"></i>
+                                                        </a>
+                                                    </template>
+                                                    <template v-else>
+                                                        <a class="action-button edit" href="javascript:;" @click="edit.id === columnCount.id ? saveChartofAccount() : editChartofAccount(sp)" title="Update">
+                                                            <i class="mdi mdi-pencil"></i>
+                                                        </a>
+                                                        <a class="action-button delete" href="javascript:;" @click="deleteChartofAccount(sp)" title="Delete">
+                                                            <i class="mdi mdi-delete"></i>
+                                                        </a>
+                                                    </template>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -284,11 +378,12 @@
             />
     
             <!-- Search Modal -->
-            <div class="modal fade" id="searchFilter" tabindex="-1" aria-labelledby="searchFilterLabel" aria-hidden="true">
+            <!-- Chart of Account -->
+            <div class="modal fade" id="searchCOA" tabindex="-1" aria-labelledby="searchCOALabel" aria-hidden="true">
                 <div class="modal-dialog draggable-header">
                     <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title" id="searchFilterLabel">Search</h5>
+                        <h5 class="modal-title" id="searchCOALabel">Search</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
                     </div>
                     <div class="modal-body">
@@ -338,8 +433,57 @@
                     </div>
                 </div>
             </div>
+            <!-- Chart of Account -->
+            <div class="modal fade" id="searchSAPCode" tabindex="-1" aria-labelledby="searchSAPCodeLabel" aria-hidden="true">
+                <div class="modal-dialog draggable-header">
+                    <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="searchSAPCodeLabel">Search</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form>
+                            <div class="row">
+                                <div class="col-sm-12">
+                                    <div class="mb-3">
+                                        <CSelect :options="filterOptions.coa_desc" v-model="filter.desc" :placeholder="'Select Description'" />
+                                    </div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="mb-3">
+                                        <CSelect :options="filterOptions.coa_desc" v-model="filter.coa_desc" :placeholder="'Select Chaft of Accounts'" />
+                                    </div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="mb-3">
+                                        <CSelect 
+                                            v-model="filter.status"
+                                            :options="[
+                                                {value: 1, label: 'Active'}, 
+                                                {value: 0, label: 'Disable'}]" 
+                                            :placeholder="'Select Status'" 
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary btn-icon-text btn-danger" @click="handleReset">
+                            <i class="btn-icon-prepend" data-feather="refresh-ccw"></i>
+                            Reset
+                        </button>
+                        <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="handleSearch">
+                            <i class="btn-icon-prepend" data-feather="search"></i>
+                            Search
+                        </button>
+                    </div>
+                    </div>
+                </div>
+            </div>
     
             <!-- Add Modal -->
+            <!-- Chart of Account -->
             <div class="modal fade" id="addChartofAccount" tabindex="-1" aria-labelledby="addChartofAccountLabel" aria-hidden="true">
                 <div class="modal-dialog draggable-header">
                     <div class="modal-content">
@@ -396,9 +540,67 @@
                     </div>
                 </div>
             </div>
+            <!-- SAP Code -->
+            <div class="modal fade" id="addSAPCode" tabindex="-1" aria-labelledby="addaddSAPCodeLabel" aria-hidden="true">
+                <div class="modal-dialog draggable-header">
+                    <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="addaddSAPCodeLabel">Create SAP Codes</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form @submit.prevent="handleAddChartofAccount">
+                            <div class="row">
+                                <div class="col-sm-12">
+                                    <div class="mb-3" style="text-align: center;">
+                                        <input type="text"
+                                            class="form-control"
+                                            v-model="add.coa_desc"
+                                            :placeholder="'Enter Chart of Account Description'"
+                                        />
+                                    </div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="mb-3" style="text-align: center;">
+                                        <input type="text"
+                                            class="form-control"
+                                            v-model="add.code"
+                                            :placeholder="'Enter Code'"
+                                        />
+                                    </div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="mb-3">
+                                        <CSelect 
+                                            v-model="add.type"
+                                            :options="[
+                                                {value: 'Asset', label: 'Asset'}, 
+                                                {value: 'Expense', label: 'Expense'}, 
+                                                {value: 'Liability', label: 'Liability'}]" 
+                                            :placeholder="'Select Type'" 
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary btn-icon-text btn-danger" data-bs-dismiss="modal">
+                            <i class="mdi mdi-cancel"></i>
+                            Cancel
+                        </button>
+                        <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="handleAddChartofAccount">
+                            <i class="mdi mdi-plus-thick"></i>
+                            Add
+                        </button>
+                    </div>
+                    </div>
+                </div>
+            </div>
     
             <!-- For Print / Export / PDF -->
-            <div id="printTable" class="print-only">
+            <!-- Chart of Accounts -->
+            <div id="printCOA" class="print-only">
                 <div style="font-family: Verdana, Geneva, Tahoma, sans-serif; border-bottom: 2px solid black;">
                     <p style="text-align: center; font-size: 20px; text-decoration: underline; font-weight: 600;">
                         Start Up Builder Software Solutions Inc.
@@ -428,6 +630,37 @@
                     </tbody>
                 </table>
             </div>
+            <!-- Chart of Accounts -->
+            <div id="printSAPcode" class="print-only">
+                <div style="font-family: Verdana, Geneva, Tahoma, sans-serif; border-bottom: 2px solid black;">
+                    <p style="text-align: center; font-size: 20px; text-decoration: underline; font-weight: 600;">
+                        Start Up Builder Software Solutions Inc.
+                        <span style="font-size: 11px; font-weight: bold; text-align: left; text-decoration: none;"></span><br>
+                    </p>
+                    <p style="text-align: center; font-size: 16px;  margin-top: -21px;">
+                        Mandaue City Cebu
+                    </p><br>
+                    <p style="font-weight: 600; font-size: 16px;">
+                        SAP Codes
+                    </p>
+                </div><br>
+                <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
+                    <thead>
+                        <tr>
+                            <th style="padding: 3px; text-align: center;border: 1px solid black; width: 200px">SAP GL Code</th>
+                            <th style="padding: 3px; text-align: center;border: 1px solid black; width: 300px;">Description</th>
+                            <th style="padding: 3px; text-align: center;border: 1px solid black; width: 300px;">Chart of Accounts</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="sp in data.data" :key="sp.sapcodes">
+                            <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ sp.sapcodes }}</td>
+                            <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ sp.desc }}</td>
+                            <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ sp.coa_desc }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
     </template>
     
@@ -443,22 +676,6 @@
     
     const totalItems = ref([]);
     const columnCount = ref([]);
-
-    const currentTab = ref('chart_of_account');
-    const isDisabled = ref({
-        'chart_of_account': true,
-        'sap_code': true,
-        'sap_batch': true,
-    });
-
-    const getCurrentTabLabel = (tab) => {
-        switch (tab) {
-            case 'chart_of_account':
-                return 'Chart of Accounts';
-            case 'sap_code':
-                return 'SAP Codes';
-        }
-    };
 
     const printContent = inject('printContent');
     
@@ -492,13 +709,20 @@
     
     async function getChartofAccount(params = {}) {
         isLoading.value = true;
+
+        const url = currentTab.value === "chart_of_account"
+                    ? "api/payroll/chartOfAccount"
+                    : "api/payroll/sapCodes";
     
-        await axios.get("api/payroll/chartOfAccount", { params }).then((res) => {
-            data.value = res.data.coa;
+        await axios.get(url, { params }).then((res) => {
+            data.value = currentTab.value === "chart_of_account"
+                        ? res.data.coa
+                        : res.data.sapcode;
             filterOptions.value = res.data.filter;
             totalItems.value = res.data.list;
             columnCount.value = res.data.column;
-            $("#searchFilter").modal("hide");
+            $("#searchCOA").modal("hide");
+            $("#searchSAPCode").modal("hide");
             isLoading.value = false;
         })
     }
@@ -509,7 +733,9 @@
         const instance = getCurrentInstance();
         const makeDraggable = instance.appContext.config.globalProperties.$makeDraggable;
 
-        const searchModal = document.getElementById('searchFilter');
+        const filterAccERP = currentTab.value === 'chart_of_account' ? 'searchCOA' : 'searchSAPCode';
+
+        const searchModal = document.getElementById(filterAccERP);
         const addModal = document.getElementById('addChartofAccount');
 
         if (searchModal) {
@@ -519,24 +745,43 @@
             makeDraggable(addModal);
         }
     });
-    
-    const exportTable = () => {
-        const table = document.getElementById("printTable");
-    
-        if (table) {
-            const workbook = XLSX.utils.table_to_book(table, { sheet: "coa" });
-            
-            XLSX.writeFile(workbook, "ChartofAccount.xlsx");
-        } else {
-            console.error("Table element not found!");
+
+    const currentTab = ref('chart_of_account');
+    const isDisabled = ref({
+        'chart_of_account': true,
+        'sap_code': true,
+    });
+
+    const getCurrentTabLabel = (tab) => {
+        switch (tab) {
+            case 'chart_of_account':
+                return 'Chart of Accounts';
+            case 'sap_code':
+                return 'SAP Codes';
         }
     };
 
     const changeTab = (tab) => {
         currentTab.value = tab;
+        getChartofAccount();
         isDisabled.value[tab] = true;
         errors.value = {};
     }
+
+    const exportTable = () => {
+        const tableId = currentTab.value === 'chart_of_account' ? 'printCOA' : 'printSAPcode';
+        const table = document.getElementById(tableId);
+
+        if (table) {
+            const sheetName = currentTab.value === 'chart_of_account' ? "ChartofAccount" : "SAPCode";
+            const fileName = currentTab.value === 'chart_of_account' ? "ChartofAccount.xlsx" : "SAPCode.xlsx";
+            
+            const workbook = XLSX.utils.table_to_book(table, { sheet: sheetName });
+            XLSX.writeFile(workbook, fileName);
+        } else {
+            console.error("Table element not found!");
+        }
+    };
     
     async function handleSearch() {
         const urlData = {

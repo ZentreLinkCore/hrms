@@ -168,5 +168,8 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/addChartofAccount', [ChartofAccountController::class, 'store']); // Add
         Route::post('/updateChartofAccount', [ChartofAccountController::class, 'update']); // Update
         Route::post('/deleteChartofAccount', [ChartofAccountController::class, 'delete']); // Delete
+
+        //sap codes
+        Route::get('/sapCodes', [ChartofAccountController::class, 'sapcode']);
     });
 });
