@@ -317,4 +317,20 @@ class GlobalController extends Controller
 
         return $filterCompIndustry;
     }
+
+    public static function getFilterChartofAccount(){
+        $chartofaccount = DB::table('chartofaccounts')->select('id', 'desc')->get();
+
+        $filterChartofAccount = [];
+        if(!empty($chartofaccount)){
+            foreach($chartofaccount as $coa){
+                $filterChartofAccount[] = array(
+                    'value' => $coa->id,
+                    'label' => $coa->desc
+                );
+            }
+        }
+
+        return $filterChartofAccount;
+    }
 }

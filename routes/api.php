@@ -31,6 +31,9 @@ use App\Http\Controllers\employee\ChangeShiftStatusController;
 use App\Http\Controllers\employee\OvertimeStatusController;
 use App\Http\Controllers\employee\OBTripStatusController;
 use App\Http\Controllers\employee\LeaveStatusController;
+
+use App\Http\Controllers\payroll\ChartofAccountController;
+
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -152,5 +155,14 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/addPosition', [PositionController::class, 'store']); // Add
         Route::post('/updatePosition', [PositionController::class, 'update']); // Update
         Route::post('/deletePosition', [PositionController::class, 'delete']); // Delete
+    });
+
+    // Payroll Controllers
+    Route::prefix('payroll')->group(function() {
+        // chart of accounts
+        Route::get('/chartOfAccount', [ChartofAccountController::class, 'index']);
+        Route::post('/addChartofAccount', [ChartofAccountController::class, 'store']); // Add
+        Route::post('/updateChartofAccount', [ChartofAccountController::class, 'update']); // Update
+        Route::post('/deleteChartofAccount', [ChartofAccountController::class, 'delete']); // Delete
     });
 });
