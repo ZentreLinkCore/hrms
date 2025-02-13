@@ -129,7 +129,7 @@
                             <div class="aside-body mb-3">
                                 <ul class="nav nav-tabs mt-3" role="tablist">
                                     <li class="nav-item" @click="changeTab('chart_of_account')">
-                                        <a class="nav-link active" id="chats-tab" data-bs-toggle="tab" data-bs-target="#chats" role="tab" aria-controls="chats" aria-selected="true">
+                                        <a class="nav-link active" id="chartofaccount" data-bs-toggle="tab" role="tab" aria-selected="true">
                                         <div class="d-flex flex-row flex-lg-column flex-xl-row align-items-center justify-content-center">
                                             <i data-feather="map" class="icon-sm me-sm-2 me-lg-0 me-xl-2 mb-md-1 mb-xl-0"
                                             :class="{ 'text-primary': currentTab === 'chart_of_account' }"></i>
@@ -138,20 +138,11 @@
                                         </a>
                                     </li>
                                     <li class="nav-item" @click="changeTab('sap_code')">
-                                        <a class="nav-link" id="calls-tab" data-bs-toggle="tab" data-bs-target="#calls" role="tab" aria-controls="calls" aria-selected="false">
-                                        <div class="d-flex flex-row flex-lg-column flex-xl-row align-items-center justify-content-center">
-                                            <i data-feather="target" class="icon-sm me-sm-2 me-lg-0 me-xl-2 mb-md-1 mb-xl-0"
-                                            :class="{ 'text-primary': currentTab === 'sap_code' }"></i>
-                                            <p class="d-none d-sm-block">SAP Codes</p>
-                                        </div>
-                                        </a>
-                                    </li>
-                                    <li class="nav-item" @click="changeTab('sap_batch')">
-                                        <a class="nav-link" id="contacts-tab" data-bs-toggle="tab" data-bs-target="#contacts" role="tab" aria-controls="contacts" aria-selected="false">
+                                        <a class="nav-link" id="sapcode" data-bs-toggle="tab" role="tab" aria-selected="false">
                                         <div class="d-flex flex-row flex-lg-column flex-xl-row align-items-center justify-content-center">
                                             <i data-feather="package" class="icon-sm me-sm-2 me-lg-0 me-xl-2 mb-md-1 mb-xl-0"
-                                            :class="{ 'text-primary': currentTab === 'sap_batch' }"></i>
-                                            <p class="d-none d-sm-block">SAP Batch</p>
+                                            :class="{ 'text-primary': currentTab === 'sap_code' }"></i>
+                                            <p class="d-none d-sm-block">SAP Code</p>
                                         </div>
                                         </a>
                                     </li>
@@ -466,8 +457,6 @@
                 return 'Chart of Accounts';
             case 'sap_code':
                 return 'SAP Codes';
-            default:
-                return 'SAP Batch';
         }
     };
 
