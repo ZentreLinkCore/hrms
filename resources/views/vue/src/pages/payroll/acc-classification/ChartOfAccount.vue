@@ -118,21 +118,65 @@
                 <ol class="breadcrumb">
                     <li class="breadcrumb-item"><a href="#">PAYROLL ACCESS</a></li>
                     <li class="breadcrumb-item"><a href="#">Account Classification</a></li>
-                    <li class="breadcrumb-item active" aria-current="page">Chart of Accounts</li>
+                    <li class="breadcrumb-item"><a href="#">Accounting and Enterprise Resource Planning (ERP)</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">{{ getCurrentTabLabel(currentTab) }}</li>
                 </ol>
             </nav>
             <div class="row">
                 <div class="col-lg-12 grid-margin stretch-card">
                     <div class="card">
                         <div class="card-body">
+                            <div class="aside-body mb-3">
+                                <ul class="nav nav-tabs mt-3" role="tablist">
+                                    <li class="nav-item" @click="changeTab('chart_of_account')">
+                                        <a class="nav-link active" id="chats-tab" data-bs-toggle="tab" data-bs-target="#chats" role="tab" aria-controls="chats" aria-selected="true">
+                                        <div class="d-flex flex-row flex-lg-column flex-xl-row align-items-center justify-content-center">
+                                            <i data-feather="map" class="icon-sm me-sm-2 me-lg-0 me-xl-2 mb-md-1 mb-xl-0"
+                                            :class="{ 'text-primary': currentTab === 'chart_of_account' }"></i>
+                                            <p class="d-none d-sm-block">Chart of Accounts</p>
+                                        </div>
+                                        </a>
+                                    </li>
+                                    <li class="nav-item" @click="changeTab('sap_code')">
+                                        <a class="nav-link" id="calls-tab" data-bs-toggle="tab" data-bs-target="#calls" role="tab" aria-controls="calls" aria-selected="false">
+                                        <div class="d-flex flex-row flex-lg-column flex-xl-row align-items-center justify-content-center">
+                                            <i data-feather="target" class="icon-sm me-sm-2 me-lg-0 me-xl-2 mb-md-1 mb-xl-0"
+                                            :class="{ 'text-primary': currentTab === 'sap_code' }"></i>
+                                            <p class="d-none d-sm-block">SAP Codes</p>
+                                        </div>
+                                        </a>
+                                    </li>
+                                    <li class="nav-item" @click="changeTab('sap_batch')">
+                                        <a class="nav-link" id="contacts-tab" data-bs-toggle="tab" data-bs-target="#contacts" role="tab" aria-controls="contacts" aria-selected="false">
+                                        <div class="d-flex flex-row flex-lg-column flex-xl-row align-items-center justify-content-center">
+                                            <i data-feather="package" class="icon-sm me-sm-2 me-lg-0 me-xl-2 mb-md-1 mb-xl-0"
+                                            :class="{ 'text-primary': currentTab === 'sap_batch' }"></i>
+                                            <p class="d-none d-sm-block">SAP Batch</p>
+                                        </div>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
                             <div class="d-flex justify-content-between align-items-baseline mb-3">
-                                <h6 class="card-title mb-0">Chart of Accounts</h6>
+                                <div class="d-flex">
+                                    <div class="d-flex align-items-center">
+                                        <select v-model="entriesPerPage" @change="updateEntries(entriesPerPage)" class="form-select form-select-sm">
+                                            <option value="10">10</option>
+                                            <option value="20">20</option>
+                                            <option value="30">30</option>
+                                            <option value="50">50</option>
+                                            <option value="100">100</option>
+                                            <option value="500">500</option>
+                                        </select>
+                                        <label class="ms-2">entries</label>
+                                    </div>
+                                </div>
                                 <div class="dropdown">
                                     <button class="btn btn-link p-0" type="button" id="dropdownMenuButton3" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                         <i class="icon-lg text-muted pb-3px mdi mdi-dots-horizontal"></i>
                                     </button>
                                     <div class="dropdown-menu" aria-labelledby="dropdownMenuButton3">
-                                        <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#addBusinessUnit">
+                                        <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#addChartofAccount">
                                             <span class="mdi mdi-plus"></span> &nbsp; Add
                                         </a>
                                         <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printContent('printTable')"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
@@ -143,20 +187,9 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="d-flex">
-                                <div class="d-flex align-items-center">
-                                    <select v-model="entriesPerPage" @change="updateEntries(entriesPerPage)" class="form-select form-select-sm">
-                                        <option value="10">10</option>
-                                        <option value="20">20</option>
-                                        <option value="30">30</option>
-                                        <option value="50">50</option>
-                                        <option value="100">100</option>
-                                        <option value="500">500</option>
-                                    </select>
-                                    <label class="ms-2">entries</label>
-                                </div>
-                            </div>
-                            <div class="table-responsive">
+
+                            <!-- Chart of Accounts -->
+                            <div class="table-responsive" v-if="currentTab === 'chart_of_account'">
                                 <table class="table table-hover">
                                     <thead>
                                         <tr>
@@ -177,29 +210,28 @@
                                         <tr v-else v-for="c in data.data" :key="c.code">
                                             <td>
                                                 <div v-if="edit.id !== c.id">{{ c.code }}</div>
-                                                <!-- <div v-else>
-                                                    <CSelect
-                                                        v-model="edit.unittype" 
-                                                        :options="filterOptions.unittype" 
-                                                        :placeholder="'Select Unit Type'" 
-                                                    />
-                                                </div> -->
+                                                <div v-else>
+                                                    <input id="code" type="text" class="form-control" v-model="edit.code" />
+                                                </div>
                                             </td>
                                             <td>
                                                 <div v-if="edit.id !== c.id">{{ c.desc }}</div>
-                                                <!-- <div v-else>
-                                                    <input id="units" type="text" class="form-control" v-model="edit.class_name" />
-                                                </div> -->
+                                                <div v-else>
+                                                    <input id="coa_desc" type="text" class="form-control" v-model="edit.coa_desc" />
+                                                </div>
                                             </td>
                                             <td>
                                                 <div v-if="edit.id !== c.id">{{ c.type }}</div>
-                                                <!-- <div v-else>
-                                                    <CSelect
-                                                        v-model="edit.units" 
-                                                        :options="filterOptions.units" 
-                                                        :placeholder="'Select Classification'" 
+                                                <div v-else>
+                                                    <CSelect 
+                                                        v-model="edit.type"
+                                                        :options="[
+                                                            {value: 'Asset', label: 'Asset'}, 
+                                                            {value: 'Expense', label: 'Expense'}, 
+                                                            {value: 'Liability', label: 'Liability'}]" 
+                                                        :placeholder="'Select Type'"
                                                     />
-                                                </div> -->
+                                                </div>
                                             </td>
                                             <td>
                                                 <div v-if="edit.id !== c.id">
@@ -211,20 +243,20 @@
                                                             {{ c.statname }}
                                                     </span>
                                                 </div>
-                                                <!-- <div v-else>
+                                                <div v-else>
                                                     <CSelect 
                                                         v-model="edit.status"
                                                         :options="[
                                                             {value: 1, label: 'Active'}, 
-                                                            {value: 2, label: 'Disable'}]" 
+                                                            {value: 0, label: 'Disable'}]" 
                                                         :placeholder="'Select Status'" 
                                                     />
-                                                </div> -->
+                                                </div>
                                             </td>
                                             <td style="display: flex; justify-content: center; text-align: center; align-items: center;">
                                                 <div class="action-buttons">
                                                     <template v-if="edit.id === c.id">
-                                                        <a class="action-button save" href="javascript:;" @click="saveBusinessUnit" title="Save">
+                                                        <a class="action-button save" href="javascript:;" @click="saveChartofAccount" title="Save">
                                                             <i class="mdi mdi-check"></i>
                                                         </a>
                                                         <a class="action-button cancel" href="javascript:;" @click="cancelEdit" title="Cancel">
@@ -232,10 +264,10 @@
                                                         </a>
                                                     </template>
                                                     <template v-else>
-                                                        <a class="action-button edit" href="javascript:;" @click="edit.id === columnCount.id ? saveBusinessUnit() : editBusinessUnit(bu)" title="Update">
+                                                        <a class="action-button edit" href="javascript:;" @click="edit.id === columnCount.id ? saveChartofAccount() : editChartofAccount(c)" title="Update">
                                                             <i class="mdi mdi-pencil"></i>
                                                         </a>
-                                                        <a class="action-button delete" href="javascript:;" @click="deleteBusinessUnit(c)" title="Delete">
+                                                        <a class="action-button delete" href="javascript:;" @click="deleteChartofAccount(c)" title="Delete">
                                                             <i class="mdi mdi-delete"></i>
                                                         </a>
                                                     </template>
@@ -262,7 +294,7 @@
     
             <!-- Search Modal -->
             <div class="modal fade" id="searchFilter" tabindex="-1" aria-labelledby="searchFilterLabel" aria-hidden="true">
-                <div class="modal-dialog">
+                <div class="modal-dialog draggable-header">
                     <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title" id="searchFilterLabel">Search</h5>
@@ -317,43 +349,44 @@
             </div>
     
             <!-- Add Modal -->
-            <!-- <div class="modal fade" id="addBusinessUnit" tabindex="-1" aria-labelledby="addBusinessUnitLabel" aria-hidden="true">
-                <div class="modal-dialog">
+            <div class="modal fade" id="addChartofAccount" tabindex="-1" aria-labelledby="addChartofAccountLabel" aria-hidden="true">
+                <div class="modal-dialog draggable-header">
                     <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title" id="addBusinessUnitLabel">Create Business Unit</h5>
+                        <h5 class="modal-title" id="addChartofAccountLabel">Create Chart of Accounts</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
                     </div>
                     <div class="modal-body">
-                        <form @submit.prevent="handleAddBusinessUnit">
+                        <form @submit.prevent="handleAddChartofAccount">
                             <div class="row">
                                 <div class="col-sm-12">
                                     <div class="mb-3" style="text-align: center;">
                                         <input type="text"
                                             class="form-control"
-                                            v-model="add.class_name"
-                                            :placeholder="'Enter Classification Name'"
+                                            v-model="add.coa_desc"
+                                            :placeholder="'Enter Chart of Account Description'"
                                         />
                                     </div>
                                 </div>
                                 <div class="col-sm-6">
                                     <div class="mb-3" style="text-align: center;">
-                                        <CSelect :options="filterOptions.unittype" v-model="add.unittype" :placeholder="'Enter Unit Type'" />
+                                        <input type="text"
+                                            class="form-control"
+                                            v-model="add.code"
+                                            :placeholder="'Enter Code'"
+                                        />
                                     </div>
                                 </div>
                                 <div class="col-sm-6">
                                     <div class="mb-3">
-                                        <CSelect :options="filterOptions.empname" v-model="add.idhead" :placeholder="'Enter Head'" />
-                                    </div>
-                                </div>
-                                <div class="col-sm-6">
-                                    <div class="mb-3">
-                                        <CSelect id="units" :options="filterOptions.units" v-model="add.units" :placeholder="'Enter Classification Under'" />
-                                    </div>
-                                </div>
-                                <div class="col-sm-6">
-                                    <div class="mb-3" style="text-align: center;">
-                                        <CSelect id="site" :options="filterOptions.site" v-model="add.site" :placeholder="'Enter Site'" />
+                                        <CSelect 
+                                            v-model="add.type"
+                                            :options="[
+                                                {value: 'Asset', label: 'Asset'}, 
+                                                {value: 'Expense', label: 'Expense'}, 
+                                                {value: 'Liability', label: 'Liability'}]" 
+                                            :placeholder="'Select Type'" 
+                                        />
                                     </div>
                                 </div>
                             </div>
@@ -364,100 +397,14 @@
                             <i class="mdi mdi-cancel"></i>
                             Cancel
                         </button>
-                        <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="handleAddBusinessUnit">
+                        <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="handleAddChartofAccount">
                             <i class="mdi mdi-plus-thick"></i>
                             Add
                         </button>
                     </div>
                     </div>
                 </div>
-            </div> -->
-    
-            <!-- Update Modal -->
-            <!-- <div class="modal fade" id="editBusinessUnit" tabindex="-1" aria-labelledby="editBusinessUnitLabel" aria-hidden="true">
-                <div class="modal-dialog">
-                    <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="editBusinessUnitLabel">Update Business Unit</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
-                    </div>
-                    <div class="modal-body">
-                        <form>
-                            <div class="row">
-                                <div class="col-sm-6">
-                                    <div class="mb-3">
-                                        <label for="type">Type</label>
-                                        <CSelect
-                                            v-model="edit.unittype" 
-                                            :options="filterOptions.unittype" 
-                                            :placeholder="'Select Unit Type'" 
-                                        />
-                                    </div>
-                                </div>
-                                <div class="col-sm-6">
-                                    <div class="mb-3">
-                                        <label for="units">Classification Name</label>
-                                        <input id="units" type="text" class="form-control" v-model="edit.class_name" />
-                                    </div>
-                                </div>
-                                <div class="col-sm-6">
-                                    <div class="mb-3">
-                                        <label for="idheadname">Head</label>
-                                        <CSelect
-                                            v-model="edit.idhead" 
-                                            :options="filterOptions.empname" 
-                                            :placeholder="'Select Employee'" 
-                                        />
-                                    </div>
-                                </div>
-                                <div class="col-sm-6">
-                                    <div class="mb-3">
-                                        <label for="units">Classification Under</label>
-                                        <CSelect
-                                            v-model="edit.units" 
-                                            :options="filterOptions.units" 
-                                            :placeholder="'Select Classification'" 
-                                        />
-                                    </div>
-                                </div>
-                                <div class="col-sm-6">
-                                    <div class="mb-3">
-                                        <label for="site">Site</label>
-                                        <CSelect
-                                            v-model="edit.site" 
-                                            :options="filterOptions.site" 
-                                            :placeholder="'Select Site'" 
-                                        />
-                                    </div>
-                                </div>
-                                <div class="col-sm-6">
-                                    <div class="mb-3">
-                                        <label for="status">Status</label>
-                                        <CSelect 
-                                            v-model="edit.status"
-                                            :options="[
-                                                {value: 1, label: 'Active'}, 
-                                                {value: 2, label: 'Disable'}]" 
-                                            :placeholder="'Select Status'" 
-                                        />
-                                    </div>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-primary btn-icon-text btn-danger" data-bs-dismiss="modal" @click="handleReset">
-                            <i class="mdi mdi-cancel"></i>
-                            Cancel
-                        </button>
-                        <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="saveBusinessUnit">
-                            <i class="mdi mdi-content-save-outline"></i>
-                            Save
-                        </button>
-                    </div>
-                    </div>
-                </div>
-            </div> -->
+            </div>
     
             <!-- For Print / Export / PDF -->
             <div id="printTable" class="print-only">
@@ -496,7 +443,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/boxicons/2.1.0/css/boxicons.min.css" integrity="sha512-pVCM5+SN2+qwj36KonHToF2p1oIvoU3bsqxphdOIWMYmgr4ZqD3t5DjKvvetKhXGc/ZG5REYTT6ltKfExEei/Q==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     
     <script setup>
-    import { onMounted, ref, inject } from "vue";
+    import { onMounted, ref, inject, getCurrentInstance } from "vue";
     import * as XLSX from "xlsx";
     
     const data = ref([]);
@@ -506,32 +453,46 @@
     const totalItems = ref([]);
     const columnCount = ref([]);
 
+    const currentTab = ref('chart_of_account');
+    const isDisabled = ref({
+        'chart_of_account': true,
+        'sap_code': true,
+        'sap_batch': true,
+    });
+
+    const getCurrentTabLabel = (tab) => {
+        switch (tab) {
+            case 'chart_of_account':
+                return 'Chart of Accounts';
+            case 'sap_code':
+                return 'SAP Codes';
+            default:
+                return 'SAP Batch';
+        }
+    };
+
     const printContent = inject('printContent');
     
     const add = ref({
-        class_name : '',
-        unittype : '',
-        idhead : '',
-        units : '',
-        site : ''
+        code : '',
+        coa_desc : '',
+        type : '',
+        status : '',
     });
     
     const edit = ref({
       id : '',
-      unittype : '',
-      units:  '',
-      idheadname : '',
-      class_name : '',
-      site : '',
+      code : '',
+      coa_desc:  '',
+      type : '',
       status : ''
     });
     
     const errors = ref({
-        class_name: '',
-        unittype: '',
-        idhead: '',
-        units: '',
-        site: '',
+        code: '',
+        coa_desc: '',
+        type: '',
+        status: ''
     });
     
     const filter = ref([]);
@@ -555,6 +516,19 @@
     
     onMounted(async () => {
         getChartofAccount();
+
+        const instance = getCurrentInstance();
+        const makeDraggable = instance.appContext.config.globalProperties.$makeDraggable;
+
+        const searchModal = document.getElementById('searchFilter');
+        const addModal = document.getElementById('addChartofAccount');
+
+        if (searchModal) {
+            makeDraggable(searchModal);
+        }
+        if (addModal) {
+            makeDraggable(addModal);
+        }
     });
     
     const exportTable = () => {
@@ -568,6 +542,12 @@
             console.error("Table element not found!");
         }
     };
+
+    const changeTab = (tab) => {
+        currentTab.value = tab;
+        isDisabled.value[tab] = true;
+        errors.value = {};
+    }
     
     async function handleSearch() {
         const urlData = {
@@ -578,53 +558,48 @@
         await getChartofAccount(urlData);
     }
     
-    // const handleAddBusinessUnit = async () => {
-    //     const fields = ['class_name', 'unittype', 'idhead', 'units', 'site'];
-    //     errors.value = Object.fromEntries(fields.map(f => [f, '']));
+    const handleAddChartofAccount = async () => {
+        const fields = ['code', 'coa_desc', 'type'];
+        errors.value = Object.fromEntries(fields.map(f => [f, '']));
     
-    //     const valid = fields.every(field => {
-    //         if (!add.value[field]) {
-    //             // Set custom error messages for each field
-    //             if (field === 'class_name') errors.value[field] = 'Class Name is required.';
-    //             if (field === 'unittype') errors.value[field] = 'Unit Type is required.';
-    //             if (field === 'idhead') errors.value[field] = 'Head is required.';
-    //             if (field === 'units') errors.value[field] = 'Business Unit Under is required.';
-    //             if (field === 'site') errors.value[field] = 'Site is required.';
-    //         }
-    //         return !!add.value[field];
-    //     });
+        const valid = fields.every(field => {
+            if (!add.value[field]) {
+                // Set custom error messages for each field
+                if (field === 'code') errors.value[field] = 'Code is required.';
+                if (field === 'coa_desc') errors.value[field] = 'Description is required.';
+                if (field === 'type') errors.value[field] = 'Type is required.';
+            }
+            return !!add.value[field];
+        });
     
-    //     if (!valid) {
-    //         showAlert('error', 'Validation Error', Object.values(errors.value).filter(Boolean).join('\n'));
-    //         return;
-    //     }
+        if (!valid) {
+            showAlert('error', 'Validation Error', Object.values(errors.value).filter(Boolean).join('\n'));
+            return;
+        }
     
-    //     try {
-    //         const { data } = await axios.post("api/hr/addBusinessUnit", add.value);
-    //         if (data.success) {
-    //             add.value = { class_name: '',
-    //                           unittype: '',
-    //                           idhead: '',
-    //                           units: '',
-    //                           site: ''
-    //                         };
-    //             await getChartofAccount();
-    //             $("#addBusinessUnit").modal("hide");
-    //             showAlert('success', 'Success!', data.message);
-    //         } else {
-    //             showAlert('error', 'Error!', data.message);
-    //         }
-    //     } catch (error) {
-    //         showAlert('error', error.response?.status === 422 ? 'Validation Error' : error.response ? 'Server Error' : 'Network Error', error.response?.data?.message || 'An error occurred while adding the business unit. Please try again.');
-    //     }
-    // };
+        try {
+            const { data } = await axios.post("api/payroll/addChartofAccount", add.value);
+            if (data.success) {
+                add.value = { code: '',
+                              coa_desc: '',
+                              type: '',
+                            };
+                await getChartofAccount();
+                $("#addChartofAccount").modal("hide");
+                showAlert('success', 'Success!', data.message);
+            } else {
+                showAlert('error', 'Error!', data.message);
+            }
+        } catch (error) {
+            showAlert('error', error.response?.status === 422 ? 'Validation Error' : error.response ? 'Server Error' : 'Network Error', error.response?.data?.message || 'An error occurred while adding the business unit. Please try again.');
+        }
+    };
     
     
     async function handleReset() {
         filter.value.coa_desc = '';
         filter.value.type = '';
         filter.value.status = '';
-        await getChartofAccount();
     };
     
     async function changePage(page) {
@@ -633,119 +608,111 @@
         await getChartofAccount(urlData);
     }
     
-    // async function updateEntries(entries) {
-    //     let filterValue = filter.value;
-    //     const urlData = { entries , ...filterValue };
-    //     await getChartofAccount(urlData);
-    // }
+    async function updateEntries(entries) {
+        let filterValue = filter.value;
+        const urlData = { entries , ...filterValue };
+        await getChartofAccount(urlData);
+    }
     
-    // let originalData = {};
+    let originalData = {};
     
-    // const editBusinessUnit = (businessunit) => {
-    //     originalData = { ...businessunit };
+    const editChartofAccount = (coa) => {
+        originalData = { ...coa };
     
-    //     edit.value.id = businessunit.id;
-    //     edit.value.unittype = businessunit.unittype;
-    //     edit.value.units = businessunit.idunder;
-    //     edit.value.idhead = businessunit.idhead;
-    //     edit.value.class_name = businessunit.classification;
-    //     edit.value.site = businessunit.site;
-    //     edit.value.status = businessunit.status;
-    // };
+        edit.value.id = coa.id;
+        edit.value.code = coa.code;
+        edit.value.coa_desc = coa.desc;
+        edit.value.type = coa.type;
+        edit.value.status = coa.status;
+    };
     
-    // const cancelEdit = () => {
-    //     edit.value = {
-    //         id: '',
-    //         unittype: '',
-    //         units: '',
-    //         idhead: '',
-    //         class_name: '',
-    //         site: '',
-    //         status: ''
-    //     };
-    // };
+    const cancelEdit = () => {
+        edit.value = {
+            id: '',
+            code: '',
+            coa_desc: '',
+            type: '',
+            status: ''
+        };
+    };
     
-    // const saveBusinessUnit = async () => {
-    //     try {
-    //         const response = await axios.post('/api/hr/updateBusinessUnit', {
-    //             id: edit.value.id,
-    //             unittype: edit.value.unittype,
-    //             units: edit.value.units,
-    //             idhead: edit.value.idhead,
-    //             class_name: edit.value.class_name,
-    //             site: edit.value.site,
-    //             status: edit.value.status
-    //         });
+    const saveChartofAccount = async () => {
+        try {
+            const response = await axios.post('/api/payroll/updateChartofAccount', {
+                id: edit.value.id,
+                code: edit.value.code,
+                coa_desc: edit.value.coa_desc,
+                type: edit.value.type,
+                status: edit.value.status
+            });
     
-    //         if (response.data.success) {
-    //             edit.value = {
-    //                 id: '',
-    //                 unittype: '',
-    //                 units: '',
-    //                 idhead: '',
-    //                 class_name: '',
-    //                 site: '',
-    //                 status: ''
-    //             };
-    //             await getChartofAccount();
-    //             $('#editBusinessUnit').modal('hide');
-    //             showAlert('success', 'Success', response.data.message);
-    //         } else {
-    //             showAlert('error', 'Error', response.data.message);
-    //         }
-    //     } catch (error) {
-    //         console.error('Error updating business unit:', error);
-    //         showAlert('error', 'Error', 'An error occurred while updating the business unit.');
-    //     }
-    // };
+            if (response.data.success) {
+                edit.value = {
+                    id: '',
+                    code: '',
+                    coa_desc: '',
+                    type: '',
+                    status: ''
+                };
+                await getChartofAccount();
+                $('#editChartofAccount').modal('hide');
+                showAlert('success', 'Success', response.data.message);
+            } else {
+                showAlert('error', 'Error', response.data.message);
+            }
+        } catch (error) {
+            console.error('Error updating business unit:', error);
+            showAlert('error', 'Error', 'An error occurred while updating the business unit.');
+        }
+    };
     
-    // // Alert for add and update
-    // const showAlert = (icon, title, text) => {
-    //     Swal.fire({
-    //         icon,
-    //         title,
-    //         text,
-    //         width: '250px',
-    //         timer: 3000,
-    //         didOpen: () => Object.assign(Swal.getPopup().style, {
-    //             position: 'fixed',
-    //             top: '175px',
-    //             borderRadius: '8px',
-    //             fontSize: '12px',
-    //             zIndex: '9999'
-    //         })
-    //     });
-    // };
+    // Alert for add and update
+    const showAlert = (icon, title, text) => {
+        Swal.fire({
+            icon,
+            title,
+            text,
+            width: '250px',
+            timer: 3000,
+            didOpen: () => Object.assign(Swal.getPopup().style, {
+                position: 'fixed',
+                top: '175px',
+                borderRadius: '8px',
+                fontSize: '12px',
+                zIndex: '9999'
+            })
+        });
+    };
     
-    // const deleteBusinessUnit = async (businessunit) => {
-    //     const confirmDelete = await Swal.fire({
-    //         title: 'Are you sure?',
-    //         text: `You want to delete the "${businessunit.classification}" business unit?`,
-    //         icon: 'warning',
-    //         showCancelButton: true,
-    //         confirmButtonColor: '#3085d6',
-    //         cancelButtonColor: '#d33',
-    //         confirmButtonText: 'Yes, delete it!'
-    //     });
+    const deleteChartofAccount = async (coa) => {
+        const confirmDelete = await Swal.fire({
+            title: 'Are you sure?',
+            text: `You want to delete the "${coa.desc}" business unit?`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, delete it!'
+        });
     
-    //     if (confirmDelete.isConfirmed) {
-    //         try {
-    //             const response = await axios.post('/api/hr/deleteBusinessUnit', {
-    //                 id: businessunit.id,
-    //                 class_name: businessunit.classification
-    //             });
+        if (confirmDelete.isConfirmed) {
+            try {
+                const response = await axios.post('/api/payroll/deleteChartofAccount', {
+                    id: coa.id,
+                    coa_desc: coa.desc
+                });
     
-    //             if (response.data.success) {
-    //                 await getChartofAccount();
-    //                 showAlert('success', 'Deleted!', response.data.message);
-    //             } else {
-    //                 showAlert('error', 'Error!', response.data.message);
-    //             }
-    //         } catch (error) {
-    //             console.error('Error deleting business unit:', error);
-    //             showAlert('error', 'Error', 'An error occurred while deleting the business unit.');
-    //         }
-    //     }
-    // };
+                if (response.data.success) {
+                    await getChartofAccount();
+                    showAlert('success', 'Deleted!', response.data.message);
+                } else {
+                    showAlert('error', 'Error!', response.data.message);
+                }
+            } catch (error) {
+                console.error('Error deleting chart of account:', error);
+                showAlert('error', 'Error', 'An error occurred while deleting the chart of account.');
+            }
+        }
+    };
     
     </script>
