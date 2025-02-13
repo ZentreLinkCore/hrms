@@ -166,7 +166,7 @@
                 <li class="nav-item" :class="{ 'active': $route.path.startsWith('/payroll/acc-classification/chart-of-account') }">
                     <router-link class="nav-link" to="/payroll/acc-classification/chart-of-account">
                         <i class="link-icon" data-feather="align-center"></i>
-                        <span class="link-title">Chart of Accounts</span>
+                        <span class="link-title">Accounting & ERP</span>
                     </router-link>
                 </li>
             </ul>
