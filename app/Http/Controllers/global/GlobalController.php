@@ -333,4 +333,20 @@ class GlobalController extends Controller
 
         return $filterChartofAccount;
     }
+
+    public static function getFilterSAPCodes(){
+        $sapcode = DB::table('sapcodes')->select('id', 'desc')->get();
+
+        $filterSAPCodes = [];
+        if(!empty($sapcode)){
+            foreach($sapcode as $sapc){
+                $filterSAPCodes[] = array(
+                    'value' => $sapc->id,
+                    'label' => $sapc->desc
+                );
+            }
+        }
+
+        return $filterSAPCodes;
+    }
 }
