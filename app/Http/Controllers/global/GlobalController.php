@@ -350,6 +350,22 @@ class GlobalController extends Controller
         return $filterSAPCodes;
     }
 
+    public static function getFilterTransClassCode(){
+        $transclasscode = DB::table('transactionclass')->select('id', 'code')->get();
+
+        $filterTransClassCode = [];
+        if(!empty($transclasscode)){
+            foreach($transclasscode as $tclasscode){
+                $filterTransClassCode[] = array(
+                    'value' => $tclasscode->id,
+                    'label' => $tclasscode->code
+                );
+            }
+        }
+
+        return $filterTransClassCode;
+    }
+
     public static function getFilterExcelUploader(){
         $exceluploader = DB::table('excel_uploader')->select('id', 'template')->get();
 

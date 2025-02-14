@@ -414,6 +414,16 @@ const router = createRouter({
               component: () => import('@/src/pages/payroll/gov-routines/BIRDashboard.vue'),
             },
             {
+              path: 'payroll/acc-classification/transaction-class',
+              name: 'payroll_transactionclass',
+              component: () => import('@/src/pages/payroll/acc-classification/TransactionClass.vue'),
+            },
+            {
+              path: 'payroll/acc-classification/transaction-type',
+              name: 'payroll_transactiontype',
+              component: () => import('@/src/pages/payroll/acc-classification/TransactionType.vue'),
+            },
+            {
               path: 'payroll/acc-classification/chart-of-account',
               name: 'payroll_chart_of_account',
               component: () => import('@/src/pages/payroll/acc-classification/ChartOfAccount.vue'),
