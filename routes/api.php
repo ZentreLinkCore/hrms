@@ -34,6 +34,7 @@ use App\Http\Controllers\employee\LeaveStatusController;
 use App\Http\Controllers\employee\EmployeeDetailsController;
 
 use App\Http\Controllers\payroll\ChartofAccountController;
+use App\Http\Controllers\payroll\SAPCodeController;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -170,6 +171,9 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/deleteChartofAccount', [ChartofAccountController::class, 'delete']); // Delete
 
         //sap codes
-        Route::get('/sapCodes', [ChartofAccountController::class, 'sapcode']);
+        Route::get('/sapCodes', [SAPCodeController::class, 'index']);
+        Route::post('/addSAPCodes', [SAPCodeController::class, 'store']); // Add
+        Route::post('/updateSAPCodes', [SAPCodeController::class, 'update']); // Update
+        Route::post('/deleteSAPCodes', [SAPCodeController::class, 'delete']); // Delete
     });
 });
