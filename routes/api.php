@@ -176,7 +176,9 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/addSAPCodes', [SAPCodeController::class, 'store']); // Add
         Route::post('/updateSAPCodes', [SAPCodeController::class, 'update']); // Update
         Route::post('/deleteSAPCodes', [SAPCodeController::class, 'delete']); // Delete
+
         // transaction class
         Route::get('/transactionClass', [TransactionClassController::class, 'index']);
+        Route::post('/addTransactionClass', [TransactionClassController::class, 'store']); // Add
     });
 });

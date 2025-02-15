@@ -4,8 +4,10 @@ namespace App\Http\Controllers\payroll;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\global\GlobalController;
+use App\Models\TransactionClass;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 
@@ -62,5 +64,55 @@ class TransactionClassController extends Controller
             'filter' => $filter,
             'column' => count($selectedColumns)
         ]);
+    }
+
+    public function store(Request $request) {
+        $validator = Validator::make($request->all(), [
+            'code' => 'required|string|unique:transactionclass,code',
+            'tclass_desc' => 'required|string|unique:transactionclass,desc',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()
+            ], 422);
+        }
+
+        $createdBy = Auth::id();
+        $ipAddress = $request->ip();
+
+        $tClassID = DB::table('transactionclass')->insertGetId([
+            'code' => $request->input('code'),
+            'desc' => $request->input('tclass_desc'),
+            'istax' => $request->input('istax'),
+            'transtype' => $request->input('transtype'),
+            'status' => 1,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $newtclass = TransactionClass::where('id', $tClassID)->first();
+
+        DB::table('translog')->insert([
+            'date' => Carbon::now()->toDateString(),
+            'time' => Carbon::now()->toTimeString(),
+            'module' => 'Payroll Access',
+            'action' => 'Added new transaction class.',
+            'oldvalue' => '',
+            'newvalue' => 'Name: ' . $request->input('tclass_desc') .
+                            ', Code: ' .  $request->input('code') .
+                            ', Tax Type: ' . ($request->input('istax') == 0 ? 'Non-taxable' : 'Taxable') .
+                            ', Transaction Type: ' . ($request->input('transtype') == 0 ? 'Deductions' : 'Earnings'),
+            'createdby' => $createdBy,
+            'ip_address' => $ipAddress,
+            'mac_address' => null,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Transaction class added successfully.',
+            'tclass' => $newtclass,
+        ], 201);
     }
 }

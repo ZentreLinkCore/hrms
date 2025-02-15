@@ -64,7 +64,7 @@
                                     <tr>
                                         <th class="custom-th">Code</th>
                                         <th class="custom-th">Description</th>
-                                        <th class="custom-th">Tax Status</th>
+                                        <th class="custom-th">Tax Type</th>
                                         <th class="custom-th">Transaction Type</th>
                                         <th class="custom-th">Status</th>
                                         <th class="custom-th" style="text-align: center;">Actions</th>
@@ -207,7 +207,7 @@
                                         :options="[
                                             {value: '0', label: 'Non-taxable'}, 
                                             {value: '1', label: 'Taxable'}]" 
-                                        :placeholder="'Select Tax Status'" 
+                                        :placeholder="'Select Tax Type'" 
                                     />
                                 </div>
                             </div>
@@ -286,7 +286,7 @@
                                         :options="[
                                             {value: '0', label: 'Non-Taxable'}, 
                                             {value: '1', label: 'Taxable'}]" 
-                                        :placeholder="'Select Tax Status'" 
+                                        :placeholder="'Select Tax Type'" 
                                     />
                                 </div>
                             </div>
@@ -297,7 +297,7 @@
                                         :options="[
                                             {value: '0', label: 'Deductions'}, 
                                             {value: '1', label: 'Earnings'}]" 
-                                        :placeholder="'Select Tax Status'" 
+                                        :placeholder="'Select Tax Type'" 
                                     />
                                 </div>
                             </div>
@@ -337,7 +337,7 @@
                     <tr>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 200px">Code</th>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 300px;">Description</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 300px;">Tax Status</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 300px;">Tax Type</th>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 300px;">Transaction Type</th>
                     </tr>
                 </thead>
@@ -464,15 +464,16 @@ async function handleSearch() {
 }
 
 const handleAddTransactionClass = async () => {
-    const fields = ['code', 'coa_desc', 'type'];
+    const fields = ['code', 'tclass_desc', 'istax', 'transtype'];
     errors.value = Object.fromEntries(fields.map(f => [f, '']));
 
     const valid = fields.every(field => {
         if (!add.value[field]) {
             // Set custom error messages for each field
             if (field === 'code') errors.value[field] = 'Code is required.';
-            if (field === 'coa_desc') errors.value[field] = 'Description is required.';
-            if (field === 'type') errors.value[field] = 'Type is required.';
+            if (field === 'tclass_desc') errors.value[field] = 'Description is required.';
+            if (field === 'istax') errors.value[field] = 'Taxable Type is required.';
+            if (field === 'transtype') errors.value[field] = 'Transaction Type is required.';
         }
         return !!add.value[field];
     });
@@ -486,8 +487,9 @@ const handleAddTransactionClass = async () => {
         const { data } = await axios.post("api/payroll/addTransactionClass", add.value);
         if (data.success) {
             add.value = { code: '',
-                            coa_desc: '',
-                            type: '',
+                          tclass_desc: '',
+                          istax: '',
+                          transtype: '',
                         };
             await getTransactionClass();
             $("#addTransactionClass").modal("hide");
@@ -496,7 +498,16 @@ const handleAddTransactionClass = async () => {
             showAlert('error', 'Error!', data.message);
         }
     } catch (error) {
-        showAlert('error', error.response?.status === 422 ? 'Validation Error' : error.response ? 'Server Error' : 'Network Error', error.response?.data?.message || 'An error occurred while adding the chart of account. Please try again.');
+        if (error.response?.status === 422) {
+            // Extract Laravel validation errors properly
+            errors.value = Object.assign({}, error.response.data.errors); 
+
+            // Show errors in an alert
+            const errorMessages = Object.values(errors.value).flat().join('\n');
+            showAlert('error', 'Validation Error', errorMessages);
+        } else {
+            showAlert('error', error.response ? 'Server Error' : 'Network Error', error.response?.data?.message || 'An error occurred while adding the transaction class. Please try again.');
+        }
     }
 };
 
