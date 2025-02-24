@@ -1,5 +1,5 @@
 import '@/app/package';
-import { createApp } from 'vue';
+import { createApp, ref, watch } from 'vue';
 import App from '@/App.vue';
 import router from '@/app/route';
 import store from '@/app/store';
@@ -16,35 +16,73 @@ import Aura from '@primevue/themes/aura';
 import DatePicker from 'vue-datepicker-next';
 import makeDraggable from '@/src/utils/draggable.js';
 import { printContent } from '@/src/utils/print-content.js';
-import ToastService from 'primevue/toastservice';
+import { IonicVue } from '@ionic/vue';
 
-const app = createApp(App);
+const isMobile = ref(/Mobi|Android/i.test(navigator.userAgent));
 
-app.provide('initializeTemplate', initializeTemplate);
-app.config.globalProperties.$makeDraggable = makeDraggable;
+function checkDeviceType() {
+    isMobile.value = /Mobi|Android/i.test(navigator.userAgent);
+}
 
-app.provide('printContent', printContent);
-app.component('FlatPickr', FlatPickr);
-app.component('VScrollbar', PerfectScrollbar);
-app.component('CSelect', CSelect);
-app.component('Pagination', Pagination);
-app.component('Spinner', Spinner);
-app.component('Loading', Loading);
-app.component('VDatePicker', DatePicker);
+window.addEventListener('resize', checkDeviceType);
 
-app.directive('validate', validate);
+let app;
 
-app.use(PerfectScrollbarPlugin, {
-    componentName: 'Scrollbar'
-});
+async function setupApp() {
+    app = createApp(App);
 
-app.use(PrimeVue, {
-    theme: {
-        preset: Aura
+    app.provide('initializeTemplate', initializeTemplate);
+    app.config.globalProperties.$makeDraggable = makeDraggable;
+
+    app.provide('printContent', printContent);
+    app.component('FlatPickr', FlatPickr);
+    app.component('VScrollbar', PerfectScrollbar);
+    app.component('CSelect', CSelect);
+    app.component('Pagination', Pagination);
+    app.component('Spinner', Spinner);
+    app.component('Loading', Loading);
+    app.component('VDatePicker', DatePicker);
+
+    app.directive('validate', validate);
+
+    app.use(PerfectScrollbarPlugin, {
+        componentName: 'Scrollbar'
+    });
+
+    app.use(PrimeVue, {
+        theme: {
+            preset: Aura
+        }
+    });
+
+    if (isMobile.value) {
+        const AppMobile = (await import('@/src/mobile/AppMobile.vue')).default;
+        const mobileRouter = (await import('@/src/mobile/router/routes.js')).default;
+        app.component('App', AppMobile);
+        app.use(mobileRouter);
+    } else {
+        app.component('App', App);
+        app.use(router);
     }
-});
+    app.use(IonicVue);
+    app.use(store);
+    app.mount('#app');
+}
 
-app.use(ToastService);
-app.use(router);
-app.use(store);
-app.mount('#app');
+setupApp();
+
+watch(isMobile, async (newValue) => {
+    app.unmount();
+    if (newValue) {
+        const AppMobile = (await import('@/src/mobile/AppMobile.vue')).default;
+        const mobileRouter = (await import('@/src/mobile/router/routes.js')).default;
+        app = createApp(AppMobile);
+        app.use(mobileRouter);
+    } else {
+        app = createApp(App);
+        app.use(router);
+    }
+    app.use(IonicVue);
+    app.use(store);
+    app.mount('#app');
+});

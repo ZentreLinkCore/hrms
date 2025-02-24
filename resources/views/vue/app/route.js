@@ -477,7 +477,6 @@ router.beforeEach(async (to, from, next) => {
       return next({ name: redirectTo });
     }
   }
-
   return next()
 });
 
