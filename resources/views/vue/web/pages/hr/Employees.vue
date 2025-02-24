@@ -99,7 +99,7 @@
                             <p class="text-muted mb-0 mt-2"><i :class="['mdi', 'mdi-circle',emp.status+'-dot']" class="font-size-15 align-middle pe-2"></i> {{ emp.status }}</p>
                         </div>
                         <div class="d-grid gap-2 pt-4">
-                            <router-link class="btn btn-primary btn-sm" :to="{ path: 'employees/details', query: { empid: emp.empid } }">View 201 Record</router-link>
+                            <a class="btn btn-primary btn-sm" :href="`/hr/employees/details?empid=${emp.empid}`">View 201 Record</a>
                         </div>
                     </div>
                 </div>
