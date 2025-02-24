@@ -7,26 +7,26 @@ const routes = [
     },
     {
         path: "/",
-        component: () => import("@/src/mobile/layout/AuthLayout.vue"),
+        component: () => import("@/mobile/layout/AuthLayout.vue"),
         meta: { isGuest: true },
         children: [
             {
                 path: "login",
                 name: "login",
-                component: () => import("@/src/mobile/auth/Login.vue"),
+                component: () => import("@/mobile/auth/Login.vue"),
             },
         ],
     },
     {
         path: '/',
-        component: () => import('@/src/mobile/layout/DashboardLayout.vue'),
+        component: () => import('@/mobile/layout/DashboardLayout.vue'),
         meta: { requiresAuth: true },
         name: 'dashboard',
         children: [
             {
                 path: "test",
                 name: 'test',
-                component: () => import("@/src/mobile/pages/employees/Dashboard.vue"),
+                component: () => import("@/mobile/pages/employees/Dashboard.vue"),
             }
         ],
     },

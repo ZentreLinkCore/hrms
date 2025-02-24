@@ -137,5 +137,5 @@
 </template>
 
 <script setup>
-import ContentHeader from '@/src/components/ContentHeader.vue';
+import ContentHeader from '@/web/components/ContentHeader.vue';
 </script>

@@ -725,7 +725,7 @@ import dayGridPlugin from "@fullcalendar/daygrid";
 import timeGridPlugin from "@fullcalendar/timegrid";
 import listPlugin from "@fullcalendar/list";
 import interactionPlugin from "@fullcalendar/interaction";
-import SmallSpinner from "@/src/components/Preloader/SmallSpinner.vue";
+import SmallSpinner from "@/web/components/Preloader/SmallSpinner.vue";
 import { useToast } from "primevue/usetoast";
 import { format, parseISO } from 'date-fns';
 

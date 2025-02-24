@@ -7,7 +7,7 @@
               <a class="nobleui-logo d-block" style="font-size: 40px;">SU<span>Builders</span></a>
             </div>
             <div class="button-container">
-              <img src="@/src/mobile/assets/image/img2.png">
+              <img src="@/mobile/assets/image/img2.png">
               <router-view></router-view>
             </div>
           </div>
