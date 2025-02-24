@@ -19,356 +19,155 @@
                         <span class="link-title">Dashboard</span>
                     </router-link>
                 </li>
-                <li class="nav-item nav-category">Payroll Access</li>
-                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/payroll/payroll-process/') }">
-                    <a class="nav-link" data-bs-toggle="collapse" href="#payrollProcess" role="button"
-                        aria-expanded="false" aria-controls="payrollProcess">
+                <li class="nav-item nav-category">Payroll Processing</li>
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/payroll/pprocess/regular-cycle') }">
+                    <router-link class="nav-link" to="/payroll/pprocess/regular-cycle">
                         <i class="link-icon" data-feather="refresh-ccw"></i>
-                        <span class="link-title">Regular Process</span>
-                        <i class="link-arrow" data-feather="chevron-down"></i>
-                    </a>
-                    <div class="collapse" id="payrollProcess">
-                        <ul class="nav sub-menu">
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/payroll-process/payroll-processing">
-                                    <span class="link-title1">Payroll Processing</span>
-                                </router-link>
-                            </li>
-                        </ul>
-                    </div>
+                        <span class="link-title">Regular Cycle</span>
+                    </router-link>
                 </li>
-                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/payroll/special-process/') }">
-                    <a class="nav-link" data-bs-toggle="collapse" href="#specialProcess" role="button"
-                        aria-expanded="false" aria-controls="specialProcess">
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/payroll/pprocess/special-pay') }">
+                    <router-link class="nav-link" to="/payroll/pprocess/special-pay">
                         <i class="link-icon" data-feather="repeat"></i>
-                        <span class="link-title">Special Process</span>
-                        <i class="link-arrow" data-feather="chevron-down"></i>
-                    </a>
-                    <div class="collapse" id="specialProcess">
-                        <ul class="nav sub-menu">
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/special-process/finalpay-processing">
-                                    <span class="link-title1">Final Pay Processing</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/special-process/13thmonth-processing">
-                                    <span class="link-title1">13th Month Processing</span>
-                                </router-link>
-                            </li>
-                        </ul>
-                    </div>
+                        <span class="link-title">Special Pay</span>
+                    </router-link>
                 </li>
-                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/payroll/offcycle-process/') }">
-                    <a class="nav-link" data-bs-toggle="collapse" href="#offCycle" role="button"
-                        aria-expanded="false" aria-controls="offCycle">
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/payroll/pprocess/thirteen-month') }">
+                    <router-link class="nav-link" to="/payroll/pprocess/thirteen-month">
+                        <i class="link-icon" data-feather="calendar"></i>
+                        <span class="link-title">13th Month Pay</span>
+                    </router-link>
+                </li>
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/payroll/pprocess/offcycle') }">
+                    <router-link class="nav-link" to="/payroll/pprocess/offcycle">
                         <i class="link-icon" data-feather="pocket"></i>
-                        <span class="link-title">Off Cycle Process</span>
-                        <i class="link-arrow" data-feather="chevron-down"></i>
-                    </a>
-                    <div class="collapse" id="offCycle">
-                        <ul class="nav sub-menu">
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/offcycle-process/retro-active-processing">
-                                    <span class="link-title1">Retro Active Processing</span>
-                                </router-link>
-                            </li>
-                        </ul>
-                    </div>
+                        <span class="link-title">Retro Active</span>
+                    </router-link>
                 </li>
-                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/payroll/yearend-process/') }">
-                    <a class="nav-link" data-bs-toggle="collapse" href="#yearEnd" role="button"
-                        aria-expanded="false" aria-controls="yearEnd">
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/payroll/pprocess/final-pay') }">
+                    <router-link class="nav-link" to="/payroll/pprocess/final-pay">
+                        <i class="link-icon" data-feather="arrow-down-circle"></i>
+                        <span class="link-title">Final Pay</span>
+                    </router-link>
+                </li>
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/payroll/pprocess/year-end') }">
+                    <router-link class="nav-link" to="/payroll/pprocess/year-end">
                         <i class="link-icon" data-feather="book-open"></i>
-                        <span class="link-title">Year End Process</span>
-                        <i class="link-arrow" data-feather="chevron-down"></i>
-                    </a>
-                    <div class="collapse" id="yearEnd">
-                        <ul class="nav sub-menu">
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/yearend-process/yearend-processing">
-                                    <span class="link-title1">Year End Processing</span>
-                                </router-link>
-                            </li>
-                        </ul>
-                    </div>
+                        <span class="link-title">Year End</span>
+                    </router-link>
                 </li>
-                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/payroll/payroll-entries/') }">
-                    <a class="nav-link" data-bs-toggle="collapse" href="#payrollEntries" role="button"
-                        aria-expanded="false" aria-controls="payrollEntries">
-                        <i class="link-icon" data-feather="package"></i>
+                <li class="nav-item nav-category">Entries</li>
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/payroll/pay-entries/entries') }">
+                    <router-link class="nav-link" to="/payroll/pay-entries/entries">
+                        <i class="link-icon" data-feather="copy"></i>
                         <span class="link-title">Payroll Entries</span>
-                        <i class="link-arrow" data-feather="chevron-down"></i>
-                    </a>
-                    <div class="collapse" id="payrollEntries">
-                        <ul class="nav sub-menu">
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/payroll-entries/timesheet-summary">
-                                    <span class="link-title1">Timesheet Summary</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/payroll-entries/batch-entry">
-                                    <span class="link-title1">Batch Entry</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/payroll-entries/recurring-entry">
-                                    <span class="link-title1">Recurring Entry</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/payroll-entries/service-charge">
-                                    <span class="link-title1">Service Charge</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/payroll-entries/bonuses">
-                                    <span class="link-title1">Bonuses</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/payroll-entries/loans">
-                                    <span class="link-title1">Employee Loans</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/payroll-entries/uploader">
-                                    <span class="link-title1">Data Uploader</span>
-                                </router-link>
-                            </li>
-                        </ul>
-                    </div>
+                    </router-link>
                 </li>
-                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/payroll/reports/') }">
-                    <a class="nav-link" data-bs-toggle="collapse" href="#payrollReports" role="button"
-                        aria-expanded="false" aria-controls="payrollReports">
-                        <i class="link-icon" data-feather="mail"></i>
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/payroll/pay-entries/uploader') }">
+                    <router-link class="nav-link" to="/payroll/pay-entries/uploader">
+                        <i class="link-icon" data-feather="file"></i>
+                        <span class="link-title">File Uploader</span>
+                    </router-link>
+                </li>
+                <li class="nav-item nav-category">Reports</li>
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/payroll/reports/tk-reports') }">
+                    <router-link class="nav-link" to="/payroll/reports/tk-reports">
+                        <i class="link-icon" data-feather="align-left"></i>
+                        <span class="link-title">Timekeeping Reports</span>
+                    </router-link>
+                </li>
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/payroll/reports/timesheet-adjustment') }">
+                    <router-link class="nav-link" to="/payroll/reports/timesheet-adjustment">
+                        <i class="link-icon" data-feather="check-square"></i>
+                        <span class="link-title">Timesheet Adjustment</span>
+                    </router-link>
+                </li>
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/payroll/reports/preports') }">
+                    <router-link class="nav-link" to="/payroll/reports/preports">
+                        <i class="link-icon" data-feather="database"></i>
                         <span class="link-title">Payroll Reports</span>
-                        <i class="link-arrow" data-feather="chevron-down"></i>
-                    </a>
-                    <div class="collapse" id="payrollReports">
-                        <ul class="nav sub-menu">
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/reports/payroll-register">
-                                    <span class="link-title1">Payroll Register</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/reports/payroll-summary">
-                                    <span class="link-title1">Payroll Summary</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/reports/payslip">
-                                    <span class="link-title1">Payslip</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/reports/yeartodate">
-                                    <span class="link-title1">Year to Date</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/reports/pro-rate13th">
-                                    <span class="link-title1">13th Month Pro Rated</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/reports/leave-usage">
-                                    <span class="link-title1">Leave Usage</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/reports/overtime-summary">
-                                    <span class="link-title1">Overtime Summary</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/reports/nidgth-diff-summary">
-                                    <span class="link-title1">Night Differential Summary</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/reports/absences-summary">
-                                    <span class="link-title1">Absences Summary</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/reports/late-summary">
-                                    <span class="link-title1">Late/Tardines Summary</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/reports/undertime-summary">
-                                    <span class="link-title1">Undertime Summary</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/reports/cs-adj-summary">
-                                    <span class="link-title1">Change Shift Adjustment</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/reports/logsheet-adj-summary">
-                                    <span class="link-title1">Logsheet Adjustment</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/reports/overtime-adj-summary">
-                                    <span class="link-title1">Overtime Adjustment</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/reports/obtrip-adj-summary">
-                                    <span class="link-title1">OB Trip Adjustment</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/reports/leave-adj-summary">
-                                    <span class="link-title1">Leave Adjustment</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/reports/leave-adj-summary">
-                                    <span class="link-title1">Transaction Logs</span>
-                                </router-link>
-                            </li>
-                        </ul>
-                    </div>
+                    </router-link>
                 </li>
-                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/payroll/prooflist-reports/') }">
-                    <a class="nav-link" data-bs-toggle="collapse" href="#prooflist" role="button"
-                        aria-expanded="false" aria-controls="prooflist">
-                        <i class="link-icon" data-feather="paperclip"></i>
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/payroll/reports/prooflist') }">
+                    <router-link class="nav-link" to="/payroll/reports/prooflist">
+                        <i class="link-icon" data-feather="list"></i>
                         <span class="link-title">Prooflist</span>
-                        <i class="link-arrow" data-feather="chevron-down"></i>
-                    </a>
-                    <div class="collapse" id="prooflist">
-                        <ul class="nav sub-menu">
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/prooflist-reports/deduction-details">
-                                    <span class="link-title1">Deduction Details</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/prooflist-reports/loan-details">
-                                    <span class="link-title1">Loan Deduction Details</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/prooflist-reports/taxable-details">
-                                    <span class="link-title1">Taxable Income Details</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/prooflist-reports/npntaxable-details">
-                                    <span class="link-title1">Non-taxable Income Details</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/prooflist-reports/transaction-details">
-                                    <span class="link-title1">Transaction Details</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/prooflist-reports/overtime-details">
-                                    <span class="link-title1">Overtime Details</span>
-                                </router-link>
-                            </li>
-                        </ul>
-                    </div>
+                    </router-link>
                 </li>
-                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/payroll/government-routines/') }">
-                    <a class="nav-link" data-bs-toggle="collapse" href="#govRoutines" role="button"
-                        aria-expanded="false" aria-controls="govRoutines">
-                        <i class="link-icon" data-feather="pie-chart"></i>
-                        <span class="link-title">Government Routines</span>
-                        <i class="link-arrow" data-feather="chevron-down"></i>
-                    </a>
-                    <div class="collapse" id="govRoutines">
-                        <ul class="nav sub-menu">
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/government-routines/sss">
-                                    <span class="link-title1">SSS</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/government-routines/philhealth">
-                                    <span class="link-title1">PhilHealth</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/government-routines/pagibig">
-                                    <span class="link-title1">Pag-ibig</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/government-routines/bir">
-                                    <span class="link-title1">BIR</span>
-                                </router-link>
-                            </li>
-                        </ul>
-                    </div>
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/payroll/reports/transaction-logs') }">
+                    <router-link class="nav-link" to="/payroll/reports/transaction-logs">
+                        <i class="link-icon" data-feather="cast"></i>
+                        <span class="link-title">Transaction Logs</span>
+                    </router-link>
                 </li>
-                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/payroll/maintenance/') }">
-                    <a class="nav-link" data-bs-toggle="collapse" href="#maintenance" role="button"
-                        aria-expanded="false" aria-controls="maintenance">
-                        <i class="link-icon" data-feather="tool"></i>
-                        <span class="link-title">Payroll Maintenance</span>
-                        <i class="link-arrow" data-feather="chevron-down"></i>
-                    </a>
-                    <div class="collapse" id="maintenance">
-                        <ul class="nav sub-menu">
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/maintenance/payroll-periods">
-                                    <span class="link-title1">Payroll Periods</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/maintenance/bank-setup">
-                                    <span class="link-title1">Bank Setup</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/maintenance/loan-types">
-                                    <span class="link-title1">Loan Types</span>
-                                </router-link>
-                            </li>
-                        </ul>
-                    </div>
+                <li class="nav-item nav-category">Government Routines</li>
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/payroll/gov-routines/sss') }">
+                    <router-link class="nav-link" to="/payroll/gov-routines/sss">
+                        <i class="link-icon" data-feather="check"></i>
+                        <span class="link-title">SSS</span>
+                    </router-link>
                 </li>
-                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/payroll/lookup-values/') }">
-                    <a class="nav-link" data-bs-toggle="collapse" href="#lookupValues" role="button"
-                        aria-expanded="false" aria-controls="lookupValues">
-                        <i class="link-icon" data-feather="search"></i>
-                        <span class="link-title">Lookup Values</span>
-                        <i class="link-arrow" data-feather="chevron-down"></i>
-                    </a>
-                    <div class="collapse" id="lookupValues">
-                        <ul class="nav sub-menu">
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/lookup-values/payroll-groups">
-                                    <span class="link-title1">Payroll Groups</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/lookup-values/transaction-class">
-                                    <span class="link-title1">Transaction Class</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/lookup-values/transaction-types">
-                                    <span class="link-title1">Transaction Types</span>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/payroll/lookup-values/chart-of-accounts">
-                                    <span class="link-title1">Chart of Accounts</span>
-                                </router-link>
-                            </li>
-                        </ul>
-                    </div>
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/payroll/gov-routines/philhealth') }">
+                    <router-link class="nav-link" to="/payroll/gov-routines/philhealth">
+                        <i class="link-icon" data-feather="check"></i>
+                        <span class="link-title">Philhealth</span>
+                    </router-link>
+                </li>
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/payroll/gov-routines/pagibig') }">
+                    <router-link class="nav-link" to="/payroll/gov-routines/pagibig">
+                        <i class="link-icon" data-feather="check"></i>
+                        <span class="link-title">Pagibibg</span>
+                    </router-link>
+                </li>
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/payroll/gov-routines/bir') }">
+                    <router-link class="nav-link" to="/payroll/gov-routines/bir">
+                        <i class="link-icon" data-feather="check"></i>
+                        <span class="link-title">BIR</span>
+                    </router-link>
+                </li>
+                <li class="nav-item nav-category">Maintenance</li>
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/payroll/maintenance/payroll-periods') }">
+                    <router-link class="nav-link" to="/payroll/maintenance/payroll-periods">
+                        <i class="link-icon" data-feather="bar-chart-2"></i>
+                        <span class="link-title">Payroll Periods</span>
+                    </router-link>
+                </li>
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/payroll/maintenance/pay-group') }">
+                    <router-link class="nav-link" to="/payroll/maintenance/pay-group">
+                        <i class="link-icon" data-feather="chrome"></i>
+                        <span class="link-title">Payroll Groups</span>
+                    </router-link>
+                </li>
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/payroll/maintenance/bank-setup') }">
+                    <router-link class="nav-link" to="/payroll/maintenance/bank-setup">
+                        <i class="link-icon" data-feather="briefcase"></i>
+                        <span class="link-title">Bank Setup</span>
+                    </router-link>
+                </li>
+                <li class="nav-item nav-category">Account Classification</li>
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/payroll/acc-classification/loan-types') }">
+                    <router-link class="nav-link" to="/payroll/acc-classification/loan-types">
+                        <i class="link-icon" data-feather="file-minus"></i>
+                        <span class="link-title">Loan Types</span>
+                    </router-link>
+                </li>
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/payroll/acc-classification/transaction-class') }">
+                    <router-link class="nav-link" to="/payroll/acc-classification/transaction-class">
+                        <i class="link-icon" data-feather="folder"></i>
+                        <span class="link-title">Transaction Class</span>
+                    </router-link>
+                </li>
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/payroll/acc-classification/transaction-type') }">
+                    <router-link class="nav-link" to="/payroll/acc-classification/transaction-type">
+                        <i class="link-icon" data-feather="bookmark"></i>
+                        <span class="link-title">Transaction Types</span>
+                    </router-link>
+                </li>
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/payroll/acc-classification/chart-of-account') }">
+                    <router-link class="nav-link" to="/payroll/acc-classification/chart-of-account">
+                        <i class="link-icon" data-feather="align-center"></i>
+                        <span class="link-title">Accounting & ERP</span>
+                    </router-link>
                 </li>
             </ul>
         </div>
