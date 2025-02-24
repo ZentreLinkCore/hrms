@@ -18,8 +18,9 @@
 </template>
 
 <script setup>
-import { reactive, ref, onMounted } from "vue"
-import store from '@/app/store'
+import { reactive, ref, onMounted } from "vue";
+import store from '@/app/store';
+import { getStoredTheme, setTheme } from '@/web/utils/theme';
 
 const user = reactive({});
 
@@ -28,22 +29,12 @@ const reloadPage = () => {
 };
 
 const isDarkTheme = ref(false);
-const getStoredTheme = () => localStorage.getItem('theme');
-const setTheme = (theme) => {
-	document.documentElement.setAttribute('data-bs-theme', theme);
-};
 
 onMounted(async () => {
-	// set theme
 	const storedTheme = getStoredTheme();
-	if (storedTheme) {
-		isDarkTheme.value = storedTheme === 'dark';
-		setTheme(storedTheme);
-	} else {
-		const preferredTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-		isDarkTheme.value = preferredTheme === 'dark';
-		setTheme(preferredTheme);
-	}
+    const preferredTheme = storedTheme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    isDarkTheme.value = preferredTheme === 'dark';
+    setTheme(preferredTheme);
 
 	// authorization
 	const res = await store.dispatch("user");

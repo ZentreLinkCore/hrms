@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\AccountJob;
 use App\Models\Account;
+use App\Models\AccountJob;
+use App\Models\Fingerprint;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -75,11 +76,18 @@ class AuthController extends Controller
         }else{
             $account = Account::where('email', $request->email)->first();
             
+            $fingerprint = Fingerprint::checkFingerprint($account->id);
+            
             if(!$account || !Hash::check($request->password, $account->password)) {
                 return response()->json([
                     'status'=>401,
                     'message'=>'Invalid Credentials',
                 ], 401);
+            }else if($this->isFingerprintNotRegistered($fingerprint)){
+                return response()->json([
+                    'message' => $this->getFingerprintMessage($fingerprint),
+                    'biometric' => false
+                ]);
             }else{
                 $token = $account->createToken($account->email.'_Token')->plainTextToken;
 
@@ -106,5 +114,19 @@ class AuthController extends Controller
     private function getLastEmpid(){
         $lastEmpid = Account::max('empid');
         return $lastEmpid;
+    }
+    
+    private function isFingerprintNotRegistered($fingerprint)
+    {
+        return empty($fingerprint->finger_left) || empty($fingerprint->finger_right);
+    }
+
+    private function getFingerprintMessage($fingerprint)
+    {
+        if (empty($fingerprint->finger_left) && empty($fingerprint->finger_right)) {
+            return 'Please register your fingerprints';
+        }
+
+        return empty($fingerprint->finger_left) ? 'Left Hand fingerprint is not yet registered' : 'Right Hand fingerprint is not yet registered';
     }
 }

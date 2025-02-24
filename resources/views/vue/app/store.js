@@ -34,38 +34,36 @@ const store = createStore({
         
         async login(context, signin) {
             await this.dispatch("getToken");
-            await axios.post("api/login", signin).then((res) => { 
-                if (res.status === 200) {
-                    const access = {
-                        token: res.data.token,
-                        role: res.data.role,
-                    };
-                    localStorage.setItem("access", JSON.stringify(access));
-                    context.commit("authenticate", access);
-                    
-                    let routeName = '';
-                    if (res.data.role === 2) {
-                        routeName = 'manager_dashboard';
-                    } else if (res.data.role === 3) {
-                        routeName = 'employee_dashboard';
-                    } else if (res.data.role === 4) {
-                        routeName = 'hr_dashboard';
-                    } else if (res.data.role === 5) {
-                        routeName = 'timekeeping_dashboard';
-                    } else if (res.data.role === 6) {
-                        routeName = 'payroll_dashboard';
-                    } else if (res.data.role === 1 || res.data.role === 7) {
-                        routeName = 'admin_dashboard';
-                    }
-                    
-                    window.location.href = router.resolve({ name: routeName }).href;
+            const res = await axios.post("api/login", signin); 
+            if (res.status === 200) {
+                const access = {
+                    token: res.data.token,
+                    role: res.data.role,
+                };
+                localStorage.setItem("access", JSON.stringify(access));
+                context.commit("authenticate", access);
+
+                if(typeof res.data.biometric !== 'undefined' && res.data.biometric === false) {
+                    return res.data;
                 }
-            }, function(error){
-                swal.fire({
-                    icon: "error",
-                    title: error.original.response.data.message,
-                });
-            });
+                
+                let routeName = '';
+                if (res.data.role === 2) {
+                    routeName = 'manager_dashboard';
+                } else if (res.data.role === 3) {
+                    routeName = 'employee_dashboard';
+                } else if (res.data.role === 4) {
+                    routeName = 'hr_dashboard';
+                } else if (res.data.role === 5) {
+                    routeName = 'timekeeping_dashboard';
+                } else if (res.data.role === 6) {
+                    routeName = 'payroll_dashboard';
+                } else if (res.data.role === 1 || res.data.role === 7) {
+                    routeName = 'admin_dashboard';
+                }
+                
+                window.location.href = router.resolve({ name: routeName }).href;
+            }
         },
         async register(context, signup) {
             await this.dispatch("getToken");

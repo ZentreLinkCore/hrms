@@ -70,6 +70,8 @@
 <script setup>
 import { ref, reactive } from 'vue'
 import store from '@/app/store'
+import { alertController } from '@ionic/vue';
+import router from '@/mobile/router/routes'
 
 const passwordVisible = ref(false);
 
@@ -115,8 +117,25 @@ function clearError(field) {
 
 const onSubmit = async () => {
     if (validate()) {
-        console.log(form);
-        await store.dispatch("login", form);
+        const res = await store.dispatch("login", form);
+        console.log(res);
+
+        if(res.biometric === false){
+            const alert = await alertController.create({
+                header: "Warning",
+                message: res.message,
+                buttons: [
+                    {
+                        text: 'Register Fingerprint',
+                        handler: () => {
+                            router.push({ name: 'fingerprint' });
+                        }
+                    }
+                ],
+            });
+
+            await alert.present();
+        }
     }else{
         swal.fire({
             icon: "error",

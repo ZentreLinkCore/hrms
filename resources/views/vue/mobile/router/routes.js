@@ -30,6 +30,11 @@ const routes = [
             }
         ],
     },
+    {
+        path: "/fingerprint-registration",
+        name: 'fingerprint',
+        component: () => import("@/mobile/layout/FingerPrint.vue"),
+    }
 ];
 
 const router = createRouter({
