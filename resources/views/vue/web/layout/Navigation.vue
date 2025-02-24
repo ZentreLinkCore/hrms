@@ -277,7 +277,7 @@
 
 <script setup>
 import { computed } from 'vue';
-import ThemeSwitcher from '@/src/components/ThemeSwitcher.vue';
+import ThemeSwitcher from '@/web/components/ThemeSwitcher.vue';
 
 const props = defineProps({
     user: Object
