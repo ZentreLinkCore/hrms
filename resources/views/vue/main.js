@@ -10,6 +10,7 @@ import Spinner from "@/web/components/Preloader/Spinner.vue";
 import Loading from "@/web/components/Preloader/Loading.vue";
 import validate from '@/web/directives/validate.js';
 import PrimeVue from 'primevue/config';
+import ToastService from "primevue/toastservice";
 import Aura from '@primevue/themes/aura';
 import DatePicker from 'vue-datepicker-next';
 import makeDraggable from '@/web/utils/draggable.js';
@@ -67,6 +68,7 @@ const loadApp = async () => {
     app.use(router);
     app.use(IonicVue);
     app.use(store);
+    app.use(ToastService);
     app.mount('#app');
 }
 
