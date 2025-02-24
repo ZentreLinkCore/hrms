@@ -35,6 +35,7 @@
     "@fullcalendar/list": "^6.1.15",
     "@fullcalendar/timegrid": "^6.1.15",
     "@fullcalendar/vue3": "^6.1.15",
+    "@ionic/vue": "^8.4.3",
     "@mdi/font": "^7.4.47",
     "@mui/material": "^6.1.2",
     "@primevue/themes": "^4.1.1",

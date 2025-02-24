@@ -1,0 +1,23 @@
+.header-wrapper {
+    display: flex;
+    align-items: center;
+    padding: 40px 20px;
+    height: 50px;
+}
+
+.arrow-icon {
+    margin-right: 10px;
+    cursor: pointer;
+    color: var(--bs-body-color);
+}
+
+.logo-mini {
+    margin-left: auto;
+}
+
+.button-content {
+    padding: 25px;
+    background-color: #0c1427;
+    border-top-left-radius: 30px;
+    border-top-right-radius: 30px;
+}
