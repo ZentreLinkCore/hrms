@@ -43,8 +43,8 @@ const store = createStore({
                 localStorage.setItem("access", JSON.stringify(access));
                 context.commit("authenticate", access);
 
-                if(typeof res.data.biometric !== 'undefined' && res.data.biometric === false) {
-                    return res.data;
+                if(typeof res.data.fingerprint.biometric !== 'undefined' && res.data.fingerprint.biometric === false) {
+                    return res.data.fingerprint;
                 }
                 
                 let routeName = '';
@@ -92,6 +92,10 @@ const store = createStore({
         async portalAccess(context) {            
             const res = await axios.get('api/portalAccess');
             context.commit("checkAccess", res.data.roles);
+            return res.data;
+        },
+        async fingerprint(context) {            
+            const res = await axios.get('api/fingerprint');
             return res.data;
         },
     },

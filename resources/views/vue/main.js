@@ -17,7 +17,9 @@ import makeDraggable from '@/web/utils/draggable.js';
 import { printContent } from '@/web/utils/print-content.js';
 import { IonicVue } from '@ionic/vue';
 
-const isMobile = () => window.innerWidth <= 768;
+const isMobile = () => {
+    return /Mobi|Android|iPad/i.test(navigator.userAgent);
+};
 
 const loadApp = async () => {
     let App, router;

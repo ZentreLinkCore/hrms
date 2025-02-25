@@ -1,1 +1,7 @@
-<template>testing</template>
+<template>
+    <routerView />
+</template>
+
+<script setup>
+
+</script>

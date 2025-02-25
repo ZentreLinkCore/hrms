@@ -83,12 +83,16 @@ class AuthController extends Controller
                     'status'=>401,
                     'message'=>'Invalid Credentials',
                 ], 401);
-            }else if($this->isFingerprintNotRegistered($fingerprint)){
-                return response()->json([
-                    'message' => $this->getFingerprintMessage($fingerprint),
-                    'biometric' => false
-                ]);
             }else{
+                $fingerprint = array();
+                
+                if($this->isFingerprintNotRegistered($fingerprint)){
+                    $fingerprint = array(
+                        'message' => $this->getFingerprintMessage($fingerprint),
+                        'biometric' => false
+                    );
+                }
+                
                 $token = $account->createToken($account->email.'_Token')->plainTextToken;
 
                 return response()->json([
@@ -96,6 +100,7 @@ class AuthController extends Controller
                     'email' => $account->email,
                     'token' => $token,
                     'role' => $account->role_access,
+                    'fingerprint' => $fingerprint,
                     'message' => 'Logged In Successfully',
                 ], 200);
             }

@@ -39,6 +39,7 @@
     "@mdi/font": "^7.4.47",
     "@mui/material": "^6.1.2",
     "@primevue/themes": "^4.1.1",
+    "boxicons": "^2.1.4",
     "date-fns": "^4.1.0",
     "feather-icons": "^4.29.2",
     "flatpickr": "^4.6.13",

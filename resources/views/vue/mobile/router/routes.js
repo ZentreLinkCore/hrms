@@ -1,10 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router';
+import store from '@/app/store';
+import { getFromCache, saveToCache } from "@/app/cache";
 
 const routes = [
-    {
-        path: "/",
-        redirect: "/login",
-    },
     {
         path: "/",
         component: () => import("@/mobile/layout/AuthLayout.vue"),
@@ -24,14 +22,22 @@ const routes = [
         name: 'dashboard',
         children: [
             {
-                path: "/admin/dashboard",
-                name: 'test',
-                component: () => import("@/mobile/pages/employees/Dashboard.vue"),
-            }
+                // admin access
+                path: '/',
+                meta: { roles: [1, 7], portal: 'adm_portal_access' },
+                children: [
+                    {
+                    path: 'admin/dashboard',
+                    name: 'admin_dashboard',
+                    component: () => import('@/mobile/pages/employees/Dashboard.vue'),
+                    }
+                ],
+            },
         ],
     },
     {
         path: "/fingerprint-registration",
+        meta: { requiresAuth: true },
         name: 'fingerprint',
         component: () => import("@/mobile/layout/FingerPrint.vue"),
     }
@@ -42,12 +48,34 @@ const router = createRouter({
     routes,
 });
 
-// router.beforeEach(async (to, from, next) => {
-//     if(to.path === '/login' && /Mobi|Android/i.test(navigator.userAgent)){
-//         return next('/mobile/login');
-//     };
+router.beforeEach(async (to, from, next) => {
+    const isAuthenticated = store.getters.isAuth;
+    const userRole = store.getters.role;
+
+    if (to.matched.some((record) => record.meta.requiresAuth)) {
+        if (!isAuthenticated) {
+            return next({ name: "login" });
+        }
+        if(!to.meta.roles.includes(userRole)){
+            const fingerprintKey = "fingerprint";
+            let fingerprint = getFromCache(fingerprintKey);
     
-//     return next()
-// });
+            if (!fingerprint) {
+                fingerprint = await store.dispatch("fingerprint");
+                saveToCache(fingerprintKey, fingerprint);
+            }
+    
+            if (fingerprint.access === false) {
+                return next({ name: 'fingerprint' });
+            }
+        }
+    }
+
+    if (to.matched.some(record => record.meta.isGuest) && isAuthenticated) {
+        return next({ name: 'admin_dashboard' });
+    }
+
+    return next();
+});
 
 export default router;
