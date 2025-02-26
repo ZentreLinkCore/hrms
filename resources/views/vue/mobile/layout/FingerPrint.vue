@@ -77,11 +77,14 @@
 import { ref, onMounted, onBeforeUnmount } from 'vue';
 import { getStoredTheme, setTheme } from '@/web/utils/theme';
 import store from '@/app/store';
+import FingerprintJS from "@fingerprintjs/fingerprintjs";
 
 const isDarkTheme = ref(false);
 const centerClass = ref('center');
 const body = ref(null);
 const fingerprint = ref(null);
+const fingerprintData = ref("");
+
 let timer, timerSuccess;
 
 function logout() {
@@ -104,10 +107,31 @@ const onSuccess = () => {
     }, 3000);
 };
 
-const onTouchstart = () => {
+const onTouchstart = async () => {
     fingerprint.value.classList.add('active');
     console.log('Scanning...');
-    timer = setTimeout(onSuccess, 2000);
+
+    timer = setTimeout(async () => {
+        const fp = await FingerprintJS.load();
+        const result = await fp.get();
+        fingerprintData.value = result.visitorId;
+
+        const params = {
+            fingerprint_data: fingerprintData.value
+        }
+
+        await axios.post("/api/fingerprint/register", params).then(() => {
+            onSuccess();
+        }).catch((error) => {
+            console.error("Error registering fingerprint", error);
+        });
+    }, 2000);
+
+    
+
+    const fp = await FingerprintJS.load();
+    const result = await fp.get();
+    fingerprintData.value = result.visitorId;
 };
 
 const onTouchEnd = () => {

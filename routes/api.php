@@ -1,42 +1,44 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\employee\ChangeShiftStatusController;
+use App\Http\Controllers\employee\LeaveStatusController;
+use App\Http\Controllers\employee\LogsheetStatusController;
+use App\Http\Controllers\employee\OBTripStatusController;
+use App\Http\Controllers\employee\OvertimeStatusController;
+use App\Http\Controllers\employee\TKApplicationController;
+use App\Http\Controllers\FingerprintController;
 use App\Http\Controllers\global\GlobalController;
+use App\Http\Controllers\hr\AwardsController;
 use App\Http\Controllers\hr\BirthdateController;
+use App\Http\Controllers\hr\BusinessUnitController;
+use App\Http\Controllers\hr\CompAndBenefitsController;
+use App\Http\Controllers\hr\CompanyProfileController;
 use App\Http\Controllers\hr\ContactController;
+use App\Http\Controllers\hr\DailyTemperatureController;
+use App\Http\Controllers\hr\DisciplinaryActionController;
+use App\Http\Controllers\hr\EducAttainController;
+use App\Http\Controllers\hr\EmpHistoryController;
 use App\Http\Controllers\hr\EmployeeController;
 use App\Http\Controllers\hr\ExamsTakenController;
 use App\Http\Controllers\hr\HiredDateController;
-use App\Http\Controllers\hr\UnitsController;
-use App\Http\Controllers\hr\CompAndBenefitsController;
-use App\Http\Controllers\hr\ResignedController;
-use App\Http\Controllers\hr\DailyTemperatureController;
-use App\Http\Controllers\hr\EducAttainController;
-use App\Http\Controllers\hr\EmpHistoryController;
 use App\Http\Controllers\hr\LicensesController;
-use App\Http\Controllers\hr\TrainingsController;
-use App\Http\Controllers\hr\DisciplinaryActionController;
-use App\Http\Controllers\hr\AwardsController;
-use App\Http\Controllers\hr\TranslogController;
-use App\Http\Controllers\hr\PreferencesController;
-use App\Http\Controllers\hr\StructureController;
-use App\Http\Controllers\hr\CompanyProfileController;
-use App\Http\Controllers\hr\BusinessUnitController;
+
 use App\Http\Controllers\hr\PositionController;
-use App\Http\Controllers\AccountController;
+use App\Http\Controllers\hr\PreferencesController;
+use App\Http\Controllers\hr\ResignedController;
+use App\Http\Controllers\hr\StructureController;
+use App\Http\Controllers\hr\TrainingsController;
+use App\Http\Controllers\hr\TranslogController;
 
-use App\Http\Controllers\employee\TKApplicationController;
-use App\Http\Controllers\employee\LogsheetStatusController;
-use App\Http\Controllers\employee\ChangeShiftStatusController;
-use App\Http\Controllers\employee\OvertimeStatusController;
-use App\Http\Controllers\employee\OBTripStatusController;
-use App\Http\Controllers\employee\LeaveStatusController;
-
+use App\Http\Controllers\hr\UnitsController;
 use App\Http\Controllers\payroll\ChartofAccountController;
-use App\Http\Controllers\payroll\SAPCodeController;
 
+use App\Http\Controllers\payroll\SAPCodeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+
 
 
 Route::post('/login', [AuthController::class, 'login']);
@@ -47,6 +49,9 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::get('/fingerprint', [GlobalController::class, 'fingerprint']);
     Route::get('/account', [AccountController::class, 'index']);
     Route::post('/logout', [AuthController::class, 'logout']);
+
+    Route::post('/fingerprint/register', [FingerprintController::class, 'store']);
+    Route::post('/fingerprint/verify', [FingerprintController::class, 'verify']);
     
     //Employee Controllers
     Route::prefix('employee')->group(function(){

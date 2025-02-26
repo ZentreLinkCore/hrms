@@ -14,11 +14,7 @@ return new class extends Migration
         Schema::create('fingerprints', function (Blueprint $table) {
             $table->id();
             $table->integer('idacct')->index('idx_fingerprints_idacct');
-            $table->string('thumb_finger');
-            $table->string('index_finger');
-            $table->string('middle_finger');
-            $table->string('ring_finger');
-            $table->string('pinky_finger');
+            $table->longText('fingerprint_data');
             $table->timestamps();
         });
     }

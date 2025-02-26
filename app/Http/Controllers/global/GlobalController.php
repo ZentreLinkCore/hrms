@@ -60,7 +60,7 @@ class GlobalController extends Controller
         $fingerprint = Fingerprint::where('idacct', Auth::id())->first();
 
         $fingerprint_access['access'] = false;
-        if (!empty($fingerprint->finger_left) && !empty($fingerprint->finger_right)) {
+        if (!empty($fingerprint->fingerprint_data)) {
             $fingerprint_access['access'] = true;
         };
 

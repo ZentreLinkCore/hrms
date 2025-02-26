@@ -124,17 +124,13 @@ class AuthController extends Controller
     
     private function isFingerprintNotRegistered($fingerprint)
     {
-        return empty($fingerprint->finger_left) || empty($fingerprint->finger_right);
+        return empty($fingerprint->fingerprint_data);
     }
 
     private function getFingerprintMessage($fingerprint)
     {   
-        
-        
-        if (empty($fingerprint['finger_left']) && empty($fingerprint['finger_right'])) {
-            return 'Please register your fingerprints';
+        if (empty($fingerprint['fingerprint_data'])) {
+            return 'Please register your fingerprint';
         }
-
-        return empty($fingerprint['finger_left']) ? 'Left Hand fingerprint is not yet registered' : 'Right Hand fingerprint is not yet registered';
     }
 }

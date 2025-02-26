@@ -13,8 +13,7 @@ class Fingerprint extends Model
     
     protected $fillable = [
         'idacct',
-        'finger_left',
-        'finger_right',
+        'fingerprint_data',
     ];
     
     public static function checkFingerprint($id) {
