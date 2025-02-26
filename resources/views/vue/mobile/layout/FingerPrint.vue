@@ -75,10 +75,10 @@
 
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from 'vue';
+import { getStoredTheme, setTheme } from '@/web/utils/theme';
 import store from '@/app/store';
-import { startAuthentication, startRegistration } from '@simplewebauthn/browser';
-import axios from 'axios';
 
+const isDarkTheme = ref(false);
 const centerClass = ref('center');
 const body = ref(null);
 const fingerprint = ref(null);
@@ -89,11 +89,17 @@ function logout() {
 }
 
 const onSuccess = () => {
+    body.value.removeEventListener('mousedown', onTouchstart);
+    body.value.removeEventListener('touchstart', onTouchstart);
+
     fingerprint.value.classList.remove('active');
     centerClass.value = 'center success';
 
     clearTimeout(timerSuccess);
+
     timerSuccess = setTimeout(() => {
+        body.value.addEventListener('mousedown', onTouchstart);
+        body.value.addEventListener('touchstart', onTouchstart);
         centerClass.value = 'center';
     }, 3000);
 };
@@ -101,7 +107,7 @@ const onSuccess = () => {
 const onTouchstart = () => {
     fingerprint.value.classList.add('active');
     console.log('Scanning...');
-    startWebAuthnAuthentication(); // Call WebAuthn when scanning starts
+    timer = setTimeout(onSuccess, 2000);
 };
 
 const onTouchEnd = () => {
@@ -109,48 +115,30 @@ const onTouchEnd = () => {
     clearTimeout(timer);
 };
 
-const startWebAuthnAuthentication = async () => {
-    try {
-        const options = await axios.post('/api/auth/webauthn/options',
-            {
-                headers: {
-                    Authorization: `Bearer 108|ViMim7zFQdPaE10EULfdwzAtFzFTq7scZ9HvHbs1f20362de`
-                }
-            }
-        );
-        
-        const response = await startAuthentication(options);
-        
-        console.log('WebAuthn response:', response);
-
-        // const verification = await axios.post('/api/auth/webauthn/verify');
-
-        // if (verification.success) {
-        //     console.log('Authentication successful!');
-        //     onSuccess();
-        // } else {
-        //     console.log('Authentication failed.');
-        // }
-    } catch (error) {
-        console.error('WebAuthn error:', error);
-    }
-};
-
-onMounted(async () => {
+onMounted(() => {
     body.value = document.querySelector('.center');
-    
-    const res = await store.dispatch("user");
 
-    body.value.addEventListener('mousedown', onTouchstart);
-    body.value.addEventListener('touchstart', onTouchstart);
-    body.value.addEventListener('mouseup', onTouchEnd);
-    body.value.addEventListener('touchend', onTouchEnd);
+    const handleStart = onTouchstart;
+    const handleEnd = onTouchEnd;
+
+    body.value.addEventListener('mousedown', handleStart);
+    body.value.addEventListener('touchstart', handleStart);
+    body.value.addEventListener('mouseup', handleEnd);
+    body.value.addEventListener('touchend', handleEnd);
+
+    const storedTheme = getStoredTheme();
+    const preferredTheme = storedTheme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    isDarkTheme.value = preferredTheme === 'dark';
+    setTheme(preferredTheme);
 });
 
 onBeforeUnmount(() => {
-    body.value.removeEventListener('mousedown', onTouchstart);
-    body.value.removeEventListener('touchstart', onTouchstart);
-    body.value.removeEventListener('mouseup', onTouchEnd);
-    body.value.removeEventListener('touchend', onTouchEnd);
+    const handleStart = onTouchstart;
+    const handleEnd = onTouchEnd;
+
+    body.value.removeEventListener('mousedown', handleStart);
+    body.value.removeEventListener('touchstart', handleStart);
+    body.value.removeEventListener('mouseup', handleEnd);
+    body.value.removeEventListener('touchend', handleEnd);
 });
 </script>
