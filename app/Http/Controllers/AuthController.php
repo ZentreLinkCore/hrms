@@ -76,7 +76,7 @@ class AuthController extends Controller
         }else{
             $account = Account::where('email', $request->email)->first();
             
-            $fingerprint = Fingerprint::checkFingerprint($account->id);
+            $fingerprint_detail = Fingerprint::checkFingerprint($account->id);
             
             if(!$account || !Hash::check($request->password, $account->password)) {
                 return response()->json([
@@ -84,11 +84,12 @@ class AuthController extends Controller
                     'message'=>'Invalid Credentials',
                 ], 401);
             }else{
-                $fingerprint = array();
+                $fp_query = $this->isFingerprintNotRegistered($fingerprint_detail);
                 
-                if($this->isFingerprintNotRegistered($fingerprint)){
+                $fingerprint = array();                
+                if($fp_query){
                     $fingerprint = array(
-                        'message' => $this->getFingerprintMessage($fingerprint),
+                        'message' => $this->getFingerprintMessage($fingerprint_detail),
                         'biometric' => false
                     );
                 }
@@ -127,11 +128,13 @@ class AuthController extends Controller
     }
 
     private function getFingerprintMessage($fingerprint)
-    {
-        if (empty($fingerprint->finger_left) && empty($fingerprint->finger_right)) {
+    {   
+        
+        
+        if (empty($fingerprint['finger_left']) && empty($fingerprint['finger_right'])) {
             return 'Please register your fingerprints';
         }
 
-        return empty($fingerprint->finger_left) ? 'Left Hand fingerprint is not yet registered' : 'Right Hand fingerprint is not yet registered';
+        return empty($fingerprint['finger_left']) ? 'Left Hand fingerprint is not yet registered' : 'Right Hand fingerprint is not yet registered';
     }
 }
