@@ -1,5 +1,8 @@
 {
   "appId": "com.root",
   "appName": "root",
-  "webDir": "dist"
+  "webDir": "dist",
+  "plugins": {
+    "FingerprintAIO": {}
+  }
 }
