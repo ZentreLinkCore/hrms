@@ -15,7 +15,6 @@ import Aura from '@primevue/themes/aura';
 import DatePicker from 'vue-datepicker-next';
 import makeDraggable from '@/web/utils/draggable.js';
 import { printContent } from '@/web/utils/print-content.js';
-import { IonicVue } from '@ionic/vue';
 
 const isMobile = () => {
     return /Mobi|Android|iPad/i.test(navigator.userAgent);
@@ -68,7 +67,6 @@ const loadApp = async () => {
     });
     
     app.use(router);
-    app.use(IonicVue);
     app.use(store);
     app.use(ToastService);
     app.mount('#app');
