@@ -1201,10 +1201,27 @@ const showApplication = (type) => {
 
     if(type === 'aa'){
         selectedApplication.value = 'aa';
-        $('#attendanceAdjustmentModal').modal('show');
         $('#applicationModal').modal('hide');
         if (fileInput.value) fileInput.value.value = '';
         selectedFile.value = null;
+        
+        const params = {
+            'date' : selectedDate.value,
+            'type' : 'aa',
+        }
+
+        axios.post("api/employee/checkExistingLogs", params).then((res) => {
+            if(res.data.status){
+                toast.add({ 
+                    severity: 'warn', 
+                    summary: 'Warning', 
+                    detail: res.data.message, 
+                    life: 3000 
+                });
+            }else{
+                $('#attendanceAdjustmentModal').modal('show');
+            }
+        });
     }
 
     if(type === 'ot'){
@@ -1225,6 +1242,7 @@ const showApplication = (type) => {
         
         const params = {
             'date' : selectedDate.value,
+            'type' : 'ot',
         }
         
         $('#applicationModal').modal('hide');
