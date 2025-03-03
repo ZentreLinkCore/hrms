@@ -24,6 +24,6 @@ class AppAdjustment extends Model
     public static function checkApproved($date, $idacct){
         $approved = self::whereRaw("idacct = '".$idacct."' AND date = '".$date['startDate']."' AND status = 1")->first();
         
-        return $approved;
+        return $approved ?? null;
     }
 }

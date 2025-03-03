@@ -148,7 +148,7 @@ class TKApplicationController extends Controller
         
                 if ($exists) {
                     return response()->json([
-                        'message' => 'Attendance Adjustment on this date already exists',
+                        'message' => 'Cannot file an Attendance Adjustment. Please Cancel the pending request to file new request.',
                     ], 409);
                 }
             }
@@ -688,8 +688,11 @@ class TKApplicationController extends Controller
         
         if(isset($checkAAFileApprove) && $checkAAFileApprove ){
             if($request['type'] == 'ot'){
-                return response()->json(true);
+                return response()->json([
+                    'status' => false,
+                ]);
             }
+            
             if($request['type'] == 'aa'){
                 return response()->json([
                     'status' => true,
@@ -698,17 +701,39 @@ class TKApplicationController extends Controller
             };            
         }else if((isset($checkTimelogs) && $checkTimelogs)){
             if($request['type'] == 'ot'){
-                return response()->json(true);
+                if(isset($checkTimelogs['timelogs']) && $checkTimelogs['timelogs']){
+                    return response()->json([
+                        'status' => true,
+                        'message' => 'Incomplete / No Logs',
+                    ]);
+
+                }
+
+                if(isset($checkTimelogs['plahrs']) && $checkTimelogs['plahrs']){
+                    return response()->json([
+                        'status' => true,
+                        'message' => 'Cannot Procceed to file OT. Plan Hrs is 0',
+                    ]);
+                }
             }
             
             if($request['type'] == 'aa'){
                 return response()->json([
-                    'status' => $checkTimelogs,
+                    'status' => $checkTimelogs['timelogs'],
                     'message' => 'Cannot Procceed with complete logs',
                 ]);
             }
         }else{
-            return response()->json(false);
+            if($request['type'] == 'ot'){
+                return response()->json([
+                    'status' => true,
+                    'message' => 'Incomplete / No Logs',
+                ]);
+            }
+
+            // return response()->json([
+            //     'status' => false,
+            // ]);
         }
     }
 
