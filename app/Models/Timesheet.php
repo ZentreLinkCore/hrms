@@ -51,24 +51,32 @@ class Timesheet extends Model
             ->where('timesheet.idacct', $idacct)->where('timesheet.date', $date['startDate'])
             ->first();
         
-        if($type === 'aa'){
-            $logs = (isset($timelogs['timein']) && $timelogs['timein']) && 
-                (isset($timelogs['timeout']) && $timelogs['timeout']) ? true : false;
-        }
-        
-        if($type === 'ot'){
-            $plannedTime = strtotime($timelogs['timeout']);
-            $actualTime = strtotime($timelogs['ftime']);
-            
-            $overtimeSeconds = $plannedTime - $actualTime;
-            $overtimeHours = (int)($overtimeSeconds / 3600);
-            
-            if($overtimeHours > 0){
-                $logs = true;
-            }else{
-                $logs = false;
+        $logs = [];
+        if($timelogs){
+
+            if($type === 'aa'){
+                $logs['timelogs'] = !empty($timelogs['timein']) && !empty($timelogs['timeout']) ? true : false;
             }
-        };
+
+            if($type === 'ot'){
+                $logs['timelogs'] = empty($timelogs['timein']) || empty($timelogs['timeout']) ? true : false;
+                
+                if((isset($timelogs['timeout']) && $timelogs['timeout'])){
+                    $plannedTime = strtotime($timelogs['timeout']);
+                    $actualTime = strtotime($timelogs['ftime']);
+                    
+                    $overtimeSeconds = $plannedTime - $actualTime;
+                    $overtimeHours = (int)($overtimeSeconds / 3600);
+                    
+                    if($overtimeHours == 0){
+                        $logs['plahrs'] = true;
+                    }else{
+                        $logs['plahrs'] = false;
+                    }
+                };
+
+            }
+        }
                     
         return $logs;
     }

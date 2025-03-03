@@ -1247,15 +1247,15 @@ const showApplication = (type) => {
         
         $('#applicationModal').modal('hide');
         axios.post("api/employee/checkExistingLogs", params).then((res) => {
-            if(res.data){
-                $('#overtimeModal').modal('show');
-            }else{
+            if(res.data.status){
                 toast.add({ 
                     severity: 'warn', 
                     summary: 'Warning', 
-                    detail: 'Incomplete / No Logs', 
+                    detail: res.data.message, 
                     life: 3000 
                 });
+            }else{
+                $('#overtimeModal').modal('show');
             }
         });
     }
