@@ -13,137 +13,449 @@
         </nav>
         <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#sidebarModal">Test</button>        
         <div class="modal fade" id="sidebarModal" tabindex="-1">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content">
-                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+            <div class="modal-dialog modal-dialog-centered" style="max-width: 700px;">
+                <div class="modal-content" style="border: none;">
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close" style="color:var(--bs-body-color); background: var(--bs-body-bg); border: none;">
                         <span aria-hidden="true">×</span>
                     </button>
-                    <div class="row inbox-wrapper">
-                        <div class="col-lg-12">
-                            <div class="card">
-                                <div class="card-body card-body-tk">
-                                    <div class="row">
-                                        <div class="col-lg-4 col-xxl-4 border-end-lg">
-                                            <div class="aside-content">
-                                                <div class="d-flex align-items-center justify-content-between">
-                                                    <button class="navbar-toggle btn btn-icon border d-block d-lg-none"
-                                                        data-bs-target=".email-aside-nav" data-bs-toggle="collapse" type="button">
-                                                        <span class="icon"><i data-feather="chevron-down"></i></span>
-                                                    </button>
-                                                    <div class="order-first">
-                                                        <h4>Application</h4>
-                                                    </div>
-                                                </div>
-                                                <div class="my-3 email-aside-nav collapse">
-                                                    <ul class="nav flex-column">
-                                                        <li class="nav-item">
-                                                            <a class="nav-link nav-link-tk d-flex align-items-center" href="../email/inbox.html">
-                                                                <i class="mdi mdi-account-sync icon-lg me-2"></i>
-                                                                Change Shift
-                                                                <!-- <span class="badge bg-danger fw-bolder ms-auto">2</span> -->
-                                                            </a>
-                                                        </li>
-                                                        <li class="nav-item">
-                                                            <a class="nav-link nav-link-tk d-flex align-items-center" href="#">
-                                                                <i class="mdi mdi-account-check icon-lg me-2"></i>
-                                                                Missed Logs
-                                                            </a>
-                                                        </li>
-                                                        <li class="nav-item">
-                                                            <a class="nav-link nav-link-tk d-flex align-items-center" href="#">
-                                                                <i class="mdi mdi-clock-plus icon-lg me-2"></i>
-                                                                Overtime
-                                                                <!-- <span class="badge bg-secondary fw-bolder ms-auto">4</span> -->
-                                                            </a>
-                                                        </li>
-                                                        <li class="nav-item">
-                                                            <a class="nav-link nav-link-tk d-flex align-items-center" href="#">
-                                                                <i class="mdi mdi-airplane-clock icon-lg me-2"></i>
-                                                                OBT
-                                                            </a>
-                                                        </li>
-                                                        <li class="nav-item active">
-                                                            <a class="nav-link nav-link-tk d-flex align-items-center" href="#">
-                                                                <i class="mdi mdi-layers-plus icon-lg me-2"></i>
-                                                                Leaves
-                                                            </a>
-                                                        </li>
-                                                    </ul>
-                                                </div>
-                                            </div>
+                    <div class="row inbox-wrapper row-tk">
+                        <div class="col-lg-3 col-xxl-3 border-end-lg p-3">
+                            <div class="aside-content">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <button class="navbar-toggle btn btn-icon border d-block d-lg-none"
+                                        data-bs-target=".email-aside-nav" data-bs-toggle="collapse" type="button">
+                                        <span class="icon"><i data-feather="chevron-down"></i></span>
+                                    </button>
+                                    <div class="order-first">
+                                        <h4>Application</h4>
+                                        <p class="text-secondary">John Lloyd Batican</p>
+                                    </div>
+                                </div>
+                                <div class="my-3 email-aside-nav collapse">
+                                    <ul class="nav flex-column">
+                                        <li class="nav-item" :class="{ 'active': currentTab === 'cs' }" @click="changeTab('cs')">
+                                            <a class="nav-link nav-link-tk d-flex align-items-center" href="#">
+                                                <i class="mdi mdi-account-sync icon-lg me-2"></i>
+                                                Change Shift
+                                            </a>
+                                        </li>
+                                        <li class="nav-item" :class="{ 'active': currentTab === 'aa' }" @click="changeTab('aa')">
+                                            <a class="nav-link nav-link-tk d-flex align-items-center" href="#">
+                                                <i class="mdi mdi-account-check icon-lg me-2"></i>
+                                                Missed Logs
+                                            </a>
+                                        </li>
+                                        <li class="nav-item" :class="{ 'active': currentTab === 'ot' }" @click="changeTab('ot')">
+                                            <a class="nav-link nav-link-tk d-flex align-items-center" href="#">
+                                                <i class="mdi mdi-clock-plus icon-lg me-2"></i>
+                                                Overtime
+                                            </a>
+                                        </li>
+                                        <li class="nav-item" :class="{ 'active': currentTab === 'obt' }" @click="changeTab('obt')">
+                                            <a class="nav-link nav-link-tk d-flex align-items-center" href="#">
+                                                <i class="mdi mdi-airplane-clock icon-lg me-2"></i>
+                                                OBT
+                                            </a>
+                                        </li>
+                                        <li class="nav-item" :class="{ 'active': currentTab === 'leave' }" @click="changeTab('leave')">
+                                            <a class="nav-link nav-link-tk d-flex align-items-center" href="#">
+                                                <i class="mdi mdi-layers-plus icon-lg me-2"></i>
+                                                Leaves
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-9 col-xxl-9 p-2">
+                            <div v-if="currentTab === 'cs'">
+                                <div class="d-flex align-items-center justify-content-between p-3 border-bottom fs-16px">
+                                    <div class="d-flex align-items-center">
+                                        <span>Change Shift</span>
+                                    </div>
+                                    <div class="d-flex align-items-center">
+                                        <p class="text-secondary fs-6 fw-bolder">{{ period }}</p>
+                                    </div>
+                                    <div class="d-flex align-items-center">
+                                        <span class="bx bxs-edit text-secondary icon-lg cursor-pointer" data-bs-toggle="tooltip" data-bs-title="Apply Change Shift">
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="p-3 border-bottom d-flex align-items-center justify-content-between flex-wrap">
+                                    <div class="d-none d-md-flex align-items-center flex-wrap">
+                                        <div class="input-group">
+                                            <input class="form-control" type="text" placeholder="Search mail...">
+                                            <button class="btn btn-icon border bg-transparent" type="button" id="button-search-addon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>
                                         </div>
-                                        <div class="col-lg-8 col-xxl-8">
-                                            <div class="d-flex align-items-center justify-content-between p-3 border-bottom fs-16px">
-                                                <div class="d-flex align-items-center">
-                                                    <i class="mdi mdi-account-sync icon-lg me-2"></i>
-                                                    <span>Change Shift</span>
-                                                </div>
-                                                <div>
-                                                    
-                                                    <a type="button" data-bs-toggle="tooltip" data-bs-title="Apply Change Shift">
-                                                        <!-- <i class="mdi mdi-file-document-plus-outline text-secondary icon-lg"></i> -->
-                                                        <i class='bx bxs-edit text-secondary icon-lg'></i>
-                                                    </a>
-                                                </div>
-                                            </div>                                            
-                                            <div class="app-list">
-                                                <div class="app-list-item">
-                                                    <div class="app-list-actions">
-                                                        <i class="text-danger mdi mdi-circle"></i>
-                                                    </div>
-                                                    <a href="#" class="app-list-detail">
-                                                        <div class="content">
-                                                            
-                                                            <span class="from">Dissapproved</span>
-                                                            <p class="msg">Approver: John Lloyd Batican</p>
-                                                        </div>
-                                                        <span class="date">
-                                                            08 Jan
-                                                        </span>
-                                                    </a>
-                                                </div>
-
-                                                <div class="app-list-item">
-                                                    <div class="app-list-actions">
-                                                        <i class="text-warning mdi mdi-circle"></i>
-                                                    </div>
-                                                    <a href="#" class="app-list-detail">
-                                                        <div class="content">
-                                                            
-                                                            <span class="from">Pending</span>
-                                                            <p class="msg">Approver: John Lloyd Batican</p>
-                                                        </div>
-                                                        <span class="date">
-                                                            08 Jan
-                                                        </span>
-                                                    </a>
-                                                </div>
-
-                                                <div class="app-list-item">
-                                                    <div class="app-list-actions">
-                                                        <i class="text-success mdi mdi-circle"></i>
-                                                    </div>
-                                                    <a href="#" class="app-list-detail">
-                                                        <div class="content">
-                                                            
-                                                            <span class="from">Approved</span>
-                                                            <p class="msg">Approver: John Lloyd Batican</p>
-                                                        </div>
-                                                        <span class="date">
-                                                            08 Jan
-                                                        </span>
-                                                    </a>
-                                                </div>
-
-                                            </div>
-                                            
-                                            <!-- <div class="p-4">
-                                                <p class="text-muted fw-medium mb-2">Docnumber: Test</p>
-                                                <p class="text-muted fw-medium mb-2">Shift: AD 7:00AM - 5:00PM</p>
-                                                <p class="text-muted fw-medium mb-2">Remarks: Test</p>
-                                                <p class="text-muted fw-medium mb-2">Approver: John Lloyd</p>
-                                            </div> -->
+                                    </div>
+                                    <div class="d-flex align-items-center justify-content-end flex-grow-1">
+                                        <span class="me-2">1-10 of 10</span>
+                                        <div class="btn-group">
+                                            <button class="btn btn-outline-secondary btn-icon" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-left"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+                                            <button class="btn btn-outline-secondary btn-icon" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
                                         </div>
+                                    </div>
+                                </div>                                      
+                                <div class="app-list">
+                                    <div class="app-list-item">
+                                        <div class="app-list-actions">
+                                            <i class="text-danger mdi mdi-circle"></i>
+                                        </div>
+                                        <a href="#" class="app-list-detail">
+                                            <div class="content">
+                                                
+                                                <span class="from">Dissapproved</span>
+                                                <p class="msg">Approver: John Lloyd Batican</p>
+                                            </div>
+                                            <span class="date">
+                                                08 Jan
+                                            </span>
+                                        </a>
+                                    </div>
+
+                                    <div class="app-list-item">
+                                        <div class="app-list-actions">
+                                            <i class="text-warning mdi mdi-circle"></i>
+                                        </div>
+                                        <a href="#" class="app-list-detail">
+                                            <div class="content">
+                                                
+                                                <span class="from">Pending</span>
+                                                <p class="msg">Approver: John Lloyd Batican</p>
+                                            </div>
+                                            <span class="date">
+                                                08 Jan
+                                            </span>
+                                        </a>
+                                    </div>
+
+                                    <div class="app-list-item">
+                                        <div class="app-list-actions">
+                                            <i class="text-success mdi mdi-circle"></i>
+                                        </div>
+                                        <a href="#" class="app-list-detail">
+                                            <div class="content">
+                                                
+                                                <span class="from">Approved</span>
+                                                <p class="msg">Approver: John Lloyd Batican</p>
+                                            </div>
+                                            <span class="date">
+                                                08 Jan
+                                            </span>
+                                        </a>
+                                    </div>
+
+                                </div>
+                            </div>
+                            <div v-if="currentTab === 'aa'">
+                                <div class="d-flex align-items-center justify-content-between p-3 border-bottom fs-16px">
+                                    <div class="d-flex align-items-center">
+                                        <span>Missed Logs</span>
+                                    </div>
+                                    <div class="d-flex align-items-center">
+                                        <p class="text-secondary fs-6 fw-bolder">{{ period }}</p>
+                                    </div>
+                                    <div class="d-flex align-items-center">
+                                        <span class="bx bxs-edit text-secondary icon-lg cursor-pointer" data-bs-toggle="tooltip" data-bs-title="Apply Change Shift">
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="p-3 border-bottom d-flex align-items-center justify-content-between flex-wrap">
+                                    <div class="d-none d-md-flex align-items-center flex-wrap">
+                                        <div class="input-group">
+                                            <input class="form-control" type="text" placeholder="Search mail...">
+                                            <button class="btn btn-icon border bg-transparent" type="button" id="button-search-addon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex align-items-center justify-content-end flex-grow-1">
+                                        <span class="me-2">1-10 of 10</span>
+                                        <div class="btn-group">
+                                            <button class="btn btn-outline-secondary btn-icon" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-left"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+                                            <button class="btn btn-outline-secondary btn-icon" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+                                        </div>
+                                    </div>
+                                </div>                                      
+                                <div class="app-list">
+                                    <div class="app-list-item">
+                                        <div class="app-list-actions">
+                                            <i class="text-danger mdi mdi-circle"></i>
+                                        </div>
+                                        <a href="#" class="app-list-detail">
+                                            <div class="content">
+                                                
+                                                <span class="from">Dissapproved</span>
+                                                <p class="msg">Approver: John Lloyd Batican</p>
+                                            </div>
+                                            <span class="date">
+                                                08 Jan
+                                            </span>
+                                        </a>
+                                    </div>
+
+                                    <div class="app-list-item">
+                                        <div class="app-list-actions">
+                                            <i class="text-warning mdi mdi-circle"></i>
+                                        </div>
+                                        <a href="#" class="app-list-detail">
+                                            <div class="content">
+                                                
+                                                <span class="from">Pending</span>
+                                                <p class="msg">Approver: John Lloyd Batican</p>
+                                            </div>
+                                            <span class="date">
+                                                08 Jan
+                                            </span>
+                                        </a>
+                                    </div>
+
+                                    <div class="app-list-item">
+                                        <div class="app-list-actions">
+                                            <i class="text-success mdi mdi-circle"></i>
+                                        </div>
+                                        <a href="#" class="app-list-detail">
+                                            <div class="content">
+                                                
+                                                <span class="from">Approved</span>
+                                                <p class="msg">Approver: John Lloyd Batican</p>
+                                            </div>
+                                            <span class="date">
+                                                08 Jan
+                                            </span>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div v-if="currentTab === 'ot'">
+                                <div class="d-flex align-items-center justify-content-between p-3 border-bottom fs-16px">
+                                    <div class="d-flex align-items-center">
+                                        <span>Overtime</span>
+                                    </div>
+                                    <div class="d-flex align-items-center">
+                                        <p class="text-secondary fs-6 fw-bolder">{{ period }}</p>
+                                    </div>
+                                    <div class="d-flex align-items-center">
+                                        <span class="bx bxs-edit text-secondary icon-lg cursor-pointer" data-bs-toggle="tooltip" data-bs-title="Apply Change Shift">
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="p-3 border-bottom d-flex align-items-center justify-content-between flex-wrap">
+                                    <div class="d-none d-md-flex align-items-center flex-wrap">
+                                        <div class="input-group">
+                                            <input class="form-control" type="text" placeholder="Search mail...">
+                                            <button class="btn btn-icon border bg-transparent" type="button" id="button-search-addon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex align-items-center justify-content-end flex-grow-1">
+                                        <span class="me-2">1-10 of 10</span>
+                                        <div class="btn-group">
+                                            <button class="btn btn-outline-secondary btn-icon" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-left"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+                                            <button class="btn btn-outline-secondary btn-icon" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+                                        </div>
+                                    </div>
+                                </div>                                      
+                                <div class="app-list">
+                                    <div class="app-list-item">
+                                        <div class="app-list-actions">
+                                            <i class="text-danger mdi mdi-circle"></i>
+                                        </div>
+                                        <a href="#" class="app-list-detail">
+                                            <div class="content">
+                                                
+                                                <span class="from">Dissapproved</span>
+                                                <p class="msg">Approver: John Lloyd Batican</p>
+                                            </div>
+                                            <span class="date">
+                                                08 Jan
+                                            </span>
+                                        </a>
+                                    </div>
+
+                                    <div class="app-list-item">
+                                        <div class="app-list-actions">
+                                            <i class="text-warning mdi mdi-circle"></i>
+                                        </div>
+                                        <a href="#" class="app-list-detail">
+                                            <div class="content">
+                                                
+                                                <span class="from">Pending</span>
+                                                <p class="msg">Approver: John Lloyd Batican</p>
+                                            </div>
+                                            <span class="date">
+                                                08 Jan
+                                            </span>
+                                        </a>
+                                    </div>
+
+                                    <div class="app-list-item">
+                                        <div class="app-list-actions">
+                                            <i class="text-success mdi mdi-circle"></i>
+                                        </div>
+                                        <a href="#" class="app-list-detail">
+                                            <div class="content">
+                                                
+                                                <span class="from">Approved</span>
+                                                <p class="msg">Approver: John Lloyd Batican</p>
+                                            </div>
+                                            <span class="date">
+                                                08 Jan
+                                            </span>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div v-if="currentTab === 'obt'">
+                                <div class="d-flex align-items-center justify-content-between p-3 border-bottom fs-16px">
+                                    <div class="d-flex align-items-center">
+                                        <span>Official Business Trip</span>
+                                    </div>
+                                    <div class="d-flex align-items-center">
+                                        <p class="text-secondary fs-6 fw-bolder">{{ period }}</p>
+                                    </div>
+                                    <div class="d-flex align-items-center">
+                                        <span class="bx bxs-edit text-secondary icon-lg cursor-pointer" data-bs-toggle="tooltip" data-bs-title="Apply Change Shift">
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="p-3 border-bottom d-flex align-items-center justify-content-between flex-wrap">
+                                    <div class="d-none d-md-flex align-items-center flex-wrap">
+                                        <div class="input-group">
+                                            <input class="form-control" type="text" placeholder="Search mail...">
+                                            <button class="btn btn-icon border bg-transparent" type="button" id="button-search-addon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex align-items-center justify-content-end flex-grow-1">
+                                        <span class="me-2">1-10 of 10</span>
+                                        <div class="btn-group">
+                                            <button class="btn btn-outline-secondary btn-icon" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-left"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+                                            <button class="btn btn-outline-secondary btn-icon" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+                                        </div>
+                                    </div>
+                                </div>                                      
+                                <div class="app-list">
+                                    <div class="app-list-item">
+                                        <div class="app-list-actions">
+                                            <i class="text-danger mdi mdi-circle"></i>
+                                        </div>
+                                        <a href="#" class="app-list-detail">
+                                            <div class="content">
+                                                
+                                                <span class="from">Dissapproved</span>
+                                                <p class="msg">Approver: John Lloyd Batican</p>
+                                            </div>
+                                            <span class="date">
+                                                08 Jan
+                                            </span>
+                                        </a>
+                                    </div>
+
+                                    <div class="app-list-item">
+                                        <div class="app-list-actions">
+                                            <i class="text-warning mdi mdi-circle"></i>
+                                        </div>
+                                        <a href="#" class="app-list-detail">
+                                            <div class="content">
+                                                
+                                                <span class="from">Pending</span>
+                                                <p class="msg">Approver: John Lloyd Batican</p>
+                                            </div>
+                                            <span class="date">
+                                                08 Jan
+                                            </span>
+                                        </a>
+                                    </div>
+
+                                    <div class="app-list-item">
+                                        <div class="app-list-actions">
+                                            <i class="text-success mdi mdi-circle"></i>
+                                        </div>
+                                        <a href="#" class="app-list-detail">
+                                            <div class="content">
+                                                
+                                                <span class="from">Approved</span>
+                                                <p class="msg">Approver: John Lloyd Batican</p>
+                                            </div>
+                                            <span class="date">
+                                                08 Jan
+                                            </span>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div v-if="currentTab === 'leave'">
+                                <div class="d-flex align-items-center justify-content-between p-3 border-bottom fs-16px">
+                                    <div class="d-flex align-items-center">
+                                        <span>Leaves</span>
+                                    </div>
+                                    <div class="d-flex align-items-center">
+                                        <p class="text-secondary fs-6 fw-bolder">{{ period }}</p>
+                                    </div>
+                                    <div class="d-flex align-items-center">
+                                        <span class="bx bxs-edit text-secondary icon-lg cursor-pointer" data-bs-toggle="tooltip" data-bs-title="Apply Change Shift">
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="p-3 border-bottom d-flex align-items-center justify-content-between flex-wrap">
+                                    <div class="d-none d-md-flex align-items-center flex-wrap">
+                                        <div class="input-group">
+                                            <input class="form-control" type="text" placeholder="Search mail...">
+                                            <button class="btn btn-icon border bg-transparent" type="button" id="button-search-addon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex align-items-center justify-content-end flex-grow-1">
+                                        <span class="me-2">1-10 of 10</span>
+                                        <div class="btn-group">
+                                            <button class="btn btn-outline-secondary btn-icon" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-left"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+                                            <button class="btn btn-outline-secondary btn-icon" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+                                        </div>
+                                    </div>
+                                </div>                                      
+                                <div class="app-list">
+                                    <div class="app-list-item">
+                                        <div class="app-list-actions">
+                                            <i class="text-danger mdi mdi-circle"></i>
+                                        </div>
+                                        <a href="#" class="app-list-detail">
+                                            <div class="content">
+                                                
+                                                <span class="from">Dissapproved</span>
+                                                <p class="msg">Approver: John Lloyd Batican</p>
+                                            </div>
+                                            <span class="date">
+                                                08 Jan
+                                            </span>
+                                        </a>
+                                    </div>
+
+                                    <div class="app-list-item">
+                                        <div class="app-list-actions">
+                                            <i class="text-warning mdi mdi-circle"></i>
+                                        </div>
+                                        <a href="#" class="app-list-detail">
+                                            <div class="content">
+                                                
+                                                <span class="from">Pending</span>
+                                                <p class="msg">Approver: John Lloyd Batican</p>
+                                            </div>
+                                            <span class="date">
+                                                08 Jan
+                                            </span>
+                                        </a>
+                                    </div>
+
+                                    <div class="app-list-item">
+                                        <div class="app-list-actions">
+                                            <i class="text-success mdi mdi-circle"></i>
+                                        </div>
+                                        <a href="#" class="app-list-detail">
+                                            <div class="content">
+                                                
+                                                <span class="from">Approved</span>
+                                                <p class="msg">Approver: John Lloyd Batican</p>
+                                            </div>
+                                            <span class="date">
+                                                08 Jan
+                                            </span>
+                                        </a>
                                     </div>
                                 </div>
                             </div>
@@ -903,9 +1215,10 @@ const getShiftSchedule = async () => {
         available_leaves.value = res.data.leaves;
         cutoff_period.value = res.data.cutoff_period;
 
-        let formattedPeriod = cutoff_period.value.period_start+' - '+cutoff_period.value.period_end;
+        let formattedPeriod = cutoff_period.value.period_start + ' - ' + cutoff_period.value.period_end;
         const [startDate, endDate] = formattedPeriod.split(' - ').map(parseISO);
-        const getFormattedDate = (date) => format(date, 'do MMMM yyyy').replace('1th', '1st').replace('2th', '2nd').replace('3th', '3rd');
+
+        const getFormattedDate = (date) => format(date, "MMM d, yyyy");
         period.value = `${getFormattedDate(startDate)} to ${getFormattedDate(endDate)}`;
         
         calendarOptions.value.eventSources = [
@@ -1438,6 +1751,11 @@ const showLeaveApp = (leave) => {
 
     $('#leaveModal').modal('show');
     $('#applicationModal').modal('hide');
+}
+
+const currentTab = ref('cs');
+const changeTab = (tab) => {
+    currentTab.value = tab;
 }
 
 const backApplication = () => {
