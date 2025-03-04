@@ -1,3 +1,7 @@
+.card-body-tk {
+    padding: calc(var(--bs-gutter-x)* .5) calc(var(--bs-gutter-x)* .5);
+}
+
 .app_event {
     margin-bottom: 5px;
     background: rgba(101, 113, 255, .2);
@@ -41,6 +45,10 @@
 .nav-link.obt-tab:hover {
     background-color: #00bbf0;
     color: var(--bs-nav-pills-link-active-color) !important;
+}
+
+.nav-link-tk {
+    padding: 0.5rem 0.5rem;
 }
 
 .spacing>* {

@@ -11,6 +11,149 @@
                 <li class="breadcrumb-item active" aria-current="page">Timekeeping Application</li>
             </ol>
         </nav>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#sidebarModal">Test</button>        
+        <div class="modal fade" id="sidebarModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                    <div class="row inbox-wrapper">
+                        <div class="col-lg-12">
+                            <div class="card">
+                                <div class="card-body card-body-tk">
+                                    <div class="row">
+                                        <div class="col-lg-4 col-xxl-4 border-end-lg">
+                                            <div class="aside-content">
+                                                <div class="d-flex align-items-center justify-content-between">
+                                                    <button class="navbar-toggle btn btn-icon border d-block d-lg-none"
+                                                        data-bs-target=".email-aside-nav" data-bs-toggle="collapse" type="button">
+                                                        <span class="icon"><i data-feather="chevron-down"></i></span>
+                                                    </button>
+                                                    <div class="order-first">
+                                                        <h4>Application</h4>
+                                                    </div>
+                                                </div>
+                                                <div class="my-3 email-aside-nav collapse">
+                                                    <ul class="nav flex-column">
+                                                        <li class="nav-item">
+                                                            <a class="nav-link nav-link-tk d-flex align-items-center" href="../email/inbox.html">
+                                                                <i class="mdi mdi-account-sync icon-lg me-2"></i>
+                                                                Change Shift
+                                                                <!-- <span class="badge bg-danger fw-bolder ms-auto">2</span> -->
+                                                            </a>
+                                                        </li>
+                                                        <li class="nav-item">
+                                                            <a class="nav-link nav-link-tk d-flex align-items-center" href="#">
+                                                                <i class="mdi mdi-account-check icon-lg me-2"></i>
+                                                                Missed Logs
+                                                            </a>
+                                                        </li>
+                                                        <li class="nav-item">
+                                                            <a class="nav-link nav-link-tk d-flex align-items-center" href="#">
+                                                                <i class="mdi mdi-clock-plus icon-lg me-2"></i>
+                                                                Overtime
+                                                                <!-- <span class="badge bg-secondary fw-bolder ms-auto">4</span> -->
+                                                            </a>
+                                                        </li>
+                                                        <li class="nav-item">
+                                                            <a class="nav-link nav-link-tk d-flex align-items-center" href="#">
+                                                                <i class="mdi mdi-airplane-clock icon-lg me-2"></i>
+                                                                OBT
+                                                            </a>
+                                                        </li>
+                                                        <li class="nav-item active">
+                                                            <a class="nav-link nav-link-tk d-flex align-items-center" href="#">
+                                                                <i class="mdi mdi-layers-plus icon-lg me-2"></i>
+                                                                Leaves
+                                                            </a>
+                                                        </li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-8 col-xxl-8">
+                                            <div class="d-flex align-items-center justify-content-between p-3 border-bottom fs-16px">
+                                                <div class="d-flex align-items-center">
+                                                    <i class="mdi mdi-account-sync icon-lg me-2"></i>
+                                                    <span>Change Shift</span>
+                                                </div>
+                                                <div>
+                                                    
+                                                    <a type="button" data-bs-toggle="tooltip" data-bs-title="Apply Change Shift">
+                                                        <!-- <i class="mdi mdi-file-document-plus-outline text-secondary icon-lg"></i> -->
+                                                        <i class='bx bxs-edit text-secondary icon-lg'></i>
+                                                    </a>
+                                                </div>
+                                            </div>                                            
+                                            <div class="app-list">
+                                                <div class="app-list-item">
+                                                    <div class="app-list-actions">
+                                                        <i class="text-danger mdi mdi-circle"></i>
+                                                    </div>
+                                                    <a href="#" class="app-list-detail">
+                                                        <div class="content">
+                                                            
+                                                            <span class="from">Dissapproved</span>
+                                                            <p class="msg">Approver: John Lloyd Batican</p>
+                                                        </div>
+                                                        <span class="date">
+                                                            08 Jan
+                                                        </span>
+                                                    </a>
+                                                </div>
+
+                                                <div class="app-list-item">
+                                                    <div class="app-list-actions">
+                                                        <i class="text-warning mdi mdi-circle"></i>
+                                                    </div>
+                                                    <a href="#" class="app-list-detail">
+                                                        <div class="content">
+                                                            
+                                                            <span class="from">Pending</span>
+                                                            <p class="msg">Approver: John Lloyd Batican</p>
+                                                        </div>
+                                                        <span class="date">
+                                                            08 Jan
+                                                        </span>
+                                                    </a>
+                                                </div>
+
+                                                <div class="app-list-item">
+                                                    <div class="app-list-actions">
+                                                        <i class="text-success mdi mdi-circle"></i>
+                                                    </div>
+                                                    <a href="#" class="app-list-detail">
+                                                        <div class="content">
+                                                            
+                                                            <span class="from">Approved</span>
+                                                            <p class="msg">Approver: John Lloyd Batican</p>
+                                                        </div>
+                                                        <span class="date">
+                                                            08 Jan
+                                                        </span>
+                                                    </a>
+                                                </div>
+
+                                            </div>
+                                            
+                                            <!-- <div class="p-4">
+                                                <p class="text-muted fw-medium mb-2">Docnumber: Test</p>
+                                                <p class="text-muted fw-medium mb-2">Shift: AD 7:00AM - 5:00PM</p>
+                                                <p class="text-muted fw-medium mb-2">Remarks: Test</p>
+                                                <p class="text-muted fw-medium mb-2">Approver: John Lloyd</p>
+                                            </div> -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        
         <div class="row spacing">
             <div class="col-xl-3 mb-3 order-2 order-md-1">
                 <div class="card">
