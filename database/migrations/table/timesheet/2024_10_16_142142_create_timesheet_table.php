@@ -18,8 +18,6 @@ return new class extends Migration
             $table->string('day',50);
             $table->date('date');
             $table->integer('idshift');
-            $table->string('shiftin');
-            $table->string('shiftout');
             $table->date('date_in')->nullable();
             $table->time('timein')->nullable();
             $table->date('date_out')->nullable();

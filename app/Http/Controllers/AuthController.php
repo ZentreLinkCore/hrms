@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\AccountJob;
 use App\Models\Account;
+use App\Models\AccountJob;
+use App\Models\Fingerprint;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -75,12 +76,24 @@ class AuthController extends Controller
         }else{
             $account = Account::where('email', $request->email)->first();
             
+            $fingerprint_detail = Fingerprint::checkFingerprint($account->id);
+            
             if(!$account || !Hash::check($request->password, $account->password)) {
                 return response()->json([
                     'status'=>401,
                     'message'=>'Invalid Credentials',
                 ], 401);
             }else{
+                $fp_query = $this->isFingerprintNotRegistered($fingerprint_detail);
+                
+                $fingerprint = array();                
+                if($fp_query){
+                    $fingerprint = array(
+                        'message' => $this->getFingerprintMessage($fingerprint_detail),
+                        'biometric' => false
+                    );
+                }
+                
                 $token = $account->createToken($account->email.'_Token')->plainTextToken;
 
                 return response()->json([
@@ -88,6 +101,7 @@ class AuthController extends Controller
                     'email' => $account->email,
                     'token' => $token,
                     'role' => $account->role_access,
+                    'fingerprint' => $fingerprint,
                     'message' => 'Logged In Successfully',
                 ], 200);
             }
@@ -106,5 +120,17 @@ class AuthController extends Controller
     private function getLastEmpid(){
         $lastEmpid = Account::max('empid');
         return $lastEmpid;
+    }
+    
+    private function isFingerprintNotRegistered($fingerprint)
+    {
+        return empty($fingerprint->fingerprint_data);
+    }
+
+    private function getFingerprintMessage($fingerprint)
+    {   
+        if (empty($fingerprint['fingerprint_data'])) {
+            return 'Please register your fingerprint';
+        }
     }
 }

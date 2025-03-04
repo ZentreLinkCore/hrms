@@ -6,9 +6,11 @@
     "license": "MIT",
     "require": {
         "php": "^8.2",
+        "intervention/image": "^3.11",
         "laravel/framework": "^11.9",
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^2.9",
+        "lbuchs/webauthn": "^2.2",
         "spatie/laravel-backup": "^9.1",
         "spatie/laravel-db-snapshots": "^2.6"
     },

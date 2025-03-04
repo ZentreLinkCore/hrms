@@ -22,14 +22,14 @@
 <script setup>
 import { ref, computed, onMounted, inject } from "vue"
 import store from '@/app/store'
-import EmpSidebar from '@/src/pages/employee/Sidebar.vue';
-import HRSidebar from '@/src/pages/hr/Sidebar.vue';
-import AdminSidebar from '@/src/pages/admin/Sidebar.vue';
-import PayrollSidebar from '@/src/pages/payroll/Sidebar.vue';
-import ManagerSidebar from '@/src/pages/manager/Sidebar.vue';
-import TkSidebar from '@/src/pages/timekeeping/Sidebar.vue';
-import Navigation from '@/src/layout/Navigation.vue';
-import Footer from '@/src/layout/Footer.vue';
+import EmpSidebar from '@/web/pages/employee/Sidebar.vue';
+import HRSidebar from '@/web/pages/hr/Sidebar.vue';
+import AdminSidebar from '@/web/pages/admin/Sidebar.vue';
+import PayrollSidebar from '@/web/pages/payroll/Sidebar.vue';
+import ManagerSidebar from '@/web/pages/manager/Sidebar.vue';
+import TkSidebar from '@/web/pages/timekeeping/Sidebar.vue';
+import Navigation from '@/web/layout/Navigation.vue';
+import Footer from '@/web/layout/Footer.vue';
 import router from '@/app/route'
 
 const initializeTemplate = inject('initializeTemplate');

@@ -725,7 +725,7 @@ import dayGridPlugin from "@fullcalendar/daygrid";
 import timeGridPlugin from "@fullcalendar/timegrid";
 import listPlugin from "@fullcalendar/list";
 import interactionPlugin from "@fullcalendar/interaction";
-import SmallSpinner from "@/src/components/Preloader/SmallSpinner.vue";
+import SmallSpinner from "@/web/components/Preloader/SmallSpinner.vue";
 import { useToast } from "primevue/usetoast";
 import { format, parseISO } from 'date-fns';
 
@@ -1201,10 +1201,27 @@ const showApplication = (type) => {
 
     if(type === 'aa'){
         selectedApplication.value = 'aa';
-        $('#attendanceAdjustmentModal').modal('show');
         $('#applicationModal').modal('hide');
         if (fileInput.value) fileInput.value.value = '';
         selectedFile.value = null;
+        
+        const params = {
+            'date' : selectedDate.value,
+            'type' : 'aa',
+        }
+
+        axios.post("api/employee/checkExistingLogs", params).then((res) => {
+            if(res.data.status){
+                toast.add({ 
+                    severity: 'warn', 
+                    summary: 'Warning', 
+                    detail: res.data.message, 
+                    life: 3000 
+                });
+            }else{
+                $('#attendanceAdjustmentModal').modal('show');
+            }
+        });
     }
 
     if(type === 'ot'){
@@ -1225,19 +1242,20 @@ const showApplication = (type) => {
         
         const params = {
             'date' : selectedDate.value,
+            'type' : 'ot',
         }
         
         $('#applicationModal').modal('hide');
         axios.post("api/employee/checkExistingLogs", params).then((res) => {
-            if(res.data){
-                $('#overtimeModal').modal('show');
-            }else{
+            if(res.data.status){
                 toast.add({ 
                     severity: 'warn', 
                     summary: 'Warning', 
-                    detail: 'Incomplete / No Logs', 
+                    detail: res.data.message, 
                     life: 3000 
                 });
+            }else{
+                $('#overtimeModal').modal('show');
             }
         });
     }

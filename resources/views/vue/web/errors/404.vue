@@ -19,27 +19,18 @@
 
 <script setup>
 	import { ref, onMounted } from "vue"
+	import { getStoredTheme, setTheme } from '@/web/utils/theme';
 
 	const reloadPage = () => {
 	window.location.href = '/';
 	};
 
 	const isDarkTheme = ref(false);
-	const getStoredTheme = () => localStorage.getItem('theme');
-	const setTheme = (theme) => {
-		document.documentElement.setAttribute('data-bs-theme', theme);
-	};
-
+	
 	onMounted(() => {
-		// set theme
 		const storedTheme = getStoredTheme();
-		if (storedTheme) {
-		isDarkTheme.value = storedTheme === 'dark';
-		setTheme(storedTheme);
-		} else {
-		const preferredTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+		const preferredTheme = storedTheme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 		isDarkTheme.value = preferredTheme === 'dark';
 		setTheme(preferredTheme);
-		}
 	});
 </script>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\global;
 
 use App\Http\Controllers\Controller;
 use App\Models\Account;
+use App\Models\Fingerprint;
 use App\Models\Leave;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -53,6 +54,17 @@ class GlobalController extends Controller
         }
 
         return response()->json($portal_access);
+    }
+    
+    public static function fingerprint() {
+        $fingerprint = Fingerprint::where('idacct', Auth::id())->first();
+
+        $fingerprint_access['access'] = false;
+        if (!empty($fingerprint->fingerprint_data)) {
+            $fingerprint_access['access'] = true;
+        };
+
+        return response()->json($fingerprint_access);
     }
     
     // For Search/Filtering
