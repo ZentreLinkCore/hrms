@@ -602,8 +602,19 @@ class TKApplicationController extends Controller
                 $etime = $checkAAFileApprove['etime']; 
             }
         }else{
-            $stime = 0;
-            $etime = 0;
+            $checkTimeLogs = Timesheet::checkTimeLogs($request['date'], Auth::id(), 'ot');
+            if(($shiftIds[0] != 1)){
+                if($account['joblvlid'] < 8 && $calendar[0]['h_flag'] == 1){
+                    $stime = $checkTimeLogs['timelogs']['stime'];
+                    $etime = $checkTimeLogs['timelogs']['timeout'];
+                }else{
+                    $stime = $checkTimeLogs['timelogs']['ftime'];
+                    $etime = $checkTimeLogs['timelogs']['timeout'];
+                }
+            }else if(($shiftIds[0] == 1)){
+                $stime = $checkTimeLogs['timelogs']['timein']; 
+                $etime = $checkTimeLogs['timelogs']['timeout']; 
+            }
         }
 
         $overtime = array(
@@ -699,27 +710,28 @@ class TKApplicationController extends Controller
                     'message' => 'Attendance Adjustment already exists on this date',
                 ]);  
             };            
-        }else if((isset($checkTimelogs) && $checkTimelogs)){
+        }else if((isset($checkTimelogs['logs']) && $checkTimelogs['logs'])){
             if($request['type'] == 'ot'){
-                if(isset($checkTimelogs['timelogs']) && $checkTimelogs['timelogs']){
+                if(isset($checkTimelogs['logs']['timelogs']) && $checkTimelogs['logs']['timelogs']){
                     return response()->json([
                         'status' => true,
                         'message' => 'Incomplete / No Logs',
                     ]);
-
-                }
-
-                if(isset($checkTimelogs['plahrs']) && $checkTimelogs['plahrs']){
+                } else if(isset($checkTimelogs['logs']['plahrs']) && $checkTimelogs['logs']['plahrs']){
                     return response()->json([
                         'status' => true,
                         'message' => 'Cannot Procceed to file OT. Plan Hrs is 0',
+                    ]);
+                } else {
+                    return response()->json([
+                        'status' => false,
                     ]);
                 }
             }
             
             if($request['type'] == 'aa'){
                 return response()->json([
-                    'status' => $checkTimelogs['timelogs'],
+                    'status' => $checkTimelogs['logs']['timelogs'],
                     'message' => 'Cannot Procceed with complete logs',
                 ]);
             }
@@ -730,10 +742,6 @@ class TKApplicationController extends Controller
                     'message' => 'Incomplete / No Logs',
                 ]);
             }
-
-            // return response()->json([
-            //     'status' => false,
-            // ]);
         }
     }
 

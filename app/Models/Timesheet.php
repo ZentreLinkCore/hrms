@@ -51,7 +51,6 @@ class Timesheet extends Model
             ->where('timesheet.idacct', $idacct)->where('timesheet.date', $date['startDate'])
             ->first();
         
-        $logs = [];
         if($timelogs){
 
             if($type === 'aa'){
@@ -76,8 +75,13 @@ class Timesheet extends Model
                 };
 
             }
+            
+            $logsdata = array(
+                'logs' =>  $logs,
+                'timelogs' => $timelogs
+            );
         }
-                    
-        return $logs;
+        
+        return $logsdata ?? [];
     }
 }
