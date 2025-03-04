@@ -180,5 +180,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
         // transaction class
         Route::get('/transactionClass', [TransactionClassController::class, 'index']);
         Route::post('/addTransactionClass', [TransactionClassController::class, 'store']); // Add
+        Route::post('/updateTransactionClass', [TransactionClassController::class, 'update']); // Update
+        Route::post('/deleteTransactionClass', [TransactionClassController::class, 'delete']); // Delete
     });
 });

@@ -19,8 +19,8 @@
                     <div class="card-body">
                         <div class="aside-body mb-3">
                             <ul class="nav nav-tabs mt-3" role="tablist">
-                                <li class="nav-item" @click="changeTab('transaction_type')">
-                                    <a class="nav-link active" id="chartofaccount" data-bs-toggle="tab" role="tab" aria-selected="true">
+                                <li class="nav-item" @click="changeTab('transaction_class')">
+                                    <a class="nav-link active" id="transactionclass" data-bs-toggle="tab" role="tab" aria-selected="true">
                                     <div class="d-flex flex-row flex-lg-column flex-xl-row align-items-center justify-content-center">
                                         <p class="d-none d-sm-block">Transaction Class</p>
                                     </div>
@@ -58,7 +58,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="table-responsive" v-if="currentTab === 'transaction_type'">
+                        <div class="table-responsive" v-if="currentTab === 'transaction_class'">
                             <table class="table table-hover">
                                 <thead>
                                     <tr>
@@ -80,41 +80,39 @@
                                     <tr v-else v-for="tc in data.data" :key="tc.code">
                                         <td>
                                             <div v-if="edit.id !== tc.id">{{ tc.code }}</div>
-                                            <!-- <div v-else>
+                                            <div v-else>
                                                 <input id="code" type="text" class="form-control" v-model="edit.code" />
-                                            </div> -->
+                                            </div>
                                         </td>
                                         <td>
                                             <div v-if="edit.id !== tc.id">{{ tc.desc }}</div>
-                                            <!-- <div v-else>
-                                                <input id="coa_desc" type="text" class="form-control" v-model="edit.coa_desc" />
-                                            </div> -->
+                                            <div v-else>
+                                                <input id="tclass_desc" type="text" class="form-control" v-model="edit.tclass_desc" />
+                                            </div>
                                         </td>
                                         <td>
                                             <div v-if="edit.id !== tc.id">{{ tc.taxstatname }}</div>
-                                            <!-- <div v-else>
+                                            <div v-else>
                                                 <CSelect 
-                                                    v-model="edit.type"
+                                                    v-model="edit.istax"
                                                     :options="[
-                                                        {value: 'Asset', label: 'Asset'}, 
-                                                        {value: 'Expense', label: 'Expense'}, 
-                                                        {value: 'Liability', label: 'Liability'}]" 
-                                                    :placeholder="'Select Type'"
+                                                        {value: '0', label: 'Non-Taxable'}, 
+                                                        {value: '1', label: 'Taxable'}]" 
+                                                    :placeholder="'Select Tax Type'"
                                                 />
-                                            </div> -->
+                                            </div>
                                         </td>
                                         <td>
                                             <div v-if="edit.id !== tc.id">{{ tc.transtypename }}</div>
-                                            <!-- <div v-else>
+                                            <div v-else>
                                                 <CSelect 
-                                                    v-model="edit.type"
+                                                    v-model="edit.transtype"
                                                     :options="[
-                                                        {value: 'Asset', label: 'Asset'}, 
-                                                        {value: 'Expense', label: 'Expense'}, 
-                                                        {value: 'Liability', label: 'Liability'}]" 
-                                                    :placeholder="'Select Type'"
+                                                        {value: '0', label: 'Deductions'}, 
+                                                        {value: '1', label: 'Earnings'}]" 
+                                                    :placeholder="'Select Transaction Type'" 
                                                 />
-                                            </div> -->
+                                            </div>
                                         </td>
                                         <td>
                                             <div v-if="edit.id !== tc.id">
@@ -126,7 +124,7 @@
                                                         {{ tc.statname }}
                                                 </span>
                                             </div>
-                                            <!-- <div v-else>
+                                            <div v-else>
                                                 <CSelect 
                                                     v-model="edit.status"
                                                     :options="[
@@ -134,12 +132,12 @@
                                                         {value: 0, label: 'Disable'}]" 
                                                     :placeholder="'Select Status'" 
                                                 />
-                                            </div> -->
+                                            </div>
                                         </td>
                                         <td style="display: flex; justify-content: center; text-align: center; align-items: center;">
                                             <div class="action-buttons">
                                                 <template v-if="edit.id === tc.id">
-                                                    <a class="action-button save" href="javascript:;" @click="saveChartofAccount" title="Save">
+                                                    <a class="action-button save" href="javascript:;" @click="saveTransactionType" title="Save">
                                                         <i class="mdi mdi-check"></i>
                                                     </a>
                                                     <a class="action-button cancel" href="javascript:;" @click="cancelEdit" title="Cancel">
@@ -147,10 +145,10 @@
                                                     </a>
                                                 </template>
                                                 <template v-else>
-                                                    <a class="action-button edit" href="javascript:;" @click="edit.id === columnCount.id ? saveChartofAccount() : editChartofAccount(c)" title="Update">
+                                                    <a class="action-button edit" href="javascript:;" @click="edit.id === columnCount.id ? saveTransactionType() : editTransactionClass(tc)" title="Update">
                                                         <i class="mdi mdi-pencil"></i>
                                                     </a>
-                                                    <a class="action-button delete" href="javascript:;" @click="deleteChartofAccount(c)" title="Delete">
+                                                    <a class="action-button delete" href="javascript:;" @click="deleteTransactionClass(tc)" title="Delete">
                                                         <i class="mdi mdi-delete"></i>
                                                     </a>
                                                 </template>
@@ -255,7 +253,7 @@
             <div class="modal-dialog draggable-header">
                 <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="addTransactionClassLabel">Create Chart of Accounts</h5>
+                    <h5 class="modal-title" id="addTransactionClassLabel">Create Transaction Class</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
                 </div>
                 <div class="modal-body">
@@ -297,7 +295,7 @@
                                         :options="[
                                             {value: '0', label: 'Deductions'}, 
                                             {value: '1', label: 'Earnings'}]" 
-                                        :placeholder="'Select Tax Type'" 
+                                        :placeholder="'Select Transaction Type'" 
                                     />
                                 </div>
                             </div>
@@ -322,7 +320,7 @@
         <div id="printTable" class="print-only">
             <div style="font-family: Verdana, Geneva, Tahoma, sans-serif; border-bottom: 2px solid black;">
                 <p style="text-align: center; font-size: 20px; text-decoration: underline; font-weight: 600;">
-                    Start Up Builder Software Solutions Intc.
+                    Start Up Builder Software Solutions Inc.
                     <span style="font-size: 11px; font-weight: bold; text-align: left; text-decoration: none;"></span><br>
                 </p>
                 <p style="text-align: center; font-size: 16px;  margin-top: -21px;">
@@ -371,23 +369,26 @@ const printContent = inject('printContent');
 
 const add = ref({
     code : '',
-    coa_desc : '',
-    type : '',
+    tclass_desc : '',
+    istax : '',
+    transtype : '',
     status : '',
 });
 
 const edit = ref({
     id : '',
     code : '',
-    coa_desc:  '',
-    type : '',
+    tclass_desc:  '',
+    istax : '',
+    transtype : '',
     status : ''
 });
 
 const errors = ref({
     code: '',
-    coa_desc: '',
-    type: '',
+    tclass_desc: '',
+    istax : '',
+    transtype : '',
     status: ''
 });
 
@@ -404,7 +405,6 @@ async function getTransactionClass(params = {}) {
 
     await axios.get("api/payroll/transactionClass", { params }).then((res) => {
         data.value = res.data.transclass;
-        console.log(data.value);
         filterOptions.value = res.data.filter;
         totalItems.value = res.data.list;
         columnCount.value = res.data.column;
@@ -428,9 +428,9 @@ onMounted(async () => {
     });
 });
 
-const currentTab = ref('transaction_type');
+const currentTab = ref('transaction_class');
 const isDisabled = ref({
-    'transaction_type': true,
+    'transaction_class': true,
 });
 
 const changeTab = (tab) => {
@@ -534,55 +534,59 @@ async function updateEntries(entries) {
 
 let originalData = {};
 
-const editChartofAccount = (coa) => {
-    originalData = { ...coa };
+const editTransactionClass = (tclass) => {
+    originalData = { ...tclass };
 
-    edit.value.id = coa.id;
-    edit.value.code = coa.code;
-    edit.value.coa_desc = coa.desc;
-    edit.value.type = coa.type;
-    edit.value.status = coa.status;
+    edit.value.id = tclass.id;
+    edit.value.code = tclass.code;
+    edit.value.tclass_desc = tclass.desc;
+    edit.value.istax = tclass.istax;
+    edit.value.transtype = tclass.transtype;
+    edit.value.status = tclass.status;
 };
 
 const cancelEdit = () => {
     edit.value = {
         id: '',
         code: '',
-        coa_desc: '',
-        type: '',
+        tclass_desc: '',
+        istax: '',
+        transtype: '',
         status: '',
     };
 };
 
-// const saveChartofAccount = async () => {
-//     try {
-//         const response = await axios.post('/api/payroll/updateChartofAccount', {
-//             id: edit.value.id,
-//             code: edit.value.code,
-//             coa_desc: edit.value.coa_desc,
-//             type: edit.value.type,
-//             status: edit.value.status
-//         });
+const saveTransactionType = async () => {
+    try {
+        const response = await axios.post('/api/payroll/updateTransactionClass', {
+            id: edit.value.id,
+            code: edit.value.code,
+            tclass_desc: edit.value.tclass_desc,
+            istax: edit.value.istax,
+            transtype: edit.value.transtype,
+            status: edit.value.status
+        });
 
-//         if (response.data.success) {
-//             edit.value = {
-//                 id: '',
-//                 code: '',
-//                 coa_desc: '',
-//                 type: '',
-//                 status: ''
-//             };
-//             await getTransactionClass();
-//             $('#editChartofAccount').modal('hide');
-//             showAlert('success', 'Success', response.data.message);
-//         } else {
-//             showAlert('error', 'Error', response.data.message);
-//         }
-//     } catch (error) {
-//         console.error('Error updating chart of account:', error);
-//         showAlert('error', 'Error', 'An error occurred while updating the chart of account.');
-//     }
-// };
+        if (response.data.success) {
+            edit.value = {
+                id: '',
+                code: '',
+                tclass_desc: '',
+                istax: '',
+                transtype: '',
+                status: ''
+            };
+            await getTransactionClass();
+            $('#editTransactionClass').modal('hide');
+            showAlert('success', 'Success', response.data.message);
+        } else {
+            showAlert('error', 'Error', response.data.message);
+        }
+    } catch (error) {
+        console.error('Error updating transaction class:', error);
+        showAlert('error', 'Error', 'An error occurred while updating the transaction class.');
+    }
+};
 
 // Alert for add and update
 const showAlert = (icon, title, text) => {
@@ -602,34 +606,34 @@ const showAlert = (icon, title, text) => {
     });
 };
 
-// const deleteChartofAccount = async (coa) => {
-//     const confirmDelete = await Swal.fire({
-//         title: 'Are you sure?',
-//         text: `You want to delete the "${coa.desc}" business unit?`,
-//         icon: 'warning',
-//         showCancelButton: true,
-//         confirmButtonColor: '#3085d6',
-//         cancelButtonColor: '#d33',
-//         confirmButtonText: 'Yes, delete it!'
-//     });
+const deleteTransactionClass = async (tclass) => {
+    const confirmDelete = await Swal.fire({
+        title: 'Are you sure?',
+        text: `You want to delete the "${tclass.desc}" transaction class?`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes, delete it!'
+    });
 
-//     if (confirmDelete.isConfirmed) {
-//         try {
-//             const response = await axios.post('/api/payroll/deleteChartofAccount', {
-//                 id: coa.id,
-//                 coa_desc: coa.desc
-//             });
+    if (confirmDelete.isConfirmed) {
+        try {
+            const response = await axios.post('/api/payroll/deleteTransactionClass', {
+                id: tclass.id,
+                tclass_desc: tclass.desc
+            });
 
-//             if (response.data.success) {
-//                 await getTransactionClass();
-//                 showAlert('success', 'Deleted!', response.data.message);
-//             } else {
-//                 showAlert('error', 'Error!', response.data.message);
-//             }
-//         } catch (error) {
-//             console.error('Error deleting chart of account:', error);
-//             showAlert('error', 'Error', 'An error occurred while deleting the chart of account.');
-//         }
-//     }
-// };
+            if (response.data.success) {
+                await getTransactionClass();
+                showAlert('success', 'Deleted!', response.data.message);
+            } else {
+                showAlert('error', 'Error!', response.data.message);
+            }
+        } catch (error) {
+            console.error('Error deleting transaction class:', error);
+            showAlert('error', 'Error', 'An error occurred while deleting the transaction class.');
+        }
+    }
+};
 </script>

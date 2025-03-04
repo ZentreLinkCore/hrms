@@ -115,4 +115,113 @@ class TransactionClassController extends Controller
             'tclass' => $newtclass,
         ], 201);
     }
+
+    public function update(Request $request) {
+        $createdBy = Auth::id();
+        $ipAddress = $request->ip();
+
+        $currentData = DB::table('transactionclass')->where('id', $request->id)->first();
+
+        $translogEntries = [];
+
+        $fieldsToCheck = [
+            'code' => [
+                'current' => $currentData->code,
+                'new' => $request->code,
+                'action' => 'Code for "' . $request->tclass_desc . '" from Transaction Class Updated.'
+            ],
+            'tclass_desc' => [
+                'current' => $currentData->desc,
+                'new' => $request->tclass_desc,
+                'action' => 'Description of "' . $request->tclass_desc . '" from Transaction Class Updated.'
+            ],
+            'istax' => [
+                'current' => $currentData->istax == 1 ? 'Taxable' : 'Non-taxable',
+                'new' => $request->istax == 1 ? 'Taxable' : 'Non-taxable',
+                'action' => 'Tax Type of "' . $request->tclass_desc . '" from Transaction Class Updated.'
+            ],
+            'transtype' => [
+                'current' => $currentData->transtype == 1 ? 'Earnings' : 'Deductions',
+                'new' => $request->transtype == 1 ? 'Earnings' : 'Deductions',
+                'action' => 'Transaction Type of "' . $request->tclass_desc . '" from Transaction Class Updated.'
+            ],
+            'status' => [
+                'current' => $currentData->status == 1 ? 'Active' : 'Disable',
+                'new' => $request->status == 1 ? 'Active' : 'Disable',
+                'action' => 'Status of "' . $request->tclass_desc . '" from Transaction Class Updated.'
+            ]
+        ];
+
+        foreach ($fieldsToCheck as $field => $details) {
+            if ($request->has($field) && $details['new'] !== $details['current']) {
+                $translogEntries[] = [
+                    'date' => now()->toDateString(),
+                    'time' => now()->toTimeString(),
+                    'module' => 'Payroll Access',
+                    'action' => $details['action'],
+                    'oldvalue' => $details['current'],
+                    'newvalue' => $details['new'],
+                    'createdby' => $createdBy,
+                    'ip_address' => $ipAddress,
+                    'mac_address' => null,
+                ];
+            }
+        }
+
+        $updated = DB::table('transactionclass')
+            ->where('id', $request->id)
+            ->update([
+                'code' => $request->code,
+                'desc' => $request->tclass_desc,
+                'istax' => $request->istax,
+                'transtype' => $request->transtype,
+                'status' => $request->status,
+                'updated_at' => now()
+            ]);
+
+        if ($updated) {
+            DB::table('translog')->insert($translogEntries);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Transaction Class updated successfully.'
+            ]);
+        } else {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to update transaction class. Please try again.'
+            ], 500);
+        }
+    }
+
+    public function delete(Request $request) {
+        $createdBy = Auth::id();
+        $ipAddress = $request->ip();
+
+        $deleted = DB::table('transactionclass')->where('id', $request->id)->delete();
+
+        DB::table('translog')->insert([
+            'date' => now()->toDateString(),
+            'time' => now()->toTimeString(),
+            'module' => 'Payroll Access',
+            'action' => 'The Transaction Class "' . $request->input('tclass_desc') . '" Deleted.',
+            'oldvalue' => '',
+            'newvalue' => '',
+            'createdby' => $createdBy,
+            'ip_address' => $ipAddress,
+            'mac_address' => '',
+        ]);
+
+        if ($deleted) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Transaction Class deleted successfully.',
+            ]);
+        }
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Transaction Class not found or could not be deleted.',
+        ], 404);
+    }
 }
