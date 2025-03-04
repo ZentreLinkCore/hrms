@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\Validator;
 use Barryvdh\Debugbar\Twig\Extension\Dump;
 use App\Http\Controllers\global\GlobalController;
 use App\Models\AppLeave;
+use App\Models\Timesheet;
 
 class TKApplicationController extends Controller
 {
@@ -147,7 +148,7 @@ class TKApplicationController extends Controller
         
                 if ($exists) {
                     return response()->json([
-                        'message' => 'Attendance Adjustment on this date already exists',
+                        'message' => 'Cannot file an Attendance Adjustment. Please Cancel the pending request to file new request.',
                     ], 409);
                 }
             }
@@ -319,37 +320,46 @@ class TKApplicationController extends Controller
         $applications = [];
 
         $processRecords = function ($records, $title, $backgroundColor, $type) {
+            $records = collect($records);
             return $records->map(function ($record) use ($title, $backgroundColor, $type) {
-                $icon = match ($record->status) {
-                    1 => 'text-success',
-                    2 => 'text-danger',
-                    0 => 'text-warning',
-                };
-
-                if ($type == 'ot') {
-                    $start = $record->date_from;
-                    $end = $record->date_to;
+                if ($type == 'timesheet') {
+                    $title = $record['title'];
+                    $start = $record['date'];
+                    $end = $record['date'];
+                                            
+                    $extendedProps = array();
                 } else {
-                    $start = $end = $record->date;
-                }
-
-                $extendedProps = [
-                    'id' => $record->id,
-                    'docnumber' => $record->docnumber,
-                    'remarks' => $record->remarks,
-                    'isApplication' => true,
-                    'status' => $record->status,
-                    'type' => $type,
-                    'icon' => '<span class="icon-xs mdi mdi-circle ' . $icon . ' me-1"></span>',
-                ];
-
-                if ($type == 'cs' && isset($record->type) && $record->type) {
-                    $extendedProps['newshift'] = $record->type;
-                }
-
-                if ($type == 'leave' && isset($record->type) && $record->type) {
-                    $title = $record['type'];
-                    $backgroundColor = $record['color'];
+                    $icon = match ($record->status) {
+                        1 => 'text-success',
+                        2 => 'text-danger',
+                        0 => 'text-warning',
+                    };
+    
+                    if ($type == 'ot') {
+                        $start = $record->date_from;
+                        $end = $record->date_to;
+                    } else {
+                        $start = $end = $record->date;
+                    }
+    
+                    $extendedProps = [
+                        'id' => $record->id,
+                        'docnumber' => $record->docnumber,
+                        'remarks' => $record->remarks,
+                        'isApplication' => true,
+                        'status' => $record->status,
+                        'type' => $type,
+                        'icon' => '<span class="icon-xs mdi mdi-circle ' . $icon . ' me-1"></span>',
+                    ];
+    
+                    if ($type == 'cs' && isset($record->type) && $record->type) {
+                        $extendedProps['newshift'] = $record->type;
+                    }
+    
+                    if ($type == 'leave' && isset($record->type) && $record->type) {
+                        $title = $record['type'];
+                        $backgroundColor = $record['color'];
+                    }
                 }
 
                 return [
@@ -400,6 +410,15 @@ class TKApplicationController extends Controller
             $applications = array_merge(
                 $applications,
                 $processRecords($leaves, 'Leaves', '#ffffff', 'leave')
+            );
+        }
+        
+        $timesheet = Timesheet::getTimeLogs(Auth::id());
+        if(isset($timesheet) && $timesheet){ 
+            $timesheet = collect($timesheet);
+            $applications = array_merge(
+                $applications,
+                $processRecords($timesheet, 'Timesheet', '#25a848db', 'timesheet')
             );
         }
 
@@ -583,8 +602,19 @@ class TKApplicationController extends Controller
                 $etime = $checkAAFileApprove['etime']; 
             }
         }else{
-            $stime = 0;
-            $etime = 0;
+            $checkTimeLogs = Timesheet::checkTimeLogs($request['date'], Auth::id(), 'ot');
+            if(($shiftIds[0] != 1)){
+                if($account['joblvlid'] < 8 && $calendar[0]['h_flag'] == 1){
+                    $stime = $checkTimeLogs['timelogs']['stime'];
+                    $etime = $checkTimeLogs['timelogs']['timeout'];
+                }else{
+                    $stime = $checkTimeLogs['timelogs']['ftime'];
+                    $etime = $checkTimeLogs['timelogs']['timeout'];
+                }
+            }else if(($shiftIds[0] == 1)){
+                $stime = $checkTimeLogs['timelogs']['timein']; 
+                $etime = $checkTimeLogs['timelogs']['timeout']; 
+            }
         }
 
         $overtime = array(
@@ -665,11 +695,53 @@ class TKApplicationController extends Controller
     
     public function checkExistingLogs(Request $request){
         $checkAAFileApprove = AppAdjustment::checkApproved($request['date'], Auth::id());
+        $checkTimelogs = Timesheet::checkTimeLogs($request['date'], Auth::id(), $request['type']);
         
         if(isset($checkAAFileApprove) && $checkAAFileApprove ){
-            return response()->json(true);
+            if($request['type'] == 'ot'){
+                return response()->json([
+                    'status' => false,
+                ]);
+            }
+            
+            if($request['type'] == 'aa'){
+                return response()->json([
+                    'status' => true,
+                    'message' => 'Attendance Adjustment already exists on this date',
+                ]);  
+            };            
+        }else if((isset($checkTimelogs['logs']) && $checkTimelogs['logs'])){
+            if($request['type'] == 'ot'){
+                if(isset($checkTimelogs['logs']['timelogs']) && $checkTimelogs['logs']['timelogs']){
+                    return response()->json([
+                        'status' => true,
+                        'message' => 'Incomplete / No Logs',
+                    ]);
+                } else if(isset($checkTimelogs['logs']['plahrs']) && $checkTimelogs['logs']['plahrs']){
+                    return response()->json([
+                        'status' => true,
+                        'message' => 'Cannot Procceed to file OT. Plan Hrs is 0',
+                    ]);
+                } else {
+                    return response()->json([
+                        'status' => false,
+                    ]);
+                }
+            }
+            
+            if($request['type'] == 'aa'){
+                return response()->json([
+                    'status' => $checkTimelogs['logs']['timelogs'],
+                    'message' => 'Cannot Procceed with complete logs',
+                ]);
+            }
         }else{
-            return response()->json(false);
+            if($request['type'] == 'ot'){
+                return response()->json([
+                    'status' => true,
+                    'message' => 'Incomplete / No Logs',
+                ]);
+            }
         }
     }
 

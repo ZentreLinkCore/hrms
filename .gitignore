@@ -5,6 +5,8 @@
 /public/storage
 /storage/*.key
 /vendor
+/android
+/ios
 .env
 .env.backup
 .env.production

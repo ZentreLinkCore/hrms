@@ -369,6 +369,11 @@ const router = createRouter({
               component: () => import('@/src/pages/payroll/entries/PayrollEntries.vue'),
             },
             {
+              path: 'payroll/pay-entries/entries',
+              name: 'payroll_pay_entries',
+              component: () => import('@/src/pages/payroll/entries/PayrollEntries.vue'),
+            },
+            {
               path: 'payroll/reports/tk-reports',
               name: 'payroll_tk_reports',
               component: () => import('@/src/pages/payroll/reports/TKReports.vue'),
@@ -392,6 +397,36 @@ const router = createRouter({
               path: 'payroll/reports/transaction-logs',
               name: 'payroll_transaction-logs',
               component: () => import('@/src/pages/payroll/reports/TransactionLogs.vue'),
+            },
+            {
+              path: 'payroll/gov-routines/sss',
+              name: 'payroll_gov_sss',
+              component: () => import('@/src/pages/payroll/gov-routines/SSSDashboard.vue'),
+            },
+            {
+              path: 'payroll/gov-routines/philhealth',
+              name: 'payroll_gov_philhealth',
+              component: () => import('@/src/pages/payroll/gov-routines/Philhealth.vue'),
+            },
+            {
+              path: 'payroll/gov-routines/pagibig',
+              name: 'payroll_gov_pagibig',
+              component: () => import('@/src/pages/payroll/gov-routines/Pagibig.vue'),
+            },
+            {
+              path: 'payroll/gov-routines/bir',
+              name: 'payroll_gov_bir',
+              component: () => import('@/src/pages/payroll/gov-routines/BIRDashboard.vue'),
+            },
+            {
+              path: 'payroll/acc-classification/transaction-class',
+              name: 'payroll_transactionclass',
+              component: () => import('@/src/pages/payroll/acc-classification/TransactionClass.vue'),
+            },
+            {
+              path: 'payroll/acc-classification/chart-of-account',
+              name: 'payroll_chart_of_account',
+              component: () => import('@/src/pages/payroll/acc-classification/ChartOfAccount.vue'),
             },
             {
               path: 'payroll/gov-routines/sss',

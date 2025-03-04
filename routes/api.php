@@ -31,6 +31,11 @@ use App\Http\Controllers\employee\ChangeShiftStatusController;
 use App\Http\Controllers\employee\OvertimeStatusController;
 use App\Http\Controllers\employee\OBTripStatusController;
 use App\Http\Controllers\employee\LeaveStatusController;
+
+use App\Http\Controllers\payroll\ChartofAccountController;
+use App\Http\Controllers\payroll\SAPCodeController;
+use App\Http\Controllers\payroll\TransactionClassController;
+
 use App\Http\Controllers\employee\EmployeeDetailsController;
 
 use App\Http\Controllers\payroll\ChartofAccountController;
