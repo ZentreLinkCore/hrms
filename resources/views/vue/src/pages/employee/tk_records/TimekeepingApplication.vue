@@ -795,7 +795,7 @@ const calendarOptions = ref({
         left: "title",
         right: "prev,today,next",
     },
-    dayMaxEvents: 2,
+    dayMaxEvents: 3,
     events: [],
     eventSources: [],
     eventOrder: (a, b) => {
