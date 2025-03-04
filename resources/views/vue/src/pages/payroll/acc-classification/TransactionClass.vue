@@ -137,7 +137,7 @@
                                         <td style="display: flex; justify-content: center; text-align: center; align-items: center;">
                                             <div class="action-buttons">
                                                 <template v-if="edit.id === tc.id">
-                                                    <a class="action-button save" href="javascript:;" @click="saveTransactionType" title="Save">
+                                                    <a class="action-button save" href="javascript:;" @click="saveTransactionClass" title="Save">
                                                         <i class="mdi mdi-check"></i>
                                                     </a>
                                                     <a class="action-button cancel" href="javascript:;" @click="cancelEdit" title="Cancel">
@@ -145,7 +145,7 @@
                                                     </a>
                                                 </template>
                                                 <template v-else>
-                                                    <a class="action-button edit" href="javascript:;" @click="edit.id === columnCount.id ? saveTransactionType() : editTransactionClass(tc)" title="Update">
+                                                    <a class="action-button edit" href="javascript:;" @click="edit.id === columnCount.id ? saveTransactionClass() : editTransactionClass(tc)" title="Update">
                                                         <i class="mdi mdi-pencil"></i>
                                                     </a>
                                                     <a class="action-button delete" href="javascript:;" @click="deleteTransactionClass(tc)" title="Delete">
@@ -444,9 +444,9 @@ const exportTable = () => {
     const table = document.getElementById("printTable");
 
     if (table) {
-        const workbook = XLSX.utils.table_to_book(table, { sheet: "transactiontype" });
+        const workbook = XLSX.utils.table_to_book(table, { sheet: "transactionclass" });
         
-        XLSX.writeFile(workbook, "TransactionType.xlsx");
+        XLSX.writeFile(workbook, "TransactionClass.xlsx");
     } else {
         console.error("Table element not found!");
     }
@@ -556,7 +556,7 @@ const cancelEdit = () => {
     };
 };
 
-const saveTransactionType = async () => {
+const saveTransactionClass = async () => {
     try {
         const response = await axios.post('/api/payroll/updateTransactionClass', {
             id: edit.value.id,
