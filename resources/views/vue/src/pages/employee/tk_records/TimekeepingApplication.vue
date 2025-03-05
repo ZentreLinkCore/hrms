@@ -20,8 +20,179 @@
                 <li class="breadcrumb-item active" aria-current="page">Timekeeping Application</li>
             </ol>
         </nav>
-        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#sidebarModal">Test</button>        
-        <div class="modal fade" id="sidebarModal" tabindex="-1">
+        <div class="row spacing">
+            <div class="col-xl-3 mb-3 order-2 order-md-1">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="calendar_plan">
+                            <div class="cl_plan">
+                                <div class="cl_title">Cutoff Period</div>
+                                <div class="cl_copy">{{ period }}</div>
+                            </div>
+                        </div>
+                        <div class="calendar_events mb-3">
+                            <p class="ce_title mb-3">Applications Status</p>
+                            
+                            <div class="accordion">
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingCS">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseCS" aria-expanded="true" aria-controls="collapseCS">
+                                            Change Shift
+                                        </button>
+                                    </h2>
+                                    <div id="collapseCS" class="accordion-collapse collapse" aria-labelledby="headingOBT" data-bs-parent="#FaqAccordion" style="">
+                                        <div class="accordion-body">
+                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
+                                                <span>Pending</span>
+                                                <span class="badge bg-warning fw-bolder">{{ app_stat.cshift?.pending ?? 0 }}</span>
+                                            </div>
+                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
+                                                <span>Approved</span>
+                                                <span class="badge bg-success fw-bolder">{{ app_stat.cshift?.approved ?? 0 }}</span>
+                                            </div>
+                                            <div class="leave_item d-flex justify-content-between align-items-center py-2" style="border-bottom: 1px solid #e9ecef;">
+                                                <span>Declined</span>
+                                                <span class="badge bg-danger fw-bolder">{{ app_stat.cshift?.declined ?? 0 }}</span>
+                                            </div>
+                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
+                                                <span>Total</span>
+                                                <span class="badge bg-secondary fw-bolder">{{ app_stat.cshift?.total ?? 0 }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingAA">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseAA" aria-expanded="true" aria-controls="collapseAA">
+                                            Attendance Adjustment
+                                        </button>
+                                    </h2>
+                                    <div id="collapseAA" class="accordion-collapse collapse" aria-labelledby="headingOBT" data-bs-parent="#FaqAccordion" style="">
+                                        <div class="accordion-body">
+                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
+                                                <span>Pending</span>
+                                                <span class="badge bg-warning fw-bolder">{{ app_stat.adjustment?.pending ?? 0 }}</span>
+                                            </div>
+                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
+                                                <span>Approved</span>
+                                                <span class="badge bg-success fw-bolder">{{ app_stat.adjustment?.approved ?? 0 }}</span>
+                                            </div>
+                                            <div class="leave_item d-flex justify-content-between align-items-center py-2" style="border-bottom: 1px solid #e9ecef;">
+                                                <span>Declined</span>
+                                                <span class="badge bg-danger fw-bolder">{{ app_stat.adjustment?.declined ?? 0 }}</span>
+                                            </div>
+                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
+                                                <span>Total</span>
+                                                <span class="badge bg-secondary fw-bolder">{{ app_stat.adjustment?.total ?? 0 }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingOT">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOT" aria-expanded="true" aria-controls="collapseOT">
+                                            Overtime
+                                        </button>
+                                    </h2>
+                                    <div id="collapseOT" class="accordion-collapse collapse" aria-labelledby="headingOBT" data-bs-parent="#FaqAccordion" style="">
+                                        <div class="accordion-body">
+                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
+                                                <span>Pending</span>
+                                                <span class="badge bg-warning fw-bolder">{{ app_stat.overtime?.pending ?? 0 }}</span>
+                                            </div>
+                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
+                                                <span>Approved</span>
+                                                <span class="badge bg-success fw-bolder">{{ app_stat.overtime?.approved ?? 0 }}</span>
+                                            </div>
+                                            <div class="leave_item d-flex justify-content-between align-items-center py-2" style="border-bottom: 1px solid #e9ecef;">
+                                                <span>Declined</span>
+                                                <span class="badge bg-danger fw-bolder">{{ app_stat.overtime?.declined ?? 0 }}</span>
+                                            </div>
+                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
+                                                <span>Total</span>
+                                                <span class="badge bg-secondary fw-bolder">{{ app_stat.overtime?.total ?? 0 }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingOBT">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOBT" aria-expanded="true" aria-controls="collapseOBT">
+                                            Official Business Trip
+                                        </button>
+                                    </h2>
+                                    <div id="collapseOBT" class="accordion-collapse collapse" aria-labelledby="headingOBT" data-bs-parent="#FaqAccordion" style="">
+                                        <div class="accordion-body">
+                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
+                                                <span>Pending</span>
+                                                <span class="badge bg-warning fw-bolder">{{ app_stat.obtrip?.pending ?? 0 }}</span>
+                                            </div>
+                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
+                                                <span>Approved</span>
+                                                <span class="badge bg-success fw-bolder">{{ app_stat.obtrip?.approved ?? 0 }}</span>
+                                            </div>
+                                            <div class="leave_item d-flex justify-content-between align-items-center py-2" style="border-bottom: 1px solid #e9ecef;">
+                                                <span>Declined</span>
+                                                <span class="badge bg-danger fw-bolder">{{ app_stat.obtrip?.declined ?? 0 }}</span>
+                                            </div>
+                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
+                                                <span>Total</span>
+                                                <span class="badge bg-secondary fw-bolder">{{ app_stat.obtrip?.total ?? 0 }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="calendar_events">
+                            <p class="ce_title mb-3" v-if="available_leaves.length > 0">Available Leaves</p>
+                            <div class="accordion">
+                                <div class="accordion-item" v-for="(leave, index) in available_leaves" :key="index">
+                                    <h2 class="accordion-header" :id="`heading${index}`">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" :data-bs-target="`#collapse${index}`" aria-expanded="true" :aria-controls="`collapse${index}`">
+                                            {{ leave.leavetype }}
+                                        </button>
+                                    </h2>
+                                    <div :id="`collapse${index}`" class="accordion-collapse collapse" :aria-labelledby="`heading${index}`" data-bs-parent="#FaqAccordion" style="">
+                                        <div class="accordion-body">
+                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
+                                                <span>Pending for Approval</span>
+                                                <span class="badge bg-warning fw-bolder">{{ leave.pending }}</span>
+                                            </div>
+                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
+                                                <span>Used Leaves</span>
+                                                <span class="badge bg-success fw-bolder">{{ leave.used }}</span>
+                                            </div>
+                                            <div class="leave_item d-flex justify-content-between align-items-center py-2" style="border-bottom: 1px solid #e9ecef;">
+                                                <span>Leave Balanced</span>
+                                                <span class="badge bg-primary fw-bolder">{{ leave.balance }}</span>
+                                            </div>
+                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
+                                                <span>Total</span>
+                                                <span class="badge bg-secondary fw-bolder">{{ leave.entitle }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calendar -->
+            <div class="col-xl-9 mb-3 order-1 order-md-2">
+                <div class="card">
+                    <Loading :isVisible="isLoading" v-if="isLoadingFormSetup == 'calendar'" />
+                    <div class="card-body">
+                        <!-- Full Calendar -->
+                        <FullCalendar :options="calendarOptions" ref="calendarRef"/>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="modal fade" id="sidebarModal" tabindex="-1" role="dialog">
             <div class="modal-dialog modal-dialog-centered" style="max-width: 700px;">
                 <div class="modal-content" style="border: none;">
                     <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close" style="color:var(--bs-body-color); background: var(--bs-body-bg); border: none; z-index: 1000;">
@@ -440,179 +611,6 @@
                                 </div>
                             </div>
                         </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        
-        
-        <div class="row spacing">
-            <div class="col-xl-3 mb-3 order-2 order-md-1">
-                <div class="card">
-                    <div class="card-body">
-                        <div class="calendar_plan">
-                            <div class="cl_plan">
-                                <div class="cl_title">Cutoff Period</div>
-                                <div class="cl_copy">{{ period }}</div>
-                            </div>
-                        </div>
-                        <div class="calendar_events mb-3">
-                            <p class="ce_title mb-3">Applications Status</p>
-                            
-                            <div class="accordion">
-                                <div class="accordion-item">
-                                    <h2 class="accordion-header" id="headingCS">
-                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseCS" aria-expanded="true" aria-controls="collapseCS">
-                                            Change Shift
-                                        </button>
-                                    </h2>
-                                    <div id="collapseCS" class="accordion-collapse collapse" aria-labelledby="headingOBT" data-bs-parent="#FaqAccordion" style="">
-                                        <div class="accordion-body">
-                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
-                                                <span>Pending</span>
-                                                <span class="badge bg-warning fw-bolder">{{ app_stat.cshift?.pending ?? 0 }}</span>
-                                            </div>
-                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
-                                                <span>Approved</span>
-                                                <span class="badge bg-success fw-bolder">{{ app_stat.cshift?.approved ?? 0 }}</span>
-                                            </div>
-                                            <div class="leave_item d-flex justify-content-between align-items-center py-2" style="border-bottom: 1px solid #e9ecef;">
-                                                <span>Declined</span>
-                                                <span class="badge bg-danger fw-bolder">{{ app_stat.cshift?.declined ?? 0 }}</span>
-                                            </div>
-                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
-                                                <span>Total</span>
-                                                <span class="badge bg-secondary fw-bolder">{{ app_stat.cshift?.total ?? 0 }}</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="accordion-item">
-                                    <h2 class="accordion-header" id="headingAA">
-                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseAA" aria-expanded="true" aria-controls="collapseAA">
-                                            Attendance Adjustment
-                                        </button>
-                                    </h2>
-                                    <div id="collapseAA" class="accordion-collapse collapse" aria-labelledby="headingOBT" data-bs-parent="#FaqAccordion" style="">
-                                        <div class="accordion-body">
-                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
-                                                <span>Pending</span>
-                                                <span class="badge bg-warning fw-bolder">{{ app_stat.adjustment?.pending ?? 0 }}</span>
-                                            </div>
-                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
-                                                <span>Approved</span>
-                                                <span class="badge bg-success fw-bolder">{{ app_stat.adjustment?.approved ?? 0 }}</span>
-                                            </div>
-                                            <div class="leave_item d-flex justify-content-between align-items-center py-2" style="border-bottom: 1px solid #e9ecef;">
-                                                <span>Declined</span>
-                                                <span class="badge bg-danger fw-bolder">{{ app_stat.adjustment?.declined ?? 0 }}</span>
-                                            </div>
-                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
-                                                <span>Total</span>
-                                                <span class="badge bg-secondary fw-bolder">{{ app_stat.adjustment?.total ?? 0 }}</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="accordion-item">
-                                    <h2 class="accordion-header" id="headingOT">
-                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOT" aria-expanded="true" aria-controls="collapseOT">
-                                            Overtime
-                                        </button>
-                                    </h2>
-                                    <div id="collapseOT" class="accordion-collapse collapse" aria-labelledby="headingOBT" data-bs-parent="#FaqAccordion" style="">
-                                        <div class="accordion-body">
-                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
-                                                <span>Pending</span>
-                                                <span class="badge bg-warning fw-bolder">{{ app_stat.overtime?.pending ?? 0 }}</span>
-                                            </div>
-                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
-                                                <span>Approved</span>
-                                                <span class="badge bg-success fw-bolder">{{ app_stat.overtime?.approved ?? 0 }}</span>
-                                            </div>
-                                            <div class="leave_item d-flex justify-content-between align-items-center py-2" style="border-bottom: 1px solid #e9ecef;">
-                                                <span>Declined</span>
-                                                <span class="badge bg-danger fw-bolder">{{ app_stat.overtime?.declined ?? 0 }}</span>
-                                            </div>
-                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
-                                                <span>Total</span>
-                                                <span class="badge bg-secondary fw-bolder">{{ app_stat.overtime?.total ?? 0 }}</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="accordion-item">
-                                    <h2 class="accordion-header" id="headingOBT">
-                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOBT" aria-expanded="true" aria-controls="collapseOBT">
-                                            Official Business Trip
-                                        </button>
-                                    </h2>
-                                    <div id="collapseOBT" class="accordion-collapse collapse" aria-labelledby="headingOBT" data-bs-parent="#FaqAccordion" style="">
-                                        <div class="accordion-body">
-                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
-                                                <span>Pending</span>
-                                                <span class="badge bg-warning fw-bolder">{{ app_stat.obtrip?.pending ?? 0 }}</span>
-                                            </div>
-                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
-                                                <span>Approved</span>
-                                                <span class="badge bg-success fw-bolder">{{ app_stat.obtrip?.approved ?? 0 }}</span>
-                                            </div>
-                                            <div class="leave_item d-flex justify-content-between align-items-center py-2" style="border-bottom: 1px solid #e9ecef;">
-                                                <span>Declined</span>
-                                                <span class="badge bg-danger fw-bolder">{{ app_stat.obtrip?.declined ?? 0 }}</span>
-                                            </div>
-                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
-                                                <span>Total</span>
-                                                <span class="badge bg-secondary fw-bolder">{{ app_stat.obtrip?.total ?? 0 }}</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="calendar_events">
-                            <p class="ce_title mb-3" v-if="available_leaves.length > 0">Available Leaves</p>
-                            <div class="accordion">
-                                <div class="accordion-item" v-for="(leave, index) in available_leaves" :key="index">
-                                    <h2 class="accordion-header" :id="`heading${index}`">
-                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" :data-bs-target="`#collapse${index}`" aria-expanded="true" :aria-controls="`collapse${index}`">
-                                            {{ leave.leavetype }}
-                                        </button>
-                                    </h2>
-                                    <div :id="`collapse${index}`" class="accordion-collapse collapse" :aria-labelledby="`heading${index}`" data-bs-parent="#FaqAccordion" style="">
-                                        <div class="accordion-body">
-                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
-                                                <span>Pending for Approval</span>
-                                                <span class="badge bg-warning fw-bolder">{{ leave.pending }}</span>
-                                            </div>
-                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
-                                                <span>Used Leaves</span>
-                                                <span class="badge bg-success fw-bolder">{{ leave.used }}</span>
-                                            </div>
-                                            <div class="leave_item d-flex justify-content-between align-items-center py-2" style="border-bottom: 1px solid #e9ecef;">
-                                                <span>Leave Balanced</span>
-                                                <span class="badge bg-primary fw-bolder">{{ leave.balance }}</span>
-                                            </div>
-                                            <div class="leave_item d-flex justify-content-between align-items-center py-2">
-                                                <span>Total</span>
-                                                <span class="badge bg-secondary fw-bolder">{{ leave.entitle }}</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Calendar -->
-            <div class="col-xl-9 mb-3 order-1 order-md-2">
-                <div class="card">
-                    <Loading :isVisible="isLoading" v-if="isLoadingFormSetup == 'calendar'" />
-                    <div class="card-body">
-                        <!-- Full Calendar -->
-                        <FullCalendar :options="calendarOptions" ref="calendarRef"/>
                     </div>
                 </div>
             </div>
