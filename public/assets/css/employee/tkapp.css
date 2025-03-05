@@ -392,13 +392,15 @@ button.close {
     }
 
     .table-row {
+        border: 1px solid var(--bs-border-color);
+        border-radius: 3px;
         position: relative;
         cursor: pointer;
         align-items: center;
         font-size: 12px;
-        background-color: #ffffff;
-        color: rgba(0, 0, 0, .5);
-        box-shadow: 0px 0px 9px 0px rgba(0,0,0,0.1);
+        /* background-color: #ffffff; */
+        /* color: rgba(0, 0, 0, .5); */
+        /* box-shadow: 0px 0px 9px 0px rgba(0,0,0,0.1); */
     }
 
     .col {

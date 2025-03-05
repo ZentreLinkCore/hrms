@@ -359,8 +359,8 @@
                                                 </ul>
                                             </div>
                                             <div class="col-12">
-                                                <span class="text-black-50">Remarks</span>
-                                                <textarea class="form-control" v-model="generated_events.remarks" style="background-color: #fff; border-color: #7987a166; color: #00000080;" rows="3"></textarea>
+                                                <span>Remarks</span>
+                                                <textarea class="form-control" v-model="generated_events.remarks" rows="3"></textarea>
                                             </div>
                                         </div>
                                     </div>
@@ -425,6 +425,89 @@
                                             <span class="fs-7 fw-bolder cursor-pointer" @click="submitApplication()">Submit</span>
                                         </div>
                                     </div>
+                                    <div class="p-3">
+                                        <div class="row">
+                                            <div class="col-6 mb-3">
+                                                <v-date-picker style="width: 100% !important;"
+                                                    v-model:value="selectedDate.startDate"
+                                                    format="YYYY-MM-DD"
+                                                    valueType="format"
+                                                    placeholder="Date From"
+                                                    inputClass="form-control inline-bottom"
+                                                    :disabled-date="disableDate"
+                                                />  
+                                            </div>
+                                            <div class="col-6 mb-3">
+                                                <v-date-picker style="width: 100% !important;"
+                                                    v-model:value="selectedDate.endDate"
+                                                    format="YYYY-MM-DD"
+                                                    valueType="format"
+                                                    placeholder="Date To"
+                                                    inputClass="form-control inline-bottom"
+                                                    :disabled-date="disableDate"
+                                                />  
+                                            </div>
+                                            <div class="col-12 mb-3 d-flex justify-content-between">
+                                                <button type="button" class="button-aa" @click="resetGeneratedData">Reset</button>
+                                                <button type="button" class="button-aa" @click="generateSchedule(selectedDate)">Generate</button>
+                                            </div>
+                                            <div class="col-12" v-if="showGeneratedData">
+
+                                                <ul class="responsive-table">
+                                                    <li class="table-header table-header-aa">
+                                                        <div class="col col-date-aa text-center">Date</div>
+                                                        <div class="col col-shift-aa text-center">Shift</div>
+                                                        <div class="col col-time-aa text-center">In</div>
+                                                        <div class="col col-time-aa text-center">Out</div>
+                                                        <div class="col text-center">Hours</div>
+                                                    </li>
+                                                    <li class="table-row" v-if="isSmallSpinner">
+                                                        <div class="loader-container">
+                                                            <SmallSpinner :isVisible="isSmallSpinner" style="color: #8a2be2;" />
+                                                        </div>
+                                                    </li>
+                                                    <li class="table-row" v-else v-for="(aa, index) in generated_events" :key="index">
+                                                        <div class="col col-date-aa text-center" data-label="Date:"><span class="col-text">{{ aa.start }}</span></div>
+                                                        <div class="col col-shift-aa text-center" data-label="Shift:"><span class="col-text">{{ aa.title }}</span></div>
+                                                        <div class="col col-time-aa text-center" data-label="In:">
+                                                            <v-date-picker style="width: 100% !important;"
+                                                                v-model:value="aa.timein"
+                                                                format="hh:mm a"
+                                                                value-type="format"
+                                                                type="time"
+                                                                placeholder="time in"
+                                                                inputClass="form-control inline-bottom font-size-aa"
+                                                            />
+                                                        </div>
+                                                        <div class="col col-time-aa text-center" data-label="Out:">
+                                                            <v-date-picker style="width: 100% !important;"
+                                                                v-model:value="aa.timeout"
+                                                                    format="hh:mm a"
+                                                                    value-type="format"
+                                                                    type="time"
+                                                                    placeholder="time out"
+                                                                    inputClass="form-control inline-bottom font-size-aa"
+                                                                />
+                                                        </div>
+                                                        <div class="col text-center" data-label="Hours:"><span class="col-text">{{ calculateHours(aa.break, aa.timein, aa.timeout) }}</span></div>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                            <div class="col-12 mb-3">
+                                                <span>Remarks</span>
+                                                <textarea class="form-control" v-model="generated_events.remarks"></textarea>
+                                            </div>
+                                            <div class="col-12">
+                                                <div class="form-group">
+                                                    <span>File</span>
+                                                    <input class="form-control" 
+                                                        type="file" id="formFile" ref="fileInput"
+                                                        accept="image/*,application/pdf"
+                                                        @change="handleFileChange">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                             <div v-if="currentTab === 'ot'">
@@ -486,6 +569,64 @@
                                             <span class="fs-7 fw-bolder cursor-pointer" @click="submitApplication()">Submit</span>
                                         </div>
                                     </div>
+                                    <div class="p-3">
+                                        <div class="row">
+                                            <div class="col-6 mb-3">
+                                                <v-date-picker style="width: 100% !important;"
+                                                    v-model:value="selectedDate.startDate"
+                                                    format="YYYY-MM-DD"
+                                                    valueType="format"
+                                                    placeholder="Date From"
+                                                    inputClass="form-control inline-bottom"
+                                                    disabled
+                                                />  
+                                            </div>
+                                            <div class="col-6 mb-3">
+                                                <v-date-picker style="width: 100% !important;"
+                                                    v-model:value="selectedDate.endDate"
+                                                    format="YYYY-MM-DD"
+                                                    valueType="format"
+                                                    placeholder="Date To"
+                                                    inputClass="form-control inline-bottom"
+                                                    :disabled-date="disableDate"
+                                                />  
+                                            </div>
+                                            <div class="col-12 mb-3 d-flex justify-content-between">
+                                                <button type="button" class="button-ot" @click="resetGeneratedData">Reset</button>
+                                                <button type="button" class="button-ot" @click="generateSchedule(selectedDate)">Generate</button>
+                                            </div>
+                                            <div class="col-12" v-if="showGeneratedData">
+
+                                                <ul class="responsive-table">
+                                                    <li class="table-header table-header-ot">
+                                                        <div class="col text-center">Shift</div>
+                                                        <div class="col text-center">Start Time</div>
+                                                        <div class="col text-center">End Time</div>
+                                                        <div class="col text-center">Planhours</div>
+                                                    </li>
+                                                    <li class="table-row" v-if="isSmallSpinner">
+                                                        <div class="loader-container">
+                                                            <SmallSpinner :isVisible="isSmallSpinner" style="color: #8d6e63;" />
+                                                        </div>
+                                                    </li>
+                                                    <li class="table-row" v-else>
+                                                        <div class="col text-center" data-label="Shift:">{{ generated_events.title }}</div>
+                                                        <div class="col text-center" data-label="Start Time:">
+                                                            <input type="time" v-model="generated_events.stime" class="form-control inline-bottom font-size-aa" disabled/>
+                                                        </div>
+                                                        <div class="col text-center" data-label="End Time:">
+                                                            <input type="time" v-model="generated_events.etime" class="form-control inline-bottom font-size-aa"/>
+                                                        </div>
+                                                        <div class="col text-center" data-label="Planhours:"><span class="col-text">{{ planhrs }} hrs</span></div>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                            <div class="col-12 mb-3">
+                                                <span>Remarks</span>
+                                                <textarea class="form-control" v-model="generated_events.remarks" rows="3"></textarea>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                             <div v-if="currentTab === 'obt'">
@@ -545,6 +686,83 @@
                                         </div>
                                         <div class="d-flex align-items-center">
                                             <span class="fs-7 fw-bolder cursor-pointer" @click="submitApplication()">Submit</span>
+                                        </div>
+                                    </div>
+                                    <div class="p-3">
+                                        <div class="row">
+                                            <div class="col-6 mb-3">
+                                                <v-date-picker style="width: 100% !important;"
+                                                    v-model:value="selectedDate.startDate"
+                                                    format="YYYY-MM-DD"
+                                                    valueType="format"
+                                                    placeholder="Date From"
+                                                    inputClass="form-control inline-bottom"
+                                                    :disabled-date="disableDate"
+                                                />  
+                                            </div>
+                                            <div class="col-6 mb-3">
+                                                <v-date-picker style="width: 100% !important;"
+                                                    v-model:value="selectedDate.endDate"
+                                                    format="YYYY-MM-DD"
+                                                    valueType="format"
+                                                    placeholder="Date To"
+                                                    inputClass="form-control inline-bottom"
+                                                    :disabled-date="disableDate"
+                                                />  
+                                            </div>
+                                            <div class="col-12 mb-3 d-flex justify-content-between">
+                                                <button type="button" class="button-obt" @click="resetGeneratedData">Reset</button>
+                                                <button type="button" class="button-obt" @click="generateSchedule(selectedDate)">Generate</button>
+                                            </div>
+                                            <div class="col-12" v-if="showGeneratedData">
+
+                                                <ul class="responsive-table">
+                                                    <li class="table-header table-header-obt">
+                                                        <div class="col col-date-aa text-center">Date</div>
+                                                        <div class="col col-shift-aa text-center">Shift</div>
+                                                        <div class="col col-hrs-obt text-center">Hours</div>
+                                                        <div class="col col-action-obt text-center">Action</div>
+                                                        <div class="col text-center">Start Time</div>
+                                                        <div class="col text-center">End Time</div>
+                                                    </li>
+                                                    <li class="table-row" v-if="isSmallSpinner">
+                                                        <div class="loader-container">
+                                                            <SmallSpinner :isVisible="isSmallSpinner" style="color: #00bbf0;" />
+                                                        </div>
+                                                    </li>
+                                                    <li class="table-row" v-else v-for="(obt, index) in generated_events" :key="index">
+                                                        <div class="col col-date-aa text-center" data-label="Date:"><span class="col-text">{{ obt.start }}</span></div>
+                                                        <div class="col col-shift-aa text-center" data-label="Shift:"><span class="col-text">{{ obt.title }}</span></div>
+                                                        <div class="col col-hrs-obt text-center" data-label="Hours:"><span class="col-text">{{ obt.reghrs }}</span></div>
+                                                        <div class="col col-action-obt text-center" data-label="Action:">
+                                                            <c-select class="w-100"
+                                                                v-model="obt.period"
+                                                                :options="[
+                                                                    {value:1, label:'Whole'},
+                                                                    {value:2, label:'1st Half'},
+                                                                    {value:3, label:'2nd Half'}
+                                                                ]"
+                                                                :placeholder="'Select Period'"
+                                                                @change="changePeriod(obt, 'obt')"
+                                                            />
+                                                        </div>
+                                                        <div class="col text-center" data-label="Start Time:"><span class="col-text">{{ obt.stime }}</span></div>
+                                                        <div class="col text-center" data-label="End Time:"><span class="col-text">{{ obt.ftime }}</span></div>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                            <div class="col-12 mb-3">
+                                                <span>OBT Type</span>
+                                                <c-select class="w-100"
+                                                    v-model="generated_events.type"
+                                                    :options="['Convension','Exhibitions','Meeting','Out of Town','Out of Country','Product Expo','Seminar','Training','Others']"
+                                                    :placeholder="'Select Type'"
+                                                />
+                                            </div>
+                                            <div class="col-12 mb-3">
+                                                <span>Remarks</span>
+                                                <textarea class="form-control" v-model="generated_events.remarks" rows="3"></textarea>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -611,350 +829,6 @@
                                 </div>
                             </div>
                         </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="modal fade" id="changeShiftModal" tabindex="-1" role="dialog">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content">
-                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">×</span>
-                    </button>
-                    <div class="modal-header">
-                        <h5 class="modal-title">Apply Change Shift</h5>
-                    </div>
-                    <div class="modal-body">
-                        <div class="row">
-                            <div class="col-6 mb-3">
-                                <v-date-picker style="width: 100% !important;"
-                                    v-model:value="selectedDate.startDate"
-                                    format="YYYY-MM-DD"
-                                    valueType="format"
-                                    placeholder="Date From"
-                                    inputClass="form-control inline-bottom"
-                                    :disabled-date="disableDate"
-                                />  
-                            </div>
-                            <div class="col-6 mb-3">
-                                <v-date-picker style="width: 100% !important;"
-                                    v-model:value="selectedDate.endDate"
-                                    format="YYYY-MM-DD"
-                                    valueType="format"
-                                    placeholder="Date To"
-                                    inputClass="form-control inline-bottom"
-                                    :disabled-date="disableDate"
-                                />  
-                            </div>
-                            <div class="col-12 mb-3 d-flex justify-content-between">
-                                <button type="button" class="button-cs" @click="resetGeneratedData">Reset</button>
-                                <button type="button" class="button-cs" @click="generateSchedule(selectedDate)">Generate</button>
-                            </div>
-                            <div class="col-12" v-if="showGeneratedData">
-                                <ul class="responsive-table">
-                                    <li class="table-header table-header-cs">
-                                        <div class="col col-date-cs text-center">Date</div>
-                                        <div class="col col-shift-cs text-center">Shift</div>
-                                        <div class="col col-action-cs text-center">Action</div>
-                                    </li>
-                                    <li class="table-row" v-if="isSmallSpinner">
-                                        <div class="loader-container">
-                                            <SmallSpinner :isVisible="isSmallSpinner" style="color: #40e0d0;" />
-                                        </div>
-                                    </li>
-                                    <li class="table-row" v-else v-for="(cs, index) in generated_events" :key="index">
-                                        <div class="col col-date-cs text-center" data-label="Date:"><span class="col-text">{{ cs.start }}</span></div>
-                                        <div class="col col-shift-cs text-center" data-label="Shift:"><span class="col-text">{{ cs.title }}</span></div>
-                                        <div class="col col-action-cs text-center" data-label="Action:">
-                                            <c-select class="w-100"
-                                                v-model="cs.newshift"
-                                                :options="option.shift"
-                                                :placeholder="'Select Shift'"
-                                            />
-                                        </div>
-                                    </li>
-                                </ul>
-                            </div>
-                            <div class="col-12">
-                                <span class="text-black-50">Remarks</span>
-                                <textarea class="form-control" v-model="generated_events.remarks" style="background-color: #fff; border-color: #7987a166; color: #00000080;" rows="3"></textarea>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="modal-footer d-flex justify-content-between w-100">
-                        <button type="button" class="button-submit" @click="backApplication">Back</button>
-                        <button type="button" class="button-submit" :disabled="isSubmitDisabled" @click="submitApplication()">Submit</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="modal fade" id="attendanceAdjustmentModal" tabindex="-1" role="dialog">
-            <div class="modal-dialog modal-dialog-centered modal-sm">
-                <div class="modal-content" style="border: 3px solid #8a2be2;">
-                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close" style="color: #8a2be2; border: 3px solid #8a2be2;">
-                        <span aria-hidden="true">×</span>
-                    </button>
-                    <div class="modal-header" style="background-color: #8a2be2;">
-                        <h5 class="modal-title">Apply Attendance Adjustment</h5>
-                    </div>
-                    <div class="modal-body">
-                        <div class="row">
-                            <div class="col-6 mb-3">
-                                <v-date-picker style="width: 100% !important;"
-                                    v-model:value="selectedDate.startDate"
-                                    format="YYYY-MM-DD"
-                                    valueType="format"
-                                    placeholder="Date From"
-                                    inputClass="form-control inline-bottom"
-                                    :disabled-date="disableDate"
-                                />  
-                            </div>
-                            <div class="col-6 mb-3">
-                                <v-date-picker style="width: 100% !important;"
-                                    v-model:value="selectedDate.endDate"
-                                    format="YYYY-MM-DD"
-                                    valueType="format"
-                                    placeholder="Date To"
-                                    inputClass="form-control inline-bottom"
-                                    :disabled-date="disableDate"
-                                />  
-                            </div>
-                            <div class="col-12 mb-3 d-flex justify-content-between">
-                                <button type="button" class="button-aa" @click="resetGeneratedData">Reset</button>
-                                <button type="button" class="button-aa" @click="generateSchedule(selectedDate)">Generate</button>
-                            </div>
-                            <div class="col-12" v-if="showGeneratedData">
-
-                                <ul class="responsive-table">
-                                    <li class="table-header table-header-aa">
-                                        <div class="col col-date-aa text-center">Date</div>
-                                        <div class="col col-shift-aa text-center">Shift</div>
-                                        <div class="col col-time-aa text-center">In</div>
-                                        <div class="col col-time-aa text-center">Out</div>
-                                        <div class="col text-center">Hours</div>
-                                    </li>
-                                    <li class="table-row" v-if="isSmallSpinner">
-                                        <div class="loader-container">
-                                            <SmallSpinner :isVisible="isSmallSpinner" style="color: #8a2be2;" />
-                                        </div>
-                                    </li>
-                                    <li class="table-row" v-else v-for="(aa, index) in generated_events" :key="index">
-                                        <div class="col col-date-aa text-center" data-label="Date:"><span class="col-text">{{ aa.start }}</span></div>
-                                        <div class="col col-shift-aa text-center" data-label="Shift:"><span class="col-text">{{ aa.title }}</span></div>
-                                        <div class="col col-time-aa text-center" data-label="In:">
-                                            <v-date-picker style="width: 100% !important;"
-                                                v-model:value="aa.timein"
-                                                format="hh:mm a"
-                                                value-type="format"
-                                                type="time"
-                                                placeholder="time in"
-                                                inputClass="form-control inline-bottom font-size-aa"
-                                            />
-                                        </div>
-                                        <div class="col col-time-aa text-center" data-label="Out:">
-                                            <v-date-picker style="width: 100% !important;"
-                                                v-model:value="aa.timeout"
-                                                    format="hh:mm a"
-                                                    value-type="format"
-                                                    type="time"
-                                                    placeholder="time out"
-                                                    inputClass="form-control inline-bottom font-size-aa"
-                                                />
-                                        </div>
-                                        <div class="col text-center" data-label="Hours:"><span class="col-text">{{ calculateHours(aa.break, aa.timein, aa.timeout) }}</span></div>
-                                    </li>
-                                </ul>
-                            </div>
-                            <div class="col-12 mb-3">
-                                <span class="text-black-50">Remarks</span>
-                                <textarea class="form-control" v-model="generated_events.remarks" style="background-color: #fff; border-color: #7987a166; color: #00000080;" rows="3"></textarea>
-                            </div>
-                            <div class="col-12">
-                                <div class="form-group">
-                                    <span class="text-black-50">File</span>
-                                    <input class="form-control" 
-                                        type="file" id="formFile" ref="fileInput"
-                                        style="background-color: #fff; border: 1px solid #e9ecef; color: #000;"
-                                        accept="image/*,application/pdf"
-                                        @change="handleFileChange">
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="modal-footer justify-content-between w-100" style="background-color: #8a2be2;">
-                        <button type="button" class="button-submit" @click="backApplication">Back</button>
-                        <button type="button" class="button-submit" :disabled="isSubmitDisabled" @click="submitApplication()">Submit</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-        
-        <div class="modal fade" id="overtimeModal" tabindex="-1" role="dialog">
-            <div class="modal-dialog modal-dialog-centered modal-sm">
-                <div class="modal-content" style="border: 3px solid #8d6e63;">
-                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close" style="color: #8d6e63; border: 3px solid #8d6e63;">
-                        <span aria-hidden="true">×</span>
-                    </button>
-                    <div class="modal-header" style="background-color: #8d6e63;">
-                        <h5 class="modal-title">Apply Overtime</h5>
-                    </div>
-                    <div class="modal-body">
-                        <div class="row">
-                            <div class="col-6 mb-3">
-                                <v-date-picker style="width: 100% !important;"
-                                    v-model:value="selectedDate.startDate"
-                                    format="YYYY-MM-DD"
-                                    valueType="format"
-                                    placeholder="Date From"
-                                    inputClass="form-control inline-bottom"
-                                    disabled
-                                />  
-                            </div>
-                            <div class="col-6 mb-3">
-                                <v-date-picker style="width: 100% !important;"
-                                    v-model:value="selectedDate.endDate"
-                                    format="YYYY-MM-DD"
-                                    valueType="format"
-                                    placeholder="Date To"
-                                    inputClass="form-control inline-bottom"
-                                    :disabled-date="disableDate"
-                                />  
-                            </div>
-                            <div class="col-12 mb-3 d-flex justify-content-between">
-                                <button type="button" class="button-ot" @click="resetGeneratedData">Reset</button>
-                                <button type="button" class="button-ot" @click="generateSchedule(selectedDate)">Generate</button>
-                            </div>
-                            <div class="col-12" v-if="showGeneratedData">
-
-                                <ul class="responsive-table">
-                                    <li class="table-header table-header-ot">
-                                        <div class="col text-center">Shift</div>
-                                        <div class="col text-center">Start Time</div>
-                                        <div class="col text-center">End Time</div>
-                                        <div class="col text-center">Planhours</div>
-                                    </li>
-                                    <li class="table-row" v-if="isSmallSpinner">
-                                        <div class="loader-container">
-                                            <SmallSpinner :isVisible="isSmallSpinner" style="color: #8d6e63;" />
-                                        </div>
-                                    </li>
-                                    <li class="table-row" v-else>
-                                        <div class="col text-center" data-label="Shift:">{{ generated_events.title }}</div>
-                                        <div class="col text-center" data-label="Start Time:">
-                                            <input type="time" v-model="generated_events.stime" class="form-control inline-bottom font-size-aa" disabled/>
-                                        </div>
-                                        <div class="col text-center" data-label="End Time:">
-                                            <input type="time" v-model="generated_events.etime" class="form-control inline-bottom font-size-aa"/>
-                                        </div>
-                                        <div class="col text-center" data-label="Planhours:"><span class="col-text">{{ planhrs }} hrs</span></div>
-                                    </li>
-                                </ul>
-                            </div>
-                            <div class="col-12 mb-3">
-                                <span class="text-black-50">Remarks</span>
-                                <textarea class="form-control" v-model="generated_events.remarks" style="background-color: #fff; border-color: #7987a166; color: #00000080;" rows="3"></textarea>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="modal-footer justify-content-between w-100" style="background-color: #8d6e63;">
-                        <button type="button" class="button-submit" @click="backApplication">Back</button>
-                        <button type="button" class="button-submit" :disabled="isSubmitDisabled" @click="submitApplication()">Submit</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-        
-        <div class="modal fade" id="obtModal" tabindex="-1" role="dialog">
-            <div class="modal-dialog modal-dialog-centered modal-sm">
-                <div class="modal-content" style="border: 3px solid #00bbf0;">
-                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close" style="color: #00bbf0; border: 3px solid #00bbf0;">
-                        <span aria-hidden="true">×</span>
-                    </button>
-                    <div class="modal-header" style="background-color: #00bbf0;">
-                        <h5 class="modal-title">Apply Official Business Trip</h5>
-                    </div>
-                    <div class="modal-body">
-                        <div class="row">
-                            <div class="col-6 mb-3">
-                                <v-date-picker style="width: 100% !important;"
-                                    v-model:value="selectedDate.startDate"
-                                    format="YYYY-MM-DD"
-                                    valueType="format"
-                                    placeholder="Date From"
-                                    inputClass="form-control inline-bottom"
-                                    :disabled-date="disableDate"
-                                />  
-                            </div>
-                            <div class="col-6 mb-3">
-                                <v-date-picker style="width: 100% !important;"
-                                    v-model:value="selectedDate.endDate"
-                                    format="YYYY-MM-DD"
-                                    valueType="format"
-                                    placeholder="Date To"
-                                    inputClass="form-control inline-bottom"
-                                    :disabled-date="disableDate"
-                                />  
-                            </div>
-                            <div class="col-12 mb-3 d-flex justify-content-between">
-                                <button type="button" class="button-obt" @click="resetGeneratedData">Reset</button>
-                                <button type="button" class="button-obt" @click="generateSchedule(selectedDate)">Generate</button>
-                            </div>
-                            <div class="col-12" v-if="showGeneratedData">
-
-                                <ul class="responsive-table">
-                                    <li class="table-header table-header-obt">
-                                        <div class="col col-date-aa text-center">Date</div>
-                                        <div class="col col-shift-aa text-center">Shift</div>
-                                        <div class="col col-hrs-obt text-center">Hours</div>
-                                        <div class="col col-action-obt text-center">Action</div>
-                                        <div class="col text-center">Start Time</div>
-                                        <div class="col text-center">End Time</div>
-                                    </li>
-                                    <li class="table-row" v-if="isSmallSpinner">
-                                        <div class="loader-container">
-                                            <SmallSpinner :isVisible="isSmallSpinner" style="color: #00bbf0;" />
-                                        </div>
-                                    </li>
-                                    <li class="table-row" v-else v-for="(obt, index) in generated_events" :key="index">
-                                        <div class="col col-date-aa text-center" data-label="Date:"><span class="col-text">{{ obt.start }}</span></div>
-                                        <div class="col col-shift-aa text-center" data-label="Shift:"><span class="col-text">{{ obt.title }}</span></div>
-                                        <div class="col col-hrs-obt text-center" data-label="Hours:"><span class="col-text">{{ obt.reghrs }}</span></div>
-                                        <div class="col col-action-obt text-center" data-label="Action:">
-                                            <c-select class="w-100"
-                                                v-model="obt.period"
-                                                :options="[
-                                                    {value:1, label:'Whole'},
-                                                    {value:2, label:'1st Half'},
-                                                    {value:3, label:'2nd Half'}
-                                                ]"
-                                                :placeholder="'Select Period'"
-                                                @change="changePeriod(obt, 'obt')"
-                                            />
-                                        </div>
-                                        <div class="col text-center" data-label="Start Time:"><span class="col-text">{{ obt.stime }}</span></div>
-                                        <div class="col text-center" data-label="End Time:"><span class="col-text">{{ obt.ftime }}</span></div>
-                                    </li>
-                                </ul>
-                            </div>
-                            <div class="col-12 mb-3">
-                                <span class="text-black-50">OBT Type</span>
-                                <c-select class="w-100"
-                                    v-model="generated_events.type"
-                                    :options="['Convension','Exhibitions','Meeting','Out of Town','Out of Country','Product Expo','Seminar','Training','Others']"
-                                    :placeholder="'Select Type'"
-                                />
-                            </div>
-                            <div class="col-12 mb-3">
-                                <span class="text-black-50">Remarks</span>
-                                <textarea class="form-control" v-model="generated_events.remarks" style="background-color: #fff; border-color: #7987a166; color: #00000080;" rows="3"></textarea>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="modal-footer justify-content-between w-100" style="background-color: #00bbf0;">
-                        <button type="button" class="button-submit" @click="backApplication">Back</button>
-                        <button type="button" class="button-submit" :disabled="isSubmitDisabled" @click="submitApplication()">Submit</button>
                     </div>
                 </div>
             </div>
@@ -1389,6 +1263,15 @@ const viewApplication = (info) => {
     isLoadingFormSetup.value = 'app';
     axios.post("api/employee/view_application", params).then((res) => {
         appview.value = res.data;
+
+        if(appview.value.from === null){
+            appview.value.from = 0;
+        }
+
+        if(appview.value.to === null){
+            appview.value.to = 0;
+        }
+
         isLoading.value = false;
     });
 }
