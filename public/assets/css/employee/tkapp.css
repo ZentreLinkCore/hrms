@@ -329,7 +329,7 @@ button.close {
 }
 
 .inline-bottom {
-    color: rgba(0, 0, 0, .5) !important;
+    color: var(--bs-body-color) !important;
 }
 
 .placeholder {

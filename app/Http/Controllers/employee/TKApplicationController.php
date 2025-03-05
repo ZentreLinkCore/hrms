@@ -49,6 +49,39 @@ class TKApplicationController extends Controller
 
         return response()->json($data);
     }
+    
+    public function view_application(Request $request){
+        $data = [];
+        
+        if($request->type == 'cs'){
+            $data = AppChangeShift::where('idacct', Auth::id())
+                ->whereBetween('date', [$request['cutoff']['period_start'], $request['cutoff']['period_end']]);
+        }
+        
+        if($request->type == 'aa'){
+            $data = AppAdjustment::where('idacct', Auth::id())
+                ->whereBetween('date', [$request['cutoff']['period_start'], $request['cutoff']['period_end']]);
+        }
+        
+        if($request->type == 'ot'){
+            $data = AppOvertime::where('idacct', Auth::id())
+                ->whereBetween('date', [$request['cutoff']['period_start'], $request['cutoff']['period_end']]);
+        }
+        
+        if($request->type == 'obt'){
+            $data = AppOfficialBusinessTrip::where('idacct', Auth::id())
+                ->whereBetween('date', [$request['cutoff']['period_start'], $request['cutoff']['period_end']]);
+        }
+        
+        if($request->type == 'leave'){
+            $data = AppLeave::where('idacct', Auth::id())
+                ->whereBetween('date', [$request['cutoff']['period_start'], $request['cutoff']['period_end']]);
+        }
+        
+        $application = $data->paginate(3);
+        
+        return response()->json($application);
+    }
 
     public function generate_schedule(Request $request) {
         $params = $request->date;

@@ -1,5 +1,14 @@
 <style>
     @import '/public/assets/css/employee/tkapp.css';
+    .app-loader {
+        top: 40% !important;
+        left: 25% !important;
+        width: 75% !important;
+        height: 60% !important;
+    }
+    .mx-datepicker svg {
+        fill: #ccc;
+    }
 </style>
 
 <template>
@@ -15,7 +24,7 @@
         <div class="modal fade" id="sidebarModal" tabindex="-1">
             <div class="modal-dialog modal-dialog-centered" style="max-width: 700px;">
                 <div class="modal-content" style="border: none;">
-                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close" style="color:var(--bs-body-color); background: var(--bs-body-bg); border: none;">
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close" style="color:var(--bs-body-color); background: var(--bs-body-bg); border: none; z-index: 1000;">
                         <span aria-hidden="true">×</span>
                     </button>
                     <div class="row inbox-wrapper row-tk">
@@ -69,393 +78,364 @@
                         </div>
                         <div class="col-lg-9 col-xxl-9 p-2">
                             <div v-if="currentTab === 'cs'">
-                                <div class="d-flex align-items-center justify-content-between p-3 border-bottom fs-16px">
-                                    <div class="d-flex align-items-center">
-                                        <span>Change Shift</span>
+                                <div v-if="!isNewRequest.cs">
+                                    <div class="d-flex align-items-center justify-content-between p-3 border-bottom fs-16px">
+                                        <div class="d-flex align-items-center">
+                                            <span>Change Shift</span>
+                                        </div>
+                                        <div class="d-flex align-items-center">
+                                            <p class="text-secondary fs-6 fw-bolder">{{ period }}</p>
+                                        </div>
+                                        <div class="d-flex align-items-center">
+                                            <span class="bx bxs-edit text-secondary icon-lg cursor-pointer" @click.prevent="addNewRequest('cs');">
+                                            </span>
+                                        </div>
                                     </div>
-                                    <div class="d-flex align-items-center">
-                                        <p class="text-secondary fs-6 fw-bolder">{{ period }}</p>
-                                    </div>
-                                    <div class="d-flex align-items-center">
-                                        <span class="bx bxs-edit text-secondary icon-lg cursor-pointer" data-bs-toggle="tooltip" data-bs-title="Apply Change Shift">
-                                        </span>
+                                    <div class="p-3 border-bottom d-flex align-items-center justify-content-between flex-wrap">
+                                        <div class="d-none d-md-flex align-items-center flex-wrap">
+                                            <div class="input-group">
+                                                <input class="form-control" type="text" placeholder="Search...">
+                                                <button class="btn btn-icon border bg-transparent" type="button" id="button-search-addon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>
+                                            </div>
+                                        </div>
+                                        <div class="d-flex align-items-center justify-content-end flex-grow-1">
+                                            <span class="me-2">{{ appview.from+'-'+appview.to+' of '+appview.total }}</span>
+                                            <div class="btn-group">
+                                                <button class="btn btn-outline-secondary btn-icon" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-left"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+                                                <button class="btn btn-outline-secondary btn-icon" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+                                            </div>
+                                        </div>
+                                    </div>                                      
+                                    <div class="app-list">
+                                        <Loading :isVisible="isLoading" v-if="isLoadingFormSetup == 'app'" class="app-loader" />
+                                        <div class="app-list-item" v-for="(cs, index) in appview.data" :key="index">
+                                            <div class="app-list-actions">
+                                                <i :class="`${cs.status == 1 ? 'text-success' : cs.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
+                                            </div>
+                                            <a href="#" class="app-list-detail">
+                                                <div class="content">
+                                                    <span class="from">{{ cs.status == 1 ? 'Approved' : cs.status == 2 ? 'Dissapprove' : 'Pending' }}</span>
+                                                    <p class="msg">Approver: John Lloyd Batican</p>
+                                                </div>
+                                                <span class="date">
+                                                    {{ format(cs.date, "d MMM") }}
+                                                </span>
+                                            </a>
+                                        </div>
                                     </div>
                                 </div>
-                                <div class="p-3 border-bottom d-flex align-items-center justify-content-between flex-wrap">
-                                    <div class="d-none d-md-flex align-items-center flex-wrap">
-                                        <div class="input-group">
-                                            <input class="form-control" type="text" placeholder="Search mail...">
-                                            <button class="btn btn-icon border bg-transparent" type="button" id="button-search-addon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>
+                                <div v-else>
+                                    <div class="d-flex align-items-center justify-content-between p-3 border-bottom fs-16px">
+                                        <div class="d-flex align-items-center">
+                                            <span class='icon-xl bx bxs-chevron-left cursor-pointer' @click="isNewRequest.cs = false"></span>
+                                        </div>
+                                        <div class="d-flex align-items-center">
+                                            <p class="fs-6">Change Shift</p>
+                                        </div>
+                                        <div class="d-flex align-items-center">
+                                            <span class="fs-7 fw-bolder cursor-pointer" @click="submitApplication()">Submit</span>
                                         </div>
                                     </div>
-                                    <div class="d-flex align-items-center justify-content-end flex-grow-1">
-                                        <span class="me-2">1-10 of 10</span>
-                                        <div class="btn-group">
-                                            <button class="btn btn-outline-secondary btn-icon" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-left"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
-                                            <button class="btn btn-outline-secondary btn-icon" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
-                                        </div>
-                                    </div>
-                                </div>                                      
-                                <div class="app-list">
-                                    <div class="app-list-item">
-                                        <div class="app-list-actions">
-                                            <i class="text-danger mdi mdi-circle"></i>
-                                        </div>
-                                        <a href="#" class="app-list-detail">
-                                            <div class="content">
-                                                
-                                                <span class="from">Dissapproved</span>
-                                                <p class="msg">Approver: John Lloyd Batican</p>
+                                    <div class="p-3">
+                                        <div class="row">
+                                            <div class="col-6 mb-3">
+                                                <v-date-picker style="width: 100% !important;"
+                                                    v-model:value="selectedDate.startDate"
+                                                    format="YYYY-MM-DD"
+                                                    valueType="format"
+                                                    placeholder="Date From"
+                                                    inputClass="form-control inline-bottom"
+                                                    :disabled-date="disableDate"
+                                                />  
                                             </div>
-                                            <span class="date">
-                                                08 Jan
-                                            </span>
-                                        </a>
-                                    </div>
-
-                                    <div class="app-list-item">
-                                        <div class="app-list-actions">
-                                            <i class="text-warning mdi mdi-circle"></i>
-                                        </div>
-                                        <a href="#" class="app-list-detail">
-                                            <div class="content">
-                                                
-                                                <span class="from">Pending</span>
-                                                <p class="msg">Approver: John Lloyd Batican</p>
+                                            <div class="col-6 mb-3">
+                                                <v-date-picker style="width: 100% !important;"
+                                                    v-model:value="selectedDate.endDate"
+                                                    format="YYYY-MM-DD"
+                                                    valueType="format"
+                                                    placeholder="Date To"
+                                                    inputClass="form-control inline-bottom"
+                                                    :disabled-date="disableDate"
+                                                />  
                                             </div>
-                                            <span class="date">
-                                                08 Jan
-                                            </span>
-                                        </a>
-                                    </div>
-
-                                    <div class="app-list-item">
-                                        <div class="app-list-actions">
-                                            <i class="text-success mdi mdi-circle"></i>
-                                        </div>
-                                        <a href="#" class="app-list-detail">
-                                            <div class="content">
-                                                
-                                                <span class="from">Approved</span>
-                                                <p class="msg">Approver: John Lloyd Batican</p>
+                                            <div class="col-12 mb-3 d-flex justify-content-between">
+                                                <button type="button" class="button-cs" @click="resetGeneratedData">Reset</button>
+                                                <button type="button" class="button-cs" @click="generateSchedule(selectedDate)">Generate</button>
                                             </div>
-                                            <span class="date">
-                                                08 Jan
-                                            </span>
-                                        </a>
+                                            <div class="col-12" v-if="showGeneratedData">
+                                                <ul class="responsive-table">
+                                                    <li class="table-header table-header-cs">
+                                                        <div class="col col-date-cs text-center">Date</div>
+                                                        <div class="col col-shift-cs text-center">Shift</div>
+                                                        <div class="col col-action-cs text-center">Action</div>
+                                                    </li>
+                                                    <li class="table-row" v-if="isSmallSpinner">
+                                                        <div class="loader-container">
+                                                            <SmallSpinner :isVisible="isSmallSpinner" style="color: #40e0d0;" />
+                                                        </div>
+                                                    </li>
+                                                    <li class="table-row" v-else v-for="(cs, index) in generated_events" :key="index">
+                                                        <div class="col col-date-cs text-center" data-label="Date:"><span class="col-text">{{ cs.start }}</span></div>
+                                                        <div class="col col-shift-cs text-center" data-label="Shift:"><span class="col-text">{{ cs.title }}</span></div>
+                                                        <div class="col col-action-cs text-center" data-label="Action:">
+                                                            <c-select class="w-100"
+                                                                v-model="cs.newshift"
+                                                                :options="option.shift"
+                                                                :placeholder="'Select Shift'"
+                                                            />
+                                                        </div>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                            <div class="col-12">
+                                                <span class="text-black-50">Remarks</span>
+                                                <textarea class="form-control" v-model="generated_events.remarks" style="background-color: #fff; border-color: #7987a166; color: #00000080;" rows="3"></textarea>
+                                            </div>
+                                        </div>
                                     </div>
-
                                 </div>
                             </div>
                             <div v-if="currentTab === 'aa'">
-                                <div class="d-flex align-items-center justify-content-between p-3 border-bottom fs-16px">
-                                    <div class="d-flex align-items-center">
-                                        <span>Missed Logs</span>
+                                <div v-if="!isNewRequest.aa">
+                                    <div class="d-flex align-items-center justify-content-between p-3 border-bottom fs-16px">
+                                        <div class="d-flex align-items-center">
+                                            <span>Missed Logs</span>
+                                        </div>
+                                        <div class="d-flex align-items-center">
+                                            <p class="text-secondary fs-6 fw-bolder">{{ period }}</p>
+                                        </div>
+                                        <div class="d-flex align-items-center">
+                                            <span class="bx bxs-edit text-secondary icon-lg cursor-pointer" @click.prevent="addNewRequest('aa');">
+                                            </span>
+                                        </div>
                                     </div>
-                                    <div class="d-flex align-items-center">
-                                        <p class="text-secondary fs-6 fw-bolder">{{ period }}</p>
-                                    </div>
-                                    <div class="d-flex align-items-center">
-                                        <span class="bx bxs-edit text-secondary icon-lg cursor-pointer" data-bs-toggle="tooltip" data-bs-title="Apply Change Shift">
-                                        </span>
+                                    <div class="p-3 border-bottom d-flex align-items-center justify-content-between flex-wrap">
+                                        <div class="d-none d-md-flex align-items-center flex-wrap">
+                                            <div class="input-group">
+                                                <input class="form-control" type="text" placeholder="Search...">
+                                                <button class="btn btn-icon border bg-transparent" type="button" id="button-search-addon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>
+                                            </div>
+                                        </div>
+                                        <div class="d-flex align-items-center justify-content-end flex-grow-1">
+                                            <span class="me-2">{{ appview.from+'-'+appview.to+' of '+appview.total }}</span>
+                                            <div class="btn-group">
+                                                <button class="btn btn-outline-secondary btn-icon" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-left"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+                                                <button class="btn btn-outline-secondary btn-icon" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+                                            </div>
+                                        </div>
+                                    </div>                                      
+                                    <div class="app-list">
+                                        <Loading :isVisible="isLoading" v-if="isLoadingFormSetup == 'app'" class="app-loader" />
+                                        <div class="app-list-item" v-for="(aa, index) in appview.data" :key="index">
+                                            <div class="app-list-actions">
+                                                <i :class="`${aa.status == 1 ? 'text-success' : aa.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
+                                            </div>
+                                            <a href="#" class="app-list-detail">
+                                                <div class="content">
+                                                    <span class="from">{{ aa.status == 1 ? 'Approved' : aa.status == 2 ? 'Dissapprove' : 'Pending' }}</span>
+                                                    <p class="msg">Approver: John Lloyd Batican</p>
+                                                </div>
+                                                <span class="date">
+                                                    {{ format(aa.date, "d MMM") }}
+                                                </span>
+                                            </a>
+                                        </div>
                                     </div>
                                 </div>
-                                <div class="p-3 border-bottom d-flex align-items-center justify-content-between flex-wrap">
-                                    <div class="d-none d-md-flex align-items-center flex-wrap">
-                                        <div class="input-group">
-                                            <input class="form-control" type="text" placeholder="Search mail...">
-                                            <button class="btn btn-icon border bg-transparent" type="button" id="button-search-addon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>
+                                <div v-else>
+                                    <div class="d-flex align-items-center justify-content-between p-3 border-bottom fs-16px">
+                                        <div class="d-flex align-items-center">
+                                            <span class='icon-xl bx bxs-chevron-left cursor-pointer' @click="isNewRequest.aa = false"></span>
                                         </div>
-                                    </div>
-                                    <div class="d-flex align-items-center justify-content-end flex-grow-1">
-                                        <span class="me-2">1-10 of 10</span>
-                                        <div class="btn-group">
-                                            <button class="btn btn-outline-secondary btn-icon" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-left"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
-                                            <button class="btn btn-outline-secondary btn-icon" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+                                        <div class="d-flex align-items-center">
+                                            <p class="fs-6">Attendance Adjustment</p>
                                         </div>
-                                    </div>
-                                </div>                                      
-                                <div class="app-list">
-                                    <div class="app-list-item">
-                                        <div class="app-list-actions">
-                                            <i class="text-danger mdi mdi-circle"></i>
+                                        <div class="d-flex align-items-center">
+                                            <span class="fs-7 fw-bolder cursor-pointer" @click="submitApplication()">Submit</span>
                                         </div>
-                                        <a href="#" class="app-list-detail">
-                                            <div class="content">
-                                                
-                                                <span class="from">Dissapproved</span>
-                                                <p class="msg">Approver: John Lloyd Batican</p>
-                                            </div>
-                                            <span class="date">
-                                                08 Jan
-                                            </span>
-                                        </a>
-                                    </div>
-
-                                    <div class="app-list-item">
-                                        <div class="app-list-actions">
-                                            <i class="text-warning mdi mdi-circle"></i>
-                                        </div>
-                                        <a href="#" class="app-list-detail">
-                                            <div class="content">
-                                                
-                                                <span class="from">Pending</span>
-                                                <p class="msg">Approver: John Lloyd Batican</p>
-                                            </div>
-                                            <span class="date">
-                                                08 Jan
-                                            </span>
-                                        </a>
-                                    </div>
-
-                                    <div class="app-list-item">
-                                        <div class="app-list-actions">
-                                            <i class="text-success mdi mdi-circle"></i>
-                                        </div>
-                                        <a href="#" class="app-list-detail">
-                                            <div class="content">
-                                                
-                                                <span class="from">Approved</span>
-                                                <p class="msg">Approver: John Lloyd Batican</p>
-                                            </div>
-                                            <span class="date">
-                                                08 Jan
-                                            </span>
-                                        </a>
                                     </div>
                                 </div>
                             </div>
                             <div v-if="currentTab === 'ot'">
-                                <div class="d-flex align-items-center justify-content-between p-3 border-bottom fs-16px">
-                                    <div class="d-flex align-items-center">
-                                        <span>Overtime</span>
+                                <div v-if="!isNewRequest.ot">
+                                    <div class="d-flex align-items-center justify-content-between p-3 border-bottom fs-16px">
+                                        <div class="d-flex align-items-center">
+                                            <span>Overtime</span>
+                                        </div>
+                                        <div class="d-flex align-items-center">
+                                            <p class="text-secondary fs-6 fw-bolder">{{ period }}</p>
+                                        </div>
+                                        <div class="d-flex align-items-center">
+                                            <span class="bx bxs-edit text-secondary icon-lg cursor-pointer" @click.prevent="addNewRequest('ot');">
+                                            </span>
+                                        </div>
                                     </div>
-                                    <div class="d-flex align-items-center">
-                                        <p class="text-secondary fs-6 fw-bolder">{{ period }}</p>
-                                    </div>
-                                    <div class="d-flex align-items-center">
-                                        <span class="bx bxs-edit text-secondary icon-lg cursor-pointer" data-bs-toggle="tooltip" data-bs-title="Apply Change Shift">
-                                        </span>
+                                    <div class="p-3 border-bottom d-flex align-items-center justify-content-between flex-wrap">
+                                        <div class="d-none d-md-flex align-items-center flex-wrap">
+                                            <div class="input-group">
+                                                <input class="form-control" type="text" placeholder="Search...">
+                                                <button class="btn btn-icon border bg-transparent" type="button" id="button-search-addon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>
+                                            </div>
+                                        </div>
+                                        <div class="d-flex align-items-center justify-content-end flex-grow-1">
+                                            <span class="me-2">{{ appview.from+'-'+appview.to+' of '+appview.total }}</span>
+                                            <div class="btn-group">
+                                                <button class="btn btn-outline-secondary btn-icon" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-left"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+                                                <button class="btn btn-outline-secondary btn-icon" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+                                            </div>
+                                        </div>
+                                    </div>                                      
+                                    <div class="app-list">
+                                        <Loading :isVisible="isLoading" v-if="isLoadingFormSetup == 'app'" class="app-loader" />
+                                        <div class="app-list-item" v-for="(ot, index) in appview.data" :key="index">
+                                            <div class="app-list-actions">
+                                                <i :class="`${ot.status == 1 ? 'text-success' : ot.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
+                                            </div>
+                                            <a href="#" class="app-list-detail">
+                                                <div class="content">
+                                                    <span class="from">{{ ot.status == 1 ? 'Approved' : ot.status == 2 ? 'Dissapprove' : 'Pending' }}</span>
+                                                    <p class="msg">Approver: John Lloyd Batican</p>
+                                                </div>
+                                                <span class="date">
+                                                    {{ format(ot.date, "d MMM") }}
+                                                </span>
+                                            </a>
+                                        </div>
                                     </div>
                                 </div>
-                                <div class="p-3 border-bottom d-flex align-items-center justify-content-between flex-wrap">
-                                    <div class="d-none d-md-flex align-items-center flex-wrap">
-                                        <div class="input-group">
-                                            <input class="form-control" type="text" placeholder="Search mail...">
-                                            <button class="btn btn-icon border bg-transparent" type="button" id="button-search-addon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>
+                                <div v-else>
+                                    <div class="d-flex align-items-center justify-content-between p-3 border-bottom fs-16px">
+                                        <div class="d-flex align-items-center">
+                                            <span class='icon-xl bx bxs-chevron-left cursor-pointer' @click="isNewRequest.ot = false"></span>
                                         </div>
-                                    </div>
-                                    <div class="d-flex align-items-center justify-content-end flex-grow-1">
-                                        <span class="me-2">1-10 of 10</span>
-                                        <div class="btn-group">
-                                            <button class="btn btn-outline-secondary btn-icon" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-left"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
-                                            <button class="btn btn-outline-secondary btn-icon" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+                                        <div class="d-flex align-items-center">
+                                            <p class="fs-6">Overtime</p>
                                         </div>
-                                    </div>
-                                </div>                                      
-                                <div class="app-list">
-                                    <div class="app-list-item">
-                                        <div class="app-list-actions">
-                                            <i class="text-danger mdi mdi-circle"></i>
+                                        <div class="d-flex align-items-center">
+                                            <span class="fs-7 fw-bolder cursor-pointer" @click="submitApplication()">Submit</span>
                                         </div>
-                                        <a href="#" class="app-list-detail">
-                                            <div class="content">
-                                                
-                                                <span class="from">Dissapproved</span>
-                                                <p class="msg">Approver: John Lloyd Batican</p>
-                                            </div>
-                                            <span class="date">
-                                                08 Jan
-                                            </span>
-                                        </a>
-                                    </div>
-
-                                    <div class="app-list-item">
-                                        <div class="app-list-actions">
-                                            <i class="text-warning mdi mdi-circle"></i>
-                                        </div>
-                                        <a href="#" class="app-list-detail">
-                                            <div class="content">
-                                                
-                                                <span class="from">Pending</span>
-                                                <p class="msg">Approver: John Lloyd Batican</p>
-                                            </div>
-                                            <span class="date">
-                                                08 Jan
-                                            </span>
-                                        </a>
-                                    </div>
-
-                                    <div class="app-list-item">
-                                        <div class="app-list-actions">
-                                            <i class="text-success mdi mdi-circle"></i>
-                                        </div>
-                                        <a href="#" class="app-list-detail">
-                                            <div class="content">
-                                                
-                                                <span class="from">Approved</span>
-                                                <p class="msg">Approver: John Lloyd Batican</p>
-                                            </div>
-                                            <span class="date">
-                                                08 Jan
-                                            </span>
-                                        </a>
                                     </div>
                                 </div>
                             </div>
                             <div v-if="currentTab === 'obt'">
-                                <div class="d-flex align-items-center justify-content-between p-3 border-bottom fs-16px">
-                                    <div class="d-flex align-items-center">
-                                        <span>Official Business Trip</span>
+                                <div v-if="!isNewRequest.obt">
+                                    <div class="d-flex align-items-center justify-content-between p-3 border-bottom fs-16px">
+                                        <div class="d-flex align-items-center">
+                                            <span>Official Business Trip</span>
+                                        </div>
+                                        <div class="d-flex align-items-center">
+                                            <p class="text-secondary fs-6 fw-bolder">{{ period }}</p>
+                                        </div>
+                                        <div class="d-flex align-items-center">
+                                            <span class="bx bxs-edit text-secondary icon-lg cursor-pointer" @click.prevent="addNewRequest('obt');">
+                                            </span>
+                                        </div>
                                     </div>
-                                    <div class="d-flex align-items-center">
-                                        <p class="text-secondary fs-6 fw-bolder">{{ period }}</p>
-                                    </div>
-                                    <div class="d-flex align-items-center">
-                                        <span class="bx bxs-edit text-secondary icon-lg cursor-pointer" data-bs-toggle="tooltip" data-bs-title="Apply Change Shift">
-                                        </span>
+                                    <div class="p-3 border-bottom d-flex align-items-center justify-content-between flex-wrap">
+                                        <div class="d-none d-md-flex align-items-center flex-wrap">
+                                            <div class="input-group">
+                                                <input class="form-control" type="text" placeholder="Search...">
+                                                <button class="btn btn-icon border bg-transparent" type="button" id="button-search-addon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>
+                                            </div>
+                                        </div>
+                                        <div class="d-flex align-items-center justify-content-end flex-grow-1">
+                                            <span class="me-2">{{ appview.from+'-'+appview.to+' of '+appview.total }}</span>
+                                            <div class="btn-group">
+                                                <button class="btn btn-outline-secondary btn-icon" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-left"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+                                                <button class="btn btn-outline-secondary btn-icon" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+                                            </div>
+                                        </div>
+                                    </div>                                      
+                                    <div class="app-list">
+                                        <Loading :isVisible="isLoading" v-if="isLoadingFormSetup == 'app'" class="app-loader" />
+                                        <div class="app-list-item" v-for="(obt, index) in appview.data" :key="index">
+                                            <div class="app-list-actions">
+                                                <i :class="`${obt.status == 1 ? 'text-success' : obt.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
+                                            </div>
+                                            <a href="#" class="app-list-detail">
+                                                <div class="content">
+                                                    <span class="from">{{ obt.status == 1 ? 'Approved' : obt.status == 2 ? 'Dissapprove' : 'Pending' }}</span>
+                                                    <p class="msg">Approver: John Lloyd Batican</p>
+                                                </div>
+                                                <span class="date">
+                                                    {{ format(obt.date, "d MMM") }}
+                                                </span>
+                                            </a>
+                                        </div>
                                     </div>
                                 </div>
-                                <div class="p-3 border-bottom d-flex align-items-center justify-content-between flex-wrap">
-                                    <div class="d-none d-md-flex align-items-center flex-wrap">
-                                        <div class="input-group">
-                                            <input class="form-control" type="text" placeholder="Search mail...">
-                                            <button class="btn btn-icon border bg-transparent" type="button" id="button-search-addon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>
+                                <div v-else>
+                                    <div class="d-flex align-items-center justify-content-between p-3 border-bottom fs-16px">
+                                        <div class="d-flex align-items-center">
+                                            <span class='icon-xl bx bxs-chevron-left cursor-pointer' @click="isNewRequest.obt = false"></span>
                                         </div>
-                                    </div>
-                                    <div class="d-flex align-items-center justify-content-end flex-grow-1">
-                                        <span class="me-2">1-10 of 10</span>
-                                        <div class="btn-group">
-                                            <button class="btn btn-outline-secondary btn-icon" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-left"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
-                                            <button class="btn btn-outline-secondary btn-icon" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+                                        <div class="d-flex align-items-center">
+                                            <p class="fs-6">Official Business Trip</p>
                                         </div>
-                                    </div>
-                                </div>                                      
-                                <div class="app-list">
-                                    <div class="app-list-item">
-                                        <div class="app-list-actions">
-                                            <i class="text-danger mdi mdi-circle"></i>
+                                        <div class="d-flex align-items-center">
+                                            <span class="fs-7 fw-bolder cursor-pointer" @click="submitApplication()">Submit</span>
                                         </div>
-                                        <a href="#" class="app-list-detail">
-                                            <div class="content">
-                                                
-                                                <span class="from">Dissapproved</span>
-                                                <p class="msg">Approver: John Lloyd Batican</p>
-                                            </div>
-                                            <span class="date">
-                                                08 Jan
-                                            </span>
-                                        </a>
-                                    </div>
-
-                                    <div class="app-list-item">
-                                        <div class="app-list-actions">
-                                            <i class="text-warning mdi mdi-circle"></i>
-                                        </div>
-                                        <a href="#" class="app-list-detail">
-                                            <div class="content">
-                                                
-                                                <span class="from">Pending</span>
-                                                <p class="msg">Approver: John Lloyd Batican</p>
-                                            </div>
-                                            <span class="date">
-                                                08 Jan
-                                            </span>
-                                        </a>
-                                    </div>
-
-                                    <div class="app-list-item">
-                                        <div class="app-list-actions">
-                                            <i class="text-success mdi mdi-circle"></i>
-                                        </div>
-                                        <a href="#" class="app-list-detail">
-                                            <div class="content">
-                                                
-                                                <span class="from">Approved</span>
-                                                <p class="msg">Approver: John Lloyd Batican</p>
-                                            </div>
-                                            <span class="date">
-                                                08 Jan
-                                            </span>
-                                        </a>
                                     </div>
                                 </div>
                             </div>
                             <div v-if="currentTab === 'leave'">
-                                <div class="d-flex align-items-center justify-content-between p-3 border-bottom fs-16px">
-                                    <div class="d-flex align-items-center">
-                                        <span>Leaves</span>
+                                <div v-if="!isNewRequest.leave">
+                                    <div class="d-flex align-items-center justify-content-between p-3 border-bottom fs-16px">
+                                        <div class="d-flex align-items-center">
+                                            <span>Leaves</span>
+                                        </div>
+                                        <div class="d-flex align-items-center">
+                                            <p class="text-secondary fs-6 fw-bolder">{{ period }}</p>
+                                        </div>
+                                        <div class="d-flex align-items-center">
+                                            <span class="bx bxs-edit text-secondary icon-lg cursor-pointer" @click.prevent="addNewRequest('leave');">
+                                            </span>
+                                        </div>
                                     </div>
-                                    <div class="d-flex align-items-center">
-                                        <p class="text-secondary fs-6 fw-bolder">{{ period }}</p>
-                                    </div>
-                                    <div class="d-flex align-items-center">
-                                        <span class="bx bxs-edit text-secondary icon-lg cursor-pointer" data-bs-toggle="tooltip" data-bs-title="Apply Change Shift">
-                                        </span>
+                                    <div class="p-3 border-bottom d-flex align-items-center justify-content-between flex-wrap">
+                                        <div class="d-none d-md-flex align-items-center flex-wrap">
+                                            <div class="input-group">
+                                                <input class="form-control" type="text" placeholder="Search...">
+                                                <button class="btn btn-icon border bg-transparent" type="button" id="button-search-addon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>
+                                            </div>
+                                        </div>
+                                        <div class="d-flex align-items-center justify-content-end flex-grow-1">
+                                            <span class="me-2">{{ appview.from+'-'+appview.to+' of '+appview.total }}</span>
+                                            <div class="btn-group">
+                                                <button class="btn btn-outline-secondary btn-icon" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-left"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+                                                <button class="btn btn-outline-secondary btn-icon" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+                                            </div>
+                                        </div>
+                                    </div>                                      
+                                    <div class="app-list">
+                                        <Loading :isVisible="isLoading" v-if="isLoadingFormSetup == 'app'" class="app-loader" />
+                                        <div class="app-list-item" v-for="(leave, index) in appview.data" :key="index">
+                                            <div class="app-list-actions">
+                                                <i :class="`${leave.status == 1 ? 'text-success' : leave.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
+                                            </div>
+                                            <a href="#" class="app-list-detail">
+                                                <div class="content">
+                                                    <span class="from">{{ leave.status == 1 ? 'Approved' : leave.status == 2 ? 'Dissapprove' : 'Pending' }}</span>
+                                                    <p class="msg">Approver: John Lloyd Batican</p>
+                                                </div>
+                                                <span class="date">
+                                                    {{ format(leave.date, "d MMM") }}
+                                                </span>
+                                            </a>
+                                        </div>
                                     </div>
                                 </div>
-                                <div class="p-3 border-bottom d-flex align-items-center justify-content-between flex-wrap">
-                                    <div class="d-none d-md-flex align-items-center flex-wrap">
-                                        <div class="input-group">
-                                            <input class="form-control" type="text" placeholder="Search mail...">
-                                            <button class="btn btn-icon border bg-transparent" type="button" id="button-search-addon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>
+                                <div v-else>
+                                    <div class="d-flex align-items-center justify-content-between p-3 border-bottom fs-16px">
+                                        <div class="d-flex align-items-center">
+                                            <span class='icon-xl bx bxs-chevron-left cursor-pointer' @click="isNewRequest.leave = false"></span>
                                         </div>
-                                    </div>
-                                    <div class="d-flex align-items-center justify-content-end flex-grow-1">
-                                        <span class="me-2">1-10 of 10</span>
-                                        <div class="btn-group">
-                                            <button class="btn btn-outline-secondary btn-icon" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-left"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
-                                            <button class="btn btn-outline-secondary btn-icon" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+                                        <div class="d-flex align-items-center">
+                                            <p class="fs-6">Leaves</p>
                                         </div>
-                                    </div>
-                                </div>                                      
-                                <div class="app-list">
-                                    <div class="app-list-item">
-                                        <div class="app-list-actions">
-                                            <i class="text-danger mdi mdi-circle"></i>
+                                        <div class="d-flex align-items-center">
+                                            <span class="fs-7 fw-bolder cursor-pointer" @click="submitApplication()">Submit</span>
                                         </div>
-                                        <a href="#" class="app-list-detail">
-                                            <div class="content">
-                                                
-                                                <span class="from">Dissapproved</span>
-                                                <p class="msg">Approver: John Lloyd Batican</p>
-                                            </div>
-                                            <span class="date">
-                                                08 Jan
-                                            </span>
-                                        </a>
-                                    </div>
-
-                                    <div class="app-list-item">
-                                        <div class="app-list-actions">
-                                            <i class="text-warning mdi mdi-circle"></i>
-                                        </div>
-                                        <a href="#" class="app-list-detail">
-                                            <div class="content">
-                                                
-                                                <span class="from">Pending</span>
-                                                <p class="msg">Approver: John Lloyd Batican</p>
-                                            </div>
-                                            <span class="date">
-                                                08 Jan
-                                            </span>
-                                        </a>
-                                    </div>
-
-                                    <div class="app-list-item">
-                                        <div class="app-list-actions">
-                                            <i class="text-success mdi mdi-circle"></i>
-                                        </div>
-                                        <a href="#" class="app-list-detail">
-                                            <div class="content">
-                                                
-                                                <span class="from">Approved</span>
-                                                <p class="msg">Approver: John Lloyd Batican</p>
-                                            </div>
-                                            <span class="date">
-                                                08 Jan
-                                            </span>
-                                        </a>
                                     </div>
                                 </div>
                             </div>
@@ -629,7 +609,7 @@
             <!-- Calendar -->
             <div class="col-xl-9 mb-3 order-1 order-md-2">
                 <div class="card">
-                    <Loading :isVisible="isLoading" />
+                    <Loading :isVisible="isLoading" v-if="isLoadingFormSetup == 'calendar'" />
                     <div class="card-body">
                         <!-- Full Calendar -->
                         <FullCalendar :options="calendarOptions" ref="calendarRef"/>
@@ -1186,6 +1166,7 @@ import { format, parseISO } from 'date-fns';
 
 const toast = useToast();
 const isLoading = ref(false);
+const isLoadingFormSetup = ref(null);
 const leaveinfo = ref({});
 
 const applications = ref([
@@ -1195,6 +1176,23 @@ const applications = ref([
     { id:'4', text: "OBT", class: 'col-md-6', params: 'obt', icon: 'mdi-airplane-clock', color: '#00bbf0'},
     { id:'6', text: "Leaves", class: 'col-md-12', params: 'leave', icon: 'mdi-layers-plus', color: '#fbbc06'},
 ]);
+
+const currentTab = ref('cs');
+const changeTab = (tab) => {
+    currentTab.value = tab;
+    viewApplication(eventsInfo.value);
+}
+const isNewRequest = ref({
+    cs: false,
+    aa: false,
+    ot: false,
+    obt: false,
+    leave: false
+});
+const addNewRequest = (type) => {
+    generated_events.value = {};
+    isNewRequest.value[type] = true;
+}
 
 const selectedApplication = ref();
 const calendarEvents = ref({});
@@ -1206,6 +1204,7 @@ const cutoff_period = ref({});
 const period = ref('');
 const getShiftSchedule = async () => {
     isLoading.value = true;
+    isLoadingFormSetup.value = 'calendar';
     
     await axios.get("api/employee/shift_schedule").then((res) => {
         calendarEvents.value = res.data.schedule;
@@ -1319,8 +1318,9 @@ const calendarOptions = ref({
             });
             return;
         }
-
-        $('#applicationModal').modal('show');
+        
+        viewApplication(info);
+        // $('#applicationModal').modal('show');
         viewApp.value = false;
         eventsInfo.value = info;
     },
@@ -1366,6 +1366,35 @@ const calendarOptions = ref({
     },
 });
 
+const appview = ref([]);
+const viewApplication = (info) => {
+    generated_events.value = {};
+    isNewRequest.value[currentTab.value] = false;
+    showGeneratedData.value = false;
+    
+    $('#sidebarModal').modal('show');
+    
+    const params = {
+        'cutoff' : cutoff_period.value,
+        'type' : currentTab.value,
+    }
+    
+    const startDate = new Date(info.startStr);
+    const endDate = new Date(info.end);
+
+    selectedDate.value = { 
+        startDate: startDate.toISOString().split("T")[0],
+        endDate: endDate.toISOString().split("T")[0]
+    };
+    
+    isLoading.value = true;
+    isLoadingFormSetup.value = 'app';
+    axios.post("api/employee/view_application", params).then((res) => {
+        appview.value = res.data;
+        isLoading.value = false;
+    });
+}
+
 const disableDate = (date) => {
     if(selectedApplication.value == 'ot') {
         if (!selectedDate.value.startDate) return true;
@@ -1397,7 +1426,7 @@ const generateSchedule = async (date) => {
     isSmallSpinner.value = true;
 
     const params = {
-        'type' : selectedApplication.value,
+        'type' : currentTab.value,
         'date' : date,
     }
 
@@ -1485,33 +1514,29 @@ const isSubmitDisabled = computed(() => {
 });
 
 const submitApplication = () => {
-    $('#changeShiftModal').modal('hide');
-    $('#attendanceAdjustmentModal').modal('hide');
-    $('#overtimeModal').modal('hide');
-    $('#obtModal').modal('hide');
-    $('#leaveModal').modal('hide');
+    $('#sidebarModal').modal('hide');
     isLoading.value = true;
-
+    isLoadingFormSetup.value = 'calendar';
     const additional = {
-        'type' : selectedApplication.value,
+        'type' : currentTab.value,
         'remarks' : generated_events.value.remarks,
     };
     
-    if(selectedApplication.value == 'aa') {
+    if(currentTab.value == 'aa') {
         generated_events.value.forEach((aa) => {
             aa.hrs = calculateHours(aa.break, aa.timein, aa.timeout);
         });
     }
     
-    if(selectedApplication.value == 'ot') {
+    if(currentTab.value == 'ot') {
         generated_events.value.planhrs = planhrs.value;
     }
     
-    if(selectedApplication.value == 'obt'){
+    if(currentTab.value == 'obt'){
         additional['obt_type'] = generated_events.value.type;
     }
 
-    if(selectedApplication.value == 'leave') {
+    if(currentTab.value == 'leave') {
         generated_events.value.forEach((leave) => {
             leave.idleave = leaveinfo.value.idleave;
         });
@@ -1622,6 +1647,7 @@ const cancelApplication = () => {
         if (result.isConfirmed) {
             $('#cancelEventsModal').modal('hide');
             isLoading.value = true;
+            isLoadingFormSetup.value = 'calendar';
             axios.post("api/employee/cancel_application", eventDetails.value).then((res) => {
                 getShiftSchedule().then(() => {
                     isLoading.value = false;
@@ -1751,11 +1777,6 @@ const showLeaveApp = (leave) => {
 
     $('#leaveModal').modal('show');
     $('#applicationModal').modal('hide');
-}
-
-const currentTab = ref('cs');
-const changeTab = (tab) => {
-    currentTab.value = tab;
 }
 
 const backApplication = () => {
