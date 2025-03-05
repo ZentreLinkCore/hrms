@@ -15,10 +15,9 @@ return new class extends Migration
             $table->id();
             $table->string('code')->index('idx_transtype_code');
             $table->string('desc');
-            $table->string('rate', 10)->nullable();
+            $table->decimal('rate', 10, 2)->nullable();
             $table->integer('isdef')->nullable();
             $table->integer('idclass')->index('idx_transtype_idclass');
-            $table->string('gl_class')->nullable();
             $table->string('entrytype')->index('idx_transtype_entrytype')->nullable();
             $table->string('coaids')->index('idx_transtype_coaids')->nullable();
             $table->integer('status')->comment('0=Disable,1=Active');
