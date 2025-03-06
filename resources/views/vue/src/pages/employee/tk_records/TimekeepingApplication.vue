@@ -258,8 +258,9 @@
                                             <p class="text-secondary fs-6 fw-bolder">{{ period }}</p>
                                         </div>
                                         <div class="d-flex align-items-center">
-                                            <span class="bx bxs-edit text-secondary icon-lg cursor-pointer" @click.prevent="addNewRequest('cs');">
-                                            </span>
+                                            <button type="button" class="btn btn-outline-primary btn-icon-text btn-xs" @click.prevent="addNewRequest('cs');">
+                                                Add Request
+                                            </button>
                                         </div>
                                     </div>
                                     <div class="p-3 border-bottom d-flex align-items-center justify-content-between flex-wrap">
@@ -272,8 +273,8 @@
                                         <div class="d-flex align-items-center justify-content-end flex-grow-1">
                                             <span class="me-2">{{ appview.from+'-'+appview.to+' of '+appview.total }}</span>
                                             <div class="btn-group">
-                                                <button class="btn btn-outline-secondary btn-icon" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-left"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
-                                                <button class="btn btn-outline-secondary btn-icon" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+                                                <button class="btn btn-outline-secondary btn-icon" type="button" @click.prevent="changePage(appview.current_page - 1)" :disabled="appview.current_page === 1"><i class='bx bx-chevron-left'></i></button>
+                                                <button class="btn btn-outline-secondary btn-icon" type="button" @click.prevent="changePage(appview.current_page + 1)" :disabled="appview.last_page === appview.current_page"><i class='bx bx-chevron-right'></i></button>
                                             </div>
                                         </div>
                                     </div>                                      
@@ -304,7 +305,7 @@
                                             <p class="fs-6">Change Shift</p>
                                         </div>
                                         <div class="d-flex align-items-center">
-                                            <span class="fs-7 fw-bolder cursor-pointer" @click="submitApplication()">Submit</span>
+                                            <button type="button" class="button-submit button-submit-xs" :disabled="isSubmitDisabled" @click="submitApplication()">Submit</button>
                                         </div>
                                     </div>
                                     <div class="p-3">
@@ -376,8 +377,9 @@
                                             <p class="text-secondary fs-6 fw-bolder">{{ period }}</p>
                                         </div>
                                         <div class="d-flex align-items-center">
-                                            <span class="bx bxs-edit text-secondary icon-lg cursor-pointer" @click.prevent="addNewRequest('aa');">
-                                            </span>
+                                            <button type="button" class="btn btn-outline-primary btn-icon-text btn-xs" @click.prevent="addNewRequest('aa');">
+                                                Add Request
+                                            </button>
                                         </div>
                                     </div>
                                     <div class="p-3 border-bottom d-flex align-items-center justify-content-between flex-wrap">
@@ -390,8 +392,8 @@
                                         <div class="d-flex align-items-center justify-content-end flex-grow-1">
                                             <span class="me-2">{{ appview.from+'-'+appview.to+' of '+appview.total }}</span>
                                             <div class="btn-group">
-                                                <button class="btn btn-outline-secondary btn-icon" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-left"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
-                                                <button class="btn btn-outline-secondary btn-icon" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+                                                <button class="btn btn-outline-secondary btn-icon" type="button" @click.prevent="changePage(appview.current_page - 1)" :disabled="appview.current_page === 1"><i class='bx bx-chevron-left'></i></button>
+                                                <button class="btn btn-outline-secondary btn-icon" type="button" @click.prevent="changePage(appview.current_page + 1)" :disabled="appview.last_page === appview.current_page"><i class='bx bx-chevron-right'></i></button>
                                             </div>
                                         </div>
                                     </div>                                      
@@ -419,10 +421,10 @@
                                             <span class='icon-xl bx bxs-chevron-left cursor-pointer' @click="isNewRequest.aa = false"></span>
                                         </div>
                                         <div class="d-flex align-items-center">
-                                            <p class="fs-6">Attendance Adjustment</p>
+                                            <p class="fs-6">Missed Logs</p>
                                         </div>
                                         <div class="d-flex align-items-center">
-                                            <span class="fs-7 fw-bolder cursor-pointer" @click="submitApplication()">Submit</span>
+                                            <button type="button" class="button-submit button-submit-xs" :disabled="isSubmitDisabled" @click="submitApplication()">Submit</button>
                                         </div>
                                     </div>
                                     <div class="p-3">
@@ -520,8 +522,9 @@
                                             <p class="text-secondary fs-6 fw-bolder">{{ period }}</p>
                                         </div>
                                         <div class="d-flex align-items-center">
-                                            <span class="bx bxs-edit text-secondary icon-lg cursor-pointer" @click.prevent="addNewRequest('ot');">
-                                            </span>
+                                            <button type="button" class="btn btn-outline-primary btn-icon-text btn-xs" @click.prevent="addNewRequest('ot');">
+                                                Add Request
+                                            </button>
                                         </div>
                                     </div>
                                     <div class="p-3 border-bottom d-flex align-items-center justify-content-between flex-wrap">
@@ -534,8 +537,8 @@
                                         <div class="d-flex align-items-center justify-content-end flex-grow-1">
                                             <span class="me-2">{{ appview.from+'-'+appview.to+' of '+appview.total }}</span>
                                             <div class="btn-group">
-                                                <button class="btn btn-outline-secondary btn-icon" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-left"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
-                                                <button class="btn btn-outline-secondary btn-icon" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+                                                <button class="btn btn-outline-secondary btn-icon" type="button" @click.prevent="changePage(appview.current_page - 1)" :disabled="appview.current_page === 1"><i class='bx bx-chevron-left'></i></button>
+                                                <button class="btn btn-outline-secondary btn-icon" type="button" @click.prevent="changePage(appview.current_page + 1)" :disabled="appview.last_page === appview.current_page"><i class='bx bx-chevron-right'></i></button>
                                             </div>
                                         </div>
                                     </div>                                      
@@ -566,7 +569,7 @@
                                             <p class="fs-6">Overtime</p>
                                         </div>
                                         <div class="d-flex align-items-center">
-                                            <span class="fs-7 fw-bolder cursor-pointer" @click="submitApplication()">Submit</span>
+                                            <button type="button" class="button-submit button-submit-xs" :disabled="isSubmitDisabled" @click="submitApplication()">Submit</button>
                                         </div>
                                     </div>
                                     <div class="p-3">
@@ -639,8 +642,9 @@
                                             <p class="text-secondary fs-6 fw-bolder">{{ period }}</p>
                                         </div>
                                         <div class="d-flex align-items-center">
-                                            <span class="bx bxs-edit text-secondary icon-lg cursor-pointer" @click.prevent="addNewRequest('obt');">
-                                            </span>
+                                            <button type="button" class="btn btn-outline-primary btn-icon-text btn-xs" @click.prevent="addNewRequest('obt');">
+                                                Add Request
+                                            </button>
                                         </div>
                                     </div>
                                     <div class="p-3 border-bottom d-flex align-items-center justify-content-between flex-wrap">
@@ -653,8 +657,8 @@
                                         <div class="d-flex align-items-center justify-content-end flex-grow-1">
                                             <span class="me-2">{{ appview.from+'-'+appview.to+' of '+appview.total }}</span>
                                             <div class="btn-group">
-                                                <button class="btn btn-outline-secondary btn-icon" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-left"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
-                                                <button class="btn btn-outline-secondary btn-icon" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+                                                <button class="btn btn-outline-secondary btn-icon" type="button" @click.prevent="changePage(appview.current_page - 1)" :disabled="appview.current_page === 1"><i class='bx bx-chevron-left'></i></button>
+                                                <button class="btn btn-outline-secondary btn-icon" type="button" @click.prevent="changePage(appview.current_page + 1)" :disabled="appview.last_page === appview.current_page"><i class='bx bx-chevron-right'></i></button>
                                             </div>
                                         </div>
                                     </div>                                      
@@ -685,7 +689,7 @@
                                             <p class="fs-6">Official Business Trip</p>
                                         </div>
                                         <div class="d-flex align-items-center">
-                                            <span class="fs-7 fw-bolder cursor-pointer" @click="submitApplication()">Submit</span>
+                                            <button type="button" class="button-submit button-submit-xs" :disabled="isSubmitDisabled" @click="submitApplication()">Submit</button>
                                         </div>
                                     </div>
                                     <div class="p-3">
@@ -777,8 +781,9 @@
                                             <p class="text-secondary fs-6 fw-bolder">{{ period }}</p>
                                         </div>
                                         <div class="d-flex align-items-center">
-                                            <span class="bx bxs-edit text-secondary icon-lg cursor-pointer" @click.prevent="addNewRequest('leave');">
-                                            </span>
+                                            <button type="button" class="btn btn-outline-primary btn-icon-text btn-xs" @click.prevent="addNewRequest('leave');">
+                                                Add Request
+                                            </button>
                                         </div>
                                     </div>
                                     <div class="p-3 border-bottom d-flex align-items-center justify-content-between flex-wrap">
@@ -791,8 +796,8 @@
                                         <div class="d-flex align-items-center justify-content-end flex-grow-1">
                                             <span class="me-2">{{ appview.from+'-'+appview.to+' of '+appview.total }}</span>
                                             <div class="btn-group">
-                                                <button class="btn btn-outline-secondary btn-icon" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-left"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
-                                                <button class="btn btn-outline-secondary btn-icon" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+                                                <button class="btn btn-outline-secondary btn-icon" type="button" @click.prevent="changePage(appview.current_page - 1)" :disabled="appview.current_page === 1"><i class='bx bx-chevron-left'></i></button>
+                                                <button class="btn btn-outline-secondary btn-icon" type="button" @click.prevent="changePage(appview.current_page + 1)" :disabled="appview.last_page === appview.current_page"><i class='bx bx-chevron-right'></i></button>
                                             </div>
                                         </div>
                                     </div>                                      
@@ -823,7 +828,7 @@
                                             <p class="fs-6">Leaves</p>
                                         </div>
                                         <div class="d-flex align-items-center">
-                                            <span class="fs-7 fw-bolder cursor-pointer" @click="submitApplication()">Submit</span>
+                                            <button type="button" class="button-submit button-submit-xs" :disabled="isSubmitDisabled" @click="submitApplication()">Submit</button>
                                         </div>
                                     </div>
                                 </div>
@@ -1063,7 +1068,66 @@ const isNewRequest = ref({
 });
 const addNewRequest = (type) => {
     generated_events.value = {};
-    isNewRequest.value[type] = true;
+    
+    if(type === 'ot'){
+        const startDate = new Date(selectedDate.value.startDate);
+        const endDate = new Date(selectedDate.value.endDate);
+        
+        const diffInTime = endDate.getTime() - startDate.getTime();
+        const diffInDays = diffInTime / (1000 * 3600 * 24);
+        
+        if (diffInDays > 2) {
+            toast.add({ 
+                severity: 'warn', 
+                summary: 'Warning', 
+                detail: 'Not allowed to file more than 2 days', 
+                life: 3000 
+            });
+            return;
+        }
+        
+        const params = {
+            'date' : selectedDate.value,
+            'type' : 'ot',
+        }
+        
+        $('#applicationModal').modal('hide');
+        axios.post("api/employee/checkExistingLogs", params).then((res) => {
+            if(res.data.status){
+                toast.add({ 
+                    severity: 'warn', 
+                    summary: 'Warning', 
+                    detail: res.data.message, 
+                    life: 3000 
+                });
+            }else{
+                isNewRequest.value[type] = true;
+            }
+        });
+    }
+    
+    if(type === 'aa'){
+        if (fileInput.value) fileInput.value.value = '';
+        selectedFile.value = null;
+        
+        const params = {
+            'date' : selectedDate.value,
+            'type' : 'aa',
+        }
+
+        axios.post("api/employee/checkExistingLogs", params).then((res) => {
+            if(res.data.status){
+                toast.add({ 
+                    severity: 'warn', 
+                    summary: 'Warning', 
+                    detail: res.data.message, 
+                    life: 3000 
+                });
+            }else{
+                isNewRequest.value[type] = true;
+            }
+        });
+    }
 }
 
 const selectedApplication = ref();
@@ -1239,7 +1303,7 @@ const calendarOptions = ref({
 });
 
 const appview = ref([]);
-const viewApplication = (info) => {
+const viewApplication = (info, page = 1) => {
     generated_events.value = {};
     isNewRequest.value[currentTab.value] = false;
     showGeneratedData.value = false;
@@ -1249,6 +1313,7 @@ const viewApplication = (info) => {
     const params = {
         'cutoff' : cutoff_period.value,
         'type' : currentTab.value,
+        'page' : page,
     }
     
     const startDate = new Date(info.startStr);
@@ -1274,6 +1339,10 @@ const viewApplication = (info) => {
 
         isLoading.value = false;
     });
+}
+
+const changePage = (page) => {
+    viewApplication(eventsInfo.value, page);
 }
 
 const disableDate = (date) => {
@@ -1374,22 +1443,22 @@ const handleFileChange = (event) => {
 }
 
 const isSubmitDisabled = computed(() => {
-    if(selectedApplication.value == 'cs'){
+    if(currentTab.value == 'cs'){
         return !generated_events.value.length || !generated_events.value.remarks ||
         generated_events.value.some(cs => !cs.newshift);
     }
-    if(selectedApplication.value == 'aa'){
+    if(currentTab.value == 'aa'){
         return !generated_events.value.length || !generated_events.value.remarks ||
             generated_events.value.some(aa => !aa.timein || !aa.timeout);   
     }
-    if(selectedApplication.value == 'ot'){
+    if(currentTab.value == 'ot'){
         return !generated_events.value || !generated_events.value.remarks;   
     }
-    if(selectedApplication.value == 'obt'){
+    if(currentTab.value == 'obt'){
         return !generated_events.value.length || !generated_events.value.remarks || 
             !generated_events.value.type || generated_events.value.some(obt => !obt.period);   
     }
-    if(selectedApplication.value == 'leave'){
+    if(currentTab.value == 'leave'){
         return !generated_events.value.length || !generated_events.value.remarks;   
     }
 });

@@ -307,6 +307,11 @@ button.close {
     cursor: not-allowed;
 }
 
+.button-submit-xs {
+    padding: .313rem .8rem;
+    font-size: .75rem;
+}
+
 .table {
     --bs-table-border-color: #e9ecef;
     width: 100%;
