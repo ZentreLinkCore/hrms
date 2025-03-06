@@ -43,11 +43,17 @@ class TKApplicationController extends Controller
             'application' => $this->getApplication(),
             'options' => $options,
             'app_stat' => $this->appStatus(),
-            'leaves' => AccountLeave::getLeaves(Auth::id()),
+            'leaves' => AccountLeave::getLeaves(Auth::id(), 1),
             'cutoff_period' => PayPeriod::current_payperiod(),
         );
 
         return response()->json($data);
+    }
+
+    public function leave_page(Request $request){
+        return response()->json([
+            'leaves' => AccountLeave::getLeaves(Auth::id(), $request['page']),
+        ]);
     }
     
     public function view_application(Request $request){
@@ -773,6 +779,11 @@ class TKApplicationController extends Controller
                 return response()->json([
                     'status' => true,
                     'message' => 'Incomplete / No Logs',
+                ]);
+            }
+            if($request['type'] == 'aa'){
+                return response()->json([
+                    'status' => false,
                 ]);
             }
         }

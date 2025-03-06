@@ -193,7 +193,7 @@
         </div>
         
         <div class="modal fade" id="sidebarModal" tabindex="-1" role="dialog">
-            <div class="modal-dialog modal-dialog-centered" style="max-width: 700px;">
+            <div class="modal-dialog modal-dialog-centered" style="max-width: 800px;">
                 <div class="modal-content" style="border: none;">
                     <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close" style="color:var(--bs-body-color); background: var(--bs-body-bg); border: none; z-index: 1000;">
                         <span aria-hidden="true">×</span>
@@ -819,113 +819,129 @@
                                         </div>
                                     </div>
                                 </div>
+                                <div v-else-if="availableLeaves">
+                                    <div class="d-flex align-items-center justify-content-center p-3 border-bottom fs-16px position-relative">
+                                        <span class="icon-xl bx bxs-chevron-left cursor-pointer position-absolute start-0 ms-3" @click="isNewRequest.leave = false"></span>
+                                        <p class="fs-6 m-0">Select Leave</p>
+                                    </div>
+                                    <div class="p-3 border-bottom d-flex align-items-center justify-content-between flex-wrap">
+                                        <div class="d-none d-md-flex align-items-center flex-wrap">
+                                            <div class="input-group">
+                                                <input class="form-control" type="text" placeholder="Search...">
+                                                <button class="btn btn-icon border bg-transparent" type="button" id="button-search-addon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>
+                                            </div>
+                                        </div>
+                                        <div class="d-flex align-items-center justify-content-end flex-grow-1">
+                                            <span class="me-2">{{ available_leaves.pagination.from+'-'+available_leaves.pagination.to+' of '+available_leaves.pagination.total }}</span>
+                                            <div class="btn-group">
+                                                <button class="btn btn-outline-secondary btn-icon" type="button" @click.prevent="changeLeavePage(available_leaves.pagination.current_page - 1)" :disabled="available_leaves.pagination.current_page === 1"><i class='bx bx-chevron-left'></i></button>
+                                                <button class="btn btn-outline-secondary btn-icon" type="button" @click.prevent="changeLeavePage(available_leaves.pagination.current_page + 1)" :disabled="available_leaves.pagination.last_page === available_leaves.pagination.current_page"><i class='bx bx-chevron-right'></i></button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="app-list">
+                                        <Loading :isVisible="isLoading" v-if="isLoadingFormSetup == 'app'" class="app-loader" />
+                                        <div class="app-list-item" v-for="(leave, index) in available_leaves.data" :key="index" @click="showLeaveApp(leave)">
+                                            <a href="#" class="app-list-detail">
+                                                <div class="content">
+                                                    <span class="from">{{ leave.leavetype }}</span>
+                                                    <p class="msg">Pending: 1 Used: 0</p>
+                                                </div>
+                                                <span class="badge bg-secondary fw-bolder ms-auto">{{ leave.balance }}</span>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
                                 <div v-else>
                                     <div class="d-flex align-items-center justify-content-between p-3 border-bottom fs-16px">
                                         <div class="d-flex align-items-center">
-                                            <span class='icon-xl bx bxs-chevron-left cursor-pointer' @click="isNewRequest.leave = false"></span>
+                                            <span class='icon-xl bx bxs-chevron-left cursor-pointer' @click="availableLeaves = true"></span>
                                         </div>
                                         <div class="d-flex align-items-center">
-                                            <p class="fs-6">Leaves</p>
+                                            <p class="fs-6">{{ leaveinfo.title }}</p>
                                         </div>
                                         <div class="d-flex align-items-center">
                                             <button type="button" class="button-submit button-submit-xs" :disabled="isSubmitDisabled" @click="submitApplication()">Submit</button>
                                         </div>
                                     </div>
+                                    <div class="p-3">
+                                        <div class="row">
+                                            <div class="col-6 mb-3">
+                                                <v-date-picker style="width: 100% !important;"
+                                                    v-model:value="selectedDate.startDate"
+                                                    format="YYYY-MM-DD"
+                                                    valueType="format"
+                                                    placeholder="Date From"
+                                                    inputClass="form-control inline-bottom"
+                                                    :disabled-date="disableDate"
+                                                />  
+                                            </div>
+                                            <div class="col-6 mb-3">
+                                                <v-date-picker style="width: 100% !important;"
+                                                    v-model:value="selectedDate.endDate"
+                                                    format="YYYY-MM-DD"
+                                                    valueType="format"
+                                                    placeholder="Date To"
+                                                    inputClass="form-control inline-bottom"
+                                                    :disabled-date="disableDate"
+                                                />  
+                                            </div>
+                                            <div class="col-12 mb-3 d-flex justify-content-between">
+                                                <button type="button" class="button-leave" @click="resetGeneratedData">Reset</button>
+                                                <button type="button" class="button-leave" @click="generateSchedule(selectedDate)">Generate</button>
+                                            </div>
+                                            <div class="col-12" v-if="showGeneratedData">
+
+                                                <ul class="responsive-table">
+                                                    <li class="table-header table-header-leave" :style="{'--leavebg-color': leaveinfo.color}">
+                                                        <div class="col text-center">Date</div>
+                                                        <div class="col text-center">Shift</div>
+                                                        <div class="col text-center">Days</div>
+                                                        <div class="col text-center">Action</div>
+                                                    </li>
+                                                    <li class="table-row" v-if="isSmallSpinner">
+                                                        <div class="loader-container">
+                                                            <SmallSpinner :isVisible="isSmallSpinner" :style="`color: ${leaveinfo.color}`" />
+                                                        </div>
+                                                    </li>
+                                                    <li class="table-row" v-else v-for="(leave, index) in generated_events" :key="index">
+                                                        <div class="col text-center" data-label="Date:"><span class="col-text">{{ leave.start }}</span></div>
+                                                        <div class="col text-center" data-label="Shift:"><span class="col-text">{{ leave.title }}</span></div>
+                                                        <div class="col text-center" data-label="Days:"><span class="col-text">{{ leave.days }}</span></div>
+                                                        <div class="col text-center" data-label="Action:">
+                                                            <c-select class="w-100"
+                                                            v-model="leave.period"
+                                                                :options="[
+                                                                    {value:1, label:'Whole'},
+                                                                    {value:2, label:'1st Half'},
+                                                                    {value:3, label:'2nd Half'}
+                                                                ]"
+                                                                :placeholder="'Select Period'"
+                                                                @change="changePeriod(leave, 'leave')"
+                                                            />
+                                                        </div>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                            <div class="col-12 mb-3">
+                                                <span>Remarks</span>
+                                                <textarea class="form-control" v-model="generated_events.remarks" rows="3"></textarea>
+                                            </div>
+                                            <div class="col-12">
+                                                <div class="form-group">
+                                                    <span>File</span>
+                                                    <input class="form-control" 
+                                                        type="file" id="formFile" ref="fileInput"
+                                                        accept="image/*,application/pdf"
+                                                        @change="handleFileChange">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="modal fade" id="leaveModal" tabindex="-1" role="dialog">
-            <div class="modal-dialog modal-dialog-centered modal-sm">
-                <div class="modal-content" :style="`border: 3px solid ${leaveinfo.color}`">
-                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close" :style="`color: ${leaveinfo.color}; border: 3px solid ${leaveinfo.color};`">
-                        <span aria-hidden="true">×</span>
-                    </button>
-                    <div class="modal-header" :style="`background-color: ${leaveinfo.color}`">
-                        <h5 class="modal-title">Apply {{ leaveinfo.title }}</h5>
-                    </div>
-                    <div class="modal-body">
-                        <div class="row">
-                            <div class="col-6 mb-3">
-                                <v-date-picker style="width: 100% !important;"
-                                    v-model:value="selectedDate.startDate"
-                                    format="YYYY-MM-DD"
-                                    valueType="format"
-                                    placeholder="Date From"
-                                    inputClass="form-control inline-bottom"
-                                    :disabled-date="disableDate"
-                                />  
-                            </div>
-                            <div class="col-6 mb-3">
-                                <v-date-picker style="width: 100% !important;"
-                                    v-model:value="selectedDate.endDate"
-                                    format="YYYY-MM-DD"
-                                    valueType="format"
-                                    placeholder="Date To"
-                                    inputClass="form-control inline-bottom"
-                                    :disabled-date="disableDate"
-                                />  
-                            </div>
-                            <div class="col-12 mb-3 d-flex justify-content-between">
-                                <button type="button" class="button-leave" @click="resetGeneratedData">Reset</button>
-                                <button type="button" class="button-leave" @click="generateSchedule(selectedDate)">Generate</button>
-                            </div>
-                            <div class="col-12" v-if="showGeneratedData">
-
-                                <ul class="responsive-table">
-                                    <li class="table-header table-header-leave" :style="{'--leavebg-color': leaveinfo.color}">
-                                        <div class="col text-center">Date</div>
-                                        <div class="col text-center">Shift</div>
-                                        <div class="col text-center">Days</div>
-                                        <div class="col text-center">Action</div>
-                                    </li>
-                                    <li class="table-row" v-if="isSmallSpinner">
-                                        <div class="loader-container">
-                                            <SmallSpinner :isVisible="isSmallSpinner" :style="`color: ${leaveinfo.color}`" />
-                                        </div>
-                                    </li>
-                                    <li class="table-row" v-else v-for="(leave, index) in generated_events" :key="index">
-                                        <div class="col text-center" data-label="Date:"><span class="col-text">{{ leave.start }}</span></div>
-                                        <div class="col text-center" data-label="Shift:"><span class="col-text">{{ leave.title }}</span></div>
-                                        <div class="col text-center" data-label="Days:"><span class="col-text">{{ leave.days }}</span></div>
-                                        <div class="col text-center" data-label="Action:">
-                                            <c-select class="w-100"
-                                             v-model="leave.period"
-                                                :options="[
-                                                    {value:1, label:'Whole'},
-                                                    {value:2, label:'1st Half'},
-                                                    {value:3, label:'2nd Half'}
-                                                ]"
-                                                :placeholder="'Select Period'"
-                                                @change="changePeriod(leave, 'leave')"
-                                            />
-                                        </div>
-                                    </li>
-                                </ul>
-                            </div>
-                            <div class="col-12 mb-3">
-                                <span class="text-black-50">Remarks</span>
-                                <textarea class="form-control" v-model="generated_events.remarks" style="background-color: #fff; border-color: #7987a166; color: #00000080;" rows="3"></textarea>
-                            </div>
-                            <div class="col-12">
-                                <div class="form-group">
-                                    <span class="text-black-50">File</span>
-                                    <input class="form-control" 
-                                        type="file" id="formFile" ref="fileInput"
-                                        style="background-color: #fff; border: 1px solid #e9ecef; color: #000;"
-                                        accept="image/*,application/pdf"
-                                        @change="handleFileChange">
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="modal-footer justify-content-between w-100" :style="`background-color: ${leaveinfo.color};`">
-                        <button type="button" class="button-submit" @click="backApplication">Back</button>
-                        <button type="button" class="button-submit" :disabled="isSubmitDisabled" @click="submitApplication()">Submit</button>
                     </div>
                 </div>
             </div>
@@ -975,58 +991,6 @@
                 </div>
             </div>
         </div>
-        
-        <div class="modal fade" id="applicationModal" tabindex="-1" role="dialog">
-            <div class="modal-dialog modal-dialog-centered" style="max-width: 400px;">
-                <div class="modal-content" style="border: 3px solid #33528d;">
-                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close" style="color: #33528d; border: 3px solid #33528d;">
-                        <span aria-hidden="true">×</span>
-                    </button>
-                    <div class="modal-body" style="background-color: #33528d;">
-                        <div v-if="!viewApp">
-                            <div class="header-wrapper mb-3">
-                                <h3 class="title">Filing Application</h3>
-                            </div>
-                            <div class="container">
-                                <div class="row">
-                                    <div :class="`${app.class} mb-3`" v-for="(app, index) in applications" :key="index">
-                                        <div :class="`card box-application ${app.params}`" @click="showApplication(app.params)">
-                                            <div class="card-body d-flex justify-content-center p-0">
-                                                <div class="text-center">
-                                                    <div class="icon-document">
-                                                        <i :class="`mdi ${app.icon} display-4`" :style="`color: ${app.color}`"></i>
-                                                    </div>
-                                                    <h4 class="title mb-3" v-html="app.text"></h4>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div v-else class="fade-in">
-                            <div class="header-wrapper">
-                                <span class="icon-lg mdi mdi-arrow-left arrow-icon cursor-pointer" @click="viewApp = false"></span>
-                                <h3 class="title">Select Leave</h3>
-                            </div>
-                            <div class="mt-3">
-                                <ul class="nav flex-column">
-                                    <li class="nav-item-leave" v-for="(leave, index) in available_leaves" 
-                                        :key="index" 
-                                        :style="{color: '#fff', '--hover-color': leave.color}"
-                                        @click="showLeaveApp(leave)">
-                                        <a class="nav-link d-flex align-items-center hover-effect" href="#">
-                                            {{ leave.leavetype }}
-                                            <span class="badge bg-secondary fw-bolder ms-auto">{{ leave.balance }}</span>
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
     </div>
 </template>
 
@@ -1046,19 +1010,12 @@ const isLoading = ref(false);
 const isLoadingFormSetup = ref(null);
 const leaveinfo = ref({});
 
-const applications = ref([
-    { id:'1', text: "Change <br> Shift", class: 'col-md-6', params: 'cs', icon: 'mdi-account-sync', color: '#40e0d0'},
-    { id:'2', text: "Attendance Adjustment", class: 'col-md-6', params: 'aa', icon: 'mdi-account-check', color: '#8a2be2'},
-    { id:'3', text: "Overtime", class: 'col-md-6', params: 'ot', icon: 'mdi-clock-plus', color: '#6571ff'},
-    { id:'4', text: "OBT", class: 'col-md-6', params: 'obt', icon: 'mdi-airplane-clock', color: '#00bbf0'},
-    { id:'6', text: "Leaves", class: 'col-md-12', params: 'leave', icon: 'mdi-layers-plus', color: '#fbbc06'},
-]);
-
 const currentTab = ref('cs');
 const changeTab = (tab) => {
     currentTab.value = tab;
     viewApplication(eventsInfo.value);
 }
+
 const isNewRequest = ref({
     cs: false,
     aa: false,
@@ -1066,8 +1023,15 @@ const isNewRequest = ref({
     obt: false,
     leave: false
 });
+
+const availableLeaves = ref(false);
+
 const addNewRequest = (type) => {
     generated_events.value = {};
+
+    if(type === 'cs'){
+        isNewRequest.value[type] = true;
+    }
     
     if(type === 'ot'){
         const startDate = new Date(selectedDate.value.startDate);
@@ -1128,9 +1092,17 @@ const addNewRequest = (type) => {
             }
         });
     }
+
+    if(type === 'obt'){
+        isNewRequest.value[type] = true;
+    }
+
+    if(type === 'leave'){
+        availableLeaves.value = true;
+        isNewRequest.value[type] = true;
+    }
 }
 
-const selectedApplication = ref();
 const calendarEvents = ref({});
 const applicationEvents = ref([]);
 const option = ref([]);
@@ -1345,8 +1317,16 @@ const changePage = (page) => {
     viewApplication(eventsInfo.value, page);
 }
 
+const changeLeavePage = (page) => {
+    isLoading.value = true;
+    axios.post("api/employee/leave_page", {page}).then((res) => {
+        available_leaves.value = res.data.leaves;
+        isLoading.value = false;
+    });
+}
+
 const disableDate = (date) => {
-    if(selectedApplication.value == 'ot') {
+    if(currentTab.value == 'ot') {
         if (!selectedDate.value.startDate) return true;
 
         const startDate = new Date(selectedDate.value.startDate);
@@ -1383,7 +1363,7 @@ const generateSchedule = async (date) => {
     await axios.post("api/employee/generate_schedule", params).then((res) => {
         generated_events.value = res.data.generated_events;
         isSmallSpinner.value = false;
-        if(selectedApplication.value == 'obt'){
+        if(currentTab.value == 'obt'){
             generated_events.value.forEach((obt) => {
                 obt.period = 1;
                 obt.origstime = obt.stime;
@@ -1391,10 +1371,10 @@ const generateSchedule = async (date) => {
                 obt.origreghrs = obt.reghrs;
             });
         }
-        if(selectedApplication.value == 'ot'){
+        if(currentTab.value == 'ot'){
             generated_events.value = res.data.generated_events;
         }
-        if(selectedApplication.value == 'leave'){
+        if(currentTab.value == 'leave'){
             generated_events.value.forEach((leave) => {
                 leave.period = 1;
                 leave.origreghrs = leave.reghrs;
@@ -1549,6 +1529,8 @@ const calculateHours = (breakDuration, timein, timeout) => {
 
 const changePeriod = (data, type) => {
     if(type == 'obt'){
+        console.log(data);
+
         if(data.period == 2){
             data.reghrs = data.origreghrs / 2;
             data.ftime = data.breakin;
@@ -1613,101 +1595,7 @@ const cancelApplication = () => {
     });
 }
 
-const showApplication = (type) => {
-    showGeneratedData.value = false;
-    generated_events.value = {};
-    
-    const startDate = new Date(eventsInfo.value.startStr);
-    const endDate = new Date(eventsInfo.value.end);
-
-    selectedDate.value = { 
-        startDate: startDate.toISOString().split("T")[0],
-        endDate: endDate.toISOString().split("T")[0]
-    };
-    
-    if(type === 'cs'){
-        selectedApplication.value = 'cs';
-        $('#changeShiftModal').modal('show');
-        $('#applicationModal').modal('hide');
-    }
-
-    if(type === 'aa'){
-        selectedApplication.value = 'aa';
-        $('#applicationModal').modal('hide');
-        if (fileInput.value) fileInput.value.value = '';
-        selectedFile.value = null;
-        
-        const params = {
-            'date' : selectedDate.value,
-            'type' : 'aa',
-        }
-
-        axios.post("api/employee/checkExistingLogs", params).then((res) => {
-            if(res.data.status){
-                toast.add({ 
-                    severity: 'warn', 
-                    summary: 'Warning', 
-                    detail: res.data.message, 
-                    life: 3000 
-                });
-            }else{
-                $('#attendanceAdjustmentModal').modal('show');
-            }
-        });
-    }
-
-    if(type === 'ot'){
-        selectedApplication.value = 'ot';
-        
-        const diffInTime = endDate.getTime() - startDate.getTime();
-        const diffInDays = diffInTime / (1000 * 3600 * 24);
-        
-        if (diffInDays > 2) {
-            toast.add({ 
-                severity: 'warn', 
-                summary: 'Warning', 
-                detail: 'Not allowed to file more than 2 days', 
-                life: 3000 
-            });
-            return;
-        }
-        
-        const params = {
-            'date' : selectedDate.value,
-            'type' : 'ot',
-        }
-        
-        $('#applicationModal').modal('hide');
-        axios.post("api/employee/checkExistingLogs", params).then((res) => {
-            if(res.data.status){
-                toast.add({ 
-                    severity: 'warn', 
-                    summary: 'Warning', 
-                    detail: res.data.message, 
-                    life: 3000 
-                });
-            }else{
-                $('#overtimeModal').modal('show');
-            }
-        });
-    }
-
-    if(type === 'obt'){        
-        selectedApplication.value = 'obt';
-        $('#obtModal').modal('show');
-        $('#applicationModal').modal('hide');
-    }
-
-    if(type === 'leave'){
-        viewApp.value = true;
-    }
-}
-
 const showLeaveApp = (leave) => {
-    showGeneratedData.value = false;
-    generated_events.value = {};
-    selectedApplication.value = 'leave';
-
     if(leave.balance == 0){
         toast.add({ 
             severity: 'warn', 
@@ -1715,7 +1603,6 @@ const showLeaveApp = (leave) => {
             detail: 'Insufficient '+leave.leavetype, 
             life: 3000 
         });
-        $('#applicationModal').modal('hide');
         return;
     }
 
@@ -1725,17 +1612,7 @@ const showLeaveApp = (leave) => {
         title : leave.leavetype,
     };
 
-    $('#leaveModal').modal('show');
-    $('#applicationModal').modal('hide');
-}
-
-const backApplication = () => {
-    $('#changeShiftModal').modal('hide');
-    $('#attendanceAdjustmentModal').modal('hide');
-    $('#overtimeModal').modal('hide');
-    $('#obtModal').modal('hide');
-    $('#leaveModal').modal('hide');
-    $('#applicationModal').modal('show');
+    availableLeaves.value = false;
 }
 
 onMounted(() => {

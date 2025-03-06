@@ -63,6 +63,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/view_application', [TKApplicationController::class, 'view_application']);
 
         Route::post('/generate_schedule', [TKApplicationController::class, 'generate_schedule']);
+        Route::post('/leave_page', [TKApplicationController::class, 'leave_page']);
         Route::post('/submit_application', [TKApplicationController::class, 'submit_application']);
         
         Route::post('/checkExistingLogs', [TKApplicationController::class, 'checkExistingLogs']);
