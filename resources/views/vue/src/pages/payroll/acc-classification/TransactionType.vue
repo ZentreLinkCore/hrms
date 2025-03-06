@@ -82,63 +82,44 @@
                                     <tr v-else v-for="tt in data.data" :key="tt.code">
                                         <td>
                                             <div v-if="edit.id !== tt.id">{{ tt.code }}</div>
-                                            <!-- <div v-else>
+                                            <div v-else>
                                                 <input id="code" type="text" class="form-control" v-model="edit.code" />
-                                            </div> -->
+                                            </div>
                                         </td>
                                         <td>
                                             <div v-if="edit.id !== tt.id">{{ tt.desc }}</div>
-                                            <!-- <div v-else>
-                                                <input id="tclass_desc" type="text" class="form-control" v-model="edit.tclass_desc" />
-                                            </div> -->
+                                            <div v-else>
+                                                <input id="ttype_desc" type="text" class="form-control" v-model="edit.ttype_desc" />
+                                            </div>
                                         </td>
                                         <td>
                                             <div v-if="edit.id !== tt.id">{{ tt.tclassdesc }}</div>
-                                            <!-- <div v-else>
-                                                <CSelect 
-                                                    v-model="edit.istax"
-                                                    :options="[
-                                                        {value: '0', label: 'Non-Taxable'}, 
-                                                        {value: '1', label: 'Taxable'}]" 
-                                                    :placeholder="'Select Tax Type'"
-                                                />
-                                            </div> -->
+                                            <div v-else>
+                                                <CSelect :options="filterOptions.tclassdesc" v-model="edit.tclass" :placeholder="'Select Transaction Class'" />
+                                            </div>
                                         </td>
                                         <td>
                                             <div v-if="edit.id !== tt.id">{{ tt.coa_code }}</div>
-                                            <!-- <div v-else>
-                                                <CSelect 
-                                                    v-model="edit.transtype"
-                                                    :options="[
-                                                        {value: '0', label: 'Deductions'}, 
-                                                        {value: '1', label: 'Earnings'}]" 
-                                                    :placeholder="'Select Transaction Type'" 
-                                                />
-                                            </div> -->
+                                            <div v-else>{{ tt.coa_code }}</div>
                                         </td>
                                         <td>
                                             <div v-if="edit.id !== tt.id">{{ tt.coa_desc }}</div>
-                                            <!-- <div v-else>
-                                                <CSelect 
-                                                    v-model="edit.transtype"
-                                                    :options="[
-                                                        {value: '0', label: 'Deductions'}, 
-                                                        {value: '1', label: 'Earnings'}]" 
-                                                    :placeholder="'Select Transaction Type'" 
-                                                />
-                                            </div> -->
+                                            <div v-else>
+                                                <CSelect :options="filterOptions.coa_desc" v-model="edit.coa" :placeholder="'Select Chart of Account'" />
+                                            </div>
                                         </td>
                                         <td>
                                             <div v-if="edit.id !== tt.id">{{ tt.entrytype_name }}</div>
-                                            <!-- <div v-else>
+                                            <div v-else>
                                                 <CSelect 
-                                                    v-model="edit.transtype"
+                                                    v-model="edit.entrytype" multiple
                                                     :options="[
-                                                        {value: '0', label: 'Deductions'}, 
-                                                        {value: '1', label: 'Earnings'}]" 
-                                                    :placeholder="'Select Transaction Type'" 
+                                                        {value: 'B', label: 'Batch Entry'}, 
+                                                        {value: 'R', label: 'Recurring Entry'}, 
+                                                        {value: 'BN', label: 'Bonus Entry'}]" 
+                                                    :placeholder="'Select Entry Type'" 
                                                 />
-                                            </div> -->
+                                            </div>
                                         </td>
                                         <td>
                                             <div v-if="edit.id !== tt.id">
@@ -150,7 +131,7 @@
                                                         {{ tt.statname }}
                                                 </span>
                                             </div>
-                                            <!-- <div v-else>
+                                            <div v-else>
                                                 <CSelect 
                                                     v-model="edit.status"
                                                     :options="[
@@ -158,7 +139,7 @@
                                                         {value: 0, label: 'Disable'}]" 
                                                     :placeholder="'Select Status'" 
                                                 />
-                                            </div> -->
+                                            </div>
                                         </td>
                                         <td style="display: flex; justify-content: center; text-align: center; align-items: center;">
                                             <div class="action-buttons">
@@ -171,10 +152,10 @@
                                                     </a>
                                                 </template>
                                                 <template v-else>
-                                                    <a class="action-button edit" href="javascript:;" @click="edit.id === columnCount.id ? saveTransactionType() : editTransactionClass(tt)" title="Update">
+                                                    <a class="action-button edit" href="javascript:;" @click="edit.id === columnCount.id ? saveTransactionType() : editTransactionTypes(tt)" title="Update">
                                                         <i class="mdi mdi-pencil"></i>
                                                     </a>
-                                                    <a class="action-button delete" href="javascript:;" @click="deleteTransactionClass(tt)" title="Delete">
+                                                    <a class="action-button delete" href="javascript:;" @click="deleteTransactionType(tt)" title="Delete">
                                                         <i class="mdi mdi-delete"></i>
                                                     </a>
                                                 </template>
@@ -384,15 +365,16 @@ const add = ref({
 const edit = ref({
     id : '',
     code : '',
-    tclass_desc:  '',
-    istax : '',
-    transtype : '',
+    ttype_desc:  '',
+    coa : '',
+    tclass : '',
+    entrytype : [],
     status : ''
 });
 
 const errors = ref({
     code: '',
-    tclass_desc: '',
+    ttype_desc: '',
     istax : '',
     transtype : '',
     status: ''
@@ -537,36 +519,39 @@ async function updateEntries(entries) {
 
 let originalData = {};
 
-const editTransactionClass = (tclass) => {
-    originalData = { ...tclass };
+const editTransactionTypes = (ttype) => {
+    originalData = { ...ttype };
 
-    edit.value.id = tclass.id;
-    edit.value.code = tclass.code;
-    edit.value.tclass_desc = tclass.desc;
-    edit.value.istax = tclass.istax;
-    edit.value.transtype = tclass.transtype;
-    edit.value.status = tclass.status;
+    edit.value.id = ttype.id;
+    edit.value.code = ttype.code;
+    edit.value.ttype_desc = ttype.desc;
+    edit.value.coa = ttype.coaids;
+    edit.value.tclass = ttype.idclass;
+    edit.value.entrytype = Array.isArray(ttype.entrytype) ? [...ttype.entrytype] : (ttype.entrytype ? ttype.entrytype.split(',') : []);
+    edit.value.status = ttype.status;
 };
 
 const cancelEdit = () => {
     edit.value = {
         id: '',
         code: '',
-        tclass_desc: '',
-        istax: '',
-        transtype: '',
+        ttype_desc: '',
+        coa: '',
+        tclass: '',
+        entrytype: '',
         status: '',
     };
 };
 
 const saveTransactionType = async () => {
     try {
-        const response = await axios.post('/api/payroll/updateTransactionClass', {
+        const response = await axios.post('/api/payroll/updateTransactionType', {
             id: edit.value.id,
             code: edit.value.code,
-            tclass_desc: edit.value.tclass_desc,
-            istax: edit.value.istax,
-            transtype: edit.value.transtype,
+            ttype_desc: edit.value.ttype_desc,
+            coa: edit.value.coa,
+            tclass: edit.value.tclass,
+            entrytype: edit.value.entrytype,
             status: edit.value.status
         });
 
@@ -574,20 +559,21 @@ const saveTransactionType = async () => {
             edit.value = {
                 id: '',
                 code: '',
-                tclass_desc: '',
-                istax: '',
-                transtype: '',
+                ttype_desc: '',
+                coa: '',
+                tclass: '',
+                entrytype: '',
                 status: ''
             };
             await getTransactionType();
-            $('#editTransactionClass').modal('hide');
+            $('#editTransactionTypes').modal('hide');
             showAlert('success', 'Success', response.data.message);
         } else {
             showAlert('error', 'Error', response.data.message);
         }
     } catch (error) {
-        console.error('Error updating transaction class:', error);
-        showAlert('error', 'Error', 'An error occurred while updating the transaction class.');
+        console.error('Error updating transaction type:', error);
+        showAlert('error', 'Error', 'An error occurred while updating the transaction type.');
     }
 };
 
@@ -609,10 +595,10 @@ const showAlert = (icon, title, text) => {
     });
 };
 
-const deleteTransactionClass = async (tclass) => {
+const deleteTransactionType = async (ttype) => {
     const confirmDelete = await Swal.fire({
         title: 'Are you sure?',
-        text: `You want to delete the "${tclass.desc}" transaction class?`,
+        text: `You want to delete the "${ttype.desc}" transaction type?`,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#3085d6',
@@ -622,9 +608,9 @@ const deleteTransactionClass = async (tclass) => {
 
     if (confirmDelete.isConfirmed) {
         try {
-            const response = await axios.post('/api/payroll/deleteTransactionClass', {
-                id: tclass.id,
-                tclass_desc: tclass.desc
+            const response = await axios.post('/api/payroll/deleteTransactionType', {
+                id: ttype.id,
+                ttype_desc: ttype.desc
             });
 
             if (response.data.success) {
@@ -634,8 +620,8 @@ const deleteTransactionClass = async (tclass) => {
                 showAlert('error', 'Error!', response.data.message);
             }
         } catch (error) {
-            console.error('Error deleting transaction class:', error);
-            showAlert('error', 'Error', 'An error occurred while deleting the transaction class.');
+            console.error('Error deleting transaction type:', error);
+            showAlert('error', 'Error', 'An error occurred while deleting the transaction type.');
         }
     }
 };
