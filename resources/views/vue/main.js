@@ -12,7 +12,7 @@ import Spinner from "@/src/components/Preloader/Spinner.vue";
 import Loading from "@/src/components/Preloader/Loading.vue";
 import validate from '@/src/directives/validate.js';
 import PrimeVue from 'primevue/config';
-import Aura from '@primevue/themes/aura';
+import Aura from '@primeuix/themes/aura';
 import DatePicker from 'vue-datepicker-next';
 import makeDraggable from '@/src/utils/draggable.js';
 import { printContent } from '@/src/utils/print-content.js';

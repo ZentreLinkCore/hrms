@@ -24,6 +24,7 @@ use Barryvdh\Debugbar\Twig\Extension\Dump;
 use App\Http\Controllers\global\GlobalController;
 use App\Models\AppLeave;
 use App\Models\Timesheet;
+use Illuminate\Support\Facades\App;
 
 class TKApplicationController extends Controller
 {
@@ -59,34 +60,38 @@ class TKApplicationController extends Controller
     public function view_application(Request $request){
         $data = [];
         
-        if($request->type == 'cs'){
-            $data = AppChangeShift::where('idacct', Auth::id())
-                ->whereBetween('date', [$request['cutoff']['period_start'], $request['cutoff']['period_end']]);
+        if($request->type == 'cs'){            
+            $data = AppChangeShift::getShiftByCutoff(Auth::id(), $request['cutoff']);
+            if(isset($request->app_id) && $request->app_id){
+                $data['app_details'] = AppChangeShift::getShiftDetails($request->app_id);
+            }
         }
         
         if($request->type == 'aa'){
-            $data = AppAdjustment::where('idacct', Auth::id())
-                ->whereBetween('date', [$request['cutoff']['period_start'], $request['cutoff']['period_end']]);
+            $data = AppAdjustment::getAdjustmentByCutoff(Auth::id(), $request['cutoff']);
+            if(isset($request->app_id) && $request->app_id){
+                $data['app_details'] = AppAdjustment::getAdjustmentDetails($request->app_id);
+            }
         }
         
-        if($request->type == 'ot'){
-            $data = AppOvertime::where('idacct', Auth::id())
-                ->whereBetween('date', [$request['cutoff']['period_start'], $request['cutoff']['period_end']]);
-        }
+        // if($request->type == 'ot'){
+        //     $data = AppOvertime::where('idacct', Auth::id())
+        //         ->whereBetween('date', [$request['cutoff']['period_start'], $request['cutoff']['period_end']]);
+        // }
         
-        if($request->type == 'obt'){
-            $data = AppOfficialBusinessTrip::where('idacct', Auth::id())
-                ->whereBetween('date', [$request['cutoff']['period_start'], $request['cutoff']['period_end']]);
-        }
+        // if($request->type == 'obt'){
+        //     $data = AppOfficialBusinessTrip::where('idacct', Auth::id())
+        //         ->whereBetween('date', [$request['cutoff']['period_start'], $request['cutoff']['period_end']]);
+        // }
         
-        if($request->type == 'leave'){
-            $data = AppLeave::where('idacct', Auth::id())
-                ->whereBetween('date', [$request['cutoff']['period_start'], $request['cutoff']['period_end']]);
-        }
+        // if($request->type == 'leave'){
+        //     $data = AppLeave::where('idacct', Auth::id())
+        //         ->whereBetween('date', [$request['cutoff']['period_start'], $request['cutoff']['period_end']]);
+        // }
         
-        $application = $data->paginate(3);
+        // $application = $data->paginate(3);
         
-        return response()->json($application);
+        return response()->json($data);
     }
 
     public function generate_schedule(Request $request) {
@@ -581,11 +586,11 @@ class TKApplicationController extends Controller
 
             return [
                 'idpayperiod' => $period['id'],
-                'idshift'     => $shift ? $shift->id : null,
-                'title'       => $shift ? $shift->type : null,
+                'idshift'     => $shift->id ?? null,
+                'title'       => $shift->type ?? null,
                 'start'       => $aa['start'],
                 'end'         => $aa['end'],
-                'break'       => $shift ? $shift->break : null,
+                'break'       => $shift->break ?? null,
             ];
         }, $adjustedCalendar);
 

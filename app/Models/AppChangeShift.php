@@ -26,4 +26,60 @@ class AppChangeShift extends Model
         
         return $approved;
     }
+    
+    public static function getShiftByCutoff($idacct, $cutoff) {
+       $shift = self::select(
+                'app_shift.id', 
+                'accounts.fname',
+                'accounts.lname',
+                'accounts.mname',
+                'app_shift.docnumber', 
+                'app_shift.date', 
+                'app_shift.oldshiftid',
+                'app_shift.newshiftid',
+                'app_shift.remarks',
+                'app_shift.created_at',
+                'app_shift.updated_at',
+                'app_shift.status',
+            )
+            ->selectRaw('
+                (SELECT type FROM shift WHERE id = app_shift.newshiftid) as newshift_str,
+                (SELECT type FROM shift WHERE id = app_shift.oldshiftid) as oldshift_str'
+             )
+            ->where('app_shift.idacct', $idacct)
+            ->whereBetween('app_shift.date', [$cutoff['period_start'], $cutoff['period_end']])
+            ->leftJoin('accounts', 'app_shift.idacct', '=', 'accounts.id')
+            ->paginate(3);
+            
+            
+        return [
+            'data' => $shift,
+        ];
+    }
+    
+    public static function getShiftDetails($id) {
+        $shift_details = self::select(
+                 'app_shift.id', 
+                 'accounts.fname',
+                 'accounts.lname',
+                 'accounts.mname',
+                 'app_shift.docnumber', 
+                 'app_shift.date', 
+                 'app_shift.oldshiftid',
+                 'app_shift.newshiftid',
+                 'app_shift.remarks',
+                 'app_shift.created_at',
+                 'app_shift.updated_at',
+                 'app_shift.status',
+             )
+             ->selectRaw('
+                 (SELECT type FROM shift WHERE id = app_shift.newshiftid) as newshift_str,
+                 (SELECT type FROM shift WHERE id = app_shift.oldshiftid) as oldshift_str'
+              )
+             ->where('app_shift.id', $id)
+             ->leftJoin('accounts', 'app_shift.idacct', '=', 'accounts.id')
+             ->first();
+             
+        return $shift_details;
+    }
 }
