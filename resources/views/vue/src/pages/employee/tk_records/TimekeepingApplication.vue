@@ -149,9 +149,9 @@
                             </div>
                         </div>
                         <div class="calendar_events">
-                            <p class="ce_title mb-3" v-if="available_leaves.length > 0">Available Leaves</p>
+                            <p class="ce_title mb-3" v-if="available_leaves.data?.length > 0">Available Leaves</p>
                             <div class="accordion">
-                                <div class="accordion-item" v-for="(leave, index) in available_leaves" :key="index">
+                                <div class="accordion-item" v-for="(leave, index) in available_leaves.data" :key="index">
                                     <h2 class="accordion-header" :id="`heading${index}`">
                                         <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" :data-bs-target="`#collapse${index}`" aria-expanded="true" :aria-controls="`collapse${index}`">
                                             {{ leave.leavetype }}
@@ -215,7 +215,7 @@
                                         <p class="text-secondary">John Lloyd Batican</p>
                                     </div>
                                 </div>
-                                <div class="my-3 email-aside-nav collapse">
+                                <div class="mt-3 email-aside-nav collapse">
                                     <ul class="nav flex-column">
                                         <li class="nav-item" :class="{ 'active': currentTab === 'cs' }" @click="changeTab('cs')">
                                             <a class="nav-link nav-link-tk d-flex align-items-center" href="#">
@@ -309,7 +309,7 @@
                                             <p class="fs-6">Change Shift</p>
                                         </div>
                                         <div class="d-flex align-items-center"> 
-                                            <span class="cursor-pointer trash-icon">
+                                            <span class="cursor-pointer trash-icon" @click="cancelApplication('cs')">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-trash text-secondary icon-lg"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
                                             </span>
                                         </div>
@@ -454,7 +454,7 @@
                                             <p class="fs-6">Missed Logs</p>
                                         </div>
                                         <div class="d-flex align-items-center"> 
-                                            <span class="cursor-pointer trash-icon">
+                                            <span class="cursor-pointer trash-icon" @click="cancelApplication('aa')">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-trash text-secondary icon-lg"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
                                             </span>
                                         </div>
@@ -601,7 +601,7 @@
                                     </div>                                      
                                     <div class="app-list">
                                         <Loading :isVisible="isLoading" v-if="isLoadingFormSetup == 'app'" class="app-loader" />
-                                        <div class="app-list-item" v-for="(ot, index) in appview.data" :key="index">
+                                        <div class="app-list-item" v-for="(ot, index) in appview.data" :key="index" @click="showAppDetails(ot, 'ot')">
                                             <div class="app-list-actions">
                                                 <i :class="`${ot.status == 1 ? 'text-success' : ot.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
                                             </div>
@@ -614,6 +614,33 @@
                                                     {{ format(ot.date, "d MMM") }}
                                                 </span>
                                             </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div v-else-if="appDetails.ot">
+                                    <div class="d-flex align-items-center justify-content-between p-3 border-bottom fs-16px">
+                                        <div class="d-flex align-items-center">
+                                            <span class='icon-xl bx bxs-chevron-left cursor-pointer' @click="isNewRequest.ot = false"></span>
+                                        </div>
+                                        <div class="d-flex align-items-center">
+                                            <p class="fs-6">Overtime</p>
+                                        </div>
+                                        <div class="d-flex align-items-center"> 
+                                            <span class="cursor-pointer trash-icon" @click="cancelApplication('ot')">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-trash text-secondary icon-lg"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="p-3">
+                                        <div class="ms-1 nav-item-leave">
+                                            <p class="text-muted fw-medium mb-2">Docnumber: {{ eventDetails.docnumber }}</p>
+                                            <p class="text-muted fw-medium mb-2">Date: {{ eventDetails.date }}</p>
+                                            <p class="text-muted fw-medium mb-2">Start Time: {{ eventDetails.stime }}</p>
+                                            <p class="text-muted fw-medium mb-2">End Time: {{ eventDetails.etime }}</p>
+                                            <p class="text-muted fw-medium mb-2">Plan Hours: {{ eventDetails.planhrs }} hours</p>
+                                            <p class="text-muted fw-medium mb-2">Remarks: {{ eventDetails.remarks }}</p>
+                                            <p class="text-muted fw-medium mb-2">Status: {{ eventDetails.status == 0 ? 'Pending' : eventDetails.status == 1 ? 'Approved' : 'Dissapproved' }}</p>
+                                            <p class="text-muted fw-medium mb-2">Approver: John Lloyd</p>
                                         </div>
                                     </div>
                                 </div>
@@ -721,7 +748,7 @@
                                     </div>                                      
                                     <div class="app-list">
                                         <Loading :isVisible="isLoading" v-if="isLoadingFormSetup == 'app'" class="app-loader" />
-                                        <div class="app-list-item" v-for="(obt, index) in appview.data" :key="index">
+                                        <div class="app-list-item" v-for="(obt, index) in appview.data" :key="index" @click="showAppDetails(obt, 'obt')">
                                             <div class="app-list-actions">
                                                 <i :class="`${obt.status == 1 ? 'text-success' : obt.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
                                             </div>
@@ -734,6 +761,32 @@
                                                     {{ format(obt.date, "d MMM") }}
                                                 </span>
                                             </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div v-else-if="appDetails.obt">
+                                    <div class="d-flex align-items-center justify-content-between p-3 border-bottom fs-16px">
+                                        <div class="d-flex align-items-center">
+                                            <span class='icon-xl bx bxs-chevron-left cursor-pointer' @click="isNewRequest.obt = false"></span>
+                                        </div>
+                                        <div class="d-flex align-items-center">
+                                            <p class="fs-6">Official Business Trip</p>
+                                        </div>
+                                        <div class="d-flex align-items-center"> 
+                                            <span class="cursor-pointer trash-icon" @click="cancelApplication('obt')">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-trash text-secondary icon-lg"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="p-3">
+                                        <div class="ms-1 nav-item-leave">
+                                            <p class="text-muted fw-medium mb-2">Docnumber: {{ eventDetails.docnumber }}</p>
+                                            <p class="text-muted fw-medium mb-2">Date: {{ eventDetails.date }}</p>
+                                            <p class="text-muted fw-medium mb-2">Type: {{ eventDetails.obt_type }}</p>
+                                            <p class="text-muted fw-medium mb-2">Hours: {{ eventDetails.hrs }} hrs</p>
+                                            <p class="text-muted fw-medium mb-2">Remarks: {{ eventDetails.remarks }}</p>
+                                            <p class="text-muted fw-medium mb-2">Status: {{ eventDetails.status == 0 ? 'Pending' : eventDetails.status == 1 ? 'Approved' : 'Dissapproved' }}</p>
+                                            <p class="text-muted fw-medium mb-2">Approver: John Lloyd</p>
                                         </div>
                                     </div>
                                 </div>
@@ -860,7 +913,7 @@
                                     </div>                                      
                                     <div class="app-list">
                                         <Loading :isVisible="isLoading" v-if="isLoadingFormSetup == 'app'" class="app-loader" />
-                                        <div class="app-list-item" v-for="(leave, index) in appview.data" :key="index">
+                                        <div class="app-list-item" v-for="(leave, index) in appview.data" :key="index" @click="showAppDetails(leave, 'leave')">
                                             <div class="app-list-actions">
                                                 <i :class="`${leave.status == 1 ? 'text-success' : leave.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
                                             </div>
@@ -873,6 +926,34 @@
                                                     {{ format(leave.date, "d MMM") }}
                                                 </span>
                                             </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div v-else-if="appDetails.leave">
+                                    <div class="d-flex align-items-center justify-content-between p-3 border-bottom fs-16px">
+                                        <div class="d-flex align-items-center">
+                                            <span class='icon-xl bx bxs-chevron-left cursor-pointer' @click="isNewRequest.leave = false"></span>
+                                        </div>
+                                        <div class="d-flex align-items-center">
+                                            <p class="fs-6">{{ eventDetails.type }}</p>
+                                        </div>
+                                        <div class="d-flex align-items-center"> 
+                                            <span class="cursor-pointer trash-icon" @click="cancelApplication('leave')">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-trash text-secondary icon-lg"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="p-3">
+                                        <div class="ms-1 nav-item-leave">
+                                            <p class="text-muted fw-medium mb-2">Docnumber: {{ eventDetails.docnumber }}</p>
+                                            <p class="text-muted fw-medium mb-2">Date: {{ eventDetails.date }}</p>
+                                            <p class="text-muted fw-medium mb-2">Shift: {{ eventDetails.shift }}</p>
+                                            <p class="text-muted fw-medium mb-2">From: {{ eventDetails.stime }}</p>
+                                            <p class="text-muted fw-medium mb-2">To: {{ eventDetails.etime }}</p>
+                                            <p class="text-muted fw-medium mb-2">Hours: {{ eventDetails.hrs }} hrs</p>
+                                            <p class="text-muted fw-medium mb-2">Remarks: {{ eventDetails.remarks }}</p>
+                                            <p class="text-muted fw-medium mb-2">Status: {{ eventDetails.status == 0 ? 'Pending' : eventDetails.status == 1 ? 'Approved' : 'Dissapproved' }}</p>
+                                            <p class="text-muted fw-medium mb-2">Approver: John Lloyd</p>
                                         </div>
                                     </div>
                                 </div>
@@ -1003,51 +1084,6 @@
                 </div>
             </div>
         </div>
-        
-        <div class="modal fade" id="cancelEventsModal" tabindex="-1" role="dialog">
-            <div class="modal-dialog modal-dialog-centered" style="max-width: 400px;">
-                <div class="modal-content" style="border: 3px solid #33528d;">
-                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close" style="color: #33528d; border: 3px solid #33528d;">
-                        <span aria-hidden="true">×</span>
-                    </button>
-                    <div class="modal-body" style="background-color: #33528d;">
-                        <div v-if="!viewApp">
-                            <div class="box-content left">
-                                <div class="icon-document">
-                                    <i class="mdi mdi-file-document-edit"></i>
-                                </div>
-                                <h4 class="title mb-3">View File Application</h4>
-                                <button type="button" class="button-submit" @click="viewApp = true">View</button>
-                            </div>
-                            <div class="box-content right" style="border-left: 4px dashed #dcdcdc;">
-                                <div class="icon-document">
-                                    <i class="mdi mdi-file-cancel"></i>
-                                </div>
-                                <h4 class="title mb-3">Cancel File Application</h4>
-                                <button type="button" class="button-submit" @click="cancelApplication">Cancel</button>
-                            </div>
-                        </div>
-                        <div v-else>
-                            <div class="header-wrapper">
-                                <span class="icon-lg mdi mdi-arrow-left arrow-icon cursor-pointer" @click="viewApp = false"></span>
-                                <h3 class="title">{{ eventDetails.title }}</h3>
-                            </div>
-
-                            <div class="mt-3">
-                                <div class="ms-1 nav-item-leave">
-                                    <p class="text-muted fw-medium mb-2">Docnumber: {{ eventDetails.docnumber }}</p>
-                                    <p class="text-muted fw-medium mb-2" v-if="eventDetails.type != 'ot'">Date: {{ eventDetails.date }}</p>
-                                    <p class="text-muted fw-medium mb-2" v-if="eventDetails.newshift">Shift: {{ eventDetails.newshift }}</p>
-                                    <p class="text-muted fw-medium mb-2">Remarks: {{ eventDetails.remarks }}</p>
-                                    <p class="text-muted fw-medium mb-2">Status: {{ eventDetails.status == 0 ? 'Pending' : eventDetails.status == 1 ? 'Approved' : 'Dissapproved' }}</p>
-                                    <p class="text-muted fw-medium mb-2">Approver: John Lloyd</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
     </div>
 </template>
 
@@ -1124,6 +1160,7 @@ const addNewRequest = (type) => {
                 });
             }else{
                 isNewRequest.value[type] = true;
+                appDetails.value[type] = false;
             }
         });
     }
@@ -1153,11 +1190,13 @@ const addNewRequest = (type) => {
 
     if(type === 'obt'){
         isNewRequest.value[type] = true;
+        appDetails.value[type] = false;
     }
 
     if(type === 'leave'){
         availableLeaves.value = true;
         isNewRequest.value[type] = true;
+        appDetails.value[type] = false;
     }
 }
 
@@ -1267,7 +1306,6 @@ const calendarOptions = ref({
         }
         
         viewApplication(info, 1, 'selectDate');
-        // $('#applicationModal').modal('show');
         viewApp.value = false;
         eventsInfo.value = info;
     },
@@ -1358,30 +1396,43 @@ const viewApplication = (info, page = 1, event) => {
             isNewRequest.value[info.extendedProps.type] = true;
             appDetails.value[info.extendedProps.type] = true;
             currentTab.value = info.extendedProps.type;
+
+            eventDetails.value = {
+                'id': app_details.id,
+                'docnumber': app_details.docnumber,
+                'date': app_details.date,
+                'remarks': app_details.remarks,
+                'status': app_details.status,
+            };
             
             if(info.extendedProps.type === 'cs'){
-                eventDetails.value = {
-                    'id': app_details.id,
-                    'docnumber': app_details.docnumber,
-                    'date': app_details.date,
-                    'old_shift': app_details.oldshift_str,
-                    'new_shift': app_details.newshift_str,
-                    'remarks': app_details.remarks,
-                    'status': app_details.status,
-                };   
+                eventDetails.value['old_shift'] = app_details.oldshift_str;
+                eventDetails.value['new_shift'] = app_details.newshift_str;
             }
             
-            if(info.extendedProps.type === 'aa'){                
-                eventDetails.value = {
-                    'id': app_details.id,
-                    'docnumber': app_details.docnumber,
-                    'date': app_details.date,
-                    'timein': app_details.stime,
-                    'timeout': app_details.etime,
-                    'hrs': app_details.hrs,
-                    'remarks': app_details.remarks,
-                    'status': app_details.status,
-                };   
+            if(info.extendedProps.type === 'aa'){     
+                eventDetails.value['timein'] = app_details.stime;
+                eventDetails.value['timeout'] = app_details.etime;
+                eventDetails.value['hrs'] = app_details.hrs;
+            }   
+
+            if(info.extendedProps.type === 'ot'){    
+                eventDetails.value['stime'] = app_details.stime;
+                eventDetails.value['etime'] = app_details.etime;
+                eventDetails.value['planhrs'] = app_details.planhrs;
+            }
+
+            if(info.extendedProps.type === 'obt'){    
+                eventDetails.value['obt_type'] = app_details.obt_type;
+                eventDetails.value['hrs'] = app_details.hrs;
+            }
+
+            if(info.extendedProps.type === 'leave'){    
+                eventDetails.value['shift'] = app_details.shift_str;
+                eventDetails.value['stime'] = app_details.stime;
+                eventDetails.value['etime'] = app_details.etime;
+                eventDetails.value['hrs'] = app_details.hrs;
+                eventDetails.value['type'] = app_details.type;
             }
         }
 
@@ -1641,34 +1692,42 @@ const changePeriod = (data, type) => {
     }
 }
 
-const cancelApplication = () => {
-    Swal.fire({
-        title: 'Are you sure?',
-        text: 'you want to cancel this Application?',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#3085d6',
-        cancelButtonColor: '#d33',
-        confirmButtonText: 'Yes, cancel it!',
-        cancelButtonText: 'Cancel',
-    }).then( async (result) => {
-        if (result.isConfirmed) {
-            $('#cancelEventsModal').modal('hide');
-            isLoading.value = true;
-            isLoadingFormSetup.value = 'calendar';
-            axios.post("api/employee/cancel_application", eventDetails.value).then((res) => {
-                getShiftSchedule().then(() => {
-                    isLoading.value = false;
-                    toast.add({ 
-                        severity: 'success', 
-                        summary: 'Success Message', 
-                        detail: res.data.message, 
-                        life: 3000 
-                    });
-                })
-            });
-        }
-    });
+const cancelApplication = (type) => {
+    if(eventDetails.value.status === 0){
+        Swal.fire({
+            title: 'Are you sure?',
+            text: 'you want to cancel this Application?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, cancel it!',
+            cancelButtonText: 'Cancel',
+        }).then( async (result) => {
+            if (result.isConfirmed) {
+                $('#sidebarModal').modal('hide');
+                isLoading.value = true;
+                isLoadingFormSetup.value = 'calendar';
+
+                const params = {
+                    'id' : eventDetails.value.id,
+                    'type' : type,
+                }
+
+                axios.post("api/employee/cancel_application", params).then((res) => {
+                    getShiftSchedule().then(() => {
+                        isLoading.value = false;
+                        toast.add({ 
+                            severity: 'success', 
+                            summary: 'Success Message', 
+                            detail: res.data.message, 
+                            life: 3000 
+                        });
+                    })
+                });
+            }
+        });
+    }
 }
 
 const appDetails = ref({
@@ -1681,30 +1740,43 @@ const appDetails = ref({
 const showAppDetails = (data, type) => {
     appDetails.value[type] = true;
     isNewRequest.value[type] = true;
+
+    eventDetails.value = {
+        'id': data.id,
+        'docnumber': data.docnumber,
+        'date': data.date,
+        'remarks': data.remarks,
+        'status': data.status,
+    }
     
     if(type === 'cs'){
-        eventDetails.value = {
-            'id': data.id,
-            'docnumber': data.docnumber,
-            'date': data.date,
-            'old_shift': data.oldshift_str,
-            'new_shift': data.newshift_str,
-            'remarks': data.remarks,
-            'status': data.status,
-        };   
+        eventDetails.value['old_shift'] = data.oldshift_str;
+        eventDetails.value['new_shift'] = data.newshift_str;
     }
     
     if(type === 'aa'){
-        eventDetails.value = {
-            'id': data.id,
-            'docnumber': data.docnumber,
-            'date': data.date,
-            'timein': data.stime,
-            'timeout': data.etime,
-            'hrs': data.hrs,
-            'remarks': data.remarks,
-            'status': data.status,
-        };   
+        eventDetails.value['timein'] = data.stime;
+        eventDetails.value['timeout'] = data.etime;
+        eventDetails.value['hrs'] = data.hrs;
+    }
+
+    if(type === 'ot'){
+        eventDetails.value['stime'] = data.stime;
+        eventDetails.value['etime'] = data.etime;
+        eventDetails.value['planhrs'] = data.planhrs;
+    }
+
+    if(type === 'obt'){    
+        eventDetails.value['obt_type'] = data.obt_type;
+        eventDetails.value['hrs'] = data.hrs;
+    }
+
+    if(type === 'leave'){    
+        eventDetails.value['shift'] = data.shift_str;
+        eventDetails.value['stime'] = data.stime;
+        eventDetails.value['etime'] = data.etime;
+        eventDetails.value['hrs'] = data.hrs;
+        eventDetails.value['type'] = data.type;
     }
 }
 

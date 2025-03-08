@@ -74,20 +74,26 @@ class TKApplicationController extends Controller
             }
         }
         
-        // if($request->type == 'ot'){
-        //     $data = AppOvertime::where('idacct', Auth::id())
-        //         ->whereBetween('date', [$request['cutoff']['period_start'], $request['cutoff']['period_end']]);
-        // }
+        if($request->type == 'ot'){            
+            $data = AppOvertime::getOvertimeByCutoff(Auth::id(), $request['cutoff']);
+            if(isset($request->app_id) && $request->app_id){
+                $data['app_details'] = AppOvertime::getOvertimeDetails($request->app_id);
+            }
+        }
         
-        // if($request->type == 'obt'){
-        //     $data = AppOfficialBusinessTrip::where('idacct', Auth::id())
-        //         ->whereBetween('date', [$request['cutoff']['period_start'], $request['cutoff']['period_end']]);
-        // }
+        if($request->type == 'obt'){            
+            $data = AppOfficialBusinessTrip::getOBTByCutoff(Auth::id(), $request['cutoff']);
+            if(isset($request->app_id) && $request->app_id){
+                $data['app_details'] = AppOfficialBusinessTrip::getOBTDetails($request->app_id);
+            }
+        }
         
-        // if($request->type == 'leave'){
-        //     $data = AppLeave::where('idacct', Auth::id())
-        //         ->whereBetween('date', [$request['cutoff']['period_start'], $request['cutoff']['period_end']]);
-        // }
+        if($request->type == 'leave'){            
+            $data = AppLeave::getLeaveByCutoff(Auth::id(), $request['cutoff']);
+            if(isset($request->app_id) && $request->app_id){
+                $data['app_details'] = AppLeave::getLeaveDetails($request->app_id);
+            }
+        }
         
         // $application = $data->paginate(3);
         
@@ -252,6 +258,7 @@ class TKApplicationController extends Controller
                     'docnumber' => $docnumber,
                     'idacct' => Auth::id(),
                     'idshift' => $items['idshift'] ?? 0,
+                    'date' => $items['dfrom'] ?? null,
                     'date_from' => $items['dfrom'] ?? null,
                     'date_to' => $items['dto'] ?? null,
                     'stime' => $items['stime'] ?? null,
