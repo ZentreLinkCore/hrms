@@ -1379,14 +1379,16 @@ const viewApplication = (info, page = 1, event) => {
     
     isLoading.value = true;
     isLoadingFormSetup.value = 'app';
+
+    appview.value.from = 0;
+    appview.value.to = 0;
+    appview.value.total = 0;
+
     axios.post("api/employee/view_application", params).then((res) => {
         appview.value = res.data.data;
 
-        if(appview.value.from === null){
+        if(appview.value.from === null && appview.value.to === null){
             appview.value.from = 0;
-        }
-
-        if(appview.value.to === null){
             appview.value.to = 0;
         }
         
