@@ -349,4 +349,52 @@ class GlobalController extends Controller
 
         return $filterSAPCodes;
     }
+
+    public static function getFilterTransClassCode(){
+        $transclasscode = DB::table('transactionclass')->select('id', 'code')->get();
+
+        $filterTransClassCode = [];
+        if(!empty($transclasscode)){
+            foreach($transclasscode as $tclasscode){
+                $filterTransClassCode[] = array(
+                    'value' => $tclasscode->id,
+                    'label' => $tclasscode->code
+                );
+            }
+        }
+
+        return $filterTransClassCode;
+    }
+
+    public static function getFilterTransClassDesc(){
+        $transclassdesc = DB::table('transactionclass')->select('id', 'desc')->get();
+
+        $filterTransClassDesc = [];
+        if(!empty($transclassdesc)){
+            foreach($transclassdesc as $tclassdesc){
+                $filterTransClassDesc[] = array(
+                    'value' => $tclassdesc->id,
+                    'label' => $tclassdesc->desc
+                );
+            }
+        }
+
+        return $filterTransClassDesc;
+    }
+
+    public static function getFilterTransTypesCode(){
+        $transtypescode = DB::table('transactiontype')->select('id', 'code')->get();
+
+        $filterTransTypesCode = [];
+        if(!empty($transtypescode)){
+            foreach($transtypescode as $ttypescode){
+                $filterTransTypesCode[] = array(
+                    'value' => $ttypescode->id,
+                    'label' => $ttypescode->code
+                );
+            }
+        }
+
+        return $filterTransTypesCode;
+    }
 }
