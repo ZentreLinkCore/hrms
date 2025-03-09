@@ -31,6 +31,12 @@ use App\Http\Controllers\employee\ChangeShiftStatusController;
 use App\Http\Controllers\employee\OvertimeStatusController;
 use App\Http\Controllers\employee\OBTripStatusController;
 use App\Http\Controllers\employee\LeaveStatusController;
+
+use App\Http\Controllers\payroll\ChartofAccountController;
+use App\Http\Controllers\payroll\SAPCodeController;
+use App\Http\Controllers\payroll\TransactionClassController;
+use App\Http\Controllers\payroll\TransactionTypesController;
+
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -55,8 +61,11 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::get('/overtime', [OvertimeStatusController::class, 'index']);
         Route::get('/obtrip', [OBTripStatusController::class, 'index']);
         Route::get('/leaves', [LeaveStatusController::class, 'index']);
+        
+        Route::post('/view_application', [TKApplicationController::class, 'view_application']);
 
         Route::post('/generate_schedule', [TKApplicationController::class, 'generate_schedule']);
+        Route::post('/leave_page', [TKApplicationController::class, 'leave_page']);
         Route::post('/submit_application', [TKApplicationController::class, 'submit_application']);
         
         Route::post('/checkExistingLogs', [TKApplicationController::class, 'checkExistingLogs']);
@@ -152,5 +161,32 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/addPosition', [PositionController::class, 'store']); // Add
         Route::post('/updatePosition', [PositionController::class, 'update']); // Update
         Route::post('/deletePosition', [PositionController::class, 'delete']); // Delete
+    });
+
+    // Payroll Controllers
+    Route::prefix('payroll')->group(function() {
+        // chart of accounts
+        Route::get('/chartOfAccount', [ChartofAccountController::class, 'index']);
+        Route::post('/addChartofAccount', [ChartofAccountController::class, 'store']); // Add
+        Route::post('/updateChartofAccount', [ChartofAccountController::class, 'update']); // Update
+        Route::post('/deleteChartofAccount', [ChartofAccountController::class, 'delete']); // Delete
+
+        //sap codes
+        Route::get('/sapCodes', [SAPCodeController::class, 'index']);
+        Route::post('/addSAPCodes', [SAPCodeController::class, 'store']); // Add
+        Route::post('/updateSAPCodes', [SAPCodeController::class, 'update']); // Update
+        Route::post('/deleteSAPCodes', [SAPCodeController::class, 'delete']); // Delete
+
+        // transaction class
+        Route::get('/transactionClass', [TransactionClassController::class, 'index']);
+        Route::post('/addTransactionClass', [TransactionClassController::class, 'store']); // Add
+        Route::post('/updateTransactionClass', [TransactionClassController::class, 'update']); // Update
+        Route::post('/deleteTransactionClass', [TransactionClassController::class, 'delete']); // Delete
+
+        // transaction types
+        Route::get('/transactionTypes', [TransactionTypesController::class, 'index']);
+        Route::post('/addTransactionTypes', [TransactionTypesController::class, 'store']); // Add
+        Route::post('/updateTransactionType', [TransactionTypesController::class, 'update']); // Update
+        Route::post('/deleteTransactionType', [TransactionTypesController::class, 'delete']); // Delete
     });
 });

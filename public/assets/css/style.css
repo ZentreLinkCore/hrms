@@ -22377,7 +22377,7 @@ div.tox .btn-icon-text.btn-lg.tox-button .btn-icon-prepend {
     color: var(--bs-body-color)
 }
 
-.email-list-item {
+.app-list-item {
     display: flex;
     align-items: center;
     border-bottom: 1px solid var(--bs-border-color);
@@ -22385,44 +22385,44 @@ div.tox .btn-icon-text.btn-lg.tox-button .btn-icon-prepend {
     cursor: pointer
 }
 
-.email-list-item:hover {
+.app-list-item:hover {
     background: rgba(121, 135, 161, .2)
 }
 
-.email-list-item:last-child {
+.app-list-item:last-child {
     margin-bottom: 5px
 }
 
-.email-list-item .email-list-actions {
-    width: 40px;
+.app-list-item .app-list-actions {
+    width: 30px;
     vertical-align: top;
     display: table-cell
 }
 
-.email-list-item .email-list-actions .form-check {
+.app-list-item .app-list-actions .form-check {
     margin-bottom: 0
 }
 
-.email-list-item .email-list-actions .favorite {
+.app-list-item .app-list-actions .favorite {
     display: block;
     padding-left: 1px;
     line-height: 15px
 }
 
-.email-list-item .email-list-actions .favorite span svg {
+.app-list-item .app-list-actions .favorite span svg {
     width: 14px;
     color: #7987a1
 }
 
-.email-list-item .email-list-actions .favorite:hover span svg {
+.app-list-item .app-list-actions .favorite:hover span svg {
     color: var(--bs-body-color)
 }
 
-.email-list-item .email-list-actions .favorite.active span svg {
+.app-list-item .app-list-actions .favorite.active span svg {
     color: #fbbc06
 }
 
-.email-list-item .email-list-detail {
+.app-list-item .app-list-detail {
     width: calc(100% - 40px);
     display: flex;
     justify-content: space-between;
@@ -22430,45 +22430,45 @@ div.tox .btn-icon-text.btn-lg.tox-button .btn-icon-prepend {
     flex-grow: 1
 }
 
-.email-list-item .email-list-detail .content {
+.app-list-item .app-list-detail .content {
     overflow: hidden
 }
 
-.email-list-item .email-list-detail .content .from {
+.app-list-item .app-list-detail .content .from {
     display: block;
     margin: 0 0 1px 0;
     color: var(--bs-body-color)
 }
 
-.email-list-item .email-list-detail .content .msg {
-    width: 97%;
+.app-list-item .app-list-detail .content .msg {
+    width: 100%;
     color: #7987a1;
     font-size: .8rem;
     overflow: hidden;
-    text-overflow: ellipsis;
+    /* text-overflow: ellipsis; */
     white-space: nowrap
 }
 
-.email-list-item .email-list-detail .date {
+.app-list-item .app-list-detail .date {
     color: var(--bs-body-color);
     white-space: nowrap
 }
 
-.email-list-item .email-list-detail .date .icon svg {
+.app-list-item .app-list-detail .date .icon svg {
     width: 14px;
     margin-right: 7px;
     color: #7987a1
 }
 
-.email-list-item.email-list-item--unread {
+.app-list-item.app-list-item--unread {
     background-color: var(--bs-primary-bg-subtle)
 }
 
-.email-list-item.email-list-item--unread .content .from {
+.app-list-item.app-list-item--unread .content .from {
     font-weight: 500
 }
 
-.email-list-item.email-list-item--unread .content .msg {
+.app-list-item.app-list-item--unread .content .msg {
     font-weight: 700
 }
 
@@ -22922,7 +22922,7 @@ span.flatpickr-weekday {
 }
 
 .fc .fc-daygrid-event {
-    padding: 4px
+    padding: 0;
 }
 
 .fc .fc-daygrid-day.fc-day-today {

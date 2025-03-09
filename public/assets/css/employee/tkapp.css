@@ -1,8 +1,17 @@
+.card-body-tk {
+    padding: calc(var(--bs-gutter-x)* .5) calc(var(--bs-gutter-x)* .5);
+}
+
 .app_event {
     margin-bottom: 5px;
     background: rgba(101, 113, 255, .2);
     color: var(--bs-body-color);
     font-weight: 500;
+}
+
+.row-tk {
+    --bs-gutter-x: 0;
+    --bs-gutter-y: 0;
 }
 
 .nav-link.cs-tab.active {
@@ -41,6 +50,10 @@
 .nav-link.obt-tab:hover {
     background-color: #00bbf0;
     color: var(--bs-nav-pills-link-active-color) !important;
+}
+
+.nav-link-tk {
+    padding: 0.5rem 0.5rem;
 }
 
 .spacing>* {
@@ -155,8 +168,8 @@
     box-shadow: -2px 2px 6px 0px rgba(0, 0, 0, 0.2);
     border-radius: 50%;
     position: absolute;
-    top: -10px;
-    right: -10px;
+    top: -15px;
+    right: -15px;
     z-index: 1;
     transition: all 0.3s;
     line-height: normal;
@@ -294,6 +307,11 @@ button.close {
     cursor: not-allowed;
 }
 
+.button-submit-xs {
+    padding: .313rem .8rem;
+    font-size: .75rem;
+}
+
 .table {
     --bs-table-border-color: #e9ecef;
     width: 100%;
@@ -316,7 +334,7 @@ button.close {
 }
 
 .inline-bottom {
-    color: rgba(0, 0, 0, .5) !important;
+    color: var(--bs-body-color) !important;
 }
 
 .placeholder {
@@ -379,13 +397,15 @@ button.close {
     }
 
     .table-row {
+        border: 1px solid var(--bs-border-color);
+        border-radius: 3px;
         position: relative;
         cursor: pointer;
         align-items: center;
         font-size: 12px;
-        background-color: #ffffff;
-        color: rgba(0, 0, 0, .5);
-        box-shadow: 0px 0px 9px 0px rgba(0,0,0,0.1);
+        /* background-color: #ffffff; */
+        /* color: rgba(0, 0, 0, .5); */
+        /* box-shadow: 0px 0px 9px 0px rgba(0,0,0,0.1); */
     }
 
     .col {

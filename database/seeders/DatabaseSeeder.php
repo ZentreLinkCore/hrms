@@ -35,6 +35,9 @@ use Database\Seeders\TrainingsOrExam\TrainingsOrExam;
 use Database\Seeders\Awards\AwardsSeeder;
 use Database\Seeders\F00013\Holidays;
 use Database\Seeders\Leaves\Leaves;
+use Database\Seeders\ChartofAccount\ChartofAccount;
+use Database\Seeders\SAPCode\SAPCode;
+use Database\Seeders\AccClassification\TransactionClass;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -78,6 +81,9 @@ class DatabaseSeeder extends Seeder
             AllowanceType::class,
             Leaves::class,
             Holidays::class,
+            ChartofAccount::class,
+            SAPCode::class,
+            TransactionClass::class,
         ]);
     }
 }

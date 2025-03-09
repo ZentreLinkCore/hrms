@@ -15,7 +15,7 @@
     </head>
     <body class="sidebar-dark">
         <div id="app">
-            @vite('resources/views/vue/main.js')
+            @vite('resources/views/web/main.js')
         </div>
        
         <script src="{{asset('assets/vendors/core/core.js')}}"></script>
