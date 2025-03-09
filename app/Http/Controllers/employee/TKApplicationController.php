@@ -24,6 +24,7 @@ use Barryvdh\Debugbar\Twig\Extension\Dump;
 use App\Http\Controllers\global\GlobalController;
 use App\Models\AppLeave;
 use App\Models\Timesheet;
+use Illuminate\Support\Facades\App;
 
 class TKApplicationController extends Controller
 {
@@ -43,10 +44,59 @@ class TKApplicationController extends Controller
             'application' => $this->getApplication(),
             'options' => $options,
             'app_stat' => $this->appStatus(),
-            'leaves' => AccountLeave::getLeaves(Auth::id()),
+            'leaves' => AccountLeave::getLeaves(Auth::id(), 1),
             'cutoff_period' => PayPeriod::current_payperiod(),
         );
 
+        return response()->json($data);
+    }
+
+    public function leave_page(Request $request){
+        return response()->json([
+            'leaves' => AccountLeave::getLeaves(Auth::id(), $request['page']),
+        ]);
+    }
+    
+    public function view_application(Request $request){
+        $data = [];
+        
+        if($request->type == 'cs'){            
+            $data = AppChangeShift::getShiftByCutoff(Auth::id(), $request['cutoff']);
+            if(isset($request->app_id) && $request->app_id){
+                $data['app_details'] = AppChangeShift::getShiftDetails($request->app_id);
+            }
+        }
+        
+        if($request->type == 'aa'){
+            $data = AppAdjustment::getAdjustmentByCutoff(Auth::id(), $request['cutoff']);
+            if(isset($request->app_id) && $request->app_id){
+                $data['app_details'] = AppAdjustment::getAdjustmentDetails($request->app_id);
+            }
+        }
+        
+        if($request->type == 'ot'){            
+            $data = AppOvertime::getOvertimeByCutoff(Auth::id(), $request['cutoff']);
+            if(isset($request->app_id) && $request->app_id){
+                $data['app_details'] = AppOvertime::getOvertimeDetails($request->app_id);
+            }
+        }
+        
+        if($request->type == 'obt'){            
+            $data = AppOfficialBusinessTrip::getOBTByCutoff(Auth::id(), $request['cutoff']);
+            if(isset($request->app_id) && $request->app_id){
+                $data['app_details'] = AppOfficialBusinessTrip::getOBTDetails($request->app_id);
+            }
+        }
+        
+        if($request->type == 'leave'){            
+            $data = AppLeave::getLeaveByCutoff(Auth::id(), $request['cutoff']);
+            if(isset($request->app_id) && $request->app_id){
+                $data['app_details'] = AppLeave::getLeaveDetails($request->app_id);
+            }
+        }
+        
+        // $application = $data->paginate(3);
+        
         return response()->json($data);
     }
 
@@ -208,6 +258,7 @@ class TKApplicationController extends Controller
                     'docnumber' => $docnumber,
                     'idacct' => Auth::id(),
                     'idshift' => $items['idshift'] ?? 0,
+                    'date' => $items['dfrom'] ?? null,
                     'date_from' => $items['dfrom'] ?? null,
                     'date_to' => $items['dto'] ?? null,
                     'stime' => $items['stime'] ?? null,
@@ -542,11 +593,11 @@ class TKApplicationController extends Controller
 
             return [
                 'idpayperiod' => $period['id'],
-                'idshift'     => $shift ? $shift->id : null,
-                'title'       => $shift ? $shift->type : null,
+                'idshift'     => $shift->id ?? null,
+                'title'       => $shift->type ?? null,
                 'start'       => $aa['start'],
                 'end'         => $aa['end'],
-                'break'       => $shift ? $shift->break : null,
+                'break'       => $shift->break ?? null,
             ];
         }, $adjustedCalendar);
 
@@ -740,6 +791,11 @@ class TKApplicationController extends Controller
                 return response()->json([
                     'status' => true,
                     'message' => 'Incomplete / No Logs',
+                ]);
+            }
+            if($request['type'] == 'aa'){
+                return response()->json([
+                    'status' => false,
                 ]);
             }
         }

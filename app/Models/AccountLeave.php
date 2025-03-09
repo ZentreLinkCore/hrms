@@ -31,7 +31,7 @@ class AccountLeave extends Model
             DB::raw('a.entitle - (IFNULL(lc.used, 0) + IFNULL(lc.pending, 0)) AS balance'),
             'a.eto_stat', 'c.color')
             ->where('a.idacct', $id)
-            ->get();
+            ->paginate(3);
         
         $data = [];
         foreach($leaves_record as $leave){
@@ -46,6 +46,16 @@ class AccountLeave extends Model
             );
         }
         
-        return $data;
+        return [
+            'data' => $data,
+            'pagination' => [
+                'total' => $leaves_record->total(),
+                'per_page' => $leaves_record->perPage(),
+                'current_page' => $leaves_record->currentPage(),
+                'last_page' => $leaves_record->lastPage(),
+                'from' => $leaves_record->firstItem(),
+                'to' => $leaves_record->lastItem(),
+            ],
+        ];
     }
 }
