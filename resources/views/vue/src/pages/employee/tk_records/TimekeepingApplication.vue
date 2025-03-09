@@ -1290,8 +1290,10 @@ const calendarOptions = ref({
     },
     eventClick(info) {
         const event = info.event;
-        viewApplication(event, 1, 'eventClick');
-        eventsInfo.value = event;
+        if (event.extendedProps && event.extendedProps.isApplication) {
+            viewApplication(event, 1, 'eventClick');
+            eventsInfo.value = event;
+        }
     },
     select(info){
         
