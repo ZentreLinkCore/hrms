@@ -1291,6 +1291,10 @@ const calendarOptions = ref({
     eventClick(info) {
         const event = info.event;
         if (event.extendedProps && event.extendedProps.isApplication) {
+            const popover = document.querySelector('.fc-theme-standard .fc-popover');
+            if (popover) {
+                popover.style.display = 'none';
+            }
             viewApplication(event, 1, 'eventClick');
             eventsInfo.value = event;
         }
