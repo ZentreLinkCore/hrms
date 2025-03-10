@@ -383,14 +383,15 @@ class GlobalController extends Controller
     }
 
     public static function getFilterTransTypesCode(){
-        $transtypescode = DB::table('transactiontype')->select('id', 'code')->get();
+        $transtypescode = DB::table('transactiontype')->select('id', 'code', 'desc')->get();
 
         $filterTransTypesCode = [];
         if(!empty($transtypescode)){
             foreach($transtypescode as $ttypescode){
                 $filterTransTypesCode[] = array(
                     'value' => $ttypescode->id,
-                    'label' => $ttypescode->code
+                    'label' => $ttypescode->code,
+                    'name' => $ttypescode->desc
                 );
             }
         }

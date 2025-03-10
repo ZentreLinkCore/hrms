@@ -145,8 +145,8 @@
                     </router-link>
                 </li>
                 <li class="nav-item nav-category">Account Classification</li>
-                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/payroll/acc-classification/loan-types') }">
-                    <router-link class="nav-link" to="/payroll/acc-classification/loan-types">
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/payroll/acc-classification/loan-type') }">
+                    <router-link class="nav-link" to="/payroll/acc-classification/loan-type">
                         <i class="link-icon" data-feather="file-minus"></i>
                         <span class="link-title">Loan Types</span>
                     </router-link>
