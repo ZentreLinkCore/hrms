@@ -191,7 +191,12 @@
                 <div class="modal-body">
                     <form>
                         <div class="row">
-                            <div class="col-sm-12">
+                            <div class="col-sm-6">
+                                <div class="mb-3" style="text-align: center;">
+                                    <CSelect :options="filterOptions.loan_code" v-model="filter.loan_code" :placeholder="'Select Code'" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
                                 <div class="mb-3" style="text-align: center;">
                                     <input type="text"
                                         class="form-control"
@@ -202,7 +207,14 @@
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <CSelect :options="filterOptions.ttype_code" v-model="filter.ttype_code" :placeholder="'Select Code'" />
+                                    <CSelect 
+                                        v-model="filter.type"
+                                        :options="[
+                                            {value: 1, label: 'Goverment'}, 
+                                            {value: 2, label: 'Company'}, 
+                                            {value: 3, label: 'Third Party'}]" 
+                                        :placeholder="'Select Status'" 
+                                    />
                                 </div>
                             </div>
                             <div class="col-sm-6">
@@ -388,7 +400,7 @@ const edit = ref({
     id : '',
     code : '',
     ttype_desc:  '',
-    coa : '',
+    type : '',
     tclass : '',
     entrytype : [],
     status : ''
@@ -396,9 +408,10 @@ const edit = ref({
 
 const errors = ref({
     code: '',
-    ttype_desc: '',
-    istax : '',
-    transtype : '',
+    ltypes_desc: '',
+    type : '',
+    mode : '',
+    trans_type : '',
     status: ''
 });
 
@@ -412,6 +425,7 @@ const filterOptions = ref({
     ttype_code : [],
 
     trans_type : [],
+    loan_code : [],
 });
 
 async function getLoanTypes(params = {}) {
@@ -469,23 +483,24 @@ const exportTable = () => {
 async function handleSearch() {
     const urlData = {
         desc: filter.value.desc,
-        ttype_code: filter.value.ttype_code,
+        loan_code: filter.value.loan_code,
+        type: filter.value.type,
         status: filter.value.status,
     };
     await getLoanTypes(urlData);
 }
 
 const handleAddLoanTypes = async () => {
-    const fields = ['ttypes_desc', 'code', 'tclass', 'entrytype', 'coa'];
+    const fields = ['code', 'ltypes_desc', 'type', 'mode', 'priority'];
     errors.value = Object.fromEntries(fields.map(f => [f, '']));
 
     const valid = fields.every(field => {
         if (!add.value[field]) {
             if (field === 'code') errors.value[field] = 'Code is required.';
-            if (field === 'ttypes_desc') errors.value[field] = 'Description is required.';
-            if (field === 'tclass') errors.value[field] = 'Transaction Class is required.';
-            if (field === 'entrytype') errors.value[field] = 'Entry Type is required.';
-            if (field === 'coa') errors.value[field] = 'Chart of Account is required.';
+            if (field === 'ltypes_desc') errors.value[field] = 'Description is required.';
+            if (field === 'type') errors.value[field] = 'Type is required.';
+            if (field === 'mode') errors.value[field] = 'Loan mode is required.';
+            if (field === 'priority') errors.value[field] = 'Priority is required.';
         }
         return !!add.value[field];
     });
@@ -495,37 +510,28 @@ const handleAddLoanTypes = async () => {
         return;
     }
 
-    try {
-        const { data } = await axios.post("api/payroll/addLoanTypes", add.value);
-        if (data.success) {
-            add.value = { code: '',
-                          ttypes_desc: '',
-                          tclassdesc: '',
-                          entrytype: '',
-                          coa: '',
-                        };
-            await getLoanTypes();
-            $("#addLoanTypes").modal("hide");
-            showAlert('success', 'Success!', data.message);
-        } else {
-            showAlert('error', 'Error!', data.message);
-        }
-    } catch (error) {
-        if (error.response?.status === 422) {
-            errors.value = Object.assign({}, error.response.data.errors); 
-
-            const errorMessages = Object.values(errors.value).flat().join('\n');
-            showAlert('error', 'Validation Error', errorMessages);
-        } else {
-            showAlert('error', error.response ? 'Server Error' : 'Network Error', error.response?.data?.message || 'An error occurred while adding the transaction type. Please try again.');
-        }
+    const { data } = await axios.post("api/payroll/addLoanTypes", add.value);
+    if (data.success) {
+        add.value = { code: '',
+                        ltypes_desc: '',
+                        type: '',
+                        mode: '',
+                        trans_type: '',
+                        priority: '',
+                    };
+        await getLoanTypes();
+        $("#addLoanTypes").modal("hide");
+        showAlert('success', 'Success!', data.message);
+    } else {
+        showAlert('error', 'Error!', data.message);
     }
 };
 
 
 async function handleReset() {
     filter.value.desc = '';
-    filter.value.ttype_code = '';
+    filter.value.loan_code = '';
+    filter.value.type = '';
     filter.value.status = '';
 };
 

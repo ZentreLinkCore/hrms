@@ -4,21 +4,28 @@ namespace App\Http\Controllers\payroll;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\global\GlobalController;
+use App\Models\LoanTypes;
+use App\Models\TransactionTypes;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
-use Carbon\Carbon;
 
 class LoanTypeController extends Controller
 {
     protected $createdBy;
     protected $ipAddress;
 
+    public function __construct(Request $request) {
+        $this->createdBy = Auth::check() ? Auth::id() : null;
+        $this->ipAddress = $request->ip();
+    }
+
     public function index(Request $request) {
-        // $desc = $request->input(key: 'desc');
-        // $ttype_code = $request->input(key: 'ttype_code');
-        // $status = $request->input(key: 'status');
+        $desc = $request->input(key: 'desc');
+        $loan_code = $request->input(key: 'loan_code');
+        $type = $request->input(key: 'type');
+        $status = $request->input(key: 'status');
         $entries = $request->input('entries', 10);
 
         $selectedColumns = ['id','code', 'desc', 'type', 'loan_mode', 'priority', 'idtrans', 'status'];
@@ -27,24 +34,28 @@ class LoanTypeController extends Controller
                 ->select($selectedColumns)
                 ->orderBy('id');
         
-        // if (isset($status)) {
-        //     // gamit para filtering
-        //     $query->where('tt.status', '=', $status);
-        // }else{
-        //     // default
-        //     $query->where('tt.status', '=', 1);
-        // }
+        if (isset($status)) {
+            // gamit para filtering
+            $query->where('status', '=', $status);
+        }else{
+            // default
+            $query->where('status', '=', 1);
+        }
 
-        // if (isset($desc)) {
-        //     $query->where('tt.desc', 'like', "%$desc%");
-        // }
-        // if (isset($ttype_code)) {
-        //     $query->where('tt.id', '=', $ttype_code);
-        // }
+        if (isset($desc)) {
+            $query->where('desc', 'like', "%$desc%");
+        }
+        if (isset($loan_code)) {
+            $query->where('id', '=', $loan_code);
+        }
+        if (isset($type)) {
+            $query->where('type', '=', $type);
+        }
         
         $ltypes = $query->paginate($entries);
 
         $filter['trans_type'] = GlobalController::getFilterTransTypesCode();
+        $filter['loan_code'] = GlobalController::getFilterLoanType();
 
         foreach ($ltypes as $loantype) {
             if($loantype->type == 1) {
@@ -70,5 +81,51 @@ class LoanTypeController extends Controller
             'filter' => $filter,
             'column' => count($selectedColumns)
         ]);
+    }
+
+    public function store(Request $request) {
+        $validator = Validator::make($request->all(), [
+            'code' => 'required|string|unique:loantype,code',
+            'ltypes_desc' => 'required|string|unique:loantype,desc'
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()
+            ], 422);
+        }
+
+        $newLoanType = LoanTypes::create([
+            'code' => $request->input('code'),
+            'desc' => $request->input('ltypes_desc'),
+            'type' => $request->input('type'),
+            'loan_mode' => $request->input('mode'),
+            'idtrans' => $request->input('trans_type'),
+            'priority' => $request->input('priority'),
+            'status' => 1,
+        ]);
+        
+        $loanTypeID = $newLoanType->id;
+
+        $newloantypes = LoanTypes::find($loanTypeID);
+
+        $tTypesName = TransactionTypes::find($request->input('trans_type'))?->desc;
+        $typeName = $request->input('type') == 1 ? 'Government' : ($request->input('type') == 2 ? 'Company' : 'Third Party');
+
+        GlobalController::insertTransLog('Payroll Access',
+        'Added loan type.', '',
+      'Name: ' . $request->input('ltypes_desc') . '| Code: ' .  $request->input('code') .
+                '| Type: ' . $typeName  . '| Loan Mode: ' . $request->input('mode') . 
+                '| Transaction Type: ' . $tTypesName . '| Priority: ' .$request->input('priority'),
+    $this->createdBy,
+    $this->ipAddress
+        );
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Loan type added successfully.',
+            'loantypes' => $newloantypes,
+        ], 201);
     }
 }

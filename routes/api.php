@@ -192,5 +192,6 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
         // transaction types
         Route::get('/loanTypes', [LoanTypeController::class, 'index']);
+        Route::post('/addLoanTypes', [LoanTypeController::class, 'store']); // Add
     });
 });

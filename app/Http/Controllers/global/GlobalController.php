@@ -8,6 +8,7 @@ use App\Models\Leave;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
 
 class GlobalController extends Controller
 {
@@ -383,7 +384,10 @@ class GlobalController extends Controller
     }
 
     public static function getFilterTransTypesCode(){
-        $transtypescode = DB::table('transactiontype')->select('id', 'code', 'desc')->get();
+        $transtypescode = DB::table('transactiontype')
+                        ->select('id', 'code', 'desc')
+                        ->where('status', '=', 1)
+                        ->get();
 
         $filterTransTypesCode = [];
         if(!empty($transtypescode)){
@@ -397,5 +401,40 @@ class GlobalController extends Controller
         }
 
         return $filterTransTypesCode;
+    }
+
+    public static function getFilterLoanType(){
+        $loantypescode = DB::table('loantype')
+                        ->select('id', 'code', 'desc')
+                        ->where('status', '=', 1)
+                        ->get();
+
+        $filterLoanTypesCode = [];
+        if(!empty($loantypescode)){
+            foreach($loantypescode as $ltypescode){
+                $filterLoanTypesCode[] = array(
+                    'value' => $ltypescode->id,
+                    'label' => $ltypescode->code,
+                    'name' => $ltypescode->desc
+                );
+            }
+        }
+
+        return $filterLoanTypesCode;
+    }
+
+    // Insert Translogs
+    public static function insertTransLog($module, $action, $oldvalue, $newvalue, $createdBy, $ipAddress) {
+        DB::table('translog')->insert([
+            'date' => Carbon::now()->toDateString(),
+            'time' => Carbon::now()->toTimeString(),
+            'module' => $module,
+            'action' => $action,
+            'oldvalue' => $oldvalue,
+            'newvalue' => $newvalue,
+            'createdby' => $createdBy,
+            'ip_address' => $ipAddress,
+            'mac_address' => null,
+        ]);
     }
 }
