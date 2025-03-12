@@ -66,7 +66,7 @@
                                         <th class="custom-th">Description</th>
                                         <th class="custom-th">Type</th>
                                         <th class="custom-th">Mode</th>
-                                        <th class="custom-th">Transaction Class</th>
+                                        <th class="custom-th">Transaction Type</th>
                                         <th class="custom-th">Priority</th>
                                         <th class="custom-th">Status</th>
                                         <th class="custom-th" style="text-align: center;">Actions</th>
@@ -82,44 +82,62 @@
                                     <tr v-else v-for="lt in data.data" :key="lt.code">
                                         <td>
                                             <div v-if="edit.id !== lt.id">{{ lt.code }}</div>
-                                            <!-- <div v-else>
+                                            <div v-else>
                                                 <input id="code" type="text" class="form-control" v-model="edit.code" />
-                                            </div> -->
+                                            </div>
                                         </td>
                                         <td>
                                             <div v-if="edit.id !== lt.id">{{ lt.desc }}</div>
-                                            <!-- <div v-else>
-                                                <input id="ltype_desc" type="text" class="form-control" v-model="edit.ltype_desc" />
-                                            </div> -->
+                                            <div v-else>
+                                                <input id="ltypes_desc" type="text" class="form-control" v-model="edit.ltypes_desc" />
+                                            </div>
                                         </td>
                                         <td>
                                             <div v-if="edit.id !== lt.id">{{ lt.typename }}</div>
-                                            <!-- <div v-else>
-                                                <CSelect :options="filterOptions.tclassdesc" v-model="edit.tclass" :placeholder="'Select Transaction Class'" />
-                                            </div> -->
+                                            <div v-else>
+                                                <CSelect 
+                                                    v-model="edit.type"
+                                                    :options="[
+                                                        {value: 1, label: 'Goverment'}, 
+                                                        {value: 2, label: 'Company'}, 
+                                                        {value: 3, label: 'Third Party'}]" 
+                                                    :placeholder="'Select Status'" 
+                                                />
+                                            </div>
                                         </td>
                                         <td>
                                             <div v-if="edit.id !== lt.id">{{ lt.loan_mode }}</div>
-                                            <!-- <div v-else>{{ lt.coa_code }}</div> -->
+                                            <div v-else>
+                                                <CSelect 
+                                                    v-model="edit.mode"
+                                                    :options="[
+                                                        {value: 'Fixed Amount', label: 'Fixed Amount'}, 
+                                                        {value: 'Diminishing Interest', label: 'Diminishing Interest'}, 
+                                                        {value: 'Percentage', label: 'Percentage'}]" 
+                                                    :placeholder="'Select Loan Mode'" 
+                                                />
+                                            </div>
                                         </td>
                                         <td>
                                             <div v-if="edit.id !== lt.id">{{ lt.trans_type }}</div>
-                                            <!-- <div v-else>
-                                                <CSelect :options="filterOptions.coa_desc" v-model="edit.coa" :placeholder="'Select Chart of Account'" />
-                                            </div> -->
+                                            <div v-else>
+                                                <CSelect :options="filterOptions.trans_type" v-model="edit.trans_type" :placeholder="'Select Transaction Type'" />
+                                            </div>
                                         </td>
                                         <td>
                                             <div v-if="edit.id !== lt.id">{{ lt.priority }}</div>
-                                            <!-- <div v-else>
+                                            <div v-else>
                                                 <CSelect 
-                                                    v-model="edit.entrytype" multiple
+                                                    v-model="edit.priority"
                                                     :options="[
-                                                        {value: 'B', label: 'Batch Entry'}, 
-                                                        {value: 'R', label: 'Recurring Entry'}, 
-                                                        {value: 'BN', label: 'Bonus Entry'}]" 
-                                                    :placeholder="'Select Entry Type'" 
+                                                        {value: '1', label: '1'}, 
+                                                        {value: '2', label: '2'}, 
+                                                        {value: '3', label: '3'}, 
+                                                        {value: '4', label: '4'}, 
+                                                        {value: '5', label: '5'}]" 
+                                                    :placeholder="'Select Priority'" 
                                                 />
-                                            </div> -->
+                                            </div>
                                         </td>
                                         <td>
                                             <div v-if="edit.id !== lt.id">
@@ -131,7 +149,7 @@
                                                         {{ lt.statname }}
                                                 </span>
                                             </div>
-                                            <!-- <div v-else>
+                                            <div v-else>
                                                 <CSelect 
                                                     v-model="edit.status"
                                                     :options="[
@@ -139,12 +157,12 @@
                                                         {value: 0, label: 'Disable'}]" 
                                                     :placeholder="'Select Status'" 
                                                 />
-                                            </div> -->
+                                            </div>
                                         </td>
                                         <td style="display: flex; justify-content: center; text-align: center; align-items: center;">
                                             <div class="action-buttons">
                                                 <template v-if="edit.id === lt.id">
-                                                    <a class="action-button save" href="javascript:;" @click="saveTransactionType" title="Save">
+                                                    <a class="action-button save" href="javascript:;" @click="saveLoanType" title="Save">
                                                         <i class="mdi mdi-check"></i>
                                                     </a>
                                                     <a class="action-button cancel" href="javascript:;" @click="cancelEdit" title="Cancel">
@@ -152,10 +170,10 @@
                                                     </a>
                                                 </template>
                                                 <template v-else>
-                                                    <a class="action-button edit" href="javascript:;" @click="edit.id === columnCount.id ? saveTransactionType() : editTransactionTypes(lt)" title="Update">
+                                                    <a class="action-button edit" href="javascript:;" @click="edit.id === columnCount.id ? saveLoanType() : editLoanTypes(lt)" title="Update">
                                                         <i class="mdi mdi-pencil"></i>
                                                     </a>
-                                                    <a class="action-button delete" href="javascript:;" @click="deleteTransactionType(lt)" title="Delete">
+                                                    <a class="action-button delete" href="javascript:;" @click="deleteLoanType(lt)" title="Delete">
                                                         <i class="mdi mdi-delete"></i>
                                                     </a>
                                                 </template>
@@ -353,7 +371,7 @@
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 300px;">Description</th>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 300px;">Type</th>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 300px;">Mode</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 300px;">Transaction Class</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 300px;">Transaction Type</th>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 300px;">Priority</th>
                     </tr>
                 </thead>
@@ -399,10 +417,11 @@ const add = ref({
 const edit = ref({
     id : '',
     code : '',
-    ttype_desc:  '',
+    ltypes_desc:  '',
     type : '',
-    tclass : '',
-    entrytype : [],
+    mode : '',
+    trans_type : '',
+    priority : '',
     status : ''
 });
 
@@ -420,10 +439,6 @@ const filter = ref({
 });
 
 const filterOptions = ref({
-    tclassdesc : [],
-    coa_desc : [],
-    ttype_code : [],
-
     trans_type : [],
     loan_code : [],
 });
@@ -510,20 +525,31 @@ const handleAddLoanTypes = async () => {
         return;
     }
 
-    const { data } = await axios.post("api/payroll/addLoanTypes", add.value);
-    if (data.success) {
-        add.value = { code: '',
-                        ltypes_desc: '',
-                        type: '',
-                        mode: '',
-                        trans_type: '',
-                        priority: '',
-                    };
-        await getLoanTypes();
-        $("#addLoanTypes").modal("hide");
-        showAlert('success', 'Success!', data.message);
-    } else {
-        showAlert('error', 'Error!', data.message);
+    try {
+        const { data } = await axios.post("api/payroll/addLoanTypes", add.value);
+        if (data.success) {
+            add.value = { code: '',
+                            ltypes_desc: '',
+                            type: '',
+                            mode: '',
+                            trans_type: '',
+                            priority: '',
+                        };
+            await getLoanTypes();
+            $("#addLoanTypes").modal("hide");
+            showAlert('success', 'Success!', data.message);
+        } else {
+            showAlert('error', 'Error!', data.message);
+        }
+    } catch (error) {
+        if (error.response?.status === 422) {
+            errors.value = Object.assign({}, error.response.data.errors); 
+
+            const errorMessages = Object.values(errors.value).flat().join('\n');
+            showAlert('error', 'Validation Error', errorMessages);
+        } else {
+            showAlert('error', error.response ? 'Server Error' : 'Network Error', error.response?.data?.message || 'An error occurred while adding the loan type. Please try again.');
+        }
     }
 };
 
@@ -549,39 +575,43 @@ async function updateEntries(entries) {
 
 let originalData = {};
 
-const editTransactionTypes = (ttype) => {
-    originalData = { ...ttype };
+const editLoanTypes = (ltype) => {
+    originalData = { ...ltype };
+    console.log(ltype);
 
-    edit.value.id = ttype.id;
-    edit.value.code = ttype.code;
-    edit.value.ttype_desc = ttype.desc;
-    edit.value.coa = ttype.coaids;
-    edit.value.tclass = ttype.idclass;
-    edit.value.entrytype = Array.isArray(ttype.entrytype) ? [...ttype.entrytype] : (ttype.entrytype ? ttype.entrytype.split(',') : []);
-    edit.value.status = ttype.status;
+    edit.value.id = ltype.id;
+    edit.value.code = ltype.code;
+    edit.value.ltypes_desc = ltype.desc;
+    edit.value.type = ltype.type;
+    edit.value.mode = ltype.loan_mode;
+    edit.value.trans_type = ltype.idtrans;
+    edit.value.priority = ltype.priority;
+    edit.value.status = ltype.status;
 };
 
 const cancelEdit = () => {
     edit.value = {
         id: '',
         code: '',
-        ttype_desc: '',
-        coa: '',
-        tclass: '',
-        entrytype: '',
+        ltypes_desc: '',
+        type: '',
+        mode: '',
+        trans_type: '',
+        priority: '',
         status: '',
     };
 };
 
-const saveTransactionType = async () => {
+const saveLoanType = async () => {
     try {
-        const response = await axios.post('/api/payroll/updateTransactionType', {
+        const response = await axios.post('/api/payroll/updateLoanType', {
             id: edit.value.id,
             code: edit.value.code,
-            ttype_desc: edit.value.ttype_desc,
-            coa: edit.value.coa,
-            tclass: edit.value.tclass,
-            entrytype: edit.value.entrytype,
+            ltypes_desc: edit.value.ltypes_desc,
+            type: edit.value.type,
+            mode: edit.value.mode,
+            trans_type: edit.value.trans_type,
+            priority: edit.value.priority,
             status: edit.value.status
         });
 
@@ -589,21 +619,22 @@ const saveTransactionType = async () => {
             edit.value = {
                 id: '',
                 code: '',
-                ttype_desc: '',
-                coa: '',
-                tclass: '',
-                entrytype: '',
+                ltypes_desc: '',
+                type: '',
+                mode: '',
+                trans_type: '',
+                priority: '',
                 status: ''
             };
             await getLoanTypes();
-            $('#editTransactionTypes').modal('hide');
+            $('#editLoanTypes').modal('hide');
             showAlert('success', 'Success', response.data.message);
         } else {
             showAlert('error', 'Error', response.data.message);
         }
     } catch (error) {
-        console.error('Error updating transaction type:', error);
-        showAlert('error', 'Error', 'An error occurred while updating the transaction type.');
+        console.error('Error updating loan type:', error);
+        showAlert('error', 'Error', 'An error occurred while updating the loan type.');
     }
 };
 
@@ -625,10 +656,10 @@ const showAlert = (icon, title, text) => {
     });
 };
 
-const deleteTransactionType = async (ttype) => {
+const deleteLoanType = async (ltype) => {
     const confirmDelete = await Swal.fire({
         title: 'Are you sure?',
-        text: `You want to delete the "${ttype.desc}" transaction type?`,
+        text: `You want to delete the "${ltype.desc}" loan type?`,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#3085d6',
@@ -638,9 +669,9 @@ const deleteTransactionType = async (ttype) => {
 
     if (confirmDelete.isConfirmed) {
         try {
-            const response = await axios.post('/api/payroll/deleteTransactionType', {
-                id: ttype.id,
-                ttype_desc: ttype.desc
+            const response = await axios.post('/api/payroll/deleteLoanType', {
+                id: ltype.id,
+                ltype_desc: ltype.desc
             });
 
             if (response.data.success) {
@@ -650,8 +681,8 @@ const deleteTransactionType = async (ttype) => {
                 showAlert('error', 'Error!', response.data.message);
             }
         } catch (error) {
-            console.error('Error deleting transaction type:', error);
-            showAlert('error', 'Error', 'An error occurred while deleting the transaction type.');
+            console.error('Error deleting loan type:', error);
+            showAlert('error', 'Error', 'An error occurred while deleting the loan type.');
         }
     }
 };
