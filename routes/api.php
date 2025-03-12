@@ -36,6 +36,7 @@ use App\Http\Controllers\payroll\ChartofAccountController;
 use App\Http\Controllers\payroll\SAPCodeController;
 use App\Http\Controllers\payroll\TransactionClassController;
 use App\Http\Controllers\payroll\TransactionTypesController;
+use App\Http\Controllers\payroll\LoanTypeController;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -188,5 +189,11 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/addTransactionTypes', [TransactionTypesController::class, 'store']); // Add
         Route::post('/updateTransactionType', [TransactionTypesController::class, 'update']); // Update
         Route::post('/deleteTransactionType', [TransactionTypesController::class, 'delete']); // Delete
+
+        // transaction types
+        Route::get('/loanTypes', [LoanTypeController::class, 'index']);
+        Route::post('/addLoanTypes', [LoanTypeController::class, 'store']); // Add
+        Route::post('/updateLoanType', [LoanTypeController::class, 'update']); // Update
+        Route::post('/deleteLoanType', [LoanTypeController::class, 'delete']); // Delete
     });
 });
