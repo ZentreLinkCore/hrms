@@ -141,7 +141,7 @@
                 <li class="nav-item" :class="{ 'active': $route.path.startsWith('/payroll/maintenance/bank-setup') }">
                     <router-link class="nav-link" to="/payroll/maintenance/bank-setup">
                         <i class="link-icon" data-feather="briefcase"></i>
-                        <span class="link-title">Bank Setup</span>
+                        <span class="link-title">Bank List</span>
                     </router-link>
                 </li>
                 <li class="nav-item nav-category">Account Classification</li>

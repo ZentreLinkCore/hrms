@@ -423,6 +423,26 @@ class GlobalController extends Controller
         return $filterLoanTypesCode;
     }
 
+    public static function getFilterBankList(){
+        $banklist = DB::table('banklist')
+                        ->select('id', 'acronym', 'bank')
+                        ->where('status', '=', 1)
+                        ->get();
+
+        $filterBankSetup = [];
+        if(!empty($banklist)){
+            foreach($banklist as $blist){
+                $filterBankSetup[] = array(
+                    'value' => $blist->id,
+                    'label' => $blist->acronym,
+                    'name' => $blist->bank
+                );
+            }
+        }
+
+        return $filterBankSetup;
+    }
+
     // Insert Translogs
     public static function insertTransLog($module, $action, $oldvalue, $newvalue, $createdBy, $ipAddress) {
         DB::table('translog')->insert([
