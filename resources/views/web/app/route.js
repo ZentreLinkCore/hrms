@@ -409,6 +409,16 @@ const router = createRouter({
               component: () => import('@/src/pages/payroll/gov-routines/BIRDashboard.vue'),
             },
             {
+              path: 'payroll/maintenance/bank-setup',
+              name: 'payroll_bank_setup',
+              component: () => import('@/src/pages/payroll/maintenance/BankSetup.vue'),
+            },
+            {
+              path: 'payroll/acc-classification/loan-type',
+              name: 'payroll_loantype',
+              component: () => import('@/src/pages/payroll/acc-classification/LoanType.vue'),
+            },
+            {
               path: 'payroll/acc-classification/transaction-class',
               name: 'payroll_transactionclass',
               component: () => import('@/src/pages/payroll/acc-classification/TransactionClass.vue'),
