@@ -1,5 +1,5 @@
 <style scoped>
-@import '/public/assets/css/payroll/account_classification.css';
+@import '/public/assets/css/payroll/main_payroll.css';
 </style>
 
 <template>
