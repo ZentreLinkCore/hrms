@@ -30,6 +30,8 @@
         "@primeuix/themes": "^1.0.0",
         "boxicons": "^2.1.4",
         "date-fns": "^4.1.0",
+        "dropify": "^0.2.2",
+        "dropzone": "^6.0.0-beta.2",
         "feather-icons": "^4.29.2",
         "flatpickr": "^4.6.13",
         "html2canvas": "^1.4.1",

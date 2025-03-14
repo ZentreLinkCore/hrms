@@ -50,6 +50,9 @@
                                     <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#addBankList">
                                         <span class="mdi mdi-plus"></span> &nbsp; Add
                                     </a>
+                                    <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#uploadBankList">
+                                        <span class="mdi mdi-upload"></span> &nbsp; Upload
+                                    </a>
                                     <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printContent('printTable')"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
                                     <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTable"><span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel</a>
                                     <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#searchFilter">
@@ -246,6 +249,27 @@
             </div>
         </div>
 
+        <!-- Upload Modal -->
+        <div class="modal fade" id="uploadBankList" tabindex="-1" aria-labelledby="uploadBankListLabel" aria-hidden="true">
+            <div class="modal-dialog draggable-header">
+            <div class="modal-content upload-container">
+                <div class="modal-header">
+                <h5 class="modal-title">Upload Files</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                <form id="dropzoneForm" class="dropzone"></form>
+                </div>
+
+                <!-- <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary upload-btn" @click="uploadFiles">Upload</button>
+                </div> -->
+            </div>
+            </div>
+        </div>
+
         <!-- For Print / Export / PDF -->
         <div id="printTable" class="print-only">
             <div style="font-family: Verdana, Geneva, Tahoma, sans-serif; border-bottom: 2px solid black;">
@@ -283,6 +307,7 @@
 <script setup>
 import { onMounted, ref, inject, getCurrentInstance } from "vue";
 import * as XLSX from "xlsx";
+import Dropzone from "dropzone";
 
 const data = ref([]);
 const isLoading = ref(false);
@@ -292,6 +317,8 @@ const totalItems = ref([]);
 const columnCount = ref([]);
 
 const printContent = inject('printContent');
+
+const dropzoneRef = ref(null);
 
 const add = ref({
     acronym : '',
@@ -339,13 +366,37 @@ onMounted(async () => {
     const instance = getCurrentInstance();
     const makeDraggable = instance.appContext.config.globalProperties.$makeDraggable;
 
-    const modalIds = ['searchFilter', 'addBankList'];
+    const modalIds = ['searchFilter', 'addBankList', 'uploadBankList'];
 
     modalIds.forEach(id => {
         const modal = document.getElementById(id);
         if (modal) makeDraggable(modal);
     });
+
+    dropzoneRef.value = new Dropzone("#dropzoneForm", {
+        url: "/upload", // Set your backend API for uploading files
+        autoProcessQueue: false, // Manual upload trigger
+        maxFiles: 5, // Max 5 files at a time
+        maxFilesize: 10, // Max 10MB per file
+        acceptedFiles: ".xls,.xlsx,.csv,.doc,.docx,.pdf,.txt", // Allowed file types
+        addRemoveLinks: true, // Show remove file option
+        dictDefaultMessage: `
+            <div class="dropzone-message">
+                <span style="font-size: 50px" class="mdi mdi-cloud-upload-outline upload-icon"></span>
+                <br>
+                Drag & Drop files here or Click to Upload
+            </div>
+        `,
+        dictRemoveFile: "Remove",
+        parallelUploads: 5, // Allow multiple file uploads
+    });
 });
+
+const uploadFiles = () => {
+  if (dropzoneRef.value) {
+    dropzoneRef.value.processQueue();
+  }
+};
 
 const currentTab = ref('bank_setup');
 const isDisabled = ref({

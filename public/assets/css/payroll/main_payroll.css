@@ -107,3 +107,48 @@ content: "Delete";
 .action-buttons a.cancel:hover i {
   color: rgb(234, 241, 234);
 }
+
+.upload-container {
+  background-color: #0f172a;
+  padding: 10px;
+  border-radius: 10px;
+  color: #e2e8f0;
+}
+
+.dropzone {
+  border: 2px dashed #4a90e2;
+  background: #1b1e2d;
+  color: #ddd;
+  padding: 30px;
+  text-align: center;
+  border-radius: 12px;
+  transition: all 0.3s ease-in-out;
+}
+.dropzone:hover {
+  border-color: #6ab4f8;
+  background: #222436;
+  box-shadow: 0 0 15px rgba(106, 180, 248, 0.2);
+}
+.dropzone .dz-message {
+  font-size: 1.2rem;
+  font-weight: 500;
+  color: #bbb;
+}
+.dropzone .dz-preview .dz-remove {
+  color: #ff5555 !important;
+  font-weight: bold;
+  transition: all 0.3s ease;
+}
+.dropzone .dz-preview .dz-remove:hover {
+  color: #ff2222 !important;
+}
+
+/* Upload Button */
+.upload-btn {
+  background-color: #5a67d8 !important;
+  border: none;
+  transition: background 0.3s ease;
+}
+.upload-btn:hover {
+  background-color: #4c51bf !important;
+}

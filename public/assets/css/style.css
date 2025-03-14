@@ -22642,12 +22642,15 @@ div.table-responsive>div.dt-container>div.row>div[class^=col-]:last-child {
     }
 }
 
-.dropzone.dz-clickable .dz-message {
+/* .dropzone.dz-clickable .dz-message {
     margin-top: 65px
-}
+} */
 
 .dropzone.dz-clickable .dz-message * {
-    color: #7987a1
+    /* color: #7987a1 */
+    background-color: transparent;
+    border: none;
+    font-size: 1rem;
 }
 
 .dropzone .dz-preview {
