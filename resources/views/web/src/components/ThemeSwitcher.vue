@@ -5,8 +5,8 @@
         <div class="box">
           <div class="ball"></div>
           <div class="icons">
-            <i class="mdi mdi-white-balance-sunny"></i>
-            <i class="mdi mdi-weather-night"></i>
+            <i class='icon-md bx bx-sun'></i>
+            <i class='icon-md bx bx-moon'></i>
           </div>
         </div>
       </label>

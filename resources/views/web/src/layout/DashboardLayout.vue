@@ -1,4 +1,5 @@
 <template>
+    <loader-component :show="isLoader"></loader-component>
     <div class="main-wrapper">
         <component :is="access" />
         <!-- partial -->
@@ -22,6 +23,7 @@
 <script setup>
 import { ref, computed, onMounted, inject } from "vue"
 import store from '@/app/store'
+import LoaderComponent from '@/src/components/custom/LoaderComponent.vue';
 import EmpSidebar from '@/src/pages/employee/Sidebar.vue';
 import HRSidebar from '@/src/pages/hr/Sidebar.vue';
 import AdminSidebar from '@/src/pages/admin/Sidebar.vue';
@@ -34,6 +36,7 @@ import router from '@/app/route'
 
 const initializeTemplate = inject('initializeTemplate');
 const user = ref({})
+const isLoader = ref(true);
 
 const access = computed(() => {
     const routePath = router.currentRoute.value.path;
@@ -64,6 +67,9 @@ onMounted(async () => {
     if (initializeTemplate) {
         await initializeTemplate();
     }
+    setTimeout(() => {
+        isLoader.value = false
+    }, 300)
 });
 
 function logout() {
