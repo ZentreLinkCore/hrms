@@ -1,5 +1,5 @@
 import axios from 'axios'
-import router from "@/app/route"
+import router from "@/app/routes"
 
 // Determine the base URL based on the hostname
 const getBaseURL = () => {

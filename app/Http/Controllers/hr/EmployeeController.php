@@ -30,6 +30,7 @@ class EmployeeController extends Controller
         $id = $request->input('id');
         $position = $request->input('position');
         $unit = $request->input('unit');
+        $sort = $request['sort'];
 
         $accesstype = !empty($request->input('accesstype')) ? $request->input('accesstype') : 1;
 
@@ -47,8 +48,11 @@ class EmployeeController extends Controller
         if (isset($unit)) {
             $query->where('unit_id', $unit);
         }
+        if(!is_null($sort)){
+            $query->orderBy('lname', $sort);
+        }
 
-        $employees = $query->paginate(20);
+        $employees = $query->paginate(8);
         
         $filter['employees'] = GlobalController::getFilterEmployees();
         $filter['positions'] = GlobalController::getFilterPosition();
@@ -62,11 +66,11 @@ class EmployeeController extends Controller
             }
 
             if ($employee->status === 1) {
-                $employee->status = 'active';
+                $employee->status_str = 'active';
             } elseif ($employee->status === 2) {
-                $employee->status = 'inactive';
+                $employee->status_str = 'inactive';
             } else {
-                $employee->status = 'resign';
+                $employee->status_str = 'resign';
             }
         }
                 

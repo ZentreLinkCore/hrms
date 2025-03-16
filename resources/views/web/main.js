@@ -1,7 +1,7 @@
 import '@/app/package';
 import { createApp } from 'vue';
 import App from '@/App.vue';
-import router from '@/app/route';
+import router from '@/app/routes';
 import store from '@/app/store';
 import { initializeTemplate } from '@/src/components/js/template';
 import FlatPickr from 'vue-flatpickr-component';

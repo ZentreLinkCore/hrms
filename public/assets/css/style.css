@@ -19891,9 +19891,9 @@ body {
     }
 }
 
-.navbar .navbar-content .navbar-nav .nav-item.theme-switcher-wrapper {
+/* .navbar .navbar-content .navbar-nav .nav-item.theme-switcher-wrapper {
     margin: 0 14px
-}
+} */
 
 .navbar .navbar-content .navbar-nav .nav-item.theme-switcher-wrapper input#theme-switcher {
     display: none

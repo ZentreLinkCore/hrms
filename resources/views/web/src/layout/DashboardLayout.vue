@@ -32,7 +32,7 @@ import ManagerSidebar from '@/src/pages/manager/Sidebar.vue';
 import TkSidebar from '@/src/pages/timekeeping/Sidebar.vue';
 import Navigation from '@/src/layout/Navigation.vue';
 import Footer from '@/src/layout/Footer.vue';
-import router from '@/app/route'
+import router from '@/app/routes'
 
 const initializeTemplate = inject('initializeTemplate');
 const user = ref({})
