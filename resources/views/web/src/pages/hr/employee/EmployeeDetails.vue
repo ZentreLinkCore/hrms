@@ -21,16 +21,16 @@
                                     <li class="activity"><h5>00001</h5></li>
                                     <li class="activity"><h5>John Lloyd Batican</h5></li>
                                 </ul> -->
-                                <div class="d-flex align-items-center">
-                                    <figure class="me-2 mb-0">
-                                        <img src="/public/assets/images/profile/default.webp" class="img-sm rounded-circle" alt="profile">
+                                <!-- <div class="d-flex align-items-center"> -->
+                                    <figure>
+                                        <img src="/public/assets/images/profile/default.webp" class="img-profile rounded-circle" alt="profile">
                                         <div class="status online"></div>
                                     </figure>
                                     <div>
                                         <h6>John Lloyd Batican</h6>
                                         <p class="text-secondary fs-13px">Software Developer</p>
                                     </div>
-                                </div>
+                                <!-- </div> -->
                             </div>
                             <div class="side-menu">
                                 <ul class="nav" id="sidebarNav">
