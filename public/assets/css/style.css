@@ -22599,9 +22599,16 @@ div.table-responsive>div.dt-container>div.row>div[class^=col-]:last-child {
 }
 
 .dropify-wrapper {
-    background: var(--bs-body-bg);
-    border: 1px solid var(--bs-border-color);
-    border-radius: .25rem
+    /* background: var(--bs-body-bg); */
+    background: transparent !important;
+    /* border: 1px solid var(--bs-border-color); */
+    border: 1px solid rgb(133, 133, 133) !important;
+    border-radius: .25rem;
+}
+
+.dropify-wrapper .dropify-message span {
+    font-size: 24px !important;
+    color: #ffffff;
 }
 
 .dropify-wrapper .dropify-message span.file-icon {
@@ -22612,7 +22619,7 @@ div.table-responsive>div.dt-container>div.row>div[class^=col-]:last-child {
 .dropify-wrapper .dropify-message span.file-icon::before {
     font-family: feather;
     content: "\e8e3";
-    font-size: 24px
+    font-size: 30px;
 }
 
 .dropify-wrapper .dropify-preview {
@@ -22624,7 +22631,8 @@ div.table-responsive>div.dt-container>div.row>div[class^=col-]:last-child {
 }
 
 .dropify-wrapper:hover .dropify-message span.file-icon {
-    color: var(--bs-body-color)
+    color: var(--bs-body-color);
+    font-size: 24px
 }
 
 .dropzone {
@@ -22642,9 +22650,9 @@ div.table-responsive>div.dt-container>div.row>div[class^=col-]:last-child {
     }
 }
 
-/* .dropzone.dz-clickable .dz-message {
+.dropzone.dz-clickable .dz-message {
     margin-top: 65px
-} */
+}
 
 .dropzone.dz-clickable .dz-message * {
     /* color: #7987a1 */
@@ -22659,6 +22667,12 @@ div.table-responsive>div.dt-container>div.row>div[class^=col-]:last-child {
     padding: 6px;
     padding-bottom: 4px;
     border-radius: .25rem
+}
+
+.dropzone .dz-message {
+    font-size: 18px;
+    color: blue;
+    font-weight: bold;
 }
 
 .dropzone .dz-preview.dz-image-preview {

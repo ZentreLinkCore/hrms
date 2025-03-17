@@ -202,5 +202,6 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/addBankList', [BankSetupController::class, 'store']); // Add
         Route::post('/updateBankList', [BankSetupController::class, 'update']); // Update
         Route::post('/deleteBankList', [BankSetupController::class, 'delete']); // Delete
+        Route::post('/uploadBankList', [BankSetupController::class, 'uploadBankList']); // Uploader
     });
 });

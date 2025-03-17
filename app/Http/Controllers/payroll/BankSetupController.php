@@ -4,11 +4,13 @@ namespace App\Http\Controllers\payroll;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\global\GlobalController;
+use App\Imports\BankListImport;
 use App\Models\BankSetup;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Maatwebsite\Excel\Facades\Excel;
 
 class BankSetupController extends Controller
 {
@@ -190,5 +192,30 @@ class BankSetupController extends Controller
             'success' => false,
             'message' => 'Bank list not found or could not be deleted.',
         ], 404);
+    }
+
+    public function uploadBankList(Request $request) {
+        // Validate the request
+        $request->validate([
+            'file' => 'required|file|mimes:xls,xlsx,csv|max:10240', // Max 10MB
+        ]);
+
+        // Handle the file upload
+        $file = $request->file('file');
+
+        try {
+            // Import the data from the Excel file
+            Excel::import(new BankListImport, $file);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Bank list uploaded successfully.',
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error uploading file: ' . $e->getMessage(),
+            ], 500);
+        }
     }
 }

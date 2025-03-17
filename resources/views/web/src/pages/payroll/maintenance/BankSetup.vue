@@ -54,7 +54,7 @@
                                         <span class="mdi mdi-upload"></span> &nbsp; Upload
                                     </a>
                                     <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printContent('printTable')"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTable"><span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel</a>
+                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportBankList"><span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel</a>
                                     <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#searchFilter">
                                         <span class="mdi mdi-magnify"></span> &nbsp; Search
                                     </a>
@@ -252,21 +252,29 @@
         <!-- Upload Modal -->
         <div class="modal fade" id="uploadBankList" tabindex="-1" aria-labelledby="uploadBankListLabel" aria-hidden="true">
             <div class="modal-dialog draggable-header">
-            <div class="modal-content upload-container">
-                <div class="modal-header">
-                <h5 class="modal-title">Upload Files</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="uploadBankListLabel">Upload Files</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input
+                            type="file"
+                            ref="fileInput"
+                            class="dropify"
+                            data-max-file-size="10M"
+                            data-allowed-file-extensions="xls xlsx csv"
+                        />
+                        <p v-if="uploadMessage" :class="['upload-status', uploadMessageType]">
+                            {{ uploadMessage }}
+                        </p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-success me-auto" @click="exportTemplate">Download Template</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-primary">Upload</button>
+                    </div>
                 </div>
-
-                <div class="modal-body">
-                <form id="dropzoneForm" class="dropzone"></form>
-                </div>
-
-                <!-- <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                    <button type="button" class="btn btn-primary upload-btn" @click="uploadFiles">Upload</button>
-                </div> -->
-            </div>
             </div>
         </div>
 
@@ -299,15 +307,33 @@
                 </tbody>
             </table>
         </div>
+
+        <!-- Template Sample -->
+        <div id="tempsample" class="print-only">
+            <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
+                <thead>
+                    <tr>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px">ACRONYM</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">BANK</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">BDO</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">Banco De Oro</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
     </div>
 </template>
-
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/boxicons/2.1.0/css/boxicons.min.css" integrity="sha512-pVCM5+SN2+qwj36KonHToF2p1oIvoU3bsqxphdOIWMYmgr4ZqD3t5DjKvvetKhXGc/ZG5REYTT6ltKfExEei/Q==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
 <script setup>
 import { onMounted, ref, inject, getCurrentInstance } from "vue";
 import * as XLSX from "xlsx";
-import Dropzone from "dropzone";
+import 'dropify';
+import 'dropify/dist/css/dropify.css';
+import $ from 'jquery';
 
 const data = ref([]);
 const isLoading = ref(false);
@@ -318,7 +344,9 @@ const columnCount = ref([]);
 
 const printContent = inject('printContent');
 
-const dropzoneRef = ref(null);
+const fileInput = ref(null);
+const uploadMessage = ref("");
+const uploadMessageType = ref("");
 
 const add = ref({
     acronym : '',
@@ -373,30 +401,54 @@ onMounted(async () => {
         if (modal) makeDraggable(modal);
     });
 
-    dropzoneRef.value = new Dropzone("#dropzoneForm", {
-        url: "/upload", // Set your backend API for uploading files
-        autoProcessQueue: false, // Manual upload trigger
-        maxFiles: 5, // Max 5 files at a time
-        maxFilesize: 10, // Max 10MB per file
-        acceptedFiles: ".xls,.xlsx,.csv,.doc,.docx,.pdf,.txt", // Allowed file types
-        addRemoveLinks: true, // Show remove file option
-        dictDefaultMessage: `
-            <div class="dropzone-message">
-                <span style="font-size: 50px" class="mdi mdi-cloud-upload-outline upload-icon"></span>
-                <br>
-                Drag & Drop files here or Click to Upload
-            </div>
-        `,
-        dictRemoveFile: "Remove",
-        parallelUploads: 5, // Allow multiple file uploads
+    const dropifyInstance = $(".dropify").dropify({
+        messages: {
+            default: "Drag and drop a file here or click to upload",
+            replace: "Drag and drop or click to replace",
+            remove: "Remove",
+            error: "Oops, something went wrong!",
+        },
+        error: {
+            fileSize: "The file size exceeds the 10MB limit!",
+            fileExtension: "Only XLS, XLSX, and CSV files are allowed!",
+        },
+    });
+
+    // Handle file selection event
+    $(".dropify").on("change", function (event) {
+        const files = event.target.files;
+        if (!files.length) {
+            uploadMessage.value = "No file selected.";
+            uploadMessageType.value = "error-message";
+            return;
+        }
+
+        // Reset message
+        uploadMessage.value = "Uploading file...";
+        uploadMessageType.value = "info-message";
+
+        const formData = new FormData();
+        formData.append("file", files[0]);
+
+        // Perform AJAX file upload
+        $.ajax({
+            url: "api/payroll/UploaderBankList", // Your backend API for file upload
+            type: "POST",
+            data: formData,
+            contentType: false,
+            processData: false,
+            success: function (response) {
+                uploadMessage.value = "File uploaded successfully!";
+                uploadMessageType.value = "success-message";
+                dropifyInstance.data("dropify").clearElement();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                uploadMessage.value = "File upload failed: " + textStatus;
+                uploadMessageType.value = "error-message";
+            },
+        });
     });
 });
-
-const uploadFiles = () => {
-  if (dropzoneRef.value) {
-    dropzoneRef.value.processQueue();
-  }
-};
 
 const currentTab = ref('bank_setup');
 const isDisabled = ref({
@@ -410,17 +462,18 @@ const changeTab = (tab) => {
     errors.value = {};
 }
 
-const exportTable = () => {
-    const table = document.getElementById("printTable");
-
+const exportTable = (tableId, filename, sheetName) => {
+    const table = document.getElementById(tableId);
     if (table) {
-        const workbook = XLSX.utils.table_to_book(table, { sheet: "bank" });
-        
-        XLSX.writeFile(workbook, "BankList.xlsx");
+        const workbook = XLSX.utils.table_to_book(table, { sheet: sheetName });
+        XLSX.writeFile(workbook, filename);
     } else {
-        console.error("Table element not found!");
+        console.error(`Table with ID '${tableId}' not found!`);
     }
 };
+
+const exportBankList = () => exportTable("printTable", "BankList.xlsx", "bank");
+const exportTemplate = () => exportTable("tempsample", "BankListUpload.xlsx", "sample");
 
 async function handleSearch() {
     const urlData = {
