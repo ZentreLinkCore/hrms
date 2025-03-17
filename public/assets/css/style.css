@@ -120,6 +120,7 @@
     --bs-form-invalid-color: #ff3366;
     --bs-form-invalid-border-color: #ff3366;
     --bs-card-box: #f5f5f5;
+    --bs-hr-border-color: rgba(0, 0, 0, 0.1);
 }
 
 [data-bs-theme=dark] {
@@ -177,6 +178,7 @@
     --bs-form-invalid-color: #ea868f;
     --bs-form-invalid-border-color: #ea868f;
     --bs-card-box: #101a2d;
+    --bs-hr-border-color: rgba(243, 243, 247, 0.1);
 }
 
 *,

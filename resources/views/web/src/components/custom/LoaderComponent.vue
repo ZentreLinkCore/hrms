@@ -27,12 +27,17 @@ export default {
     overflow: hidden !important;
     right: 0px;
     z-index: 1250;
-      .loader-body{
-          background: url('/public/assets/images/loader.png') no-repeat scroll center center;
-          background-size: 10%;
-          width: 100%;
-          height: 100%;
-          position: relative;
-      }
+    .loader-body{
+        background: url('/public/assets/images/loader.png') no-repeat scroll center center;
+        background-size: 10%;
+        width: 100%;
+        height: 100%;
+        position: relative;
+    }
+    @media all and (max-width: 767px) {
+        .loader-body{
+            background-size: 30%;
+        }
+    }
   }
 </style>

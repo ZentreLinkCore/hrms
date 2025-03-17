@@ -13,7 +13,7 @@ export default defineConfig({
     plugins: [
         laravel({
             input: ['resources/css/app.css', 'resources/views/web/main.js'],
-            refresh: true,
+            refresh: false,
         }),
         vue(),
         Components({

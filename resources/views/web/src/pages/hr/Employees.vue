@@ -1,118 +1,5 @@
-<style scoped>
-.card {
-    box-shadow: 0 4px 25px 0 rgba(0, 0, 0, 0.1);
-    /* border: none;
-    border-radius: 0.5rem; */
-}
-
-.avatar-md {
-    height: 5rem;
-    width: 5rem;
-}
-
-.img-thumbnail {
-    padding: 0.25rem;
-    background-color: #f1f3f7;
-    /* border: 1px solid #eff0f2; */
-    border-radius: 0.75rem;
-}
-
-.avatar-title {
-    align-items: center;
-    background-color: #3b76e1;
-    color: #fff;
-    display: flex;
-    font-weight: 500;
-    height: 100%;
-    justify-content: center;
-    width: 100%;
-}
-
-.active-dot {
-    color: green;
-}
-
-.inactive-dot {
-    color: grey;
-}
-
-.resign-dot {
-    color: red;
-}
-
-.widget-26 {
-    color: #3c4142;
-    font-weight: 400;
-}
-
-.widget-26 .widget-26-job-emp-img img {
-    width: 35px;
-    height: 35px;
-    border-radius: 50%;
-}
-
-.widget-26 .widget-26-job-title {
-    min-width: 100px;
-}
-
-.widget-26 .widget-26-job-title a {
-    font-weight: 400;
-    font-size: 0.875rem;
-    color: var(--bs-body-color);
-    line-height: 1.5;
-}
-
-.widget-26 .widget-26-job-title a:hover {
-    color: #68CBD7;
-    text-decoration: none;
-}
-
-.widget-26 .widget-26-job-title .employer-name {
-    margin: 0;
-    line-height: 1.5;
-    font-weight: 400;
-    color: var(--bs-body-color);
-    font-size: 0.8125rem;
-}
-
-.widget-26 .widget-26-job-title .employer-name:hover {
-    color: #68CBD7;
-    text-decoration: none;
-}
-
-.widget-26 .widget-26-job-title .time {
-    font-size: 12px;
-    font-weight: 400;
-}
-
-.search-body {
-    margin-bottom: 1.5rem;
-}
-
-.search-body .search-result .result-header .result-actions {
-    text-align: right;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-
-.search-body .search-result .result-header .result-actions .result-sorting {
-    display: flex;
-    align-items: center;
-}
-
-.search-body .search-result .result-header .result-actions .result-sorting span {
-    flex-shrink: 0;
-    font-size: 0.8125rem;
-}
-
-.search-body .search-result .result-header .result-actions .result-sorting select {
-    color: #68CBD7;
-}
-
-.search-body .search-result .result-header .result-actions .result-sorting select option {
-    color: #3c4142;
-}
+<style lang="scss">
+@import "/public/assets/scss/hr/employee.scss";
 </style>
 
 <template>
@@ -139,7 +26,7 @@
                         <i class=" icon-lg mdi mdi-view-grid"></i>
                     </button> -->
                     <button type="button" class="btn btn-outline-primary btn-icon-text"
-                        @click="isGridViewVisible = !isGridViewVisible">
+                        @click="toggleGridView">
                         <i class="icon-lg" :class="isGridViewVisible ? 'mdi mdi-view-grid' : 'mdi mdi-view-list'"></i>
                     </button>
 
@@ -249,9 +136,9 @@
                                                             </td>
                                                             <td>
                                                                 <div class="widget-26-job-title">
-                                                                    <router-link :to="{ path: 'employees/details', query: { empid: emp.empid } }">{{ emp.fullname }}
+                                                                    <router-link :to="{ path: 'employees/details', query: { empid: emp.empid } }">{{ emp.empid }}
                                                                         <p class="m-0">
-                                                                            {{ emp.empid }}
+                                                                            {{ emp.fullname }}
                                                                         </p>
                                                                     </router-link>
                                                                 </div>
@@ -361,9 +248,10 @@ async function fetchEmployees(params = {}) {
     })
 }
 
-onMounted(async () => {
-    fetchEmployees();
-});
+function toggleGridView() {
+    isGridViewVisible.value = !isGridViewVisible.value;
+    localStorage.setItem('isGridView', isGridViewVisible.value);
+}
 
 function getStatusClass(status) {
     switch (status) {
@@ -397,4 +285,12 @@ async function changePage(page) {
     if (isLoading.value) return;
     await fetchEmployees({ page });
 }
+
+onMounted(async () => {
+    fetchEmployees();
+    const isGridView = localStorage.getItem('isGridView');
+    if (isGridView) {
+        isGridViewVisible.value = isGridView === 'true';
+    }
+});
 </script>

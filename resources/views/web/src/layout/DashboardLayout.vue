@@ -10,7 +10,7 @@
             <Navigation :user="user" @logout="logout" />
             <!-- partial -->
 
-            <router-view :user="user" />
+            <router-view />
 
             <!-- partial:partials/_footer.html -->
             <Footer />
