@@ -39,6 +39,7 @@ $margin-bottom: 15px;
 
             figure {
                 position: relative;
+                display: inline-block;
 
                 .img-profile {
                     width: 100px;
@@ -47,12 +48,12 @@ $margin-bottom: 15px;
                 }
 
                 .status {
-                    width: 11px;
-                    height: 11px;
+                    width: 15px;
+                    height: 15px;
                     background: #7987a1;
                     position: absolute;
-                    bottom: 0;
-                    right: -2px;
+                    bottom: 6px;
+                    right: 6px;
                     border-radius: 50%;
                     border: 2px solid var(--bs-body-bg);
                 }
@@ -491,6 +492,10 @@ $margin-bottom: 15px;
 
 // Media queries
 @media (max-width: 767px) {
+    .view-account .content-panel {
+        padding-top: 0;
+    }
+    
     .view-account .content-panel .title {
         text-align: center;
     }
@@ -550,6 +555,10 @@ $margin-bottom: 15px;
 }
 
 @media (min-width: 768px) {
+    .view-account .content-panel {
+        padding-top: 0;
+    }
+    
     .view-account .side-bar .user-info {
         padding: 20px;
     }
@@ -567,6 +576,7 @@ $margin-bottom: 15px;
         min-height: 800px;
         border-left: 1px solid $border-color;
         margin-left: 240px;
+        padding: 15px;
     }
 
     .view-account .mail-subject .subject {
