@@ -64,9 +64,64 @@
                         <div class="content-panel">
                             <!-- <Spinner :isVisible="isLoading"/> -->
                             <div v-if="currentTab === 'personal'">
+                                <form class="form-horizontal" v-if="isDisabled.personal">
+                                    <fieldset class="fieldset">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <h5>Personal Details</h5>   
+                                            <div class="dropdown">
+                                                <a type="button" id="dropdownMenuButton4" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                    <i class="icon-lg text-secondary pb-3px mdi mdi-dots-vertical"></i>
+                                                </a>
+                                                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton4">
+                                                    <a class="dropdown-item d-flex align-items-center" href="#" @click="toggleEdit('personal')">
+                                                        <i data-feather="edit-2" class="icon-sm me-2"></i> 
+                                                        <span>Edit</span>
+                                                    </a>
+                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;">
+                                                        <i data-feather="printer" class="icon-sm me-2"></i>
+                                                        <span>Print</span>
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <hr>
+                                        <div class="form-group">
+                                            <div class="row gx-5">
+                                            </div>
+                                        </div>
+                                    </fieldset>
+                                </form>
+                                <form class="form-horizontal" v-else>
+                                    <fieldset class="fieldset">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <h5>Personal Details</h5>                                        
+                                                <p class="text-secondary fs-12px">Update your photo & personal details here</p>
+                                            </div>
+                                            <div>
+                                                <button type="button" class="btn btn-light btn-xs me-1" @click.prevent="isDisabled.personal = true">Cancel</button>
+                                                <button type="button" class="btn btn-primary btn-xs">Update</button>
+                                            </div>
+                                        </div>
+                                        <hr>
+                                    </fieldset>
+                                </form>
+                            </div>
+                            <div v-if="currentTab === 'id_numbers'">
                                 <form class="form-horizontal">
                                     <fieldset class="fieldset">
-                                        <h3 class="fieldset-title">Personal Info</h3>
+                                        <div class="d-flex justify-content-between align-items-baseline">
+                                            <h6 class="card-title mb-0">ID Numbers</h6>
+                                            <div class="dropdown">
+                                                <a type="button" id="dropdownMenuButton4" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                    <i class="icon-lg text-secondary pb-3px" data-feather="more-vertical"></i>
+                                                </a>
+                                                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton4">
+                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><i data-feather="edit-2" class="icon-sm me-2"></i> <span class="">Edit</span></a>
+                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><i data-feather="printer" class="icon-sm me-2"></i> <span class="">Print</span></a>
+                                                </div>
+                                            </div>
+                                        </div>
                                         <hr>
                                         <div class="form-group">
                                             <div class="row gx-5">
@@ -79,14 +134,112 @@
                                     </fieldset>
                                 </form>
                             </div>
-                            <div v-if="currentTab === 'message'">
+                            <div v-if="currentTab === 'assignment'">
                                 <form class="form-horizontal">
-                                    <h1>Message</h1>
+                                    <fieldset class="fieldset">
+                                        <div class="d-flex justify-content-between align-items-baseline">
+                                            <h6 class="card-title mb-0">Assignment</h6>
+                                            <div class="dropdown">
+                                                <a type="button" id="dropdownMenuButton4" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                    <i class="icon-lg text-secondary pb-3px" data-feather="more-vertical"></i>
+                                                </a>
+                                                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton4">
+                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><i data-feather="edit-2" class="icon-sm me-2"></i> <span class="">Edit</span></a>
+                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><i data-feather="printer" class="icon-sm me-2"></i> <span class="">Print</span></a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <hr>
+                                        <div class="form-group">
+                                            <div class="row gx-5">
+                                            </div>
+                                        </div>
+                                        <hr>
+                                        <div class="d-flex flex-wrap justify-content-end gap-2 mt-3">
+                                            <button type="submit" class="btn btn-primary">Update Profile</button>
+                                        </div>
+                                    </fieldset>
                                 </form>
                             </div>
-                            <div v-if="currentTab === 'settings'">
+                            <div v-if="currentTab === 'compensation'">
                                 <form class="form-horizontal">
-                                    <h1>Settings</h1>
+                                    <fieldset class="fieldset">
+                                        <div class="d-flex justify-content-between align-items-baseline">
+                                            <h6 class="card-title mb-0">Compensation</h6>
+                                            <div class="dropdown">
+                                                <a type="button" id="dropdownMenuButton4" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                    <i class="icon-lg text-secondary pb-3px" data-feather="more-vertical"></i>
+                                                </a>
+                                                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton4">
+                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><i data-feather="edit-2" class="icon-sm me-2"></i> <span class="">Edit</span></a>
+                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><i data-feather="printer" class="icon-sm me-2"></i> <span class="">Print</span></a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <hr>
+                                        <div class="form-group">
+                                            <div class="row gx-5">
+                                            </div>
+                                        </div>
+                                        <hr>
+                                        <div class="d-flex flex-wrap justify-content-end gap-2 mt-3">
+                                            <button type="submit" class="btn btn-primary">Update Profile</button>
+                                        </div>
+                                    </fieldset>
+                                </form>
+                            </div>
+                            <div v-if="currentTab === 'benefits'">
+                                <form class="form-horizontal">
+                                    <fieldset class="fieldset">
+                                        <div class="d-flex justify-content-between align-items-baseline">
+                                            <h6 class="card-title mb-0">Benefits</h6>
+                                            <div class="dropdown">
+                                                <a type="button" id="dropdownMenuButton4" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                    <i class="icon-lg text-secondary pb-3px" data-feather="more-vertical"></i>
+                                                </a>
+                                                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton4">
+                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><i data-feather="edit-2" class="icon-sm me-2"></i> <span class="">Edit</span></a>
+                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><i data-feather="printer" class="icon-sm me-2"></i> <span class="">Print</span></a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <hr>
+                                        <div class="form-group">
+                                            <div class="row gx-5">
+                                            </div>
+                                        </div>
+                                        <hr>
+                                        <div class="d-flex flex-wrap justify-content-end gap-2 mt-3">
+                                            <button type="submit" class="btn btn-primary">Update Profile</button>
+                                        </div>
+                                    </fieldset>
+                                </form>
+                            </div>
+                            <div v-if="currentTab === 'attachment'">
+                                <form class="form-horizontal">
+                                    <fieldset class="fieldset">
+                                        <div class="d-flex justify-content-between align-items-baseline">
+                                            <h6 class="card-title mb-0">Attachment</h6>
+                                            <div class="dropdown">
+                                                <a type="button" id="dropdownMenuButton4" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                    <i class="icon-lg text-secondary pb-3px" data-feather="more-vertical"></i>
+                                                </a>
+                                                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton4">
+                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><i data-feather="edit-2" class="icon-sm me-2"></i> <span class="">Edit</span></a>
+                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><i data-feather="printer" class="icon-sm me-2"></i> <span class="">Print</span></a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <hr>
+                                        <div class="form-group">
+                                            <div class="row gx-5">
+                                            </div>
+                                        </div>
+                                        <hr>
+                                        <div class="d-flex flex-wrap justify-content-end gap-2 mt-3">
+                                            <button type="submit" class="btn btn-primary">Update Profile</button>
+                                        </div>
+                                    </fieldset>
                                 </form>
                             </div>
                         </div>
