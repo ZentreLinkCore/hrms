@@ -195,27 +195,35 @@ class BankSetupController extends Controller
     }
 
     public function uploadBankList(Request $request) {
-        // Validate the request
         $request->validate([
-            'file' => 'required|file|mimes:xls,xlsx,csv|max:10240', // Max 10MB
+            'file' => 'required|file|mimes:xls,xlsx,csv|max:10240',
         ]);
-
-        // Handle the file upload
+    
         $file = $request->file('file');
-
+        $import = new BankListImport();
+    
         try {
-            // Import the data from the Excel file
-            Excel::import(new BankListImport, $file);
+            Excel::import($import, $file);
 
+            if ($import->hasDuplicates()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Some acronyms already exist. No data was inserted.',
+                    'duplicates' => $import->getDuplicateAcronyms(),
+                ]);
+            }
+
+            BankSetup::insert($import->getValidRows());
+    
             return response()->json([
                 'success' => true,
                 'message' => 'Bank list uploaded successfully.',
-            ], 200);
+            ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Error uploading file: ' . $e->getMessage(),
-            ], 500);
+                'message' => 'Error uploading file. ' . 'Please based from the given template.',
+            ]);
         }
     }
 }

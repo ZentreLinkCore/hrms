@@ -248,33 +248,37 @@
                 </div>
             </div>
         </div>
-
+        
         <!-- Upload Modal -->
         <div class="modal fade" id="uploadBankList" tabindex="-1" aria-labelledby="uploadBankListLabel" aria-hidden="true">
             <div class="modal-dialog draggable-header">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="uploadBankListLabel">Upload Files</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
-                    </div>
-                    <div class="modal-body">
-                        <input
-                            type="file"
-                            ref="fileInput"
-                            class="dropify"
-                            data-max-file-size="10M"
-                            data-allowed-file-extensions="xls xlsx csv"
-                        />
-                        <p v-if="uploadMessage" :class="['upload-status', uploadMessageType]">
-                            {{ uploadMessage }}
-                        </p>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-success me-auto" @click="exportTemplate">Download Template</button>
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                        <button type="button" class="btn btn-primary">Upload</button>
-                    </div>
+            <div class="modal-content">
+                <div class="modal-header">
+                <h5 class="modal-title" id="uploadBankListLabel">Upload Files</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
+                <div class="modal-body">
+                <input
+                    type="file"
+                    ref="fileInput"
+                    class="dropify"
+                    data-max-file-size="10M"
+                    data-allowed-file-extensions="xls xlsx csv"
+                    @change="handleFileChange"
+                />
+                </div>
+                <div class="modal-footer">
+                <button type="button" class="btn btn-success me-auto" @click="exportTemplate">
+                    Download Template
+                </button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    Close
+                </button>
+                <button type="button" class="btn btn-primary" @click="uploadFile" :disabled="!selectedFile">
+                    Upload
+                </button>
+                </div>
+            </div>
             </div>
         </div>
 
@@ -345,8 +349,7 @@ const columnCount = ref([]);
 const printContent = inject('printContent');
 
 const fileInput = ref(null);
-const uploadMessage = ref("");
-const uploadMessageType = ref("");
+const selectedFile = ref(null);
 
 const add = ref({
     acronym : '',
@@ -403,52 +406,58 @@ onMounted(async () => {
 
     const dropifyInstance = $(".dropify").dropify({
         messages: {
-            default: "Drag and drop a file here or click to upload",
-            replace: "Drag and drop or click to replace",
-            remove: "Remove",
-            error: "Oops, something went wrong!",
-        },
-        error: {
-            fileSize: "The file size exceeds the 10MB limit!",
-            fileExtension: "Only XLS, XLSX, and CSV files are allowed!",
+        default: "Drag and drop a file here or click to upload",
+        replace: "Drag and drop or click to replace",
+        remove: "Remove",
         },
     });
 
-    // Handle file selection event
-    $(".dropify").on("change", function (event) {
-        const files = event.target.files;
-        if (!files.length) {
-            uploadMessage.value = "No file selected.";
-            uploadMessageType.value = "error-message";
-            return;
+    dropifyInstance.on("dropify.error.fileSize", () => {
+        showAlert("error", "File Too Large", "The file size exceeds the 10MB limit!");
+    });
+
+    dropifyInstance.on("dropify.error.fileExtension", () => {
+        showAlert("error", "Invalid File Type", "Only XLS, XLSX, and CSV files are allowed!");
+    });
+
+    $(".dropify").on("change", handleFileChange);
+});
+
+const handleFileChange = (event) => {
+  if (event.target.files.length > 0) {
+    selectedFile.value = event.target.files[0];
+  } else {
+    selectedFile.value = null;
+  }
+};
+
+const uploadFile = async () => {
+  if (!fileInput.value.files.length) {
+    showAlert("error", "No File Selected", "Please select a file before uploading.");
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append("file", fileInput.value.files[0]);
+
+    const response = await axios.post("/api/payroll/uploadBankList", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+    });
+    console.log(response.data.success);
+
+    if (response.data.success == true) {
+        showAlert("success", "Upload Successful", response.data.message);
+        isFileSelected.value = false;
+        $(".dropify").data("dropify").clearElement();
+    } else {
+        let errorMessage = response.data.message;
+        if (response.data.duplicates && response.data.duplicates.length > 0) {
+            errorMessage += `\n\nDuplicates:\n${response.data.duplicates.join(", ")}`;
         }
 
-        // Reset message
-        uploadMessage.value = "Uploading file...";
-        uploadMessageType.value = "info-message";
-
-        const formData = new FormData();
-        formData.append("file", files[0]);
-
-        // Perform AJAX file upload
-        $.ajax({
-            url: "api/payroll/UploaderBankList", // Your backend API for file upload
-            type: "POST",
-            data: formData,
-            contentType: false,
-            processData: false,
-            success: function (response) {
-                uploadMessage.value = "File uploaded successfully!";
-                uploadMessageType.value = "success-message";
-                dropifyInstance.data("dropify").clearElement();
-            },
-            error: function (jqXHR, textStatus, errorThrown) {
-                uploadMessage.value = "File upload failed: " + textStatus;
-                uploadMessageType.value = "error-message";
-            },
-        });
-    });
-});
+        showAlert("error", "Upload Failed", errorMessage);
+    }
+};
 
 const currentTab = ref('bank_setup');
 const isDisabled = ref({
