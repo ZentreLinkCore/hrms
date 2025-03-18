@@ -74,11 +74,11 @@
                                                 </a>
                                                 <div class="dropdown-menu" aria-labelledby="dropdownMenuButton4">
                                                     <a class="dropdown-item d-flex align-items-center" href="#" @click="toggleEdit('personal')">
-                                                        <i data-feather="edit-2" class="icon-sm me-2"></i> 
+                                                        <i class="icon-sm me-2 mdi mdi-pencil-outline"></i> 
                                                         <span>Edit</span>
                                                     </a>
                                                     <a class="dropdown-item d-flex align-items-center" href="javascript:;">
-                                                        <i data-feather="printer" class="icon-sm me-2"></i>
+                                                        <i class="icon-sm me-2 mdi mdi-printer-outline"></i>
                                                         <span>Print</span>
                                                     </a>
                                                 </div>
@@ -111,14 +111,14 @@
                                 <form class="form-horizontal">
                                     <fieldset class="fieldset">
                                         <div class="d-flex justify-content-between align-items-baseline">
-                                            <h6 class="card-title mb-0">ID Numbers</h6>
+                                            <h5>ID Numbers</h5>
                                             <div class="dropdown">
                                                 <a type="button" id="dropdownMenuButton4" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                                    <i class="icon-lg text-secondary pb-3px" data-feather="more-vertical"></i>
+                                                    <i class="icon-lg text-secondary pb-3px mdi mdi-dots-vertical"></i>
                                                 </a>
                                                 <div class="dropdown-menu" aria-labelledby="dropdownMenuButton4">
-                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><i data-feather="edit-2" class="icon-sm me-2"></i> <span class="">Edit</span></a>
-                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><i data-feather="printer" class="icon-sm me-2"></i> <span class="">Print</span></a>
+                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><i class="icon-sm me-2 mdi mdi-pencil-outline"></i> <span class="">Edit</span></a>
+                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><i class="icon-sm me-2 mdi mdi-printer-outline"></i> <span class="">Print</span></a>
                                                 </div>
                                             </div>
                                         </div>
@@ -126,10 +126,6 @@
                                         <div class="form-group">
                                             <div class="row gx-5">
                                             </div>
-                                        </div>
-                                        <hr>
-                                        <div class="d-flex flex-wrap justify-content-end gap-2 mt-3">
-                                            <button type="submit" class="btn btn-primary">Update Profile</button>
                                         </div>
                                     </fieldset>
                                 </form>
@@ -138,14 +134,14 @@
                                 <form class="form-horizontal">
                                     <fieldset class="fieldset">
                                         <div class="d-flex justify-content-between align-items-baseline">
-                                            <h6 class="card-title mb-0">Assignment</h6>
+                                            <h5>Assignment</h5>
                                             <div class="dropdown">
                                                 <a type="button" id="dropdownMenuButton4" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                                    <i class="icon-lg text-secondary pb-3px" data-feather="more-vertical"></i>
+                                                    <i class="icon-lg text-secondary pb-3px mdi mdi-dots-vertical"></i>
                                                 </a>
                                                 <div class="dropdown-menu" aria-labelledby="dropdownMenuButton4">
-                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><i data-feather="edit-2" class="icon-sm me-2"></i> <span class="">Edit</span></a>
-                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><i data-feather="printer" class="icon-sm me-2"></i> <span class="">Print</span></a>
+                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><i class="icon-sm me-2 mdi mdi-pencil-outline"></i> <span class="">Edit</span></a>
+                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><i class="icon-sm me-2 mdi mdi-printer-outline"></i> <span class="">Print</span></a>
                                                 </div>
                                             </div>
                                         </div>
@@ -153,10 +149,6 @@
                                         <div class="form-group">
                                             <div class="row gx-5">
                                             </div>
-                                        </div>
-                                        <hr>
-                                        <div class="d-flex flex-wrap justify-content-end gap-2 mt-3">
-                                            <button type="submit" class="btn btn-primary">Update Profile</button>
                                         </div>
                                     </fieldset>
                                 </form>
@@ -165,14 +157,14 @@
                                 <form class="form-horizontal">
                                     <fieldset class="fieldset">
                                         <div class="d-flex justify-content-between align-items-baseline">
-                                            <h6 class="card-title mb-0">Compensation</h6>
+                                            <h5>Compensation</h5>
                                             <div class="dropdown">
                                                 <a type="button" id="dropdownMenuButton4" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                                    <i class="icon-lg text-secondary pb-3px" data-feather="more-vertical"></i>
+                                                    <i class="icon-lg text-secondary pb-3px mdi mdi-dots-vertical"></i>
                                                 </a>
                                                 <div class="dropdown-menu" aria-labelledby="dropdownMenuButton4">
-                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><i data-feather="edit-2" class="icon-sm me-2"></i> <span class="">Edit</span></a>
-                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><i data-feather="printer" class="icon-sm me-2"></i> <span class="">Print</span></a>
+                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><i class="icon-sm me-2 mdi mdi-pencil-outline"></i> <span class="">Edit</span></a>
+                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><i class="icon-sm me-2 mdi mdi-printer-outline"></i> <span class="">Print</span></a>
                                                 </div>
                                             </div>
                                         </div>
@@ -180,10 +172,6 @@
                                         <div class="form-group">
                                             <div class="row gx-5">
                                             </div>
-                                        </div>
-                                        <hr>
-                                        <div class="d-flex flex-wrap justify-content-end gap-2 mt-3">
-                                            <button type="submit" class="btn btn-primary">Update Profile</button>
                                         </div>
                                     </fieldset>
                                 </form>
@@ -192,14 +180,14 @@
                                 <form class="form-horizontal">
                                     <fieldset class="fieldset">
                                         <div class="d-flex justify-content-between align-items-baseline">
-                                            <h6 class="card-title mb-0">Benefits</h6>
+                                            <h5>Benefits</h5>
                                             <div class="dropdown">
                                                 <a type="button" id="dropdownMenuButton4" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                                    <i class="icon-lg text-secondary pb-3px" data-feather="more-vertical"></i>
+                                                    <i class="icon-lg text-secondary pb-3px mdi mdi-dots-vertical"></i>
                                                 </a>
                                                 <div class="dropdown-menu" aria-labelledby="dropdownMenuButton4">
-                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><i data-feather="edit-2" class="icon-sm me-2"></i> <span class="">Edit</span></a>
-                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><i data-feather="printer" class="icon-sm me-2"></i> <span class="">Print</span></a>
+                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><i class="icon-sm me-2 mdi mdi-pencil-outline"></i> <span class="">Edit</span></a>
+                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><i class="icon-sm me-2 mdi mdi-printer-outline"></i> <span class="">Print</span></a>
                                                 </div>
                                             </div>
                                         </div>
@@ -207,10 +195,6 @@
                                         <div class="form-group">
                                             <div class="row gx-5">
                                             </div>
-                                        </div>
-                                        <hr>
-                                        <div class="d-flex flex-wrap justify-content-end gap-2 mt-3">
-                                            <button type="submit" class="btn btn-primary">Update Profile</button>
                                         </div>
                                     </fieldset>
                                 </form>
@@ -219,14 +203,14 @@
                                 <form class="form-horizontal">
                                     <fieldset class="fieldset">
                                         <div class="d-flex justify-content-between align-items-baseline">
-                                            <h6 class="card-title mb-0">Attachment</h6>
+                                            <h5>Attachment</h5>
                                             <div class="dropdown">
                                                 <a type="button" id="dropdownMenuButton4" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                                    <i class="icon-lg text-secondary pb-3px" data-feather="more-vertical"></i>
+                                                    <i class="icon-lg text-secondary pb-3px mdi mdi-dots-vertical"></i>
                                                 </a>
                                                 <div class="dropdown-menu" aria-labelledby="dropdownMenuButton4">
-                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><i data-feather="edit-2" class="icon-sm me-2"></i> <span class="">Edit</span></a>
-                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><i data-feather="printer" class="icon-sm me-2"></i> <span class="">Print</span></a>
+                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><i class="icon-sm me-2 mdi mdi-pencil-outline"></i> <span class="">Edit</span></a>
+                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><i class="icon-sm me-2 mdi mdi-printer-outline"></i> <span class="">Print</span></a>
                                                 </div>
                                             </div>
                                         </div>
@@ -234,10 +218,6 @@
                                         <div class="form-group">
                                             <div class="row gx-5">
                                             </div>
-                                        </div>
-                                        <hr>
-                                        <div class="d-flex flex-wrap justify-content-end gap-2 mt-3">
-                                            <button type="submit" class="btn btn-primary">Update Profile</button>
                                         </div>
                                     </fieldset>
                                 </form>
