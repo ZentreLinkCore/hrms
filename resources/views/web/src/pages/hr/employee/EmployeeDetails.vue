@@ -67,7 +67,7 @@
                                 <form class="form-horizontal" v-if="isDisabled.personal">
                                     <fieldset class="fieldset">
                                         <div class="d-flex justify-content-between align-items-center">
-                                            <h5>Personal Details</h5>   
+                                            <h5>General Details</h5>   
                                             <div class="dropdown">
                                                 <a type="button" id="dropdownMenuButton4" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                     <i class="icon-lg text-secondary pb-3px mdi mdi-dots-vertical"></i>
@@ -86,7 +86,16 @@
                                         </div>
                                         <hr>
                                         <div class="form-group">
-                                            <div class="row gx-5">
+                                            <div class="card p-3">
+                                                <h4>Personal Information</h4>
+                                                <hr>
+                                                <div class="ms-1">
+                                                    <p class="text-muted fw-medium mb-2"><i class="bx bxs-user me-2"></i> Empid: {{ display.empid }}</p>
+                                                    <p class="text-muted fw-medium mb-2"><i class="bx bxs-user me-2"></i> Name: {{ display.fname }} {{ display.mname ? `${display.mname.charAt(0)}.` : '' }} {{ display.lname }}</p>
+                                                    <p class="text-muted fw-medium mb-2"><i class="mdi mdi-email-outline me-2"></i>Email: {{ display.email || 'N/A'}}</p>
+                                                    <p class="text-muted fw-medium mb-2"><i class="mdi mdi-phone-in-talk-outline me-2"></i>Contact Number: {{ display.contact_number || 'N/A' }}</p>
+                                                    <p class="text-muted fw-medium" style="text-transform: capitalize;"><i class="me-2" :class="['mdi', 'mdi-circle',display.status_str+'-dot']"></i>{{ display.status_str }}</p>
+                                                </div>
                                             </div>
                                         </div>
                                     </fieldset>
@@ -95,7 +104,7 @@
                                     <fieldset class="fieldset">
                                         <div class="d-flex justify-content-between align-items-center">
                                             <div>
-                                                <h5>Personal Details</h5>                                        
+                                                <h5>General Details</h5>                                        
                                                 <p class="text-secondary fs-12px">Update your photo & personal details here</p>
                                             </div>
                                             <div>
@@ -104,6 +113,10 @@
                                             </div>
                                         </div>
                                         <hr>
+                                        <div class="form-group">
+                                            <div class="row gx-5">
+                                            </div>
+                                        </div>
                                     </fieldset>
                                 </form>
                             </div>
