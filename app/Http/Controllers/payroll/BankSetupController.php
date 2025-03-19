@@ -195,10 +195,6 @@ class BankSetupController extends Controller
     }
 
     public function uploadBankList(Request $request) {
-        $request->validate([
-            'file' => 'required|file|mimes:xls,xlsx,csv|max:10240',
-        ]);
-    
         $file = $request->file('file');
         $import = new BankListImport();
     
@@ -209,11 +205,23 @@ class BankSetupController extends Controller
                 return response()->json([
                     'success' => false,
                     'message' => 'Some acronyms already exist. No data was inserted.',
-                    'duplicates' => $import->getDuplicateAcronyms(),
+                    'duplicates' => $import->getDuplicateEntries(),
                 ]);
             }
 
-            BankSetup::insert($import->getValidRows());
+            $validRows = $import->getValidRows();
+
+            if (!empty($validRows)) {
+                BankSetup::insert($validRows);
+
+                foreach ($validRows as $row) {
+                    GlobalController::insertTransLog(
+                        'Payroll Access',
+                        'The Bank "' . $row['bank'] . '" was added with acronym "' . $row['acronym'] . '" using file uploader.',
+                        '', '', $this->createdBy, $this->ipAddress
+                    );
+                }
+            }
     
             return response()->json([
                 'success' => true,

@@ -271,8 +271,8 @@
                 <button type="button" class="btn btn-success me-auto" @click="exportTemplate">
                     Download Template
                 </button>
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                    Close
+                <button type="button" class="btn btn-info" @click="previewFile" :disabled="!selectedFile">
+                    Preview
                 </button>
                 <button type="button" class="btn btn-primary" @click="uploadFile" :disabled="!selectedFile">
                     Upload
@@ -329,6 +329,46 @@
                 </tbody>
             </table>
         </div>
+
+        <!-- Preview Modal -->
+        <div class="modal fade" id="previewModal" tabindex="-1" aria-labelledby="previewModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg draggable-header">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="previewModalLabel">File Preview</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div v-if="fileType === 'image'">
+                            <img :src="filePreview" alt="Preview Image" class="img-fluid" />
+                        </div>
+                        <div v-else-if="fileType === 'pdf'">
+                            <iframe :src="filePreview" width="100%" height="500px"></iframe>
+                        </div>
+                        <div v-else-if="fileType === 'csv'">
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th v-for="(header, index) in csvHeaders" :key="index">{{ header }}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="table-primary" v-for="(row, index) in csvData" :key="index">
+                                        <td v-for="(cell, cellIndex) in row" :key="cellIndex">{{ cell }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div v-else>
+                            <p>No preview available for this file type.</p>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
@@ -350,6 +390,10 @@ const printContent = inject('printContent');
 
 const fileInput = ref(null);
 const selectedFile = ref(null);
+const filePreview = ref("");
+const fileType = ref("");
+const csvHeaders = ref([]);
+const csvData = ref([]);
 
 const add = ref({
     acronym : '',
@@ -397,7 +441,7 @@ onMounted(async () => {
     const instance = getCurrentInstance();
     const makeDraggable = instance.appContext.config.globalProperties.$makeDraggable;
 
-    const modalIds = ['searchFilter', 'addBankList', 'uploadBankList'];
+    const modalIds = ['searchFilter', 'addBankList', 'uploadBankList', 'previewModal'];
 
     modalIds.forEach(id => {
         const modal = document.getElementById(id);
@@ -431,6 +475,47 @@ const handleFileChange = (event) => {
   }
 };
 
+const previewFile = async () => {
+  if (!selectedFile.value) {
+    alert("No File Selected. Please select a file before previewing.");
+    return;
+  }
+
+  const file = selectedFile.value;
+  const fileExtension = file.name.split(".").pop().toLowerCase();
+
+  if (["png", "jpg", "jpeg"].includes(fileExtension)) {
+    // Image Preview
+    fileType.value = "image";
+    filePreview.value = URL.createObjectURL(file);
+  } else if (fileExtension === "pdf") {
+    // PDF Preview
+    fileType.value = "pdf";
+    filePreview.value = URL.createObjectURL(file);
+  } else if (["csv", "xls", "xlsx"].includes(fileExtension)) {
+    // Read CSV / Excel File
+    fileType.value = "csv";
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const data = new Uint8Array(e.target.result);
+      const workbook = XLSX.read(data, { type: "array" });
+      const sheetName = workbook.SheetNames[0];
+      const sheet = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1 });
+
+      csvHeaders.value = sheet[0] || [];
+      csvData.value = sheet.slice(1, 6); // Show only first 5 rows
+    };
+    reader.readAsArrayBuffer(file);
+  } else {
+    fileType.value = "unknown";
+    filePreview.value = "";
+  }
+
+  // Open Preview Modal
+  const previewModal = new bootstrap.Modal(document.getElementById("previewModal"));
+  previewModal.show();
+};
+
 const uploadFile = async () => {
   if (!fileInput.value.files.length) {
     showAlert("error", "No File Selected", "Please select a file before uploading.");
@@ -443,19 +528,56 @@ const uploadFile = async () => {
     const response = await axios.post("/api/payroll/uploadBankList", formData, {
         headers: { "Content-Type": "multipart/form-data" },
     });
-    console.log(response.data.success);
 
-    if (response.data.success == true) {
-        showAlert("success", "Upload Successful", response.data.message);
-        isFileSelected.value = false;
-        $(".dropify").data("dropify").clearElement();
+    if (response.data.success) {
+            showAlert("success", "Upload Successful", response.data.message);
+            isFileSelected.value = false;
+            $(".dropify").data("dropify").clearElement();
     } else {
         let errorMessage = response.data.message;
-        if (response.data.duplicates && response.data.duplicates.length > 0) {
-            errorMessage += `\n\nDuplicates:\n${response.data.duplicates.join(", ")}`;
-        }
 
-        showAlert("error", "Upload Failed", errorMessage);
+            let showError = await Swal.fire({
+                title: "Upload Failed",
+                text: errorMessage,
+                icon: "error",
+                showCancelButton: true,
+                confirmButtonColor: "#3085d6",
+                cancelButtonColor: "#d33",
+                confirmButtonText: "Show Error",
+                cancelButtonText: "OK",
+                reverseButtons: true
+            });
+
+            if (showError.isConfirmed && response.data.duplicates && response.data.duplicates.length > 0) {
+                let duplicateMessage = `<table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Row</th>
+                            <th>Acronym</th>
+                            <th>Bank Name</th>
+                            <th>Error</th>
+                        </tr>
+                    </thead>
+                    <tbody>`;
+
+                response.data.duplicates.forEach((row, index) => {
+                    duplicateMessage += `
+                        <tr>
+                            <td>${row.row}</td>
+                            <td>${row.acronym}</td>
+                            <td>${row.bank_name}</td>
+                            <td>${row.error}</td>
+                        </tr>`;
+                });
+
+                duplicateMessage += `</tbody></table>`;
+
+                await Swal.fire({
+                    title: "Duplicate Entries Found",
+                    html: duplicateMessage,
+                    width: "700px",
+                });
+            }
     }
 };
 
@@ -620,7 +742,6 @@ const showAlert = (icon, title, text) => {
 };
 
 const deleteBankList = async (blist) => {
-    console.log(blist);
     const confirmDelete = await Swal.fire({
         title: 'Are you sure?',
         text: `You want to delete the "${blist.bank}"?`,

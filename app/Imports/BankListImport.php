@@ -17,18 +17,30 @@ class BankListImport implements ToCollection, WithHeadingRow
 
     private $duplicates = [];
     private $validRows = [];
+    private $existingAcronyms;
 
-    public function collection(Collection $rows)
+    public function __construct()
     {
-        foreach ($rows as $row) {
-            $acronym = trim($row['acronym']);
+        $this->existingAcronyms = BankSetup::pluck('acronym')->toArray();
+    }
 
-            if (BankSetup::where('acronym', $acronym)->exists()) {
-                $this->duplicates[] = $acronym;
+    public function collection(Collection $rows){
+        foreach ($rows as $index => $row) {
+            $acronym = trim($row['acronym']);
+            $bankName = trim($row['bank']);
+            $rowNumber = $index + 2;
+
+            if (in_array($acronym, $this->existingAcronyms)) {
+                $this->duplicates[] = [
+                    'row' => $rowNumber,
+                    'acronym' => $acronym,
+                    'bank_name' => $bankName,
+                    'error' => "Duplicate entry on row $rowNumber",
+                ];
             } else {
                 $this->validRows[] = [
                     'acronym' => $acronym,
-                    'bank' => $row['bank'],
+                    'bank' => $bankName,
                     'status' => 1,
                     'created_at' => now(),
                     'updated_at' => now(),
@@ -37,18 +49,15 @@ class BankListImport implements ToCollection, WithHeadingRow
         }
     }
 
-    public function hasDuplicates()
-    {
+    public function hasDuplicates() {
         return !empty($this->duplicates);
     }
 
-    public function getDuplicateAcronyms()
-    {
+    public function getDuplicateEntries() {
         return $this->duplicates;
     }
 
-    public function getValidRows()
-    {
+    public function getValidRows() {
         return $this->validRows;
     }
 }
