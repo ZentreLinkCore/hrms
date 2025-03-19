@@ -90,11 +90,11 @@
                                                 <h4>Personal Information</h4>
                                                 <hr>
                                                 <div class="ms-1">
-                                                    <p class="text-muted fw-medium mb-2"><i class="bx bxs-user me-2"></i> Empid: {{ display.empid }}</p>
-                                                    <p class="text-muted fw-medium mb-2"><i class="bx bxs-user me-2"></i> Name: {{ display.fname }} {{ display.mname ? `${display.mname.charAt(0)}.` : '' }} {{ display.lname }}</p>
+                                                    <p class="text-muted fw-medium mb-2"><i class="bx bxs-user me-2"></i>Empid: {{ display.empid }}</p>
+                                                    <p class="text-muted fw-medium mb-2"><i class="bx bxs-user me-2"></i>Name: {{ display.fname }} {{ display.mname ? `${display.mname.charAt(0)}.` : '' }} {{ display.lname }}</p>
                                                     <p class="text-muted fw-medium mb-2"><i class="mdi mdi-email-outline me-2"></i>Email: {{ display.email || 'N/A'}}</p>
-                                                    <p class="text-muted fw-medium mb-2"><i class="mdi mdi-phone-in-talk-outline me-2"></i>Contact Number: {{ display.contact_number || 'N/A' }}</p>
-                                                    <p class="text-muted fw-medium" style="text-transform: capitalize;"><i class="me-2" :class="['mdi', 'mdi-circle',display.status_str+'-dot']"></i>{{ display.status_str }}</p>
+                                                    <p class="text-muted fw-medium mb-2"><i class="mdi mdi-phone-in-talk-outline me-2"></i>Contact #: {{ display.contact_number || 'N/A' }}</p>
+                                                    <p class="text-muted fw-medium" style="text-transform: capitalize;"><i class="me-2" :class="['mdi', 'mdi-circle',display.status_str+'-dot']"></i>status: {{ display.status_str }}</p>
                                                 </div>
                                             </div>
                                         </div>
