@@ -552,6 +552,15 @@ $margin-bottom: 15px;
             text-align: left;
         }
     }
+
+    .d-none-max-sm {
+        display: none !important;
+    }
+
+    .d-flex-column-sm {
+        display: flex;
+        flex-direction: row;
+    }
 }
 
 @media (min-width: 768px) {
@@ -568,6 +577,11 @@ $margin-bottom: 15px;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+    }
+
+    .d-flex-column-sm {
+        display: flex;
+        flex-direction: column;
     }
 }
 

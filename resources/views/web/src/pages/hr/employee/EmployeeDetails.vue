@@ -15,6 +15,7 @@
                                     <div class="status online"></div>
                                 </figure>
                                 <div>
+                                    <p class="text-muted fw-medium">{{ display.empid }}</p>
                                     <h5>{{ display.fname }} {{ display.mname ? `${display.mname.charAt(0)}.` : '' }} {{ display.lname }}</h5>                                        
                                     <span class="text-success badge rounded-pill border border-success">{{ display.position }}</span>
                                 </div>
@@ -24,25 +25,19 @@
                                     <li :class="{ 'active': currentTab === 'personal' }" @click="changeTab('personal')">              
                                         <a class="d-flex align-items-center" href="#">
                                             <span class="icon-md bx bxs-user"></span> 
-                                            <span class="d-none d-md-block ms-2">Personal Details</span>
+                                            <span class="d-none d-md-block ms-2">General Details</span>
                                         </a>
                                     </li>
                                     <li :class="{ 'active': currentTab === 'compensation' }" @click="changeTab('compensation')">
                                         <a href="#" class="d-flex align-items-center">
                                             <span class="icon-md bx bx-dollar-circle"></span> 
-                                            <span class="d-none d-md-block ms-2">Compensation</span>
-                                        </a>
-                                    </li>
-                                    <li :class="{ 'active': currentTab === 'benefits' }" @click="changeTab('benefits')">
-                                        <a href="#" class="d-flex align-items-center">
-                                            <span class="icon-md bx bx-gift"></span> 
-                                            <span class="d-none d-md-block ms-2">Benefits</span>
+                                            <span class="d-none d-md-block ms-2">Compensation and Benefits</span>
                                         </a>
                                     </li>
                                     <li :class="{ 'active': currentTab === 'attachment' }" @click="changeTab('attachment')">
                                         <a href="#" class="d-flex align-items-center">
-                                            <span class="icon-md bx bx-link-alt"></span>
-                                            <span class="d-none d-md-block ms-2">Attachment</span>
+                                            <span class="icon-md bx bx-envelope"></span>
+                                            <span class="d-none d-md-block ms-2">Documents</span>
                                         </a>
                                     </li>
                                 </ul>
@@ -54,7 +49,10 @@
                             <form class="form-horizontal">
                                 <fieldset class="fieldset">
                                     <div class="d-flex justify-content-between align-items-center">
-                                        <h5>Overview</h5>   
+                                        <div>
+                                            <h5>201 Record Overview</h5>                                        
+                                            <p class="text-secondary fs-12px">View and manage a list of 201 records, including key details and updates.</p>
+                                        </div>   
                                         <div>
                                             <a class="me-2" type="button">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-printer text-secondary icon-lg" data-darkreader-inline-stroke="" style="--darkreader-inline-stroke: currentColor;"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
@@ -75,126 +73,14 @@
                                             </div>
                                             <div class="card-body">
                                                 <div class="row">
-                                                    <div class="col-md-12 mb-3">
+                                                    <div class="col-md-12 mb-3" v-for="(row, index) in form_details.personal" :key="index">
+                                                        <h5 class="mb-2">{{ row.header }}</h5>
                                                         <div class="row">
-                                                            <div class="col-md-12">
-                                                                <h5 class="mb-2">Employment Type</h5>
-                                                                <div class="row">
-                                                                    <div class="col-md-3 mb-3">
-                                                                        <p class="text-muted fw-medium"><i class="bx bx-user me-2"></i>Employee Status:</p>
-                                                                        <span class="text-secondary text-capitalize">
-                                                                            <i :class="`bx bxs-circle me-2 ${edit.status == 1 ? 'text-success' : edit.status == 2 ? 'text-secondary' : 'text-danger' }`"></i>{{ edit.status_str ?? 'N/A' }}
-                                                                        </span>
-                                                                    </div>
-                                                                    <div class="col-md-3 mb-3">
-                                                                        <p class="text-muted fw-medium"><i class="bx bx-user me-2"></i>Account Type:</p>
-                                                                        <span class="text-secondary">{{ edit.access_type ?? 'N/A' }}</span>
-                                                                    </div>
-                                                                    <div class="col-md-3 mb-3">
-                                                                        <p class="text-muted fw-medium"><i class="bx bx-user me-2"></i>Account Restriction:</p>
-                                                                        <span class="text-secondary">Yes</span>
-                                                                    </div>
-                                                                    <div class="col-md-3 mb-3">
-                                                                        <p class="text-muted fw-medium"><i class="bx bx-user me-2"></i>Data Privacy Concent:</p>
-                                                                        <span class="text-secondary">Yes</span>
-                                                                    </div>
+                                                            <div :class="`${field.col} mb-md-2`" v-for="(field, index) in row.type" :key="index">
+                                                                <div class="text-muted fw-medium mb-max-2">
+                                                                    <div class="me-2"><i :class="`${field.icon} me-2`"></i>{{ field.label }}:</div>
+                                                                    <span :class="field.spanClass">{{ field.value ?? 'N/A' }}</span>
                                                                 </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-md-12 mb-3">
-                                                        <div class="row">
-                                                            <h5 class="mb-2">Personal Details</h5>
-                                                            <div class="col-md-3 mb-3">
-                                                                <p class="text-muted fw-medium"><i class="bx bx-user me-2"></i>Empid:</p>
-                                                                <span class="text-secondary">{{ edit.empid ?? 'N/A' }}</span>
-                                                            </div>
-                                                            <div class="col-md-3 mb-3">
-                                                                <p class="text-muted fw-medium"><i class="bx bx-user me-2"></i>Name:</p>
-                                                                <span class="text-secondary">{{ edit.fname }} {{ edit.mname ? `${edit.mname.charAt(0)}.` : '' }} {{ edit.lname }}</span>
-                                                            </div>
-                                                            <div class="col-md-3 mb-3">
-                                                                <p class="text-muted fw-medium"><i class="bx bx-user me-2"></i>Salutation:</p>
-                                                                <span class="text-secondary">{{ edit.salutation ?? 'N/A'}}</span>
-                                                            </div>  
-                                                            <div class="col-md-3 mb-3">
-                                                                <p class="text-muted fw-medium"><i class="bx bx-user me-2"></i>Nickname:</p>
-                                                                <span class="text-secondary">{{ edit.nickname ?? 'N/A'}}</span>
-                                                            </div>
-                                                            <div class="col-md-3 mb-3">
-                                                                <p class="text-muted fw-medium">
-                                                                    <i :class="`bx ${edit.gender === 'Male' ? 'bx-male-sign' :  edit.gender === 'Female' ? 'bx-female-sign' : 'bx-help-circle'} me-2`"></i>Gender:
-                                                                </p>
-                                                                <span class="text-secondary">{{ edit.gender ?? 'N/A' }}</span>
-                                                            </div>
-                                                            <div class="col-md-3 mb-3">
-                                                                <p class="text-muted fw-medium"><i class="mdi mdi-map-marker-outline me-2"></i>Birth Place:</p>
-                                                                <span class="text-secondary">{{ edit.birth_place ?? 'N/A' }}</span>
-                                                            </div>
-                                                            <div class="col-md-3 mb-3">
-                                                                <p class="text-muted fw-medium"><i class="mdi mdi-calendar-blank me-2"></i>Birthday:</p>
-                                                                <span class="text-secondary">{{ edit.bdate ?? 'N/A' }}</span>
-                                                            </div>
-                                                            <div class="col-md-3 mb-3">
-                                                                <p class="text-muted fw-medium"><i class="bx bx-user-plus me-2"></i>Age:</p>
-                                                                <span class="text-secondary">{{ computedAge }}</span>
-                                                            </div>
-                                                            <div class="col-md-3 mb-3">
-                                                                <p class="text-muted fw-medium"><i class="bx bx-unite me-2"></i>Civil Status:</p>
-                                                                <span class="text-secondary">{{ edit.civil_status ?? 'N/A' }}</span>
-                                                            </div>
-                                                            <div class="col-md-3 mb-3">
-                                                                <p class="text-muted fw-medium"><i class="bx bx-group me-2"></i>Dependents:</p>
-                                                                <span class="text-secondary">{{ edit.dependents ?? 'N/A' }}</span>
-                                                            </div>
-                                                            <div class="col-md-3 mb-3">
-                                                                <p class="text-muted fw-medium"><i class="bx bx-user me-2"></i>Spouse:</p>
-                                                                <span class="text-secondary">{{ edit.spouse ?? 'N/A' }}</span>
-                                                            </div>
-                                                            <div class="col-md-3 mb-3">
-                                                                <p class="text-muted fw-medium"><i class="bx bx-flag me-2"></i>Nationality:</p>
-                                                                <span class="text-secondary">{{ edit.nationality_name ?? 'N/A' }}</span>
-                                                            </div>
-                                                            <div class="col-md-3 mb-3">
-                                                                <p class="text-muted fw-medium"><i class="bx bx-group me-2"></i>Religion:</p>
-                                                                <span class="text-secondary">{{ edit.religion ?? 'N/A' }}</span>
-                                                            </div>
-                                                            <div class="col-md-3 mb-3">
-                                                                <p class="text-muted fw-medium"><i class="bx bx-plus-medical me-2"></i>Blood Type:</p>
-                                                                <span class="text-secondary">{{ edit.bloodtype ?? 'N/A' }}</span>
-                                                            </div>
-                                                            <div class="col-md-3 mb-3">
-                                                                <p class="text-muted fw-medium"><i class="bx bx-move-vertical me-2"></i>Height:</p>
-                                                                <span class="text-secondary">{{ edit.height ?? 'N/A' }}</span>
-                                                            </div>
-                                                            <div class="col-md-3 mb-3">
-                                                                <p class="text-muted fw-medium"><i class="mdi mdi-weight me-2"></i>Weight:</p>
-                                                                <span class="text-secondary">{{ edit.weight ?? 'N/A' }}</span>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-md-12 mb-3">
-                                                        <h5 class="mb-2">Contact Information</h5>
-                                                        <div class="row">
-                                                            <div class="col-md-12 mb-3">
-                                                                <p class="text-muted fw-medium"><i class="mdi mdi-map-marker-outline me-2"></i>Current Address:</p>
-                                                                <span class="text-secondary">{{ edit.address || 'N/A' }}</span>
-                                                            </div>
-                                                            <div class="col-md-6 mb-3">
-                                                                <p class="text-muted fw-medium"><i class="bx bx-envelope me-2"></i>Email:</p>
-                                                                <span class="text-secondary">{{ edit.email || 'N/A' }}</span>
-                                                            </div>
-                                                            <div class="col-md-6 mb-3">
-                                                                <p class="text-muted fw-medium"><i class="bx bx-phone me-2"></i>Contact #:</p>
-                                                                <span class="text-secondary">{{ edit.contact_number || 'N/A' }}</span>
-                                                            </div>
-                                                            <div class="col-md-6 mb-3">
-                                                                <p class="text-muted fw-medium"><i class="bx bx-user me-2"></i>Contact Person:</p>
-                                                                <span class="text-secondary">{{ edit.emergency_name || 'N/A' }}</span>
-                                                            </div>
-                                                            <div class="col-md-6 mb-3">
-                                                                <p class="text-muted fw-medium"><i class="bx bx-phone me-2"></i>Emergency Contact #:</p>
-                                                                <span class="text-secondary">{{ edit.emergency_number || 'N/A' }}</span>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -243,77 +129,20 @@
                                             </div>
                                             <div class="card-body">
                                                 <div class="row">
-                                                    <div class="col-md-12 mb-3">
+                                                    <div :class="`col-md-12 ${row.header === 'Job Information' ? 'mb-3' : ''}`" v-for="(row, index) in form_details.assignment" :key="index">
+                                                        <h5 class="mb-2">{{ row.header }}</h5>
                                                         <div class="row">
-                                                            <div class="col-md-12">
-                                                                <h5 class="mb-2">Job Information</h5>
-                                                                <div class="row">
-                                                                    <div class="col-md-3 mb-3">
-                                                                        <p class="text-muted fw-medium"><i class="bx bx-building me-2"></i>Classification:</p>
-                                                                        <span class="text-secondary text-capitalize">{{ edit.unit ?? 'N/A' }}</span>
-                                                                    </div>
-                                                                    <div class="col-md-3 mb-3">
-                                                                        <p class="text-muted fw-medium"><i class="bx bx-user me-2"></i>Position:</p>
-                                                                        <span class="text-secondary">{{ edit.position ?? 'N/A' }}</span>
-                                                                    </div>
-                                                                    <div class="col-md-3 mb-3">
-                                                                        <p class="text-muted fw-medium"><i class="bx bx-user me-2"></i>Head:</p>
-                                                                        <span class="text-secondary">{{ edit.head ?? 'N/A' }}</span>
-                                                                    </div>
-                                                                    <div class="col-md-3 mb-3">
-                                                                        <p class="text-muted fw-medium"><i class="bx bx-user me-2"></i>Employment Type:</p>
-                                                                        <span class="text-secondary">{{ edit.emptype ?? 'N/A' }}</span>
-                                                                    </div>
-                                                                    <div class="col-md-3 mb-3">
-                                                                        <p class="text-muted fw-medium"><i class="bx bx-user me-2"></i>Job Level:</p>
-                                                                        <span class="text-secondary text-capitalize">{{ edit.joblvltype ?? 'N/A' }}</span>
-                                                                    </div>
-                                                                    <div class="col-md-3 mb-3">
-                                                                        <p class="text-muted fw-medium"><i class="mdi mdi-sync me-2"></i>Work Shift:</p>
-                                                                        <span class="text-secondary">{{ edit.wshift ?? 'N/A' }}</span>
-                                                                    </div>
-                                                                    <div class="col-md-3 mb-3">
-                                                                        <p class="text-muted fw-medium"><i class="mdi mdi-account-sync-outline me-2"></i>Labor Type:</p>
-                                                                        <span class="text-secondary">{{ edit.labortype ?? 'N/A' }}</span>
-                                                                    </div>
-                                                                    <div class="col-md-3 mb-3">
-                                                                        <p class="text-muted fw-medium"><i class="bx bx-user me-2"></i>Shift Type:</p>
-                                                                        <span class="text-secondary">{{ edit.wshifttype ?? 'N/A' }}</span>
-                                                                    </div>
-                                                                    <div class="col-md-3 mb-3">
-                                                                        <p class="text-muted fw-medium"><i class="mdi mdi-calendar-blank me-2"></i>Hire Date:</p>
-                                                                        <span class="text-secondary">{{ edit.hire_date ?? 'N/A' }}</span>
-                                                                    </div>
-                                                                    <div class="col-md-3 mb-3">
-                                                                        <p class="text-muted fw-medium"><i class="mdi mdi-calendar-blank me-2"></i>Regularization Date:</p>
-                                                                        <span class="text-secondary">{{ edit.regular_date ?? 'N/A' }}</span>
-                                                                    </div>
-                                                                    <div class="col-md-3 mb-3" v-if="edit.status == 3">
-                                                                        <p class="text-muted fw-medium"><i class="mdi mdi-calendar-blank me-2"></i>Separation Date:</p>
-                                                                        <span class="text-secondary">{{ edit.separation_date ?? 'N/A' }}</span>
-                                                                    </div>
+                                                            <div :class="`${field.col} mb-md-2`" v-for="(field, index) in row.type" :key="index">
+                                                                <div class="text-muted fw-medium mb-max-2">
+                                                                    <div class="me-2"><i :class="`${field.icon} me-2`"></i>{{ field.label }}:</div>
+                                                                    <span :class="field.spanClass">{{ field.value ?? 'N/A' }}</span>
                                                                 </div>
                                                             </div>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-md-12">
-                                                        <h5 class="mb-2">Company Location</h5>
-                                                        <div class="row">
-                                                            <div class="col-md-6 mb-3">
-                                                                <p class="text-muted fw-medium"><i class="mdi mdi-map-marker-outline me-2"></i>Company:</p>
-                                                                <span class="text-secondary">{{ edit.site_info?.name ?? 'N/A'}}</span>
-                                                            </div>
-                                                            <div class="col-md-6 mb-3">
-                                                                <p class="text-muted fw-medium"><i class="mdi mdi-map-marker-outline me-2"></i>Region:</p>
-                                                                <span class="text-secondary">{{ edit.site_info?.regDesc ?? 'N/A' }}</span>
-                                                            </div>
-                                                            <div class="col-md-6 mb-max-3">
-                                                                <p class="text-muted fw-medium"><i class="mdi mdi-map-marker-outline me-2"></i>Province:</p>
-                                                                <span class="text-secondary">{{ edit.site_info?.provDesc ?? 'N/A' }}</span>
-                                                            </div>
-                                                            <div class="col-md-6">
-                                                                <p class="text-muted fw-medium"><i class="mdi mdi-map-marker-outline me-2"></i>City/Municipality:</p>
-                                                                <span class="text-secondary">{{ edit.site_info?.citymunDesc ?? 'N/A' }}</span>
+                                                            <div class="col-md-3 mb-md-2" v-if="edit.status == 3 && row.header === 'Job Information'">
+                                                                <div class="text-muted fw-medium mb-max-2">
+                                                                    <div class="me-2"><i class="mdi mdi-calendar-blank me-2 me-2"></i>Separation Date:</div>
+                                                                    <span class="text-secondary">{{ edit.separation_date ?? 'N/A' }}</span>
+                                                                </div>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -462,6 +291,7 @@ const permanent_address = [
     { class: 'col-md-4', name: 'Postal Code', model: 'per_code', label: 'Postal Code', placeholder: 'Enter Postal Code', requiredMessage: 'Postal Code is required' },
 ];
 
+const form_details = ref([]);
 async function fetchEmployeeDetails(pages = {}){
     if(route.query.empid == 'softdev'){
         router.push({ name: 'hr_employees' });
@@ -500,6 +330,79 @@ async function fetchEmployeeDetails(pages = {}){
         };
         options.value = res.data.options;
         isSpinner.value = false;
+
+        const name = res.data.employee.fname+' '+(res.data.employee.mname ? res.data.employee.mname.charAt(0)+'.' : '')+' '+res.data.employee.lname;
+        const gender = res.data.employee.gender === 'Male' ? 'bx bx-male-sign' : res.data.employee.gender === 'Female' ? 'bx bx-female-sign' : 'bx bx-help-circle';
+
+        form_details.value.personal = [
+            {
+                header: 'Employment Type',
+                type: [
+                    { 'label': 'Employee Status', 'col': 'col-md-3', 'value': res.data.employee.status_str, 'icon': 'bx bx-user', 'spanClass': 'text-secondary text-capitalize' }, 
+                    { 'label': 'Account Type', 'col': 'col-md-3', 'value': res.data.employee.access_type, 'icon': 'bx bx-user', 'spanClass': 'text-secondary' }, 
+                    { 'label': 'Account Restriction', 'col': 'col-md-3', 'value': 'Yes', 'icon': 'bx bx-user', 'spanClass': 'text-secondary' }, 
+                    { 'label': 'Data Privacy Concent', 'col': 'col-md-3', 'value': 'Yes', 'icon': 'bx bx-user', 'spanClass': 'text-secondary'}
+                ],
+            },
+            {
+                header: 'Personal Details',
+                type: [
+                    {'label': 'Empid', 'col': 'col-md-3', 'value': res.data.employee.empid, 'icon': 'bx bx-user', 'spanClass': 'text-secondary'},
+                    {'label': 'Name', 'col': 'col-md-3', 'value': name, 'icon': 'bx bx-user', 'spanClass': 'text-secondary'},
+                    {'label': 'Salutation', 'col': 'col-md-3', 'value': res.data.employee.salutation, 'icon': 'bx bx-user', 'spanClass': 'text-secondary'},
+                    {'label': 'Nickname', 'col': 'col-md-3', 'value': res.data.employee.nickname, 'icon': 'bx bx-user', 'spanClass': 'text-secondary'},
+                    {'label': 'Gender', 'col': 'col-md-3', 'value': res.data.employee.gender, 'icon': gender, 'spanClass': 'text-secondary'},
+                    {'label': 'Birth Place', 'col': 'col-md-3', 'value': res.data.employee.birth_place, 'icon': 'mdi mdi-map-marker-outline', 'spanClass': 'text-secondary'},
+                    {'label': 'Birthday', 'col': 'col-md-3', 'value': res.data.employee.bdate, 'icon': 'mdi mdi-calendar-blank', 'spanClass': 'text-secondary'},
+                    {'label': 'Age', 'col': 'col-md-3', 'value': computedAge.value, 'icon': 'bx bx-user-plus', 'spanClass': 'text-secondary'},
+                    {'label': 'Civil Status', 'col': 'col-md-3', 'value': res.data.employee.civil_status, 'icon': 'bx bx-unite', 'spanClass': 'text-secondary'},
+                    {'label': 'Dependents', 'col': 'col-md-3', 'value': res.data.employee.dependents, 'icon': 'bx bx-group', 'spanClass': 'text-secondary'},
+                    {'label': 'Spouse', 'col': 'col-md-3', 'value': res.data.employee.spouse, 'icon': 'bx bx-user', 'spanClass': 'text-secondary'},
+                    {'label': 'Nationality', 'col': 'col-md-3', 'value': res.data.employee.nationality_name, 'icon': 'bx bx-flag', 'spanClass': 'text-secondary'},
+                    {'label': 'Religion', 'col': 'col-md-3', 'value': res.data.employee.religion, 'icon': 'bx bx-group', 'spanClass': 'text-secondary'},
+                    {'label': 'Blood Type', 'col': 'col-md-3', 'value': res.data.employee.bloodtype, 'icon': 'bx bx-plus-medical', 'spanClass': 'text-secondary'},
+                    {'label': 'Height', 'col': 'col-md-3', 'value': res.data.employee.height, 'icon': 'bx bx-move-vertical', 'spanClass': 'text-secondary'},
+                    {'label': 'Weight', 'col': 'col-md-3', 'value': res.data.employee.weight, 'icon': 'mdi mdi-weight', 'spanClass': 'text-secondary'},
+                ],
+            },
+            {
+                header: 'Contact Information',
+                type: [
+                    {'label': 'Current Address', 'col': 'col-md-12', 'value': res.data.employee.address, 'icon': 'mdi mdi-map-marker-outline', 'spanClass': 'text-secondary'},
+                    {'label': 'Email', 'col': 'col-md-6', 'value': res.data.employee.email, 'icon': 'bx bx-envelope', 'spanClass': 'text-secondary'},
+                    {'label': 'Contact #', 'col': 'col-md-6', 'value': res.data.employee.contact_number, 'icon': 'bx bx-phone', 'spanClass': 'text-secondary'},
+                    {'label': 'Contact Person', 'col': 'col-md-6', 'value': res.data.employee.emergency_name, 'icon': 'bx bx-user', 'spanClass': 'text-secondary'},
+                    {'label': 'Emergency Contact #', 'col': 'col-md-6', 'value': res.data.employee.emergency_number, 'icon': 'bx bx-phone', 'spanClass': 'text-secondary'},
+                ],
+            },
+        ];
+
+        form_details.value.assignment = [
+            {
+                header: 'Job Information',
+                type: [
+                    {'label': 'Classification', 'col': 'col-md-3', 'value': res.data.employee.unit, 'icon': 'bx bx-building', 'spanClass': 'text-secondary'},
+                    {'label': 'Position', 'col': 'col-md-3', 'value': res.data.employee.position, 'icon': 'bx bx-user', 'spanClass': 'text-secondary'},
+                    {'label': 'Head', 'col': 'col-md-3', 'value': res.data.employee.head, 'icon': 'bx bx-user', 'spanClass': 'text-secondary'},
+                    {'label': 'Employment Type', 'col': 'col-md-3', 'value': res.data.employee.emptype, 'icon': 'bx bx-user', 'spanClass': 'text-secondary'},
+                    {'label': 'Job Level', 'col': 'col-md-3', 'value': res.data.employee.joblvltype, 'icon': 'bx bx-user', 'spanClass': 'text-secondary'},
+                    {'label': 'Work Shift', 'col': 'col-md-3', 'value': res.data.employee.wshift, 'icon': 'mdi mdi-sync', 'spanClass': 'text-secondary'},
+                    {'label': 'Labor Type', 'col': 'col-md-3', 'value': res.data.employee.labortype, 'icon': 'bx bx-user', 'spanClass': 'text-secondary'},
+                    {'label': 'Shift Type', 'col': 'col-md-3', 'value': res.data.employee.wshifttype, 'icon': 'bx bx-user', 'spanClass': 'text-secondary'},
+                    {'label': 'Hire Date', 'col': 'col-md-3', 'value': res.data.employee.hire_date, 'icon': 'mdi mdi-calendar-blank', 'spanClass': 'text-secondary'},
+                    {'label': 'Regularization Date', 'col': 'col-md-3', 'value': res.data.employee.regular_date, 'icon': 'mdi mdi-calendar-blank', 'spanClass': 'text-secondary'},
+                ],
+            },
+            {
+                header: 'Company Location',
+                type: [
+                    {'label': 'Company', 'col': 'col-md-6', 'value': res.data.employee.site_info?.name, 'icon': 'mdi mdi-map-marker-outline', 'spanClass': 'text-secondary'},
+                    {'label': 'Region', 'col': 'col-md-6', 'value': res.data.employee.site_info?.regDesc, 'icon': 'mdi mdi-map-marker-outline', 'spanClass': 'text-secondary'},
+                    {'label': 'Province', 'col': 'col-md-6', 'value': res.data.employee.site_info?.provDesc, 'icon': 'mdi mdi-map-marker-outline', 'spanClass': 'text-secondary'},
+                    {'label': 'City/Municipality', 'col': 'col-md-6', 'value': res.data.employee.site_info?.citymunDesc, 'icon': 'mdi mdi-map-marker-outline', 'spanClass': 'text-secondary'},
+                ],
+            },
+        ];
 
     }, function(error){
         if(error.status === 404){
