@@ -27,18 +27,6 @@
                                             <span class="d-none d-md-block ms-2">Personal Details</span>
                                         </a>
                                     </li>
-                                    <li :class="{ 'active': currentTab === 'id_numbers' }" @click="changeTab('id_numbers')">
-                                        <a href="#" class="d-flex align-items-center">
-                                            <span class="icon-md bx bxs-id-card"></span>
-                                            <span class="d-none d-md-block ms-2">ID Numbers</span>
-                                        </a>
-                                    </li>
-                                    <li :class="{ 'active': currentTab === 'assignment' }" @click="changeTab('assignment')">
-                                        <a href="#" class="d-flex align-items-center">
-                                            <span class="icon-md bx bx-group"></span> 
-                                            <span class="d-none d-md-block ms-2">Assignment</span>
-                                        </a>
-                                    </li>
                                     <li :class="{ 'active': currentTab === 'compensation' }" @click="changeTab('compensation')">
                                         <a href="#" class="d-flex align-items-center">
                                             <span class="icon-md bx bx-dollar-circle"></span> 
@@ -63,178 +51,345 @@
                         </div>
                         <div class="content-panel">
                             <!-- <Spinner :isVisible="isLoading"/> -->
-                            <div v-if="currentTab === 'personal'">
-                                <form class="form-horizontal" v-if="isDisabled.personal">
-                                    <fieldset class="fieldset">
-                                        <div class="d-flex justify-content-between align-items-center">
-                                            <h5>General Details</h5>   
-                                            <div class="dropdown">
-                                                <a type="button" id="dropdownMenuButton4" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                                    <i class="icon-lg text-secondary pb-3px mdi mdi-dots-vertical"></i>
-                                                </a>
-                                                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton4">
-                                                    <a class="dropdown-item d-flex align-items-center" href="#" @click="toggleEdit('personal')">
-                                                        <i class="icon-sm me-2 mdi mdi-pencil-outline"></i> 
-                                                        <span>Edit</span>
+                            <form class="form-horizontal">
+                                <fieldset class="fieldset">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <h5>Overview</h5>   
+                                        <div>
+                                            <a class="me-2" type="button">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-printer text-secondary icon-lg" data-darkreader-inline-stroke="" style="--darkreader-inline-stroke: currentColor;"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+                                            </a>
+                                        </div>
+                                    </div>
+                                    <hr>
+                                    <div class="form-group" v-if="currentTab === 'personal'">
+                                        <div class="card mb-3">
+                                            <div class="card-header">
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <h4>Personal Information</h4>
+                                                    <a href="#">
+                                                        <i class='icon-sm bx bx-edit-alt'></i>
+                                                        Edit
                                                     </a>
-                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;">
-                                                        <i class="icon-sm me-2 mdi mdi-printer-outline"></i>
-                                                        <span>Print</span>
+                                                </div>
+                                            </div>
+                                            <div class="card-body">
+                                                <div class="row">
+                                                    <div class="col-md-12 mb-3">
+                                                        <div class="row">
+                                                            <div class="col-md-12">
+                                                                <h5 class="mb-2">Employment Type</h5>
+                                                                <div class="row">
+                                                                    <div class="col-md-3 mb-3">
+                                                                        <p class="text-muted fw-medium"><i class="bx bx-user me-2"></i>Employee Status:</p>
+                                                                        <span class="text-secondary text-capitalize">
+                                                                            <i :class="`bx bxs-circle me-2 ${edit.status == 1 ? 'text-success' : edit.status == 2 ? 'text-secondary' : 'text-danger' }`"></i>{{ edit.status_str ?? 'N/A' }}
+                                                                        </span>
+                                                                    </div>
+                                                                    <div class="col-md-3 mb-3">
+                                                                        <p class="text-muted fw-medium"><i class="bx bx-user me-2"></i>Account Type:</p>
+                                                                        <span class="text-secondary">{{ edit.access_type ?? 'N/A' }}</span>
+                                                                    </div>
+                                                                    <div class="col-md-3 mb-3">
+                                                                        <p class="text-muted fw-medium"><i class="bx bx-user me-2"></i>Account Restriction:</p>
+                                                                        <span class="text-secondary">Yes</span>
+                                                                    </div>
+                                                                    <div class="col-md-3 mb-3">
+                                                                        <p class="text-muted fw-medium"><i class="bx bx-user me-2"></i>Data Privacy Concent:</p>
+                                                                        <span class="text-secondary">Yes</span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-12 mb-3">
+                                                        <div class="row">
+                                                            <h5 class="mb-2">Personal Details</h5>
+                                                            <div class="col-md-3 mb-3">
+                                                                <p class="text-muted fw-medium"><i class="bx bx-user me-2"></i>Empid:</p>
+                                                                <span class="text-secondary">{{ edit.empid ?? 'N/A' }}</span>
+                                                            </div>
+                                                            <div class="col-md-3 mb-3">
+                                                                <p class="text-muted fw-medium"><i class="bx bx-user me-2"></i>Name:</p>
+                                                                <span class="text-secondary">{{ edit.fname }} {{ edit.mname ? `${edit.mname.charAt(0)}.` : '' }} {{ edit.lname }}</span>
+                                                            </div>
+                                                            <div class="col-md-3 mb-3">
+                                                                <p class="text-muted fw-medium"><i class="bx bx-user me-2"></i>Salutation:</p>
+                                                                <span class="text-secondary">{{ edit.salutation ?? 'N/A'}}</span>
+                                                            </div>  
+                                                            <div class="col-md-3 mb-3">
+                                                                <p class="text-muted fw-medium"><i class="bx bx-user me-2"></i>Nickname:</p>
+                                                                <span class="text-secondary">{{ edit.nickname ?? 'N/A'}}</span>
+                                                            </div>
+                                                            <div class="col-md-3 mb-3">
+                                                                <p class="text-muted fw-medium">
+                                                                    <i :class="`bx ${edit.gender === 'Male' ? 'bx-male-sign' :  edit.gender === 'Female' ? 'bx-female-sign' : 'bx-help-circle'} me-2`"></i>Gender:
+                                                                </p>
+                                                                <span class="text-secondary">{{ edit.gender ?? 'N/A' }}</span>
+                                                            </div>
+                                                            <div class="col-md-3 mb-3">
+                                                                <p class="text-muted fw-medium"><i class="mdi mdi-map-marker-outline me-2"></i>Birth Place:</p>
+                                                                <span class="text-secondary">{{ edit.birth_place ?? 'N/A' }}</span>
+                                                            </div>
+                                                            <div class="col-md-3 mb-3">
+                                                                <p class="text-muted fw-medium"><i class="mdi mdi-calendar-blank me-2"></i>Birthday:</p>
+                                                                <span class="text-secondary">{{ edit.bdate ?? 'N/A' }}</span>
+                                                            </div>
+                                                            <div class="col-md-3 mb-3">
+                                                                <p class="text-muted fw-medium"><i class="bx bx-user-plus me-2"></i>Age:</p>
+                                                                <span class="text-secondary">{{ computedAge }}</span>
+                                                            </div>
+                                                            <div class="col-md-3 mb-3">
+                                                                <p class="text-muted fw-medium"><i class="bx bx-unite me-2"></i>Civil Status:</p>
+                                                                <span class="text-secondary">{{ edit.civil_status ?? 'N/A' }}</span>
+                                                            </div>
+                                                            <div class="col-md-3 mb-3">
+                                                                <p class="text-muted fw-medium"><i class="bx bx-group me-2"></i>Dependents:</p>
+                                                                <span class="text-secondary">{{ edit.dependents ?? 'N/A' }}</span>
+                                                            </div>
+                                                            <div class="col-md-3 mb-3">
+                                                                <p class="text-muted fw-medium"><i class="bx bx-user me-2"></i>Spouse:</p>
+                                                                <span class="text-secondary">{{ edit.spouse ?? 'N/A' }}</span>
+                                                            </div>
+                                                            <div class="col-md-3 mb-3">
+                                                                <p class="text-muted fw-medium"><i class="bx bx-flag me-2"></i>Nationality:</p>
+                                                                <span class="text-secondary">{{ edit.nationality_name ?? 'N/A' }}</span>
+                                                            </div>
+                                                            <div class="col-md-3 mb-3">
+                                                                <p class="text-muted fw-medium"><i class="bx bx-group me-2"></i>Religion:</p>
+                                                                <span class="text-secondary">{{ edit.religion ?? 'N/A' }}</span>
+                                                            </div>
+                                                            <div class="col-md-3 mb-3">
+                                                                <p class="text-muted fw-medium"><i class="bx bx-plus-medical me-2"></i>Blood Type:</p>
+                                                                <span class="text-secondary">{{ edit.bloodtype ?? 'N/A' }}</span>
+                                                            </div>
+                                                            <div class="col-md-3 mb-3">
+                                                                <p class="text-muted fw-medium"><i class="bx bx-move-vertical me-2"></i>Height:</p>
+                                                                <span class="text-secondary">{{ edit.height ?? 'N/A' }}</span>
+                                                            </div>
+                                                            <div class="col-md-3 mb-3">
+                                                                <p class="text-muted fw-medium"><i class="mdi mdi-weight me-2"></i>Weight:</p>
+                                                                <span class="text-secondary">{{ edit.weight ?? 'N/A' }}</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-12 mb-3">
+                                                        <h5 class="mb-2">Contact Information</h5>
+                                                        <div class="row">
+                                                            <div class="col-md-12 mb-3">
+                                                                <p class="text-muted fw-medium"><i class="mdi mdi-map-marker-outline me-2"></i>Current Address:</p>
+                                                                <span class="text-secondary">{{ edit.address || 'N/A' }}</span>
+                                                            </div>
+                                                            <div class="col-md-6 mb-3">
+                                                                <p class="text-muted fw-medium"><i class="bx bx-envelope me-2"></i>Email:</p>
+                                                                <span class="text-secondary">{{ edit.email || 'N/A' }}</span>
+                                                            </div>
+                                                            <div class="col-md-6 mb-3">
+                                                                <p class="text-muted fw-medium"><i class="bx bx-phone me-2"></i>Contact #:</p>
+                                                                <span class="text-secondary">{{ edit.contact_number || 'N/A' }}</span>
+                                                            </div>
+                                                            <div class="col-md-6 mb-3">
+                                                                <p class="text-muted fw-medium"><i class="bx bx-user me-2"></i>Contact Person:</p>
+                                                                <span class="text-secondary">{{ edit.emergency_name || 'N/A' }}</span>
+                                                            </div>
+                                                            <div class="col-md-6 mb-3">
+                                                                <p class="text-muted fw-medium"><i class="bx bx-phone me-2"></i>Emergency Contact #:</p>
+                                                                <span class="text-secondary">{{ edit.emergency_number || 'N/A' }}</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-12">
+                                                        <h5 class="mb-2">ID Numbers</h5>
+                                                        <div class="row">
+                                                            <div class="col-md-6 mb-3">
+                                                                <p class="text-muted fw-medium"><i class="bx bx-id-card me-2"></i>TIN: <span class="text-secondary">{{ edit.tin_no ?? 'N/A' }}</span></p>
+                                                                <p class="text-muted fw-medium"><i class="mdi mdi-calendar-blank me-2"></i>Member Since: <span class="text-secondary">{{ edit.tin_date ?? 'N/A' }}</span></p>
+                                                            </div>
+                                                            <div class="col-md-6 mb-3">
+                                                                <p class="text-muted fw-medium"><i class="bx bx-id-card me-2"></i>SSS: <span class="text-secondary">{{ edit.sss_no ?? 'N/A' }}</span></p>
+                                                                <p class="text-muted fw-medium"><i class="mdi mdi-calendar-blank me-2"></i>Member Since: <span class="text-secondary">{{ edit.sss_date ?? 'N/A' }}</span></p>
+                                                            </div>
+                                                            <div class="col-md-6 mb-3">
+                                                                <p class="text-muted fw-medium"><i class="bx bx-id-card me-2"></i>PAG-IBIG: <span class="text-secondary">{{ edit.hdmf_no ?? 'N/A' }}</span></p>
+                                                                <p class="text-muted fw-medium"><i class="mdi mdi-calendar-blank me-2"></i>Member Since: <span class="text-secondary">{{ edit.pag_ibig_date ?? 'N/A' }}</span></p>
+                                                            </div>
+                                                            <div class="col-md-6 mb-3">
+                                                                <p class="text-muted fw-medium"><i class="bx bx-id-card me-2"></i>Philhealth: <span class="text-secondary">{{ edit.philhealth_no ?? 'N/A' }}</span></p>
+                                                                <p class="text-muted fw-medium"><i class="mdi mdi-calendar-blank me-2"></i>Member Since: <span class="text-secondary">{{ edit.philhealth_date ?? 'N/A' }}</span></p>
+                                                            </div>
+                                                            <div class="col-md-6 mb-max-3">
+                                                                <p class="text-muted fw-medium"><i class="bx bx-id-card me-2"></i>PRC License: <span class="text-secondary">{{ edit.prc_licence ?? 'N/A' }}</span></p>
+                                                                <p class="text-muted fw-medium"><i class="bx bx-id-card me-2"></i>Driver's License: <span class="text-secondary">{{ edit.driver_licence ?? 'N/A' }}</span></p>
+                                                                <p class="text-muted fw-medium"><i class="bx bx-id-card me-2"></i>Passport Number.: <span class="text-secondary">{{ edit.passport ?? 'N/A' }}</span></p>
+                                                            </div>
+                                                            <div class="col-md-6">
+                                                                <p class="text-muted fw-medium"><i class="bx bxs-bank me-2"></i>Bank: <span class="text-secondary">{{ edit.banktype ?? 'N/A' }}</span></p>
+                                                                <p class="text-muted fw-medium"><i class="bx bx-id-card me-2"></i>Bank Account No.: <span class="text-secondary">{{ edit.bank_acc_no ?? 'N/A' }}</span></p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="card mb-3">
+                                            <div class="card-header">
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <h4>Assignment</h4>
+                                                    <a href="#">
+                                                        <i class='icon-sm bx bx-edit-alt'></i>
+                                                        Edit
                                                     </a>
                                                 </div>
                                             </div>
-                                        </div>
-                                        <hr>
-                                        <div class="form-group">
-                                            <div class="card p-3">
-                                                <h4>Personal Information</h4>
-                                                <hr>
-                                                <div class="ms-1">
-                                                    <p class="text-muted fw-medium mb-2"><i class="bx bxs-user me-2"></i>Empid: {{ display.empid }}</p>
-                                                    <p class="text-muted fw-medium mb-2"><i class="bx bxs-user me-2"></i>Name: {{ display.fname }} {{ display.mname ? `${display.mname.charAt(0)}.` : '' }} {{ display.lname }}</p>
-                                                    <p class="text-muted fw-medium mb-2"><i class="mdi mdi-email-outline me-2"></i>Email: {{ display.email || 'N/A'}}</p>
-                                                    <p class="text-muted fw-medium mb-2"><i class="mdi mdi-phone-in-talk-outline me-2"></i>Contact #: {{ display.contact_number || 'N/A' }}</p>
-                                                    <p class="text-muted fw-medium" style="text-transform: capitalize;"><i class="me-2" :class="['mdi', 'mdi-circle',display.status_str+'-dot']"></i>status: {{ display.status_str }}</p>
+                                            <div class="card-body">
+                                                <div class="row">
+                                                    <div class="col-md-12 mb-3">
+                                                        <div class="row">
+                                                            <div class="col-md-12">
+                                                                <h5 class="mb-2">Job Information</h5>
+                                                                <div class="row">
+                                                                    <div class="col-md-3 mb-3">
+                                                                        <p class="text-muted fw-medium"><i class="bx bx-building me-2"></i>Classification:</p>
+                                                                        <span class="text-secondary text-capitalize">{{ edit.unit ?? 'N/A' }}</span>
+                                                                    </div>
+                                                                    <div class="col-md-3 mb-3">
+                                                                        <p class="text-muted fw-medium"><i class="bx bx-user me-2"></i>Position:</p>
+                                                                        <span class="text-secondary">{{ edit.position ?? 'N/A' }}</span>
+                                                                    </div>
+                                                                    <div class="col-md-3 mb-3">
+                                                                        <p class="text-muted fw-medium"><i class="bx bx-user me-2"></i>Head:</p>
+                                                                        <span class="text-secondary">{{ edit.head ?? 'N/A' }}</span>
+                                                                    </div>
+                                                                    <div class="col-md-3 mb-3">
+                                                                        <p class="text-muted fw-medium"><i class="bx bx-user me-2"></i>Employment Type:</p>
+                                                                        <span class="text-secondary">{{ edit.emptype ?? 'N/A' }}</span>
+                                                                    </div>
+                                                                    <div class="col-md-3 mb-3">
+                                                                        <p class="text-muted fw-medium"><i class="bx bx-user me-2"></i>Job Level:</p>
+                                                                        <span class="text-secondary text-capitalize">{{ edit.joblvltype ?? 'N/A' }}</span>
+                                                                    </div>
+                                                                    <div class="col-md-3 mb-3">
+                                                                        <p class="text-muted fw-medium"><i class="mdi mdi-sync me-2"></i>Work Shift:</p>
+                                                                        <span class="text-secondary">{{ edit.wshift ?? 'N/A' }}</span>
+                                                                    </div>
+                                                                    <div class="col-md-3 mb-3">
+                                                                        <p class="text-muted fw-medium"><i class="mdi mdi-account-sync-outline me-2"></i>Labor Type:</p>
+                                                                        <span class="text-secondary">{{ edit.labortype ?? 'N/A' }}</span>
+                                                                    </div>
+                                                                    <div class="col-md-3 mb-3">
+                                                                        <p class="text-muted fw-medium"><i class="bx bx-user me-2"></i>Shift Type:</p>
+                                                                        <span class="text-secondary">{{ edit.wshifttype ?? 'N/A' }}</span>
+                                                                    </div>
+                                                                    <div class="col-md-3 mb-3">
+                                                                        <p class="text-muted fw-medium"><i class="mdi mdi-calendar-blank me-2"></i>Hire Date:</p>
+                                                                        <span class="text-secondary">{{ edit.hire_date ?? 'N/A' }}</span>
+                                                                    </div>
+                                                                    <div class="col-md-3 mb-3">
+                                                                        <p class="text-muted fw-medium"><i class="mdi mdi-calendar-blank me-2"></i>Regularization Date:</p>
+                                                                        <span class="text-secondary">{{ edit.regular_date ?? 'N/A' }}</span>
+                                                                    </div>
+                                                                    <div class="col-md-3 mb-3" v-if="edit.status == 3">
+                                                                        <p class="text-muted fw-medium"><i class="mdi mdi-calendar-blank me-2"></i>Separation Date:</p>
+                                                                        <span class="text-secondary">{{ edit.separation_date ?? 'N/A' }}</span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-12">
+                                                        <h5 class="mb-2">Company Location</h5>
+                                                        <div class="row">
+                                                            <div class="col-md-6 mb-3">
+                                                                <p class="text-muted fw-medium"><i class="mdi mdi-map-marker-outline me-2"></i>Company:</p>
+                                                                <span class="text-secondary">{{ edit.site_info?.name ?? 'N/A'}}</span>
+                                                            </div>
+                                                            <div class="col-md-6 mb-3">
+                                                                <p class="text-muted fw-medium"><i class="mdi mdi-map-marker-outline me-2"></i>Region:</p>
+                                                                <span class="text-secondary">{{ edit.site_info?.regDesc ?? 'N/A' }}</span>
+                                                            </div>
+                                                            <div class="col-md-6 mb-max-3">
+                                                                <p class="text-muted fw-medium"><i class="mdi mdi-map-marker-outline me-2"></i>Province:</p>
+                                                                <span class="text-secondary">{{ edit.site_info?.provDesc ?? 'N/A' }}</span>
+                                                            </div>
+                                                            <div class="col-md-6">
+                                                                <p class="text-muted fw-medium"><i class="mdi mdi-map-marker-outline me-2"></i>City/Municipality:</p>
+                                                                <span class="text-secondary">{{ edit.site_info?.citymunDesc ?? 'N/A' }}</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
-                                    </fieldset>
-                                </form>
-                                <form class="form-horizontal" v-else>
-                                    <fieldset class="fieldset">
-                                        <div class="d-flex justify-content-between align-items-center">
-                                            <div>
-                                                <h5>General Details</h5>                                        
-                                                <p class="text-secondary fs-12px">Update your photo & personal details here</p>
-                                            </div>
-                                            <div>
-                                                <button type="button" class="btn btn-light btn-xs me-1" @click.prevent="isDisabled.personal = true">Cancel</button>
-                                                <button type="button" class="btn btn-primary btn-xs">Update</button>
-                                            </div>
-                                        </div>
-                                        <hr>
-                                        <div class="form-group">
-                                            <div class="row gx-5">
-                                            </div>
-                                        </div>
-                                    </fieldset>
-                                </form>
-                            </div>
-                            <div v-if="currentTab === 'id_numbers'">
-                                <form class="form-horizontal">
-                                    <fieldset class="fieldset">
-                                        <div class="d-flex justify-content-between align-items-baseline">
-                                            <h5>ID Numbers</h5>
-                                            <div class="dropdown">
-                                                <a type="button" id="dropdownMenuButton4" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                                    <i class="icon-lg text-secondary pb-3px mdi mdi-dots-vertical"></i>
-                                                </a>
-                                                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton4">
-                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><i class="icon-sm me-2 mdi mdi-pencil-outline"></i> <span class="">Edit</span></a>
-                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><i class="icon-sm me-2 mdi mdi-printer-outline"></i> <span class="">Print</span></a>
+                                    </div>
+                                    <div class="form-group" v-if="currentTab === 'compensation'">
+                                        <div class="card mb-3">
+                                            <div class="card-header">
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <h4>Compensation</h4>
+                                                    <a href="#">
+                                                        <i class='icon-sm bx bx-edit-alt'></i>
+                                                        Edit
+                                                    </a>
                                                 </div>
                                             </div>
-                                        </div>
-                                        <hr>
-                                        <div class="form-group">
-                                            <div class="row gx-5">
+                                            <div class="card-body">
+                                                
                                             </div>
                                         </div>
-                                    </fieldset>
-                                </form>
-                            </div>
-                            <div v-if="currentTab === 'assignment'">
-                                <form class="form-horizontal">
-                                    <fieldset class="fieldset">
-                                        <div class="d-flex justify-content-between align-items-baseline">
-                                            <h5>Assignment</h5>
-                                            <div class="dropdown">
-                                                <a type="button" id="dropdownMenuButton4" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                                    <i class="icon-lg text-secondary pb-3px mdi mdi-dots-vertical"></i>
-                                                </a>
-                                                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton4">
-                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><i class="icon-sm me-2 mdi mdi-pencil-outline"></i> <span class="">Edit</span></a>
-                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><i class="icon-sm me-2 mdi mdi-printer-outline"></i> <span class="">Print</span></a>
+                                    </div>
+                                    <div class="form-group" v-if="currentTab === 'benefits'">
+                                        <div class="card mb-3">
+                                            <div class="card-header">
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <h4>Benefits</h4>
+                                                    <a href="#">
+                                                        <i class='icon-sm bx bx-edit-alt'></i>
+                                                        Edit
+                                                    </a>
                                                 </div>
                                             </div>
-                                        </div>
-                                        <hr>
-                                        <div class="form-group">
-                                            <div class="row gx-5">
+                                            <div class="card-body">
+                                                
                                             </div>
                                         </div>
-                                    </fieldset>
-                                </form>
-                            </div>
-                            <div v-if="currentTab === 'compensation'">
-                                <form class="form-horizontal">
-                                    <fieldset class="fieldset">
-                                        <div class="d-flex justify-content-between align-items-baseline">
-                                            <h5>Compensation</h5>
-                                            <div class="dropdown">
-                                                <a type="button" id="dropdownMenuButton4" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                                    <i class="icon-lg text-secondary pb-3px mdi mdi-dots-vertical"></i>
-                                                </a>
-                                                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton4">
-                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><i class="icon-sm me-2 mdi mdi-pencil-outline"></i> <span class="">Edit</span></a>
-                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><i class="icon-sm me-2 mdi mdi-printer-outline"></i> <span class="">Print</span></a>
+                                    </div>
+                                    <div class="form-group" v-if="currentTab === 'attachment'">
+                                        <div class="card mb-3">
+                                            <div class="card-header">
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <h4>Attachment</h4>
+                                                    <a href="#">
+                                                        <i class='icon-sm bx bx-edit-alt'></i>
+                                                        Edit
+                                                    </a>
                                                 </div>
                                             </div>
-                                        </div>
-                                        <hr>
-                                        <div class="form-group">
-                                            <div class="row gx-5">
+                                            <div class="card-body">
+                                                
                                             </div>
                                         </div>
-                                    </fieldset>
-                                </form>
-                            </div>
-                            <div v-if="currentTab === 'benefits'">
-                                <form class="form-horizontal">
-                                    <fieldset class="fieldset">
-                                        <div class="d-flex justify-content-between align-items-baseline">
-                                            <h5>Benefits</h5>
-                                            <div class="dropdown">
-                                                <a type="button" id="dropdownMenuButton4" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                                    <i class="icon-lg text-secondary pb-3px mdi mdi-dots-vertical"></i>
-                                                </a>
-                                                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton4">
-                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><i class="icon-sm me-2 mdi mdi-pencil-outline"></i> <span class="">Edit</span></a>
-                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><i class="icon-sm me-2 mdi mdi-printer-outline"></i> <span class="">Print</span></a>
-                                                </div>
-                                            </div>
+                                    </div>
+                                </fieldset>
+                            </form>
+                            <!-- <form class="form-horizontal" v-else>
+                                <fieldset class="fieldset">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h5>General Details</h5>                                        
+                                            <p class="text-secondary fs-12px">Update your photo & personal details here</p>
                                         </div>
-                                        <hr>
-                                        <div class="form-group">
-                                            <div class="row gx-5">
-                                            </div>
+                                        <div>
+                                            <button type="button" class="btn btn-light btn-xs me-1" @click.prevent="isDisabled.personal = true">Cancel</button>
+                                            <button type="button" class="btn btn-primary btn-xs">Update</button>
                                         </div>
-                                    </fieldset>
-                                </form>
-                            </div>
-                            <div v-if="currentTab === 'attachment'">
-                                <form class="form-horizontal">
-                                    <fieldset class="fieldset">
-                                        <div class="d-flex justify-content-between align-items-baseline">
-                                            <h5>Attachment</h5>
-                                            <div class="dropdown">
-                                                <a type="button" id="dropdownMenuButton4" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                                    <i class="icon-lg text-secondary pb-3px mdi mdi-dots-vertical"></i>
-                                                </a>
-                                                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton4">
-                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><i class="icon-sm me-2 mdi mdi-pencil-outline"></i> <span class="">Edit</span></a>
-                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><i class="icon-sm me-2 mdi mdi-printer-outline"></i> <span class="">Print</span></a>
-                                                </div>
-                                            </div>
+                                    </div>
+                                    <hr>
+                                    <div class="form-group">
+                                        <div class="row gx-5">
                                         </div>
-                                        <hr>
-                                        <div class="form-group">
-                                            <div class="row gx-5">
-                                            </div>
-                                        </div>
-                                    </fieldset>
-                                </form>
-                            </div>
+                                    </div>
+                                </fieldset>
+                            </form> -->
                         </div>
                     </div>
                 </div>
@@ -256,8 +411,6 @@ const router = useRouter();
 const currentTab = ref('personal');
 const isDisabled = ref({
     'personal': true,
-    'assignment': true,
-    'id_numbers': true,
     'compensation': true,
     'benefits': true,
     'attachment': true,
@@ -339,6 +492,7 @@ async function fetchEmployeeDetails(pages = {}){
             'address': res.data.employee.address,
             'email': res.data.employee.email,
             'contact_number': res.data.employee.contact_number,
+            'gender': res.data.employee.gender,
             'unit': res.data.employee.unit,
             'status_str': res.data.employee.status_str,
             'education': JSON.parse(JSON.stringify(res.data.background.education)),

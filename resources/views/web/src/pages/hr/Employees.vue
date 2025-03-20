@@ -151,11 +151,11 @@
                                                             </td>
                                                             <td class="align-middle">
                                                                 <i :class="`mdi ${emp.gender === 'Male' ? 'mdi-gender-male' : emp.gender === 'Female' ? 'mdi-gender-female' : 'mdi-help-circle'}`" class="font-size-15 pe-2 text-primary"></i>
-                                                                <span style="text-transform: capitalize;">{{ emp.gender || 'N/A' }}</span>
+                                                                <span class="text-capitalize">{{ emp.gender || 'N/A' }}</span>
                                                             </td>
                                                             <td class="text-center align-middle">
                                                                 <i :class="['mdi', 'mdi-circle', emp.status_str + '-dot']" class="font-size-15 pe-2"></i>
-                                                                <span style="text-transform: capitalize;">{{ emp.status_str }}</span>
+                                                                <span class="text-capitalize">{{ emp.status_str }}</span>
                                                             </td>
                                                         </tr>
                                                     </tbody>

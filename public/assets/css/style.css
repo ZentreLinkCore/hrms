@@ -22068,6 +22068,38 @@ div.tox .btn-icon-text.btn-lg.tox-button .btn-icon-prepend {
         max-width: 98%;
         padding: 25px
     }
+    
+    .mb-max-1 {
+        margin-bottom: .25rem !important
+    }
+
+    .mb-max-2 {
+        margin-bottom: .5rem !important
+    }
+
+    .mb-max-3 {
+        margin-bottom: 1rem !important
+    }
+
+    .mb-max-4 {
+        margin-bottom: 1.5rem !important
+    }
+
+    .mb-max-5 {
+        margin-bottom: 3rem !important
+    }
+
+    .mb-max-6 {
+        margin-bottom: 4.5rem !important
+    }
+
+    .mb-max-7 {
+        margin-bottom: 6rem !important
+    }
+
+    .mb-max-auto {
+        margin-bottom: auto !important
+    }
 }
 
 .timeline .event {
