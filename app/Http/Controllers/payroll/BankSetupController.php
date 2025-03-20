@@ -4,11 +4,13 @@ namespace App\Http\Controllers\payroll;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\global\GlobalController;
+use App\Imports\BankListImport;
 use App\Models\BankSetup;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Maatwebsite\Excel\Facades\Excel;
 
 class BankSetupController extends Controller
 {
@@ -190,5 +192,46 @@ class BankSetupController extends Controller
             'success' => false,
             'message' => 'Bank list not found or could not be deleted.',
         ], 404);
+    }
+
+    public function uploadBankList(Request $request) {
+        $file = $request->file('file');
+        $import = new BankListImport();
+    
+        try {
+            Excel::import($import, $file);
+
+            if ($import->hasDuplicates()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Some acronyms already exist. No data was inserted.',
+                    'duplicates' => $import->getDuplicateEntries(),
+                ]);
+            }
+
+            $validRows = $import->getValidRows();
+
+            if (!empty($validRows)) {
+                BankSetup::insert($validRows);
+
+                foreach ($validRows as $row) {
+                    GlobalController::insertTransLog(
+                        'Payroll Access',
+                        'The Bank "' . $row['bank'] . '" was added with acronym "' . $row['acronym'] . '" using file uploader.',
+                        '', '', $this->createdBy, $this->ipAddress
+                    );
+                }
+            }
+    
+            return response()->json([
+                'success' => true,
+                'message' => 'Bank list uploaded successfully.',
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error uploading file. ' . 'Please based from the given template.',
+            ]);
+        }
     }
 }
