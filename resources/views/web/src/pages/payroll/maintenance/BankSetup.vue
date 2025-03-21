@@ -378,6 +378,7 @@ import * as XLSX from "xlsx";
 import 'dropify';
 import 'dropify/dist/css/dropify.css';
 import $ from 'jquery';
+import "jquery-ui-dist/jquery-ui";
 
 const data = ref([]);
 const isLoading = ref(false);
@@ -485,15 +486,12 @@ const previewFile = async () => {
   const fileExtension = file.name.split(".").pop().toLowerCase();
 
   if (["png", "jpg", "jpeg"].includes(fileExtension)) {
-    // Image Preview
     fileType.value = "image";
     filePreview.value = URL.createObjectURL(file);
   } else if (fileExtension === "pdf") {
-    // PDF Preview
     fileType.value = "pdf";
     filePreview.value = URL.createObjectURL(file);
   } else if (["csv", "xls", "xlsx"].includes(fileExtension)) {
-    // Read CSV / Excel File
     fileType.value = "csv";
     const reader = new FileReader();
     reader.onload = (e) => {
@@ -503,7 +501,7 @@ const previewFile = async () => {
       const sheet = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1 });
 
       csvHeaders.value = sheet[0] || [];
-      csvData.value = sheet.slice(1, 6); // Show only first 5 rows
+      csvData.value = sheet.slice(1, 6);
     };
     reader.readAsArrayBuffer(file);
   } else {
@@ -511,7 +509,6 @@ const previewFile = async () => {
     filePreview.value = "";
   }
 
-  // Open Preview Modal
   const previewModal = new bootstrap.Modal(document.getElementById("previewModal"));
   previewModal.show();
 };
@@ -545,7 +542,15 @@ const uploadFile = async () => {
                 cancelButtonColor: "#d33",
                 confirmButtonText: "Show Error",
                 cancelButtonText: "OK",
-                reverseButtons: true
+                reverseButtons: true,
+                showCloseButton: true,
+                didOpen: () => {
+                    // Enable draggable SweetAlert
+                    $(".swal2-popup").draggable({
+                        handle: ".swal2-title",
+                        containment: "body",
+                    });
+                },
             });
 
             if (showError.isConfirmed && response.data.duplicates && response.data.duplicates.length > 0) {
@@ -573,9 +578,16 @@ const uploadFile = async () => {
                 duplicateMessage += `</tbody></table>`;
 
                 await Swal.fire({
-                    title: "Duplicate Entries Found",
+                    title: "Error Logs",
                     html: duplicateMessage,
                     width: "700px",
+                    showCloseButton: true,
+                    didOpen: () => {
+                        $(".swal2-popup").draggable({
+                        handle: ".swal2-title",
+                        containment: "body",
+                        });
+                    },
                 });
             }
     }
