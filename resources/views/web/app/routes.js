@@ -409,6 +409,11 @@ const router = createRouter({
               component: () => import('@/src/pages/payroll/gov-routines/BIRDashboard.vue'),
             },
             {
+              path: 'payroll/maintenance/pay-group',
+              name: 'payroll_pay_group',
+              component: () => import('@/src/pages/payroll/maintenance/PayGroup.vue'),
+            },
+            {
               path: 'payroll/maintenance/bank-setup',
               name: 'payroll_bank_setup',
               component: () => import('@/src/pages/payroll/maintenance/BankSetup.vue'),

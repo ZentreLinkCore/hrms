@@ -38,6 +38,7 @@ use App\Http\Controllers\payroll\TransactionClassController;
 use App\Http\Controllers\payroll\TransactionTypesController;
 use App\Http\Controllers\payroll\LoanTypeController;
 use App\Http\Controllers\payroll\BankSetupController;
+use App\Http\Controllers\payroll\PayGroupController;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -203,5 +204,9 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/updateBankList', [BankSetupController::class, 'update']); // Update
         Route::post('/deleteBankList', [BankSetupController::class, 'delete']); // Delete
         Route::post('/uploadBankList', [BankSetupController::class, 'uploadBankList']); // Uploader
+
+        // pay group
+        Route::get('/payGroup', [PayGroupController::class, 'index']);
+        Route::post('/addPayGroup', [PayGroupController::class, 'store']); // Add
     });
 });
