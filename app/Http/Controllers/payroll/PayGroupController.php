@@ -21,9 +21,9 @@ class PayGroupController extends Controller
     }
 
     public function index(Request $request) {
-        // $bank = $request->input(key: 'bank');
-        // $acronym = $request->input(key: 'acronym');
-        // $status = $request->input(key: 'status');
+        $group = $request->input(key: 'group');
+        $period = $request->input(key: 'period');
+        $status = $request->input(key: 'status');
         $entries = $request->input('entries', 10);
 
         $selectedColumns = ['id','code', 'group', 'period', 'flags'];
@@ -32,24 +32,24 @@ class PayGroupController extends Controller
                 ->select($selectedColumns)
                 ->orderBy('id');
         
-        // if (isset($status)) {
-        //     // gamit para filtering
-        //     $query->where('status', '=', $status);
-        // }else{
-        //     // default
-        //     $query->where('status', '=', 1);
-        // }
+        if (isset($status)) {
+            // gamit para filtering
+            $query->where('flags', '=', $status);
+        }else{
+            // default
+            $query->where('flags', '=', 1);
+        }
 
-        // if (isset($bank)) {
-        //     $query->where('bank', 'like', "%$bank%");
-        // }
-        // if (isset($acronym)) {
-        //     $query->where('id', '=', $acronym);
-        // }
+        if (isset($group)) {
+            $query->where('id', '=', $group);
+        }
+        if (isset($period)) {
+            $query->where('period', 'like', "%$period%");
+        }
         
         $paygrp = $query->paginate($entries);
 
-        // $filter['flr_bnklist'] = GlobalController::getFilterBankList();
+        $filter['pay_grp'] = GlobalController::getFilterPayGroup();
 
         foreach ($paygrp as $paygroup) {
             $paygroup->statname = $paygroup->flags == 1 ? 'Active' : 'Disable';
@@ -58,7 +58,7 @@ class PayGroupController extends Controller
         return response()->json([
             'list' => $paygrp->total(),
             'paygroup' => $paygrp,
-            // 'filter' => $filter,
+            'filter' => $filter,
             'column' => count($selectedColumns)
         ]);
     }
@@ -102,7 +102,7 @@ class PayGroupController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Pay group added successfully.',
-            'banklist' => $newpaygroup,
+            'paygroup' => $newpaygroup,
         ], 201);
     }
 }

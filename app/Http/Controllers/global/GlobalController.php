@@ -240,7 +240,7 @@ class GlobalController extends Controller
     }
 
     public static function getFilterPayGroup(){
-        $paygrp = DB::table('paygroup')->select('id', 'group')->get();
+        $paygrp = DB::table('paygroup')->select('id', 'group')->where('flags', '=', 1)->get();
 
         $filterPayGroup = [];
         if(!empty($paygrp)){

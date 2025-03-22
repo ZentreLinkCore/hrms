@@ -82,21 +82,21 @@
                                     <tr v-else v-for="pg in data.data" :key="pg.code">
                                         <td>
                                             <div v-if="edit.id !== pg.id">{{ pg.code }}</div>
-                                            <!-- <div v-else>
-                                                <input id="acronym" type="text" class="form-control" v-model="edit.acronym" />
-                                            </div> -->
+                                            <div v-else>
+                                                <input id="code" type="text" class="form-control" v-model="edit.code" />
+                                            </div>
                                         </td>
                                         <td>
                                             <div v-if="edit.id !== pg.id">{{ pg.group }}</div>
-                                            <!-- <div v-else>
-                                                <input id="bank" type="text" class="form-control" v-model="edit.bank" />
-                                            </div> -->
+                                            <div v-else>
+                                                <input id="group" type="text" class="form-control" v-model="edit.group" />
+                                            </div>
                                         </td>
                                         <td>
                                             <div v-if="edit.id !== pg.id">{{ pg.period }}</div>
-                                            <!-- <div v-else>
-                                                <input id="bank" type="text" class="form-control" v-model="edit.bank" />
-                                            </div> -->
+                                            <div v-else>
+                                                <input id="period" type="text" class="form-control" v-model="edit.period" />
+                                            </div>
                                         </td>
                                         <td>
                                             <div v-if="edit.id !== pg.id">
@@ -108,7 +108,7 @@
                                                         {{ pg.statname }}
                                                 </span>
                                             </div>
-                                            <!-- <div v-else>
+                                            <div v-else>
                                                 <CSelect 
                                                     v-model="edit.status"
                                                     :options="[
@@ -116,12 +116,12 @@
                                                         {value: 0, label: 'Disable'}]" 
                                                     :placeholder="'Select Status'" 
                                                 />
-                                            </div> -->
+                                            </div>
                                         </td>
                                         <td style="display: flex; justify-content: center; text-align: center; align-items: center;">
                                             <div class="action-buttons">
                                                 <template v-if="edit.id === pg.id">
-                                                    <a class="action-button save" href="javascript:;" @click="saveBankSetup" title="Save">
+                                                    <a class="action-button save" href="javascript:;" @click="savePayGroup" title="Save">
                                                         <i class="mdi mdi-check"></i>
                                                     </a>
                                                     <a class="action-button cancel" href="javascript:;" @click="cancelEdit" title="Cancel">
@@ -129,7 +129,7 @@
                                                     </a>
                                                 </template>
                                                 <template v-else>
-                                                    <a class="action-button edit" href="javascript:;" @click="edit.id === columnCount.id ? saveBankSetup() : editBankSetup(pg)" title="Update">
+                                                    <a class="action-button edit" href="javascript:;" @click="edit.id === columnCount.id ? savePayGroup() : editPayGroup(pg)" title="Update">
                                                         <i class="mdi mdi-pencil"></i>
                                                     </a>
                                                     <a class="action-button delete" href="javascript:;" @click="deleteBankList(pg)" title="Delete">
@@ -158,7 +158,7 @@
         />
 
         <!-- Search Modal -->
-        <!-- <div class="modal fade" id="searchFilter" tabindex="-1" aria-labelledby="searchFilterLabel" aria-hidden="true">
+        <div class="modal fade" id="searchFilter" tabindex="-1" aria-labelledby="searchFilterLabel" aria-hidden="true">
             <div class="modal-dialog draggable-header">
                 <div class="modal-content">
                 <div class="modal-header">
@@ -170,16 +170,16 @@
                         <div class="row">
                             <div class="col-sm-12">
                                 <div class="mb-3" style="text-align: center;">
-                                    <input type="text"
-                                        class="form-control"
-                                        v-model="filter.bank"
-                                        :placeholder="'Enter Bank List Description'"
-                                    />
+                                    <CSelect :options="filterOptions.pay_grp" v-model="filter.group" :placeholder="'Select Pay Group'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3" style="text-align: center;">
-                                    <CSelect :options="filterOptions.flr_bnklist" v-model="filter.acronym" :placeholder="'Select Acronym'" />
+                                    <input type="text"
+                                        class="form-control"
+                                        v-model="filter.period"
+                                        :placeholder="'Enter Processing Period'"
+                                    />
                                 </div>
                             </div>
                             <div class="col-sm-6">
@@ -208,7 +208,7 @@
                 </div>
                 </div>
             </div>
-        </div> -->
+        </div>
 
         <!-- Add Modal -->
         <div class="modal fade" id="addPayGroup" tabindex="-1" aria-labelledby="addPayGroupLabel" aria-hidden="true">
@@ -299,7 +299,7 @@
         </div> -->
 
         <!-- For Print / Export / PDF -->
-        <!-- <div id="printTable" class="print-only">
+        <div id="printTable" class="print-only">
             <div style="font-family: Verdana, Geneva, Tahoma, sans-serif; border-bottom: 2px solid black;">
                 <p style="text-align: center; font-size: 20px; text-decoration: underline; font-weight: 600;">
                     Start Up Builder Software Solutions Inc.
@@ -309,24 +309,26 @@
                     Mandaue City Cebu
                 </p><br>
                 <p style="font-weight: 600; font-size: 16px;">
-                    Bank List
+                    Pay Group
                 </p>
             </div><br>
             <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
                 <thead>
                     <tr>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px">ACRONYM</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">BANK</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px">CODE</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">NAME</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">PROCESSING PERIOD</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="bl in data.data" :key="bl.acronym">
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ bl.acronym }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ bl.bank }}</td>
+                    <tr v-for="pg in data.data" :key="pg.code">
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ pg.code }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ pg.group }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ pg.period }}</td>
                     </tr>
                 </tbody>
             </table>
-        </div> -->
+        </div>
 
         <!-- Template Sample -->
         <!-- <div id="tempsample" class="print-only">
@@ -432,11 +434,12 @@ const errors = ref({
 });
 
 const filter = ref({
-    desc : '',
+    group : '',
+    period : ''
 });
 
 const filterOptions = ref({
-    flr_bnklist : [],
+    pay_grp : [],
 });
 
 async function getPayGroup(params = {}) {
@@ -444,7 +447,7 @@ async function getPayGroup(params = {}) {
 
     await axios.get("api/payroll/payGroup", { params }).then((res) => {
         data.value = res.data.paygroup;
-        // filterOptions.value = res.data.filter;
+        filterOptions.value = res.data.filter;
         totalItems.value = res.data.list;
         columnCount.value = res.data.column;
             
@@ -632,13 +635,13 @@ const exportTable = (tableId, filename, sheetName) => {
     }
 };
 
-const exportBankList = () => exportTable("printTable", "BankList.xlsx", "bank");
+const exportBankList = () => exportTable("printTable", "PayGroup.xlsx", "pay_group");
 const exportTemplate = () => exportTable("tempsample", "BankListUpload.xlsx", "sample");
 
 async function handleSearch() {
     const urlData = {
-        acronym: filter.value.acronym,
-        bank: filter.value.bank,
+        group: filter.value.group,
+        period: filter.value.period,
         status: filter.value.status
     };
     await getPayGroup(urlData);
@@ -690,8 +693,8 @@ const handleAddPayGroup = async () => {
 
 
 async function handleReset() {
-    filter.value.acronym = '';
-    filter.value.bank = '';
+    filter.value.group = '';
+    filter.value.period = '';
     filter.value.status = '';
 };
 
@@ -709,49 +712,53 @@ async function updateEntries(entries) {
 
 let originalData = {};
 
-const editBankSetup = (bank) => {
-    originalData = { ...bank };
+const editPayGroup = (pgroup) => {
+    originalData = { ...pgroup };
 
-    edit.value.id = bank.id;
-    edit.value.acronym = bank.acronym;
-    edit.value.bank = bank.bank;
-    edit.value.status = bank.status;
+    edit.value.id = pgroup.id;
+    edit.value.code = pgroup.code;
+    edit.value.group = pgroup.group;
+    edit.value.period = pgroup.period;
+    edit.value.status = pgroup.flags;
 };
 
 const cancelEdit = () => {
     edit.value = {
         id: '',
-        acronym: '',
-        bank: '',
+        code: '',
+        group: '',
+        period: '',
         status: '',
     };
 };
 
-const saveBankSetup = async () => {
+const savePayGroup = async () => {
     try {
         const response = await axios.post('/api/payroll/updateBankList', {
             id: edit.value.id,
-            acronym: edit.value.acronym,
-            bank: edit.value.bank,
+            code: edit.value.code,
+            group: edit.value.group,
+            period: edit.value.period,
             status: edit.value.status
         });
 
         if (response.data.success) {
             edit.value = {
                 id: '',
-                acronym: '',
-                bank: '',
+                code: '',
+                group: '',
+                period: '',
                 status: ''
             };
             await getPayGroup();
-            $('#editBankSetup').modal('hide');
+            $('#editPayGroup').modal('hide');
             showAlert('success', 'Success', response.data.message);
         } else {
             showAlert('error', 'Error', response.data.message);
         }
     } catch (error) {
-        console.error('Error updating bank list:', error);
-        showAlert('error', 'Error', 'An error occurred while updating the bank list.');
+        console.error('Error updating pay group:', error);
+        showAlert('error', 'Error', 'An error occurred while updating the pay group.');
     }
 };
 
