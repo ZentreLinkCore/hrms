@@ -283,44 +283,6 @@ class EmployeeController extends Controller
         }
         
         $employee->remaining_period = PayPeriod::whereRaw("status = 0 AND year_end = '2024'")->count();
-
-        $getallowances = Allowance::select('allowances.id', 'allowances_type.type', 'allowances.idmethod', 'allowances.amount', 'allowances.period')
-            ->leftJoin('allowances_type', 'allowances.idtype', '=', 'allowances_type.id')
-            ->where('allowances.idacct', $employee->id)->get();
-
-        $benefits = [];
-        if(!empty($getallowances)){
-            foreach($getallowances as $allowance){
-
-                if (isset($allowance->idmethod)) {
-                    $values = array_column($allowance_method, 'value');
-                    $index = array_search($allowance->idmethod, $values);
-                    $allowance->method = $allowance_method[$index]['label'];
-                }
-
-                $allowance->period_arr = isset($allowance->period) ? json_decode($allowance->period) : [];
-                if(!empty($allowance->period_arr) && is_array($allowance->period_arr)){
-                    $period = [];
-                    if (in_array(1, $allowance->period_arr)) {
-                        $period[] = '1st half';
-                    }
-                    if (in_array(2, $allowance->period_arr)) {
-                        $period[] = '2nd half';
-                    }
-
-                    $allowance->period = implode(' and ', $period);
-                }
-
-                $benefits[] = array(
-                    'id'            => $allowance->id ?? 0,
-                    'type'          => $allowance->type ?? '',
-                    'method'        => $allowance->method ?? '',
-                    'amount'        => $allowance->amount ?? 0.00,
-                    'period'        => $allowance->period,
-                    'period_arr'    => $allowance->period_arr,
-                );
-            }
-        }
         
         $options = array(
             'position' => $positions,
@@ -341,16 +303,25 @@ class EmployeeController extends Controller
             'allowance_method' => $allowance_method,
             'leaves' => $leaves,
         );
-        
+
+        $getallowances = Allowance::getAllowances($employee->id, $allowance_method);
         $attachments = Attachment::getAttachments($employee->id, $request->pages['page'] ?? 1);
 
         return response()->json([
             'employee' => $employee,
             'options' => $options ?? [], 
             'background' => $background,
-            'allowances' => $benefits,
+            'allowances' => $getallowances,
             'leaves' => AccountLeave::getLeaves($employee->id),
             'attachments' => $attachments,
+        ]);
+    }
+
+    public function allowances(Request $request){
+        $getallowances = Allowance::getAllowances($request->idacct, config('const.allowance_method'), $request);
+
+        return response()->json([
+            'allowances' => $getallowances,
         ]);
     }
 

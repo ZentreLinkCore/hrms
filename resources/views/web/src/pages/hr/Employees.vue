@@ -1,5 +1,5 @@
 <style lang="scss">
-@import "/public/assets/scss/hr/employee.scss";
+@use "/public/assets/scss/hr/employee.scss";
 </style>
 
 <template>
@@ -165,9 +165,16 @@
                                     </div>
                                 </div>
                             </div>
-                            <CenterPagination :data="{ from: data.from, to: data.to, total: data.total }"
-                                :currentPage="data.current_page || 1" :totalPages="data.last_page || 1" :limit="3"
-                                :isLoading="isLoading" @page-changed="changePage" />
+                            <div class="d-flex justify-content-center">
+                                <center-pagination 
+                                    :data="{ from: data.from, to: data.to, total: data.total }"
+                                    :currentPage="data.current_page || 1" 
+                                    :totalPages="data.last_page || 1" 
+                                    :limit="3"
+                                    :isLoading="isLoading"
+                                    @page-changed="changePage">
+                                </center-pagination>
+                            </div>
                         </div>
                     </div>
                 </div>

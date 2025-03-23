@@ -1,5 +1,5 @@
 <style lang="scss">
-    @import '/public/assets/scss/employee/tkapp.scss';
+    @use '/public/assets/scss/employee/tkapp.scss';
     
     .app-loader {
         top: 40% !important;

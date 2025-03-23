@@ -1,5 +1,5 @@
 <style lang="scss">
-@import '/public/assets/scss/hr/emp_details.scss';
+@use '/public/assets/scss/hr/emp_details.scss';
 </style>
 
 <template>
@@ -166,108 +166,36 @@
                                             </div>
                                             <div class="card-body">
                                                 <div class="row">
-                                                    <div class="col-md-12 mb-3">
-                                                        <div class="d-flex justify-content-between align-items-center mb-2">
-                                                            <h5>Compensation</h5>
-                                                            <a href="#">
-                                                                <span class="badge bg-success cursor-pointer" @click="togglePasswordVisibility('salaryhistory')">Show Salary History</span>
-                                                            </a>
-                                                        </div>
-                                                        
+                                                    <div class="col-md-12 mb-3" v-for="(row, index) in form_details.compesation" :key="index">
+                                                        <h5 class="mb-2">{{ row.header }}</h5>
                                                         <div class="row">
-                                                            <div class="col-md-3 mb-md-2">
+                                                            <div :class="`${field.col} mb-md-2`" v-for="(field, index) in row.type" :key="index">
                                                                 <div class="text-muted fw-medium mb-max-2">
-                                                                    <div class="me-2"><i class="bx bx-dollar me-2"></i>Salary:</div>
-                                                                    <span class="text-secondary">{{ edit.salary ?? 'N/A' }}</span>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-md-3 mb-md-2">
-                                                                <div class="text-muted fw-medium mb-max-2">
-                                                                    <div class="me-2"><i class="mdi mdi-calendar-blank me-2"></i>Effective Date:</div>
-                                                                    <span class="text-secondary">{{ format(new Date(edit.salary_effective_date), 'MMMM d, yyyy') }}</span>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-md-3 mb-md-2">
-                                                                <div class="text-muted fw-medium mb-max-2">
-                                                                    <div class="me-2"><i class="bx bx-user me-2"></i>Paygroup:</div>
-                                                                    <span class="text-secondary">{{ edit.paygrp ?? 'N/A' }}</span>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-md-3 mb-md-2">
-                                                                <div class="text-muted fw-medium mb-max-2">
-                                                                    <div class="me-2"><i class="bx bx-user me-2"></i>Remaining Period:</div>
-                                                                    <span class="text-secondary">{{ edit.remaining_period ?? 'N/A' }}</span>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-md-3 mb-md-2">
-                                                                <div class="text-muted fw-medium mb-max-2">
-                                                                    <div class="me-2"><i class="bx bx-dollar-circle me-2"></i>Service Charge:</div>
-                                                                    <span class="text-secondary">{{ edit.sc_stat == 1 ? 'Active' : 'Inactive' }}</span>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-md-3 mb-md-2">
-                                                                <div class="text-muted fw-medium mb-max-2">
-                                                                    <div class="me-2"><i class="bx bx-user me-2"></i>CBA:</div>
-                                                                    <span class="text-secondary">{{ edit.cba ?? 'N/A' }}</span>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-md-3 mb-md-2">
-                                                                <div class="text-muted fw-medium mb-max-2">
-                                                                    <div class="me-2"><i class="bx bx-moon me-2"></i>Days in a Month:</div>
-                                                                    <span class="text-secondary">{{ edit.daysmonth ?? 'N/A' }}</span>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-md-3 mb-md-2">
-                                                                <div class="text-muted fw-medium mb-max-2">
-                                                                    <div class="me-2"><i class="bx bx-dollar-circle me-2"></i>Release Through:</div>
-                                                                    <span class="text-secondary">{{ edit.payrelease ?? 'N/A' }}</span>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-md-3 mb-md-2">
-                                                                <div class="text-muted fw-medium mb-max-2">
-                                                                    <div class="me-2"><i class="bx bx-dollar-circle me-2"></i>Basic Pay:</div>
-                                                                    <span class="text-secondary">{{ edit.basicpay ?? 'N/A' }}</span>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-md-3 mb-md-2">
-                                                                <div class="text-muted fw-medium mb-max-2">
-                                                                    <div class="me-2"><i class="bx bx-user me-2"></i>Absences:</div>
-                                                                    <span class="text-secondary">{{ edit.absences ?? 'N/A' }}</span>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-md-3 mb-md-2">
-                                                                <div class="text-muted fw-medium mb-max-2">
-                                                                    <div class="me-2"><i class="bx bx-user me-2"></i>Lates:</div>
-                                                                    <span class="text-secondary">{{ edit.lates ?? 'N/A' }}</span>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-md-3 mb-md-2">
-                                                                <div class="text-muted fw-medium mb-max-2">
-                                                                    <div class="me-2"><i class="bx bx-user me-2"></i>Undertime:</div>
-                                                                    <span class="text-secondary">{{ edit.undertime ?? 'N/A' }}</span>
+                                                                    <div class="me-2"><i :class="`${field.icon} me-2`"></i>{{ field.label }}:</div>
+                                                                    <span :class="field.spanClass">{{ field.value ?? 'N/A' }}</span>
                                                                 </div>
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    <div class="col-md-12 mb-3">
+                                                    <div class="col-md-8 mb-3">
                                                         <h5 class="mb-2">Manual Compensation</h5>
                                                         <div class="row">
-                                                            <div class="col-md-6 mb-3">
+                                                            <div class="col-md-6 mb-2">
                                                                 <p class="text-muted fw-medium"><i class="bx bx-user me-2"></i>SSS: <span class="text-secondary">{{ edit.sss_type ?? 'N/A' }}</span></p>
                                                                 <p class="text-muted fw-medium"><i class="mdi mdi-calendar-blank me-2"></i>Period: <span class="text-secondary">{{ edit.sss_period_type ? edit.sss_period_type : 'No Deduction' }}</span></p>
                                                                 <p class="text-muted fw-medium"><i class="bx bx-dollar me-2"></i>SSS Amount: <span class="text-secondary">{{ isNaN(Number(edit.sss_amount)) ? '0.00' : Number(edit.sss_amount).toFixed(2) }}</span></p>
                                                             </div>
-                                                            <div class="col-md-6 mb-3">
+                                                            <div class="col-md-6 mb-2">
                                                                 <p class="text-muted fw-medium"><i class="bx bx-user me-2"></i>Pag-ibig: <span class="text-secondary">{{ edit.ibig_type ?? 'N/A' }}</span></p>
                                                                 <p class="text-muted fw-medium"><i class="mdi mdi-calendar-blank me-2"></i>Period: <span class="text-secondary">{{ edit.ibig_period_type ? edit.ibig_period_type : 'No Deduction' }}</span></p>
                                                                 <p class="text-muted fw-medium"><i class="bx bx-dollar me-2"></i>Pag-ibig Amount: <span class="text-secondary">{{ isNaN(Number(edit.ibig_amount)) ? '0.00' : Number(edit.ibig_amount).toFixed(2) }}</span></p>
                                                             </div>
-                                                            <div class="col-md-6 mb-3">
+                                                            <div class="col-md-6 mb-2">
                                                                 <p class="text-muted fw-medium"><i class="bx bx-user me-2"></i>Philhealth: <span class="text-secondary">{{ edit.philhealth_type ?? 'N/A' }}</span></p>
                                                                 <p class="text-muted fw-medium"><i class="mdi mdi-calendar-blank me-2"></i>Period: <span class="text-secondary">{{ edit.philhealth_period_type ? edit.philhealth_period_type : 'No Deduction' }}</span></p>
                                                                 <p class="text-muted fw-medium"><i class="bx bx-dollar me-2"></i>Philhealth Amount: <span class="text-secondary">{{ isNaN(Number(edit.philhealth_amount)) ? '0.00' : Number(edit.philhealth_amount).toFixed(2) }}</span></p>
                                                             </div>
-                                                            <div class="col-md-6">
+                                                            <div class="col-md-6 mb-2">
                                                                 <p class="text-muted fw-medium"><i class="bx bx-user me-2"></i>Internal Revenue: <span class="text-secondary">{{ edit.internal_revenue ?? 'N/A' }}</span></p>
                                                                 <p class="text-muted fw-medium"><i class="mdi mdi-calendar-blank me-2"></i>Period: <span class="text-secondary">{{ edit.internal_revenue_period_type ? edit.internal_revenue_period_type : 'Is Deducted' }}</span></p>
                                                                 <p class="text-muted fw-medium"><i class="bx bx-user me-2"></i>With Previous Employer: <span class="text-secondary">{{ edit.prev_employer == 1 ? 'Yes' : 'No'}}</span></p>
@@ -276,6 +204,31 @@
                                                     </div>
                                                     <div class="col-md-12">
                                                         <h5 class="mb-2">Benefits</h5>
+                                                        <table-component
+                                                            :header="['Type', 'Method', 'Amount', 'Period', 'Action']"
+                                                            :body="['type', 'method', 'amount', 'period', 
+                                                                { type: 'button', 
+                                                                    buttons: [
+                                                                        { label: 'Update', icon: 'bx bx-edit-alt', class: 'btn-primary'},
+                                                                        { label: 'Delete', icon: 'bx bx-trash-alt', class: 'btn-danger'}
+                                                                    ]
+                                                                }
+                                                             ]"
+                                                            :addClass="{ type:'align-middle', method:'text-center align-middle', amount:'text-end align-middle', period:'text-center align-middle', button:'text-center' }"
+                                                            :formatType="{ amount: 'amount' }"
+                                                            :data="allowances.data"
+                                                            :pagination="{ 
+                                                                current_page: allowances.current_page,
+                                                                from: allowances.from,
+                                                                to: allowances.to,
+                                                                last_page: allowances.last_page,
+                                                                per_page: allowances.per_page,
+                                                                total: allowances.total,
+                                                                limit: 3,
+                                                                page_changed: (page) => changePage(page, 'allowances')
+                                                            }"
+                                                            @search="filterAllowance">
+                                                        </table-component>
                                                         <div class="tab-pane active show" id="team-tab" role="tabpanel">
                                                             <div class="d-flex justify-content-between align-items-center mb-2">
                                                                 <div class="me-2 text-muted fw-medium">Allowances</div>
@@ -283,8 +236,8 @@
                                                                     <span class="badge bg-success cursor-pointer" @click="showModal('allowances')">Add Allowances</span>
                                                                 </a>
                                                             </div>
-                                                            <div class="row mb-4" v-if="Array.isArray(allowances) && allowances.length > 0">
-                                                                <div class="col-md-4" v-for="(form, index) in allowances" :key="index">
+                                                            <div class="row mb-4" v-if="Array.isArray(allowances.data) && allowances.data.length > 0">
+                                                                <div class="col-md-4" v-for="(form, index) in allowances.data" :key="index">
                                                                     <div class="card" style="border: 1px solid #ccc;">
                                                                         <div class="card-body">
                                                                             <div class="d-flex align-items-center justify-content-between">
@@ -412,7 +365,7 @@
                                                                 <span>Non-Taxable</span>
                                                                 <CSelect
                                                                     v-model="addbenefits.idtype"
-                                                                    :options="options.allowances || []"
+                                                                    :options="options.allowances.data || []"
                                                                     :placeholder="'Select Allowance'"
                                                                     :validate="error.idtype"
                                                                     @clear-error="clearError('idtype')" />
@@ -482,7 +435,7 @@
                                                                 <span>Non-Taxable</span>
                                                                 <CSelect
                                                                     v-model="updateAllowance.idtype"
-                                                                    :options="options.allowances || []"
+                                                                    :options="options.allowances.data || []"
                                                                     :placeholder="'Select Allowance'"
                                                                     :validate="error.idtype"
                                                                     @clear-error="clearError('idtype')" />
@@ -672,6 +625,7 @@ import { useRoute, useRouter } from "vue-router";
 import VDatePicker from 'vue-datepicker-next';
 import { format } from 'date-fns';
 import { useToast } from "primevue/usetoast";
+import TableComponent from '@/src/components/custom/TableComponent.vue';
 
 const toast = useToast();
 const route = useRoute();
@@ -703,7 +657,7 @@ const edit = ref({
     salary: 0.00,
 });
 const background = ref({});
-const allowances = ref({});
+const allowances = ref([]);
 const leaves = ref([]);
 const error = ref({});
 const options = ref([]);
@@ -741,7 +695,6 @@ async function fetchEmployeeDetails(pages = {}){
     }; 
 
     await axios.get("api/hr/getEmployeeDetails", { params }).then((res) => {
-
         addrFlag.value = res.data.employee.addr_flag === 1 ? true : false;
         edit.value = res.data.employee;
         edit.value.salary = res.data.employee.salary.replace(/./g, '•');
@@ -841,6 +794,26 @@ async function fetchEmployeeDetails(pages = {}){
                 ],
             },
         ];
+
+        form_details.value.compesation = [
+            {
+                header: 'Compensation',
+                type: [
+                    {'label': 'Salary', 'col': 'col-md-3', 'value': res.data.employee.salary, 'icon': 'bx bx-dollar', 'spanClass': 'text-secondary'},
+                    {'label': 'Effective Date', 'col': 'col-md-3', 'value': (format(new Date(res.data.employee.salary_effective_date), 'MMMM d, yyyy')), 'icon': 'mdi mdi-calendar-blank', 'spanClass': 'text-secondary'},
+                    {'label': 'Paygroup', 'col': 'col-md-3', 'value': res.data.employee.paygrp, 'icon': 'bx bx-user', 'spanClass': 'text-secondary'},
+                    {'label': 'Remaining Period', 'col': 'col-md-3', 'value': res.data.employee.remaining_period, 'icon': 'bx bx-user', 'spanClass': 'text-secondary'},
+                    {'label': 'Service Charge', 'col': 'col-md-3', 'value': res.data.employee.sc_stat, 'icon': 'bx bx-dollar-circle', 'spanClass': 'text-secondary'},
+                    {'label': 'CBA', 'col': 'col-md-3', 'value': res.data.employee.cba, 'icon': 'bx bx-user', 'spanClass': 'text-secondary'},
+                    {'label': 'Days in a Month', 'col': 'col-md-3', 'value': res.data.employee.daysmonth, 'icon': 'bx bx-moon', 'spanClass': 'text-secondary'},
+                    {'label': 'Release Through', 'col': 'col-md-3', 'value': res.data.employee.payrelease, 'icon': 'bx bx-dollar-circle', 'spanClass': 'text-secondary'},
+                    {'label': 'Basic Pay', 'col': 'col-md-3', 'value': res.data.employee.basicpay, 'icon': 'bx bx-dollar-circle', 'spanClass': 'text-secondary'},
+                    {'label': 'Absences', 'col': 'col-md-3', 'value': res.data.employee.absences, 'icon': 'bx bx-user', 'spanClass': 'text-secondary'},
+                    {'label': 'Lates', 'col': 'col-md-3', 'value': res.data.employee.lates, 'icon': 'bx bx-user', 'spanClass': 'text-secondary'},
+                    {'label': 'Undertime', 'col': 'col-md-3', 'value': res.data.employee.undertime, 'icon': 'bx bx-user', 'spanClass': 'text-secondary'},
+                ],
+            },
+        ]
 
     }, function(error){
         if(error.status === 404){
@@ -1800,12 +1773,25 @@ const removeAttachment = async (id) => {
 
 }
 
-async function changePage(page) {
-    isLoading.value = true;
-    isLoadingFormSetup.value = 'info';
-    await fetchEmployeeDetails({ page, type: 'attachments' }).then(() => {
-        isLoading.value = false;
-    });
+async function changePage(page, type) {
+    const idacct = edit.value.id;
+    if(type === 'allowances'){
+        await fetchAllowances({ page, idacct });
+    }
+}
+
+async function filterAllowance(filter,type) {
+    const idacct = edit.value.id;
+    const params = { idacct };
+    params[type] = filter;
+
+    await fetchAllowances(params);
+}
+
+const fetchAllowances = async (params = {}) => {
+    await axios.post("api/hr/employeeDetails/allowances", params).then((res) => {
+        allowances.value = res.data.allowances;
+    })
 }
 
 onMounted(async () => {

@@ -19311,6 +19311,10 @@ svg.icon-xxl {
     font-size: 30px
 }
 
+.icon-inherit {
+    font-size: inherit !important
+}
+
 .cursor-pointer {
     cursor: pointer
 }

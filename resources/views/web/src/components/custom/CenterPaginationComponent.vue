@@ -1,41 +1,39 @@
 <template>
-    <div class="d-flex justify-content-center">
-        <ul class="pagination mb-sm-0">
-            <!-- First button -->
-            <li :class="['page-item', { disabled: currentPage === 1 }]">
-                <a href="#" class="page-link" @click.prevent="changePage(1)">
-                    <i class="mdi mdi-chevron-double-left"></i>
-                </a>
-            </li>
+    <ul class="pagination mb-sm-0">
+        <!-- First button -->
+        <li :class="['page-item', { disabled: currentPage === 1 }]">
+            <a href="#" class="page-link" @click.prevent="changePage(1)">
+                <i class="mdi mdi-chevron-double-left"></i>
+            </a>
+        </li>
 
-            <!-- Previous button -->
-            <li :class="['page-item', { disabled: currentPage === 1 }]">
-                <a href="#" class="page-link" @click.prevent="changePage(currentPage - 1)">
-                    <i class="mdi mdi-chevron-left"></i>
-                </a>
-            </li>
+        <!-- Previous button -->
+        <li :class="['page-item', { disabled: currentPage === 1 }]">
+            <a href="#" class="page-link" @click.prevent="changePage(currentPage - 1)">
+                <i class="mdi mdi-chevron-left"></i>
+            </a>
+        </li>
 
-            <!-- Page numbers limited by props.limit -->
-            <li v-for="(page, index) in pagesToShow" :key="index"
-                :class="['page-item', { active: page === currentPage }]">
-                <a href="#" class="page-link" @click.prevent="changePage(page)">{{ page }}</a>
-            </li>
+        <!-- Page numbers limited by props.limit -->
+        <li v-for="(page, index) in pagesToShow" :key="index"
+            :class="['page-item', { active: page === currentPage }]">
+            <a href="#" class="page-link" @click.prevent="changePage(page)">{{ page }}</a>
+        </li>
 
-            <!-- Next button -->
-            <li :class="['page-item', { disabled: currentPage === totalPages }]">
-                <a href="#" class="page-link" @click.prevent="changePage(currentPage + 1)">
-                    <i class="mdi mdi-chevron-right"></i>
-                </a>
-            </li>
+        <!-- Next button -->
+        <li :class="['page-item', { disabled: currentPage === totalPages }]">
+            <a href="#" class="page-link" @click.prevent="changePage(currentPage + 1)">
+                <i class="mdi mdi-chevron-right"></i>
+            </a>
+        </li>
 
-            <!-- Last button -->
-            <li :class="['page-item', { disabled: currentPage === totalPages }]">
-                <a href="#" class="page-link" @click.prevent="changePage(totalPages)">
-                    <i class="mdi mdi-chevron-double-right"></i>
-                </a>
-            </li>
-        </ul>
-    </div>
+        <!-- Last button -->
+        <li :class="['page-item', { disabled: currentPage === totalPages }]">
+            <a href="#" class="page-link" @click.prevent="changePage(totalPages)">
+                <i class="mdi mdi-chevron-double-right"></i>
+            </a>
+        </li>
+    </ul>
 </template>
 
 <script setup>

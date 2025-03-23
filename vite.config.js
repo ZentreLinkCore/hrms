@@ -27,5 +27,12 @@ export default defineConfig({
             '@': fileURLToPath(new URL('./resources/views/web', import.meta.url)),
             vue: 'vue/dist/vue.esm-bundler.js',
         }
-    }
+    },
+    css: {
+        preprocessorOptions: {
+            scss: {
+                silenceDeprecations: ["legacy-js-api"],
+            },
+        },
+    },
 })
