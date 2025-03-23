@@ -208,5 +208,8 @@ Route::middleware(['auth:sanctum'])->group(function () {
         // pay group
         Route::get('/payGroup', [PayGroupController::class, 'index']);
         Route::post('/addPayGroup', [PayGroupController::class, 'store']); // Add
+        Route::post('/updatePayGroup', [PayGroupController::class, 'update']); // Update
+        Route::post('/deletePayGroup', [PayGroupController::class, 'delete']); // Delete
+        Route::post('/uploadPayGroup', [PayGroupController::class, 'uploadPayGroup']); // Uploader
     });
 });

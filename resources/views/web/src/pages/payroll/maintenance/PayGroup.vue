@@ -50,11 +50,11 @@
                                     <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#addPayGroup">
                                         <span class="mdi mdi-plus"></span> &nbsp; Add
                                     </a>
-                                    <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#uploadBankList">
+                                    <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#uploadPayGroup">
                                         <span class="mdi mdi-upload"></span> &nbsp; Upload
                                     </a>
                                     <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printContent('printTable')"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportBankList"><span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel</a>
+                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportPayGroup"><span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel</a>
                                     <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#searchFilter">
                                         <span class="mdi mdi-magnify"></span> &nbsp; Search
                                     </a>
@@ -132,7 +132,7 @@
                                                     <a class="action-button edit" href="javascript:;" @click="edit.id === columnCount.id ? savePayGroup() : editPayGroup(pg)" title="Update">
                                                         <i class="mdi mdi-pencil"></i>
                                                     </a>
-                                                    <a class="action-button delete" href="javascript:;" @click="deleteBankList(pg)" title="Delete">
+                                                    <a class="action-button delete" href="javascript:;" @click="deletePayGroup(pg)" title="Delete">
                                                         <i class="mdi mdi-delete"></i>
                                                     </a>
                                                 </template>
@@ -215,7 +215,7 @@
             <div class="modal-dialog draggable-header">
                 <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="addPayGroupLabel">Create Bank</h5>
+                    <h5 class="modal-title" id="addPayGroupLabel">Create Pay Group</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
                 </div>
                 <div class="modal-body">
@@ -266,11 +266,11 @@
         </div>
         
         <!-- Upload Modal -->
-        <!-- <div class="modal fade" id="uploadBankList" tabindex="-1" aria-labelledby="uploadBankListLabel" aria-hidden="true">
+        <div class="modal fade" id="uploadPayGroup" tabindex="-1" aria-labelledby="uploadPayGroupLabel" aria-hidden="true">
             <div class="modal-dialog draggable-header">
             <div class="modal-content">
                 <div class="modal-header">
-                <h5 class="modal-title" id="uploadBankListLabel">Upload Files</h5>
+                <h5 class="modal-title" id="uploadPayGroupLabel">Upload Files</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
@@ -296,7 +296,7 @@
                 </div>
             </div>
             </div>
-        </div> -->
+        </div>
 
         <!-- For Print / Export / PDF -->
         <div id="printTable" class="print-only">
@@ -331,25 +331,27 @@
         </div>
 
         <!-- Template Sample -->
-        <!-- <div id="tempsample" class="print-only">
+        <div id="tempsample" class="print-only">
             <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
                 <thead>
                     <tr>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px">ACRONYM</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">BANK</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px">CODE</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">PAY GROUP</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">PROCESSING TYPE</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">BDO</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">Banco De Oro</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">S</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">Monthlies</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">Semi-Monthly</td>
                     </tr>
                 </tbody>
             </table>
-        </div> -->
+        </div>
 
         <!-- Preview Modal -->
-        <!-- <div class="modal fade" id="previewModal" tabindex="-1" aria-labelledby="previewModalLabel" aria-hidden="true">
+        <div class="modal fade" id="previewModal" tabindex="-1" aria-labelledby="previewModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-lg draggable-header">
                 <div class="modal-content">
                     <div class="modal-header">
@@ -386,7 +388,7 @@
                     </div>
                 </div>
             </div>
-        </div> -->
+        </div>
     </div>
 </template>
 
@@ -422,14 +424,16 @@ const add = ref({
 
 const edit = ref({
     id : '',
-    acronym : '',
-    bank:  '',
+    code : '',
+    group :  '',
+    period :  '',
     status : ''
 });
 
 const errors = ref({
-    acronym: '',
-    bank: '',
+    code: '',
+    group: '',
+    period: '',
     status: ''
 });
 
@@ -462,7 +466,7 @@ onMounted(async () => {
     const instance = getCurrentInstance();
     const makeDraggable = instance.appContext.config.globalProperties.$makeDraggable;
 
-    const modalIds = ['searchFilter', 'addPayGroup', 'uploadBankList', 'previewModal'];
+    const modalIds = ['searchFilter', 'addPayGroup', 'uploadPayGroup', 'previewModal'];
 
     modalIds.forEach(id => {
         const modal = document.getElementById(id);
@@ -497,40 +501,40 @@ const handleFileChange = (event) => {
 };
 
 const previewFile = async () => {
-  if (!selectedFile.value) {
-    alert("No File Selected. Please select a file before previewing.");
-    return;
-  }
+    if (!selectedFile.value) {
+        alert("No File Selected. Please select a file before previewing.");
+        return;
+    }
 
-  const file = selectedFile.value;
-  const fileExtension = file.name.split(".").pop().toLowerCase();
+    const file = selectedFile.value;
+    const fileExtension = file.name.split(".").pop().toLowerCase();
 
-  if (["png", "jpg", "jpeg"].includes(fileExtension)) {
-    fileType.value = "image";
-    filePreview.value = URL.createObjectURL(file);
-  } else if (fileExtension === "pdf") {
-    fileType.value = "pdf";
-    filePreview.value = URL.createObjectURL(file);
-  } else if (["csv", "xls", "xlsx"].includes(fileExtension)) {
-    fileType.value = "csv";
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const data = new Uint8Array(e.target.result);
-      const workbook = XLSX.read(data, { type: "array" });
-      const sheetName = workbook.SheetNames[0];
-      const sheet = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1 });
+    if (["png", "jpg", "jpeg"].includes(fileExtension)) {
+        fileType.value = "image";
+        filePreview.value = URL.createObjectURL(file);
+    } else if (fileExtension === "pdf") {
+        fileType.value = "pdf";
+        filePreview.value = URL.createObjectURL(file);
+    } else if (["csv", "xls", "xlsx"].includes(fileExtension)) {
+        fileType.value = "csv";
+        const reader = new FileReader();
+        reader.onload = (e) => {
+        const data = new Uint8Array(e.target.result);
+        const workbook = XLSX.read(data, { type: "array" });
+        const sheetName = workbook.SheetNames[0];
+        const sheet = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1 });
 
-      csvHeaders.value = sheet[0] || [];
-      csvData.value = sheet.slice(1, 6);
-    };
-    reader.readAsArrayBuffer(file);
-  } else {
-    fileType.value = "unknown";
-    filePreview.value = "";
-  }
+        csvHeaders.value = sheet[0] || [];
+        csvData.value = sheet.slice(1, 6);
+        };
+        reader.readAsArrayBuffer(file);
+    } else {
+        fileType.value = "unknown";
+        filePreview.value = "";
+    }
 
-  const previewModal = new bootstrap.Modal(document.getElementById("previewModal"));
-  previewModal.show();
+    const previewModal = new bootstrap.Modal(document.getElementById("previewModal"));
+    previewModal.show();
 };
 
 const uploadFile = async () => {
@@ -542,7 +546,7 @@ const uploadFile = async () => {
   const formData = new FormData();
   formData.append("file", fileInput.value.files[0]);
 
-    const response = await axios.post("/api/payroll/uploadBankList", formData, {
+    const response = await axios.post("/api/payroll/uploadPayGroup", formData, {
         headers: { "Content-Type": "multipart/form-data" },
     });
 
@@ -563,9 +567,7 @@ const uploadFile = async () => {
                 confirmButtonText: "Show Error",
                 cancelButtonText: "OK",
                 reverseButtons: true,
-                showCloseButton: true,
                 didOpen: () => {
-                    // Enable draggable SweetAlert
                     $(".swal2-popup").draggable({
                         handle: ".swal2-title",
                         containment: "body",
@@ -578,8 +580,8 @@ const uploadFile = async () => {
                     <thead>
                         <tr>
                             <th>Row</th>
-                            <th>Acronym</th>
-                            <th>Bank Name</th>
+                            <th>Code</th>
+                            <th>Pay Group</th>
                             <th>Error</th>
                         </tr>
                     </thead>
@@ -589,8 +591,8 @@ const uploadFile = async () => {
                     duplicateMessage += `
                         <tr>
                             <td>${row.row}</td>
-                            <td>${row.acronym}</td>
-                            <td>${row.bank_name}</td>
+                            <td>${row.code}</td>
+                            <td>${row.group}</td>
                             <td>${row.error}</td>
                         </tr>`;
                 });
@@ -601,7 +603,6 @@ const uploadFile = async () => {
                     title: "Error Logs",
                     html: duplicateMessage,
                     width: "700px",
-                    showCloseButton: true,
                     didOpen: () => {
                         $(".swal2-popup").draggable({
                         handle: ".swal2-title",
@@ -635,8 +636,8 @@ const exportTable = (tableId, filename, sheetName) => {
     }
 };
 
-const exportBankList = () => exportTable("printTable", "PayGroup.xlsx", "pay_group");
-const exportTemplate = () => exportTable("tempsample", "BankListUpload.xlsx", "sample");
+const exportPayGroup = () => exportTable("printTable", "PayGroup.xlsx", "pay_group");
+const exportTemplate = () => exportTable("tempsample", "PayGroupTemp.xlsx", "paygroup_sample");
 
 async function handleSearch() {
     const urlData = {
@@ -686,7 +687,7 @@ const handleAddPayGroup = async () => {
             const errorMessages = Object.values(errors.value).flat().join('\n');
             showAlert('error', 'Validation Error', errorMessages);
         } else {
-            showAlert('error', error.response ? 'Server Error' : 'Duplicate Entry', error.response?.data?.message || 'Please check if the code or group are already exist');
+            showAlert('error', error.response ? 'Server Error' : 'Duplicate Entry', error.response?.data?.message || 'Please check if the code or group are already exist.');
         }
     }
 };
@@ -734,7 +735,7 @@ const cancelEdit = () => {
 
 const savePayGroup = async () => {
     try {
-        const response = await axios.post('/api/payroll/updateBankList', {
+        const response = await axios.post('/api/payroll/updatePayGroup', {
             id: edit.value.id,
             code: edit.value.code,
             group: edit.value.group,
@@ -758,7 +759,7 @@ const savePayGroup = async () => {
         }
     } catch (error) {
         console.error('Error updating pay group:', error);
-        showAlert('error', 'Error', 'An error occurred while updating the pay group.');
+        showAlert('error', 'Error', 'Please check if the code or group are already exist.');
     }
 };
 
@@ -780,10 +781,10 @@ const showAlert = (icon, title, text) => {
     });
 };
 
-const deleteBankList = async (blist) => {
+const deletePayGroup = async (pgroup) => {
     const confirmDelete = await Swal.fire({
         title: 'Are you sure?',
-        text: `You want to delete the "${blist.bank}"?`,
+        text: `You want to delete the "${pgroup.group}"?`,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#3085d6',
@@ -793,9 +794,9 @@ const deleteBankList = async (blist) => {
 
     if (confirmDelete.isConfirmed) {
         try {
-            const response = await axios.post('/api/payroll/deleteBankList', {
-                id: blist.id,
-                bank: blist.bank
+            const response = await axios.post('/api/payroll/deletePayGroup', {
+                id: pgroup.id,
+                group: pgroup.group
             });
 
             if (response.data.success) {
@@ -805,8 +806,8 @@ const deleteBankList = async (blist) => {
                 showAlert('error', 'Error!', response.data.message);
             }
         } catch (error) {
-            console.error('Error deleting bank list:', error);
-            showAlert('error', 'Error', 'An error occurred while deleting the bank list.');
+            console.error('Error deleting pay group:', error);
+            showAlert('error', 'Error', 'An error occurred while deleting the pay group.');
         }
     }
 };

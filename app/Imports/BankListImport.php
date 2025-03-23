@@ -41,6 +41,7 @@ class BankListImport implements ToCollection, WithHeadingRow
                 $this->validRows[] = [
                     'acronym' => $acronym,
                     'bank' => $bankName,
+                    'period' => $row['period'],
                     'status' => 1,
                     'created_at' => now(),
                     'updated_at' => now(),
