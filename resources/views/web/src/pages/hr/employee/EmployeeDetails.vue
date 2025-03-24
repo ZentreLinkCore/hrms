@@ -229,6 +229,12 @@
                                                                                 action: (row) => removeBenefitsAndLeaves('allowance', row.id)
                                                                             }
                                                                         ]
+                                                                    },
+                                                                    {   
+                                                                        type: 'custom',
+                                                                        custom: function(row) {
+                                                                            return `<button type='button' class='btn btn-primary btn-xs'>${row.id}</button>`;
+                                                                        }
                                                                     }
                                                                 ]"
                                                                 :addClass="{ method:'text-center', amount:'text-end', period:'text-center', button:'text-center' }"
@@ -1803,6 +1809,10 @@ const fetchTableData = async (params = {}) => {
         
         isLoading.value = false;
     })
+}
+
+const renderCustomButton = (row) => {
+    return `<button type="button" class="btn btn-primary btn-xs"> ${row.id} </button>`;
 }
 
 onMounted(async () => {

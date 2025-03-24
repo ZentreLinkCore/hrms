@@ -59,6 +59,9 @@
                                         {{ btn.label }}
                                     </button>
                                 </template>
+                                <template v-else-if="col.type === 'custom'">                                    
+                                    <div v-html="col.custom(row)"></div>
+                                </template>
                                 <template v-else>
                                     {{ row[col] }}
                                 </template>
