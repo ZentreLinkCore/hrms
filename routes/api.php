@@ -82,7 +82,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::get('/getEmployeeMasterlist', [EmployeeController::class, 'getEmployeeMasterlist']);
        
         Route::prefix('employeeDetails')->group(function(){
-            Route::post('/allowances', [EmployeeController::class, 'allowances']);
+            Route::post('/fetchTableData', [EmployeeController::class, 'fetchTableData']);
 
             Route::post('/getHead', [EmployeeController::class, 'getHead']);
             Route::post('/site', [EmployeeController::class, 'site']);

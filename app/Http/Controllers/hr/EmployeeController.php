@@ -312,16 +312,21 @@ class EmployeeController extends Controller
             'options' => $options ?? [], 
             'background' => $background,
             'allowances' => $getallowances,
-            'leaves' => AccountLeave::getLeaves($employee->id),
+            'leaves' => AccountLeave::getLeaves($employee->id, 'leaves_entitlement'),
             'attachments' => $attachments,
         ]);
     }
 
-    public function allowances(Request $request){
-        $getallowances = Allowance::getAllowances($request->idacct, config('const.allowance_method'), $request);
+    public function fetchTableData(Request $request){
+        if($request['type'] == 'allowances'){
+            $dataTable = Allowance::getAllowances($request->idacct, config('const.allowance_method'), $request);   
+        }
+        if($request['type'] == 'leaves_entitlement'){
+            $dataTable = AccountLeave::getLeaves($request->idacct, $request['type'], $request);
+        }
 
         return response()->json([
-            'allowances' => $getallowances,
+            'dataTable' => $dataTable,
         ]);
     }
 

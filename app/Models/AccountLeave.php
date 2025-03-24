@@ -13,14 +13,19 @@ class AccountLeave extends Model
         'idacct','idleave','entitle', 'balance'
     ];
     
-    public static function getLeaves($id)
-    {
+    public static function getLeaves($id, $type, $req = array()) {
+        
+        $paginate = !is_null($type) && $type === 'leaves_entitlement' ? 5 : 3;
+        
+        $sort = $req['sort'] ?? null;
+        $search = $req['search'] ?? null;
+        
         $leaveCounts = AppLeave::select('idleave', 'idacct')
             ->selectRaw('SUM(CASE WHEN `status` = 1 THEN 1 ELSE 0 END) AS used')
             ->selectRaw('SUM(CASE WHEN `status` = 0 THEN 1 ELSE 0 END) AS pending')
             ->groupBy('idleave', 'idacct');
             
-        $leaves_record = self::from('account_leaves AS a')
+        $query = self::from('account_leaves AS a')
             ->leftJoinSub($leaveCounts, 'lc', function ($join) {
                 $join->on('a.idleave', '=', 'lc.idleave')
                      ->on('a.idacct', '=', 'lc.idacct');
@@ -30,12 +35,18 @@ class AccountLeave extends Model
             DB::raw('IFNULL(lc.pending, 0) AS pending'),
             DB::raw('a.entitle - (IFNULL(lc.used, 0) + IFNULL(lc.pending, 0)) AS balance'),
             'a.eto_stat', 'c.color')
-            ->where('a.idacct', $id)
-            ->paginate(3);
+            ->where('a.idacct', $id);
+            
+        if (!is_null($sort)){
+            $query->orderBy('c.type', $sort);
+        }
+            
+        $leaves_record = $query->paginate($paginate);
         
         $data = [];
         foreach($leaves_record as $leave){
             $data[] = array(
+                'id' => $leave->id,
                 'idleave' => $leave->idleave,
                 'leavetype' => $leave->type,
                 'entitle' => $leave->entitle,
@@ -44,6 +55,17 @@ class AccountLeave extends Model
                 'balance' => $leave->balance,
                 'color' => $leave->color,
             );
+        }
+        
+        if (!is_null($search)) {
+            $data = array_filter($data, function ($leave) use ($search) {
+                return stripos($leave['leavetype'] ?? '', $search) !== false ||
+                       stripos((string) $leave['entitle'] ?? '', str_replace(',', '', $search)) !== false ||
+                       stripos((string) $leave['used'] ?? '', str_replace(',', '', $search)) !== false ||
+                       stripos((string) $leave['balance'] ?? '', str_replace(',', '', $search)) !== false;
+            });
+        
+            $data = array_values($data);
         }
         
         return [

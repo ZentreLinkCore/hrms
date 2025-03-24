@@ -92,7 +92,7 @@
                 <div class="col-xl-12">
                     <div class="card card-margin">
                         <div class="card-body">
-                            <div class="row search-body">
+                            <div class="row search-body mb-3">
                                 <div class="col-lg-12">
                                     <div class="search-result">
                                         <div class="result-header">

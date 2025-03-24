@@ -204,110 +204,91 @@
                                                     </div>
                                                     <div class="col-md-12">
                                                         <h5 class="mb-2">Benefits</h5>
-                                                        <table-component
-                                                            :header="['Type', 'Method', 'Amount', 'Period', 'Action']"
-                                                            :body="['type', 'method', 'amount', 'period', 
-                                                                { type: 'button', 
-                                                                    buttons: [
-                                                                        { label: 'Update', icon: 'bx bx-edit-alt', class: 'btn-primary'},
-                                                                        { label: 'Delete', icon: 'bx bx-trash-alt', class: 'btn-danger'}
-                                                                    ]
-                                                                }
-                                                             ]"
-                                                            :addClass="{ type:'align-middle', method:'text-center align-middle', amount:'text-end align-middle', period:'text-center align-middle', button:'text-center' }"
-                                                            :formatType="{ amount: 'amount' }"
-                                                            :data="allowances.data"
-                                                            :pagination="{ 
-                                                                current_page: allowances.current_page,
-                                                                from: allowances.from,
-                                                                to: allowances.to,
-                                                                last_page: allowances.last_page,
-                                                                per_page: allowances.per_page,
-                                                                total: allowances.total,
-                                                                limit: 3,
-                                                                page_changed: (page) => changePage(page, 'allowances')
-                                                            }"
-                                                            @search="filterAllowance">
-                                                        </table-component>
                                                         <div class="tab-pane active show" id="team-tab" role="tabpanel">
                                                             <div class="d-flex justify-content-between align-items-center mb-2">
                                                                 <div class="me-2 text-muted fw-medium">Allowances</div>
-                                                                <a href="#">
-                                                                    <span class="badge bg-success cursor-pointer" @click="showModal('allowances')">Add Allowances</span>
-                                                                </a>
+                                                                <a type="button" class="badge bg-success" @click="showModal('allowances')">Add Allowances</a>
                                                             </div>
-                                                            <div class="row mb-4" v-if="Array.isArray(allowances.data) && allowances.data.length > 0">
-                                                                <div class="col-md-4" v-for="(form, index) in allowances.data" :key="index">
-                                                                    <div class="card" style="border: 1px solid #ccc;">
-                                                                        <div class="card-body">
-                                                                            <div class="d-flex align-items-center justify-content-between">
-                                                                                <label class="fs-11px fw-bolder mb-0 text-uppercase">Non-Taxable:</label>
-                                                                                <div class="dropdown">
-                                                                                    <a type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal icon-lg text-secondary pb-3px"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
-                                                                                    </a>
-                                                                                    <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                                                                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="removeBenefitsAndLeaves('allowance', form.id)"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-trash icon-sm me-2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-2 14H7L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><line x1="9" y1="3" x2="15" y2="3"></line><line x1="10" y1="3" x2="10" y2="6"></line><line x1="14" y1="3" x2="14" y2="6"></line></svg> <span class="">Delete</span></a>
-                                                                                        <a class="dropdown-item d-flex align-items-center" id="allowance" href="javascript:;" @click="showModal('updateallowance', form.id)"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-git-branch icon-sm me-2"><line x1="6" y1="3" x2="6" y2="15"></line><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M18 9a9 9 0 0 1-9 9"></path></svg> <span class="">Update</span></a>
-                                                                                    </div>
-                                                                                </div>
-                                                                            </div>
-                                                                            <p class="text-secondary">{{ form.type }}</p>
-                                                                            <div class="mt-1">
-                                                                                <label class="fs-11px fw-bolder mb-0 text-uppercase">Method:</label>
-                                                                                <p class="text-secondary">{{ form.method }}</p>
-                                                                            </div>
-                                                                            <div class="mt-1">
-                                                                                <label class="fs-11px fw-bolder mb-0 text-uppercase">Amount:</label>
-                                                                                <p class="text-secondary">{{ formatAmount(form.amount) }}</p>
-                                                                            </div>
-                                                                            <div class="mt-1">
-                                                                                <label class="fs-11px fw-bolder mb-0 text-uppercase">Period:</label>
-                                                                                <p class="text-secondary">{{ form.period || 'Not Set' }}</p>
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                            <div v-else>
-                                                                <p class="text-center text-muted">No records found for Allowances.</p>
-                                                            </div>
-                                                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                                            <table-component
+                                                                :title="'Allowances'"
+                                                                :header="['Type', 'Method', 'Amount', 'Period', 'Action', 'Testing']"
+                                                                :body="['type', 'method', 'amount', 'period', 
+                                                                    {   
+                                                                        type: 'button', 
+                                                                        buttons: [
+                                                                            { 
+                                                                                label: 'Update', 
+                                                                                icon: 'bx bx-edit-alt', 
+                                                                                class: 'btn-primary', 
+                                                                                action: (row) => showModal('updateallowance', row.id)
+                                                                            },
+                                                                            { 
+                                                                                label: 'Delete', 
+                                                                                icon: 'bx bx-trash-alt', 
+                                                                                class: 'btn-danger', 
+                                                                                action: (row) => removeBenefitsAndLeaves('allowance', row.id)
+                                                                            }
+                                                                        ]
+                                                                    }
+                                                                ]"
+                                                                :addClass="{ method:'text-center', amount:'text-end', period:'text-center', button:'text-center' }"
+                                                                :formatType="{ amount: 'amount' }"
+                                                                :data="allowances.data"
+                                                                :pagination="{ 
+                                                                    current_page: allowances.current_page ?? 0,
+                                                                    from: allowances.from ?? 0,
+                                                                    to: allowances.to ?? 0,
+                                                                    last_page: allowances.last_page ?? 0,
+                                                                    per_page: allowances.per_page ?? 0,
+                                                                    total: allowances.total ?? 0,
+                                                                    limit: 3,
+                                                                    page_changed: (page) => changePage(page, 'allowances')
+                                                                }"
+                                                                @search="(filter, type) => filterDataTable(filter, type, 'allowances')"
+                                                                :isLoading="isLoading.allowance">
+                                                            </table-component>
+                                                            <div class="d-flex justify-content-between align-items-center mt-3 mb-2">
                                                                 <div class="me-2 text-muted fw-medium">Leaves Entitlement</div>
-                                                                <a href="#">
-                                                                    <span class="badge bg-success cursor-pointer" @click="showModal('leaves')">Add Leaves</span>
-                                                                </a>
+                                                                <a type="button" class="badge bg-success" @click="showModal('leaves')">Add Leaves</a>
                                                             </div>
-                                                            <div class="row" v-if="Array.isArray(leaves.data) && leaves.data.length > 0">
-                                                                <div class="col-md-4" v-for="(form, index) in leaves.data" :key="index">
-                                                                    <div class="card" style="border: 1px solid #ccc;">
-                                                                        <div class="card-body">
-                                                                            <div class="d-flex justify-content-end mb-1">
-                                                                                <div class="dropdown">
-                                                                                    <a type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal icon-lg text-secondary pb-3px"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
-                                                                                    </a>
-                                                                                    <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                                                                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="removeBenefitsAndLeaves('leaves', form.id)"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-trash icon-sm me-2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-2 14H7L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><line x1="9" y1="3" x2="15" y2="3"></line><line x1="10" y1="3" x2="10" y2="6"></line><line x1="14" y1="3" x2="14" y2="6"></line></svg> <span class="">Delete</span></a>
-                                                                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="showModal('updateleaves', form.id)"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-git-branch icon-sm me-2"><line x1="6" y1="3" x2="6" y2="15"></line><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M18 9a9 9 0 0 1-9 9"></path></svg> <span class="">Update</span></a>
-                                                                                    </div>
-                                                                                </div>
-                                                                            </div>
-                                                                            <div class="ms-1">
-                                                                                <h4 class="card-title text-center" style="font-size: 15px;">{{ form.leavetype }}</h4>
-                                                                                <p class="text-center" style="font-weight:bold; font-size: 35px;">{{ form.balance }}</p>
-                                                                                <p class="text-center mb-3" style="font-size: 15px;">Days Available</p>
-                                                                                <p class="text-muted fw-medium mb-2">Used(Day/s): {{ form.used }}</p>
-                                                                                <p class="text-muted fw-medium mb-2">Pending(Day/s): {{ form.pending }}</p>
-                                                                                <p class="text-muted fw-medium mb-2">Entitlement(Day/s): {{ form.entitle }}</p>
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                            <div v-else>
-                                                                <p class="text-center text-muted">No records found for Leave Entitlements.</p>
-                                                            </div>
+                                                            <table-component
+                                                                :title="'Leaves Entitlement'"
+                                                                :header="['Leaves', 'Entitlement<br>(Day/s)', 'Used<br>(Day/s)', 'Balance<br>(Day/s)', 'Action']"
+                                                                :body="['leavetype', 'entitle', 'used', 'balance', 
+                                                                    { 
+                                                                        type: 'button', 
+                                                                        buttons: [
+                                                                            { 
+                                                                                label: 'Update', 
+                                                                                icon: 'bx bx-edit-alt', 
+                                                                                class: 'btn-primary', 
+                                                                                action: (row) => showModal('updateleaves', row.id)
+                                                                            },
+                                                                            { 
+                                                                                label: 'Delete', 
+                                                                                icon: 'bx bx-trash-alt', 
+                                                                                class: 'btn-danger', 
+                                                                                action: (row) => removeBenefitsAndLeaves('leaves', row.id)
+                                                                            }
+                                                                        ]
+                                                                    }
+                                                                ]"
+                                                                :addClass="{ type:'align-middle', method:'text-center align-middle', amount:'text-end align-middle', period:'text-center align-middle', button:'text-center' }"
+                                                                :formatType="{ amount: 'amount' }"
+                                                                :data="leaves.data"
+                                                                :pagination="{ 
+                                                                    current_page: leaves.pagination.current_page ?? 0,
+                                                                    from: leaves.pagination.from ?? 0,
+                                                                    to: leaves.pagination.to ?? 0,
+                                                                    last_page: leaves.pagination.last_page ?? 0,
+                                                                    per_page: leaves.pagination.per_page ?? 0,
+                                                                    total: leaves.pagination.total ?? 0,
+                                                                    limit: 3,
+                                                                    page_changed: (page) => changePage(page, 'leaves_entitlement')
+                                                                }"
+                                                                @search="(filter, type) => filterDataTable(filter, type, 'leaves_entitlement')"
+                                                                :isLoading="isLoading.leaves">
+                                                            </table-component>
                                                         </div>
                                                     </div>
                                                 </div>  
@@ -365,7 +346,7 @@
                                                                 <span>Non-Taxable</span>
                                                                 <CSelect
                                                                     v-model="addbenefits.idtype"
-                                                                    :options="options.allowances.data || []"
+                                                                    :options="options.allowances ?? []"
                                                                     :placeholder="'Select Allowance'"
                                                                     :validate="error.idtype"
                                                                     @clear-error="clearError('idtype')" />
@@ -435,7 +416,7 @@
                                                                 <span>Non-Taxable</span>
                                                                 <CSelect
                                                                     v-model="updateAllowance.idtype"
-                                                                    :options="options.allowances.data || []"
+                                                                    :options="options.allowances ?? []"
                                                                     :placeholder="'Select Allowance'"
                                                                     :validate="error.idtype"
                                                                     @clear-error="clearError('idtype')" />
@@ -638,7 +619,10 @@ const isDisabled = ref({
 })
 
 const isSpinner = ref(true);
-const isLoading = ref(false);
+const isLoading = ref({
+    'allowance': false,
+    'leaves': false,
+});
 const isLoadingFormSetup = ref(null);
 const addrFlag = ref(false);
 const emptyFields = ref([]);
@@ -1415,7 +1399,7 @@ const checkPrevEmployer = ref(false);
 const salhis = ref([]);
 const updateAllowance = ref({});
 const updateLeaves = ref({});
-const showModal = (type, id) => {
+const showModal = (type, id = 0) => {        
     if(type == 'education') $('#educationalModal').modal('show');
     if(type == 'experience') $('#experienceModal').modal('show');
     if(type == 'allowances') {
@@ -1426,18 +1410,13 @@ const showModal = (type, id) => {
         };
     }else if(type == 'updateallowance'){
         $('#updateallowanceModal').modal('show');
-        isLoading.value = true;
-        isLoadingFormSetup.value = 'bg';
-
         let params = {
             'type' : type,
             'id' : id
         }
 
         axios.post("api/hr/employeeDetails/showBenefits", params).then((res) => {
-            isLoading.value = false;
             updateAllowance.value =  res.data.allowance;
-            console.log(updateAllowance.value);
         });
     }else if (type == 'leaves'){
         $('#leavesModal').modal('show');
@@ -1446,16 +1425,13 @@ const showModal = (type, id) => {
         };
     }else if(type == 'updateleaves'){
         $('#updateleavesModal').modal('show');
-        isLoading.value = true;
-        isLoadingFormSetup.value = 'bg';
-
+                
         let params = {
             'type' : type,
             'id' : id
         }
 
         axios.post("api/hr/employeeDetails/showLeaves", params).then((res) => {
-            isLoading.value = false;
             updateLeaves.value =  res.data.leaves;
         });
     }else if(type == 'prevEmployer'){
@@ -1524,6 +1500,8 @@ const addleaves = ref({
     entitle: 0,
 });
 
+const isLoadingAllowance = ref(false);
+const isLoadingLeaves = ref(false);
 const handleSubmitBenefitsAndLeaves = async (type) => {
     
     let paramstype;
@@ -1554,9 +1532,12 @@ const handleSubmitBenefitsAndLeaves = async (type) => {
             'type' : type,
             'data' : submitdata
         }
-
-        isLoading.value = true;
-        isLoadingFormSetup.value = 'info';
+        
+        if(type == 'allowance'){
+            isLoading.value.allowance = true;  
+        }else{
+            isLoading.value.leaves = true;
+        }
         $('#allowancesModal').modal('hide');
         $('#leavesModal').modal('hide');
         await axios.post("api/hr/employeeDetails/addBenefitsAndLeaves", params).then((res) => {
@@ -1565,7 +1546,11 @@ const handleSubmitBenefitsAndLeaves = async (type) => {
                 period: []
             };
             fetchEmployeeDetails().then(() => {
-                isLoading.value = false;
+                if(type == 'allowance'){
+                    isLoading.value.allowance = false;  
+                }else{
+                    isLoading.value.leaves = false;
+                }
                 toast.add({ 
                     severity: 'success', 
                     summary: 'Success Message', 
@@ -1578,7 +1563,11 @@ const handleSubmitBenefitsAndLeaves = async (type) => {
                 allowance_amount: 0.00,
                 period: []
             };
-            isLoading.value = false;
+            if(type == 'allowance'){
+                isLoading.value.allowance = false;  
+            }else{
+                isLoading.value.leaves = false;
+            }
             toast.add({ 
                 severity: 'warn', 
                 summary: 'Warning', 
@@ -1614,8 +1603,11 @@ const removeBenefitsAndLeaves = (type, id) => {
         cancelButtonText: 'Cancel',
     }).then((result) => {
         if (result.isConfirmed) {
-            isLoading.value = true;
-            isLoadingFormSetup.value = 'info';
+            if(type == 'allowance'){
+                isLoading.value.allowance = true;  
+            }else{
+                isLoading.value.leaves = true;
+            }
             $('#allowancesModal').modal('hide');
 
             let params = {
@@ -1630,7 +1622,11 @@ const removeBenefitsAndLeaves = (type, id) => {
                         detail: res.data.message, 
                         life: 3000 
                     });
-                    isLoading.value = false;
+                    if(type == 'allowance'){
+                        isLoading.value.allowance = false;  
+                    }else{
+                        isLoading.value.leaves = false;
+                    }
                 })
             });
         }
@@ -1680,8 +1676,11 @@ const handleUpdateBenefitsAndLeaves = async (type) => {
             if (result.isConfirmed) {
                 $('#updateallowanceModal').modal('hide');
                 $('#updateleavesModal').modal('hide');
-                isLoading.value = true;
-                isLoadingFormSetup.value = 'info';
+                if(type == 'allowance'){
+                    isLoading.value.allowance = true;  
+                }else{
+                    isLoading.value.leaves = true;
+                }
 
                 let params = {
                     'type' : type,
@@ -1689,7 +1688,11 @@ const handleUpdateBenefitsAndLeaves = async (type) => {
                 }
                 axios.post("api/hr/employeeDetails/updateBenefitsAndLeaves", params).then((res) => {
                     fetchEmployeeDetails().then(() => {
-                        isLoading.value = false;
+                        if(type == 'allowance'){
+                            isLoading.value.allowance = false;  
+                        }else{
+                            isLoading.value.leaves = false;
+                        }
                         toast.add({ 
                             severity: 'success', 
                             summary: 'Success', 
@@ -1775,22 +1778,30 @@ const removeAttachment = async (id) => {
 
 async function changePage(page, type) {
     const idacct = edit.value.id;
-    if(type === 'allowances'){
-        await fetchAllowances({ page, idacct });
-    }
+    await fetchTableData({ page, idacct, type });
 }
 
-async function filterAllowance(filter,type) {
+async function filterDataTable(filter, filterType, type) {
     const idacct = edit.value.id;
     const params = { idacct };
-    params[type] = filter;
-
-    await fetchAllowances(params);
+    params[filterType] = filter;
+    params['type'] = type;
+        
+    await fetchTableData(params);
 }
 
-const fetchAllowances = async (params = {}) => {
-    await axios.post("api/hr/employeeDetails/allowances", params).then((res) => {
-        allowances.value = res.data.allowances;
+const fetchTableData = async (params = {}) => {
+    isLoading.value = true;
+    await axios.post("api/hr/employeeDetails/fetchTableData", params).then((res) => {
+        if(params.type === 'allowances'){
+            allowances.value = res.data.dataTable;
+        }
+        
+        if(params.type === 'leaves_entitlement'){
+            leaves.value = res.data.dataTable;
+        }
+        
+        isLoading.value = false;
     })
 }
 

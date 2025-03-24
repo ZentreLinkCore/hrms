@@ -32,17 +32,29 @@
                 <table class="table table-bordered widget-26">
                     <thead>
                         <tr>
-                            <th class="text-center" v-for="(head, index) in header" :key="index">{{ head }}</th>
+                            <th class="text-center align-middle" v-for="(head, index) in header" :key="index" v-html="head"></th>
                         </tr>
                     </thead>
-                    <tbody>
-                        <tr v-for="(row, index) in data" :key="index">
-                            <td :class="addClass[col.type] ?? addClass[col]" v-for="(col, key) in body" :key="key">
+                    <tbody v-if="isLoading">
+                        <tr>
+                            <td :colspan="header.length" class="text-center align-middle">
+                                <Loading class="position-relative" :isVisible="isLoading"/>
+                            </td>
+                        </tr>
+                    </tbody>
+                    <tbody v-else>
+                        <tr v-if="data.length == 0">
+                            <td :colspan="header.length" class="text-center align-middle">
+                                <p class="text-center text-muted">No records found for {{ title }}.</p>
+                            </td>
+                        </tr>
+                        <tr v-else v-for="(row, index) in data" :key="index">
+                            <td  :class="addClass[col.type] ?? addClass[col]" class="align-middle" v-for="(col, key) in body" :key="key">
                                 <template v-if="formatType.amount === col">
                                     {{ formatAmount(row[col]) }}
                                 </template>
                                 <template v-else-if="col.type === 'button'">
-                                    <button type="button" :class="`btn ${btn.class} text-center btn-xs mx-1`" v-for="(btn, key1) in col.buttons" :key="key1">
+                                    <button type="button" :class="`btn ${btn.class} text-center btn-xs mx-1`" v-for="(btn, key1) in col.buttons" :key="key1" @click.prevent="handleAction(btn.action,row)">
                                         <i v-if="typeof btn.icon !== 'undefined' && btn.icon" :class="`btn-icon-prepend ${btn.icon} icon-inherit`"></i>
                                         {{ btn.label }}
                                     </button>
@@ -57,7 +69,7 @@
             </div>
         </div>
     </div>
-    <div class="row g-0 align-items-center pb-4">
+    <div class="row g-0 align-items-center">
         <div class="col-sm-6">
             <div class="mb-2 mb-sm-0 text-center text-sm-start">
                 Showing: <b>{{ pagination.from }}-{{ pagination.to }}</b> of <b>{{ pagination.total }}</b> result
@@ -80,19 +92,21 @@
 </template>
 
 <script setup>
-import CenterPagination from "@/src/components/custom/CenterPaginationComponent.vue";
 import { ref } from "vue";
+import CenterPagination from "@/src/components/custom/CenterPaginationComponent.vue";
 
 const props = defineProps({
+    title: String,
     header: Array,
     body: Array,
     addClass: { type: Object, default: () => ({}) },
     data: Array,
     formatType: { type: Object, default: () => ({}) },
-    pagination: { type: Object, default: () => ({}) }
+    pagination: { type: Object, default: () => ({}) },
+    isLoading: { type: Boolean, default: false }
 });
 
-const emit = defineEmits(['search']);
+const emit = defineEmits(['search', 'showAction']);
 
 const filter = ref({
     sort: "",
@@ -108,5 +122,11 @@ function formatAmount(amount) {
 
 const handleSearch = (search, type) => {
     emit('search', search, type);
+};
+
+const handleAction = (action, row) => {
+    if (typeof action === "function") {
+        action(row);
+    }
 };
 </script>
