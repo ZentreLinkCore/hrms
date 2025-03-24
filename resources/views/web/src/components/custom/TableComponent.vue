@@ -49,9 +49,23 @@
                             </td>
                         </tr>
                         <tr v-else v-for="(row, index) in data" :key="index">
-                            <td  :class="addClass[col.type] ?? addClass[col]" class="align-middle" v-for="(col, key) in body" :key="key">
-                                <template v-if="formatType.amount === col">
+                            <td :class="addClass[col.type] ?? addClass[col]" class="align-middle" v-for="(col, key) in body" :key="key">
+                                <template v-if="col === 'idx'">
+                                    {{ index + 1 }}
+                                </template>
+                                <template v-else-if="formatType.amount === col">
                                     {{ formatAmount(row[col]) }}
+                                </template>
+                                <template v-else-if="formatType.date === col">
+                                    {{ format(new Date(row[col]), 'yyyy-MM-dd') }}
+                                </template>
+                                <template v-else-if="col.type === 'link'">
+                                    <div class="widget-26-job-title">
+                                        <a :href="`/${col.link}/${row[col.column]}`">
+                                            <span class="mdi mdi-file-outline"></span>
+                                            {{ row[col.column] }}
+                                        </a>
+                                    </div>
                                 </template>
                                 <template v-else-if="col.type === 'button'">
                                     <button type="button" :class="`btn ${btn.class} text-center btn-xs mx-1`" v-for="(btn, key1) in col.buttons" :key="key1" @click.prevent="handleAction(btn.action,row)">
@@ -97,6 +111,7 @@
 <script setup>
 import { ref } from "vue";
 import CenterPagination from "@/src/components/custom/CenterPaginationComponent.vue";
+import { format } from 'date-fns';
 
 const props = defineProps({
     title: String,

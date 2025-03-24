@@ -305,7 +305,7 @@ class EmployeeController extends Controller
         );
 
         $getallowances = Allowance::getAllowances($employee->id, $allowance_method);
-        $attachments = Attachment::getAttachments($employee->id, $request->pages['page'] ?? 1);
+        $attachments = Attachment::getAttachments(array('idacct' => $employee->id, 'page' => 1));
 
         return response()->json([
             'employee' => $employee,
@@ -323,6 +323,9 @@ class EmployeeController extends Controller
         }
         if($request['type'] == 'leaves_entitlement'){
             $dataTable = AccountLeave::getLeaves($request->idacct, $request['type'], $request);
+        }
+        if($request['type'] == 'attachments'){
+            $dataTable = Attachment::getAttachments($request);
         }
 
         return response()->json([

@@ -211,7 +211,7 @@
                                                             </div>
                                                             <table-component
                                                                 :title="'Allowances'"
-                                                                :header="['Type', 'Method', 'Amount', 'Period', 'Action', 'Testing']"
+                                                                :header="['Type', 'Method', 'Amount', 'Period', 'Action']"
                                                                 :body="['type', 'method', 'amount', 'period', 
                                                                     {   
                                                                         type: 'button', 
@@ -229,12 +229,6 @@
                                                                                 action: (row) => removeBenefitsAndLeaves('allowance', row.id)
                                                                             }
                                                                         ]
-                                                                    },
-                                                                    {   
-                                                                        type: 'custom',
-                                                                        custom: function(row) {
-                                                                            return `<button type='button' class='btn btn-primary btn-xs'>${row.id}</button>`;
-                                                                        }
                                                                     }
                                                                 ]"
                                                                 :addClass="{ method:'text-center', amount:'text-end', period:'text-center', button:'text-center' }"
@@ -565,7 +559,7 @@
                                         <div class="card mb-3">
                                             <div class="card-header">
                                                 <div class="d-flex justify-content-between align-items-center">
-                                                    <h4>Attachment</h4>
+                                                    <h4>Documents</h4>
                                                     <a href="#">
                                                         <i class='icon-sm bx bx-edit-alt'></i>
                                                         Edit
@@ -573,7 +567,123 @@
                                                 </div>
                                             </div>
                                             <div class="card-body">
-                                                
+                                                <div class="row">
+                                                    <div class="col-md-12 mb-3">
+                                                        <h5 class="mb-2">Attachments</h5>
+                                                        <form @submit.prevent="uploadDocument">
+                                                            <div class="row">
+                                                                <div class="col-md-6 mb-3">
+                                                                    <div class="form-group">
+                                                                        <label class="form-label">Document Type</label>
+                                                                        <c-select 
+                                                                            v-model="uploadattachments.doctype"
+                                                                            :options="[
+                                                                                'Marriage Contract',
+                                                                                'Barangay Clearance',
+                                                                                'Birth Certificate',
+                                                                                'Community Tax Certificate',
+                                                                                'Diploma',
+                                                                                'Drug Test Result',
+                                                                                'Employment Contract',
+                                                                                'Laboratory Result',
+                                                                                'NBI Clearance',
+                                                                                'BIR 2316'
+                                                                            ]"
+                                                                            :placeholder="'Select Document Type'">
+                                                                        </c-select>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-md-6 mb-3">
+                                                                    <div class="form-group">
+                                                                        <label class="form-label">Filename</label>
+                                                                        <input class="form-control" type="file" id="formFile" ref="fileInput" accept="application/pdf"  @change="handleFileUpload">
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-md-12 mb-3">
+                                                                    <button type="submit" class="btn btn-success text-center btn-xs mx-1">
+                                                                        <i class="btn-icon-prepend mdi mdi-tray-arrow-up icon-inherit"></i>
+                                                                        Upload
+                                                                    </button>
+                                                                </div>
+                                                            </div>
+                                                        </form>
+                                                        <table-component
+                                                            :title="'Attachments'"
+                                                            :header="['#', 'Document Type', 'Filename', 'Date Upload', 'Action']"
+                                                            :body="[
+                                                                'idx',
+                                                                'doc_type',
+                                                                { type: 'link', link: 'attachments', column: 'filename' },
+                                                                'created_at',
+                                                                {   
+                                                                    type: 'button',
+                                                                    buttons: [
+                                                                        { 
+                                                                            label: 'Delete', 
+                                                                            icon: 'bx bx-trash-alt', 
+                                                                            class: 'btn-danger', 
+                                                                            action: (row) => removeAttachment(row.id)
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            ]"
+                                                            :addClass="{ created_at:'text-center', button:'text-center' }"
+                                                            :formatType="{ date: 'created_at' }"
+                                                            :data="attachments.data"
+                                                            :pagination="{ 
+                                                                current_page: attachments.current_page ?? 0,
+                                                                from: attachments.from ?? 0,
+                                                                to: attachments.to ?? 0,
+                                                                last_page: attachments.last_page ?? 0,
+                                                                per_page: attachments.per_page ?? 0,
+                                                                total: attachments.total ?? 0,
+                                                                limit: 3,
+                                                                page_changed: (page) => changePage(page, 'attachments')
+                                                            }"
+                                                            @search="(filter, type) => filterDataTable(filter, type, 'attachments')"
+                                                            :isLoading="isLoading.attachment">
+                                                        </table-component>
+                                                    </div>
+                                                    <div class="col-md-12">
+                                                        <h5 class="mb-2">Background</h5>
+                                                        <div class="row">
+                                                            <div class="col-md-6">
+                                                                <div class="card">
+                                                                    <div class="card-body">
+                                                                        <div class="d-flex">
+                                                                            <div class="flex-grow-1 align-items-start">
+                                                                                <h4 class="card-title mb-3">Educational Background</h4>
+                                                                            </div>
+                                                                            <div class="dropdown">
+                                                                                <a type="button" id="dropdownMenuButton2" data-bs-toggle="dropdown"
+                                                                                    aria-haspopup="true" aria-expanded="false">
+                                                                                    <i class="icon-lg mdi mdi-dots-horizontal"></i>
+                                                                                </a>
+                                                                                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton7">
+                                                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="showModal('education')">
+                                                                                        <i class="icon-sm me-2 mdi mdi-pencil-outline"></i> <span class="">Update</span></a>
+                                                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;">
+                                                                                        <i class="icon-sm me-2 mdi mdi-printer-outline"></i> <span class="">Print</span></a>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div v-if="Array.isArray(display.education) && display.education.length > 0">
+                                                                            <ul class="list-unstyled work-activity mb-0" v-for="(field, index) in display.education" :key="index">
+                                                                                <li class="work-item pb-3" :data-date="field.from + '-' + field.to.toString().slice(-2)">
+                                                                                    <h6 class="mb-2">{{ field.lvl }} – Graduated</h6>
+                                                                                    <p>{{ field.school }}</p>
+                                                                                </li>
+                                                                            </ul>
+                                                                        </div>
+                                                                        <div v-else class="pb-2">
+                                                                            <p class="text-center text-muted">No educational background has been added yet.</p>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -628,6 +738,7 @@ const isSpinner = ref(true);
 const isLoading = ref({
     'allowance': false,
     'leaves': false,
+    'attachment': false,
 });
 const isLoadingFormSetup = ref(null);
 const addrFlag = ref(false);
@@ -1541,7 +1652,8 @@ const handleSubmitBenefitsAndLeaves = async (type) => {
         
         if(type == 'allowance'){
             isLoading.value.allowance = true;  
-        }else{
+        }
+        if(type == 'leaves'){
             isLoading.value.leaves = true;
         }
         $('#allowancesModal').modal('hide');
@@ -1554,7 +1666,8 @@ const handleSubmitBenefitsAndLeaves = async (type) => {
             fetchEmployeeDetails().then(() => {
                 if(type == 'allowance'){
                     isLoading.value.allowance = false;  
-                }else{
+                }
+                if(type == 'leaves'){
                     isLoading.value.leaves = false;
                 }
                 toast.add({ 
@@ -1571,7 +1684,8 @@ const handleSubmitBenefitsAndLeaves = async (type) => {
             };
             if(type == 'allowance'){
                 isLoading.value.allowance = false;  
-            }else{
+            }
+            if(type == 'leaves'){
                 isLoading.value.leaves = false;
             }
             toast.add({ 
@@ -1611,7 +1725,8 @@ const removeBenefitsAndLeaves = (type, id) => {
         if (result.isConfirmed) {
             if(type == 'allowance'){
                 isLoading.value.allowance = true;  
-            }else{
+            }
+            if(type == 'leaves'){
                 isLoading.value.leaves = true;
             }
             $('#allowancesModal').modal('hide');
@@ -1630,7 +1745,8 @@ const removeBenefitsAndLeaves = (type, id) => {
                     });
                     if(type == 'allowance'){
                         isLoading.value.allowance = false;  
-                    }else{
+                    }
+                    if(type == 'leaves'){
                         isLoading.value.leaves = false;
                     }
                 })
@@ -1684,7 +1800,8 @@ const handleUpdateBenefitsAndLeaves = async (type) => {
                 $('#updateleavesModal').modal('hide');
                 if(type == 'allowance'){
                     isLoading.value.allowance = true;  
-                }else{
+                }
+                if(type == 'leaves'){
                     isLoading.value.leaves = true;
                 }
 
@@ -1696,7 +1813,8 @@ const handleUpdateBenefitsAndLeaves = async (type) => {
                     fetchEmployeeDetails().then(() => {
                         if(type == 'allowance'){
                             isLoading.value.allowance = false;  
-                        }else{
+                        }
+                        if(type == 'leaves'){
                             isLoading.value.leaves = false;
                         }
                         toast.add({ 
@@ -1733,13 +1851,12 @@ const uploadDocument = async () => {
   formData.append('doctype', uploadattachments.value.doctype);
   formData.append('file', uploadattachments.value.file);
 
-  isLoading.value = true;
-  isLoadingFormSetup.value = 'info';
+  isLoading.value.attachment = true;
   axios.post("api/hr/employeeDetails/uploadAttachment", formData).then((res) => {
     fetchEmployeeDetails().then(() => {
         uploadattachments.value = { doctype: null, file: null };
         if (fileInput.value) fileInput.value.value = '';
-        isLoading.value = false;
+        isLoading.value.attachment = false;
         toast.add({ 
             severity: 'success', 
             summary: 'Success', 
@@ -1762,13 +1879,10 @@ const removeAttachment = async (id) => {
         cancelButtonText: 'Cancel',
     }).then((result) => {
         if (result.isConfirmed) {
-            
-            isLoading.value = true;
-            isLoadingFormSetup.value = 'info';
-            
+            isLoading.value.attachment = true;
             axios.delete("api/hr/employeeDetails/deleteAttachment/"+id).then((res) => {
                 fetchEmployeeDetails().then(() => {
-                    isLoading.value = false;
+                    isLoading.value.attachment = false;
                     toast.add({ 
                         severity: 'success', 
                         summary: 'Success', 
@@ -1779,7 +1893,6 @@ const removeAttachment = async (id) => {
             });
         }
     });
-
 }
 
 async function changePage(page, type) {
@@ -1797,7 +1910,6 @@ async function filterDataTable(filter, filterType, type) {
 }
 
 const fetchTableData = async (params = {}) => {
-    isLoading.value = true;
     await axios.post("api/hr/employeeDetails/fetchTableData", params).then((res) => {
         if(params.type === 'allowances'){
             allowances.value = res.data.dataTable;
@@ -1806,13 +1918,11 @@ const fetchTableData = async (params = {}) => {
         if(params.type === 'leaves_entitlement'){
             leaves.value = res.data.dataTable;
         }
-        
-        isLoading.value = false;
-    })
-}
 
-const renderCustomButton = (row) => {
-    return `<button type="button" class="btn btn-primary btn-xs"> ${row.id} </button>`;
+        if(params.type === 'attachments'){
+            attachments.value = res.data.dataTable;
+        }
+    })
 }
 
 onMounted(async () => {
