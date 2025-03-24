@@ -34,4 +34,6 @@ class PayPeriod extends Model
 
         return $payperiod;
     }
+
+    public $timestamps = false;
 }
