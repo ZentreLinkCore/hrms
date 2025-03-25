@@ -213,5 +213,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
         // pay group
         Route::get('/payPeriod', [PayPeriodController::class, 'index']);
         Route::post('/addPayPeriod', [PayPeriodController::class, 'store']); // Add
+        Route::post('/updatePayPeriod', [PayPeriodController::class, 'update']); // Update
+        Route::post('/deletePayPeriod', [PayPeriodController::class, 'delete']); // Delete
     });
 });

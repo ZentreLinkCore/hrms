@@ -114,4 +114,137 @@ class PayPeriodController extends Controller
             'payperiod' => $newpayperiod,
         ], 201);
     }
+
+    public function update(Request $request) {
+        $validator = $this->validatePayPeriod($request, $request->id);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()
+            ], 422);
+        }
+
+        $currentData = DB::table('payroll_period')->where('id', $request->id)->first();
+
+        $fieldsToCheck = [
+            'period' => [
+                'current' => $currentData->period,
+                'new' => $request->period,
+                'action' => 'Update pay period for pay date "'.$request->paydate.'".'
+            ],
+            'startdate' => [
+                'current' => $currentData->period_start,
+                'new' => $request->startdate,
+                'action' => 'Update pay period cut-off start for pay date "'.$request->paydate.'".'
+            ],
+            'enddate' => [
+                'current' => $currentData->period_end,
+                'new' => $request->period_end,
+                'action' => 'Update pay period cut-off end for pay date "'.$request->paydate.'".'
+            ],
+            'paydate' => [
+                'current' => $currentData->paydate,
+                'new' => $request->paydate,
+                'action' => 'Update pay period payout date for the cut-off start of "'.$request->startdate.'" and cut-off end of "'.$request->enddate.'".'
+            ],
+            'month_end' => [
+                'current' => $currentData->month_end,
+                'new' => $request->month_end,
+                'action' => 'Update pay period month end for pay date "'.$request->paydate.'".'
+            ],
+            'year_end' => [
+                'current' => $currentData->year_end,
+                'new' => $request->year_end,
+                'action' => 'Update pay period year end for pay date "'.$request->paydate.'".'
+            ],
+            'hascontri' => [
+                'current' => $currentData->hascontri == 1 ? 'No Contribution' : 'Has Contribution',
+                'new' => $request->hascontri == 1 ? 'No Contribution' : 'Has Contribution',
+                'action' => 'Update pay period contribution status for pay date "'.$request->paydate.'".'
+            ],
+            'period_type' => [
+                'current' => $currentData->period_type == 1 ? '1st Half' : '2nd Half',
+                'new' => $request->period_type == 1 ? '1st Half' : '2nd Half',
+                'action' => 'Update pay period period type for pay date "'.$request->paydate.'".'
+            ],
+            'grace_hour' => [
+                'current' => $currentData->grace_hour,
+                'new' => $request->grace_hour,
+                'action' => 'Update pay period grace period for pay date "'.$request->paydate.'".'
+            ],
+            'daysno' => [
+                'current' => $currentData->daysno,
+                'new' => $request->daysno,
+                'action' => 'Update pay period no. of days for pay date "'.$request->paydate.'".'
+            ],
+            'headno' => [
+                'current' => $currentData->headno,
+                'new' => $request->headno,
+                'action' => 'Update pay period headcounts for pay date "'.$request->paydate.'".'
+            ]
+        ];
+
+        foreach ($fieldsToCheck as $field => $details) {
+            if ($request->has($field) && (string) $details['new'] !== (string) $details['current']) {
+                GlobalController::insertTransLog(
+                    'Payroll Access',
+                    $details['action'],
+                    $details['current'],
+                    $details['new'],
+                    $this->createdBy,
+                    $this->ipAddress
+                );
+            }
+        }
+
+        $updated = DB::table('payroll_period')
+            ->where('id', $request->id)
+            ->update([
+                'period' => $request->period,
+                'period_start' => $request->startdate,
+                'period_end' => $request->enddate,
+                'paydate' => $request->paydate,
+                'month_end' => $request->month_end,
+                'year_end' => $request->year_end,
+                'hascontri' => $request->hascontri,
+                'period_type' => $request->period_type,
+                'grace_hour' => $request->grace_hour,
+                'daysno' => $request->daysno,
+                'headno' => $request->headno
+            ]);
+
+        if ($updated) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Payroll period updated successfully.'
+            ]);
+        } else {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to update payroll period. Please try again.'
+            ]);
+        }
+    }
+
+    public function delete(Request $request) {
+        $deleted = DB::table('payroll_period')->where('id', $request->id)->delete();
+
+        GlobalController::insertTransLog('Payroll Access',
+            'The Payroll Period with Pay Date of "' . $request->paydate . '" Deleted.',
+            '', '', $this->createdBy, $this->ipAddress
+        );
+
+        if ($deleted) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Payroll period deleted successfully.',
+            ]);
+        }
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Payroll period not found or could not be deleted.',
+        ]);
+    }
 }

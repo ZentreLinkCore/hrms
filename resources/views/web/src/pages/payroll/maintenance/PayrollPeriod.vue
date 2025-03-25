@@ -50,11 +50,11 @@
                                     <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#addPayPeriod">
                                         <span class="mdi mdi-plus"></span> &nbsp; Add
                                     </a>
-                                    <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#uploadPayGroup">
+                                    <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#uploadPayPeriod">
                                         <span class="mdi mdi-upload"></span> &nbsp; Upload
                                     </a>
                                     <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printContent('printTable')"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportPayGroup"><span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel</a>
+                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportPayPeriod"><span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel</a>
                                     <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#searchFilter">
                                         <span class="mdi mdi-magnify"></span> &nbsp; Search
                                     </a>
@@ -102,28 +102,12 @@
                                         </td>
                                         <td style="display: flex; justify-content: center; text-align: center; align-items: center;">
                                             <div class="action-buttons">
-                                                    <a class="action-button edit" @click="editPayPeriod(pp)" data-bs-toggle="modal" data-bs-target="#editPayPeriod" title="Update">
-                                                        <i class="mdi mdi-pencil"></i>
-                                                    </a>
-                                                    <a class="action-button delete" href="javascript:;" @click="deletePayGroup(pp)" title="Delete">
-                                                        <i class="mdi mdi-delete"></i>
-                                                    </a>
-                                                <!-- <template v-if="edit.id === pp.id">
-                                                    <a class="action-button save" href="javascript:;" @click="savePayGroup" title="Save">
-                                                        <i class="mdi mdi-check"></i>
-                                                    </a>
-                                                    <a class="action-button cancel" href="javascript:;" @click="cancelEdit" title="Cancel">
-                                                        <i class="mdi mdi-close"></i>
-                                                    </a>
-                                                </template>
-                                                <template v-else>
-                                                    <a class="action-button edit" href="javascript:;" @click="edit.id === columnCount.id ? savePayGroup() : editPayGroup(pp)" title="Update">
-                                                        <i class="mdi mdi-pencil"></i>
-                                                    </a>
-                                                    <a class="action-button delete" href="javascript:;" @click="deletePayGroup(pp)" title="Delete">
-                                                        <i class="mdi mdi-delete"></i>
-                                                    </a>
-                                                </template> -->
+                                                <a class="action-button edit" @click="editPayPeriod(pp)" data-bs-toggle="modal" data-bs-target="#editPayPeriod" title="Update">
+                                                    <i class="mdi mdi-pencil"></i>
+                                                </a>
+                                                <a class="action-button delete" href="javascript:;" @click="deletePayPeriod(pp)" title="Delete">
+                                                    <i class="mdi mdi-delete"></i>
+                                                </a>
                                             </div>
                                         </td>
                                     </tr>
@@ -204,7 +188,7 @@
             <div class="modal-dialog draggable-header">
                 <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="addPayPeriodLabel">Create Pay Group</h5>
+                    <h5 class="modal-title" id="addPayPeriodLabel">Create Payroll Period</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
                 </div>
                 <div class="modal-body">
@@ -393,19 +377,27 @@
                                     />
                                 </div>
                             </div>
-                            <div class="col-sm-4">
+                            <div class="col-sm-12">
                                 <div class="mb-3 border p-2 rounded">
                                     <label for="graceperiod" style="display: flex; justify-content: left;">Grace Period</label>
-                                    <input id="graceperiod" type="text" class="form-control" v-model="edit.grace_hour">
+                                    <flat-pickr type="text"
+                                        v-model="edit.grace_hour"
+                                        class="form-control inline-bottom"
+                                        :config="{
+                                            enableTime: true,
+                                            dateFormat: 'Y-m-d H:i:S', 
+                                            time_24hr: false
+                                        }"
+                                    />
                                 </div>
                             </div>
-                            <div class="col-sm-4">
+                            <div class="col-sm-6">
                                 <div class="mb-3 border p-2 rounded">
                                     <label for="daysno" style="display: flex; justify-content: left;">No. of Days</label>
                                     <input id="daysno" type="text" class="form-control" v-model="edit.daysno">
                                 </div>
                             </div>
-                            <div class="col-sm-4">
+                            <div class="col-sm-6">
                                 <div class="mb-3 border p-2 rounded">
                                     <label for="headno" style="display: flex; justify-content: left;">Head Counts</label>
                                     <input id="headno" type="text" class="form-control" v-model="edit.headno">
@@ -419,7 +411,7 @@
                         <i class="mdi mdi-cancel"></i>
                         Cancel
                     </button>
-                    <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="saveBusinessUnit">
+                    <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="savePayrollPeriod">
                         <i class="mdi mdi-content-save-outline"></i>
                         Save
                     </button>
@@ -429,11 +421,11 @@
         </div>
         
         <!-- Upload Modal -->
-        <div class="modal fade" id="uploadPayGroup" tabindex="-1" aria-labelledby="uploadPayGroupLabel" aria-hidden="true">
+        <div class="modal fade" id="uploadPayPeriod" tabindex="-1" aria-labelledby="uploadPayPeriodLabel" aria-hidden="true">
             <div class="modal-dialog draggable-header">
             <div class="modal-content">
                 <div class="modal-header">
-                <h5 class="modal-title" id="uploadPayGroupLabel">Upload Files</h5>
+                <h5 class="modal-title" id="uploadPayPeriodLabel">Upload Files</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
@@ -472,42 +464,94 @@
                     Mandaue City Cebu
                 </p><br>
                 <p style="font-weight: 600; font-size: 16px;">
-                    Pay Group
+                    Payroll Period
                 </p>
             </div><br>
             <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
                 <thead>
                     <tr>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px">CODE</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">NAME</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">PROCESSING PERIOD</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px">PERIOD</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">CUT-OFF START</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">CUT-OFF END</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">PAY DATE</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">CONTRIBUTION</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">PERIOD TYPE</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">GRACE PERIOD</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="pg in data.data" :key="pg.code">
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ pg.code }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ pg.group }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ pg.period }}</td>
+                    <tr v-for="pp in data.data" :key="pp.paydate">
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ pp.period }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ pp.period_start }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ pp.period_end }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ pp.paydate }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ pp.contribution }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ pp.periodtype }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ pp.grace_hour }}</td>
                     </tr>
                 </tbody>
             </table>
         </div>
 
         <!-- Template Sample -->
-        <div id="tempsample" class="print-only">
-            <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
+        <div id="templateContainer" class="print-only">
+            <table id="tempsample" style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
                 <thead>
                     <tr>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px">CODE</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">PAY GROUP</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">PROCESSING TYPE</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px">PERIOD</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">CUTOFF START</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">CUTOFF END</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">PAY DATE</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">MONTH END</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">YEAR END</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">CONTRIBUTION</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">PERIOD TYPE</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">GRACE PERIOD</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">NO OF DAYS</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">HEADCOUNTS</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">S</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">Monthlies</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">Semi-Monthly</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">24</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">2025-01-01</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">2025-01-15</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">2025-01-20</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">2025-01-31</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">2025</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">1</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">1</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">2025-01-18 12:00:00</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">26</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">100</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <table id="sheet2temp">
+                <tbody>
+                    <tr>
+                        <td colspan="2">CONTRIBUTION</td>
+                    </tr>
+                    <tr>
+                        <td>1</td>
+                        <td>No Contrbution</td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>Has Contrbution</td>
+                    </tr>
+                    <tr></tr>
+                    <tr>
+                        <td colspan="2">PERIOD TYPE</td>
+                    </tr>
+                    <tr>
+                        <td>1</td>
+                        <td>1st Half</td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>2nd Half</td>
                     </tr>
                 </tbody>
             </table>
@@ -595,17 +639,31 @@ const add = ref({
 
 const edit = ref({
     id : '',
-    code : '',
-    group :  '',
-    period :  '',
-    status : ''
+    period : '',
+    startdate :  '',
+    enddate :  '',
+    paydate : '',
+    month_end : '',
+    year_end : '',
+    hascontri : '',
+    period_type : '',
+    grace_hour : '',
+    daysno : '',
+    headno : '',
 });
 
 const errors = ref({
-    code: '',
-    group: '',
-    period: '',
-    status: ''
+    period : '',
+    startdate :  '',
+    enddate :  '',
+    paydate : '',
+    month_end : '',
+    year_end : '',
+    hascontri : '',
+    period_type : '',
+    grace_hour : '',
+    daysno : '',
+    headno : '',
 });
 
 const filter = ref({
@@ -633,7 +691,7 @@ onMounted(async () => {
     const instance = getCurrentInstance();
     const makeDraggable = instance.appContext.config.globalProperties.$makeDraggable;
 
-    const modalIds = ['searchFilter', 'addPayPeriod', 'editPayPeriod', 'uploadPayGroup', 'previewModal'];
+    const modalIds = ['searchFilter', 'addPayPeriod', 'editPayPeriod', 'uploadPayPeriod', 'previewModal'];
 
     modalIds.forEach(id => {
         const modal = document.getElementById(id);
@@ -713,7 +771,7 @@ const uploadFile = async () => {
   const formData = new FormData();
   formData.append("file", fileInput.value.files[0]);
 
-    const response = await axios.post("/api/payroll/uploadPayGroup", formData, {
+    const response = await axios.post("/api/payroll/uploadPayPeriod", formData, {
         headers: { "Content-Type": "multipart/form-data" },
     });
 
@@ -803,8 +861,26 @@ const exportTable = (tableId, filename, sheetName) => {
     }
 };
 
-const exportPayGroup = () => exportTable("printTable", "PayGroup.xlsx", "payroll_period");
-const exportTemplate = () => exportTable("tempsample", "PayGroupTemp.xlsx", "paygroup_sample");
+const exportPayPeriod = () => exportTable("printTable", "PayPeriod.xlsx", "payroll_period");
+const exportTemplate = () => {
+    const payPeriodTable = document.getElementById("tempsample");
+    const sheet2TemplateTable = document.getElementById("sheet2temp");
+
+    if (!payPeriodTable || !sheet2TemplateTable) {
+        console.error("One or more tables are missing!");
+        return;
+    }
+
+    const payPeriodSheet = XLSX.utils.table_to_sheet(payPeriodTable);
+    const referenceSheet = XLSX.utils.table_to_sheet(sheet2TemplateTable);
+
+    const workbook = XLSX.utils.book_new();
+
+    XLSX.utils.book_append_sheet(workbook, payPeriodSheet, "Pay Period Temp");
+    XLSX.utils.book_append_sheet(workbook, referenceSheet, "Reference");
+
+    XLSX.writeFile(workbook, "PayPeriodTemp.xlsx");
+};
 
 async function handleSearch() {
     const urlData = {
@@ -910,43 +986,47 @@ const editPayPeriod = (pperiod) => {
     edit.value.headno = pperiod.headno;
 };
 
-const cancelEdit = () => {
-    edit.value = {
-        id: '',
-        code: '',
-        group: '',
-        period: '',
-        status: '',
-    };
-};
-
-const savePayGroup = async () => {
+const savePayrollPeriod = async () => {
     try {
-        const response = await axios.post('/api/payroll/updatePayGroup', {
+        const response = await axios.post('/api/payroll/updatePayPeriod', {
             id: edit.value.id,
-            code: edit.value.code,
-            group: edit.value.group,
             period: edit.value.period,
-            status: edit.value.status
+            startdate: edit.value.startdate,
+            enddate: edit.value.enddate,
+            paydate: edit.value.paydate,
+            month_end: edit.value.month_end,
+            year_end: edit.value.year_end,
+            hascontri: edit.value.hascontri,
+            period_type: edit.value.period_type,
+            grace_hour: edit.value.grace_hour,
+            daysno: edit.value.daysno,
+            headno: edit.value.headno
         });
 
         if (response.data.success) {
             edit.value = {
                 id: '',
-                code: '',
-                group: '',
                 period: '',
-                status: ''
+                startdate: '',
+                enddate: '',
+                paydate: '',
+                month_end: '',
+                year_end: '',
+                hascontri: '',
+                period_type: '',
+                grace_hour: '',
+                daysno: '',
+                headno: ''
             };
             await getPayrollPeriod();
-            $('#editPayGroup').modal('hide');
+            $('#editPayPeriod').modal('hide');
             showAlert('success', 'Success', response.data.message);
         } else {
             showAlert('error', 'Error', response.data.message);
         }
     } catch (error) {
-        console.error('Error updating pay group:', error);
-        showAlert('error', 'Error', 'Please check if the code or group are already exist.');
+        console.error('Error updating payroll period:', error);
+        showAlert('error', 'Error', 'Please check if the start date, end date or pay date are already exist.');
     }
 };
 
@@ -968,10 +1048,10 @@ const showAlert = (icon, title, text) => {
     });
 };
 
-const deletePayGroup = async (pgroup) => {
+const deletePayPeriod = async (pperiod) => {
     const confirmDelete = await Swal.fire({
         title: 'Are you sure?',
-        text: `You want to delete the "${pgroup.group}"?`,
+        text: `You want to delete the period with pay out date of "${pperiod.paydate}"?`,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#3085d6',
@@ -981,9 +1061,9 @@ const deletePayGroup = async (pgroup) => {
 
     if (confirmDelete.isConfirmed) {
         try {
-            const response = await axios.post('/api/payroll/deletePayGroup', {
-                id: pgroup.id,
-                group: pgroup.group
+            const response = await axios.post('/api/payroll/deletePayPeriod', {
+                id: pperiod.id,
+                paydate: pperiod.paydate
             });
 
             if (response.data.success) {
@@ -993,8 +1073,8 @@ const deletePayGroup = async (pgroup) => {
                 showAlert('error', 'Error!', response.data.message);
             }
         } catch (error) {
-            console.error('Error deleting pay group:', error);
-            showAlert('error', 'Error', 'An error occurred while deleting the pay group.');
+            console.error('Error deleting payroll period:', error);
+            showAlert('error', 'Error', 'An error occurred while deleting the payroll period.');
         }
     }
 };
