@@ -695,7 +695,7 @@
                                                                 page_changed: (page) => changePage(page, 'educational_background')
                                                             }"
                                                             @search="(filter, type) => filterDataTable(filter, type, 'educational_background')"
-                                                            :isLoading="isLoading.attachment">
+                                                            :isLoading="isLoading.education">
                                                         </table-component>
                                                         <div class="d-flex justify-content-between align-items-center mt-3 mb-2">
                                                                 <div class="me-2 text-muted fw-medium">Employment History</div>
@@ -870,6 +870,7 @@ const isLoading = ref({
     'allowance': false,
     'leaves': false,
     'attachment': false,
+    'education': false,
 });
 const isLoadingFormSetup = ref(null);
 const addrFlag = ref(false);
@@ -1569,10 +1570,11 @@ const handleSubmitBackground = () => {
                     idacct : edit.value.id,
                 }
 
-                isLoading.value = true;
+                isLoading.value.education = true;
                 await axios.post("api/hr/employeeDetails/submitEducation", params).then((res) => {
                     fetchEmployeeDetails().then(() => {
-                        isLoading.value = false;
+                        $('#educationalModal').modal('hide');
+                        isLoading.value.education = false;
                     })
                 }).catch((e) => {
                     console.log(e);

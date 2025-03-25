@@ -973,8 +973,6 @@ class EmployeeController extends Controller
         if(is_array($request->data)){            
             DB::transaction(function () use ($request) {
                 
-                dump($request['idacct']);
-                die;
                 SchoolBackground::create([
                     'idacct'=>$request['idacct'],
                     'from'=>$request['data']['from'],
@@ -984,28 +982,9 @@ class EmployeeController extends Controller
                 ]);
             });
             
-            // foreach ($request->data as $item) {
-            //     if (isset($item['id'])) {      
-            //         SchoolBackground::where('id', $item['id'])->update([
-            //             'from' => $item['from'],
-            //             'to' => $item['to'],
-            //             'lvl' => $item['lvl'],
-            //             'school' => $item['school']
-            //         ]);
-            //     } else {
-            //         SchoolBackground::create([
-            //             'idacct'=>$request->idacct,
-            //             'from'=>$item['from'],
-            //             'to'=>$item['to'],
-            //             'lvl'=>$item['lvl'],
-            //             'school'=>$item['school']
-            //         ]);
-            //     }
-            // }   
-            
-            //  $response = response()->json([
-            //     'message'=> 'Your data has been saved successfully',
-            // ], 200);
+            $response = response()->json([
+                'message'=> 'Your data has been saved successfully',
+            ], 200);
         }
 
         
