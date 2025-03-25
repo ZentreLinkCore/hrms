@@ -22,36 +22,33 @@ class PayPeriodController extends Controller
     }
 
     public function index(Request $request) {
-        // $group = $request->input(key: 'group');
-        // $period = $request->input(key: 'period');
-        // $status = $request->input(key: 'status');
+        $startdate = $request->input(key: 'startdate');
+        $enddate = $request->input(key: 'enddate');
+        $paydate = $request->input(key: 'paydate');
+        $status = $request->input(key: 'status');
         $entries = $request->input('entries', 10);
 
         $selectedColumns = ['id', 'period', 'period_start', 'period_end', 'paydate', 'month_end', 'year_end', 'hascontri', 'period_type',
-                            'grace_hour', 'daysno', 'status'];
+                            'grace_hour', 'daysno', 'headno', 'status'];
         
         $query = DB::table('payroll_period')
                 ->select($selectedColumns)
                 ->orderBy('id');
-        
-        // if (isset($status)) {
-        //     // gamit para filtering
-        //     $query->where('flags', '=', $status);
-        // }else{
-        //     // default
-        //     $query->where('flags', '=', 1);
-        // }
 
-        // if (isset($group)) {
-        //     $query->where('id', '=', $group);
-        // }
-        // if (isset($period)) {
-        //     $query->where('period', 'like', "%$period%");
-        // }
+        if (isset($startdate)) {
+            $query->where('period_start', '=', $startdate);
+        }
+        if (isset($enddate)) {
+            $query->where('period_end', '=', $enddate);
+        }
+        if (isset($paydate)) {
+            $query->where('paydate', '=', $paydate);
+        }
+        if (isset($status)) {
+            $query->where('status', '=', $status);
+        }
         
         $period = $query->paginate($entries);
-
-        // $filter['pay_grp'] = GlobalController::getFilterPayGroup();
 
         foreach ($period as $payperiod) {
             $payperiod->statname = $payperiod->status == 1 ? 'Processed' : 'Open';
@@ -62,7 +59,6 @@ class PayPeriodController extends Controller
         return response()->json([
             'list' => $period->total(),
             'payrollperiod' => $period,
-            // 'filter' => $filter,
             'column' => count($selectedColumns)
         ]);
     }
@@ -99,7 +95,7 @@ class PayPeriodController extends Controller
             'grace_hour' => $request->input('grace_hour'),
             'daysno' => $request->input('daysno'),
             'headno' => $request->input('headno'),
-            'status' => 1,
+            'status' => 0,
         ]);
         
         $payPeriodID = $newPayPeriod->id;

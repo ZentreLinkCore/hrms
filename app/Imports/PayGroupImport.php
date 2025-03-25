@@ -54,6 +54,7 @@ class PayGroupImport implements ToCollection, WithHeadingRow
             $this->validRows[] = [
                 'code' => $code,
                 'group' => $payGroup,
+                'period' => $row['processing_type'],
                 'flags' => 1,
                 'created_at' => now(),
                 'updated_at' => now(),

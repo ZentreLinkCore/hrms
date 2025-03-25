@@ -102,7 +102,7 @@
                                         </td>
                                         <td style="display: flex; justify-content: center; text-align: center; align-items: center;">
                                             <div class="action-buttons">
-                                                    <a class="action-button edit" href="javascript:;" @click="edit.id === columnCount.id ? savePayGroup() : editPayGroup(pp)" title="Update">
+                                                    <a class="action-button edit" @click="editPayPeriod(pp)" data-bs-toggle="modal" data-bs-target="#editPayPeriod" title="Update">
                                                         <i class="mdi mdi-pencil"></i>
                                                     </a>
                                                     <a class="action-button delete" href="javascript:;" @click="deletePayGroup(pp)" title="Delete">
@@ -156,18 +156,19 @@
                 <div class="modal-body">
                     <form>
                         <div class="row">
-                            <div class="col-sm-12">
+                            <div class="col-sm-6">
                                 <div class="mb-3" style="text-align: center;">
-                                    <!-- <CSelect :options="filterOptions.pay_grp" v-model="filter.group" :placeholder="'Select Pay Group'" /> -->
+                                    <flat-pickr type="text" v-model="filter.startdate" class="form-control inline-bottom" :placeholder="'Select Cut-off Start'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3" style="text-align: center;">
-                                    <input type="text"
-                                        class="form-control"
-                                        v-model="filter.period"
-                                        :placeholder="'Enter Processing Period'"
-                                    />
+                                    <flat-pickr type="text" v-model="filter.enddate" class="form-control inline-bottom" :placeholder="'Select Cut-off End'" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3" style="text-align: center;">
+                                    <flat-pickr type="text" v-model="filter.paydate" class="form-control inline-bottom" :placeholder="'Select Pay Date'" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
@@ -175,8 +176,8 @@
                                     <CSelect 
                                         v-model="filter.status"
                                         :options="[
-                                            {value: 1, label: 'Active'}, 
-                                            {value: 0, label: 'Disable'}]" 
+                                            {value: 1, label: 'Processed'}, 
+                                            {value: 0, label: 'Open'}]" 
                                         :placeholder="'Select Status'" 
                                     />
                                 </div>
@@ -307,6 +308,120 @@
                     <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="handleAddPayPeriod">
                         <i class="mdi mdi-plus-thick"></i>
                         Add
+                    </button>
+                </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Update Modal -->
+        <div class="modal fade" id="editPayPeriod" tabindex="-1" aria-labelledby="editPayPeriodLabel" aria-hidden="true">
+            <div class="modal-dialog  draggable-header">
+                <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editPayPeriodLabel">Update Payroll Periods</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <div class="mb-3 border p-2 rounded">
+                                    <label for="period" style="display: flex; justify-content: left;">Period</label>
+                                    <input id="period" type="text" class="form-control" v-model="edit.period">
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3 border p-2 rounded">
+                                    <label for="pstart" style="display: flex; justify-content: left;">Period Start</label>
+                                    <flat-pickr type="text" v-model="edit.startdate" class="form-control inline-bottom" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3 border p-2 rounded">
+                                    <label for="pend" style="display: flex; justify-content: left;">Period End</label>
+                                    <flat-pickr type="text" v-model="edit.enddate" class="form-control inline-bottom" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3 border p-2 rounded">
+                                    <label for="paydate" style="display: flex; justify-content: left;">Pay Date</label>
+                                    <flat-pickr type="text" v-model="edit.paydate" class="form-control inline-bottom" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3 border p-2 rounded">
+                                    <label for="monthdend" style="display: flex; justify-content: left;">Month End</label>
+                                    <flat-pickr type="text" v-model="edit.month_end" class="form-control inline-bottom" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3 border p-2 rounded">
+                                    <label for="yearend" style="display: flex; justify-content: left;">Year End</label>
+                                    <CSelect 
+                                        v-model="edit.year_end"
+                                        :options="[
+                                            {value: 2024, label: '2024'}, 
+                                            {value: 2025, label: '2025'}, 
+                                            {value: 2026, label: '2026'}, 
+                                            {value: 2027, label: '2027'}, 
+                                            {value: 2028, label: '2028'}, 
+                                            {value: 2029, label: '2029'}, 
+                                            {value: 2030, label: '2030'}]" 
+                                    />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3 border p-2 rounded">
+                                    <label for="contri" style="display: flex; justify-content: left;">Contribution</label>
+                                    <CSelect 
+                                        v-model="edit.hascontri"
+                                        :options="[
+                                            {value: 1, label: 'No Contribution'}, 
+                                            {value: 2, label: 'Has Contrbution'}]" 
+                                    />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3 border p-2 rounded">
+                                    <label for="periodtype" style="display: flex; justify-content: left;">Period Type</label>
+                                    <CSelect 
+                                        v-model="edit.period_type"
+                                        :options="[
+                                            {value: 1, label: '1st Half'}, 
+                                            {value: 2, label: '2nd Half'}]" 
+                                    />
+                                </div>
+                            </div>
+                            <div class="col-sm-4">
+                                <div class="mb-3 border p-2 rounded">
+                                    <label for="graceperiod" style="display: flex; justify-content: left;">Grace Period</label>
+                                    <input id="graceperiod" type="text" class="form-control" v-model="edit.grace_hour">
+                                </div>
+                            </div>
+                            <div class="col-sm-4">
+                                <div class="mb-3 border p-2 rounded">
+                                    <label for="daysno" style="display: flex; justify-content: left;">No. of Days</label>
+                                    <input id="daysno" type="text" class="form-control" v-model="edit.daysno">
+                                </div>
+                            </div>
+                            <div class="col-sm-4">
+                                <div class="mb-3 border p-2 rounded">
+                                    <label for="headno" style="display: flex; justify-content: left;">Head Counts</label>
+                                    <input id="headno" type="text" class="form-control" v-model="edit.headno">
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary btn-icon-text btn-danger" data-bs-dismiss="modal" @click="handleReset">
+                        <i class="mdi mdi-cancel"></i>
+                        Cancel
+                    </button>
+                    <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="saveBusinessUnit">
+                        <i class="mdi mdi-content-save-outline"></i>
+                        Save
                     </button>
                 </div>
                 </div>
@@ -494,20 +609,16 @@ const errors = ref({
 });
 
 const filter = ref({
-    group : '',
-    period : ''
+    startdate : '',
+    enddate : '',
+    paydate : ''
 });
-
-// const filterOptions = ref({
-//     pay_grp : [],
-// });
 
 async function getPayrollPeriod(params = {}) {
     isLoading.value = true;
 
     await axios.get("api/payroll/payPeriod", { params }).then((res) => {
         data.value = res.data.payrollperiod;
-        // filterOptions.value = res.data.filter;
         totalItems.value = res.data.list;
         columnCount.value = res.data.column;
             
@@ -522,7 +633,7 @@ onMounted(async () => {
     const instance = getCurrentInstance();
     const makeDraggable = instance.appContext.config.globalProperties.$makeDraggable;
 
-    const modalIds = ['searchFilter', 'addPayPeriod', 'uploadPayGroup', 'previewModal'];
+    const modalIds = ['searchFilter', 'addPayPeriod', 'editPayPeriod', 'uploadPayGroup', 'previewModal'];
 
     modalIds.forEach(id => {
         const modal = document.getElementById(id);
@@ -697,8 +808,9 @@ const exportTemplate = () => exportTable("tempsample", "PayGroupTemp.xlsx", "pay
 
 async function handleSearch() {
     const urlData = {
-        group: filter.value.group,
-        period: filter.value.period,
+        startdate: filter.value.startdate,
+        enddate: filter.value.enddate,
+        paydate: filter.value.paydate,
         status: filter.value.status
     };
     await getPayrollPeriod(urlData);
@@ -760,8 +872,9 @@ const handleAddPayPeriod = async () => {
 
 
 async function handleReset() {
-    filter.value.group = '';
-    filter.value.period = '';
+    filter.value.startdate = '';
+    filter.value.enddate = '';
+    filter.value.paydate = '';
     filter.value.status = '';
 };
 
@@ -779,14 +892,22 @@ async function updateEntries(entries) {
 
 let originalData = {};
 
-const editPayGroup = (pgroup) => {
-    originalData = { ...pgroup };
+const editPayPeriod = (pperiod) => {
+    console.log(pperiod);
+    originalData = { ...pperiod };
 
-    edit.value.id = pgroup.id;
-    edit.value.code = pgroup.code;
-    edit.value.group = pgroup.group;
-    edit.value.period = pgroup.period;
-    edit.value.status = pgroup.flags;
+    edit.value.id = pperiod.id;
+    edit.value.period = pperiod.period;
+    edit.value.startdate = pperiod.period_start;
+    edit.value.enddate = pperiod.period_end;
+    edit.value.paydate = pperiod.paydate;
+    edit.value.month_end = pperiod.month_end;
+    edit.value.year_end = pperiod.year_end;
+    edit.value.hascontri = pperiod.hascontri;
+    edit.value.period_type = pperiod.period_type;
+    edit.value.grace_hour = pperiod.grace_hour;
+    edit.value.daysno = pperiod.daysno;
+    edit.value.headno = pperiod.headno;
 };
 
 const cancelEdit = () => {
