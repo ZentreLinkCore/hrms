@@ -4,6 +4,7 @@
 
 <template>
     <div class="page-content">
+        <Toast />
         <div class="view-account">
             <section class="module">
                 <div class="card">
@@ -611,7 +612,7 @@
                                                             :title="'Attachments'"
                                                             :header="['#', 'Document Type', 'Filename', 'Date Upload', 'Action']"
                                                             :body="[
-                                                                'idx',
+                                                                'index',
                                                                 'doc_type',
                                                                 { type: 'link', link: 'attachments', column: 'filename' },
                                                                 'created_at',
@@ -646,42 +647,172 @@
                                                     </div>
                                                     <div class="col-md-12">
                                                         <h5 class="mb-2">Background</h5>
-                                                        <div class="row">
-                                                            <div class="col-md-6">
-                                                                <div class="card">
-                                                                    <div class="card-body">
-                                                                        <div class="d-flex">
-                                                                            <div class="flex-grow-1 align-items-start">
-                                                                                <h4 class="card-title mb-3">Educational Background</h4>
-                                                                            </div>
-                                                                            <div class="dropdown">
-                                                                                <a type="button" id="dropdownMenuButton2" data-bs-toggle="dropdown"
-                                                                                    aria-haspopup="true" aria-expanded="false">
-                                                                                    <i class="icon-lg mdi mdi-dots-horizontal"></i>
-                                                                                </a>
-                                                                                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton7">
-                                                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="showModal('education')">
-                                                                                        <i class="icon-sm me-2 mdi mdi-pencil-outline"></i> <span class="">Update</span></a>
-                                                                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;">
-                                                                                        <i class="icon-sm me-2 mdi mdi-printer-outline"></i> <span class="">Print</span></a>
-                                                                                </div>
-                                                                            </div>
+                                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                                            <div class="me-2 text-muted fw-medium">Educational Background</div>
+                                                            <a type="button" class="badge bg-success" @click="showModal('education')">Add Education</a>
+                                                        </div>
+                                                        <table-component
+                                                            :title="'Educational Background'"
+                                                            :header="['#', 'Educational<br>Attainment', 'School', 'School Year<br>(From - To)', 'Action']"
+                                                            :body="[
+                                                                'index',
+                                                                'lvl',
+                                                                'school',
+                                                                { 
+                                                                    type: 'custom',
+                                                                    custom: function(row) {
+                                                                        return row.from + '-' + row.to;
+                                                                    }
+                                                                },
+                                                                {   
+                                                                    type: 'button', 
+                                                                    buttons: [
+                                                                        { 
+                                                                            label: 'Update', 
+                                                                            icon: 'bx bx-edit-alt', 
+                                                                            class: 'btn-primary', 
+                                                                            action: (row) => showModal('updateallowance', row.id)
+                                                                        },
+                                                                        { 
+                                                                            label: 'Delete', 
+                                                                            icon: 'bx bx-trash-alt', 
+                                                                            class: 'btn-danger', 
+                                                                            action: (row) => removeBenefitsAndLeaves('allowance', row.id)
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            ]"
+                                                            :addClass="{ button:'text-center' }"
+                                                            :data="background.education.data"
+                                                            :pagination="{ 
+                                                                current_page: background.education.current_page ?? 0,
+                                                                from: background.education.from ?? 0,
+                                                                to: background.education.to ?? 0,
+                                                                last_page: background.education.last_page ?? 0,
+                                                                per_page: background.education.per_page ?? 0,
+                                                                total: background.education.total ?? 0,
+                                                                limit: 3,
+                                                                page_changed: (page) => changePage(page, 'educational_background')
+                                                            }"
+                                                            @search="(filter, type) => filterDataTable(filter, type, 'educational_background')"
+                                                            :isLoading="isLoading.attachment">
+                                                        </table-component>
+                                                        <div class="d-flex justify-content-between align-items-center mt-3 mb-2">
+                                                                <div class="me-2 text-muted fw-medium">Employment History</div>
+                                                                <a type="button" class="badge bg-success" @click="showModal('leaves')">Add Leaves</a>
+                                                            </div>
+                                                        <table-component
+                                                            :title="'Employment History'"
+                                                            :header="['#', 'Company', 'Position', 'Year<br>(from-to)', 'Action']"
+                                                            :body="[
+                                                                'index',
+                                                                'company',
+                                                                'position',
+                                                                'from_to',
+                                                                {   
+                                                                    type: 'button', 
+                                                                    buttons: [
+                                                                        { 
+                                                                            label: 'Update', 
+                                                                            icon: 'bx bx-edit-alt', 
+                                                                            class: 'btn-primary', 
+                                                                            action: (row) => showModal('updateallowance', row.id)
+                                                                        },
+                                                                        { 
+                                                                            label: 'Delete', 
+                                                                            icon: 'bx bx-trash-alt', 
+                                                                            class: 'btn-danger', 
+                                                                            action: (row) => removeBenefitsAndLeaves('allowance', row.id)
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            ]"
+                                                            :addClass="{ button:'text-center' }"
+                                                            :data="background.experience.data"
+                                                            :pagination="{ 
+                                                                current_page: background.experience.current_page ?? 0,
+                                                                from: background.experience.from ?? 0,
+                                                                to: background.experience.to ?? 0,
+                                                                last_page: background.experience.last_page ?? 0,
+                                                                per_page: background.experience.per_page ?? 0,
+                                                                total: background.experience.total ?? 0,
+                                                                limit: 3,
+                                                                page_changed: (page) => changePage(page, 'employment_history')
+                                                            }"
+                                                            @search="(filter, type) => filterDataTable(filter, type, 'employment_history')"
+                                                            :isLoading="isLoading.attachment">
+                                                        </table-component>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="modal fade" id="educationalModal" tabindex="-1">
+                                            <div class="modal-dialog modal-dialog-centered modal-lg">
+                                                <div class="modal-content">
+                                                    <div class="modal-header">
+                                                        <h5 class="modal-title">Educational Background</h5>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <div class="mb-2">
+                                                            <div class="row">
+                                                                <div class="col-md-7 mb-2">
+                                                                    <div class="d-flex">
+                                                                        <div class="me-4">
+                                                                            <label class="form-label">From</label>
+                                                                            <v-date-picker style="width: 100% !important;"
+                                                                                v-model:value="addEduc.from"
+                                                                                type="year"
+                                                                                format="YYYY"
+                                                                                valueType="format"
+                                                                                placeholder="Select From"
+                                                                                :inputClass="[`form-control inline-bottom ${error.from ? 'is-invalid-value' :'' }`]"
+                                                                                @change="clearFieldError('from')"
+                                                                            />
+                                                                            <span v-if="error.from" class="text-danger">{{ error.from }}</span>
                                                                         </div>
-                                                                        <div v-if="Array.isArray(display.education) && display.education.length > 0">
-                                                                            <ul class="list-unstyled work-activity mb-0" v-for="(field, index) in display.education" :key="index">
-                                                                                <li class="work-item pb-3" :data-date="field.from + '-' + field.to.toString().slice(-2)">
-                                                                                    <h6 class="mb-2">{{ field.lvl }} – Graduated</h6>
-                                                                                    <p>{{ field.school }}</p>
-                                                                                </li>
-                                                                            </ul>
+                                                                        <div>
+                                                                            <label class="form-label">To</label>
+                                                                            <v-date-picker style="width: 100% !important;"
+                                                                                v-model:value="addEduc.to"
+                                                                                type="year"
+                                                                                format="YYYY"
+                                                                                valueType="format"
+                                                                                placeholder="Select To"
+                                                                                :inputClass="[`form-control inline-bottom ${error.to ? 'is-invalid-value' :'' }`]"
+                                                                                @change="clearFieldError('to')"
+                                                                            />
+                                                                            <span v-if="error.to" class="text-danger">{{ error.to }}</span>
                                                                         </div>
-                                                                        <div v-else class="pb-2">
-                                                                            <p class="text-center text-muted">No educational background has been added yet.</p>
-                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-md-5 mb-2">
+                                                                    <label class="form-label">School Level<span class="text-danger"> *</span></label>
+                                                                    <CSelect v-model="addEduc.lvl"
+                                                                        :options="['Primary','Secondary','Tertiary']"
+                                                                        :placeholder="'Select School Level'"
+                                                                        :validate="error.lvl" />
+                                                                </div>
+                                                                <div class="col-md-12">
+                                                                    <label class="form-label">School<span class="text-danger"> *</span></label>
+                                                                    <div class="form-group">
+                                                                        <input type="text" 
+                                                                            v-model="addEduc.school" 
+                                                                            placeholder="Enter School Name"
+                                                                            class="form-control"
+                                                                            :class="{'is-invalid-value': error.school, 'inline-bottom': true}" 
+                                                                            @input="clearFieldError('school')" 
+                                                                        />
+                                                                        <span v-if="error.school" class="text-danger">{{ error.school }}</span>
                                                                     </div>
                                                                 </div>
                                                             </div>
                                                         </div>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="submit" class="btn btn-primary btn-icon-text" @click.prevent="handleSubmitBackground">
+                                                            Update
+                                                        </button>
                                                     </div>
                                                 </div>
                                             </div>
@@ -1403,29 +1534,23 @@ const removeField = (index, field) => {
     }
 };
 
+const addEduc = ref({});
 const handleSubmitBackground = () => {
-    const newErrors = background.value.education.map((form) => {
-        const errors = {};
-
-        if (!form.from) errors.from = "From is required";
-        if (!form.to) errors.to = "To is required";
-        if (!form.lvl) errors.lvl = "School Level is required";
-        if (!form.school) errors.school = "School is required";
-
-        return errors;
-    });
-
-    const filteredErrors = newErrors.filter(error => Object.keys(error).length > 0);
-
-    error.value = newErrors;
-
-    if (filteredErrors.length > 0) {
+    const errors = {};
+    
+    if (!addEduc.value.from) errors.from = "From is required";
+    if (!addEduc.value.to) errors.to = "To is required";
+    if (!addEduc.value.lvl) errors.lvl = "School Level is required";
+    if (!addEduc.value.school) errors.school = "School is required";
+    
+    if (Object.keys(errors).length > 0) {
         toast.add({ 
             severity: 'warn', 
             summary: 'Warning', 
-            detail: 'Please complete all required fields before saving.', 
+            detail: 'Please complete all required fields before updating.', 
             life: 3000 
         });
+        error.value = errors;
     }else{
         Swal.fire({
             title: 'Are you sure?',
@@ -1440,7 +1565,7 @@ const handleSubmitBackground = () => {
             if (result.isConfirmed) {
 
                 const params = {
-                    data : background.value.education,
+                    data : addEduc.value,
                     idacct : edit.value.id,
                 }
 
@@ -1921,6 +2046,14 @@ const fetchTableData = async (params = {}) => {
 
         if(params.type === 'attachments'){
             attachments.value = res.data.dataTable;
+        }
+        
+        if(params.type === 'educational_background'){            
+            background.value.education = res.data.dataTable;
+        }
+        
+        if(params.type === 'employment_history'){            
+            background.value.experience = res.data.dataTable;
         }
     })
 }

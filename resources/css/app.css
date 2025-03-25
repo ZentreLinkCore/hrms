@@ -11,7 +11,7 @@
     border-top: none !important;
     border-right: none !important;
     border-left: none !important;
-    border-bottom: 1px solid #ccc !important;
+    border-bottom: 1px solid #ccc;
     background-color: transparent !important;
     border-radius: 0 !important;
     outline: none !important;

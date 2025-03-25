@@ -101,8 +101,11 @@ class EmployeeController extends Controller
         }
 
         if(isset($employee->id)){
-            $background['experience'] = WorkExperience::experience($employee->id);
-            $background['education'] = SchoolBackground::education($employee->id);
+            $education = new Request(['type' => 'educational_background', 'idacct' => $employee->id]);
+            $experience = new Request(['type' => 'employment_history', 'idacct' => $employee->id]);
+            
+            $background['education'] = $this->fetchTableData($education)->original['dataTable'];
+            $background['experience'] = $this->fetchTableData($experience)->original['dataTable'];
         }
 
         // Filter
@@ -326,6 +329,12 @@ class EmployeeController extends Controller
         }
         if($request['type'] == 'attachments'){
             $dataTable = Attachment::getAttachments($request);
+        }
+        if($request['type'] == 'educational_background'){
+            $dataTable = SchoolBackground::education($request);
+        }
+        if($request['type'] == 'employment_history'){
+            $dataTable = WorkExperience::experience($request);
         }
 
         return response()->json([
@@ -961,29 +970,42 @@ class EmployeeController extends Controller
             'message'=> 'Request data is empty',
         ], 422);
 
-        if(is_array($request->data)){
-            foreach ($request->data as $item) {
-                if (isset($item['id'])) {      
-                    SchoolBackground::where('id', $item['id'])->update([
-                        'from' => $item['from'],
-                        'to' => $item['to'],
-                        'lvl' => $item['lvl'],
-                        'school' => $item['school']
-                    ]);
-                } else {
-                    SchoolBackground::create([
-                        'idacct'=>$request->idacct,
-                        'from'=>$item['from'],
-                        'to'=>$item['to'],
-                        'lvl'=>$item['lvl'],
-                        'school'=>$item['school']
-                    ]);
-                }
-            }   
+        if(is_array($request->data)){            
+            DB::transaction(function () use ($request) {
+                
+                dump($request['idacct']);
+                die;
+                SchoolBackground::create([
+                    'idacct'=>$request['idacct'],
+                    'from'=>$request['data']['from'],
+                    'to'=>$request['data']['to'],
+                    'lvl'=>$request['data']['lvl'],
+                    'school'=>$request['data']['school']
+                ]);
+            });
             
-             $response = response()->json([
-                'message'=> 'Your data has been saved successfully',
-            ], 200);
+            // foreach ($request->data as $item) {
+            //     if (isset($item['id'])) {      
+            //         SchoolBackground::where('id', $item['id'])->update([
+            //             'from' => $item['from'],
+            //             'to' => $item['to'],
+            //             'lvl' => $item['lvl'],
+            //             'school' => $item['school']
+            //         ]);
+            //     } else {
+            //         SchoolBackground::create([
+            //             'idacct'=>$request->idacct,
+            //             'from'=>$item['from'],
+            //             'to'=>$item['to'],
+            //             'lvl'=>$item['lvl'],
+            //             'school'=>$item['school']
+            //         ]);
+            //     }
+            // }   
+            
+            //  $response = response()->json([
+            //     'message'=> 'Your data has been saved successfully',
+            // ], 200);
         }
 
         
@@ -1018,7 +1040,7 @@ class EmployeeController extends Controller
                 }
             }   
             
-             $response = response()->json([
+            $response = response()->json([
                 'message'=> 'Your data has been saved successfully',
             ], 200);
         }

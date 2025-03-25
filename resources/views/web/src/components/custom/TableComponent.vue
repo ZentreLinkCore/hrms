@@ -50,7 +50,7 @@
                         </tr>
                         <tr v-else v-for="(row, index) in data" :key="index">
                             <td :class="addClass[col.type] ?? addClass[col]" class="align-middle" v-for="(col, key) in body" :key="key">
-                                <template v-if="col === 'idx'">
+                                <template v-if="col === 'index'">
                                     {{ index + 1 }}
                                 </template>
                                 <template v-else-if="formatType.amount === col">

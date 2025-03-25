@@ -19,20 +19,29 @@ class SchoolBackground extends Model
         'school'
     ];
 
-    public static function education($id){
-        $education = self::where('idacct', $id)->get();
-
-        $data = [];
-        foreach($education as $item){
-            $data[] = array(
-                'id' => $item->id,
-                'from' => $item->from,
-                'to' => $item->to,
-                'lvl' => $item->lvl,
-                'school' => $item->school,
-            );
+    public static function education($req){
+        
+        $search = $req['search'] ?? null;
+        $sort = $req['sort'] ?? null;
+        
+        $query = self::where('idacct', $req['idacct']);
+        
+        if(!is_null($search)){
+            $query->where(function ($educ) use ($search) {
+               $educ->where('lvl', 'LIKE', "%{$search}%")
+                    ->orWhere('school', 'LIKE', "%{$search}%")
+                    ->orWhere('from', 'LIKE', "%{$search}%")
+                    ->orWhere('to', 'LIKE', "%{$search}%")
+                    ->orWhereRaw("CONCAT(`from`, '-', `to`) LIKE ?", ["%{$search}%"]);
+            });
         }
-
-        return $data;
+        
+        if (!is_null($sort)){
+            $query->orderBy('lvl', $sort);
+        }
+        
+        $education = $query->paginate(5);
+        
+        return $education;
     }
 }

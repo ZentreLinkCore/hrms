@@ -23817,4 +23817,9 @@ div.tox .tox-button::before {
     z-index: 1;
 }
 
+.is-invalid-value {
+    border-bottom: 1px solid rgba(var(--bs-danger-rgb)) !important;
+    animation: shake 0.3s ease;
+}
+
 /*# sourceMappingURL=style.css.map */
