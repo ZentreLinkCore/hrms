@@ -227,7 +227,7 @@
                                                                                 label: 'Delete', 
                                                                                 icon: 'bx bx-trash-alt', 
                                                                                 class: 'btn-danger', 
-                                                                                action: (row) => removeBenefitsAndLeaves('allowance', row.id)
+                                                                                action: (row) => deleteRowType('allowance', row.id)
                                                                             }
                                                                         ]
                                                                     }
@@ -269,7 +269,7 @@
                                                                                 label: 'Delete', 
                                                                                 icon: 'bx bx-trash-alt', 
                                                                                 class: 'btn-danger', 
-                                                                                action: (row) => removeBenefitsAndLeaves('leaves', row.id)
+                                                                                action: (row) => deleteRowType('leave', row.id)
                                                                             }
                                                                         ]
                                                                     }
@@ -288,7 +288,7 @@
                                                                     page_changed: (page) => changePage(page, 'leaves_entitlement')
                                                                 }"
                                                                 @search="(filter, type) => filterDataTable(filter, type, 'leaves_entitlement')"
-                                                                :isLoading="isLoading.leaves">
+                                                                :isLoading="isLoading.leave">
                                                             </table-component>
                                                         </div>
                                                     </div>
@@ -463,7 +463,7 @@
                                                     </div>
                                                 </div>
                                                 <div class="modal-footer">
-                                                    <button type="button" class="btn btn-primary btn-icon-text" @click.prevent="handleUpdateBenefitsAndLeaves('allowance')">
+                                                    <button type="button" class="btn btn-primary btn-icon-text" @click.prevent="handleUpdateTableRow('allowance', updateAllowance)">
                                                         Submit
                                                     </button>
                                                 </div>
@@ -548,7 +548,7 @@
                                                         </div>
                                                     </div>
                                                     <div class="modal-footer">
-                                                        <button type="button" class="btn btn-primary btn-icon-text" @click.prevent="handleUpdateBenefitsAndLeaves('leaves')">
+                                                        <button type="button" class="btn btn-primary btn-icon-text" @click.prevent="handleUpdateTableRow('leave', updateLeaves)">
                                                             Update
                                                         </button>
                                                     </div>
@@ -623,7 +623,7 @@
                                                                             label: 'Delete', 
                                                                             icon: 'bx bx-trash-alt', 
                                                                             class: 'btn-danger', 
-                                                                            action: (row) => removeAttachment(row.id)
+                                                                            action: (row) => deleteRowType('attachment', row.id)
                                                                         }
                                                                     ]
                                                                 }
@@ -671,13 +671,13 @@
                                                                             label: 'Update', 
                                                                             icon: 'bx bx-edit-alt', 
                                                                             class: 'btn-primary', 
-                                                                            action: (row) => showModal('updateallowance', row.id)
+                                                                            action: (row) => showModal('updateEducational', row)
                                                                         },
                                                                         { 
                                                                             label: 'Delete', 
                                                                             icon: 'bx bx-trash-alt', 
                                                                             class: 'btn-danger', 
-                                                                            action: (row) => removeBenefitsAndLeaves('allowance', row.id)
+                                                                            action: (row) => deleteRowType('educational', row.id)
                                                                         }
                                                                     ]
                                                                 }
@@ -695,11 +695,11 @@
                                                                 page_changed: (page) => changePage(page, 'educational_background')
                                                             }"
                                                             @search="(filter, type) => filterDataTable(filter, type, 'educational_background')"
-                                                            :isLoading="isLoading.education">
+                                                            :isLoading="isLoading.educational">
                                                         </table-component>
                                                         <div class="d-flex justify-content-between align-items-center mt-3 mb-2">
                                                                 <div class="me-2 text-muted fw-medium">Employment History</div>
-                                                                <a type="button" class="badge bg-success" @click="showModal('leaves')">Add Leaves</a>
+                                                                <a type="button" class="badge bg-success" @click="showModal('experience')">Add Employment History</a>
                                                             </div>
                                                         <table-component
                                                             :title="'Employment History'"
@@ -716,13 +716,13 @@
                                                                             label: 'Update', 
                                                                             icon: 'bx bx-edit-alt', 
                                                                             class: 'btn-primary', 
-                                                                            action: (row) => showModal('updateallowance', row.id)
+                                                                            action: (row) => showModal('updateEmpHistory', row)
                                                                         },
                                                                         { 
                                                                             label: 'Delete', 
                                                                             icon: 'bx bx-trash-alt', 
                                                                             class: 'btn-danger', 
-                                                                            action: (row) => removeBenefitsAndLeaves('allowance', row.id)
+                                                                            action: (row) => deleteRowType('experience', row.id)
                                                                         }
                                                                     ]
                                                                 }
@@ -740,7 +740,7 @@
                                                                 page_changed: (page) => changePage(page, 'employment_history')
                                                             }"
                                                             @search="(filter, type) => filterDataTable(filter, type, 'employment_history')"
-                                                            :isLoading="isLoading.attachment">
+                                                            :isLoading="isLoading.experience">
                                                         </table-component>
                                                     </div>
                                                 </div>
@@ -767,7 +767,7 @@
                                                                                 valueType="format"
                                                                                 placeholder="Select From"
                                                                                 :inputClass="[`form-control inline-bottom ${error.from ? 'is-invalid-value' :'' }`]"
-                                                                                @change="clearFieldError('from')"
+                                                                                @change="clearError('from')"
                                                                             />
                                                                             <span v-if="error.from" class="text-danger">{{ error.from }}</span>
                                                                         </div>
@@ -780,7 +780,7 @@
                                                                                 valueType="format"
                                                                                 placeholder="Select To"
                                                                                 :inputClass="[`form-control inline-bottom ${error.to ? 'is-invalid-value' :'' }`]"
-                                                                                @change="clearFieldError('to')"
+                                                                                @change="clearError('to')"
                                                                             />
                                                                             <span v-if="error.to" class="text-danger">{{ error.to }}</span>
                                                                         </div>
@@ -801,7 +801,7 @@
                                                                             placeholder="Enter School Name"
                                                                             class="form-control"
                                                                             :class="{'is-invalid-value': error.school, 'inline-bottom': true}" 
-                                                                            @input="clearFieldError('school')" 
+                                                                            @input="clearError('school')" 
                                                                         />
                                                                         <span v-if="error.school" class="text-danger">{{ error.school }}</span>
                                                                     </div>
@@ -814,6 +814,248 @@
                                                             Update
                                                         </button>
                                                     </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="modal fade" id="updateEducationalModal" tabindex="-1">
+                                            <div class="modal-dialog modal-dialog-centered modal-lg">
+                                                <div class="modal-content">
+                                                    <div class="modal-header">
+                                                        <h5 class="modal-title">Educational Background</h5>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <div class="mb-2">
+                                                            <div class="row">
+                                                                <div class="col-md-7 mb-2">
+                                                                    <div class="d-flex">
+                                                                        <div class="me-4">
+                                                                            <label class="form-label">From</label>
+                                                                            <v-date-picker style="width: 100% !important;"
+                                                                                v-model:value="updateEduc.from"
+                                                                                type="year"
+                                                                                format="YYYY"
+                                                                                valueType="format"
+                                                                                placeholder="Select From"
+                                                                                :inputClass="[`form-control inline-bottom ${error.from ? 'is-invalid-value' :'' }`]"
+                                                                                @change="clearError('from')"
+                                                                            />
+                                                                            <span v-if="error.from" class="text-danger">{{ error.from }}</span>
+                                                                        </div>
+                                                                        <div>
+                                                                            <label class="form-label">To</label>
+                                                                            <v-date-picker style="width: 100% !important;"
+                                                                                v-model:value="updateEduc.to"
+                                                                                type="year"
+                                                                                format="YYYY"
+                                                                                valueType="format"
+                                                                                placeholder="Select To"
+                                                                                :inputClass="[`form-control inline-bottom ${error.to ? 'is-invalid-value' :'' }`]"
+                                                                                @change="clearError('to')"
+                                                                            />
+                                                                            <span v-if="error.to" class="text-danger">{{ error.to }}</span>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-md-5 mb-2">
+                                                                    <label class="form-label">School Level<span class="text-danger"> *</span></label>
+                                                                    <CSelect v-model="updateEduc.lvl"
+                                                                        :options="['Primary','Secondary','Tertiary']"
+                                                                        :placeholder="'Select School Level'"
+                                                                        :validate="error.lvl" />
+                                                                </div>
+                                                                <div class="col-md-12">
+                                                                    <label class="form-label">School<span class="text-danger"> *</span></label>
+                                                                    <div class="form-group">
+                                                                        <input type="text" 
+                                                                            v-model="updateEduc.school" 
+                                                                            placeholder="Enter School Name"
+                                                                            class="form-control"
+                                                                            :class="{'is-invalid-value': error.school, 'inline-bottom': true}" 
+                                                                            @input="clearError('school')" 
+                                                                        />
+                                                                        <span v-if="error.school" class="text-danger">{{ error.school }}</span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="submit" class="btn btn-primary btn-icon-text" @click.prevent="handleUpdateTableRow('educational', updateEduc)">
+                                                            Update
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="modal fade" id="experienceModal" tabindex="-1">
+                                            <div class="modal-dialog modal-dialog-centered">
+                                                <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title">Add Employment History</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <div class="row">
+                                                        <div class="col-md-12 mb-2">
+                                                            <div class="d-flex">
+                                                                <div class="me-4">
+                                                                    <label class="form-label">From</label>
+                                                                    <v-date-picker style="width: 100% !important;"
+                                                                        v-model:value="addEmpHistory.from"
+                                                                        type="year"
+                                                                        format="YYYY"
+                                                                        valueType="format"
+                                                                        placeholder="Select From"
+                                                                        :inputClass="[`form-control inline-bottom ${error.from ? 'is-invalid-value' :'' }`]"
+                                                                        @change="clearError('from')"
+                                                                    />
+                                                                    <span v-if="error.from" class="text-danger">{{ error.from }}</span>
+                                                                </div>
+                                                                <div>
+                                                                    <label class="form-label">To</label>
+                                                                    <v-date-picker style="width: 100% !important;"
+                                                                        v-model:value="addEmpHistory.to"
+                                                                        type="year"
+                                                                        format="YYYY"
+                                                                        valueType="format"
+                                                                        placeholder="Select To"
+                                                                        :inputClass="[`form-control inline-bottom ${error.to ? 'is-invalid-value' :'' }`]"
+                                                                        @change="clearError('to')"
+                                                                    />
+                                                                    <span v-if="error.to" class="text-danger">{{ error.to }}</span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-12 mb-2">
+                                                            <label class="form-label">Company<span class="text-danger"> *</span></label>
+                                                            <input type="text" 
+                                                                v-model="addEmpHistory.company" 
+                                                                placeholder="Enter School Name" 
+                                                                class="form-control" 
+                                                                :class="{'is-invalid-value': error.company, 'inline-bottom': true}" 
+                                                                @input="clearError('company')" 
+                                                            />
+                                                            <span v-if="error.company" class="text-danger">{{ error.company }}</span>
+                                                        </div>
+                                                        <div class="col-md-12 mb-2">
+                                                            <label class="form-label">Address<span class="text-danger"> *</span></label>
+                                                            <input
+                                                                type="text" 
+                                                                v-model="addEmpHistory.address" 
+                                                                placeholder="Enter Address"
+                                                                class="form-control" 
+                                                                :class="{'is-invalid-value': error.address, 'inline-bottom': true}" 
+                                                                @input="clearError('address')" 
+                                                            />
+                                                            <span v-if="error.address" class="text-danger">{{ error.address }}</span>
+                                                        </div>
+                                                        <div class="col-md-12 mb-2">
+                                                            <label class="form-label">Position<span class="text-danger"> *</span></label>
+                                                            <input
+                                                                type="text" 
+                                                                v-model="addEmpHistory.position"
+                                                                placeholder="Enter position"  
+                                                                class="form-control" 
+                                                                :class="{'is-invalid-value': error.position, 'inline-bottom': true}" 
+                                                                @input="clearError('position')" 
+                                                            />
+                                                            <span v-if="error.position" class="text-danger">{{ error.position }}</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-primary btn-icon-text" @click.prevent="handleSubmitExperience">
+                                                        Submit
+                                                    </button>
+                                                </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="modal fade" id="updateExperienceModal" tabindex="-1">
+                                            <div class="modal-dialog modal-dialog-centered">
+                                                <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title">Edit Employment History</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <div class="row">
+                                                        <div class="col-md-12 mb-2">
+                                                            <div class="d-flex">
+                                                                <div class="me-4">
+                                                                    <label class="form-label">From</label>
+                                                                    <v-date-picker style="width: 100% !important;"
+                                                                        v-model:value="updateEmpHistory.from"
+                                                                        type="year"
+                                                                        format="YYYY"
+                                                                        valueType="format"
+                                                                        placeholder="Select From"
+                                                                        :inputClass="[`form-control inline-bottom ${error.from ? 'is-invalid-value' :'' }`]"
+                                                                        @change="clearError('from')"
+                                                                    />
+                                                                    <span v-if="error.from" class="text-danger">{{ error.from }}</span>
+                                                                </div>
+                                                                <div>
+                                                                    <label class="form-label">To</label>
+                                                                    <v-date-picker style="width: 100% !important;"
+                                                                        v-model:value="updateEmpHistory.to"
+                                                                        type="year"
+                                                                        format="YYYY"
+                                                                        valueType="format"
+                                                                        placeholder="Select To"
+                                                                        :inputClass="[`form-control inline-bottom ${error.to ? 'is-invalid-value' :'' }`]"
+                                                                        @change="clearError('to')"
+                                                                    />
+                                                                    <span v-if="error.to" class="text-danger">{{ error.to }}</span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-12 mb-2">
+                                                            <label class="form-label">Company<span class="text-danger"> *</span></label>
+                                                            <input type="text" 
+                                                                v-model="updateEmpHistory.company" 
+                                                                placeholder="Enter School Name" 
+                                                                class="form-control" 
+                                                                :class="{'is-invalid-value': error.company, 'inline-bottom': true}" 
+                                                                @input="clearError('company')" 
+                                                            />
+                                                            <span v-if="error.company" class="text-danger">{{ error.company }}</span>
+                                                        </div>
+                                                        <div class="col-md-12 mb-2">
+                                                            <label class="form-label">Address<span class="text-danger"> *</span></label>
+                                                            <input
+                                                                type="text" 
+                                                                v-model="updateEmpHistory.address" 
+                                                                placeholder="Enter Address"
+                                                                class="form-control" 
+                                                                :class="{'is-invalid-value': error.address, 'inline-bottom': true}" 
+                                                                @input="clearError('address')" 
+                                                            />
+                                                            <span v-if="error.address" class="text-danger">{{ error.address }}</span>
+                                                        </div>
+                                                        <div class="col-md-12 mb-2">
+                                                            <label class="form-label">Position<span class="text-danger"> *</span></label>
+                                                            <input
+                                                                type="text" 
+                                                                v-model="updateEmpHistory.position"
+                                                                placeholder="Enter position"  
+                                                                class="form-control" 
+                                                                :class="{'is-invalid-value': error.position, 'inline-bottom': true}" 
+                                                                @input="clearError('position')" 
+                                                            />
+                                                            <span v-if="error.position" class="text-danger">{{ error.position }}</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-primary btn-icon-text" @click.prevent="handleUpdateTableRow('experience', updateEmpHistory)">
+                                                        Update
+                                                    </button>
+                                                </div>
                                                 </div>
                                             </div>
                                         </div>
@@ -868,9 +1110,10 @@ const isDisabled = ref({
 const isSpinner = ref(true);
 const isLoading = ref({
     'allowance': false,
-    'leaves': false,
+    'leave': false,
     'attachment': false,
-    'education': false,
+    'educational': false,
+    'experience': false,
 });
 const isLoadingFormSetup = ref(null);
 const addrFlag = ref(false);
@@ -1220,7 +1463,7 @@ const resetError = (field) => {
     }
 }
 
-const validateForm = (formData, type) => {
+const validateForm = (type, formData) => {
 
     const newErrors = {};
 
@@ -1283,15 +1526,31 @@ const validateForm = (formData, type) => {
         if (!formData.value.payrelease) newErrors.payrelease = 'Release Through is required';
     }
 
-    if(currentTab.value == 'benefits'){
+    if(currentTab.value == 'remuneration'){
         if(type == 'allowance'){
-            if (!formData.value.idtype) newErrors.idtype = 'Non-Taxable is required';
-            if (!formData.value.idmethod) newErrors.idmethod = 'Method is required';
-            if (!formData.value.amount) newErrors.amount = 'Amount is required';   
+            if (!formData.idtype) newErrors.idtype = 'Non-Taxable is required';
+            if (!formData.idmethod) newErrors.idmethod = 'Method is required';
+            if (!formData.amount) newErrors.amount = 'Amount is required';   
         }
-        if(type == 'leaves'){
-            if (!formData.value.idleave) newErrors.idleave = 'Leave type is required';
-            if (!formData.value.entitle) newErrors.entitle = 'Entitlement is required';   
+        if(type == 'leave'){
+            if (!formData.idleave) newErrors.idleave = 'Leave type is required';
+            if (!formData.entitle) newErrors.entitle = 'Entitlement is required';   
+        }
+    }
+
+    if(currentTab.value == 'documents'){
+        if(type == 'educational'){
+            if (!formData.from) newErrors.from = 'From is required';
+            if (!formData.to) newErrors.to = 'To is required';
+            if (!formData.lvl) newErrors.lvl = 'School Level is required';
+            if (!formData.school) newErrors.school = 'School is required';
+        }
+        if(type == 'experience'){
+            if (!formData.from) newErrors.from = "From is required";
+            if (!formData.to) newErrors.to = "To is required";
+            if (!formData.company) newErrors.company = "Company is required";
+            if (!formData.address) newErrors.address = "Address is required";
+            if (!formData.position) newErrors.position = "Position is required";
         }
     }
 
@@ -1324,7 +1583,6 @@ const onSubmit = async () => {
             if (result.isConfirmed) {
 
                 edit.value.currentTab = currentTab.value;
-                isLoading.value = true;
                 isLoadingFormSetup.value = 'info';
 
                 const params = {
@@ -1336,7 +1594,6 @@ const onSubmit = async () => {
 
                     if(res.data.attachment_flag === 0){
                         fetchEmployeeDetails().then(() => {
-                            isLoading.value = false;
                             toast.add({ 
                                 severity: 'warn', 
                                 summary: 'Warning', 
@@ -1352,7 +1609,6 @@ const onSubmit = async () => {
                     }
 
                     fetchEmployeeDetails().then(() => {
-                        isLoading.value = false;
                         toast.add({ 
                             severity: 'success', 
                             summary: 'Success', 
@@ -1439,11 +1695,9 @@ const updateStatus = async () => {
                 status: edit.value.status,
                 sdate: confirmed,
             };
-            isLoading.value = true;
             isLoadingFormSetup.value = 'info';
             axios.post("api/hr/employeeDetails/updateEmployeesDetails", params).then(() => {
                 fetchEmployeeDetails().then(() => {
-                    isLoading.value = false;
                     toast.add({ 
                         severity: 'success', 
                         summary: 'Success', 
@@ -1479,62 +1733,6 @@ const addNewField = (field) => {
     if(field == 'experience') background.value.experience.push({ from: '', to: '', company: '', address: '', position: '' });
 };
 
-const clearFieldError = (field, index) => {
-    if (error.value[index]) {
-        delete error.value[index][field]
-    }
-}
-
-const removeField = (index, field) => {
-
-    let ids = 0;
-    let checkExisting = false;
-    let fieldtitle;
-
-    if (field === 'education' && background.value.education[index]['id']) {
-        ids = background.value.education[index]['id'];
-        checkExisting = true;
-        fieldtitle = 'This Education Background already registered.';
-    }
-    if (field === 'experience' && background.value.experience[index]['id']) {
-        ids = background.value.experience[index]['id'];
-        checkExisting = true;
-        fieldtitle = 'This Work Experience already registered.';
-    }
-
-    if(checkExisting){
-        Swal.fire({
-            title: fieldtitle,
-            text: "Are you sure you want to delete this background details?",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, delete it!',
-            cancelButtonText: 'Cancel',
-        }).then((result) => {
-            if (result.isConfirmed) {
-                isLoading.value = true;
-
-                const params = {
-                    'type' : field,
-                    'ids' : ids
-                }
-
-                axios.post("api/hr/employeeDetails/deleteBackground", params).then((res) => {
-                    fetchEmployeeDetails().then(() => {
-                        isLoading.value = false;
-                    })
-                });
-            }
-        });
-    }else{
-        if(field === 'education') background.value.education.splice(index, 1);
-        if(field === 'experience') background.value.experience.splice(index, 1);
-        delete error.value[index];
-    }
-};
-
 const addEduc = ref({});
 const handleSubmitBackground = () => {
     const errors = {};
@@ -1562,7 +1760,7 @@ const handleSubmitBackground = () => {
             cancelButtonColor: '#d33',
             confirmButtonText: 'Yes, update it!',
             cancelButtonText: 'Cancel',
-        }).then( async (result) => {
+        }).then((result) => {
             if (result.isConfirmed) {
 
                 const params = {
@@ -1570,11 +1768,11 @@ const handleSubmitBackground = () => {
                     idacct : edit.value.id,
                 }
 
-                isLoading.value.education = true;
-                await axios.post("api/hr/employeeDetails/submitEducation", params).then((res) => {
+                isLoading.value.educational = true;
+                $('#educationalModal').modal('hide');
+                axios.post("api/hr/employeeDetails/submitEducation", params).then((res) => {
                     fetchEmployeeDetails().then(() => {
-                        $('#educationalModal').modal('hide');
-                        isLoading.value.education = false;
+                        isLoading.value.educational = false;
                     })
                 }).catch((e) => {
                     console.log(e);
@@ -1584,34 +1782,28 @@ const handleSubmitBackground = () => {
     }
 }
 
+const addEmpHistory = ref({});
 const handleSubmitExperience = () => {
-    const newErrors = background.value.experience.map((field) => {
-        const errors = {};
-
-        if (!field.from) errors.fromexperience = "From is required";
-        if (!field.to) errors.toexperience = "To is required";
-        if (!field.company) errors.company = "Company is required";
-        if (!field.address) errors.address = "Address is required";
-        if (!field.position) errors.position = "Position is required";
-
-        return errors;
-    });
-
-    const filteredErrors = newErrors.filter(error => Object.keys(error).length > 0);
-
-    error.value = newErrors;
-
-    if (filteredErrors.length > 0) {
+    const errors = {};
+    
+    if (!addEmpHistory.value.from) errors.from = "From is required";
+    if (!addEmpHistory.value.to) errors.to = "To is required";
+    if (!addEmpHistory.value.company) errors.company = "Company is required";
+    if (!addEmpHistory.value.address) errors.address = "Address is required";
+    if (!addEmpHistory.value.position) errors.position = "Position is required";
+    
+    if (Object.keys(errors).length > 0) {
         toast.add({ 
             severity: 'warn', 
             summary: 'Warning', 
-            detail: 'Please complete all required fields before saving.', 
+            detail: 'Please complete all required fields before updating.', 
             life: 3000 
         });
+        error.value = errors;
     }else{
         Swal.fire({
             title: 'Are you sure?',
-            text: 'you want to save this background?',
+            text: 'you want to save this Employment History?',
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#3085d6',
@@ -1622,14 +1814,15 @@ const handleSubmitExperience = () => {
             if (result.isConfirmed) {
 
                 const params = {
-                    data : background.value.experience,
+                    data : addEmpHistory.value,
                     idacct : edit.value.id,
                 }
 
-                isLoading.value = true;
+                isLoading.value.experience = true;
+                $('#experienceModal').modal('hide');
                 await axios.post("api/hr/employeeDetails/submitExperience", params).then(() => {
                     fetchEmployeeDetails().then(() => {
-                        isLoading.value = false;
+                        isLoading.value.experience = false;
                     })
                 }).catch((e) => {
                     console.log(e);
@@ -1643,9 +1836,22 @@ const checkPrevEmployer = ref(false);
 const salhis = ref([]);
 const updateAllowance = ref({});
 const updateLeaves = ref({});
-const showModal = (type, id = 0) => {        
+const updateEduc = ref({});
+const updateEmpHistory = ref({});
+const showModal = (type, field = {}) => {       
+
     if(type == 'education') $('#educationalModal').modal('show');
+    if (type == 'updateEducational') {
+        updateEduc.value = field;
+        $('#updateEducationalModal').modal('show');
+    };
+
     if(type == 'experience') $('#experienceModal').modal('show');
+    if (type == 'updateEmpHistory') {
+        updateEmpHistory.value = field;
+        $('#updateExperienceModal').modal('show');
+    }
+
     if(type == 'allowances') {
         $('#allowancesModal').modal('show');
         addbenefits.value = {
@@ -1695,13 +1901,10 @@ const showModal = (type, id = 0) => {
         }
     }else if(type == 'updatePrevEmployer') {
         $('#prevEmployerModal').modal('show');
-        isLoading.value = true;
-        isLoadingFormSetup.value = 'bg';
         let params = {
             idacct : edit.value.id,
         }
         axios.post("api/hr/employeeDetails/showprevEmployer", params).then((res) => {
-            isLoading.value = false;
             prev.value = {
                 employer: res.data.prev_employername,
                 tin: res.data.prev_tin,
@@ -1721,10 +1924,7 @@ const showModal = (type, id = 0) => {
             console.log(e);
         });
     }else{
-        isLoading.value = true;
-        isLoadingFormSetup.value = 'bg';
         fetchEmployeeDetails().then(() => {
-            isLoading.value = false;
         })
     }
     error.value = [];
@@ -1744,8 +1944,6 @@ const addleaves = ref({
     entitle: 0,
 });
 
-const isLoadingAllowance = ref(false);
-const isLoadingLeaves = ref(false);
 const handleSubmitBenefitsAndLeaves = async (type) => {
     
     let paramstype;
@@ -1825,23 +2023,20 @@ const handleSubmitBenefitsAndLeaves = async (type) => {
     }
 }
 
-const removeBenefitsAndLeaves = (type, id) => {
+const deleteRowType = (type, id) => {
+
+    let upperCase;
+    if (type == 'educational') {
+        upperCase = 'Educational Background';
+    } else if (type == 'experience') {
+        upperCase = 'Employment History';
+    } else {
+        upperCase = type.charAt(0).toUpperCase() + type.slice(1);
+    }
         
-    const swalMap = {
-        allowance: {
-            text: 'You want to delete this Allowance?',
-        },
-        leaves: {
-            text: 'You want to delete this Leaves?',
-        },
-    };
-    
-    const swalText = swalMap[type]?.text || '';
-    
-    
     Swal.fire({
         title: "Are you sure",
-        text: swalText,
+        text: 'You want to delete this '+upperCase+'?',
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#3085d6',
@@ -1850,19 +2045,16 @@ const removeBenefitsAndLeaves = (type, id) => {
         cancelButtonText: 'Cancel',
     }).then((result) => {
         if (result.isConfirmed) {
-            if(type == 'allowance'){
-                isLoading.value.allowance = true;  
-            }
-            if(type == 'leaves'){
-                isLoading.value.leaves = true;
-            }
-            $('#allowancesModal').modal('hide');
+
+            isLoading.value[type] = true;
 
             let params = {
                 'type' : type,
                 'id' : id
             }
-            axios.post("api/hr/employeeDetails/deleteBenefitsAndLeaves", params).then((res) => {
+
+            $('#allowancesModal').modal('hide');
+            axios.post("api/hr/employeeDetails/deleteRow", params).then((res) => {
                 fetchEmployeeDetails().then(() => {
                     toast.add({ 
                         severity: 'success', 
@@ -1870,38 +2062,26 @@ const removeBenefitsAndLeaves = (type, id) => {
                         detail: res.data.message, 
                         life: 3000 
                     });
-                    if(type == 'allowance'){
-                        isLoading.value.allowance = false;  
-                    }
-                    if(type == 'leaves'){
-                        isLoading.value.leaves = false;
-                    }
+
+                    isLoading.value[type] = false;
                 })
             });
         }
     });
 }
 
-const handleUpdateBenefitsAndLeaves = async (type) => {
+const handleUpdateTableRow = async (type, field) => {
 
-    const updateMap = {
-        allowance: {
-            data: updateAllowance.value,
-            params: updateAllowance,
-            message: 'You want to update this Allowance?',
-        },
-        leaves: {
-            data: updateLeaves.value,
-            params: updateLeaves,
-            message: 'You want to update this Leave?',
-        },
-    };
+    let upperCase;
+    if (type == 'educational') {
+        upperCase = 'Educational Background';
+    } else if (type == 'experience') {
+        upperCase = 'Employment History';
+    } else {
+        upperCase = type.charAt(0).toUpperCase() + type.slice(1);
+    }
 
-    const updateData = updateMap[type]?.data || {};
-    const paramstype = updateMap[type]?.params || {};
-    const textMessage = updateMap[type]?.message || '';
-
-    const validationErrors = validateForm(paramstype, type);
+    const validationErrors = validateForm(type, field);
     
     if (Object.keys(validationErrors).length > 0) {
         toast.add({ 
@@ -1913,8 +2093,8 @@ const handleUpdateBenefitsAndLeaves = async (type) => {
         error.value = validationErrors;
     } else {
         Swal.fire({
-            title: "Are you sure",
-            text: textMessage,
+            title: 'Are you sure',
+            text: 'You want to update this '+upperCase+'?',
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#3085d6',
@@ -1923,27 +2103,24 @@ const handleUpdateBenefitsAndLeaves = async (type) => {
             cancelButtonText: 'Cancel',
         }).then((result) => {
             if (result.isConfirmed) {
+
                 $('#updateallowanceModal').modal('hide');
                 $('#updateleavesModal').modal('hide');
-                if(type == 'allowance'){
-                    isLoading.value.allowance = true;  
-                }
-                if(type == 'leaves'){
-                    isLoading.value.leaves = true;
-                }
+                $('#updateEducationalModal').modal('hide');
+                $('#updateExperienceModal').modal('hide');
+
+                isLoading.value[type] = true;
 
                 let params = {
                     'type' : type,
-                    'data' : updateData
+                    'data' : field
                 }
-                axios.post("api/hr/employeeDetails/updateBenefitsAndLeaves", params).then((res) => {
+
+                axios.post("api/hr/employeeDetails/updateTableRowData", params).then((res) => {
                     fetchEmployeeDetails().then(() => {
-                        if(type == 'allowance'){
-                            isLoading.value.allowance = false;  
-                        }
-                        if(type == 'leaves'){
-                            isLoading.value.leaves = false;
-                        }
+
+                        isLoading.value[type] = false;
+                        
                         toast.add({ 
                             severity: 'success', 
                             summary: 'Success', 
@@ -1993,34 +2170,6 @@ const uploadDocument = async () => {
     })
   });
 };
-
-const removeAttachment = async (id) => {
-    Swal.fire({
-        title: 'Are you sure?',
-        text: "You really want to delete this Attachment?",
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#3085d6',
-        cancelButtonColor: '#d33',
-        confirmButtonText: 'Yes, delete it!',
-        cancelButtonText: 'Cancel',
-    }).then((result) => {
-        if (result.isConfirmed) {
-            isLoading.value.attachment = true;
-            axios.delete("api/hr/employeeDetails/deleteAttachment/"+id).then((res) => {
-                fetchEmployeeDetails().then(() => {
-                    isLoading.value.attachment = false;
-                    toast.add({ 
-                        severity: 'success', 
-                        summary: 'Success', 
-                        detail: res.data.message, 
-                        life: 3000 
-                    });
-                })
-            });
-        }
-    });
-}
 
 async function changePage(page, type) {
     const idacct = edit.value.id;
