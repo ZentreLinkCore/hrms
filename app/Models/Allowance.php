@@ -19,7 +19,7 @@ class Allowance extends Model
         $sort = $req['sort'] ?? null;
         $search = $req['search'] ?? null;
 
-        $query = self::select('allowances.id', 'allowances_type.type', 'allowances.idmethod', 'allowances.amount', 'allowances.period')
+        $query = self::select('allowances.id', 'allowances.idtype', 'allowances_type.type', 'allowances.idmethod', 'allowances.amount', 'allowances.period')
             ->leftJoin('allowances_type', 'allowances.idtype', '=', 'allowances_type.id')
             ->where('allowances.idacct', $id);
 

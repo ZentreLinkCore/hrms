@@ -9,6 +9,7 @@ use App\Models\Allowance;
 use App\Models\PayPeriod;
 use App\Models\YtdDetail;
 use App\Models\AccountJob;
+use App\Models\Attachment;
 use App\Models\AccountLeave;
 use Illuminate\Http\Request;
 use App\Models\SalaryHistory;
@@ -19,10 +20,10 @@ use App\Models\SchoolBackground;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Spatie\Backup\Events\DumpingDatabase;
 use App\Http\Controllers\global\GlobalController;
-use App\Models\Attachment;
 
 class EmployeeController extends Controller
 {
@@ -791,68 +792,130 @@ class EmployeeController extends Controller
         return response()->json($prevEmployer);
     }
 
-    public function addBenefitsAndLeaves(Request $request){
-
+    public function addTableRow(Request $request){
+                
         $response = response()->json([
             'status' => 422,
             'message' => 'Item not found',
         ], 422);
 
-        if(isset($request->type) && $request->type == 'allowance'){
-            $existingAllowance = Allowance::where('idacct', $request->data['idacct'])
-                ->where('idtype', $request->data['allowances'] ?? 0)
-                ->where('idmethod', $request->data['method'] ?? 0)
-                ->first();
+        if(!empty($request['data']) && is_array($request['data']) && isset($request['idacct']) && isset($request['type'])){
+            if($request['type'] == 'allowance'){                
+                $existingAllowance = Allowance::where('idacct', $request['idacct'])
+                    ->where('idtype', $request['data']['idtype'] ?? 0)
+                    ->where('idmethod', $request['data']['idmethod'] ?? 0)
+                    ->first();
 
-            if ($existingAllowance) {
-                return response()->json([
-                    'status' => 409,
-                    'message' => 'Duplicate allowance exists.',
-                ], 409);
+                if ($existingAllowance) {
+                    return response()->json([
+                        'status' => 409,
+                        'message' => 'Duplicate allowance exists.',
+                    ], 409);
+                }
+
+                DB::transaction(function () use ($request) {
+                    Allowance::create([
+                        'idacct' => $request['idacct'],
+                        'idtype' => $request['data']['idtype'] ?? 0,
+                        'idmethod' => $request['data']['idmethod'] ?? 0,
+                        'amount' => $request['data']['amount'] ?? 0.00,
+                        'period' => isset($request['data']['period_arr']) && is_array($request['data']['period_arr'])
+                            ? json_encode($request['data']['period_arr'])
+                            : null,
+                    ]);
+                });
+            }
+            
+            if($request['type'] == 'leave'){
+                $existingLeaves = AccountLeave::where('idacct', $request['idacct'])
+                    ->where('idleave', $request['data']['idleave'] ?? 0)
+                    ->first();
+
+                if ($existingLeaves) {
+                    return response()->json([
+                        'status' => 409,
+                        'message' => 'Duplicate Leave Entry.',
+                    ], 409);
+                }
+
+                DB::transaction(function () use ($request) {
+                    AccountLeave::create([
+                        'idacct' => $request['idacct'],
+                        'idleave' => $request['data']['idleave'] ?? 0,
+                        'entitle' => $request['data']['entitle'] ?? 0,
+                    ]);
+                });
+            }
+            
+            if($request['type'] == 'education'){
+                DB::transaction(function () use ($request) {
+                    SchoolBackground::create([
+                        'idacct'=>$request['idacct'],
+                        'from'=>$request['data']['from'],
+                        'to'=>$request['data']['to'],
+                        'lvl'=>$request['data']['lvl'],
+                        'school'=>$request['data']['school']
+                    ]);
+                });
+                
+                $request['type'] = 'Educational Background';
             }
 
-            DB::transaction(function () use ($request) {
-                Allowance::create([
-                    'idacct' => $request->data['idacct'],
-                    'idtype' => $request->data['idtype'] ?? 0,
-                    'idmethod' => $request->data['idmethod'] ?? 0,
-                    'amount' => $request->data['amount'] ?? 0.00,
-                    'period' => isset($request->data['period']) && is_array($request->data['period'])
-                        ? json_encode($request->data['period'])
-                        : null,
-                ]);
-            });
+            if($request['type'] == 'experience'){
+                DB::transaction(function () use ($request) {
+                    WorkExperience::create([
+                        'idacct'=>$request['idacct'],
+                        'from'=>$request['data']['from'],
+                        'to'=>$request['data']['to'],
+                        'company'=>$request['data']['company'],
+                        'address' => $request['data']['address'],
+                        'position' => $request['data']['position'],
+                    ]);
+                });
+                $request['type'] = 'Employment History';
+            }
 
             $response = response()->json([
                 'status' => 200,
-                'message' => 'Allowance Submitted Successfully',
-            ]);
+                'message' => ucfirst($request['type']).' Submitted Successfully',
+            ], 200);
         }
         
-        if(isset($request->type) && $request->type == 'leaves'){            
-            $existingLeaves = AccountLeave::where('idacct', $request->data['idacct'])
-                ->where('idleave', $request->data['idleave'] ?? 0)
-                ->first();
-
-            if ($existingLeaves) {
-                return response()->json([
-                    'status' => 409,
-                    'message' => 'Duplicate Leaves Entry.',
-                ], 409);
-            }
-
-            DB::transaction(function () use ($request) {
-                AccountLeave::create([
-                    'idacct' => $request->data['idacct'],
-                    'idleave' => $request->data['idleave'] ?? 0,
-                    'entitle' => $request->data['entitle'] ?? 0,
+        if(isset($request['type']) && $request['type'] && (binary)($request['file'])){
+            if($request['type'] == 'attachment'){
+                
+                $request->validate([
+                    'doctype' => 'required|string',
+                    'file' => 'required|file|max:2048',
                 ]);
-            });
-
-            $response = response()->json([
-                'status' => 200,
-                'message' => 'Leaves Submitted Successfully',
-            ]);
+        
+                if ($request->hasFile('file')) {
+                    
+                    $file = $request->file('file');                    
+                    $empid = $request['empid'];
+                    
+                    $formattedDoctype = strtolower(str_replace(' ', '_', $request['doctype']));
+                    $path = 'attachments/';
+        
+                    $filename = $formattedDoctype . '_' . $empid . '.' . $file->getClientOriginalExtension();
+                    
+                    $file->storeAs($path, $filename, 'public');
+                    
+                    $attachment = Attachment::create([
+                        'idacct' => $request['id'],
+                        'doc_type' => $request['doctype'],
+                        'filename' => $filename,
+                    ]);
+        
+                    $response = response()->json([
+                        'success' => true,
+                        'message' => 'File uploaded successfully',
+                        'attachment' => $attachment,
+                    ]);
+                }else{
+                    $response = response()->json(['success' => false, 'message' => 'No file uploaded'], 400);   
+                }
+            }
         }
 
         return $response;
@@ -877,18 +940,12 @@ class EmployeeController extends Controller
                 $attachment = Attachment::find($request['id']);
 
                 if ($attachment) {
-                    $path = 'attachments/';
-                    $filename = $attachment->filename;
-
-                    if (file_exists(public_path($path . $filename))) {
-                        unlink(public_path($path . $filename));
-                    }
-
+                    Storage::disk('public')->delete('attachments/' . $attachment['filename']);
                     $attachment->delete();
                 }
             }
 
-            if($request['type'] == 'educational'){
+            if($request['type'] == 'education'){
                 SchoolBackground::where('id', $request['id'])->delete();
                 $request['type'] = 'Educational Background';
             } 
@@ -942,8 +999,8 @@ class EmployeeController extends Controller
                     'idtype'    => $request['data']['idtype'] ?? 0 ,
                     'idmethod'  => $request['data']['idmethod'] ?? 0 ,
                     'amount'    => $request['data']['amount'] ?? 0.00 ,
-                    'period'    => isset($request['data']['period']) && is_array($request['data']['period']) 
-                                   ? json_encode($request['data']['period']) 
+                    'period'    => isset($request['data']['period_arr']) && is_array($request['data']['period_arr']) 
+                                   ? json_encode($request['data']['period_arr']) 
                                    : null,
                 ]);
             }
@@ -955,7 +1012,7 @@ class EmployeeController extends Controller
                 ]);
             }
 
-            if($request['type'] == 'educational'){
+            if($request['type'] == 'education'){
                 SchoolBackground::where('id', $request['data']['id'])->update([
                     'from'      => $request['data']['from'],
                     'to'        => $request['data']['to'],
@@ -1011,32 +1068,6 @@ class EmployeeController extends Controller
         }
 
         
-        return $response;
-    }
-
-    public function submitExperience(Request $request){
-        
-        $response = response()->json([
-            'message'=> 'Request data is empty',
-        ], 422);
-
-        if(is_array($request->data)){
-            DB::transaction(function () use ($request) {
-                WorkExperience::create([
-                    'idacct'=>$request['idacct'],
-                    'from'=>$request['data']['from'],
-                    'to'=>$request['data']['to'],
-                    'company'=>$request['data']['company'],
-                    'address' => $request['data']['address'],
-                    'position' => $request['data']['position'],
-                ]);
-            });
-            
-            $response = response()->json([
-                'message'=> 'Your data has been saved successfully',
-            ], 200);
-        }
-
         return $response;
     }
 

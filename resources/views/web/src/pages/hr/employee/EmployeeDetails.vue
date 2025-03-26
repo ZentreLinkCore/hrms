@@ -221,7 +221,7 @@
                                                                                 label: 'Update', 
                                                                                 icon: 'bx bx-edit-alt', 
                                                                                 class: 'btn-primary', 
-                                                                                action: (row) => showModal('updateallowance', row.id)
+                                                                                action: (row) => showModal('updateallowance', row)
                                                                             },
                                                                             { 
                                                                                 label: 'Delete', 
@@ -250,7 +250,7 @@
                                                             </table-component>
                                                             <div class="d-flex justify-content-between align-items-center mt-3 mb-2">
                                                                 <div class="me-2 text-muted fw-medium">Leaves Entitlement</div>
-                                                                <a type="button" class="badge bg-success" @click="showModal('leaves')">Add Leaves</a>
+                                                                <a type="button" class="badge bg-success" @click="showModal('leave')">Add Leaves</a>
                                                             </div>
                                                             <table-component
                                                                 :title="'Leaves Entitlement'"
@@ -263,7 +263,7 @@
                                                                                 label: 'Update', 
                                                                                 icon: 'bx bx-edit-alt', 
                                                                                 class: 'btn-primary', 
-                                                                                action: (row) => showModal('updateleaves', row.id)
+                                                                                action: (row) => showModal('updateleaves', row)
                                                                             },
                                                                             { 
                                                                                 label: 'Delete', 
@@ -346,7 +346,7 @@
                                                             <div class="form-group">
                                                                 <span>Non-Taxable</span>
                                                                 <CSelect
-                                                                    v-model="addbenefits.idtype"
+                                                                    v-model="addForm.allowance.idtype"
                                                                     :options="options.allowances ?? []"
                                                                     :placeholder="'Select Allowance'"
                                                                     :validate="error.idtype"
@@ -357,7 +357,7 @@
                                                             <div class="form-group">
                                                                 <span>Method</span>
                                                                 <CSelect
-                                                                    v-model="addbenefits.idmethod"
+                                                                    v-model="addForm.allowance.idmethod"
                                                                     :options="options.allowance_method || []"
                                                                     :placeholder="'Select Method'"
                                                                     :validate="error.idmethod"
@@ -368,11 +368,11 @@
                                                             <div class="form-group">
                                                                 <span>Amount</span>
                                                                 <InputNumber
-                                                                    v-model="addbenefits.amount"
+                                                                    v-model="addForm.allowance.amount"
                                                                     :inputClass="[`form-control text-end inline-bottom ${error.amount ? 'is-invalid-value' :'' }`]"
                                                                     :minFractionDigits="2" 
                                                                     :maxFractionDigits="5" fluid
-                                                                    @input="clearError('allowance_amount')"
+                                                                    @input="clearError('amount')"
                                                                 />
                                                                 <span v-if="error.amount" class="error-message text-danger">{{ error.amount }}</span>
                                                             </div>
@@ -381,20 +381,20 @@
                                                             <p>Period</p>
                                                             <div class="d-flex gap-3 mt-3">
                                                                 <div class="form-check">
-                                                                    <input type="checkbox" v-model="addbenefits.period" class="form-check-input" id="check1H" value="1">
+                                                                    <input type="checkbox" v-model="addForm.allowance.period_arr" class="form-check-input" id="check1H" value="1" @change="clearError('period_arr')">
                                                                     <label class="form-check-label" for="check1HIR">1H</label>
                                                                 </div>
                                                                 <div class="form-check">
-                                                                    <input type="checkbox" v-model="addbenefits.period" class="form-check-input" id="check2H" value="2">
+                                                                    <input type="checkbox" v-model="addForm.allowance.period_arr" class="form-check-input" id="check2H" value="2" @change="clearError('period_arr')">
                                                                     <label class="form-check-label" for="check2HIR">2H</label>
                                                                 </div>
-                                                                <span v-if="error.period" class="error-message text-danger">{{ error.period }}</span>
                                                             </div>
+                                                            <span v-if="error.period_arr" class="error-message text-danger">{{ error.period_arr }}</span>
                                                         </div>
                                                     </div>
                                                 </div>
                                                 <div class="modal-footer">
-                                                    <button type="button" class="btn btn-primary btn-icon-text" @click.prevent="handleSubmitBenefitsAndLeaves('allowance')">
+                                                    <button type="button" class="btn btn-primary btn-icon-text" @click.prevent="handleSubmitTableRow('allowance', addForm.allowance)">
                                                         Submit
                                                     </button>
                                                 </div>
@@ -410,13 +410,12 @@
                                                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
                                                 </div>
                                                 <div class="modal-body">
-                                                    <Loading :isVisible="isLoading" v-if="isLoadingFormSetup === 'bg'"/>
                                                     <div class="row">
                                                         <div class="col-md-6 mb-3">
                                                             <div class="form-group">
                                                                 <span>Non-Taxable</span>
                                                                 <CSelect
-                                                                    v-model="updateAllowance.idtype"
+                                                                    v-model="updateForm.allowance.idtype"
                                                                     :options="options.allowances ?? []"
                                                                     :placeholder="'Select Allowance'"
                                                                     :validate="error.idtype"
@@ -427,7 +426,7 @@
                                                             <div class="form-group">
                                                                 <span>Method</span>
                                                                 <CSelect
-                                                                    v-model="updateAllowance.idmethod"
+                                                                    v-model="updateForm.allowance.idmethod"
                                                                     :options="options.allowance_method || []"
                                                                     :placeholder="'Select Method'"
                                                                     :validate="error.idmethod"
@@ -438,7 +437,7 @@
                                                             <div class="form-group">
                                                                 <span>Amount</span>
                                                                 <InputNumber
-                                                                    v-model="updateAllowance.amount"
+                                                                    v-model="updateForm.allowance.amount"
                                                                     :inputClass="[`form-control text-end inline-bottom ${error.amount ? 'is-invalid-value' :'' }`]"
                                                                     :minFractionDigits="2" 
                                                                     :maxFractionDigits="5" fluid
@@ -451,20 +450,21 @@
                                                             <p>Period</p>
                                                             <div class="d-flex gap-3 mt-3">
                                                                 <div class="form-check">
-                                                                    <input type="checkbox" v-model="updateAllowance.period" class="form-check-input" id="check1H" value="1">
+                                                                    <input type="checkbox" v-model="updateForm.allowance.period_arr" class="form-check-input" id="check1H" value="1" @change="clearError('period_arr')">
                                                                     <label class="form-check-label" for="check1HIR">1H</label>
                                                                 </div>
                                                                 <div class="form-check">
-                                                                    <input type="checkbox" v-model="updateAllowance.period" class="form-check-input" id="check2H" value="2">
+                                                                    <input type="checkbox" v-model="updateForm.allowance.period_arr" class="form-check-input" id="check2H" value="2" @change="clearError('period_arr')">
                                                                     <label class="form-check-label" for="check2HIR">2H</label>
                                                                 </div>
                                                             </div>
+                                                            <span v-if="error.period_arr" class="error-message text-danger">{{ error.period_arr }}</span>
                                                         </div>
                                                     </div>
                                                 </div>
                                                 <div class="modal-footer">
-                                                    <button type="button" class="btn btn-primary btn-icon-text" @click.prevent="handleUpdateTableRow('allowance', updateAllowance)">
-                                                        Submit
+                                                    <button type="button" class="btn btn-primary btn-icon-text" @click.prevent="handleUpdateTableRow('allowance', updateForm.allowance)">
+                                                        Update
                                                     </button>
                                                 </div>
                                                 </div>
@@ -484,7 +484,7 @@
                                                                 <div class="form-group">
                                                                     <span>Leave types</span>
                                                                     <CSelect
-                                                                        v-model="addleaves.idleave"
+                                                                        v-model="addForm.leave.idleave"
                                                                         :options="options.leaves || []"
                                                                         :placeholder="'Select Leaves'"
                                                                         :validate="error.idleave"
@@ -495,7 +495,7 @@
                                                                 <div class="form-group">
                                                                     <span>Entitlement(Day/s)</span>
                                                                     <InputText v-keyfilter.int 
-                                                                        v-model="addleaves.entitle"
+                                                                        v-model="addForm.leave.entitle"
                                                                         :class="[`form-control text-end inline-bottom ${error.entitle ? 'is-invalid-value' :'' }`]"
                                                                         @input="clearError('entitle')"
                                                                     />
@@ -505,7 +505,7 @@
                                                         </div>
                                                     </div>
                                                     <div class="modal-footer">
-                                                        <button type="button" class="btn btn-primary btn-icon-text" @click.prevent="handleSubmitBenefitsAndLeaves('leaves')">
+                                                        <button type="button" class="btn btn-primary btn-icon-text" @click.prevent="handleSubmitTableRow('leave', addForm.leave)">
                                                             Submit
                                                         </button>
                                                     </div>
@@ -521,13 +521,12 @@
                                                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
                                                     </div>
                                                     <div class="modal-body">
-                                                        <Loading :isVisible="isLoading" v-if="isLoadingFormSetup === 'bg'"/>
                                                         <div class="row">
                                                             <div class="col-md-8 mb-3">
                                                                 <div class="form-group">
                                                                     <span>Leave types</span>
                                                                     <CSelect
-                                                                        v-model="updateLeaves.idleave"
+                                                                        v-model="updateForm.leave.idleave"
                                                                         :options="options.leaves || []"
                                                                         :placeholder="'Select Leaves'"
                                                                         :validate="error.idleave"
@@ -538,7 +537,7 @@
                                                                 <div class="form-group">
                                                                     <span>Entitlement(Day/s)</span>
                                                                     <InputText v-keyfilter.int 
-                                                                        v-model="updateLeaves.entitle"
+                                                                        v-model="updateForm.leave.entitle"
                                                                         :class="[`form-control text-end inline-bottom ${error.entitle ? 'is-invalid-value' :'' }`]"
                                                                         @input="clearError('entitle')"
                                                                     />
@@ -548,7 +547,7 @@
                                                         </div>
                                                     </div>
                                                     <div class="modal-footer">
-                                                        <button type="button" class="btn btn-primary btn-icon-text" @click.prevent="handleUpdateTableRow('leave', updateLeaves)">
+                                                        <button type="button" class="btn btn-primary btn-icon-text" @click.prevent="handleUpdateTableRow('leave', updateForm.leave)">
                                                             Update
                                                         </button>
                                                     </div>
@@ -571,13 +570,13 @@
                                                 <div class="row">
                                                     <div class="col-md-12 mb-3">
                                                         <h5 class="mb-2">Attachments</h5>
-                                                        <form @submit.prevent="uploadDocument">
+                                                        <form @submit.prevent="handleSubmitTableRow('attachment', addForm.attachment)">
                                                             <div class="row">
                                                                 <div class="col-md-6 mb-3">
                                                                     <div class="form-group">
                                                                         <label class="form-label">Document Type</label>
                                                                         <c-select 
-                                                                            v-model="uploadattachments.doctype"
+                                                                            v-model="addForm.attachment.doctype"
                                                                             :options="[
                                                                                 'Marriage Contract',
                                                                                 'Barangay Clearance',
@@ -614,7 +613,7 @@
                                                             :body="[
                                                                 'index',
                                                                 'doc_type',
-                                                                { type: 'link', link: 'attachments', column: 'filename' },
+                                                                { type: 'link', link: 'storage/attachments', column: 'filename' },
                                                                 'created_at',
                                                                 {   
                                                                     type: 'button',
@@ -677,12 +676,12 @@
                                                                             label: 'Delete', 
                                                                             icon: 'bx bx-trash-alt', 
                                                                             class: 'btn-danger', 
-                                                                            action: (row) => deleteRowType('educational', row.id)
+                                                                            action: (row) => deleteRowType('education', row.id)
                                                                         }
                                                                     ]
                                                                 }
                                                             ]"
-                                                            :addClass="{ button:'text-center' }"
+                                                            :addClass="{ index:'text-center', custom:'text-center', button:'text-center' }"
                                                             :data="background.education.data"
                                                             :pagination="{ 
                                                                 current_page: background.education.current_page ?? 0,
@@ -695,7 +694,7 @@
                                                                 page_changed: (page) => changePage(page, 'educational_background')
                                                             }"
                                                             @search="(filter, type) => filterDataTable(filter, type, 'educational_background')"
-                                                            :isLoading="isLoading.educational">
+                                                            :isLoading="isLoading.education">
                                                         </table-component>
                                                         <div class="d-flex justify-content-between align-items-center mt-3 mb-2">
                                                                 <div class="me-2 text-muted fw-medium">Employment History</div>
@@ -727,7 +726,7 @@
                                                                     ]
                                                                 }
                                                             ]"
-                                                            :addClass="{ button:'text-center' }"
+                                                            :addClass="{ index:'text-center', custom:'text-center', button:'text-center' }"
                                                             :data="background.experience.data"
                                                             :pagination="{ 
                                                                 current_page: background.experience.current_page ?? 0,
@@ -747,7 +746,7 @@
                                             </div>
                                         </div>
                                         <div class="modal fade" id="educationalModal" tabindex="-1">
-                                            <div class="modal-dialog modal-dialog-centered modal-lg">
+                                            <div class="modal-dialog modal-dialog-centered">
                                                 <div class="modal-content">
                                                     <div class="modal-header">
                                                         <h5 class="modal-title">Educational Background</h5>
@@ -756,39 +755,35 @@
                                                     <div class="modal-body">
                                                         <div class="mb-2">
                                                             <div class="row">
-                                                                <div class="col-md-7 mb-2">
-                                                                    <div class="d-flex">
-                                                                        <div class="me-4">
-                                                                            <label class="form-label">From</label>
-                                                                            <v-date-picker style="width: 100% !important;"
-                                                                                v-model:value="addEduc.from"
-                                                                                type="year"
-                                                                                format="YYYY"
-                                                                                valueType="format"
-                                                                                placeholder="Select From"
-                                                                                :inputClass="[`form-control inline-bottom ${error.from ? 'is-invalid-value' :'' }`]"
-                                                                                @change="clearError('from')"
-                                                                            />
-                                                                            <span v-if="error.from" class="text-danger">{{ error.from }}</span>
-                                                                        </div>
-                                                                        <div>
-                                                                            <label class="form-label">To</label>
-                                                                            <v-date-picker style="width: 100% !important;"
-                                                                                v-model:value="addEduc.to"
-                                                                                type="year"
-                                                                                format="YYYY"
-                                                                                valueType="format"
-                                                                                placeholder="Select To"
-                                                                                :inputClass="[`form-control inline-bottom ${error.to ? 'is-invalid-value' :'' }`]"
-                                                                                @change="clearError('to')"
-                                                                            />
-                                                                            <span v-if="error.to" class="text-danger">{{ error.to }}</span>
-                                                                        </div>
-                                                                    </div>
+                                                                <div class="col-md-6 mb-2">
+                                                                    <label class="form-label">From</label>
+                                                                    <v-date-picker style="width: 100% !important;"
+                                                                        v-model:value="addForm.education.from"
+                                                                        type="year"
+                                                                        format="YYYY"
+                                                                        valueType="format"
+                                                                        placeholder="Select From"
+                                                                        :inputClass="[`form-control inline-bottom ${error.from ? 'is-invalid-value' :'' }`]"
+                                                                        @change="clearError('from')"
+                                                                    />
+                                                                    <span v-if="error.from" class="text-danger">{{ error.from }}</span>
                                                                 </div>
-                                                                <div class="col-md-5 mb-2">
+                                                                <div class="col-md-6 mb-2">
+                                                                    <label class="form-label">To</label>
+                                                                    <v-date-picker style="width: 100% !important;"
+                                                                        v-model:value="addForm.education.to"
+                                                                        type="year"
+                                                                        format="YYYY"
+                                                                        valueType="format"
+                                                                        placeholder="Select To"
+                                                                        :inputClass="[`form-control inline-bottom ${error.to ? 'is-invalid-value' :'' }`]"
+                                                                        @change="clearError('to')"
+                                                                    />
+                                                                    <span v-if="error.to" class="text-danger">{{ error.to }}</span>
+                                                                </div>
+                                                                <div class="col-md-12 mb-2">
                                                                     <label class="form-label">School Level<span class="text-danger"> *</span></label>
-                                                                    <CSelect v-model="addEduc.lvl"
+                                                                    <CSelect v-model="addForm.education.lvl"
                                                                         :options="['Primary','Secondary','Tertiary']"
                                                                         :placeholder="'Select School Level'"
                                                                         :validate="error.lvl" />
@@ -797,7 +792,7 @@
                                                                     <label class="form-label">School<span class="text-danger"> *</span></label>
                                                                     <div class="form-group">
                                                                         <input type="text" 
-                                                                            v-model="addEduc.school" 
+                                                                            v-model="addForm.education.school" 
                                                                             placeholder="Enter School Name"
                                                                             class="form-control"
                                                                             :class="{'is-invalid-value': error.school, 'inline-bottom': true}" 
@@ -810,8 +805,8 @@
                                                         </div>
                                                     </div>
                                                     <div class="modal-footer">
-                                                        <button type="submit" class="btn btn-primary btn-icon-text" @click.prevent="handleSubmitBackground">
-                                                            Update
+                                                        <button type="submit" class="btn btn-primary btn-icon-text" @click.prevent="handleSubmitTableRow('education', addForm.education)">
+                                                            Submit
                                                         </button>
                                                     </div>
                                                 </div>
@@ -819,48 +814,44 @@
                                         </div>
 
                                         <div class="modal fade" id="updateEducationalModal" tabindex="-1">
-                                            <div class="modal-dialog modal-dialog-centered modal-lg">
+                                            <div class="modal-dialog modal-dialog-centered">
                                                 <div class="modal-content">
                                                     <div class="modal-header">
-                                                        <h5 class="modal-title">Educational Background</h5>
+                                                        <h5 class="modal-title">Edit Educational Background</h5>
                                                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
                                                     </div>
                                                     <div class="modal-body">
                                                         <div class="mb-2">
                                                             <div class="row">
-                                                                <div class="col-md-7 mb-2">
-                                                                    <div class="d-flex">
-                                                                        <div class="me-4">
-                                                                            <label class="form-label">From</label>
-                                                                            <v-date-picker style="width: 100% !important;"
-                                                                                v-model:value="updateEduc.from"
-                                                                                type="year"
-                                                                                format="YYYY"
-                                                                                valueType="format"
-                                                                                placeholder="Select From"
-                                                                                :inputClass="[`form-control inline-bottom ${error.from ? 'is-invalid-value' :'' }`]"
-                                                                                @change="clearError('from')"
-                                                                            />
-                                                                            <span v-if="error.from" class="text-danger">{{ error.from }}</span>
-                                                                        </div>
-                                                                        <div>
-                                                                            <label class="form-label">To</label>
-                                                                            <v-date-picker style="width: 100% !important;"
-                                                                                v-model:value="updateEduc.to"
-                                                                                type="year"
-                                                                                format="YYYY"
-                                                                                valueType="format"
-                                                                                placeholder="Select To"
-                                                                                :inputClass="[`form-control inline-bottom ${error.to ? 'is-invalid-value' :'' }`]"
-                                                                                @change="clearError('to')"
-                                                                            />
-                                                                            <span v-if="error.to" class="text-danger">{{ error.to }}</span>
-                                                                        </div>
-                                                                    </div>
+                                                                <div class="col-md-6 mb-2">
+                                                                    <label class="form-label">From</label>
+                                                                    <v-date-picker style="width: 100% !important;"
+                                                                        v-model:value="updateForm.education.from"
+                                                                        type="year"
+                                                                        format="YYYY"
+                                                                        valueType="format"
+                                                                        placeholder="Select From"
+                                                                        :inputClass="[`form-control inline-bottom ${error.from ? 'is-invalid-value' :'' }`]"
+                                                                        @change="clearError('from')"
+                                                                    />
+                                                                    <span v-if="error.from" class="text-danger">{{ error.from }}</span>
                                                                 </div>
-                                                                <div class="col-md-5 mb-2">
+                                                                <div class="col-md-6">
+                                                                    <label class="form-label">To</label>
+                                                                    <v-date-picker style="width: 100% !important;"
+                                                                        v-model:value="updateForm.education.to"
+                                                                        type="year"
+                                                                        format="YYYY"
+                                                                        valueType="format"
+                                                                        placeholder="Select To"
+                                                                        :inputClass="[`form-control inline-bottom ${error.to ? 'is-invalid-value' :'' }`]"
+                                                                        @change="clearError('to')"
+                                                                    />
+                                                                    <span v-if="error.to" class="text-danger">{{ error.to }}</span>
+                                                                </div>
+                                                                <div class="col-md-12 mb-2">
                                                                     <label class="form-label">School Level<span class="text-danger"> *</span></label>
-                                                                    <CSelect v-model="updateEduc.lvl"
+                                                                    <CSelect v-model="updateForm.education.lvl"
                                                                         :options="['Primary','Secondary','Tertiary']"
                                                                         :placeholder="'Select School Level'"
                                                                         :validate="error.lvl" />
@@ -869,7 +860,7 @@
                                                                     <label class="form-label">School<span class="text-danger"> *</span></label>
                                                                     <div class="form-group">
                                                                         <input type="text" 
-                                                                            v-model="updateEduc.school" 
+                                                                            v-model="updateForm.education.school" 
                                                                             placeholder="Enter School Name"
                                                                             class="form-control"
                                                                             :class="{'is-invalid-value': error.school, 'inline-bottom': true}" 
@@ -882,7 +873,7 @@
                                                         </div>
                                                     </div>
                                                     <div class="modal-footer">
-                                                        <button type="submit" class="btn btn-primary btn-icon-text" @click.prevent="handleUpdateTableRow('educational', updateEduc)">
+                                                        <button type="submit" class="btn btn-primary btn-icon-text" @click.prevent="handleUpdateTableRow('education', updateForm.education)">
                                                             Update
                                                         </button>
                                                     </div>
@@ -899,40 +890,36 @@
                                                 </div>
                                                 <div class="modal-body">
                                                     <div class="row">
-                                                        <div class="col-md-12 mb-2">
-                                                            <div class="d-flex">
-                                                                <div class="me-4">
-                                                                    <label class="form-label">From</label>
-                                                                    <v-date-picker style="width: 100% !important;"
-                                                                        v-model:value="addEmpHistory.from"
-                                                                        type="year"
-                                                                        format="YYYY"
-                                                                        valueType="format"
-                                                                        placeholder="Select From"
-                                                                        :inputClass="[`form-control inline-bottom ${error.from ? 'is-invalid-value' :'' }`]"
-                                                                        @change="clearError('from')"
-                                                                    />
-                                                                    <span v-if="error.from" class="text-danger">{{ error.from }}</span>
-                                                                </div>
-                                                                <div>
-                                                                    <label class="form-label">To</label>
-                                                                    <v-date-picker style="width: 100% !important;"
-                                                                        v-model:value="addEmpHistory.to"
-                                                                        type="year"
-                                                                        format="YYYY"
-                                                                        valueType="format"
-                                                                        placeholder="Select To"
-                                                                        :inputClass="[`form-control inline-bottom ${error.to ? 'is-invalid-value' :'' }`]"
-                                                                        @change="clearError('to')"
-                                                                    />
-                                                                    <span v-if="error.to" class="text-danger">{{ error.to }}</span>
-                                                                </div>
-                                                            </div>
+                                                        <div class="col-md-6 mb-2">
+                                                            <label class="form-label">From</label>
+                                                            <v-date-picker style="width: 100% !important;"
+                                                                v-model:value="addForm.experience.from"
+                                                                type="year"
+                                                                format="YYYY"
+                                                                valueType="format"
+                                                                placeholder="Select From"
+                                                                :inputClass="[`form-control inline-bottom ${error.from ? 'is-invalid-value' :'' }`]"
+                                                                @change="clearError('from')"
+                                                            />
+                                                            <span v-if="error.from" class="text-danger">{{ error.from }}</span>
+                                                        </div>
+                                                        <div class="col-md-6 mb-2">
+                                                            <label class="form-label">To</label>
+                                                            <v-date-picker style="width: 100% !important;"
+                                                                v-model:value="addForm.experience.to"
+                                                                type="year"
+                                                                format="YYYY"
+                                                                valueType="format"
+                                                                placeholder="Select To"
+                                                                :inputClass="[`form-control inline-bottom ${error.to ? 'is-invalid-value' :'' }`]"
+                                                                @change="clearError('to')"
+                                                            />
+                                                            <span v-if="error.to" class="text-danger">{{ error.to }}</span>
                                                         </div>
                                                         <div class="col-md-12 mb-2">
                                                             <label class="form-label">Company<span class="text-danger"> *</span></label>
                                                             <input type="text" 
-                                                                v-model="addEmpHistory.company" 
+                                                                v-model="addForm.experience.company" 
                                                                 placeholder="Enter School Name" 
                                                                 class="form-control" 
                                                                 :class="{'is-invalid-value': error.company, 'inline-bottom': true}" 
@@ -944,7 +931,7 @@
                                                             <label class="form-label">Address<span class="text-danger"> *</span></label>
                                                             <input
                                                                 type="text" 
-                                                                v-model="addEmpHistory.address" 
+                                                                v-model="addForm.experience.address" 
                                                                 placeholder="Enter Address"
                                                                 class="form-control" 
                                                                 :class="{'is-invalid-value': error.address, 'inline-bottom': true}" 
@@ -956,7 +943,7 @@
                                                             <label class="form-label">Position<span class="text-danger"> *</span></label>
                                                             <input
                                                                 type="text" 
-                                                                v-model="addEmpHistory.position"
+                                                                v-model="addForm.experience.position"
                                                                 placeholder="Enter position"  
                                                                 class="form-control" 
                                                                 :class="{'is-invalid-value': error.position, 'inline-bottom': true}" 
@@ -967,7 +954,7 @@
                                                     </div>
                                                 </div>
                                                 <div class="modal-footer">
-                                                    <button type="button" class="btn btn-primary btn-icon-text" @click.prevent="handleSubmitExperience">
+                                                    <button type="button" class="btn btn-primary btn-icon-text" @click.prevent="handleSubmitTableRow('experience', addForm.experience)">
                                                         Submit
                                                     </button>
                                                 </div>
@@ -984,40 +971,36 @@
                                                 </div>
                                                 <div class="modal-body">
                                                     <div class="row">
-                                                        <div class="col-md-12 mb-2">
-                                                            <div class="d-flex">
-                                                                <div class="me-4">
-                                                                    <label class="form-label">From</label>
-                                                                    <v-date-picker style="width: 100% !important;"
-                                                                        v-model:value="updateEmpHistory.from"
-                                                                        type="year"
-                                                                        format="YYYY"
-                                                                        valueType="format"
-                                                                        placeholder="Select From"
-                                                                        :inputClass="[`form-control inline-bottom ${error.from ? 'is-invalid-value' :'' }`]"
-                                                                        @change="clearError('from')"
-                                                                    />
-                                                                    <span v-if="error.from" class="text-danger">{{ error.from }}</span>
-                                                                </div>
-                                                                <div>
-                                                                    <label class="form-label">To</label>
-                                                                    <v-date-picker style="width: 100% !important;"
-                                                                        v-model:value="updateEmpHistory.to"
-                                                                        type="year"
-                                                                        format="YYYY"
-                                                                        valueType="format"
-                                                                        placeholder="Select To"
-                                                                        :inputClass="[`form-control inline-bottom ${error.to ? 'is-invalid-value' :'' }`]"
-                                                                        @change="clearError('to')"
-                                                                    />
-                                                                    <span v-if="error.to" class="text-danger">{{ error.to }}</span>
-                                                                </div>
-                                                            </div>
+                                                        <div class="col-md-6 mb-2">
+                                                            <label class="form-label">From</label>
+                                                            <v-date-picker style="width: 100% !important;"
+                                                                v-model:value="updateForm.experience.from"
+                                                                type="year"
+                                                                format="YYYY"
+                                                                valueType="format"
+                                                                placeholder="Select From"
+                                                                :inputClass="[`form-control inline-bottom ${error.from ? 'is-invalid-value' :'' }`]"
+                                                                @change="clearError('from')"
+                                                            />
+                                                            <span v-if="error.from" class="text-danger">{{ error.from }}</span>
+                                                        </div>
+                                                        <div class="col-md-6 mb-2">
+                                                            <label class="form-label">To</label>
+                                                            <v-date-picker style="width: 100% !important;"
+                                                                v-model:value="updateForm.experience.to"
+                                                                type="year"
+                                                                format="YYYY"
+                                                                valueType="format"
+                                                                placeholder="Select To"
+                                                                :inputClass="[`form-control inline-bottom ${error.to ? 'is-invalid-value' :'' }`]"
+                                                                @change="clearError('to')"
+                                                            />
+                                                            <span v-if="error.to" class="text-danger">{{ error.to }}</span>
                                                         </div>
                                                         <div class="col-md-12 mb-2">
                                                             <label class="form-label">Company<span class="text-danger"> *</span></label>
                                                             <input type="text" 
-                                                                v-model="updateEmpHistory.company" 
+                                                                v-model="updateForm.experience.company" 
                                                                 placeholder="Enter School Name" 
                                                                 class="form-control" 
                                                                 :class="{'is-invalid-value': error.company, 'inline-bottom': true}" 
@@ -1029,7 +1012,7 @@
                                                             <label class="form-label">Address<span class="text-danger"> *</span></label>
                                                             <input
                                                                 type="text" 
-                                                                v-model="updateEmpHistory.address" 
+                                                                v-model="updateForm.experience.address" 
                                                                 placeholder="Enter Address"
                                                                 class="form-control" 
                                                                 :class="{'is-invalid-value': error.address, 'inline-bottom': true}" 
@@ -1041,7 +1024,7 @@
                                                             <label class="form-label">Position<span class="text-danger"> *</span></label>
                                                             <input
                                                                 type="text" 
-                                                                v-model="updateEmpHistory.position"
+                                                                v-model="updateForm.experience.position"
                                                                 placeholder="Enter position"  
                                                                 class="form-control" 
                                                                 :class="{'is-invalid-value': error.position, 'inline-bottom': true}" 
@@ -1052,7 +1035,7 @@
                                                     </div>
                                                 </div>
                                                 <div class="modal-footer">
-                                                    <button type="button" class="btn btn-primary btn-icon-text" @click.prevent="handleUpdateTableRow('experience', updateEmpHistory)">
+                                                    <button type="button" class="btn btn-primary btn-icon-text" @click.prevent="handleUpdateTableRow('experience', updateForm.experience)">
                                                         Update
                                                     </button>
                                                 </div>
@@ -1112,7 +1095,7 @@ const isLoading = ref({
     'allowance': false,
     'leave': false,
     'attachment': false,
-    'educational': false,
+    'education': false,
     'experience': false,
 });
 const isLoadingFormSetup = ref(null);
@@ -1526,11 +1509,12 @@ const validateForm = (type, formData) => {
         if (!formData.value.payrelease) newErrors.payrelease = 'Release Through is required';
     }
 
-    if(currentTab.value == 'remuneration'){
+    if(currentTab.value == 'remuneration'){        
         if(type == 'allowance'){
             if (!formData.idtype) newErrors.idtype = 'Non-Taxable is required';
             if (!formData.idmethod) newErrors.idmethod = 'Method is required';
-            if (!formData.amount) newErrors.amount = 'Amount is required';   
+            if (!formData.amount) newErrors.amount = 'Amount is required';
+            if (formData.period_arr.length == 0) newErrors.period_arr = 'Period is required';   
         }
         if(type == 'leave'){
             if (!formData.idleave) newErrors.idleave = 'Leave type is required';
@@ -1539,7 +1523,7 @@ const validateForm = (type, formData) => {
     }
 
     if(currentTab.value == 'documents'){
-        if(type == 'educational'){
+        if(type == 'education'){
             if (!formData.from) newErrors.from = 'From is required';
             if (!formData.to) newErrors.to = 'To is required';
             if (!formData.lvl) newErrors.lvl = 'School Level is required';
@@ -1728,163 +1712,54 @@ const changeSite = (id) => {
     });
 };
 
-const addNewField = (field) => {
-    if(field == 'education') background.value.education.push({ from: '', to: '', lvl: '', school: '' });
-    if(field == 'experience') background.value.experience.push({ from: '', to: '', company: '', address: '', position: '' });
-};
-
-const addEduc = ref({});
-const handleSubmitBackground = () => {
-    const errors = {};
-    
-    if (!addEduc.value.from) errors.from = "From is required";
-    if (!addEduc.value.to) errors.to = "To is required";
-    if (!addEduc.value.lvl) errors.lvl = "School Level is required";
-    if (!addEduc.value.school) errors.school = "School is required";
-    
-    if (Object.keys(errors).length > 0) {
-        toast.add({ 
-            severity: 'warn', 
-            summary: 'Warning', 
-            detail: 'Please complete all required fields before updating.', 
-            life: 3000 
-        });
-        error.value = errors;
-    }else{
-        Swal.fire({
-            title: 'Are you sure?',
-            text: 'you want to save this background?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, update it!',
-            cancelButtonText: 'Cancel',
-        }).then((result) => {
-            if (result.isConfirmed) {
-
-                const params = {
-                    data : addEduc.value,
-                    idacct : edit.value.id,
-                }
-
-                isLoading.value.educational = true;
-                $('#educationalModal').modal('hide');
-                axios.post("api/hr/employeeDetails/submitEducation", params).then((res) => {
-                    fetchEmployeeDetails().then(() => {
-                        isLoading.value.educational = false;
-                    })
-                }).catch((e) => {
-                    console.log(e);
-                });
-            }
-        });
-    }
-}
-
-const addEmpHistory = ref({});
-const handleSubmitExperience = () => {
-    const errors = {};
-    
-    if (!addEmpHistory.value.from) errors.from = "From is required";
-    if (!addEmpHistory.value.to) errors.to = "To is required";
-    if (!addEmpHistory.value.company) errors.company = "Company is required";
-    if (!addEmpHistory.value.address) errors.address = "Address is required";
-    if (!addEmpHistory.value.position) errors.position = "Position is required";
-    
-    if (Object.keys(errors).length > 0) {
-        toast.add({ 
-            severity: 'warn', 
-            summary: 'Warning', 
-            detail: 'Please complete all required fields before updating.', 
-            life: 3000 
-        });
-        error.value = errors;
-    }else{
-        Swal.fire({
-            title: 'Are you sure?',
-            text: 'you want to save this Employment History?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, update it!',
-            cancelButtonText: 'Cancel',
-        }).then( async (result) => {
-            if (result.isConfirmed) {
-
-                const params = {
-                    data : addEmpHistory.value,
-                    idacct : edit.value.id,
-                }
-
-                isLoading.value.experience = true;
-                $('#experienceModal').modal('hide');
-                await axios.post("api/hr/employeeDetails/submitExperience", params).then(() => {
-                    fetchEmployeeDetails().then(() => {
-                        isLoading.value.experience = false;
-                    })
-                }).catch((e) => {
-                    console.log(e);
-                });
-            }
-        });
-    }
-}
-
 const checkPrevEmployer = ref(false);
 const salhis = ref([]);
-const updateAllowance = ref({});
-const updateLeaves = ref({});
-const updateEduc = ref({});
-const updateEmpHistory = ref({});
-const showModal = (type, field = {}) => {       
+const addForm = ref({
+    allowance: { amount: 0.00, period_arr: [] },
+    leave: { entitle: 0 },
+    attachment: {},
+    education: {},
+    experience: {},
+});
 
-    if(type == 'education') $('#educationalModal').modal('show');
-    if (type == 'updateEducational') {
-        updateEduc.value = field;
+const updateForm = ref({
+    allowance: {},
+    leave: {},
+    education: {},
+    experience: {},
+});
+const showModal = (type, field = {}) => {
+    
+    const response = {};
+    Object.entries(field).forEach(([key, value]) => {
+        response[key] = value;
+    });
+    
+    if (type == 'education') $('#educationalModal').modal('show');
+    if (type == 'updateEducational') {        
+        updateForm.value.education = response;
         $('#updateEducationalModal').modal('show');
     };
 
-    if(type == 'experience') $('#experienceModal').modal('show');
+    if (type == 'experience') $('#experienceModal').modal('show');
     if (type == 'updateEmpHistory') {
-        updateEmpHistory.value = field;
+        updateForm.value.experience = response;
         $('#updateExperienceModal').modal('show');
     }
 
-    if(type == 'allowances') {
-        $('#allowancesModal').modal('show');
-        addbenefits.value = {
-            allowance_amount: 0.00,
-            period: []
-        };
-    }else if(type == 'updateallowance'){
+    if (type == 'allowances') $('#allowancesModal').modal('show');
+    if (type == 'updateallowance') {
+        updateForm.value.allowance = response;
         $('#updateallowanceModal').modal('show');
-        let params = {
-            'type' : type,
-            'id' : id
-        }
-
-        axios.post("api/hr/employeeDetails/showBenefits", params).then((res) => {
-            updateAllowance.value =  res.data.allowance;
-        });
-    }else if (type == 'leaves'){
-        $('#leavesModal').modal('show');
-        addleaves.value = {
-            entitle: 0,
-        };
-    }else if(type == 'updateleaves'){
+    }
+    
+    if (type == 'leave') $('#leavesModal').modal('show');
+    if (type == 'updateleaves') {
         $('#updateleavesModal').modal('show');
-                
-        let params = {
-            'type' : type,
-            'id' : id
-        }
-
-        axios.post("api/hr/employeeDetails/showLeaves", params).then((res) => {
-            updateLeaves.value =  res.data.leaves;
-        });
-    }else if(type == 'prevEmployer'){
+        updateForm.value.leave = response;
+    } 
+    
+    if (type == 'prevEmployer') {
         if(checkPrevEmployer.value) {
             prev.value = {
                 gross: 0.00,
@@ -1899,7 +1774,8 @@ const showModal = (type, field = {}) => {
         }else{
             edit.value.prev_employer = 0;
         }
-    }else if(type == 'updatePrevEmployer') {
+    }
+    if (type == 'updatePrevEmployer') {
         $('#prevEmployerModal').modal('show');
         let params = {
             idacct : edit.value.id,
@@ -1923,11 +1799,7 @@ const showModal = (type, field = {}) => {
         }).catch((e) => {
             console.log(e);
         });
-    }else{
-        fetchEmployeeDetails().then(() => {
-        })
     }
-    error.value = [];
 }
 
 const confirmPrevEmployer = () => {
@@ -1935,31 +1807,18 @@ const confirmPrevEmployer = () => {
     $('#prevEmployerModal').modal('hide');
 }
 
-const addbenefits = ref({
-    period: [],
-    allowance_amount: 0.00,
-});
-
-const addleaves = ref({
-    entitle: 0,
-});
-
-const handleSubmitBenefitsAndLeaves = async (type) => {
-    
-    let paramstype;
-    let submitdata = {};
-    if(type == 'allowance'){
-       paramstype = addbenefits;
-       addbenefits.value.idacct = edit.value.id;
-       submitdata = addbenefits.value;
+const handleSubmitTableRow = async (type, field) => {
+        
+    let upperCase;
+    if (type == 'education') {
+        upperCase = 'Educational Background';
+    } else if (type == 'experience') {
+        upperCase = 'Employment History';
+    } else {
+        upperCase = type.charAt(0).toUpperCase() + type.slice(1);
     }
-    if(type == 'leaves'){
-       paramstype = addleaves
-       addleaves.value.idacct = edit.value.id;
-       submitdata = addleaves.value;
-    }
-    
-    const validationErrors = validateForm(paramstype, type);
+
+    const validationErrors = validateForm(type, field);
     
     if (Object.keys(validationErrors).length > 0) {
         toast.add({ 
@@ -1969,111 +1828,78 @@ const handleSubmitBenefitsAndLeaves = async (type) => {
             life: 3000 
         });
         error.value = validationErrors;
-    } else { 
-        let params = {
-            'type' : type,
-            'data' : submitdata
-        }
-        
-        if(type == 'allowance'){
-            isLoading.value.allowance = true;  
-        }
-        if(type == 'leaves'){
-            isLoading.value.leaves = true;
-        }
-        $('#allowancesModal').modal('hide');
-        $('#leavesModal').modal('hide');
-        await axios.post("api/hr/employeeDetails/addBenefitsAndLeaves", params).then((res) => {
-            addbenefits.value = {
-                allowance_amount: 0.00,
-                period: []
-            };
-            fetchEmployeeDetails().then(() => {
-                if(type == 'allowance'){
-                    isLoading.value.allowance = false;  
-                }
-                if(type == 'leaves'){
-                    isLoading.value.leaves = false;
-                }
-                toast.add({ 
-                    severity: 'success', 
-                    summary: 'Success Message', 
-                    detail: res.data.message, 
-                    life: 3000 
-                });
-            })
-        }).catch((e) => {
-            addbenefits.value = {
-                allowance_amount: 0.00,
-                period: []
-            };
-            if(type == 'allowance'){
-                isLoading.value.allowance = false;  
-            }
-            if(type == 'leaves'){
-                isLoading.value.leaves = false;
-            }
-            toast.add({ 
-                severity: 'warn', 
-                summary: 'Warning', 
-                detail: e.original.response.data.message, 
-                life: 3000 
-            });
-        });
-    }
-}
-
-const deleteRowType = (type, id) => {
-
-    let upperCase;
-    if (type == 'educational') {
-        upperCase = 'Educational Background';
-    } else if (type == 'experience') {
-        upperCase = 'Employment History';
     } else {
-        upperCase = type.charAt(0).toUpperCase() + type.slice(1);
-    }
-        
-    Swal.fire({
-        title: "Are you sure",
-        text: 'You want to delete this '+upperCase+'?',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#3085d6',
-        cancelButtonColor: '#d33',
-        confirmButtonText: 'Yes, delete it!',
-        cancelButtonText: 'Cancel',
-    }).then((result) => {
-        if (result.isConfirmed) {
+        Swal.fire({
+            title: 'Are you sure',
+            text: 'You want to save this '+upperCase+'?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, save it!',
+            cancelButtonText: 'Cancel',
+        }).then((result) => {
+            if (result.isConfirmed) {
 
-            isLoading.value[type] = true;
+                $('#allowancesModal').modal('hide');
+                $('#leavesModal').modal('hide');
+                $('#educationalModal').modal('hide');
+                $('#experienceModal').modal('hide');
+                
+                isLoading.value[type] = true;
 
-            let params = {
-                'type' : type,
-                'id' : id
-            }
+                let params = {};
+                if(type == 'attachment'){                    
+                    params  = new FormData();
+                    params.append('type', type);
+                    params.append('id', edit.value.id);
+                    params.append('empid', edit.value.empid);
+                    params.append('doctype', field.doctype);
+                    params.append('file', field.file);
+                }else{
+                    params = {
+                        'type' : type,
+                        'data' : field,
+                        'idacct' : edit.value.id
+                    }
+                }
 
-            $('#allowancesModal').modal('hide');
-            axios.post("api/hr/employeeDetails/deleteRow", params).then((res) => {
-                fetchEmployeeDetails().then(() => {
+                axios.post("api/hr/employeeDetails/addTableRow", params).then((res) => {
+                    fetchEmployeeDetails().then(() => {                        
+                        addForm.value = {
+                            allowance: { amount: 0.00, period_arr: [] },
+                            leave: { entitle: 0 },
+                            attachment: {},
+                            education: {},
+                            experience: {},
+                        };
+                        if (fileInput.value) fileInput.value.value = '';
+                        isLoading.value[type] = false;
+                        toast.add({ 
+                            severity: 'success', 
+                            summary: 'Success', 
+                            detail: res.data.message, 
+                            life: 3000 
+                        });
+                    })
+                }).catch((e) => {
+                    isLoading.value[type] = false;
                     toast.add({ 
-                        severity: 'success', 
-                        summary: 'Success', 
-                        detail: res.data.message, 
+                        severity: 'warn', 
+                        summary: 'Warning', 
+                        detail: e.original.response.data.message, 
                         life: 3000 
                     });
-
-                    isLoading.value[type] = false;
-                })
-            });
-        }
-    });
+                });
+            }
+        });
+    }
 }
 
 const handleUpdateTableRow = async (type, field) => {
 
     let upperCase;
-    if (type == 'educational') {
+    if (type == 'education') {
         upperCase = 'Educational Background';
     } else if (type == 'experience') {
         upperCase = 'Employment History';
@@ -2134,9 +1960,56 @@ const handleUpdateTableRow = async (type, field) => {
     }
 }
 
+const deleteRowType = (type, id) => {
+
+    let upperCase;
+    if (type == 'education') {
+        upperCase = 'Educational Background';
+    } else if (type == 'experience') {
+        upperCase = 'Employment History';
+    } else {
+        upperCase = type.charAt(0).toUpperCase() + type.slice(1);
+    }
+        
+    Swal.fire({
+        title: "Are you sure",
+        text: 'You want to delete this '+upperCase+'?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes, delete it!',
+        cancelButtonText: 'Cancel',
+    }).then((result) => {
+        if (result.isConfirmed) {
+
+            isLoading.value[type] = true;
+
+            let params = {
+                'type' : type,
+                'id' : id
+            }
+
+            $('#allowancesModal').modal('hide');
+            axios.post("api/hr/employeeDetails/deleteRow", params).then((res) => {
+                fetchEmployeeDetails().then(() => {
+                    toast.add({ 
+                        severity: 'success', 
+                        summary: 'Success', 
+                        detail: res.data.message, 
+                        life: 3000 
+                    });
+
+                    isLoading.value[type] = false;
+                })
+            });
+        }
+    });
+}
+
 const handleFileUpload = (event) => {
   const file = event.target.files[0];
-  uploadattachments.value.file = file;
+  addForm.value.attachment.file = file;
 };
 
 const uploadDocument = async () => {

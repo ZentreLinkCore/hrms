@@ -99,7 +99,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
             Route::post('/showSalary', [EmployeeController::class, 'showSalary']);
             Route::post('/showprevEmployer', [EmployeeController::class, 'showprevEmployer']);
 
-            Route::post('/addBenefitsAndLeaves', [EmployeeController::class, 'addBenefitsAndLeaves']);
+            Route::post('/addTableRow', [EmployeeController::class, 'addTableRow']);
             Route::post('/deleteRow', [EmployeeController::class, 'deleteRow']);
             Route::post('/showBenefits', [EmployeeController::class, 'showBenefits']);
             Route::post('/showLeaves', [EmployeeController::class, 'showLeaves']);
