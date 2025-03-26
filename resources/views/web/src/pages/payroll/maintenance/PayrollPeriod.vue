@@ -300,12 +300,12 @@
 
         <!-- Update Modal -->
         <div class="modal fade" id="editPayPeriod" tabindex="-1" aria-labelledby="editPayPeriodLabel" aria-hidden="true">
-            <div class="modal-dialog  draggable-header">
+            <div class="modal-dialog draggable-header">
                 <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="editPayPeriodLabel">Update Payroll Periods</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
-                </div>
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="editPayPeriodLabel">Update Payroll Periods</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                    </div>
                 <div class="modal-body">
                     <form>
                         <div class="row">
@@ -386,7 +386,9 @@
                                         :config="{
                                             enableTime: true,
                                             dateFormat: 'Y-m-d H:i:S', 
-                                            time_24hr: false
+                                            time_24hr: false,
+                                            allowInput: true,
+                                            altInput: true
                                         }"
                                     />
                                 </div>
@@ -423,33 +425,33 @@
         <!-- Upload Modal -->
         <div class="modal fade" id="uploadPayPeriod" tabindex="-1" aria-labelledby="uploadPayPeriodLabel" aria-hidden="true">
             <div class="modal-dialog draggable-header">
-            <div class="modal-content">
-                <div class="modal-header">
-                <h5 class="modal-title" id="uploadPayPeriodLabel">Upload Files</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="uploadPayPeriodLabel">Upload Files</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input
+                            type="file"
+                            ref="fileInput"
+                            class="dropify"
+                            data-max-file-size="10M"
+                            data-allowed-file-extensions="xls xlsx csv"
+                            @change="handleFileChange"
+                        />
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-success me-auto" @click="exportTemplate">
+                            Download Template
+                        </button>
+                        <button type="button" class="btn btn-info" @click="previewFile" :disabled="!selectedFile">
+                            Preview
+                        </button>
+                        <button type="button" class="btn btn-primary" @click="uploadFile" :disabled="!selectedFile">
+                            Upload
+                        </button>
+                    </div>
                 </div>
-                <div class="modal-body">
-                <input
-                    type="file"
-                    ref="fileInput"
-                    class="dropify"
-                    data-max-file-size="10M"
-                    data-allowed-file-extensions="xls xlsx csv"
-                    @change="handleFileChange"
-                />
-                </div>
-                <div class="modal-footer">
-                <button type="button" class="btn btn-success me-auto" @click="exportTemplate">
-                    Download Template
-                </button>
-                <button type="button" class="btn btn-info" @click="previewFile" :disabled="!selectedFile">
-                    Preview
-                </button>
-                <button type="button" class="btn btn-primary" @click="uploadFile" :disabled="!selectedFile">
-                    Upload
-                </button>
-                </div>
-            </div>
             </div>
         </div>
 
@@ -559,7 +561,7 @@
 
         <!-- Preview Modal -->
         <div class="modal fade" id="previewModal" tabindex="-1" aria-labelledby="previewModalLabel" aria-hidden="true">
-            <div class="modal-dialog modal-lg draggable-header">
+            <div class="modal-dialog modal-xl custom-modal-width draggable-header">
                 <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title" id="previewModalLabel">File Preview</h5>
@@ -581,7 +583,7 @@
                                 </thead>
                                 <tbody>
                                     <tr class="table-primary" v-for="(row, index) in csvData" :key="index">
-                                        <td v-for="(cell, cellIndex) in row" :key="cellIndex">{{ cell }}</td>
+                                        <td v-for="(cell, cellIndex) in row" :key="cellIndex">{{ cellIndex === gracePeriodIndex ? formatDate(cell) : cell }}</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -725,6 +727,8 @@ const handleFileChange = (event) => {
   }
 };
 
+const gracePeriodIndex = 8;
+
 const previewFile = async () => {
     if (!selectedFile.value) {
         alert("No File Selected. Please select a file before previewing.");
@@ -733,6 +737,9 @@ const previewFile = async () => {
 
     const file = selectedFile.value;
     const fileExtension = file.name.split(".").pop().toLowerCase();
+
+    console.log("Selected File:", file.name);
+    console.log("File Extension:", fileExtension);
 
     if (["png", "jpg", "jpeg"].includes(fileExtension)) {
         fileType.value = "image";
@@ -744,13 +751,48 @@ const previewFile = async () => {
         fileType.value = "csv";
         const reader = new FileReader();
         reader.onload = (e) => {
-        const data = new Uint8Array(e.target.result);
-        const workbook = XLSX.read(data, { type: "array" });
-        const sheetName = workbook.SheetNames[0];
-        const sheet = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1 });
+            const data = new Uint8Array(e.target.result);
+            const workbook = XLSX.read(data, { type: "array" });
+            const sheetName = workbook.SheetNames[0];
+            const sheet = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1 });
 
-        csvHeaders.value = sheet[0] || [];
-        csvData.value = sheet.slice(1, 6);
+            console.log("Raw Excel Data:", sheet);
+
+            if (!sheet.length) {
+                console.error("No data found in the Excel file.");
+                alert("The selected file is empty or could not be read.");
+                return;
+            }
+
+            csvHeaders.value = sheet[0] || [];
+            console.log("CSV Headers:", csvHeaders.value);
+            const dateColumns = ["CUTOFF START", "CUTOFF END", "PAY DATE", "MONTH END"];
+            const dateTimeColumns = ["GRACE PERIOD"];
+
+            const columnIndexes = {
+                dateIndexes: dateColumns.map(col => csvHeaders.value.indexOf(col)),
+                dateTimeIndexes: dateTimeColumns.map(col => csvHeaders.value.indexOf(col))
+            };
+
+            csvData.value = sheet.slice(1, 6).map((row) => {
+                console.log("Original Row:", row);
+
+                columnIndexes.dateIndexes.forEach(index => {
+                    if (index !== -1 && row[index]) {
+                        row[index] = formatDate(row[index]); 
+                    }
+                });
+
+                columnIndexes.dateTimeIndexes.forEach(index => {
+                    if (index !== -1 && row[index]) {
+                        row[index] = formatDateTime(row[index]); 
+                    }
+                });
+
+                console.log("Formatted Row:", row);
+                return row;
+            });
+            console.log("Final CSV Data:", csvData.value);
         };
         reader.readAsArrayBuffer(file);
     } else {
@@ -761,6 +803,31 @@ const previewFile = async () => {
     const previewModal = new bootstrap.Modal(document.getElementById("previewModal"));
     previewModal.show();
 };
+
+const excelSerialToJSDate = (serial) => {
+    const excelEpoch = new Date(1899, 11, 30); // Excel's base date
+    const daysOffset = serial > 59 ? 1 : 0; // Fix for Excel 1900 leap year bug
+    return new Date(excelEpoch.getTime() + (serial - daysOffset) * 86400000);
+};
+
+
+const formatDate = (value) => {
+    if (!isNaN(value)) {
+        const date = excelSerialToJSDate(value);
+        const daysOffset = serial > 59 ? 1 : 0;
+        return new Date(excelEpoch.getTime() + (serial - daysOffset) * 86400000);
+    }
+    return value; // Return original if not a number
+};
+
+const formatDateTime = (value) => {
+    if (!isNaN(value)) {
+        const date = excelSerialToJSDate(value);
+        return date.toISOString().replace("T", " ").split(".")[0]; // Format as YYYY-MM-DD HH:MM:SS
+    }
+    return value; // Return original if not a number
+};
+
 
 const uploadFile = async () => {
   if (!fileInput.value.files.length) {
@@ -851,10 +918,36 @@ const changeTab = (tab) => {
     errors.value = {};
 }
 
+const formatDateCells = (sheet, dateColumns) => {
+    if (!sheet["!ref"]) return;
+
+    const range = XLSX.utils.decode_range(sheet["!ref"]);
+
+    for (let R = range.s.r; R <= range.e.r; ++R) {
+        for (let C of dateColumns) {
+            const cellAddress = XLSX.utils.encode_cell({ r: R, c: C });
+            const cell = sheet[cellAddress];
+
+            if (cell && cell.t === "n") { 
+                const dateValue = new Date((cell.v - 25569) * 86400000);
+                if (!isNaN(dateValue.getTime())) {
+                    cell.v = dateValue.toISOString().split("T")[0];
+                    cell.t = "s";
+                    cell.w = cell.v;
+                }
+            }
+        }
+    }
+};
+
 const exportTable = (tableId, filename, sheetName) => {
     const table = document.getElementById(tableId);
     if (table) {
         const workbook = XLSX.utils.table_to_book(table, { sheet: sheetName });
+        const sheet = workbook.Sheets[sheetName];
+
+        formatDateCells(sheet, [1, 2, 3, 4]);
+
         XLSX.writeFile(workbook, filename);
     } else {
         console.error(`Table with ID '${tableId}' not found!`);
@@ -862,6 +955,7 @@ const exportTable = (tableId, filename, sheetName) => {
 };
 
 const exportPayPeriod = () => exportTable("printTable", "PayPeriod.xlsx", "payroll_period");
+
 const exportTemplate = () => {
     const payPeriodTable = document.getElementById("tempsample");
     const sheet2TemplateTable = document.getElementById("sheet2temp");
@@ -874,8 +968,10 @@ const exportTemplate = () => {
     const payPeriodSheet = XLSX.utils.table_to_sheet(payPeriodTable);
     const referenceSheet = XLSX.utils.table_to_sheet(sheet2TemplateTable);
 
-    const workbook = XLSX.utils.book_new();
+    formatDateCells(payPeriodSheet, [1, 2, 3, 4]);
+    formatDateCells(referenceSheet, []);
 
+    const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, payPeriodSheet, "Pay Period Temp");
     XLSX.utils.book_append_sheet(workbook, referenceSheet, "Reference");
 
