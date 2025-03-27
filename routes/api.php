@@ -215,5 +215,6 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/addPayPeriod', [PayPeriodController::class, 'store']); // Add
         Route::post('/updatePayPeriod', [PayPeriodController::class, 'update']); // Update
         Route::post('/deletePayPeriod', [PayPeriodController::class, 'delete']); // Delete
+        Route::post('/uploadPayPeriod', [PayPeriodController::class, 'uploadPayPeriod']); // Uploader
     });
 });

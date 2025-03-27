@@ -249,21 +249,29 @@
                                         v-model="add.period_type"
                                         :options="[
                                             {value: 1, label: '1st Half'}, 
-                                            {value: 2, label: '2nd Half'}]" 
+                                            {value: 2, label: '2nd Half'}, 
+                                            {value: 3, label: 'Monthly'}]" 
                                         :placeholder="'Select Period Type'" 
                                     />
                                 </div>
                             </div>
-                            <div class="col-sm-4">
+                            <div class="col-sm-12">
                                 <div class="mb-3" style="text-align: center;">
-                                    <input type="text"
-                                        class="form-control"
+                                    <flat-pickr type="text"
                                         v-model="add.grace_hour"
-                                        :placeholder="'Enter Grace Period'"
+                                        class="form-control inline-bottom"
+                                        :config="{
+                                            enableTime: true,
+                                            dateFormat: 'Y-m-d H:i:S', 
+                                            time_24hr: false,
+                                            allowInput: true,
+                                            altInput: true
+                                        }"
+                                        :placeholder="'Select Grace Period'"
                                     />
                                 </div>
                             </div>
-                            <div class="col-sm-4">
+                            <div class="col-sm-6">
                                 <div class="mb-3" style="text-align: center;">
                                     <input type="text"
                                         class="form-control"
@@ -272,7 +280,7 @@
                                     />
                                 </div>
                             </div>
-                            <div class="col-sm-4">
+                            <div class="col-sm-6">
                                 <div class="mb-3" style="text-align: center;">
                                     <input type="text"
                                         class="form-control"
@@ -373,7 +381,8 @@
                                         v-model="edit.period_type"
                                         :options="[
                                             {value: 1, label: '1st Half'}, 
-                                            {value: 2, label: '2nd Half'}]" 
+                                            {value: 2, label: '2nd Half'}, 
+                                            {value: 3, label: 'Monthly'}]" 
                                     />
                                 </div>
                             </div>
@@ -501,9 +510,9 @@
                 <thead>
                     <tr>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px">PERIOD</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">CUTOFF START</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">CUTOFF END</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">PAY DATE</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">PERIOD START</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">PERIOD END</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">PAYDATE</th>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">MONTH END</th>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">YEAR END</th>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">CONTRIBUTION</th>
@@ -555,6 +564,10 @@
                         <td>2</td>
                         <td>2nd Half</td>
                     </tr>
+                    <tr>
+                        <td>3</td>
+                        <td>Monthly</td>
+                    </tr>
                 </tbody>
             </table>
         </div>
@@ -574,16 +587,16 @@
                         <div v-else-if="fileType === 'pdf'">
                             <iframe :src="filePreview" width="100%" height="500px"></iframe>
                         </div>
-                        <div v-else-if="fileType === 'csv'">
-                            <table class="table table-bordered">
-                                <thead>
+                        <div v-else-if="fileType === 'csv'" style="max-height: 500px; overflow-y: auto;">
+                            <table class="table table-bordered"  style="border-collapse: collapse;">
+                                <thead style="position: sticky; top: 0; background: #1a1a2e; z-index: 10;">
                                     <tr>
                                         <th v-for="(header, index) in csvHeaders" :key="index">{{ header }}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr class="table-primary" v-for="(row, index) in csvData" :key="index">
-                                        <td v-for="(cell, cellIndex) in row" :key="cellIndex">{{ cellIndex === gracePeriodIndex ? formatDate(cell) : cell }}</td>
+                                        <td v-for="(cell, cellIndex) in row" :key="cellIndex">{{ cell }}</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -620,6 +633,7 @@ const printContent = inject('printContent');
 
 const fileInput = ref(null);
 const selectedFile = ref(null);
+const isFileSelected = ref(null);
 const filePreview = ref("");
 const fileType = ref("");
 const csvHeaders = ref([]);
@@ -727,8 +741,6 @@ const handleFileChange = (event) => {
   }
 };
 
-const gracePeriodIndex = 8;
-
 const previewFile = async () => {
     if (!selectedFile.value) {
         alert("No File Selected. Please select a file before previewing.");
@@ -737,9 +749,6 @@ const previewFile = async () => {
 
     const file = selectedFile.value;
     const fileExtension = file.name.split(".").pop().toLowerCase();
-
-    console.log("Selected File:", file.name);
-    console.log("File Extension:", fileExtension);
 
     if (["png", "jpg", "jpeg"].includes(fileExtension)) {
         fileType.value = "image";
@@ -756,8 +765,6 @@ const previewFile = async () => {
             const sheetName = workbook.SheetNames[0];
             const sheet = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1 });
 
-            console.log("Raw Excel Data:", sheet);
-
             if (!sheet.length) {
                 console.error("No data found in the Excel file.");
                 alert("The selected file is empty or could not be read.");
@@ -765,78 +772,84 @@ const previewFile = async () => {
             }
 
             csvHeaders.value = sheet[0] || [];
-            console.log("CSV Headers:", csvHeaders.value);
-            const dateColumns = ["CUTOFF START", "CUTOFF END", "PAY DATE", "MONTH END"];
+
+            const dateColumns = ["PERIOD START", "PERIOD END", "PAYDATE", "MONTH END"];
             const dateTimeColumns = ["GRACE PERIOD"];
 
             const columnIndexes = {
-                dateIndexes: dateColumns.map(col => csvHeaders.value.indexOf(col)),
-                dateTimeIndexes: dateTimeColumns.map(col => csvHeaders.value.indexOf(col))
+                dateIndexes: dateColumns.map(col => csvHeaders.value.indexOf(col)).filter(index => index !== -1),
+                dateTimeIndexes: dateTimeColumns.map(col => csvHeaders.value.indexOf(col)).filter(index => index !== -1)
             };
 
-            csvData.value = sheet.slice(1, 6).map((row) => {
-                console.log("Original Row:", row);
-
+            csvData.value = sheet.slice(1, 500).map((row) => {
                 columnIndexes.dateIndexes.forEach(index => {
-                    if (index !== -1 && row[index]) {
+                    if (row[index]) {
                         row[index] = formatDate(row[index]); 
                     }
                 });
 
                 columnIndexes.dateTimeIndexes.forEach(index => {
-                    if (index !== -1 && row[index]) {
+                    if (row[index]) {
                         row[index] = formatDateTime(row[index]); 
                     }
                 });
 
-                console.log("Formatted Row:", row);
                 return row;
             });
-            console.log("Final CSV Data:", csvData.value);
+
+            const previewModal = new bootstrap.Modal(document.getElementById("previewModal"));
+            previewModal.show();
         };
         reader.readAsArrayBuffer(file);
     } else {
         fileType.value = "unknown";
         filePreview.value = "";
     }
-
-    const previewModal = new bootstrap.Modal(document.getElementById("previewModal"));
-    previewModal.show();
 };
 
 const excelSerialToJSDate = (serial) => {
-    const excelEpoch = new Date(1899, 11, 30); // Excel's base date
-    const daysOffset = serial > 59 ? 1 : 0; // Fix for Excel 1900 leap year bug
-    return new Date(excelEpoch.getTime() + (serial - daysOffset) * 86400000);
+    if (!serial || isNaN(serial)) return serial;
+
+    const excelEpoch = new Date(Date.UTC(1899, 11, 30));
+    const date = new Date(excelEpoch.getTime() + serial * 86400000);
+
+    return date;
+};
+
+const formatGracePeriod = (value) => {
+    if (!isNaN(value)) {
+        const date = excelSerialToJSDate(value);
+        return date.toISOString().replace("T", " ").split(".")[0];
+    }
+    return value;
 };
 
 
 const formatDate = (value) => {
     if (!isNaN(value)) {
         const date = excelSerialToJSDate(value);
-        const daysOffset = serial > 59 ? 1 : 0;
-        return new Date(excelEpoch.getTime() + (serial - daysOffset) * 86400000);
+        return date.toISOString().split("T")[0];
     }
-    return value; // Return original if not a number
+    return value;
 };
 
 const formatDateTime = (value) => {
     if (!isNaN(value)) {
         const date = excelSerialToJSDate(value);
-        return date.toISOString().replace("T", " ").split(".")[0]; // Format as YYYY-MM-DD HH:MM:SS
+        return date.toISOString().replace("T", " ").split(".")[0];
     }
-    return value; // Return original if not a number
+    return value;
 };
 
 
 const uploadFile = async () => {
-  if (!fileInput.value.files.length) {
-    showAlert("error", "No File Selected", "Please select a file before uploading.");
-    return;
-  }
+    if (!fileInput.value.files.length) {
+        showAlert("error", "No File Selected", "Please select a file before uploading.");
+        return;
+    }
 
-  const formData = new FormData();
-  formData.append("file", fileInput.value.files[0]);
+    const formData = new FormData();
+    formData.append("file", fileInput.value.files[0]);
 
     const response = await axios.post("/api/payroll/uploadPayPeriod", formData, {
         headers: { "Content-Type": "multipart/form-data" },
@@ -846,6 +859,9 @@ const uploadFile = async () => {
             showAlert("success", "Upload Successful", response.data.message);
             isFileSelected.value = false;
             $(".dropify").data("dropify").clearElement();
+
+            $("#uploadPayPeriod").modal("hide");
+            await getPayrollPeriod();
     } else {
         let errorMessage = response.data.message;
 
@@ -868,12 +884,14 @@ const uploadFile = async () => {
             });
 
             if (showError.isConfirmed && response.data.duplicates && response.data.duplicates.length > 0) {
-                let duplicateMessage = `<table class="table table-bordered">
+                let duplicateMessage = `<div style="max-height: 500px; overflow-y: auto;">
+                <table class="table table-bordered">
                     <thead>
                         <tr>
                             <th>Row</th>
-                            <th>Code</th>
-                            <th>Pay Group</th>
+                            <th>Period Start</th>
+                            <th>Period End</th>
+                            <th>Pay Date</th>
                             <th>Error</th>
                         </tr>
                     </thead>
@@ -883,13 +901,14 @@ const uploadFile = async () => {
                     duplicateMessage += `
                         <tr>
                             <td>${row.row}</td>
-                            <td>${row.code}</td>
-                            <td>${row.group}</td>
+                            <td>${row.period_start}</td>
+                            <td>${row.period_end}</td>
+                            <td>${row.paydate}</td>
                             <td>${row.error}</td>
                         </tr>`;
                 });
 
-                duplicateMessage += `</tbody></table>`;
+                duplicateMessage += `</tbody></table></div>`;
 
                 await Swal.fire({
                     title: "Error Logs",
@@ -1038,7 +1057,7 @@ const handleAddPayPeriod = async () => {
             showAlert('error', 'Error!', data.message);
         }
     } catch (error) {
-        showAlert('error', error.response ? 'Error' : 'Duplicate Entry', error.response?.data?.message || 'Please check if the start date, end date or pay date are already exist.');
+        showAlert('error', error.response ? 'Error' : 'Duplicate Entry', error.response?.data?.message || 'Please check if the cutoff start, cutoff end or pay date are already exist.');
     }
 };
 

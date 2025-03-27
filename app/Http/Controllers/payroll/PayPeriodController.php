@@ -4,6 +4,7 @@ namespace App\Http\Controllers\payroll;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\global\GlobalController;
+use App\Imports\PayPeriodImport;
 use App\Models\PayPeriod;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -80,7 +81,7 @@ class PayPeriodController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => $validator->errors()
-            ]);
+            ], 422);
         }
 
         $newPayPeriod = PayPeriod::create([
@@ -103,9 +104,9 @@ class PayPeriodController extends Controller
         $newpayperiod = PayPeriod::find($payPeriodID);
 
         GlobalController::insertTransLog('Payroll Access',
-        'Added pay period.', '',
-      'Cut-off Start: ' . $request->input('startdate') . '| Cut-off End: ' .  $request->input('enddate') . '| Pay Date: ' . $request->input('paydate'),
-    $this->createdBy, $this->ipAddress
+            'Added pay period.', '',
+            'Cut-off Start: ' . $request->input('startdate') . '| Cut-off End: ' .  $request->input('enddate') . '| Pay Date: ' . $request->input('paydate'),
+            $this->createdBy, $this->ipAddress
         );
 
         return response()->json([
@@ -246,5 +247,47 @@ class PayPeriodController extends Controller
             'success' => false,
             'message' => 'Payroll period not found or could not be deleted.',
         ]);
+    }
+
+    public function uploadPayPeriod(Request $request) {
+        $file = $request->file('file');
+        $import = new PayPeriodImport();
+    
+        try {
+            Excel::import($import, $file);
+
+            if ($import->hasDuplicates()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Some entries already exist. No data was inserted.',
+                    'duplicates' => $import->getDuplicateEntries(),
+                ]);
+            }
+
+            $validRows = $import->getValidRows();
+
+            if (!empty($validRows)) {
+                PayPeriod::insert($validRows);
+
+                foreach ($validRows as $row) {
+                    GlobalController::insertTransLog(
+                        'Payroll Access',
+                        'The Payroll Period with Pay Date of "' . $row['paydate'] . '" with cut-off period from "' . $row['period_start'] . '" to "' . $row['period_end'] . '" was added using file uploader.',
+                        '', 'Pay Date: "'. $row['paydate'] .'", Cutoff Start: "'.$row['period_start'].'", Cutoff End: "'.$row['period_end'].'", Month End: "'.$row['month_end'].'"',
+                        $this->createdBy, $this->ipAddress
+                    );
+                }
+            }
+    
+            return response()->json([
+                'success' => true,
+                'message' => 'Payroll period uploaded successfully.',
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error uploading file. ' . $e->getMessage(),
+            ]);
+        }
     }
 }

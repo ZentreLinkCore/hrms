@@ -20,7 +20,7 @@ return new class extends Migration
             $table->date('month_end');
             $table->year('year_end');
             $table->tinyInteger('hascontri')->default(1)->comment('1: no contri, 2: has contri');
-            $table->tinyInteger('period_type')->default(1)->comment('1: 1st half, 2: 2nd half');
+            $table->tinyInteger('period_type')->default(1)->comment('1: 1st half, 2: 2nd half, 3: monthly');
             $table->integer('grace_hour')->default(24);
             $table->integer('daysno')->default(0);
             $table->integer('headno')->default(0);
