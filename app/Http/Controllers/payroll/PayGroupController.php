@@ -98,7 +98,7 @@ class PayGroupController extends Controller
         GlobalController::insertTransLog('Payroll Access',
         'Added pay group.', '',
       'Code: ' . $request->input('code') . '| Group: ' .  $request->input('group') . '| Period: ' . $request->input('period'),
-    $this->createdBy, $this->ipAddress
+        $this->createdBy, $this->ipAddress
         );
 
         return response()->json([

@@ -177,3 +177,7 @@ content: "Delete";
   text-decoration: none;
   cursor: pointer;
 }
+
+.custom-modal-width {
+  max-width: 65vw;
+}

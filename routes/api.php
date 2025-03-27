@@ -39,6 +39,7 @@ use App\Http\Controllers\payroll\TransactionTypesController;
 use App\Http\Controllers\payroll\LoanTypeController;
 use App\Http\Controllers\payroll\BankSetupController;
 use App\Http\Controllers\payroll\PayGroupController;
+use App\Http\Controllers\payroll\PayPeriodController;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -136,9 +137,6 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::get('/disciplinaryAction', [DisciplinaryActionController::class, 'index']);
         Route::get('/awards', [AwardsController::class, 'index']);
 
-        Route::get('/structure1', [StructureController::class, 'index1']);
-        Route::get('/structure', [StructureController::class, 'index']);
-
         // Company Profile
         Route::get('/companyProfile', [CompanyProfileController::class, 'index']);
         Route::post('/uploadProfileImage', [CompanyProfileController::class, 'updateProfileImage']);
@@ -213,5 +211,12 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/updatePayGroup', [PayGroupController::class, 'update']); // Update
         Route::post('/deletePayGroup', [PayGroupController::class, 'delete']); // Delete
         Route::post('/uploadPayGroup', [PayGroupController::class, 'uploadPayGroup']); // Uploader
+
+        // pay group
+        Route::get('/payPeriod', [PayPeriodController::class, 'index']);
+        Route::post('/addPayPeriod', [PayPeriodController::class, 'store']); // Add
+        Route::post('/updatePayPeriod', [PayPeriodController::class, 'update']); // Update
+        Route::post('/deletePayPeriod', [PayPeriodController::class, 'delete']); // Delete
+        Route::post('/uploadPayPeriod', [PayPeriodController::class, 'uploadPayPeriod']); // Uploader
     });
 });

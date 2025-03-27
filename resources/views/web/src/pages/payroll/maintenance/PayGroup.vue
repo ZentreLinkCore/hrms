@@ -268,33 +268,33 @@
         <!-- Upload Modal -->
         <div class="modal fade" id="uploadPayGroup" tabindex="-1" aria-labelledby="uploadPayGroupLabel" aria-hidden="true">
             <div class="modal-dialog draggable-header">
-            <div class="modal-content">
-                <div class="modal-header">
-                <h5 class="modal-title" id="uploadPayGroupLabel">Upload Files</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="uploadPayGroupLabel">Upload Files</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input
+                            type="file"
+                            ref="fileInput"
+                            class="dropify"
+                            data-max-file-size="10M"
+                            data-allowed-file-extensions="xls xlsx csv"
+                            @change="handleFileChange"
+                        />
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-success me-auto" @click="exportTemplate">
+                            Download Template
+                        </button>
+                        <button type="button" class="btn btn-info" @click="previewFile" :disabled="!selectedFile">
+                            Preview
+                        </button>
+                        <button type="button" class="btn btn-primary" @click="uploadFile" :disabled="!selectedFile">
+                            Upload
+                        </button>
+                    </div>
                 </div>
-                <div class="modal-body">
-                <input
-                    type="file"
-                    ref="fileInput"
-                    class="dropify"
-                    data-max-file-size="10M"
-                    data-allowed-file-extensions="xls xlsx csv"
-                    @change="handleFileChange"
-                />
-                </div>
-                <div class="modal-footer">
-                <button type="button" class="btn btn-success me-auto" @click="exportTemplate">
-                    Download Template
-                </button>
-                <button type="button" class="btn btn-info" @click="previewFile" :disabled="!selectedFile">
-                    Preview
-                </button>
-                <button type="button" class="btn btn-primary" @click="uploadFile" :disabled="!selectedFile">
-                    Upload
-                </button>
-                </div>
-            </div>
             </div>
         </div>
 
@@ -411,6 +411,7 @@ const printContent = inject('printContent');
 
 const fileInput = ref(null);
 const selectedFile = ref(null);
+const isFileSelected = ref(null);
 const filePreview = ref("");
 const fileType = ref("");
 const csvHeaders = ref([]);
@@ -554,6 +555,10 @@ const uploadFile = async () => {
             showAlert("success", "Upload Successful", response.data.message);
             isFileSelected.value = false;
             $(".dropify").data("dropify").clearElement();
+
+            $("#uploadPayGroup").modal("hide");
+
+            await getPayGroup();
     } else {
         let errorMessage = response.data.message;
 
