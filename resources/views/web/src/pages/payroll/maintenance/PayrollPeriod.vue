@@ -842,86 +842,125 @@ const formatDateTime = (value) => {
 };
 
 
+const expectedHeaders = ["PERIOD", "PERIOD START", "PERIOD END", "PAYDATE", "MONTH END", "YEAR END", "CONTRIBUTION", "PERIOD TYPE", "GRACE PERIOD", "NO OF DAYS", "HEADCOUNTS"];
+
 const uploadFile = async () => {
     if (!fileInput.value.files.length) {
         showAlert("error", "No File Selected", "Please select a file before uploading.");
         return;
     }
 
-    const formData = new FormData();
-    formData.append("file", fileInput.value.files[0]);
+    const file = fileInput.value.files[0];
+    const fileExtension = file.name.split(".").pop().toLowerCase();
 
-    const response = await axios.post("/api/payroll/uploadPayPeriod", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-    });
+    if (!["csv", "xls", "xlsx"].includes(fileExtension)) {
+        showAlert("error", "Invalid File Type", "Please upload a valid Excel or CSV file.");
+        return;
+    }
 
-    if (response.data.success) {
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+        const data = new Uint8Array(e.target.result);
+        const workbook = XLSX.read(data, { type: "array" });
+        const sheetName = workbook.SheetNames[0];
+        const sheet = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1 });
+
+        if (!sheet.length) {
+            showAlert("error", "Invalid File", "The selected file is empty.");
+            return;
+        }
+
+        const uploadedHeaders = sheet[0].map(header => header.trim().toUpperCase());
+
+        if (!validateHeaders(uploadedHeaders, expectedHeaders)) {
+            showAlert("error", "Invalid File Format", "The uploaded file does not match the required template.");
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        const response = await axios.post("/api/payroll/uploadPayPeriod", formData, {
+            headers: { "Content-Type": "multipart/form-data" },
+        });
+
+        if (response.data.success) {
             showAlert("success", "Upload Successful", response.data.message);
             isFileSelected.value = false;
             $(".dropify").data("dropify").clearElement();
-
             $("#uploadPayPeriod").modal("hide");
             await getPayrollPeriod();
-    } else {
-        let errorMessage = response.data.message;
+        } else {
+            await handleUploadError(response.data);
+        }
+    };
+    reader.readAsArrayBuffer(file);
+};
 
-            let showError = await Swal.fire({
-                title: "Upload Failed",
-                text: errorMessage,
-                icon: "error",
-                showCancelButton: true,
-                confirmButtonColor: "#3085d6",
-                cancelButtonColor: "#d33",
-                confirmButtonText: "Show Error",
-                cancelButtonText: "OK",
-                reverseButtons: true,
-                didOpen: () => {
-                    $(".swal2-popup").draggable({
-                        handle: ".swal2-title",
-                        containment: "body",
-                    });
-                },
+
+const validateHeaders = (uploaded, expected) => {
+    return expected.every(header => uploaded.includes(header));
+};
+
+const handleUploadError = async (responseData) => {
+    let errorMessage = responseData.message;
+
+    let showError = await Swal.fire({
+        title: "Upload Failed",
+        text: errorMessage,
+        icon: "error",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Show Error",
+        cancelButtonText: "OK",
+        reverseButtons: true,
+        didOpen: () => {
+            $(".swal2-popup").draggable({
+                handle: ".swal2-title",
+                containment: "body",
             });
+        },
+    });
 
-            if (showError.isConfirmed && response.data.duplicates && response.data.duplicates.length > 0) {
-                let duplicateMessage = `<div style="max-height: 500px; overflow-y: auto;">
-                <table class="table table-bordered">
-                    <thead>
-                        <tr>
-                            <th>Row</th>
-                            <th>Period Start</th>
-                            <th>Period End</th>
-                            <th>Pay Date</th>
-                            <th>Error</th>
-                        </tr>
-                    </thead>
-                    <tbody>`;
+    if (showError.isConfirmed && responseData.duplicates && responseData.duplicates.length > 0) {
+        let duplicateMessage = `<div style="max-height: 500px; overflow-y: auto;">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Row</th>
+                        <th>Period Start</th>
+                        <th>Period End</th>
+                        <th>Pay Date</th>
+                        <th>Error</th>
+                    </tr>
+                </thead>
+                <tbody>`;
 
-                response.data.duplicates.forEach((row, index) => {
-                    duplicateMessage += `
-                        <tr>
-                            <td>${row.row}</td>
-                            <td>${row.period_start}</td>
-                            <td>${row.period_end}</td>
-                            <td>${row.paydate}</td>
-                            <td>${row.error}</td>
-                        </tr>`;
+        responseData.duplicates.forEach((row) => {
+            duplicateMessage += `
+                <tr>
+                    <td>${row.row}</td>
+                    <td>${row.period_start}</td>
+                    <td>${row.period_end}</td>
+                    <td>${row.paydate}</td>
+                    <td>${row.error}</td>
+                </tr>`;
+        });
+
+        duplicateMessage += `</tbody></table></div>`;
+
+        await Swal.fire({
+            title: "Error Logs",
+            html: duplicateMessage,
+            width: "700px",
+            didOpen: () => {
+                $(".swal2-popup").draggable({
+                    handle: ".swal2-title",
+                    containment: "body",
                 });
-
-                duplicateMessage += `</tbody></table></div>`;
-
-                await Swal.fire({
-                    title: "Error Logs",
-                    html: duplicateMessage,
-                    width: "700px",
-                    didOpen: () => {
-                        $(".swal2-popup").draggable({
-                        handle: ".swal2-title",
-                        containment: "body",
-                        });
-                    },
-                });
-            }
+            },
+        });
     }
 };
 
@@ -1084,7 +1123,6 @@ async function updateEntries(entries) {
 let originalData = {};
 
 const editPayPeriod = (pperiod) => {
-    console.log(pperiod);
     originalData = { ...pperiod };
 
     edit.value.id = pperiod.id;
