@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\global\GlobalController;
+use App\Http\Controllers\global\TransactionLogsController;
 use App\Http\Controllers\hr\BirthdateController;
 use App\Http\Controllers\hr\ContactController;
 use App\Http\Controllers\hr\EmployeeController;
@@ -52,6 +53,8 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::get('/portalAccess', [GlobalController::class, 'portalAccess']);
     Route::get('/account', [AccountController::class, 'index']);
     Route::post('/logout', [AuthController::class, 'logout']);
+
+    Route::get('/transLogs', [TransactionLogsController::class, 'index']);
     
     //Employee Controllers
     Route::prefix('employee')->group(function(){

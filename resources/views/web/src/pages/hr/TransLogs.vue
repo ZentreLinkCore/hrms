@@ -1,38 +1,5 @@
 <style scoped>
-.avatar-md {
-    height: 5rem;
-    width: 5rem;
-}
-
-.img-thumbnail {
-    padding: 0.25rem;
-    background-color: #f1f3f7;
-    border: 1px solid #eff0f2;
-    border-radius: 0.75rem;
-}
-
-.avatar-title {
-    align-items: center;
-    background-color: #3b76e1;
-    color: #fff;
-    display: flex;
-    font-weight: 500;
-    height: 100%;
-    justify-content: center;
-    width: 100%;
-}
-
-.active-dot {
-  color: green;
-}
-
-.inactive-dot {
-  color: grey;
-}
-
-.resign-dot {
-  color: red;
-}
+@import '/public/assets/css/hr/main_hr.css';
 </style>
 
 <template>
@@ -57,9 +24,8 @@
                                     <i class="icon-lg text-muted pb-3px mdi mdi-dots-horizontal"></i>
                                 </button>
                                 <div class="dropdown-menu" aria-labelledby="dropdownMenuButton3">
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printTable"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTable"><span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel</a>
-                                    <!-- <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportToPDF"><span class="mdi mdi-file-pdf-box"></span> &nbsp; Export to PDF</a> -->
+                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printContent('printTable')"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
+                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTransLogs"><span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel</a>
                                     <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#searchFilter">
                                         <span class="mdi mdi-magnify"></span> &nbsp; Search
                                     </a>
@@ -128,7 +94,7 @@
 
         <!-- Search Modal -->
         <div class="modal fade" id="searchFilter" tabindex="-1" aria-labelledby="searchFilterLabel" aria-hidden="true">
-            <div class="modal-dialog">
+            <div class="modal-dialog draggable-header">
                 <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="searchFilterLabel">Search</h5>
@@ -211,13 +177,9 @@
     </div>
 </template>
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/boxicons/2.1.0/css/boxicons.min.css" integrity="sha512-pVCM5+SN2+qwj36KonHToF2p1oIvoU3bsqxphdOIWMYmgr4ZqD3t5DjKvvetKhXGc/ZG5REYTT6ltKfExEei/Q==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-
 <script setup>
-import { onMounted, ref } from "vue";
+import { onMounted, ref, inject, getCurrentInstance } from "vue";
 import * as XLSX from "xlsx";
-// import jsPDF from "jspdf";  // Import jsPDF
-// import html2canvas from "html2canvas";  // Import html2canvas to capture HTML
 
 const data = ref([]);
 const isLoading = ref(false);
@@ -225,6 +187,8 @@ const entriesPerPage = ref('10');
 
 const totalItems = ref([]);
 const columnCount = ref([]);
+
+const printContent = inject('printContent');
 
 const filter = ref({
     action : '',
@@ -235,7 +199,9 @@ const filter = ref({
 async function getTransLogs(params = {}) {
     isLoading.value = true;
 
-    await axios.get("api/hr/transLogs", { params }).then((res) => {
+    params.module = "HR Access"; 
+
+    await axios.get("api/transLogs", { params }).then((res) => {
         data.value = res.data.translog;
         totalItems.value = res.data.list;
         columnCount.value = res.data.column;
@@ -246,51 +212,31 @@ async function getTransLogs(params = {}) {
 
 onMounted(async () => {
     getTransLogs();
+
+    const instance = getCurrentInstance();
+    const makeDraggable = instance.appContext.config.globalProperties.$makeDraggable;
+
+    const modalIds = ['searchFilter'];
+
+    modalIds.forEach(id => {
+        const modal = document.getElementById(id);
+        if (modal) makeDraggable(modal);
+    });
 });
 
-const printTable = () => {
-  const printContent = document.getElementById('printTable');
-  const newWindow = window.open('', '', 'width=1000,height=700');
-  const style = document.querySelector('style')?.outerHTML || '';
-  const link = document.querySelector('link')?.outerHTML || '';
-  
-  newWindow.document.write(`<html><head>${style}${link}</head><body>${printContent.outerHTML}</body></html>`);
-  newWindow.document.close();
-  newWindow.focus();
-  newWindow.print();
-};
-
-const exportTable = () => {
-    const table = document.getElementById("printTable");
-
+const exportTable = (tableId, filename, sheetName) => {
+    const table = document.getElementById(tableId);
     if (table) {
-        const workbook = XLSX.utils.table_to_book(table, { sheet: "translog" });
-        
-        XLSX.writeFile(workbook, "transactionlogs.xlsx");
+        const workbook = XLSX.utils.table_to_book(table, { sheet: sheetName });
+        const sheet = workbook.Sheets[sheetName];
+
+        XLSX.writeFile(workbook, filename);
     } else {
-        console.error("Table element not found!");
+        console.error(`Table with ID '${tableId}' not found!`);
     }
 };
 
-// const exportToPDF = () => {
-//     const table = document.getElementById("transLogsTable");
-
-//     // Capture the table as an image using html2canvas
-//     html2canvas(table).then(canvas => {
-//         const imgData = canvas.toDataURL("image/png");
-
-//         const pdf = new jsPDF('p', 'pt', 'a4');
-//         const pageWidth = pdf.internal.pageSize.getWidth();
-//         const pageHeight = pdf.internal.pageSize.getHeight();
-
-//         // Calculate dimensions to fit the image within PDF page
-//         const imgWidth = pageWidth;
-//         const imgHeight = (canvas.height * pageWidth) / canvas.width;
-
-//         pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
-//         pdf.save("transaction_logs.pdf");
-//     });
-// };
+const exportTransLogs = () => exportTable("printTable", "HR Access - TransLogs.xlsx", "hr_translogs");
 
 async function handleSearch() {
     const urlData = {

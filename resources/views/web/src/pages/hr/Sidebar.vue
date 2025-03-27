@@ -51,13 +51,6 @@
                         <span class="link-title">Preference</span>
                     </router-link>
                 </li>
-                <li class="nav-item nav-category">UPLOADER</li>
-                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/hr/uploader') }">
-                    <router-link class="nav-link" to="/hr/uploader">
-                        <i class="link-icon" data-feather="upload"></i>
-                        <span class="link-title">File Uploader</span>
-                    </router-link>
-                </li>
                 <li class="nav-item nav-category">ORGANIZATIONAL DATA</li>
                 <li class="nav-item" :class="{ 'active': $route.path.startsWith('/hr/org_data/structure') }">
                     <router-link class="nav-link" to="/hr/org_data/structure">

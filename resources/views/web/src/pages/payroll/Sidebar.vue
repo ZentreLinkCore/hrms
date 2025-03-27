@@ -63,12 +63,6 @@
                         <span class="link-title">Payroll Entries</span>
                     </router-link>
                 </li>
-                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/payroll/pay-entries/uploader') }">
-                    <router-link class="nav-link" to="/payroll/pay-entries/uploader">
-                        <i class="link-icon" data-feather="file"></i>
-                        <span class="link-title">File Uploader</span>
-                    </router-link>
-                </li>
                 <li class="nav-item nav-category">Reports</li>
                 <li class="nav-item" :class="{ 'active': $route.path.startsWith('/payroll/reports/tk-reports') }">
                     <router-link class="nav-link" to="/payroll/reports/tk-reports">
