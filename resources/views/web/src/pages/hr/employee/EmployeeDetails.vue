@@ -173,7 +173,14 @@
                                                             <div :class="`${field.col} mb-md-2`" v-for="(field, index) in row.type" :key="index">
                                                                 <div class="text-muted fw-medium mb-max-2">
                                                                     <div class="me-2"><i :class="`${field.icon} me-2`"></i>{{ field.label }}:</div>
-                                                                    <span :class="field.spanClass">{{ field.value ?? 'N/A' }}</span>
+                                                                    <span v-if="field.label !== 'Salary'" :class="field.spanClass">{{ field.value ?? 'N/A' }}</span>
+                                                                    <div v-else class="d-flex justify-content-between align-items-center">
+                                                                        <span :class="field.spanClass">{{ field.value ?? 'N/A' }}</span>
+                                                                        <a type="button" class="badge bg-success" @click="showModal('salary')">
+                                                                            <i class="btn-icon-prepend bx bx-lock-alt"></i>
+                                                                            Show Salary
+                                                                        </a>
+                                                                    </div>
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -293,6 +300,105 @@
                                                         </div>
                                                     </div>
                                                 </div>  
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="modal fade" id="salaryModal" tabindex="-1">
+                                            <div class="modal-dialog modal-dialog-centered" style="width: 400px;">
+                                                <div class="modal-content">
+                                                    <div class="modal-header" v-if="!showSalary">
+                                                        <h5 class="modal-title">Salary</h5>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                                                    </div>
+                                                    <div v-else>
+                                                        <div class="d-flex align-items-center justify-content-between fs-16px" style="padding: var(--bs-modal-header-padding); border-bottom: var(--bs-modal-header-border-width) solid var(--bs-modal-header-border-color);">
+                                                            <div class="d-flex align-items-center" @click="showSalary = false">
+                                                                <span class='icon-xl bx bxs-chevron-left cursor-pointer'></span>
+                                                            </div>
+                                                            <div class="d-flex align-items-center">
+                                                                <p class="fs-6">Salary History</p>
+                                                            </div>
+                                                            <div>
+                                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <div class="row" v-if="!showSalary">
+                                                            <div class="col-md-12 mb-2">
+                                                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                                                    <div class="fw-medium">
+                                                                        <div class="text-muted fs-12px">SALARY</div>
+                                                                        <span class="fs-4 fw-bolder">100,000,000.00</span>
+                                                                    </div>
+                                                                    <div class="d-grid gap-2">
+                                                                        <button type="button" class="btn btn-success btn-sm" @click="showSalary = true">Show Salary History</button>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-12 mb-2">
+                                                                <div class="fw-medium">
+                                                                    <div class="text-muted fs-12px">EFFECTIVE DATE</div>
+                                                                    <span class="fs-4 fw-bolder">December 30, 2025</span>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-12">
+                                                                <div class="form-check form-check-inline">
+                                                                    <input type="checkbox" class="form-check-input" id="checkInlineChecked">
+                                                                    <label class="form-check-label" for="checkInlineChecked">
+                                                                        Remember Password
+                                                                    </label>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div v-else>
+                                                            <form>
+                                                                <div class="input-group mb-2">
+                                                                    <input class="form-control" type="text" placeholder="Search...">
+                                                                    <button class="btn btn-icon border bg-transparent" type="submit" id="button-search-addon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>
+                                                                </div>
+                                                            </form>
+                                                            <table class="table table-bordered">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th class="text-center align-middle">Amount</th>
+                                                                        <th class="text-center align-middle">Effective Date</th>
+                                                                        <th class="text-center align-middle">Status</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                    <tr v-for="(form, index) in salhis" :key="index">
+                                                                        <td class="text-center align-middle">{{ isNaN(Number(form.amount)) ? '0.00' : Number(form.amount).toFixed(2) }}</td>
+                                                                        <td class="text-center align-middle">{{ format(new Date(form.effective_date), 'MMMM d, yyyy') }}</td>
+                                                                        <td class="text-center align-middle"><span :class="`badge ${ form.status == 'Current' ? 'bg-success' : form.status == 'Pending' ? 'bg-info' : 'bg-secondary' }`">{{ form.status }}</span></td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+                                                            <div class="row mt-2">
+                                                                <div class="col-sm-12 mb-2">
+                                                                    <div class="text-center">
+                                                                        Showing: <b>0-0</b> of <b>0</b> result
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-sm-12">
+                                                                    <div class="d-flex justify-content-center">
+                                                                        <center-pagination
+                                                                            :data="{ from: 0, to: 0, total: 0 }"
+                                                                            :currentPage="1 || 1" 
+                                                                            :totalPages="1 || 1" 
+                                                                            :limit="3">
+                                                                        </center-pagination>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-primary btn-icon-text" data-bs-dismiss="modal">
+                                                            Close
+                                                        </button>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
                                         
@@ -1079,6 +1185,7 @@ import VDatePicker from 'vue-datepicker-next';
 import { format } from 'date-fns';
 import { useToast } from "primevue/usetoast";
 import TableComponent from '@/src/components/custom/TableComponent.vue';
+import CenterPagination from "@/src/components/custom/CenterPaginationComponent.vue";
 
 const toast = useToast();
 const route = useRoute();
@@ -1800,6 +1907,47 @@ const showModal = (type, field = {}) => {
             console.log(e);
         });
     }
+    
+    if (type == 'salary') {
+        showSalaryVisibility();
+        
+    }
+}
+
+const showSalaryVisibility = async () => {
+    await Swal.fire({
+        title: "Enter password to Access Salary",
+        input: "password",
+        inputLabel: "Password",
+        inputPlaceholder: "Enter password",
+        inputAttributes: {
+            maxlength: "10",
+            autocapitalize: "off",
+            autocorrect: "off"
+        },
+        showCancelButton: true,
+        confirmButtonText: "Submit",
+        showLoaderOnConfirm: true,
+        preConfirm: async (password) => {
+            if (!password) {
+                Swal.showValidationMessage('Please enter a password');
+                return false;
+            }
+
+            const data = {
+                password: password,
+                idacct: edit.value.id,
+            }
+
+            await axios.post("api/hr/employeeDetails/showSalary", data).then((res) => {
+                $('#salaryModal').modal('show');
+                salhis.value = res.data.salary_history;                
+                edit.value.salary = Number(res.data.salary).toFixed(2);
+            }).catch((e) => {
+                Swal.showValidationMessage(e.original.response.data.message);
+            });
+        }
+    });
 }
 
 const confirmPrevEmployer = () => {

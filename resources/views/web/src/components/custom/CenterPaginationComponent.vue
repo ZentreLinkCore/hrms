@@ -56,11 +56,11 @@ const props = defineProps({
 
 const emit = defineEmits(['page-changed']);
 
-const lastClickedPage = ref(null);
+const lastClickedPage = ref(1);
 
 const changePage = (page) => {
     if (page >= 1 && page <= props.totalPages) {
-        if (lastClickedPage.value !== page) {
+        if (props.currentPage !== page) {
             emit('page-changed', page);
             lastClickedPage.value = page;
         }

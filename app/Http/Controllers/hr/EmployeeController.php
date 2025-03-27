@@ -748,7 +748,7 @@ class EmployeeController extends Controller
                 'message' => 'Unauthorized Access',
             ], 422);
         }else{
-            $salary_history = SalaryHistory::where('idacct', $request->idacct)->get();
+            $salary_history = SalaryHistory::where('idacct', $request->idacct)->orderByRaw('id DESC')->get();
 
             $statusMap = [
                 0 => 'Old',
