@@ -1,15 +1,16 @@
 <?php
 
-namespace App\Http\Controllers\hr;
+namespace App\Http\Controllers\global;
 
 use App\Http\Controllers\Controller;
-use App\Http\Controllers\global\GlobalController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
-class TranslogController extends Controller
+class TransactionLogsController extends Controller
 {
     public function index(Request $request) {
+        $module = $request->query('module');
+
         $action = $request->input('action');
         $datefrom = $request->input('datefrom');
         $dateto = $request->input('dateto');
@@ -20,8 +21,9 @@ class TranslogController extends Controller
         $query = DB::table('translog as ta')
                 ->leftJoin('vw_accounts_details as us', 'ta.createdby', '=', 'us.id')
                 ->select($selectedColumns)
-                ->orderBy('date', 'asc')
-                ->orderBy('time', 'asc');
+                ->where('ta.module', '=', $module)
+                ->orderBy('date', 'desc')
+                ->orderBy('time', 'desc');
 
         if (isset($action)) {
             $query->where('action', 'like', "%{$action}%");

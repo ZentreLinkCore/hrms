@@ -153,6 +153,11 @@
                                     <span class="link-title1">Leave Adjustment</span>
                                 </router-link>
                             </li>
+                            <li class="nav-item">
+                                <router-link class="nav-link" active-class="active" to="/timekeeping/reports/transaction-logs">
+                                    <span class="link-title1">Transaction Logs</span>
+                                </router-link>
+                            </li>
                         </ul>
                     </div>
                 </li>

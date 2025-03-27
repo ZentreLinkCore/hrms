@@ -248,11 +248,6 @@ const router = createRouter({
               component: () => import('@/src/pages/hr/Preference.vue'),
             },
             {
-              path: 'hr/uploader',
-              name: 'hr_uploader',
-              component: () => import('@/src/pages/hr/Uploader.vue'),
-            },
-            {
               path: 'hr/employees/details',
               name: 'hr_employee_details',
               component: () => import('@/src/pages/hr/employee/EmployeeDetails.vue'),
@@ -345,7 +340,12 @@ const router = createRouter({
               path: 'timekeeping/dashboard',
               name: 'timekeeping_dashboard',
               component: () => import('@/src/pages/timekeeping/Dashboard.vue'),
-            }
+            },
+            {
+              path: 'timekeeping/reports/transaction-logs',
+              name: 'timekeeping_transaction_logs',
+              component: () => import('@/src/pages/timekeeping/reports/TransactionLogs.vue'),
+            },
           ],
         },
         {
