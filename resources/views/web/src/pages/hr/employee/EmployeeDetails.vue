@@ -329,7 +329,7 @@
                                                                 <div class="d-flex justify-content-between align-items-center mb-2">
                                                                     <div class="fw-medium">
                                                                         <div class="text-muted fs-12px">SALARY</div>
-                                                                        <span class="fs-4 fw-bolder">100,000,000.00</span>
+                                                                        <span class="fs-4 fw-bolder">{{ salhis.salary }}</span>
                                                                     </div>
                                                                     <div class="d-grid gap-2">
                                                                         <button type="button" class="btn btn-success btn-sm" @click="showSalary = true">Show Salary History</button>
@@ -339,7 +339,7 @@
                                                             <div class="col-md-12 mb-2">
                                                                 <div class="fw-medium">
                                                                     <div class="text-muted fs-12px">EFFECTIVE DATE</div>
-                                                                    <span class="fs-4 fw-bolder">December 30, 2025</span>
+                                                                    <span class="fs-4 fw-bolder">{{ salhis.effective_date }}</span>
                                                                 </div>
                                                             </div>
                                                             <div class="col-md-12">
@@ -367,67 +367,31 @@
                                                                     </tr>
                                                                 </thead>
                                                                 <tbody>
-                                                                    <tr v-for="(form, index) in salhis" :key="index">
-                                                                        <td class="text-center align-middle">{{ isNaN(Number(form.amount)) ? '0.00' : Number(form.amount).toFixed(2) }}</td>
-                                                                        <td class="text-center align-middle">{{ format(new Date(form.effective_date), 'MMMM d, yyyy') }}</td>
-                                                                        <td class="text-center align-middle"><span :class="`badge ${ form.status == 'Current' ? 'bg-success' : form.status == 'Pending' ? 'bg-info' : 'bg-secondary' }`">{{ form.status }}</span></td>
+                                                                    <tr v-for="(form, index) in salhis.data" :key="index">
+                                                                        <td class="text-center align-middle">{{ form.amount }}</td>
+                                                                        <td class="text-center align-middle">{{ form.effective_date }}</td>
+                                                                        <td class="text-center align-middle"><span :class="`badge ${ form.status == 1 ? 'bg-success' : form.status == 2 ? 'bg-info' : 'bg-secondary' }`">{{ form.stat_str }}</span></td>
                                                                     </tr>
                                                                 </tbody>
                                                             </table>
                                                             <div class="row mt-2">
                                                                 <div class="col-sm-12 mb-2">
                                                                     <div class="text-center">
-                                                                        Showing: <b>0-0</b> of <b>0</b> result
+                                                                        Showing: <b>{{ salhis.from }}-{{ salhis.to }}</b> of <b>{{ salhis.total }}</b> result
                                                                     </div>
                                                                 </div>
                                                                 <div class="col-sm-12">
                                                                     <div class="d-flex justify-content-center">
                                                                         <center-pagination
-                                                                            :data="{ from: 0, to: 0, total: 0 }"
-                                                                            :currentPage="1 || 1" 
-                                                                            :totalPages="1 || 1" 
-                                                                            :limit="3">
+                                                                            :data="{ from: salhis.from, to: salhis.to, total: salhis.total }"
+                                                                            :currentPage="salhis.current_page || 1" 
+                                                                            :totalPages="salhis.last_page || 1" 
+                                                                            :limit="3"
+                                                                            @page-changed="(page) => changePage(page, 'salhis')">
                                                                         </center-pagination>
                                                                     </div>
                                                                 </div>
                                                             </div>
-                                                        </div>
-                                                    </div>
-                                                    <div class="modal-footer">
-                                                        <button type="button" class="btn btn-primary btn-icon-text" data-bs-dismiss="modal">
-                                                            Close
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        
-                                        <div class="modal fade" id="salaryHistoryModal" tabindex="-1">
-                                            <div class="modal-dialog modal-dialog-centered">
-                                                <div class="modal-content">
-                                                    <div class="modal-header">
-                                                        <h5 class="modal-title">Salary History</h5>
-                                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
-                                                    </div>
-                                                    <div class="modal-body">
-                                                        <Loading :isVisible="isLoading" v-if="isLoadingFormSetup === 'bg'"/>
-                                                        <div class="table-responsive">
-                                                            <table class="table table-compressed">
-                                                                <thead>
-                                                                    <tr>
-                                                                        <th class="text-center">Amount</th>
-                                                                        <th class="text-center">Effective Date</th>
-                                                                        <th class="text-center">Status</th>
-                                                                    </tr>
-                                                                </thead>
-                                                                <tbody>
-                                                                    <tr v-for="(form, index) in salhis" :key="index">
-                                                                        <td>{{ isNaN(Number(form.amount)) ? '0.00' : Number(form.amount).toFixed(2) }}</td>
-                                                                        <td>{{ format(new Date(form.effective_date), 'MMMM d, yyyy') }}</td>
-                                                                        <td><span :class="`badge ${ form.status == 'Current' ? 'bg-success' : form.status == 'Pending' ? 'bg-info' : 'bg-secondary' }`">{{ form.status }}</span></td>
-                                                                    </tr>
-                                                                </tbody>
-                                                            </table>
                                                         </div>
                                                     </div>
                                                     <div class="modal-footer">
@@ -1941,8 +1905,9 @@ const showSalaryVisibility = async () => {
 
             await axios.post("api/hr/employeeDetails/showSalary", data).then((res) => {
                 $('#salaryModal').modal('show');
-                salhis.value = res.data.salary_history;                
-                edit.value.salary = Number(res.data.salary).toFixed(2);
+                salhis.value = res.data.salary_history;
+                salhis.value.salary = res.data.salary;
+                salhis.value.effective_date = res.data.effective_date;
             }).catch((e) => {
                 Swal.showValidationMessage(e.original.response.data.message);
             });
@@ -2226,6 +2191,12 @@ const fetchTableData = async (params = {}) => {
         
         if(params.type === 'employment_history'){            
             background.value.experience = res.data.dataTable;
+        }
+
+        if(params.type === 'salhis'){            
+            salhis.value = res.data.dataTable.salary_history;
+            salhis.value.salary = res.data.dataTable.salary;
+            salhis.value.effective_date = res.data.dataTable.effective_date;
         }
     })
 }

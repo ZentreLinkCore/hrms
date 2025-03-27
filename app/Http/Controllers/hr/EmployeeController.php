@@ -322,26 +322,33 @@ class EmployeeController extends Controller
     }
 
     public function fetchTableData(Request $request){
-        if($request['type'] == 'allowances'){
-            $dataTable = Allowance::getAllowances($request->idacct, config('const.allowance_method'), $request);   
-        }
-        if($request['type'] == 'leaves_entitlement'){
-            $dataTable = AccountLeave::getLeaves($request->idacct, $request['type'], $request);
-        }
-        if($request['type'] == 'attachments'){
-            $dataTable = Attachment::getAttachments($request);
-        }
-        if($request['type'] == 'educational_background'){
-            $dataTable = SchoolBackground::education($request);
-        }
-        if($request['type'] == 'employment_history'){
-            $dataTable = WorkExperience::experience($request);
+        $dataTable = [];
+        switch ($request->type) {
+            case 'allowances':
+                $dataTable = Allowance::getAllowances($request->idacct, config('const.allowance_method'), $request);
+                break;
+            case 'leaves_entitlement':
+                $dataTable = AccountLeave::getLeaves($request->idacct, $request->type, $request);
+                break;
+            case 'attachments':
+                $dataTable = Attachment::getAttachments($request);
+                break;
+            case 'educational_background':
+                $dataTable = SchoolBackground::education($request);
+                break;
+            case 'employment_history':
+                $dataTable = WorkExperience::experience($request);
+                break;
+            case 'salhis':
+                $dataTable = $this->showSalary($request)->original;
+                break;
+            default:
+                return response()->json(['error' => 'Invalid request type'], 400);
         }
 
-        return response()->json([
-            'dataTable' => $dataTable,
-        ]);
+        return response()->json(['dataTable' => $dataTable]);
     }
+
 
     public function getEmployeeMasterlist(Request $request) {
         $id = $request->input('id');
@@ -733,7 +740,7 @@ class EmployeeController extends Controller
     }
 
     public function showSalary(Request $request){
-        $account = AccountJob::select('salary')->where('idacct', $request->idacct)->first();
+        $account = AccountJob::select('salary', 'hdate')->where('idacct', $request->idacct)->first();
 
         if (empty($account->salary)) {
             return response()->json([
@@ -743,33 +750,23 @@ class EmployeeController extends Controller
         }
 
         $hashedSalary = Hash::make('admin123');
-        if(isset($account->salary) && !Hash::check($request->password, $hashedSalary)) {
+        if(isset($account->salary) && !Hash::check($request->password, $hashedSalary) && empty($request->type)){
             $response = response()->json([
                 'message' => 'Unauthorized Access',
             ], 422);
         }else{
-            $salary_history = SalaryHistory::where('idacct', $request->idacct)->orderByRaw('id DESC')->get();
+            $getSalaryHistory = SalaryHistory::getSalaryHistory(array('idacct' => $request->idacct));
 
-            $statusMap = [
-                0 => 'Old',
-                1 => 'Current',
-                2 => 'Pending',
-            ];
-
-            $data = [];
-            foreach($salary_history as $salhis){
-                $salhis->status = $statusMap[$salhis->status] ?? 'Unknown';
-
-                $data[] = array(
-                    'amount' => $salhis->amount,
-                    'effective_date' => $salhis->effective_date,
-                    'status' => $salhis->status,
-                );
+            foreach ($getSalaryHistory['data'] as $value) {
+                if( $value['status'] == 1){
+                    $effectiveDate = $value['effective_date'];
+                };
             }
-            
+
             $response = response()->json([
-                'salary_history' => $data,
-                'salary' => $account->salary,
+                'salary_history' => $getSalaryHistory,
+                'salary' => number_format((float)$account->salary, 2, '.', ','),
+                'effective_date' => date("F j, Y", strtotime($effectiveDate ?? $account->hdate)),
                 'message' => 'Access granted.',
             ], 200);
         }
