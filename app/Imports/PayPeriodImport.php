@@ -100,7 +100,7 @@ class PayPeriodImport implements ToCollection, WithHeadingRow
                 'hascontri' => $contribution,
                 'period_type' => $periodType,
                 'daysno' => $daysNo,
-                'daysno' => $headcounts,
+                'headno' => $headcounts,
                 'grace_hour' => $gracePeriod,
             ];
         }
