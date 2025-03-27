@@ -18,9 +18,7 @@ use App\Http\Controllers\hr\LicensesController;
 use App\Http\Controllers\hr\TrainingsController;
 use App\Http\Controllers\hr\DisciplinaryActionController;
 use App\Http\Controllers\hr\AwardsController;
-use App\Http\Controllers\hr\TranslogController;
 use App\Http\Controllers\hr\PreferencesController;
-use App\Http\Controllers\hr\StructureController;
 use App\Http\Controllers\hr\CompanyProfileController;
 use App\Http\Controllers\hr\BusinessUnitController;
 use App\Http\Controllers\hr\PositionController;
@@ -147,8 +145,6 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/addCompanyAttachment', [CompanyProfileController::class, 'addCompanyAttachment']);
         Route::post('/deleteAttachment', [CompanyProfileController::class, 'deleteAttachment']);
         Route::post('/uploadAttachment', [CompanyProfileController::class, 'uploadAttachment']);
-
-        Route::get('/transLogs', [TranslogController::class, 'index']);
 
         // preferences
         Route::get('/preferences', [PreferencesController::class, 'index']);
