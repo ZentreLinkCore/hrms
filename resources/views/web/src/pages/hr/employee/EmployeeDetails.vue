@@ -352,10 +352,12 @@
                                                             </div>
                                                         </div>
                                                         <div v-else>
-                                                            <form>
+                                                            <form @submit.prevent="filterDataTable(filter.search, 'search', 'salhis')">
                                                                 <div class="input-group mb-2">
-                                                                    <input class="form-control" type="text" placeholder="Search...">
-                                                                    <button class="btn btn-icon border bg-transparent" type="submit" id="button-search-addon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>
+                                                                    <input class="form-control" v-model='filter.search' type="text" placeholder="Search...">
+                                                                    <button class="btn btn-icon border bg-transparent" type="submit" id="button-search-addon">
+                                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                                                                    </button>
                                                                 </div>
                                                             </form>
                                                             <table class="table table-bordered">
@@ -1171,7 +1173,9 @@ const isLoading = ref({
 });
 const isLoadingFormSetup = ref(null);
 const addrFlag = ref(false);
-const emptyFields = ref([]);
+const filter = ref({
+    search: '',
+});
 
 const display = ref({});
 const prev = ref({

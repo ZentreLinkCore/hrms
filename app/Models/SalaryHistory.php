@@ -19,6 +19,8 @@ class SalaryHistory extends Model
     ];
 
     public static function getSalaryHistory($req = array()){
+        
+        $search = $req['search'] ?? null;
 
         $setSalaryHistory = SalaryHistory::where('idacct', $req['idacct'])->orderByRaw('id DESC')->paginate(3);
 
@@ -47,6 +49,17 @@ class SalaryHistory extends Model
                 'stat_str' => $salhis->stat_str,
                 'status' => $salhis->status,
             );
+        }
+        
+        if (!is_null($search)) {
+            $data = array_filter($data, function ($dt) use ($search) {
+                return stripos($dt['stat_str'] ?? '', $search) !== false || 
+                       stripos($dt['effective_date'] ?? '', $search) !== false || 
+                       stripos(str_replace(',', '', $dt['amount']), $search) !== false ||
+                       stripos($dt['status'] ?? '', $search) !== false;
+            });
+        
+            $data = array_values($data);
         }
 
         $getSalaryHistory = collect([

@@ -755,8 +755,7 @@ class EmployeeController extends Controller
                 'message' => 'Unauthorized Access',
             ], 422);
         }else{
-            $getSalaryHistory = SalaryHistory::getSalaryHistory(array('idacct' => $request->idacct));
-
+            $getSalaryHistory = SalaryHistory::getSalaryHistory($request);
             foreach ($getSalaryHistory['data'] as $value) {
                 if( $value['status'] == 1){
                     $effectiveDate = $value['effective_date'];
