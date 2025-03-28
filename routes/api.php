@@ -39,6 +39,7 @@ use App\Http\Controllers\payroll\LoanTypeController;
 use App\Http\Controllers\payroll\BankSetupController;
 use App\Http\Controllers\payroll\PayGroupController;
 use App\Http\Controllers\payroll\PayPeriodController;
+use App\Http\Controllers\payroll\OvertimeRateController;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -217,5 +218,12 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/updatePayPeriod', [PayPeriodController::class, 'update']); // Update
         Route::post('/deletePayPeriod', [PayPeriodController::class, 'delete']); // Delete
         Route::post('/uploadPayPeriod', [PayPeriodController::class, 'uploadPayPeriod']); // Uploader
+
+        // overtime rates
+        Route::get('/overtimeRate', [OvertimeRateController::class, 'index']);
+        Route::post('/addOvertimeRate', [OvertimeRateController::class, 'store']); // Add
+        Route::post('/updateOvertimeRate', [OvertimeRateController::class, 'update']); // Update
+        Route::post('/deleteOvertimeRate', [OvertimeRateController::class, 'delete']); // Delete
+        Route::post('/uploadOvertimeRate', [OvertimeRateController::class, 'uploadOvertimeRate']); // Uploader
     });
 });
