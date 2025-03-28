@@ -342,6 +342,31 @@ const router = createRouter({
               component: () => import('@/src/pages/timekeeping/Dashboard.vue'),
             },
             {
+              path: 'timekeeping/applications/app',
+              name: 'timekeeping_applications_app',
+              component: () => import('@/src/pages/timekeeping/applications/TKApplications.vue'),
+            },
+            {
+              path: 'timekeeping/reports/tsreports',
+              name: 'timekeeping_tsreports',
+              component: () => import('@/src/pages/timekeeping/reports/TimesheetReport.vue'),
+            },
+            {
+              path: 'timekeeping/reports/tsadjustment',
+              name: 'timekeeping_tsadjustment',
+              component: () => import('@/src/pages/timekeeping/reports/TimesheetAdjustment.vue'),
+            },
+            {
+              path: 'timekeeping/reports/leaverecords',
+              name: 'timekeeping_leaverecords',
+              component: () => import('@/src/pages/timekeeping/reports/LeaveRecords.vue'),
+            },
+            {
+              path: 'timekeeping/reports/daily-monitoring',
+              name: 'timekeeping_daily_monitoring',
+              component: () => import('@/src/pages/timekeeping/reports/DailyMonitoring.vue'),
+            },
+            {
               path: 'timekeeping/reports/transaction-logs',
               name: 'timekeeping_transaction_logs',
               component: () => import('@/src/pages/timekeeping/reports/TransactionLogs.vue'),
