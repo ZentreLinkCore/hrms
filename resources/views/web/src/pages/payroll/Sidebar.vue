@@ -138,6 +138,12 @@
                         <span class="link-title">Bank List</span>
                     </router-link>
                 </li>
+                <li class="nav-item" :class="{ 'active': $route.path.startsWith('/payroll/maintenance/overtime-rates') }">
+                    <router-link class="nav-link" to="/payroll/maintenance/overtime-rates">
+                        <i class="link-icon" data-feather="watch"></i>
+                        <span class="link-title">Overtime Rates</span>
+                    </router-link>
+                </li>
                 <li class="nav-item nav-category">Account Classification</li>
                 <li class="nav-item" :class="{ 'active': $route.path.startsWith('/payroll/acc-classification/loan-type') }">
                     <router-link class="nav-link" to="/payroll/acc-classification/loan-type">

@@ -424,6 +424,11 @@ const router = createRouter({
               component: () => import('@/src/pages/payroll/maintenance/BankSetup.vue'),
             },
             {
+              path: 'payroll/maintenance/overtime-rates',
+              name: 'payroll_overtime_rates',
+              component: () => import('@/src/pages/payroll/maintenance/OvertimeRates.vue'),
+            },
+            {
               path: 'payroll/acc-classification/loan-type',
               name: 'payroll_loantype',
               component: () => import('@/src/pages/payroll/acc-classification/LoanType.vue'),

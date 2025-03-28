@@ -320,7 +320,7 @@ class GlobalController extends Controller
     }
 
     public static function getFilterChartofAccount(){
-        $chartofaccount = DB::table('chartofaccounts')->select('id', 'desc')->get();
+        $chartofaccount = DB::table('chartofaccounts')->select('id', 'desc')->where('status', '=', 1)->get();
 
         $filterChartofAccount = [];
         if(!empty($chartofaccount)){
@@ -368,7 +368,7 @@ class GlobalController extends Controller
     }
 
     public static function getFilterTransClassDesc(){
-        $transclassdesc = DB::table('transactionclass')->select('id', 'desc')->get();
+        $transclassdesc = DB::table('transactionclass')->select('id', 'desc')->where('status', '=', 1)->get();
 
         $filterTransClassDesc = [];
         if(!empty($transclassdesc)){

@@ -4,18 +4,13 @@ namespace App\Imports;
 
 use App\Models\PayPeriod;
 use Maatwebsite\Excel\Concerns\ToCollection;
+use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use Illuminate\Support\Collection;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
 
-class PayPeriodImport implements ToCollection, WithHeadingRow
+class PayPeriodImport implements WithMultipleSheets, ToCollection, WithHeadingRow
 {
-    /**
-    * @param array $row
-    *
-    * @return \Illuminate\Database\Eloquent\Model|null
-    */
-    
     private $duplicates = [];
     private $validRows = [];
     private $existingPeriodStart;
@@ -26,6 +21,11 @@ class PayPeriodImport implements ToCollection, WithHeadingRow
         $this->existingPeriodStart = PayPeriod::pluck('period_start')->toArray();
         $this->existingPeriodEnd = PayPeriod::pluck('period_end')->toArray();
         $this->existingPayDate = PayPeriod::pluck('paydate')->toArray();
+    }
+    public function sheets(): array {
+        return [
+            0 => $this,
+        ];
     }
 
     public function collection(Collection $rows) {
