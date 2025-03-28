@@ -4,7 +4,7 @@ namespace App\Http\Controllers\payroll;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\global\GlobalController;
-use App\Imports\OvertimeRateImport;
+use App\Imports\GenericImport;
 use App\Models\OvertimeRate;
 use App\Models\ChartofAccount;
 use App\Models\TransactionClass;
@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Maatwebsite\Excel\Facades\Excel;
 
 class OvertimeRateController extends Controller
@@ -44,7 +45,7 @@ class OvertimeRateController extends Controller
         }
 
         if (isset($otdesc)) {
-            $query->where('desc', 'like', "%$otdesc%");
+            $query->where('desc', 'like', '%' . $otdesc . '%');
         }
         
         $otrates = $query->paginate($entries);
@@ -76,9 +77,18 @@ class OvertimeRateController extends Controller
 
     private function validateOvertimeRate(Request $request, $id = null){
         $rules = [
-            'code' => 'required|string|unique:overtime_rates,code' . ($id ? ",$id" : ''),
-            'desc' => 'required|string|unique:overtime_rates,desc' . ($id ? ",$id" : ''),
+            'code' => [
+                'required',
+                'string',
+                Rule::unique('overtime_rates', 'code')->ignore($id)
+            ],
+            'desc' => [
+                'required',
+                'string',
+                Rule::unique('overtime_rates', 'desc')->ignore($id)
+            ]
         ];
+    
 
         return Validator::make($request->all(), $rules);
     }
@@ -119,8 +129,8 @@ class OvertimeRateController extends Controller
         ]);
     }
 
-    public function update(Request $request) {
-        $validator = $this->validateOvertimeRate($request, $request->id);
+    public function update(Request $request, OvertimeRate $overtimeRate) {
+        $validator = $this->validateOvertimeRate($request, $overtimeRate->id);
 
         if ($validator->fails()) {
             return response()->json([
@@ -129,27 +139,25 @@ class OvertimeRateController extends Controller
             ], 422);
         }
 
-        $currentData = OvertimeRate::find($request->id);
-
-        $currentCoaDesc = ChartOfAccount::find($currentData->coaids)?->desc;
+        $currentCoaDesc = ChartOfAccount::find($overtimeRate->coaids)?->desc;
         $newCoaDesc = ChartOfAccount::find($request->coadesc)?->desc;
 
-        $currentTclassDesc = TransactionClass::find($currentData->idclass)?->desc;
+        $currentTclassDesc = TransactionClass::find($overtimeRate->idclass)?->desc;
         $newTclassDesc = TransactionClass::find($request->tclass)?->desc;
 
         $fieldsToCheck = [
             'code' => [
-                'current' => $currentData->code,
+                'current' => $overtimeRate->code,
                 'new' => $request->code,
                 'action' => "Update overtime code for \"{$request->desc}.\""
             ],
             'desc' => [
-                'current' => $currentData->desc,
+                'current' => $overtimeRate->desc,
                 'new' => $request->desc,
                 'action' => "Update overtime description for \"{$request->desc}.\""
             ],
             'rate' => [
-                'current' => $currentData->rate,
+                'current' => $overtimeRate->rate,
                 'new' => $request->rate,
                 'action' => "Update overtime rate for \"{$request->desc}.\""
             ],
@@ -164,7 +172,7 @@ class OvertimeRateController extends Controller
                 'action' => "Update transaction class for \"{$request->desc}\" from overtime rate."
             ],
             'status' => [
-                'current' => $currentData->status == 1 ? 'Active' : 'Disable',
+                'current' => $overtimeRate->status == 1 ? 'Active' : 'Disable',
                 'new' => $request->status == 1 ? 'Active' : 'Disable',
                 'action' => "Update overtime status for \"{$request->desc}.\""
             ]
@@ -183,7 +191,7 @@ class OvertimeRateController extends Controller
             }
         }
 
-        $updated = $currentData->update([
+        $updated = $overtimeRate->update([
             'code' => $request->code,
             'desc' => $request->desc,
             'rate' => $request->rate,
@@ -201,69 +209,87 @@ class OvertimeRateController extends Controller
         ]);
     }
 
-    public function delete(Request $request) {
-        $overtimeRate = OvertimeRate::find($request->id);
+    public function destroy(OvertimeRate $overtimeRate) {
+        $deleted = $overtimeRate->delete();
 
-        if ($overtimeRate) {
-            $overtimeRate->delete();
-
-            GlobalController::insertTransLog(
-                'Payroll Access',
-                'The Overtime Rate with Description of "' . $overtimeRate->desc . '" Deleted.',
-                '', '', $this->createdBy, $this->ipAddress
-            );
-
+        if (!$deleted) {
             return response()->json([
-                'success' => true,
-                'message' => 'Overtime rate deleted successfully.'
+                'success' => false,
+                'message' => 'Failed to delete Overtime Rate. Please try again.'
             ]);
         }
 
+        GlobalController::insertTransLog(
+            'Payroll Access',
+            'The Overtime Rate with Description of "' . $overtimeRate->desc . '" Deleted.',
+            '', '', $this->createdBy, $this->ipAddress
+        );
+
         return response()->json([
-            'success' => false,
-            'message' => 'Overtime rate not found or could not be deleted.'
+            'success' => true,
+            'message' => 'Overtime Rate deleted successfully.'
         ]);
     }
 
     public function uploadOvertimeRate(Request $request) {
-        $file = $request->file('file');
-        $import = new OvertimeRateImport();
-    
-        try {
-            Excel::import($import, $file);
+        $existingCodes = OvertimeRate::pluck('code')->toArray();
+        $existingDescriptions = OvertimeRate::pluck('desc')->toArray();
 
-            if ($import->hasDuplicates()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Some entries already exist. No data was inserted.',
-                    'duplicates' => $import->getDuplicateEntries(),
+        $import = new GenericImport(function ($rows, $importInstance) use ($existingCodes, $existingDescriptions) {
+            $incoming = [];
+
+            foreach ($rows as $index => $row) {
+                $rowNumber = $index + 2;
+                $code = data_get($row, 'code');
+                $desc = data_get($row, 'description');
+
+                if (empty($code) && empty($desc)) continue;
+
+                foreach ($incoming as $existingRow) {
+                    if ($existingRow['code'] === $code || $existingRow['desc'] === $desc) {
+                        $importInstance->addDuplicate($rowNumber, $row->toArray(), "Duplicate in uploaded file");
+                        continue 2;
+                    }
+                }
+
+                if (in_array($code, $existingCodes)) {
+                    $importInstance->addDuplicate($rowNumber, $row->toArray(), "Duplicate code found");
+                    continue;
+                }
+                if (in_array($desc, $existingDescriptions)) {
+                    $importInstance->addDuplicate($rowNumber, $row->toArray(), "Duplicate description found");
+                    continue;
+                }
+
+                $incoming[] = ['code' => $code, 'desc' => $desc];
+
+                $importInstance->addValidRow([
+                    'code' => $code,
+                    'desc' => $desc,
+                    'rate' => data_get($row, 'rate'),
+                    'idclass' => data_get($row, 'transaction_class'),
+                    'coaids' => data_get($row, 'chart_of_account'),
+                    'status' => 1,
+                    'created_at' => now(),
+                    'updated_at' => now(),
                 ]);
             }
+        });
 
-            $validRows = $import->getValidRows();
+        Excel::import($import, $request->file('file'));
 
-            if (!empty($validRows)) {
-                OvertimeRate::insert($validRows);
-
-                foreach ($validRows as $row) {
-                    GlobalController::insertTransLog(
-                        'Payroll Access',
-                        'The Overtime Rate with Description of "' . $row['desc'] . '" was added using file uploader.',
-                        '', 'Description: "'. $row['desc'] .'", Code: "'.$row['code'].'", Rate: "'.$row['rate'].'"',
-                        $this->createdBy, $this->ipAddress
-                    );
-                }
-            }
-    
-            return response()->json([
-                'success' => true,
-                'message' => 'Overtime rate uploaded successfully.',
-            ]);
-        } catch (\Exception $e) {
+        if ($import->hasDuplicates()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Error uploading file. ' . $e->getMessage(),
+                'duplicates' => $import->getDuplicateEntries(),
             ]);
         }
+
+        OvertimeRate::insert($import->getValidRows());
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Overtime Rates imported']
+        );
     }
 }

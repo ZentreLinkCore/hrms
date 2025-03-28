@@ -685,9 +685,9 @@ const handleUploadError = async (responseData) => {
     let errorMessage = responseData.message;
 
     let showError = await Swal.fire({
-        title: "Upload Failed",
+        title: "Duplicate Entries",
         text: errorMessage,
-        icon: "error",
+        icon: "warning",
         showCancelButton: true,
         confirmButtonColor: "#3085d6",
         cancelButtonColor: "#d33",
@@ -719,8 +719,8 @@ const handleUploadError = async (responseData) => {
             duplicateMessage += `
                 <tr>
                     <td>${row.row}</td>
-                    <td>${row.code}</td>
-                    <td>${row.desc}</td>
+                    <td>${row.data.code}</td>
+                    <td>${row.data.description}</td>
                     <td>${row.error}</td>
                 </tr>`;
         });
@@ -819,7 +819,7 @@ const handleAddOvertimeRate = async () => {
         return;
     }
 
-    const { data } = await axios.post("api/payroll/addOvertimeRate", add.value);
+    const { data } = await axios.post("/api/payroll/overtimeRate", add.value);
     if (data.success) {
         add.value = { code: '',
                         rate: '',
@@ -839,7 +839,6 @@ const handleAddOvertimeRate = async () => {
         }
     }
 };
-
 
 async function handleReset() {
     filter.value.otdesc = '';
@@ -886,7 +885,7 @@ const cancelEdit = () => {
 
 const saveOvertimeRate = async () => {
     try {
-        const response = await axios.post('/api/payroll/updateOvertimeRate', {
+        const response = await axios.put(`/api/payroll/overtimeRate/${edit.value.id}`, {
             id: edit.value.id,
             code: edit.value.code,
             desc: edit.value.desc,
@@ -894,6 +893,10 @@ const saveOvertimeRate = async () => {
             coadesc: edit.value.coadesc,
             tclass: edit.value.tclass,
             status: edit.value.status,
+        }, {
+            headers: {
+                'Content-Type': 'application/json'
+            }
         });
 
         if (response.data.success) {
@@ -949,10 +952,7 @@ const deleteOvertimeRate = async (otrate) => {
 
     if (confirmDelete.isConfirmed) {
         try {
-            const response = await axios.post('/api/payroll/deleteOvertimeRate', {
-                id: otrate.id,
-                desc: otrate.desc
-            });
+            const response = await axios.delete(`/api/payroll/overtimeRate/${otrate.id}`);
 
             if (response.data.success) {
                 await getOvertimeRate();
