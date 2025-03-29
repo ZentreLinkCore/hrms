@@ -4,13 +4,14 @@ namespace App\Http\Controllers\payroll;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\global\GlobalController;
-use App\Imports\PayPeriodImport;
+use App\Imports\GenericImport;
 use App\Models\PayPeriod;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Facades\Excel;
+use PhpOffice\PhpSpreadsheet\Shared\Date;
 
 class PayPeriodController extends Controller
 {
@@ -81,7 +82,7 @@ class PayPeriodController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => $validator->errors()
-            ], 422);
+            ]);
         }
 
         $newPayPeriod = PayPeriod::create([
@@ -113,74 +114,72 @@ class PayPeriodController extends Controller
             'success' => true,
             'message' => 'Payroll period added successfully.',
             'payperiod' => $newpayperiod,
-        ], 201);
+        ]);
     }
 
-    public function update(Request $request) {
-        $validator = $this->validatePayPeriod($request, $request->id);
+    public function update(Request $request, PayPeriod $payPeriod) {
+        $validator = $this->validatePayPeriod($request, $payPeriod->id);
 
         if ($validator->fails()) {
             return response()->json([
                 'success' => false,
                 'message' => $validator->errors()
-            ], 422);
+            ]);
         }
-
-        $currentData = DB::table('payroll_period')->where('id', $request->id)->first();
 
         $fieldsToCheck = [
             'period' => [
-                'current' => $currentData->period,
+                'current' => $payPeriod->period,
                 'new' => $request->period,
                 'action' => 'Update pay period for pay date "'.$request->paydate.'".'
             ],
             'startdate' => [
-                'current' => $currentData->period_start,
+                'current' => $payPeriod->period_start,
                 'new' => $request->startdate,
                 'action' => 'Update pay period cut-off start for pay date "'.$request->paydate.'".'
             ],
             'enddate' => [
-                'current' => $currentData->period_end,
-                'new' => $request->period_end,
+                'current' => $payPeriod->period_end,
+                'new' => $request->enddate,
                 'action' => 'Update pay period cut-off end for pay date "'.$request->paydate.'".'
             ],
             'paydate' => [
-                'current' => $currentData->paydate,
+                'current' => $payPeriod->paydate,
                 'new' => $request->paydate,
                 'action' => 'Update pay period payout date for the cut-off start of "'.$request->startdate.'" and cut-off end of "'.$request->enddate.'".'
             ],
             'month_end' => [
-                'current' => $currentData->month_end,
+                'current' => $payPeriod->month_end,
                 'new' => $request->month_end,
                 'action' => 'Update pay period month end for pay date "'.$request->paydate.'".'
             ],
             'year_end' => [
-                'current' => $currentData->year_end,
+                'current' => $payPeriod->year_end,
                 'new' => $request->year_end,
                 'action' => 'Update pay period year end for pay date "'.$request->paydate.'".'
             ],
             'hascontri' => [
-                'current' => $currentData->hascontri == 1 ? 'No Contribution' : 'Has Contribution',
+                'current' => $payPeriod->hascontri == 1 ? 'No Contribution' : 'Has Contribution',
                 'new' => $request->hascontri == 1 ? 'No Contribution' : 'Has Contribution',
                 'action' => 'Update pay period contribution status for pay date "'.$request->paydate.'".'
             ],
             'period_type' => [
-                'current' => $currentData->period_type == 1 ? '1st Half' : '2nd Half',
+                'current' => $payPeriod->period_type == 1 ? '1st Half' : '2nd Half',
                 'new' => $request->period_type == 1 ? '1st Half' : '2nd Half',
                 'action' => 'Update pay period period type for pay date "'.$request->paydate.'".'
             ],
             'grace_hour' => [
-                'current' => $currentData->grace_hour,
+                'current' => $payPeriod->grace_hour,
                 'new' => $request->grace_hour,
                 'action' => 'Update pay period grace period for pay date "'.$request->paydate.'".'
             ],
             'daysno' => [
-                'current' => $currentData->daysno,
+                'current' => $payPeriod->daysno,
                 'new' => $request->daysno,
                 'action' => 'Update pay period no. of days for pay date "'.$request->paydate.'".'
             ],
             'headno' => [
-                'current' => $currentData->headno,
+                'current' => $payPeriod->headno,
                 'new' => $request->headno,
                 'action' => 'Update pay period headcounts for pay date "'.$request->paydate.'".'
             ]
@@ -199,9 +198,7 @@ class PayPeriodController extends Controller
             }
         }
 
-        $updated = DB::table('payroll_period')
-            ->where('id', $request->id)
-            ->update([
+        $updated = $payPeriod->update([
                 'period' => $request->period,
                 'period_start' => $request->startdate,
                 'period_end' => $request->enddate,
@@ -215,79 +212,123 @@ class PayPeriodController extends Controller
                 'headno' => $request->headno
             ]);
 
-        if ($updated) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Payroll period updated successfully.'
-            ]);
-        } else {
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to update payroll period. Please try again.'
-            ]);
-        }
+        return response()->json([
+            'success' => $updated ? true : false,
+            'message' => $updated
+                ? 'Payroll period updated successfully.'
+                : 'Failed to update payroll period. Please try again.'
+        ]);
     }
 
-    public function delete(Request $request) {
-        $deleted = DB::table('payroll_period')->where('id', $request->id)->delete();
+    public function destroy(PayPeriod $payPeriod) {
+        $deleted = $payPeriod->delete();
+
+        if (!$deleted) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to delete payroll period. Please try again.'
+            ]);
+        }
 
         GlobalController::insertTransLog('Payroll Access',
-            'The Payroll Period with Pay Date of "' . $request->paydate . '" Deleted.',
+            'The Payroll Period with Pay Date of "' . $payPeriod->paydate . '" Deleted.',
             '', '', $this->createdBy, $this->ipAddress
         );
 
-        if ($deleted) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Payroll period deleted successfully.',
-            ]);
-        }
-
         return response()->json([
-            'success' => false,
-            'message' => 'Payroll period not found or could not be deleted.',
+            'success' => true,
+            'message' => 'Payroll period deleted successfully.'
         ]);
     }
 
     public function uploadPayPeriod(Request $request) {
-        $file = $request->file('file');
-        $import = new PayPeriodImport();
-    
-        try {
-            Excel::import($import, $file);
+        $existingPeriodStart = PayPeriod::pluck('period_start')->toArray();
+        $existingPeriodEnd = PayPeriod::pluck('period_end')->toArray();
+        $existingPayDate = PayPeriod::pluck('paydate')->toArray();
 
-            if ($import->hasDuplicates()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Some entries already exist. No data was inserted.',
-                    'duplicates' => $import->getDuplicateEntries(),
+        $import = new GenericImport(function ($rows, $importInstance) use ($existingPeriodStart, $existingPeriodEnd, $existingPayDate) {
+            $incoming = [];
+
+            foreach ($rows as $index => $row) {
+                $rowNumber = $index + 2;
+                $periodStart = $this->parseDate($row, 'period_start');
+                $periodEnd = $this->parseDate($row, 'period_end');
+                $payDate = $this->parseDate($row, 'paydate');
+
+                if (empty($period) && empty($periodStart) && empty($periodEnd) && empty($payDate)) continue;
+
+                foreach ($incoming as $existingRow) {
+                    if ($existingRow['period_start'] === $periodStart || $existingRow['period_end'] === $periodEnd || $existingRow['paydate'] === $payDate) {
+                        $importInstance->addDuplicate($rowNumber, $row->toArray(), "Duplicate in uploaded file");
+                        continue 2;
+                    }
+                }
+
+                if (in_array($periodStart, $existingPeriodStart)) {
+                    $importInstance->addDuplicate($rowNumber, $row->toArray(), "Duplicate cut-off start found");
+                    continue;
+                }
+                if (in_array($periodEnd, $existingPeriodEnd)) {
+                    $importInstance->addDuplicate($rowNumber, $row->toArray(), "Duplicate cut-off end found");
+                    continue;
+                }
+                if (in_array($payDate, $existingPayDate)) {
+                    $importInstance->addDuplicate($rowNumber, $row->toArray(), "Duplicate pay date found");
+                    continue;
+                }
+
+                $incoming[] = ['period_start' => $periodStart, 'period_end' => $periodEnd, 'paydate' => $payDate];
+
+                $importInstance->addValidRow([
+                    'period' => data_get($row, 'period', null),
+                    'period_start' => $periodStart,
+                    'period_end' => $periodEnd,
+                    'paydate' => $payDate,
+                    'month_end' => $this->parseDate($row, 'month_end'),
+                    'year_end' => data_get($row, 'year_end', null),
+                    'hascontri' => data_get($row, 'contribution', null),
+                    'period_type' => data_get($row, 'period_type', null),
+                    'daysno' => data_get($row, 'no_of_days', null),
+                    'headno' => data_get($row, 'no_of_days', null),
+                    'grace_hour' => $this->parseDateTime($row, 'grace_period'),
                 ]);
             }
+        });
 
-            $validRows = $import->getValidRows();
+        Excel::import($import, $request->file('file'));
 
-            if (!empty($validRows)) {
-                PayPeriod::insert($validRows);
-
-                foreach ($validRows as $row) {
-                    GlobalController::insertTransLog(
-                        'Payroll Access',
-                        'The Payroll Period with Pay Date of "' . $row['paydate'] . '" with cut-off period from "' . $row['period_start'] . '" to "' . $row['period_end'] . '" was added using file uploader.',
-                        '', 'Pay Date: "'. $row['paydate'] .'", Cutoff Start: "'.$row['period_start'].'", Cutoff End: "'.$row['period_end'].'", Month End: "'.$row['month_end'].'"',
-                        $this->createdBy, $this->ipAddress
-                    );
-                }
-            }
-    
-            return response()->json([
-                'success' => true,
-                'message' => 'Payroll period uploaded successfully.',
-            ]);
-        } catch (\Exception $e) {
+        if ($import->hasDuplicates()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Error uploading file. ' . $e->getMessage(),
+                'duplicates' => $import->getDuplicateEntries(),
             ]);
         }
+
+        PayPeriod::insert($import->getValidRows());
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Payroll Periods Imported']
+        );
+    }
+
+    private function parseDate($row, $key, $format = 'Y-m-d') {
+        $value = data_get($row, $key, null);
+        return is_numeric($value) ? Date::excelToDateTimeObject($value)->format($format) : trim($value);
+    }
+
+    private function parseDateTime($row, $key, $format = 'Y-m-d H:i:s') {
+        $value = data_get($row, $key, null);
+    
+        if (is_null($value) || trim($value) === '') {
+            return null;
+        }
+    
+        if (is_numeric($value)) {
+            return Date::excelToDateTimeObject($value)->format($format);
+        }
+    
+        $timestamp = strtotime(trim($value));
+        return $timestamp ? date($format, $timestamp) : null;
     }
 }

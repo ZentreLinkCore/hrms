@@ -81,7 +81,7 @@ class BankSetupController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => $validator->errors()
-            ], 422);
+            ]);
         }
 
         $newBankSetup = BankSetup::create([
@@ -108,31 +108,29 @@ class BankSetupController extends Controller
         ], 201);
     }
 
-    public function update(Request $request) {
-        $validator = $this->validateBankList($request, $request->id);
+    public function update(Request $request, BankSetup $bankList) {
+        $validator = $this->validateBankList($request, $bankList->id);
 
         if ($validator->fails()) {
             return response()->json([
                 'success' => false,
                 'message' => $validator->errors()
-            ], 422);
+            ]);
         }
-
-        $currentData = DB::table('banklist')->where('id', $request->id)->first();
 
         $fieldsToCheck = [
             'acronym' => [
-                'current' => $currentData->acronym,
+                'current' => $bankList->acronym,
                 'new' => $request->acronym,
                 'action' => 'Acronym for "' . $request->bank . '" Bank Updated.'
             ],
             'bank' => [
-                'current' => $currentData->bank,
+                'current' => $bankList->bank,
                 'new' => $request->bank,
                 'action' => 'Description of "' . $request->bank . '" Bank Updated.'
             ],
             'status' => [
-                'current' => $currentData->status == 1 ? 'Active' : 'Disable',
+                'current' => $bankList->status == 1 ? 'Active' : 'Disable',
                 'new' => $request->status == 1 ? 'Active' : 'Disable',
                 'action' => 'Status of "' . $request->bank . '" Bank Updated.'
             ]
@@ -151,47 +149,40 @@ class BankSetupController extends Controller
             }
         }
 
-        $updated = DB::table('banklist')
-            ->where('id', $request->id)
-            ->update([
-                'acronym' => $request->acronym,
-                'bank' => $request->bank,
-                'status' => $request->status,
-                'updated_at' => now()
-            ]);
+        $updated = $bankList->update([
+            'acronym' => $request->acronym,
+            'bank' => $request->bank,
+            'status' => $request->status,
+            'updated_at' => now()
+        ]);
 
-        if ($updated) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Bank list updated successfully.'
-            ]);
-        } else {
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to update bank list. Please try again.'
-            ], 500);
-        }
+        return response()->json([
+            'success' => $updated ? true : false,
+            'message' => $updated
+                ? 'Bank updated successfully.'
+                : 'Failed to update bank. Please try again.'
+        ]);
     }
 
-    public function delete(Request $request) {
-        $deleted = DB::table('banklist')->where('id', $request->id)->delete();
+    public function destroy(BankSetup $bankList) {
+        $deleted = $bankList->delete();
+
+        if (!$deleted) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to delete Bank. Please try again.'
+            ]);
+        }
 
         GlobalController::insertTransLog('Payroll Access',
-            'The Bank "' . $request->bank . '" Deleted.',
+            'The Bank "' . $bankList->bank . '" Deleted.',
             '', '', $this->createdBy, $this->ipAddress
         );
 
-        if ($deleted) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Bank list deleted successfully.',
-            ]);
-        }
-
         return response()->json([
-            'success' => false,
-            'message' => 'Bank list not found or could not be deleted.',
-        ], 404);
+            'success' => true,
+            'message' => 'Bank deleted successfully.'
+        ]);
     }
 
     public function uploadBankList(Request $request) {

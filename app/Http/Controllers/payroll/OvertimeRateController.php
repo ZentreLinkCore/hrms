@@ -136,7 +136,7 @@ class OvertimeRateController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => $validator->errors()
-            ], 422);
+            ]);
         }
 
         $currentCoaDesc = ChartOfAccount::find($overtimeRate->coaids)?->desc;
@@ -289,7 +289,7 @@ class OvertimeRateController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Overtime Rates imported']
+            'message' => 'Overtime Rates Imported']
         );
     }
 }

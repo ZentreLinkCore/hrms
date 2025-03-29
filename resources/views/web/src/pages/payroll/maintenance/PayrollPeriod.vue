@@ -545,6 +545,10 @@
                         <td colspan="2">CONTRIBUTION</td>
                     </tr>
                     <tr>
+                        <td>ID</td>
+                        <td>Name</td>
+                    </tr>
+                    <tr>
                         <td>1</td>
                         <td>No Contrbution</td>
                     </tr>
@@ -553,6 +557,10 @@
                         <td>Has Contrbution</td>
                     </tr>
                     <tr></tr>
+                    <tr>
+                        <td>ID</td>
+                        <td>Name</td>
+                    </tr>
                     <tr>
                         <td colspan="2">PERIOD TYPE</td>
                     </tr>
@@ -567,6 +575,11 @@
                     <tr>
                         <td>3</td>
                         <td>Monthly</td>
+                    </tr>
+                    <tr></tr>
+                    <tr></tr>
+                    <tr>
+                        <td>Instruction: Please use ID upon entry from "CONTRIBUTION" and "PERIOD TYPE" field from `Pay Period Temp` sheet.</td>
                     </tr>
                 </tbody>
             </table>
@@ -1072,31 +1085,33 @@ const handleAddPayPeriod = async () => {
         return;
     }
 
-    try {
-        const { data } = await axios.post("api/payroll/addPayPeriod", add.value);
-        if (data.success) {
-            add.value = { 
-                            period : '',
-                            startdate : '',
-                            enddate : '',
-                            paydate : '',
-                            monthend : '',
-                            yearend : '',
-                            hascontri : '',
-                            period_type : '',
-                            grace_hour : '',
-                            daysno : '',
-                            headno : '',
-                        };
-            await getPayrollPeriod();
-            $("#addPayPeriod").modal("hide");
-            
-            showAlert('success', 'Success!', data.message);
-        } else {
-            showAlert('error', 'Error!', data.message);
+    const { data } = await axios.post("api/payroll/payPeriod", add.value);
+    if (data.success) {
+        add.value = { 
+                        period : '',
+                        startdate : '',
+                        enddate : '',
+                        paydate : '',
+                        monthend : '',
+                        yearend : '',
+                        hascontri : '',
+                        period_type : '',
+                        grace_hour : '',
+                        daysno : '',
+                        headno : '',
+                    };
+        await getPayrollPeriod();
+        $("#addPayPeriod").modal("hide");
+        
+        showAlert('success', 'Success!', data.message);
+    } else {
+        if (data.message.startdate){
+            showAlert('error', 'Error!', 'Start date already exist');
+        }else if(data.message.enddate){
+            showAlert('error', 'Error!', 'End date already exist.');
+        }else{
+            showAlert('error', 'Error!', 'Pay date already exist.');
         }
-    } catch (error) {
-        showAlert('error', error.response ? 'Error' : 'Duplicate Entry', error.response?.data?.message || 'Please check if the cutoff start, cutoff end or pay date are already exist.');
     }
 };
 
@@ -1140,46 +1155,51 @@ const editPayPeriod = (pperiod) => {
 };
 
 const savePayrollPeriod = async () => {
-    try {
-        const response = await axios.post('/api/payroll/updatePayPeriod', {
-            id: edit.value.id,
-            period: edit.value.period,
-            startdate: edit.value.startdate,
-            enddate: edit.value.enddate,
-            paydate: edit.value.paydate,
-            month_end: edit.value.month_end,
-            year_end: edit.value.year_end,
-            hascontri: edit.value.hascontri,
-            period_type: edit.value.period_type,
-            grace_hour: edit.value.grace_hour,
-            daysno: edit.value.daysno,
-            headno: edit.value.headno
-        });
-
-        if (response.data.success) {
-            edit.value = {
-                id: '',
-                period: '',
-                startdate: '',
-                enddate: '',
-                paydate: '',
-                month_end: '',
-                year_end: '',
-                hascontri: '',
-                period_type: '',
-                grace_hour: '',
-                daysno: '',
-                headno: ''
-            };
-            await getPayrollPeriod();
-            $('#editPayPeriod').modal('hide');
-            showAlert('success', 'Success', response.data.message);
-        } else {
-            showAlert('error', 'Error', response.data.message);
+    const response = await axios.put(`/api/payroll/payPeriod/${edit.value.id}`, {
+        id: edit.value.id,
+        period: edit.value.period,
+        startdate: edit.value.startdate,
+        enddate: edit.value.enddate,
+        paydate: edit.value.paydate,
+        month_end: edit.value.month_end,
+        year_end: edit.value.year_end,
+        hascontri: edit.value.hascontri,
+        period_type: edit.value.period_type,
+        grace_hour: edit.value.grace_hour,
+        daysno: edit.value.daysno,
+        headno: edit.value.headno
+    }, {
+        headers: {
+            'Content-Type': 'application/json'
         }
-    } catch (error) {
-        console.error('Error updating payroll period:', error);
-        showAlert('error', 'Error', 'Please check if the start date, end date or pay date are already exist.');
+    });
+
+    if (response.data.success) {
+        edit.value = {
+            id: '',
+            period: '',
+            startdate: '',
+            enddate: '',
+            paydate: '',
+            month_end: '',
+            year_end: '',
+            hascontri: '',
+            period_type: '',
+            grace_hour: '',
+            daysno: '',
+            headno: ''
+        };
+        await getPayrollPeriod();
+        $('#editPayPeriod').modal('hide');
+        showAlert('success', 'Success', response.data.message);
+    } else {
+        if (response.data.message.startdate){
+            showAlert('error', 'Error!', 'Start date already exist');
+        }else if(response.data.message.enddate){
+            showAlert('error', 'Error!', 'End date already exist.');
+        }else{
+            showAlert('error', 'Error!', 'Pay date already exist.');
+        }
     }
 };
 
@@ -1214,10 +1234,7 @@ const deletePayPeriod = async (pperiod) => {
 
     if (confirmDelete.isConfirmed) {
         try {
-            const response = await axios.post('/api/payroll/deletePayPeriod', {
-                id: pperiod.id,
-                paydate: pperiod.paydate
-            });
+            const response = await axios.delete(`/api/payroll/payPeriod/${pperiod.id}`);
 
             if (response.data.success) {
                 await getPayrollPeriod();

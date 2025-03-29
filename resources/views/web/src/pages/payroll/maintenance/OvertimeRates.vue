@@ -407,7 +407,7 @@
                     <tr></tr>
                     <tr></tr>
                     <tr>
-                        <td>Instructions: Please use ID upon entry from "CHART OF ACCOUNT" field from OT Rate Temp sheet.</td>
+                        <td>Instruction: Please use ID upon entry from "CHART OF ACCOUNT" field from `OT Rate Temp` sheet.</td>
                     </tr>
                 </tbody>
             </table>
@@ -833,9 +833,9 @@ const handleAddOvertimeRate = async () => {
         showAlert('success', 'Success!', data.message);
     } else {
         if (data.message.code){
-            showAlert('error', 'Error!', 'The code already exist');
+            showAlert('error', 'Error!', 'Code already exist');
         }else{
-            showAlert('error', 'Error!', 'The description already exist.');
+            showAlert('error', 'Error!', 'Description already exist.');
         }
     }
 };
@@ -884,40 +884,39 @@ const cancelEdit = () => {
 };
 
 const saveOvertimeRate = async () => {
-    try {
-        const response = await axios.put(`/api/payroll/overtimeRate/${edit.value.id}`, {
-            id: edit.value.id,
-            code: edit.value.code,
-            desc: edit.value.desc,
-            rate: edit.value.rate,
-            coadesc: edit.value.coadesc,
-            tclass: edit.value.tclass,
-            status: edit.value.status,
-        }, {
-            headers: {
-                'Content-Type': 'application/json'
-            }
-        });
-
-        if (response.data.success) {
-            edit.value = {
-                id : '',
-                code : '',
-                desc : '',
-                rate : '',
-                coadesc : '',
-                tclass : '',
-                status : ''
-            };
-            await getOvertimeRate();
-            $('#editOvertimeRate').modal('hide');
-            showAlert('success', 'Success', response.data.message);
-        } else {
-            showAlert('error', 'Error', response.data.message);
+    const response = await axios.put(`/api/payroll/overtimeRate/${edit.value.id}`, {
+        id: edit.value.id,
+        code: edit.value.code,
+        desc: edit.value.desc,
+        rate: edit.value.rate,
+        coadesc: edit.value.coadesc,
+        tclass: edit.value.tclass,
+        status: edit.value.status,
+    }, {
+        headers: {
+            'Content-Type': 'application/json'
         }
-    } catch (error) {
-        console.error('Error updating overtime rate:', error);
-        showAlert('error', 'Error', 'Please check if the code or description already exist.');
+    });
+
+    if (response.data.success) {
+        edit.value = {
+            id : '',
+            code : '',
+            desc : '',
+            rate : '',
+            coadesc : '',
+            tclass : '',
+            status : ''
+        };
+        await getOvertimeRate();
+        $('#editOvertimeRate').modal('hide');
+        showAlert('success', 'Success', response.data.message);
+    } else {
+        if (response.data.message.code){
+            showAlert('error', 'Error!', 'Code already exist');
+        }else{
+            showAlert('error', 'Error!', 'Description already exist.');
+        }
     }
 };
 

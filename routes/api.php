@@ -199,24 +199,15 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/deleteLoanType', [LoanTypeController::class, 'delete']); // Delete
 
         // bank list
-        Route::get('/bankList', [BankSetupController::class, 'index']);
-        Route::post('/addBankList', [BankSetupController::class, 'store']); // Add
-        Route::post('/updateBankList', [BankSetupController::class, 'update']); // Update
-        Route::post('/deleteBankList', [BankSetupController::class, 'delete']); // Delete
+        Route::apiResource('bankList', BankSetupController::class);
         Route::post('/uploadBankList', [BankSetupController::class, 'uploadBankList']); // Uploader
 
         // pay group
-        Route::get('/payGroup', [PayGroupController::class, 'index']);
-        Route::post('/addPayGroup', [PayGroupController::class, 'store']); // Add
-        Route::post('/updatePayGroup', [PayGroupController::class, 'update']); // Update
-        Route::post('/deletePayGroup', [PayGroupController::class, 'delete']); // Delete
+        Route::apiResource('payGroup', PayGroupController::class);
         Route::post('/uploadPayGroup', [PayGroupController::class, 'uploadPayGroup']); // Uploader
 
-        // pay group
-        Route::get('/payPeriod', [PayPeriodController::class, 'index']);
-        Route::post('/addPayPeriod', [PayPeriodController::class, 'store']); // Add
-        Route::post('/updatePayPeriod', [PayPeriodController::class, 'update']); // Update
-        Route::post('/deletePayPeriod', [PayPeriodController::class, 'delete']); // Delete
+        // pay period
+        Route::apiResource('payPeriod', PayPeriodController::class);
         Route::post('/uploadPayPeriod', [PayPeriodController::class, 'uploadPayPeriod']); // Uploader
 
         // overtime rates

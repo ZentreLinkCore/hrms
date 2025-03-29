@@ -631,12 +631,15 @@ const handleAddBankList = async () => {
     const fields = ['acronym', 'bank'];
     errors.value = Object.fromEntries(fields.map(f => [f, '']));
 
-    const valid = fields.every(field => {
+    const requiredFields = ['acronym', 'bank'];
+
+    const valid = requiredFields.every(field => {
         if (!add.value[field]) {
             if (field === 'acronym') errors.value[field] = 'Acronym is required.';
             if (field === 'bank') errors.value[field] = 'Bank Description is required.';
+            return false;
         }
-        return !!add.value[field];
+        return true;
     });
 
     if (!valid) {
@@ -644,30 +647,22 @@ const handleAddBankList = async () => {
         return;
     }
 
-    try {
-        const { data } = await axios.post("api/payroll/addBankList", add.value);
-        if (data.success) {
-            add.value = { acronym: '',
-                            bank: '',
-                        };
-            await getBankList();
-            $("#addBankList").modal("hide");
-            showAlert('success', 'Success!', data.message);
-        } else {
-            showAlert('error', 'Error!', data.message);
-        }
-    } catch (error) {
-        if (error.response?.status === 422) {
-            errors.value = Object.assign({}, error.response.data.errors); 
-
-            const errorMessages = Object.values(errors.value).flat().join('\n');
-            showAlert('error', 'Validation Error', errorMessages);
-        } else {
-            showAlert('error', error.response ? 'Server Error' : 'Network Error', error.response?.data?.message || 'An error occurred while adding the bank list. Please try again.');
+    const { data } = await axios.post("api/payroll/bankList", add.value);
+    if (data.success) {
+        add.value = { acronym: '',
+                        bank: '',
+                    };
+        await getBankList();
+        $("#addBankList").modal("hide");
+        showAlert('success', 'Success!', data.message);
+    } else {
+        if (data.message.acronym){
+            showAlert('error', 'Error!', 'Acronym already exist');
+        }else{
+            showAlert('error', 'Error!', 'Bank already exist.');
         }
     }
 };
-
 
 async function handleReset() {
     filter.value.acronym = '';
@@ -708,30 +703,35 @@ const cancelEdit = () => {
 };
 
 const saveBankSetup = async () => {
-    try {
-        const response = await axios.post('/api/payroll/updateBankList', {
-            id: edit.value.id,
-            acronym: edit.value.acronym,
-            bank: edit.value.bank,
-            status: edit.value.status
-        });
-
-        if (response.data.success) {
-            edit.value = {
-                id: '',
-                acronym: '',
-                bank: '',
-                status: ''
-            };
-            await getBankList();
-            $('#editBankSetup').modal('hide');
-            showAlert('success', 'Success', response.data.message);
-        } else {
-            showAlert('error', 'Error', response.data.message);
+    const response = await axios.put(`/api/payroll/bankList/${edit.value.id}`, {
+        id: edit.value.id,
+        acronym: edit.value.acronym,
+        bank: edit.value.bank,
+        status: edit.value.status
+    }, {
+        headers: {
+            'Content-Type': 'application/json'
         }
-    } catch (error) {
-        console.error('Error updating bank list:', error);
-        showAlert('error', 'Error', 'An error occurred while updating the bank list.');
+    });
+
+    console.log(response.data);
+
+    if (response.data.success) {
+        edit.value = {
+            id: '',
+            acronym: '',
+            bank: '',
+            status: ''
+        };
+        await getBankList();
+        $('#editBankSetup').modal('hide');
+        showAlert('success', 'Success', response.data.message);
+    } else {
+        if (response.data.message.acronym){
+            showAlert('error', 'Error!', 'Acronym already exist');
+        }else{
+            showAlert('error', 'Error!', 'Bank already exist.');
+        }
     }
 };
 
@@ -766,10 +766,7 @@ const deleteBankList = async (blist) => {
 
     if (confirmDelete.isConfirmed) {
         try {
-            const response = await axios.post('/api/payroll/deleteBankList', {
-                id: blist.id,
-                bank: blist.bank
-            });
+            const response = await axios.delete(`/api/payroll/bankList/${blist.id}`);
 
             if (response.data.success) {
                 await getBankList();
