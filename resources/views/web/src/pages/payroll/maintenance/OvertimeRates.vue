@@ -407,7 +407,7 @@
                     <tr></tr>
                     <tr></tr>
                     <tr>
-                        <td>Instructions: Please use ID upon entry from "CHART OF ACCOUNT" field from OT Rate Temp sheet.</td>
+                        <td>Instruction: Please use ID upon entry from "CHART OF ACCOUNT" field from `OT Rate Temp` sheet.</td>
                     </tr>
                 </tbody>
             </table>
@@ -685,9 +685,9 @@ const handleUploadError = async (responseData) => {
     let errorMessage = responseData.message;
 
     let showError = await Swal.fire({
-        title: "Upload Failed",
+        title: "Duplicate Entries",
         text: errorMessage,
-        icon: "error",
+        icon: "warning",
         showCancelButton: true,
         confirmButtonColor: "#3085d6",
         cancelButtonColor: "#d33",
@@ -719,8 +719,8 @@ const handleUploadError = async (responseData) => {
             duplicateMessage += `
                 <tr>
                     <td>${row.row}</td>
-                    <td>${row.code}</td>
-                    <td>${row.desc}</td>
+                    <td>${row.data.code}</td>
+                    <td>${row.data.description}</td>
                     <td>${row.error}</td>
                 </tr>`;
         });
@@ -819,7 +819,7 @@ const handleAddOvertimeRate = async () => {
         return;
     }
 
-    const { data } = await axios.post("api/payroll/addOvertimeRate", add.value);
+    const { data } = await axios.post("/api/payroll/overtimeRate", add.value);
     if (data.success) {
         add.value = { code: '',
                         rate: '',
@@ -833,13 +833,12 @@ const handleAddOvertimeRate = async () => {
         showAlert('success', 'Success!', data.message);
     } else {
         if (data.message.code){
-            showAlert('error', 'Error!', 'The code already exist');
+            showAlert('error', 'Error!', 'Code already exist');
         }else{
-            showAlert('error', 'Error!', 'The description already exist.');
+            showAlert('error', 'Error!', 'Description already exist.');
         }
     }
 };
-
 
 async function handleReset() {
     filter.value.otdesc = '';
@@ -885,36 +884,39 @@ const cancelEdit = () => {
 };
 
 const saveOvertimeRate = async () => {
-    try {
-        const response = await axios.post('/api/payroll/updateOvertimeRate', {
-            id: edit.value.id,
-            code: edit.value.code,
-            desc: edit.value.desc,
-            rate: edit.value.rate,
-            coadesc: edit.value.coadesc,
-            tclass: edit.value.tclass,
-            status: edit.value.status,
-        });
-
-        if (response.data.success) {
-            edit.value = {
-                id : '',
-                code : '',
-                desc : '',
-                rate : '',
-                coadesc : '',
-                tclass : '',
-                status : ''
-            };
-            await getOvertimeRate();
-            $('#editOvertimeRate').modal('hide');
-            showAlert('success', 'Success', response.data.message);
-        } else {
-            showAlert('error', 'Error', response.data.message);
+    const response = await axios.put(`/api/payroll/overtimeRate/${edit.value.id}`, {
+        id: edit.value.id,
+        code: edit.value.code,
+        desc: edit.value.desc,
+        rate: edit.value.rate,
+        coadesc: edit.value.coadesc,
+        tclass: edit.value.tclass,
+        status: edit.value.status,
+    }, {
+        headers: {
+            'Content-Type': 'application/json'
         }
-    } catch (error) {
-        console.error('Error updating overtime rate:', error);
-        showAlert('error', 'Error', 'Please check if the code or description already exist.');
+    });
+
+    if (response.data.success) {
+        edit.value = {
+            id : '',
+            code : '',
+            desc : '',
+            rate : '',
+            coadesc : '',
+            tclass : '',
+            status : ''
+        };
+        await getOvertimeRate();
+        $('#editOvertimeRate').modal('hide');
+        showAlert('success', 'Success', response.data.message);
+    } else {
+        if (response.data.message.code){
+            showAlert('error', 'Error!', 'Code already exist');
+        }else{
+            showAlert('error', 'Error!', 'Description already exist.');
+        }
     }
 };
 
@@ -949,10 +951,7 @@ const deleteOvertimeRate = async (otrate) => {
 
     if (confirmDelete.isConfirmed) {
         try {
-            const response = await axios.post('/api/payroll/deleteOvertimeRate', {
-                id: otrate.id,
-                desc: otrate.desc
-            });
+            const response = await axios.delete(`/api/payroll/overtimeRate/${otrate.id}`);
 
             if (response.data.success) {
                 await getOvertimeRate();

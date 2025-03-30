@@ -4,7 +4,7 @@ namespace App\Http\Controllers\payroll;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\global\GlobalController;
-use App\Imports\PayGroupImport;
+use App\Imports\GenericImport;
 use App\Models\PayGroup;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -108,36 +108,34 @@ class PayGroupController extends Controller
         ], 201);
     }
 
-    public function update(Request $request) {
-        $validator = $this->validatePayGroup($request, $request->id);
+    public function update(Request $request, PayGroup $payGroup) {
+        $validator = $this->validatePayGroup($request, $payGroup->id);
 
         if ($validator->fails()) {
             return response()->json([
                 'success' => false,
                 'message' => $validator->errors()
-            ], 422);
+            ]);
         }
-
-        $currentData = DB::table('paygroup')->where('id', $request->id)->first();
 
         $fieldsToCheck = [
             'code' => [
-                'current' => $currentData->code,
+                'current' => $payGroup->code,
                 'new' => $request->code,
                 'action' => 'Code for "' . $request->group . '" Pay Group Updated.'
             ],
             'group' => [
-                'current' => $currentData->group,
+                'current' => $payGroup->group,
                 'new' => $request->group,
                 'action' => 'Description of "' . $request->group . '" Pay Group Updated.'
             ],
             'period' => [
-                'current' => $currentData->period,
+                'current' => $payGroup->period,
                 'new' => $request->period,
                 'action' => 'Processing Period of "' . $request->group . '" Pay Group Updated.'
             ],
             'status' => [
-                'current' => $currentData->flags == 1 ? 'Active' : 'Disable',
+                'current' => $payGroup->flags == 1 ? 'Active' : 'Disable',
                 'new' => $request->status == 1 ? 'Active' : 'Disable',
                 'action' => 'Status of "' . $request->group . '" Pay Group Updated.'
             ]
@@ -156,87 +154,99 @@ class PayGroupController extends Controller
             }
         }
 
-        $updated = DB::table('paygroup')
-            ->where('id', $request->id)
-            ->update([
+        $updated = $payGroup->update([
                 'code' => $request->code,
                 'group' => $request->group,
                 'flags' => $request->status,
                 'updated_at' => now()
             ]);
 
-        if ($updated) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Pay group updated successfully.'
-            ]);
-        } else {
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to update pay group. Please try again.'
-            ]);
-        }
+        return response()->json([
+            'success' => $updated ? true : false,
+            'message' => $updated
+                        ? 'Pay group updated successfully.'
+                        : 'Failed to update pay group. Please try again.'
+        ]);
     }
 
-    public function delete(Request $request) {
-        $deleted = DB::table('paygroup')->where('id', $request->id)->delete();
+    public function destroy(PayGroup $payGroup) {
+        $deleted = $payGroup->delete();
+
+        if (!$deleted) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to delete Pay Group. Please try again.'
+            ]);
+        }
 
         GlobalController::insertTransLog('Payroll Access',
-            'The Pay Group "' . $request->group . '" Deleted.',
+            'The Pay Group "' . $payGroup->group . '" Deleted.',
             '', '', $this->createdBy, $this->ipAddress
         );
 
-        if ($deleted) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Pay group deleted successfully.',
-            ]);
-        }
-
         return response()->json([
-            'success' => false,
-            'message' => 'Pay group not found or could not be deleted.',
+            'success' => true,
+            'message' => 'Pay Group deleted successfully.'
         ]);
     }
 
     public function uploadPayGroup(Request $request) {
-        $file = $request->file('file');
-        $import = new PayGroupImport();
+        $existingCode = PayGroup::pluck('code')->toArray();
+        $existingGroups = PayGroup::pluck('group')->toArray();
     
-        try {
-            Excel::import($import, $file);
+        $import = new GenericImport(function ($rows, $importInstance) use ($existingCode, $existingGroups) {
+            $incoming = [];
 
-            if ($import->hasDuplicates()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Some entries already exist. No data was inserted.',
-                    'duplicates' => $import->getDuplicateEntries(),
+            foreach($rows as $index => $row) {
+                $rowNumber = $index + 2;
+                $code = data_get($row, 'code');
+                $payGroup = data_get($row, 'pay_group');
+
+                if (empty($code) && empty($payGroup)) continue;
+
+                foreach ($incoming as $existingRow) {
+                    if ($existingRow['code'] === $code || $existingRow['pay_group'] === $payGroup) {
+                        $importInstance->addDuplicate($rowNumber, $row->toArray(), "Duplicate in uploaded file");
+                        continue 2;
+                    }
+                }
+
+                if (in_array($code, $existingCode)) {
+                    $importInstance->addDuplicate($rowNumber, $row->toArray(), "Duplicate code found");
+                    continue;
+                }
+                if (in_array($payGroup, $existingGroups)) {
+                    $importInstance->addDuplicate($rowNumber, $row->toArray(), "Duplicate pay group found");
+                    continue;
+                }
+
+                $incoming[] = ['code' => $code, 'pay_group' => $payGroup];
+
+                $importInstance->addValidRow([
+                    'code' => $code,
+                    'group' => $payGroup,
+                    'period' => data_get($row, 'processing_type'),
+                    'flags' => 1,
+                    'created_at' => now(),
+                    'updated_at' => now(),
                 ]);
             }
+        });
 
-            $validRows = $import->getValidRows();
+        Excel::import($import, $request->file('file'));
 
-            if (!empty($validRows)) {
-                PayGroup::insert($validRows);
-
-                foreach ($validRows as $row) {
-                    GlobalController::insertTransLog(
-                        'Payroll Access',
-                        'The Pay Group "' . $row['group'] . '" was added with code "' . $row['code'] . '" using file uploader.',
-                        '', '', $this->createdBy, $this->ipAddress
-                    );
-                }
-            }
-    
-            return response()->json([
-                'success' => true,
-                'message' => 'Pay group uploaded successfully.',
-            ]);
-        } catch (\Exception $e) {
+        if ($import->hasDuplicates()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Error uploading file. ' . $e->getMessage(),
+                'duplicates' => $import->getDuplicateEntries(),
             ]);
         }
+
+        PayGroup::insert($import->getValidRows());
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Pay Group Imported']
+        );
     }
 }

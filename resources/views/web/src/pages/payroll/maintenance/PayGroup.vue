@@ -365,9 +365,9 @@
                         <div v-else-if="fileType === 'pdf'">
                             <iframe :src="filePreview" width="100%" height="500px"></iframe>
                         </div>
-                        <div v-else-if="fileType === 'csv'">
-                            <table class="table table-bordered">
-                                <thead>
+                        <div v-else-if="fileType === 'csv'" style="max-height: 500px; overflow-y: auto;">
+                            <table class="table table-bordered" style="border-collapse: collapse;">
+                                <thead style="position: sticky; top: 0; background: #1a1a2e; z-index: 10;">
                                     <tr>
                                         <th v-for="(header, index) in csvHeaders" :key="index">{{ header }}</th>
                                     </tr>
@@ -538,84 +538,122 @@ const previewFile = async () => {
     previewModal.show();
 };
 
+const expectedHeaders = ["CODE", "PAY GROUP", "PROCESSING TYPE"];
+
 const uploadFile = async () => {
-  if (!fileInput.value.files.length) {
-    showAlert("error", "No File Selected", "Please select a file before uploading.");
-    return;
-  }
+    if (!fileInput.value.files.length) {
+        showAlert("error", "No File Selected", "Please select a file before uploading.");
+        return;
+    }
 
-  const formData = new FormData();
-  formData.append("file", fileInput.value.files[0]);
+    const file = fileInput.value.files[0];
+    const fileExtension = file.name.split(".").pop().toLowerCase();
 
-    const response = await axios.post("/api/payroll/uploadPayGroup", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-    });
+    if (!["csv", "xls", "xlsx"].includes(fileExtension)) {
+        showAlert("error", "Invalid File Type", "Please upload a valid Excel or CSV file.");
+        return;
+    }
 
-    if (response.data.success) {
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+        const data = new Uint8Array(e.target.result);
+        const workbook = XLSX.read(data, { type: "array" });
+        const sheetName = workbook.SheetNames[0];
+        const sheet = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1 });
+
+        if (!sheet.length) {
+            showAlert("error", "Invalid File", "The selected file is empty.");
+            return;
+        }
+
+        const uploadedHeaders = sheet[0].map(header => header.trim().toUpperCase());
+
+        if (!validateHeaders(uploadedHeaders, expectedHeaders)) {
+            showAlert("error", "Invalid File Format", "The uploaded file does not match the required template.");
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        const response = await axios.post("/api/payroll/uploadPayGroup", formData, {
+            headers: { "Content-Type": "multipart/form-data" },
+        });
+
+        if (response.data.success) {
             showAlert("success", "Upload Successful", response.data.message);
             isFileSelected.value = false;
             $(".dropify").data("dropify").clearElement();
-
             $("#uploadPayGroup").modal("hide");
-
             await getPayGroup();
-    } else {
-        let errorMessage = response.data.message;
+        } else {
+            await handleUploadError(response.data);
+        }
+    };
+    reader.readAsArrayBuffer(file);
+};
 
-            let showError = await Swal.fire({
-                title: "Upload Failed",
-                text: errorMessage,
-                icon: "error",
-                showCancelButton: true,
-                confirmButtonColor: "#3085d6",
-                cancelButtonColor: "#d33",
-                confirmButtonText: "Show Error",
-                cancelButtonText: "OK",
-                reverseButtons: true,
-                didOpen: () => {
-                    $(".swal2-popup").draggable({
-                        handle: ".swal2-title",
-                        containment: "body",
-                    });
-                },
+const validateHeaders = (uploaded, expected) => {
+    return expected.every(header => uploaded.includes(header));
+};
+
+const handleUploadError = async (responseData) => {
+    let errorMessage = responseData.message;
+
+    let showError = await Swal.fire({
+        title: "Duplicate Entries",
+        text: errorMessage,
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Show Error",
+        cancelButtonText: "OK",
+        reverseButtons: true,
+        didOpen: () => {
+            $(".swal2-popup").draggable({
+                handle: ".swal2-title",
+                containment: "body",
             });
+        },
+    });
 
-            if (showError.isConfirmed && response.data.duplicates && response.data.duplicates.length > 0) {
-                let duplicateMessage = `<table class="table table-bordered">
-                    <thead>
-                        <tr>
-                            <th>Row</th>
-                            <th>Code</th>
-                            <th>Pay Group</th>
-                            <th>Error</th>
-                        </tr>
-                    </thead>
-                    <tbody>`;
+    if (showError.isConfirmed && responseData.duplicates && responseData.duplicates.length > 0) {
+        let duplicateMessage = `<div style="max-height: 1200px; overflow-y: auto;">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Row</th>
+                        <th>Code</th>
+                        <th>Pay Group</th>
+                        <th>Error</th>
+                    </tr>
+                </thead>
+                <tbody>`;
 
-                response.data.duplicates.forEach((row, index) => {
-                    duplicateMessage += `
-                        <tr>
-                            <td>${row.row}</td>
-                            <td>${row.code}</td>
-                            <td>${row.group}</td>
-                            <td>${row.error}</td>
-                        </tr>`;
+        responseData.duplicates.forEach((row) => {
+            duplicateMessage += `
+                <tr>
+                    <td>${row.row}</td>
+                    <td>${row.data.code}</td>
+                    <td>${row.data.pay_group}</td>
+                    <td>${row.error}</td>
+                </tr>`;
+        });
+
+        duplicateMessage += `</tbody></table></div>`;
+
+        await Swal.fire({
+            title: "Error Logs",
+            html: duplicateMessage,
+            width: "700px",
+            didOpen: () => {
+                $(".swal2-popup").draggable({
+                    handle: ".swal2-title",
+                    containment: "body",
                 });
-
-                duplicateMessage += `</tbody></table>`;
-
-                await Swal.fire({
-                    title: "Error Logs",
-                    html: duplicateMessage,
-                    width: "700px",
-                    didOpen: () => {
-                        $(".swal2-popup").draggable({
-                        handle: ".swal2-title",
-                        containment: "body",
-                        });
-                    },
-                });
-            }
+            },
+        });
     }
 };
 
@@ -671,28 +709,21 @@ const handleAddPayGroup = async () => {
         return;
     }
 
-    try {
-        const { data } = await axios.post("api/payroll/addPayGroup", add.value);
-        if (data.success) {
-            add.value = { code: '',
-                            group: '',
-                            period: '',
-                        };
-            await getPayGroup();
-            $("#addPayGroup").modal("hide");
-            
-            showAlert('success', 'Success!', data.message);
-        } else {
-            showAlert('error', 'Error!', data.message);
-        }
-    } catch (error) {
-        if (error.response?.status === 422) {
-            errors.value = Object.assign({}, error.response.data.errors); 
-
-            const errorMessages = Object.values(errors.value).flat().join('\n');
-            showAlert('error', 'Validation Error', errorMessages);
-        } else {
-            showAlert('error', error.response ? 'Server Error' : 'Duplicate Entry', error.response?.data?.message || 'Please check if the code or group are already exist.');
+    const { data } = await axios.post("api/payroll/payGroup", add.value);
+    if (data.success) {
+        add.value = { code: '',
+                        group: '',
+                        period: '',
+                    };
+        await getPayGroup();
+        $("#addPayGroup").modal("hide");
+        
+        showAlert('success', 'Success!', data.message);
+    } else {
+        if (data.message.code){
+            showAlert('error', 'Error!', 'Code already exist');
+        }else{
+            showAlert('error', 'Error!', 'Group already exist.');
         }
     }
 };
@@ -739,32 +770,35 @@ const cancelEdit = () => {
 };
 
 const savePayGroup = async () => {
-    try {
-        const response = await axios.post('/api/payroll/updatePayGroup', {
-            id: edit.value.id,
-            code: edit.value.code,
-            group: edit.value.group,
-            period: edit.value.period,
-            status: edit.value.status
-        });
-
-        if (response.data.success) {
-            edit.value = {
-                id: '',
-                code: '',
-                group: '',
-                period: '',
-                status: ''
-            };
-            await getPayGroup();
-            $('#editPayGroup').modal('hide');
-            showAlert('success', 'Success', response.data.message);
-        } else {
-            showAlert('error', 'Error', response.data.message);
+    const response = await axios.put(`/api/payroll/payGroup/${edit.value.id}`, {
+        id: edit.value.id,
+        code: edit.value.code,
+        group: edit.value.group,
+        period: edit.value.period,
+        status: edit.value.status
+    }, {
+        headers: {
+            'Content-Type': 'application/json'
         }
-    } catch (error) {
-        console.error('Error updating pay group:', error);
-        showAlert('error', 'Error', 'Please check if the code or group are already exist.');
+    });
+
+    if (response.data.success) {
+        edit.value = {
+            id: '',
+            code: '',
+            group: '',
+            period: '',
+            status: ''
+        };
+        await getPayGroup();
+        $('#editPayGroup').modal('hide');
+        showAlert('success', 'Success', response.data.message);
+    } else {
+        if (response.data.message.code){
+            showAlert('error', 'Error!', 'Code already exist');
+        }else{
+            showAlert('error', 'Error!', 'Group already exist.');
+        }
     }
 };
 
@@ -799,10 +833,7 @@ const deletePayGroup = async (pgroup) => {
 
     if (confirmDelete.isConfirmed) {
         try {
-            const response = await axios.post('/api/payroll/deletePayGroup', {
-                id: pgroup.id,
-                group: pgroup.group
-            });
+            const response = await axios.delete(`/api/payroll/payGroup/${pgroup.id}`);
 
             if (response.data.success) {
                 await getPayGroup();
