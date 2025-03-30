@@ -50,8 +50,11 @@
                                     <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#addLoanTypes">
                                         <span class="mdi mdi-plus"></span> &nbsp; Add
                                     </a>
+                                    <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#uploadLoanType">
+                                        <span class="mdi mdi-upload"></span> &nbsp; Upload
+                                    </a>
                                     <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printContent('printTable')"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTable"><span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel</a>
+                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportLoanType"><span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel</a>
                                     <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#searchFilter">
                                         <span class="mdi mdi-magnify"></span> &nbsp; Search
                                     </a>
@@ -350,6 +353,39 @@
             </div>
         </div>
 
+        <!-- Upload Modal -->
+        <div class="modal fade" id="uploadLoanType" tabindex="-1" aria-labelledby="uploadLoanTypeLabel" aria-hidden="true">
+            <div class="modal-dialog draggable-header">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="uploadLoanTypeLabel">Upload Files</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input
+                            type="file"
+                            ref="fileInput"
+                            class="dropify"
+                            data-max-file-size="10M"
+                            data-allowed-file-extensions="xls xlsx csv"
+                            @change="handleFileChange"
+                        />
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-success me-auto" @click="exportTemplate">
+                            Download Template
+                        </button>
+                        <button type="button" class="btn btn-info" @click="previewFile" :disabled="!selectedFile">
+                            Preview
+                        </button>
+                        <button type="button" class="btn btn-primary" @click="uploadFile" :disabled="!selectedFile">
+                            Upload
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- For Print / Export / PDF -->
         <div id="printTable" class="print-only">
             <div style="font-family: Verdana, Geneva, Tahoma, sans-serif; border-bottom: 2px solid black;">
@@ -387,6 +423,79 @@
                 </tbody>
             </table>
         </div>
+
+        <!-- Template Sample -->
+        <div class="print-only">
+            <table id="tempsample" style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
+                <thead>
+                    <tr>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px">CODE</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">DESCRIPTION</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">TYPE</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">MODE</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">PRIORITY</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">TRANSACTION TYPE</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">SSSSL</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">SSS Salary Loan</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">1</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">Fixed Amount</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">1</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">1</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <table id="sheet2temp">
+                <tbody>
+                    <tr>
+                        <td colspan="2">Loan Type</td>
+                    </tr>
+                    <tr>
+                        <td>ID</td>
+                        <td>DESCRIPTION</td>
+                    </tr>
+                    <tr>
+                        <td>1</td>
+                        <td>Goverment</td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>Company</td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td>Third Party</td>
+                    </tr>
+                    <tr></tr>
+                    <tr></tr>
+                    <tr>
+                        <td>Instructions: Please use ID upon entry from "TRANSACTION CLASS" field from OT Rate Temp sheet.</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <table id="sheet3temp">
+                <tbody>
+                    <tr>
+                        <td>ID</td>
+                        <td>DESCRIPTION</td>
+                    </tr>
+                    <tr v-for="tc in filterOptions.coadesc" :key="tc.value">
+                        <td>{{ tc.value }}</td>
+                        <td>{{ tc.label }}</td>
+                    </tr>
+                    <tr></tr>
+                    <tr></tr>
+                    <tr>
+                        <td>Instruction: Please use ID upon entry from "CHART OF ACCOUNT" field from `OT Rate Temp` sheet.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
     </div>
 </template>
 
@@ -395,6 +504,10 @@
 <script setup>
 import { onMounted, ref, inject, getCurrentInstance } from "vue";
 import * as XLSX from "xlsx";
+import 'dropify';
+import 'dropify/dist/css/dropify.css';
+import $ from 'jquery';
+import "jquery-ui-dist/jquery-ui";
 
 const data = ref([]);
 const isLoading = ref(false);
@@ -469,6 +582,24 @@ onMounted(async () => {
         const modal = document.getElementById(id);
         if (modal) makeDraggable(modal);
     });
+
+    const dropifyInstance = $(".dropify").dropify({
+        messages: {
+        default: "Drag and drop a file here or click to upload",
+        replace: "Drag and drop or click to replace",
+        remove: "Remove",
+        },
+    });
+
+    dropifyInstance.on("dropify.error.fileSize", () => {
+        showAlert("error", "File Too Large", "The file size exceeds the 10MB limit!");
+    });
+
+    dropifyInstance.on("dropify.error.fileExtension", () => {
+        showAlert("error", "Invalid File Type", "Only XLS, XLSX, and CSV files are allowed!");
+    });
+
+    $(".dropify").on("change", handleFileChange);
 });
 
 const currentTab = ref('loan_types');
@@ -483,16 +614,30 @@ const changeTab = (tab) => {
     errors.value = {};
 }
 
-const exportTable = () => {
-    const table = document.getElementById("printTable");
-
+const exportTable = (tableId, filename, sheetName) => {
+    const table = document.getElementById(tableId);
     if (table) {
-        const workbook = XLSX.utils.table_to_book(table, { sheet: "loantype" });
-        
-        XLSX.writeFile(workbook, "LoanTypes.xlsx");
+        const workbook = XLSX.utils.table_to_book(table, { sheet: sheetName });
+        XLSX.writeFile(workbook, filename);
     } else {
-        console.error("Table element not found!");
+        console.error(`Table with ID '${tableId}' not found!`);
     }
+};
+
+const exportLoanType = () => exportTable("printTable", "Loan Type.xlsx", "loantype");
+
+const exportTemplate = () => {
+    const loanTypeTable = document.getElementById("tempsample");
+    const sheet2TemplateTable = document.getElementById("sheet2temp");
+
+    const loanTypeSheet = XLSX.utils.table_to_sheet(loanTypeTable);
+    const refTranTypeSheet = XLSX.utils.table_to_sheet(sheet2TemplateTable);
+
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, loanTypeSheet, "OT Rate Temp");
+    XLSX.utils.book_append_sheet(workbook, refTranTypeSheet, "Transaction Type Ref");
+
+    XLSX.writeFile(workbook, "LoanTypeTemp.xlsx");
 };
 
 async function handleSearch() {
@@ -516,8 +661,9 @@ const handleAddLoanTypes = async () => {
             if (field === 'type') errors.value[field] = 'Type is required.';
             if (field === 'mode') errors.value[field] = 'Loan mode is required.';
             if (field === 'priority') errors.value[field] = 'Priority is required.';
+            return false;
         }
-        return !!add.value[field];
+        return true;
     });
 
     if (!valid) {
@@ -525,30 +671,23 @@ const handleAddLoanTypes = async () => {
         return;
     }
 
-    try {
-        const { data } = await axios.post("api/payroll/addLoanTypes", add.value);
-        if (data.success) {
-            add.value = { code: '',
-                            ltypes_desc: '',
-                            type: '',
-                            mode: '',
-                            trans_type: '',
-                            priority: '',
-                        };
-            await getLoanTypes();
-            $("#addLoanTypes").modal("hide");
-            showAlert('success', 'Success!', data.message);
-        } else {
-            showAlert('error', 'Error!', data.message);
-        }
-    } catch (error) {
-        if (error.response?.status === 422) {
-            errors.value = Object.assign({}, error.response.data.errors); 
-
-            const errorMessages = Object.values(errors.value).flat().join('\n');
-            showAlert('error', 'Validation Error', errorMessages);
-        } else {
-            showAlert('error', error.response ? 'Server Error' : 'Network Error', error.response?.data?.message || 'An error occurred while adding the loan type. Please try again.');
+    const { data } = await axios.post("api/payroll/loanTypes", add.value);
+    if (data.success) {
+        add.value = { code: '',
+                        ltypes_desc: '',
+                        type: '',
+                        mode: '',
+                        trans_type: '',
+                        priority: '',
+                    };
+        await getLoanTypes();
+        $("#addLoanTypes").modal("hide");
+        showAlert('success', 'Success!', data.message);
+    } else {
+        if(data.message.code){
+            showAlert('error', 'Error!', 'Code already exist');
+        }else{
+            showAlert('error', 'Error!', 'Loan description already exist');
         }
     }
 };
@@ -603,38 +742,41 @@ const cancelEdit = () => {
 };
 
 const saveLoanType = async () => {
-    try {
-        const response = await axios.post('/api/payroll/updateLoanType', {
-            id: edit.value.id,
-            code: edit.value.code,
-            ltypes_desc: edit.value.ltypes_desc,
-            type: edit.value.type,
-            mode: edit.value.mode,
-            trans_type: edit.value.trans_type,
-            priority: edit.value.priority,
-            status: edit.value.status
-        });
-
-        if (response.data.success) {
-            edit.value = {
-                id: '',
-                code: '',
-                ltypes_desc: '',
-                type: '',
-                mode: '',
-                trans_type: '',
-                priority: '',
-                status: ''
-            };
-            await getLoanTypes();
-            $('#editLoanTypes').modal('hide');
-            showAlert('success', 'Success', response.data.message);
-        } else {
-            showAlert('error', 'Error', response.data.message);
+    const response = await axios.put(`/api/payroll/loanTypes/${edit.value.id}`, {
+        id: edit.value.id,
+        code: edit.value.code,
+        ltypes_desc: edit.value.ltypes_desc,
+        type: edit.value.type,
+        mode: edit.value.mode,
+        trans_type: edit.value.trans_type,
+        priority: edit.value.priority,
+        status: edit.value.status
+    }, {
+        headers: {
+            'Content-Type': 'application/json'
         }
-    } catch (error) {
-        console.error('Error updating loan type:', error);
-        showAlert('error', 'Error', 'An error occurred while updating the loan type.');
+    });
+
+    if (response.data.success) {
+        edit.value = {
+            id: '',
+            code: '',
+            ltypes_desc: '',
+            type: '',
+            mode: '',
+            trans_type: '',
+            priority: '',
+            status: ''
+        };
+        await getLoanTypes();
+        $('#editLoanTypes').modal('hide');
+        showAlert('success', 'Success', response.data.message);
+    } else {
+        if(response.data.message.code){
+            showAlert('error', 'Error!', 'Code already exist');
+        }else{
+            showAlert('error', 'Error!', 'Loan description already exist');
+        }
     }
 };
 
@@ -669,10 +811,7 @@ const deleteLoanType = async (ltype) => {
 
     if (confirmDelete.isConfirmed) {
         try {
-            const response = await axios.post('/api/payroll/deleteLoanType', {
-                id: ltype.id,
-                ltype_desc: ltype.desc
-            });
+            const response = await axios.delete(`/api/payroll/loanTypes/${ltype.id}`);
 
             if (response.data.success) {
                 await getLoanTypes();

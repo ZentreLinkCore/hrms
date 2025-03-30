@@ -90,7 +90,7 @@ class LoanTypeController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => $validator->errors()
-            ], 422);
+            ]);
         }
 
         $newLoanType = LoanTypes::create([
@@ -123,54 +123,52 @@ class LoanTypeController extends Controller
             'success' => true,
             'message' => 'Loan type added successfully.',
             'loantypes' => $newloantypes,
-        ], 201);
+        ]);
     }
 
-    public function update(Request $request) {
-        $validator = $this->validateLoanType($request, $request->id);
+    public function update(Request $request, LoanTypes $loanType) {
+        $validator = $this->validateLoanType($request, $loanType->id);
 
         if ($validator->fails()) {
             return response()->json([
                 'success' => false,
                 'message' => $validator->errors()
-            ], 422);
+            ]);
         }
-
-        $currentData = DB::table('loantype')->where('id', $request->id)->first();
 
         $fieldsToCheck = [
             'code' => [
-                'current' => $currentData->code,
+                'current' => $loanType->code,
                 'new' => $request->code,
                 'action' => 'Code for "' . $request->ltypes_desc . '" from Loan Type Updated.'
             ],
             'ltypes_desc' => [
-                'current' => $currentData->desc,
+                'current' => $loanType->desc,
                 'new' => $request->ltypes_desc,
                 'action' => 'Description of "' . $request->ltypes_desc . '" from Loan Type Updated.'
             ],
             'type' => [
-                'current' => $currentData->type == 1 ? 'Govermnet' : ($currentData->type == 2 ? 'Company' : 'Third Party'),
+                'current' => $loanType->type == 1 ? 'Govermnet' : ($loanType->type == 2 ? 'Company' : 'Third Party'),
                 'new' => $request->type == 1 ? 'Govermnet' : ($request->type == 2 ? 'Company' : 'Third Party'),
                 'action' => 'Type of "' . $request->ltypes_desc . '" from Loan Type Updated.'
             ],
             'mode' => [
-                'current' => $currentData->loan_mode,
+                'current' => $loanType->loan_mode,
                 'new' => $request->mode,
                 'action' => 'Mode of "' . $request->ltypes_desc . '" from Loan Type Updated.'
             ],
             'trans_type' => [
-                'current' => TransactionTypes::find($currentData->idtrans)?->desc,
+                'current' => TransactionTypes::find($loanType->idtrans)?->desc,
                 'new' => TransactionTypes::find($request->trans_type)?->desc,
                 'action' => 'Transaction Type of "' . $request->ltypes_desc . '" from Loan Type Updated.'
             ],
             'priority' => [
-                'current' => $currentData->priority,
+                'current' => $loanType->priority,
                 'new' => $request->priority,
                 'action' => 'Priority of "' . $request->ltypes_desc . '" from Loan Type Updated.'
             ],
             'status' => [
-                'current' => $currentData->status == 1 ? 'Active' : 'Disable',
+                'current' => $loanType->status == 1 ? 'Active' : 'Disable',
                 'new' => $request->status == 1 ? 'Active' : 'Disable',
                 'action' => 'Status of "' . $request->ltypes_desc . '" from Loan Type Updated.'
             ]
@@ -189,30 +187,23 @@ class LoanTypeController extends Controller
             }
         }
 
-        $updated = DB::table('loantype')
-            ->where('id', $request->id)
-            ->update([
-                'code' => $request->code,
-                'desc' => $request->ltypes_desc,
-                'type' => $request->type,
-                'loan_mode' => $request->mode,
-                'idtrans' => $request->trans_type,
-                'priority' => $request->priority,
-                'status' => $request->status,
-                'updated_at' => now()
-            ]);
+        $updated = $loanType->update([
+            'code' => $request->code,
+            'desc' => $request->ltypes_desc,
+            'type' => $request->type,
+            'loan_mode' => $request->mode,
+            'idtrans' => $request->trans_type,
+            'priority' => $request->priority,
+            'status' => $request->status,
+            'updated_at' => now()
+        ]);
 
-        if ($updated) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Loan type updated successfully.'
-            ]);
-        } else {
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to update loan type. Please try again.'
-            ], 500);
-        }
+        return response()->json([
+            'success' => $updated ? true : false,
+            'message' => $updated
+                ? 'Loan type updated successfully.'
+                : 'Failed to update loan type. Please try again.'
+        ]);
     }
 
     private function validateLoanType(Request $request, $id = null){
@@ -225,24 +216,24 @@ class LoanTypeController extends Controller
     }
 
 
-    public function delete(Request $request) {
-        $deleted = DB::table('loantype')->where('id', $request->id)->delete();
+    public function destroy(LoanTypes $loanType) {
+        $deleted = $loanType->delete();
 
-        GlobalController::insertTransLog('Payroll Access',
-            'The Loan Type "' . $request->ltype_desc . '" Deleted.',
-            '', '', $this->createdBy, $this->ipAddress
-        );
-
-        if ($deleted) {
+        if (!$deleted) {
             return response()->json([
-                'success' => true,
-                'message' => 'Loan Type deleted successfully.',
+                'success' => false,
+                'message' => 'Failed to delete loan type. Please try again.'
             ]);
         }
 
+        GlobalController::insertTransLog('Payroll Access',
+            'The Loan Type "' . $loanType->desc . '" Deleted.',
+            '', '', $this->createdBy, $this->ipAddress
+        );
+
         return response()->json([
-            'success' => false,
-            'message' => 'Loan Type not found or could not be deleted.',
-        ], 404);
+            'success' => true,
+            'message' => 'Loan type deleted successfully.'
+        ]);
     }
 }
