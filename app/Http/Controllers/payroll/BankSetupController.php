@@ -4,7 +4,7 @@ namespace App\Http\Controllers\payroll;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\global\GlobalController;
-use App\Imports\BankListImport;
+use App\Imports\GenericImport;
 use App\Models\BankSetup;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -186,43 +186,61 @@ class BankSetupController extends Controller
     }
 
     public function uploadBankList(Request $request) {
-        $file = $request->file('file');
-        $import = new BankListImport();
-    
-        try {
-            Excel::import($import, $file);
+        $existingAcronyms = BankSetup::pluck('acronym')->toArray();
+        $existingBank = BankSetup::pluck('bank')->toArray();
 
-            if ($import->hasDuplicates()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Some acronyms already exist. No data was inserted.',
-                    'duplicates' => $import->getDuplicateEntries(),
+        $import = new GenericImport(function ($rows, $importInstance) use ($existingAcronyms, $existingBank) {
+            $incoming = [];
+
+            foreach ($rows as $index => $row) {
+                $rowNumber = $index + 2;
+                $acronym = data_get($row, 'acronym');
+                $bank = data_get($row, 'bank');
+
+                if (empty($acronym) && empty($bank)) continue;
+
+                foreach ($incoming as $existingRow) {
+                    if ($existingRow['acronym'] === $acronym || $existingRow['bank'] === $bank) {
+                        $importInstance->addDuplicate($rowNumber, $row->toArray(), "Duplicate in uploaded file");
+                        continue 2;
+                    }
+                }
+
+                if (in_array($acronym, $existingAcronyms)) {
+                    $importInstance->addDuplicate($rowNumber, $row->toArray(), "Duplicate acronym found");
+                    continue;
+                }
+                if (in_array($bank, $existingBank)) {
+                    $importInstance->addDuplicate($rowNumber, $row->toArray(), "Duplicate bank found");
+                    continue;
+                }
+
+                $incoming[] = ['acronym' => $acronym, 'bank' => $bank];
+
+                $importInstance->addValidRow([
+                    'acronym' => $acronym,
+                    'bank' => $bank,
+                    'status' => 1,
+                    'created_at' => now(),
+                    'updated_at' => now(),
                 ]);
             }
+        });
 
-            $validRows = $import->getValidRows();
+        Excel::import($import, $request->file('file'));
 
-            if (!empty($validRows)) {
-                BankSetup::insert($validRows);
-
-                foreach ($validRows as $row) {
-                    GlobalController::insertTransLog(
-                        'Payroll Access',
-                        'The Bank "' . $row['bank'] . '" was added with acronym "' . $row['acronym'] . '" using file uploader.',
-                        '', '', $this->createdBy, $this->ipAddress
-                    );
-                }
-            }
-    
-            return response()->json([
-                'success' => true,
-                'message' => 'Bank list uploaded successfully.',
-            ]);
-        } catch (\Exception $e) {
+        if ($import->hasDuplicates()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Error uploading file. ' . 'Please based from the given template.',
+                'duplicates' => $import->getDuplicateEntries(),
             ]);
         }
+
+        BankSetup::insert($import->getValidRows());
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Bank Imported']
+        );
     }
 }

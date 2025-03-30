@@ -345,9 +345,9 @@
                         <div v-else-if="fileType === 'pdf'">
                             <iframe :src="filePreview" width="100%" height="500px"></iframe>
                         </div>
-                        <div v-else-if="fileType === 'csv'">
-                            <table class="table table-bordered">
-                                <thead>
+                        <div v-else-if="fileType === 'csv'" style="max-height: 500px; overflow-y: auto;">
+                            <table class="table table-bordered" style="border-collapse: collapse;">
+                                <thead style="position: sticky; top: 0; background: #1a1a2e; z-index: 10;">
                                     <tr>
                                         <th v-for="(header, index) in csvHeaders" :key="index">{{ header }}</th>
                                     </tr>
@@ -391,6 +391,7 @@ const printContent = inject('printContent');
 
 const fileInput = ref(null);
 const selectedFile = ref(null);
+const isFileSelected = ref(null);
 const filePreview = ref("");
 const fileType = ref("");
 const csvHeaders = ref([]);
@@ -469,127 +470,166 @@ onMounted(async () => {
 });
 
 const handleFileChange = (event) => {
-  if (event.target.files.length > 0) {
-    selectedFile.value = event.target.files[0];
-  } else {
-    selectedFile.value = null;
-  }
+    if (event.target.files.length > 0) {
+        selectedFile.value = event.target.files[0];
+    } else {
+        selectedFile.value = null;
+    }
 };
 
 const previewFile = async () => {
-  if (!selectedFile.value) {
-    alert("No File Selected. Please select a file before previewing.");
-    return;
-  }
+    if (!selectedFile.value) {
+        alert("No File Selected. Please select a file before previewing.");
+        return;
+    }
 
-  const file = selectedFile.value;
-  const fileExtension = file.name.split(".").pop().toLowerCase();
+    const file = selectedFile.value;
+    const fileExtension = file.name.split(".").pop().toLowerCase();
 
-  if (["png", "jpg", "jpeg"].includes(fileExtension)) {
-    fileType.value = "image";
-    filePreview.value = URL.createObjectURL(file);
-  } else if (fileExtension === "pdf") {
-    fileType.value = "pdf";
-    filePreview.value = URL.createObjectURL(file);
-  } else if (["csv", "xls", "xlsx"].includes(fileExtension)) {
-    fileType.value = "csv";
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const data = new Uint8Array(e.target.result);
-      const workbook = XLSX.read(data, { type: "array" });
-      const sheetName = workbook.SheetNames[0];
-      const sheet = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1 });
+    if (["png", "jpg", "jpeg"].includes(fileExtension)) {
+        fileType.value = "image";
+        filePreview.value = URL.createObjectURL(file);
+    } else if (fileExtension === "pdf") {
+        fileType.value = "pdf";
+        filePreview.value = URL.createObjectURL(file);
+    } else if (["csv", "xls", "xlsx"].includes(fileExtension)) {
+        fileType.value = "csv";
+        const reader = new FileReader();
+        reader.onload = (e) => {
+        const data = new Uint8Array(e.target.result);
+        const workbook = XLSX.read(data, { type: "array" });
+        const sheetName = workbook.SheetNames[0];
+        const sheet = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1 });
 
-      csvHeaders.value = sheet[0] || [];
-      csvData.value = sheet.slice(1, 6);
-    };
-    reader.readAsArrayBuffer(file);
-  } else {
-    fileType.value = "unknown";
-    filePreview.value = "";
-  }
+        csvHeaders.value = sheet[0] || [];
+        csvData.value = sheet.slice(1, 6);
+        };
+        reader.readAsArrayBuffer(file);
+    } else {
+        fileType.value = "unknown";
+        filePreview.value = "";
+    }
 
-  const previewModal = new bootstrap.Modal(document.getElementById("previewModal"));
-  previewModal.show();
+    const previewModal = new bootstrap.Modal(document.getElementById("previewModal"));
+    previewModal.show();
 };
 
+const expectedHeaders = ["ACRONYM", "BANK"];
+
 const uploadFile = async () => {
-  if (!fileInput.value.files.length) {
-    showAlert("error", "No File Selected", "Please select a file before uploading.");
-    return;
-  }
+    if (!fileInput.value.files.length) {
+        showAlert("error", "No File Selected", "Please select a file before uploading.");
+        return;
+    }
 
-  const formData = new FormData();
-  formData.append("file", fileInput.value.files[0]);
+    const file = fileInput.value.files[0];
+    const fileExtension = file.name.split(".").pop().toLowerCase();
 
-    const response = await axios.post("/api/payroll/uploadBankList", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-    });
+    if (!["csv", "xls", "xlsx"].includes(fileExtension)) {
+        showAlert("error", "Invalid File Type", "Please upload a valid Excel or CSV file.");
+        return;
+    }
 
-    if (response.data.success) {
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+        const data = new Uint8Array(e.target.result);
+        const workbook = XLSX.read(data, { type: "array" });
+        const sheetName = workbook.SheetNames[0];
+        const sheet = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1 });
+
+        if (!sheet.length) {
+            showAlert("error", "Invalid File", "The selected file is empty.");
+            return;
+        }
+
+        const uploadedHeaders = sheet[0].map(header => header.trim().toUpperCase());
+
+        if (!validateHeaders(uploadedHeaders, expectedHeaders)) {
+            showAlert("error", "Invalid File Format", "The uploaded file does not match the required template.");
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        const response = await axios.post("/api/payroll/uploadBankList", formData, {
+            headers: { "Content-Type": "multipart/form-data" },
+        });
+
+        if (response.data.success) {
             showAlert("success", "Upload Successful", response.data.message);
             isFileSelected.value = false;
             $(".dropify").data("dropify").clearElement();
-    } else {
-        let errorMessage = response.data.message;
+            $("#uploadBankList").modal("hide");
+            await getBankList();
+        } else {
+            await handleUploadError(response.data);
+        }
+    };
+    reader.readAsArrayBuffer(file);
+};
 
-            let showError = await Swal.fire({
-                title: "Upload Failed",
-                text: errorMessage,
-                icon: "error",
-                showCancelButton: true,
-                confirmButtonColor: "#3085d6",
-                cancelButtonColor: "#d33",
-                confirmButtonText: "Show Error",
-                cancelButtonText: "OK",
-                reverseButtons: true,
-                showCloseButton: true,
-                didOpen: () => {
-                    // Enable draggable SweetAlert
-                    $(".swal2-popup").draggable({
-                        handle: ".swal2-title",
-                        containment: "body",
-                    });
-                },
+const validateHeaders = (uploaded, expected) => {
+    return expected.every(header => uploaded.includes(header));
+};
+
+const handleUploadError = async (responseData) => {
+    let errorMessage = responseData.message;
+
+    let showError = await Swal.fire({
+        title: "Duplicate Entries",
+        text: errorMessage,
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Show Error",
+        cancelButtonText: "OK",
+        reverseButtons: true,
+        didOpen: () => {
+            $(".swal2-popup").draggable({
+                handle: ".swal2-title",
+                containment: "body",
             });
+        },
+    });
 
-            if (showError.isConfirmed && response.data.duplicates && response.data.duplicates.length > 0) {
-                let duplicateMessage = `<table class="table table-bordered">
-                    <thead>
-                        <tr>
-                            <th>Row</th>
-                            <th>Acronym</th>
-                            <th>Bank Name</th>
-                            <th>Error</th>
-                        </tr>
-                    </thead>
-                    <tbody>`;
+    if (showError.isConfirmed && responseData.duplicates && responseData.duplicates.length > 0) {
+        let duplicateMessage = `<div style="max-height: 1200px; overflow-y: auto;">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Row</th>
+                        <th>Acronym</th>
+                        <th>Bank</th>
+                        <th>Error</th>
+                    </tr>
+                </thead>
+                <tbody>`;
 
-                response.data.duplicates.forEach((row, index) => {
-                    duplicateMessage += `
-                        <tr>
-                            <td>${row.row}</td>
-                            <td>${row.acronym}</td>
-                            <td>${row.bank_name}</td>
-                            <td>${row.error}</td>
-                        </tr>`;
+        responseData.duplicates.forEach((row) => {
+            duplicateMessage += `
+                <tr>
+                    <td>${row.row}</td>
+                    <td>${row.data.acronym}</td>
+                    <td>${row.data.bank}</td>
+                    <td>${row.error}</td>
+                </tr>`;
+        });
+
+        duplicateMessage += `</tbody></table></div>`;
+
+        await Swal.fire({
+            title: "Error Logs",
+            html: duplicateMessage,
+            width: "700px",
+            didOpen: () => {
+                $(".swal2-popup").draggable({
+                    handle: ".swal2-title",
+                    containment: "body",
                 });
-
-                duplicateMessage += `</tbody></table>`;
-
-                await Swal.fire({
-                    title: "Error Logs",
-                    html: duplicateMessage,
-                    width: "700px",
-                    showCloseButton: true,
-                    didOpen: () => {
-                        $(".swal2-popup").draggable({
-                        handle: ".swal2-title",
-                        containment: "body",
-                        });
-                    },
-                });
-            }
+            },
+        });
     }
 };
 
