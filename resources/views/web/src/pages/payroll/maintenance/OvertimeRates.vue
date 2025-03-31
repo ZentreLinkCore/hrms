@@ -594,7 +594,7 @@ const previewFile = async () => {
         const sheet = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1 });
 
         csvHeaders.value = sheet[0] || [];
-        csvData.value = sheet.slice(1, 6);
+        csvData.value = sheet.slice(1, 500);
         };
         reader.readAsArrayBuffer(file);
     } else {

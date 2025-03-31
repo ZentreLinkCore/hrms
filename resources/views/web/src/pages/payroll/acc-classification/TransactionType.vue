@@ -248,7 +248,7 @@
                                 <div class="mb-3" style="text-align: center;">
                                     <input type="text"
                                         class="form-control"
-                                        v-model="add.ttypes_desc"
+                                        v-model="add.ttype_desc"
                                         :placeholder="'Enter Transaction Types Description'"
                                     />
                                 </div>
@@ -356,7 +356,7 @@ const printContent = inject('printContent');
 
 const add = ref({
     code : '',
-    ttypes_desc : '',
+    ttype_desc : '',
     tclass : '',
     entrytype : [],
     coa : '',
@@ -452,18 +452,19 @@ async function handleSearch() {
 }
 
 const handleAddTransactionTypes = async () => {
-    const fields = ['ttypes_desc', 'code', 'tclass', 'entrytype', 'coa'];
+    const fields = ['ttype_desc', 'code', 'tclass', 'entrytype', 'coa'];
     errors.value = Object.fromEntries(fields.map(f => [f, '']));
 
-    const valid = fields.every(field => {
+    const requiredFields = ['ttype_desc', 'code', 'tclass'];
+
+    const valid = requiredFields.every(field => {
         if (!add.value[field]) {
             if (field === 'code') errors.value[field] = 'Code is required.';
-            if (field === 'ttypes_desc') errors.value[field] = 'Description is required.';
+            if (field === 'ttype_desc') errors.value[field] = 'Description is required.';
             if (field === 'tclass') errors.value[field] = 'Transaction Class is required.';
-            if (field === 'entrytype') errors.value[field] = 'Entry Type is required.';
-            if (field === 'coa') errors.value[field] = 'Chart of Account is required.';
+            return false;
         }
-        return !!add.value[field];
+        return true;
     });
 
     if (!valid) {
@@ -471,29 +472,22 @@ const handleAddTransactionTypes = async () => {
         return;
     }
 
-    try {
-        const { data } = await axios.post("api/payroll/addTransactionTypes", add.value);
-        if (data.success) {
-            add.value = { code: '',
-                          ttypes_desc: '',
-                          tclassdesc: '',
-                          entrytype: '',
-                          coa: '',
-                        };
-            await getTransactionType();
-            $("#addTransactionTypes").modal("hide");
-            showAlert('success', 'Success!', data.message);
-        } else {
-            showAlert('error', 'Error!', data.message);
-        }
-    } catch (error) {
-        if (error.response?.status === 422) {
-            errors.value = Object.assign({}, error.response.data.errors); 
-
-            const errorMessages = Object.values(errors.value).flat().join('\n');
-            showAlert('error', 'Validation Error', errorMessages);
-        } else {
-            showAlert('error', error.response ? 'Server Error' : 'Network Error', error.response?.data?.message || 'An error occurred while adding the transaction type. Please try again.');
+    const { data } = await axios.post("api/payroll/transactionTypes", add.value);
+    if (data.success) {
+        add.value = { code: '',
+                        ttype_desc: '',
+                        tclassdesc: '',
+                        entrytype: '',
+                        coa: '',
+                    };
+        await getTransactionType();
+        $("#addTransactionTypes").modal("hide");
+        showAlert('success', 'Success!', data.message);
+    } else {
+        if (data.message.code){
+            showAlert('error', 'Error!', 'Code already exist');
+        }else{
+            showAlert('error', 'Error!', 'Description already exist.');
         }
     }
 };
@@ -544,36 +538,39 @@ const cancelEdit = () => {
 };
 
 const saveTransactionType = async () => {
-    try {
-        const response = await axios.post('/api/payroll/updateTransactionType', {
-            id: edit.value.id,
-            code: edit.value.code,
-            ttype_desc: edit.value.ttype_desc,
-            coa: edit.value.coa,
-            tclass: edit.value.tclass,
-            entrytype: edit.value.entrytype,
-            status: edit.value.status
-        });
-
-        if (response.data.success) {
-            edit.value = {
-                id: '',
-                code: '',
-                ttype_desc: '',
-                coa: '',
-                tclass: '',
-                entrytype: '',
-                status: ''
-            };
-            await getTransactionType();
-            $('#editTransactionTypes').modal('hide');
-            showAlert('success', 'Success', response.data.message);
-        } else {
-            showAlert('error', 'Error', response.data.message);
+    const response = await axios.put(`/api/payroll/transactionTypes/${edit.value.id}`, {
+        id: edit.value.id,
+        code: edit.value.code,
+        ttype_desc: edit.value.ttype_desc,
+        coa: edit.value.coa,
+        tclass: edit.value.tclass,
+        entrytype: edit.value.entrytype,
+        status: edit.value.status
+    }, {
+        headers: {
+            'Content-Type': 'application/json'
         }
-    } catch (error) {
-        console.error('Error updating transaction type:', error);
-        showAlert('error', 'Error', 'An error occurred while updating the transaction type.');
+    });
+
+    if (response.data.success) {
+        edit.value = {
+            id: '',
+            code: '',
+            ttype_desc: '',
+            coa: '',
+            tclass: '',
+            entrytype: '',
+            status: ''
+        };
+        await getTransactionType();
+        $('#editTransactionTypes').modal('hide');
+        showAlert('success', 'Success', response.data.message);
+    } else {
+        if (response.data.message.code){
+            showAlert('error', 'Error!', 'Code already exist');
+        }else{
+            showAlert('error', 'Error!', 'Description already exist.');
+        }
     }
 };
 

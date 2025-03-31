@@ -471,9 +471,25 @@
                         <td>Third Party</td>
                     </tr>
                     <tr></tr>
+                    <tr>
+                        <td>Instructions: Please use ID upon entry from "TYPE" field from `Loan Type Temp` sheet.</td>
+                    </tr>
                     <tr></tr>
                     <tr>
-                        <td>Instructions: Please use ID upon entry from "TRANSACTION CLASS" field from OT Rate Temp sheet.</td>
+                        <td colspan="2">MODE</td>
+                    </tr>Fixed Amount
+                    <tr>
+                        <td colspan="2">Fixed Amount</td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">Diminishing Interest</td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">Percentage</td>
+                    </tr>
+                    <tr></tr>
+                    <tr>
+                        <td>Instructions: Please select only one mode as the entry from the "MODE" field in the `Loan Type Temp` sheet.</td>
                     </tr>
                 </tbody>
             </table>
@@ -484,17 +500,57 @@
                         <td>ID</td>
                         <td>DESCRIPTION</td>
                     </tr>
-                    <tr v-for="tc in filterOptions.coadesc" :key="tc.value">
+                    <tr v-for="tc in filterOptions.trans_type" :key="tc.value">
                         <td>{{ tc.value }}</td>
                         <td>{{ tc.label }}</td>
                     </tr>
                     <tr></tr>
                     <tr></tr>
                     <tr>
-                        <td>Instruction: Please use ID upon entry from "CHART OF ACCOUNT" field from `OT Rate Temp` sheet.</td>
+                        <td>Instruction: Please use ID upon entry from "TRANSACTION TYPE" field from `Loan Type Temp` sheet.</td>
                     </tr>
                 </tbody>
             </table>
+        </div>
+
+        <!-- Preview Modal -->
+        <div class="modal fade" id="previewModal" tabindex="-1" aria-labelledby="previewModalLabel" aria-hidden="true">
+            <div class="modal-dialog custom-modal-width draggable-header">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="previewModalLabel">File Preview</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div v-if="fileType === 'image'">
+                            <img :src="filePreview" alt="Preview Image" class="img-fluid" />
+                        </div>
+                        <div v-else-if="fileType === 'pdf'">
+                            <iframe :src="filePreview" width="100%" height="500px"></iframe>
+                        </div>
+                        <div v-else-if="fileType === 'csv'" style="max-height: 500px; overflow-y: auto;">
+                            <table class="table table-bordered" style="border-collapse: collapse;">
+                                <thead style="position: sticky; top: 0; background: #1a1a2e; z-index: 10;">
+                                    <tr>
+                                        <th v-for="(header, index) in csvHeaders" :key="index">{{ header }}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="table-primary" v-for="(row, index) in csvData" :key="index">
+                                        <td v-for="(cell, cellIndex) in row" :key="cellIndex">{{ cell }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div v-else>
+                            <p>No preview available for this file type.</p>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </template>
@@ -517,6 +573,14 @@ const totalItems = ref([]);
 const columnCount = ref([]);
 
 const printContent = inject('printContent');
+
+const fileInput = ref(null);
+const selectedFile = ref(null);
+const isFileSelected = ref(null);
+const filePreview = ref("");
+const fileType = ref("");
+const csvHeaders = ref([]);
+const csvData = ref([]);
 
 const add = ref({
     code : '',
@@ -576,7 +640,7 @@ onMounted(async () => {
     const instance = getCurrentInstance();
     const makeDraggable = instance.appContext.config.globalProperties.$makeDraggable;
 
-    const modalIds = ['searchFilter', 'addLoanTypes'];
+    const modalIds = ['searchFilter', 'addLoanTypes', 'uploadLoanType', 'previewModal'];
 
     modalIds.forEach(id => {
         const modal = document.getElementById(id);
@@ -601,6 +665,185 @@ onMounted(async () => {
 
     $(".dropify").on("change", handleFileChange);
 });
+
+const handleFileChange = (event) => {
+  if (event.target.files.length > 0) {
+    selectedFile.value = event.target.files[0];
+  } else {
+    selectedFile.value = null;
+  }
+};
+
+const previewFile = async () => {
+    if (!selectedFile.value) {
+        alert("No File Selected. Please select a file before previewing.");
+        return;
+    }
+
+    const file = selectedFile.value;
+    const fileExtension = file.name.split(".").pop().toLowerCase();
+
+    if (["png", "jpg", "jpeg"].includes(fileExtension)) {
+        fileType.value = "image";
+        filePreview.value = URL.createObjectURL(file);
+    } else if (fileExtension === "pdf") {
+        fileType.value = "pdf";
+        filePreview.value = URL.createObjectURL(file);
+    } else if (["csv", "xls", "xlsx"].includes(fileExtension)) {
+        fileType.value = "csv";
+        const reader = new FileReader();
+        reader.onload = (e) => {
+        const data = new Uint8Array(e.target.result);
+        const workbook = XLSX.read(data, { type: "array" });
+        const sheetName = workbook.SheetNames[0];
+        const sheet = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1 });
+
+        csvHeaders.value = sheet[0] || [];
+        csvData.value = sheet.slice(1, 500);
+        };
+        reader.readAsArrayBuffer(file);
+    } else {
+        fileType.value = "unknown";
+        filePreview.value = "";
+    }
+
+    const previewModal = new bootstrap.Modal(document.getElementById("previewModal"));
+    previewModal.show();
+};
+
+const expectedHeaders = ["CODE", "DESCRIPTION", "TYPE", "MODE", "PRIORITY", "TRANSACTION TYPE"];
+
+const uploadFile = async () => {
+    if (!fileInput.value.files.length) {
+        showAlert("error", "No File Selected", "Please select a file before uploading.");
+        return;
+    }
+
+    const file = fileInput.value.files[0];
+    const fileExtension = file.name.split(".").pop().toLowerCase();
+
+    if (!["csv", "xls", "xlsx"].includes(fileExtension)) {
+        showAlert("error", "Invalid File Type", "Please upload a valid Excel or CSV file.");
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+        const data = new Uint8Array(e.target.result);
+        const workbook = XLSX.read(data, { type: "array" });
+        const sheetName = workbook.SheetNames[0];
+        const sheet = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1 });
+
+        if (!sheet.length) {
+            showAlert("error", "Invalid File", "The selected file is empty.");
+            return;
+        }
+
+        const uploadedHeaders = sheet[0].map(header => header.trim().toUpperCase());
+
+        if (!validateHeaders(uploadedHeaders, expectedHeaders)) {
+            showAlert("error", "Invalid File Format", "The uploaded file does not match the required template.");
+            return;
+        }
+
+        for (let i = 1; i < sheet.length; i++) {
+            const row = sheet[i];
+            const rateValue = row[2];
+
+            if (rateValue === undefined || rateValue === null || rateValue === "") {
+                showAlert("error", "Missing Rate Value", `Rate value is missing at row ${i + 1}.`);
+                return;
+            }
+
+            if (isNaN(rateValue) || !/^\d+(\.\d+)?$/.test(rateValue)) {
+                showAlert("error", "Invalid Rate Format", `Rate must be a decimal number at row ${i + 1}.`);
+                return;
+            }
+        }
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        const response = await axios.post("/api/payroll/uploadLoanTypes", formData, {
+            headers: { "Content-Type": "multipart/form-data" },
+        });
+
+        if (response.data.success) {
+            showAlert("success", "Upload Successful", response.data.message);
+            isFileSelected.value = false;
+            $(".dropify").data("dropify").clearElement();
+            $("#uploadLoanType").modal("hide");
+            await getLoanTypes();
+        } else {
+            await handleUploadError(response.data);
+        }
+    };
+    reader.readAsArrayBuffer(file);
+};
+
+const validateHeaders = (uploaded, expected) => {
+    return expected.every(header => uploaded.includes(header));
+};
+
+const handleUploadError = async (responseData) => {
+    let errorMessage = responseData.message;
+
+    let showError = await Swal.fire({
+        title: "Duplicate Entries",
+        text: errorMessage,
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Show Error",
+        cancelButtonText: "OK",
+        reverseButtons: true,
+        didOpen: () => {
+            $(".swal2-popup").draggable({
+                handle: ".swal2-title",
+                containment: "body",
+            });
+        },
+    });
+
+    if (showError.isConfirmed && responseData.duplicates && responseData.duplicates.length > 0) {
+        let duplicateMessage = `<div style="max-height: 1200px; overflow-y: auto;">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Row</th>
+                        <th>Code</th>
+                        <th>Description</th>
+                        <th>Error</th>
+                    </tr>
+                </thead>
+                <tbody>`;
+
+        responseData.duplicates.forEach((row) => {
+            duplicateMessage += `
+                <tr>
+                    <td>${row.row}</td>
+                    <td>${row.data.code}</td>
+                    <td>${row.data.description}</td>
+                    <td>${row.error}</td>
+                </tr>`;
+        });
+
+        duplicateMessage += `</tbody></table></div>`;
+
+        await Swal.fire({
+            title: "Error Logs",
+            html: duplicateMessage,
+            width: "700px",
+            didOpen: () => {
+                $(".swal2-popup").draggable({
+                    handle: ".swal2-title",
+                    containment: "body",
+                });
+            },
+        });
+    }
+};
 
 const currentTab = ref('loan_types');
 const isDisabled = ref({
@@ -629,12 +872,15 @@ const exportLoanType = () => exportTable("printTable", "Loan Type.xlsx", "loanty
 const exportTemplate = () => {
     const loanTypeTable = document.getElementById("tempsample");
     const sheet2TemplateTable = document.getElementById("sheet2temp");
+    const sheet3TemplateTable = document.getElementById("sheet3temp");
 
     const loanTypeSheet = XLSX.utils.table_to_sheet(loanTypeTable);
-    const refTranTypeSheet = XLSX.utils.table_to_sheet(sheet2TemplateTable);
+    const refTypeModeSheet = XLSX.utils.table_to_sheet(sheet2TemplateTable);
+    const refTranTypeSheet = XLSX.utils.table_to_sheet(sheet3TemplateTable);
 
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, loanTypeSheet, "OT Rate Temp");
+    XLSX.utils.book_append_sheet(workbook, loanTypeSheet, "Loan Type Temp");
+    XLSX.utils.book_append_sheet(workbook, refTypeModeSheet, "Type and Mode Ref");
     XLSX.utils.book_append_sheet(workbook, refTranTypeSheet, "Transaction Type Ref");
 
     XLSX.writeFile(workbook, "LoanTypeTemp.xlsx");

@@ -181,20 +181,16 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/deleteSAPCodes', [SAPCodeController::class, 'delete']); // Delete
 
         // transaction class
-        Route::get('/transactionClass', [TransactionClassController::class, 'index']);
-        Route::post('/addTransactionClass', [TransactionClassController::class, 'store']); // Add
-        Route::post('/updateTransactionClass', [TransactionClassController::class, 'update']); // Update
-        Route::post('/deleteTransactionClass', [TransactionClassController::class, 'delete']); // Delete
+        Route::apiResource('transactionClass', TransactionClassController::class);
+        Route::post('/uploadTransactionClass', [TransactionClassController::class, 'uploadTransactionClass']); // Uploader
 
         // transaction types
-        Route::get('/transactionTypes', [TransactionTypesController::class, 'index']);
-        Route::post('/addTransactionTypes', [TransactionTypesController::class, 'store']); // Add
-        Route::post('/updateTransactionType', [TransactionTypesController::class, 'update']); // Update
-        Route::post('/deleteTransactionType', [TransactionTypesController::class, 'delete']); // Delete
+        Route::apiResource('transactionTypes', TransactionTypesController::class);
+        Route::post('/uploadTransactionType', [TransactionClassController::class, 'uploadTransactionType']); // Uploader
 
         // loan types
         Route::apiResource('loanTypes', LoanTypeController::class);
-        Route::post('/uploadLoanTypes', [LoanTypeController::class, 'uploadPayGroup']); // Uploader
+        Route::post('/uploadLoanTypes', [LoanTypeController::class, 'uploadLoanType']); // Uploader
 
         // bank list
         Route::apiResource('bankList', BankSetupController::class);

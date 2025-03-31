@@ -4,15 +4,24 @@ namespace App\Http\Controllers\payroll;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\global\GlobalController;
+use App\Imports\GenericImport;
 use App\Models\TransactionClass;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Http\Request;
-use Carbon\Carbon;
+use Maatwebsite\Excel\Facades\Excel;
 
 class TransactionClassController extends Controller
 {
+    protected $createdBy;
+    protected $ipAddress;
+
+    public function __construct(Request $request) {
+        $this->createdBy = Auth::check() ? Auth::id() : null;
+        $this->ipAddress = $request->ip();
+    }
+
     public function index(Request $request) {
         $desc = $request->input(key: 'desc');
         $tclass_code = $request->input(key: 'tclass_code');
@@ -66,23 +75,26 @@ class TransactionClassController extends Controller
         ]);
     }
 
+    private function validateTransactionClass(Request $request, $id = null){
+        $rules = [
+            'code' => 'required|string|unique:transactionclass,code' . ($id ? ",$id" : ''),
+            'tclass_desc' => 'required|string|unique:transactionclass,desc' . ($id ? ",$id" : ''),
+        ];
+
+        return Validator::make($request->all(), $rules);
+    }
+
     public function store(Request $request) {
-        $validator = Validator::make($request->all(), [
-            'code' => 'required|string|unique:transactionclass,code',
-            'tclass_desc' => 'required|string|unique:transactionclass,desc',
-        ]);
+        $validator = $this->validateTransactionClass($request);
 
         if ($validator->fails()) {
             return response()->json([
                 'success' => false,
                 'message' => $validator->errors()
-            ], 422);
+            ]);
         }
 
-        $createdBy = Auth::id();
-        $ipAddress = $request->ip();
-
-        $tClassID = DB::table('transactionclass')->insertGetId([
+        $newTransactionType = TransactionClass::create([
             'code' => $request->input('code'),
             'desc' => $request->input('tclass_desc'),
             'istax' => $request->input('istax'),
@@ -92,136 +104,187 @@ class TransactionClassController extends Controller
             'updated_at' => now(),
         ]);
 
-        $newtclass = TransactionClass::where('id', $tClassID)->first();
+        $transactionTypeID = $newTransactionType->id;
 
-        DB::table('translog')->insert([
-            'date' => Carbon::now()->toDateString(),
-            'time' => Carbon::now()->toTimeString(),
-            'module' => 'Payroll Access',
-            'action' => 'Added new transaction class.',
-            'oldvalue' => '',
-            'newvalue' => 'Name: ' . $request->input('tclass_desc') .
-                            ', Code: ' .  $request->input('code') .
-                            ', Tax Type: ' . ($request->input('istax') == 0 ? 'Non-taxable' : 'Taxable') .
-                            ', Transaction Type: ' . ($request->input('transtype') == 0 ? 'Deductions' : 'Earnings'),
-            'createdby' => $createdBy,
-            'ip_address' => $ipAddress,
-            'mac_address' => null,
-        ]);
+        $newtransactiontypes = TransactionClass::find($transactionTypeID);
+
+        $taxTypeName = $request->input('istax') == 0 ? 'Non-taxable' : 'Taxable';
+        $typeName = $request->input('transtype') == 0 ? 'Deductions' : 'Earnings';
+
+
+        GlobalController::insertTransLog('Payroll Access',
+        'Added new transaction class.', '',
+      'Name: ' . $request->input('tclass_desc') . '| Code: ' .  $request->input('code') .
+                '| Tax Type: ' . $taxTypeName  . '| Transaction Type: ' . $typeName,
+    $this->createdBy,
+    $this->ipAddress
+        );
 
         return response()->json([
             'success' => true,
             'message' => 'Transaction class added successfully.',
-            'tclass' => $newtclass,
-        ], 201);
+            'tclass' => $newtransactiontypes,
+        ]);
     }
 
-    public function update(Request $request) {
-        $createdBy = Auth::id();
-        $ipAddress = $request->ip();
+    public function update(Request $request, TransactionClass $transactionClass) {
+        $validator = $this->validateTransactionClass($request, $transactionClass->id);
 
-        $currentData = DB::table('transactionclass')->where('id', $request->id)->first();
-
-        $translogEntries = [];
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()
+            ]);
+        }
 
         $fieldsToCheck = [
             'code' => [
-                'current' => $currentData->code,
+                'current' => $transactionClass->code,
                 'new' => $request->code,
                 'action' => 'Code for "' . $request->tclass_desc . '" from Transaction Class Updated.'
             ],
             'tclass_desc' => [
-                'current' => $currentData->desc,
+                'current' => $transactionClass->desc,
                 'new' => $request->tclass_desc,
                 'action' => 'Description of "' . $request->tclass_desc . '" from Transaction Class Updated.'
             ],
             'istax' => [
-                'current' => $currentData->istax == 1 ? 'Taxable' : 'Non-taxable',
+                'current' => $transactionClass->istax == 1 ? 'Taxable' : 'Non-taxable',
                 'new' => $request->istax == 1 ? 'Taxable' : 'Non-taxable',
                 'action' => 'Tax Type of "' . $request->tclass_desc . '" from Transaction Class Updated.'
             ],
             'transtype' => [
-                'current' => $currentData->transtype == 1 ? 'Earnings' : 'Deductions',
+                'current' => $transactionClass->transtype == 1 ? 'Earnings' : 'Deductions',
                 'new' => $request->transtype == 1 ? 'Earnings' : 'Deductions',
                 'action' => 'Transaction Type of "' . $request->tclass_desc . '" from Transaction Class Updated.'
             ],
             'status' => [
-                'current' => $currentData->status == 1 ? 'Active' : 'Disable',
+                'current' => $transactionClass->status == 1 ? 'Active' : 'Disable',
                 'new' => $request->status == 1 ? 'Active' : 'Disable',
                 'action' => 'Status of "' . $request->tclass_desc . '" from Transaction Class Updated.'
             ]
         ];
 
         foreach ($fieldsToCheck as $field => $details) {
-            if ($request->has($field) && $details['new'] !== $details['current']) {
-                $translogEntries[] = [
-                    'date' => now()->toDateString(),
-                    'time' => now()->toTimeString(),
-                    'module' => 'Payroll Access',
-                    'action' => $details['action'],
-                    'oldvalue' => $details['current'],
-                    'newvalue' => $details['new'],
-                    'createdby' => $createdBy,
-                    'ip_address' => $ipAddress,
-                    'mac_address' => null,
-                ];
+            if ($request->has($field) && (string) $details['new'] !== (string) $details['current']) {
+                GlobalController::insertTransLog(
+                    'Payroll Access',
+                    $details['action'],
+                    $details['current'],
+                    $details['new'],
+                    $this->createdBy,
+                    $this->ipAddress
+                );
             }
         }
 
-        $updated = DB::table('transactionclass')
-            ->where('id', $request->id)
-            ->update([
-                'code' => $request->code,
-                'desc' => $request->tclass_desc,
-                'istax' => $request->istax,
-                'transtype' => $request->transtype,
-                'status' => $request->status,
-                'updated_at' => now()
-            ]);
-
-        if ($updated) {
-            DB::table('translog')->insert($translogEntries);
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Transaction Class updated successfully.'
-            ]);
-        } else {
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to update transaction class. Please try again.'
-            ], 500);
-        }
-    }
-
-    public function delete(Request $request) {
-        $createdBy = Auth::id();
-        $ipAddress = $request->ip();
-
-        $deleted = DB::table('transactionclass')->where('id', $request->id)->delete();
-
-        DB::table('translog')->insert([
-            'date' => now()->toDateString(),
-            'time' => now()->toTimeString(),
-            'module' => 'Payroll Access',
-            'action' => 'The Transaction Class "' . $request->input('tclass_desc') . '" Deleted.',
-            'oldvalue' => '',
-            'newvalue' => '',
-            'createdby' => $createdBy,
-            'ip_address' => $ipAddress,
-            'mac_address' => '',
+        $updated = $transactionClass->update([
+            'code' => $request->code,
+            'desc' => $request->tclass_desc,
+            'istax' => $request->istax,
+            'transtype' => $request->transtype,
+            'status' => $request->status,
+            'updated_at' => now()
         ]);
 
-        if ($deleted) {
+        return response()->json([
+            'success' => $updated ? true : false,
+            'message' => $updated
+                ? 'Transaction class updated successfully.'
+                : 'Failed to update transaction class. Please try again.'
+        ]);
+    }
+
+    public function destroy(TransactionClass $transactionClass) {
+        $deleted = $transactionClass->delete();
+
+        if (!$deleted) {
             return response()->json([
-                'success' => true,
-                'message' => 'Transaction Class deleted successfully.',
+                'success' => false,
+                'message' => 'Failed to delete transaction class. Please try again.'
             ]);
+        }
+
+        GlobalController::insertTransLog('Payroll Access',
+            'The Loan Type "' . $transactionClass->desc . '" Deleted.',
+            '', '', $this->createdBy, $this->ipAddress
+        );
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Transaction class deleted successfully.'
+        ]);
+    }
+
+    public function uploadTransactionClass(Request $request) {
+        $existingCodes = TransactionClass::pluck('code')->toArray();
+        $existingDescriptions = TransactionClass::pluck('desc')->toArray();
+
+        $import = new GenericImport(function ($rows, $importInstance) use ($existingCodes, $existingDescriptions) {
+            $incoming = [];
+
+            foreach ($rows as $index => $row) {
+                $rowNumber = $index + 2;
+                $code = data_get($row, 'code');
+                $desc = data_get($row, 'description');
+
+                if (empty($code) && empty($desc)) continue;
+
+                foreach ($incoming as $existingRow) {
+                    if ($existingRow['code'] === $code || $existingRow['desc'] === $desc) {
+                        $importInstance->addDuplicate($rowNumber, $row->toArray(), "Duplicate in uploaded file");
+                        continue 2;
+                    }
+                }
+
+                if (in_array($code, $existingCodes)) {
+                    $importInstance->addDuplicate($rowNumber, $row->toArray(), "Duplicate code found");
+                    continue;
+                }
+                if (in_array($desc, $existingDescriptions)) {
+                    $importInstance->addDuplicate($rowNumber, $row->toArray(), "Duplicate description found");
+                    continue;
+                }
+
+                $incoming[] = ['code' => $code, 'desc' => $desc];
+
+                $importInstance->addValidRow([
+                    'code' => $code,
+                    'desc' => $desc,
+                    'istax' => data_get($row, 'tax_type'),
+                    'transtype' => data_get($row, 'transaction_type'),
+                    'status' => 1,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
+        });
+
+        Excel::import($import, $request->file('file'));
+
+        if ($import->hasDuplicates()) {
+            return response()->json([
+                'success' => false,
+                'duplicates' => $import->getDuplicateEntries(),
+            ]);
+        }
+
+        TransactionClass::insert($import->getValidRows());
+
+        foreach ($import->getValidRows() as $transactionClass) {
+            GlobalController::insertTransLog(
+                'Payroll Access',
+                'The Transaction Class with Description of "' . $transactionClass['desc'] . '" was imported using file uploader.',
+                '',
+                'Code: "'.$transactionClass['code'].'" | Tax Type: "'.($transactionClass['istax'] == 0 ? 'Non-taxable' : 'Taxable') .'" | Transaction Type: "'.($transactionClass['transtype'] == 0 ? 'Deduction' : 'Earnings').'"', 
+                $this->createdBy,
+                $this->ipAddress
+            );
         }
 
         return response()->json([
-            'success' => false,
-            'message' => 'Transaction Class not found or could not be deleted.',
-        ], 404);
+            'success' => true,
+            'message' => 'Transaction class successfully imported.']
+        );
     }
 }

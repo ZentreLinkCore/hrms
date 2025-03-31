@@ -4,12 +4,14 @@ namespace App\Http\Controllers\payroll;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\global\GlobalController;
+use App\Imports\GenericImport;
 use App\Models\LoanTypes;
 use App\Models\TransactionTypes;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Maatwebsite\Excel\Facades\Excel;
 
 class LoanTypeController extends Controller
 {
@@ -235,5 +237,81 @@ class LoanTypeController extends Controller
             'success' => true,
             'message' => 'Loan type deleted successfully.'
         ]);
+    }
+
+    public function uploadLoanType(Request $request) {
+        $existingCodes = LoanTypes::pluck('code')->toArray();
+        $existingDescriptions = LoanTypes::pluck('desc')->toArray();
+
+        $import = new GenericImport(function ($rows, $importInstance) use ($existingCodes, $existingDescriptions) {
+            $incoming = [];
+
+            foreach ($rows as $index => $row) {
+                $rowNumber = $index + 2;
+                $code = data_get($row, 'code');
+                $desc = data_get($row, 'description');
+
+                if (empty($code) && empty($desc)) continue;
+
+                foreach ($incoming as $existingRow) {
+                    if ($existingRow['code'] === $code || $existingRow['desc'] === $desc) {
+                        $importInstance->addDuplicate($rowNumber, $row->toArray(), "Duplicate in uploaded file");
+                        continue 2;
+                    }
+                }
+
+                if (in_array($code, $existingCodes)) {
+                    $importInstance->addDuplicate($rowNumber, $row->toArray(), "Duplicate code found");
+                    continue;
+                }
+                if (in_array($desc, $existingDescriptions)) {
+                    $importInstance->addDuplicate($rowNumber, $row->toArray(), "Duplicate description found");
+                    continue;
+                }
+
+                $incoming[] = ['code' => $code, 'desc' => $desc];
+
+                $importInstance->addValidRow([
+                    'code' => $code,
+                    'desc' => $desc,
+                    'type' => data_get($row, 'type'),
+                    'loan_mode' => data_get($row, 'mode'),
+                    'priority' => data_get($row, 'priority'),
+                    'idtrans' => data_get($row, 'transaction_type'),
+                    'status' => 1,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
+        });
+
+        Excel::import($import, $request->file('file'));
+
+        if ($import->hasDuplicates()) {
+            return response()->json([
+                'success' => false,
+                'duplicates' => $import->getDuplicateEntries(),
+            ]);
+        }
+
+        LoanTypes::insert($import->getValidRows());
+
+        foreach ($import->getValidRows() as $lTypes) {
+            $loanType = ($lTypes['type'] == 1) ? 'Government' : (($lTypes['type'] == 2) ? 'Company' : 'Third Party');
+
+            GlobalController::insertTransLog(
+                'Payroll Access',
+                'The Loan Type with Description of "' . $lTypes['desc'] . '" was imported using file uploader.',
+                '',
+                'Code: "' . $lTypes['code'] . '" | Type: "' . $loanType . '"',
+                $this->createdBy,
+                $this->ipAddress
+            );
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Loan type successfully imported.']
+        );
     }
 }
