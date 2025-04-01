@@ -676,7 +676,6 @@ const uploadFile = async () => {
     reader.readAsArrayBuffer(file);
 };
 
-
 const validateHeaders = (uploaded, expected) => {
     return expected.every(header => uploaded.includes(header));
 };

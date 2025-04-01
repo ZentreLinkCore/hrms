@@ -4,6 +4,7 @@ namespace App\Http\Controllers\payroll;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\global\GlobalController;
+use App\Imports\GenericImport;
 use App\Models\TransactionTypes;
 use App\Models\TransactionClass;
 use App\Models\ChartofAccount;
@@ -11,6 +12,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Maatwebsite\Excel\Facades\Excel;
 
 class TransactionTypesController extends Controller
 {
@@ -251,32 +253,98 @@ class TransactionTypesController extends Controller
         ]);
     }
 
-    public function delete(Request $request) {
-        $deleted = DB::table('transactiontype')->where('id', $request->id)->delete();
+    public function destroy(TransactionTypes $transactionType) {
+        $deleted = $transactionType->delete();
 
-        DB::table('translog')->insert([
-            'date' => now()->toDateString(),
-            'time' => now()->toTimeString(),
-            'module' => 'Payroll Access',
-            'action' => 'The Transaction Type "' . $request->input('ttype_desc') . '" Deleted.',
-            'oldvalue' => '',
-            'newvalue' => '',
-            'createdby'  => $this->createdBy,
-            'ip_address' => $this->ipAddress,
-            'mac_address' => null,
-        ]);
-
-        if ($deleted) {
+        if (!$deleted) {
             return response()->json([
-                'success' => true,
-                'message' => 'Transaction Type deleted successfully.',
+                'success' => false,
+                'message' => 'Failed to delete transaction type. Please try again.'
             ]);
         }
 
+        GlobalController::insertTransLog(
+            'Payroll Access',
+            'The Transaction Type with Description of "' . $transactionType->desc . '" Deleted.',
+            '', '', $this->createdBy, $this->ipAddress
+        );
+
         return response()->json([
-            'success' => false,
-            'message' => 'Transaction Type not found or could not be deleted.',
-        ], 404);
+            'success' => true,
+            'message' => 'Transaction type deleted successfully.'
+        ]);
     }
 
+    public function uploadTransactionType(Request $request) {
+        $existingCodes = TransactionTypes::pluck('code')->toArray();
+        $existingDescriptions = TransactionTypes::pluck('desc')->toArray();
+
+        $import = new GenericImport(function ($rows, $importInstance) use ($existingCodes, $existingDescriptions) {
+            $incoming = [];
+
+            foreach ($rows as $index => $row) {
+                $rowNumber = $index + 2;
+                $code = data_get($row, 'code');
+                $desc = data_get($row, 'description');
+
+                if (empty($code) && empty($desc)) continue;
+
+                foreach ($incoming as $existingRow) {
+                    if ($existingRow['code'] === $code || $existingRow['desc'] === $desc) {
+                        $importInstance->addDuplicate($rowNumber, $row->toArray(), "Duplicate in uploaded file");
+                        continue 2;
+                    }
+                }
+
+                if (in_array($code, $existingCodes)) {
+                    $importInstance->addDuplicate($rowNumber, $row->toArray(), "Duplicate code found");
+                    continue;
+                }
+                if (in_array($desc, $existingDescriptions)) {
+                    $importInstance->addDuplicate($rowNumber, $row->toArray(), "Duplicate description found");
+                    continue;
+                }
+
+                $incoming[] = ['code' => $code, 'desc' => $desc];
+
+                $importInstance->addValidRow([
+                    'code' => $code,
+                    'desc' => $desc,
+                    'idclass' => data_get($row, 'transaction_class'),
+                    'coaids' => data_get($row, 'chart_of_account'),
+                    'entrytype' => data_get($row, 'entry_type'),
+                    'status' => 1,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
+        });
+
+        Excel::import($import, $request->file('file'));
+
+        if ($import->hasDuplicates()) {
+            return response()->json([
+                'success' => false,
+                'duplicates' => $import->getDuplicateEntries(),
+            ]);
+        }
+
+        TransactionTypes::insert($import->getValidRows());
+
+        foreach ($import->getValidRows() as $otRate) {
+            GlobalController::insertTransLog(
+                'Payroll Access',
+                'The Transaction Type with Description of "' . $otRate['desc'] . '" was imported using file uploader.',
+                '',
+                'Code: "' . $otRate['code'] . '" | Entry Type: "' . $otRate['entrytype'] . '"',
+                $this->createdBy,
+                $this->ipAddress
+            );
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Transaction Type successfully imported.']
+        );
+    }
 }

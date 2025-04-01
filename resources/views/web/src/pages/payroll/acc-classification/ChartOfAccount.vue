@@ -618,19 +618,15 @@ onMounted(async () => {
 });
 
 const currentTab = ref('chart_of_account');
-const isDisabled = ref({
-    'chart_of_account': true,
-    'sap_code': true,
-});
 
-const getCurrentTabLabel = (tab) => {
-    switch (tab) {
-        case 'chart_of_account':
-            return 'Chart of Accounts';
-        case 'sap_code':
-            return 'SAP Codes';
-    }
+const tabLabels = {
+    chart_of_account: 'Chart of Accounts',
+    sap_code: 'SAP Codes',
 };
+
+const isDisabled = ref(Object.fromEntries(Object.keys(tabLabels).map(tab => [tab, true])));
+
+const getCurrentTabLabel = (tab) => tabLabels[tab] || '';
 
 const changeTab = (tab) => {
     currentTab.value = tab;
@@ -690,79 +686,65 @@ async function handleSearch() {
     await getChartofAccount(urlData);
 }
 
-const handleAddChartofAccount = async () => {
-    const fields = ['code', 'coa_desc', 'type'];
+const validateFields = (fields) => {
     errors.value = Object.fromEntries(fields.map(f => [f, '']));
-
+    
     const valid = fields.every(field => {
         if (!add.value[field]) {
-            // Set custom error messages for each field
-            if (field === 'code') errors.value[field] = 'Code is required.';
-            if (field === 'coa_desc') errors.value[field] = 'Description is required.';
-            if (field === 'type') errors.value[field] = 'Type is required.';
+            errors.value[field] = `${field.replace('_', ' ')} is required.`;
         }
         return !!add.value[field];
     });
 
     if (!valid) {
         showAlert('error', 'Validation Error', Object.values(errors.value).filter(Boolean).join('\n'));
-        return;
     }
 
-    try {
-        const { data } = await axios.post("api/payroll/addChartofAccount", add.value);
-        if (data.success) {
-            add.value = { code: '',
-                            coa_desc: '',
-                            type: '',
-                        };
-            await getChartofAccount();
-            $("#addChartofAccount").modal("hide");
-            showAlert('success', 'Success!', data.message);
-        } else {
-            showAlert('error', 'Error!', data.message);
-        }
-    } catch (error) {
-        showAlert('error', error.response?.status === 422 ? 'Validation Error' : error.response ? 'Server Error' : 'Network Error', error.response?.data?.message || 'An error occurred while adding the chart of account. Please try again.');
-    }
+    return valid;
 };
 
-const handleAddSAPCodes = async () => {
-    const fields = ['sap_desc', 'sapcodes', 'coa'];
-    errors.value = Object.fromEntries(fields.map(f => [f, '']));
+const handleAdd = async ({
+        url,
+        fields,
+        modalId,
+        successMessage = "Added successfully!",
+        resetFields = fields
+    }) => {
+        if (!validateFields(fields)) return;
 
-    const valid = fields.every(field => {
-        if (!add.value[field]) {
-            // Set custom error messages for each field
-            if (field === 'sap_desc') errors.value[field] = 'SAP description is required.';
-            if (field === 'sapcodes') errors.value[field] = 'SAP Code is required.';
-            if (field === 'coa') errors.value[field] = 'Chart of accounts is required.';
+        try {
+            const { data } = await axios.post(url, add.value);
+            if (data.success) {
+                add.value = Object.fromEntries(resetFields.map(f => [f, '']));
+                await getChartofAccount();
+                $(`#${modalId}`).modal("hide");
+                showAlert('success', 'Success!', successMessage);
+            } else {
+                showAlert('error', 'Error!', data.message);
+            }
+        } catch (error) {
+            showAlert('error', 
+                error.response?.status === 422 ? 'Validation Error' 
+                : error.response ? 'Server Error' 
+                : 'Network Error', 
+                error.response?.data?.message || 'An error occurred. Please try again.'
+            );
         }
-        return !!add.value[field];
-    });
-
-    if (!valid) {
-        showAlert('error', 'Validation Error', Object.values(errors.value).filter(Boolean).join('\n'));
-        return;
-    }
-
-    try {
-        const { data } = await axios.post("api/payroll/addSAPCodes", add.value);
-        if (data.success) {
-            add.value = { sap_desc: '',
-                            sapcodes: '',
-                            coa: '',
-                        };
-            await getChartofAccount();
-            $("#addSAPCode").modal("hide");
-            showAlert('success', 'Success!', data.message);
-        } else {
-            showAlert('error', 'Error!', data.message);
-        }
-    } catch (error) {
-        showAlert('error', error.response?.status === 422 ? 'Validation Error' : error.response ? 'Server Error' : 'Network Error', error.response?.data?.message || 'An error occurred while adding the SAP code. Please try again.');
-    }
 };
+
+const handleAddChartofAccount = () => handleAdd({
+    url: "api/payroll/addChartofAccount",
+    fields: ['code', 'coa_desc', 'type'],
+    modalId: "addChartofAccount",
+    successMessage: "Chart of account added successfully!"
+});
+
+const handleAddSAPCodes = () => handleAdd({
+    url: "api/payroll/addSAPCodes",
+    fields: ['sap_desc', 'sapcodes', 'coa'],
+    modalId: "addSAPCode",
+    successMessage: "SAP Code added successfully!"
+});
 
 async function handleReset() {
     filter.value.coa_desc = '';
@@ -818,65 +800,40 @@ const cancelEdit = () => {
     };
 };
 
-const saveChartofAccount = async () => {
+const saveItem = async ({ url, fields, modalId, successMessage }) => {
     try {
-        const response = await axios.post('/api/payroll/updateChartofAccount', {
-            id: edit.value.id,
-            code: edit.value.code,
-            coa_desc: edit.value.coa_desc,
-            type: edit.value.type,
-            status: edit.value.status
-        });
+        const payload = Object.fromEntries(fields.map(field => [field, edit.value[field]]));
+
+        const response = await axios.post(url, payload);
 
         if (response.data.success) {
-            edit.value = {
-                id: '',
-                code: '',
-                coa_desc: '',
-                type: '',
-                status: ''
-            };
+            edit.value = Object.fromEntries(fields.map(field => [field, '']));
             await getChartofAccount();
-            $('#editChartofAccount').modal('hide');
-            showAlert('success', 'Success', response.data.message);
+            $(`#${modalId}`).modal('hide');
+            showAlert('success', 'Success', successMessage || response.data.message);
         } else {
             showAlert('error', 'Error', response.data.message);
         }
     } catch (error) {
-        console.error('Error updating chart of account:', error);
-        showAlert('error', 'Error', 'An error occurred while updating the chart of account.');
+        console.error(`Error updating ${modalId}:`, error);
+        showAlert('error', 'Error', `An error occurred while updating the ${modalId}.`);
     }
 };
 
-const saveSAPCode = async () => {
-    try {
-        const response = await axios.post('/api/payroll/updateSAPCodes', {
-            id: edit.value.id,
-            sapcodes: edit.value.sapcodes,
-            sap_desc: edit.value.sap_desc,
-            coa: edit.value.coa,
-            status: edit.value.status
-        });
+const saveChartofAccount = () => saveItem({
+    url: '/api/payroll/updateChartofAccount',
+    fields: ['id', 'code', 'coa_desc', 'type', 'status'],
+    modalId: 'editChartofAccount',
+    successMessage: 'Chart of account updated successfully!'
+});
 
-        if (response.data.success) {
-            edit.value = {
-                id: '',
-                sapcodes: '',
-                sap_desc: '',
-                coa: '',
-                status: ''
-            };
-            await getChartofAccount();
-            $('#editSAPCode').modal('hide');
-            showAlert('success', 'Success', response.data.message);
-        } else {
-            showAlert('error', 'Error', response.data.message);
-        }
-    } catch (error) {
-        console.error('Error updating SAP code:', error);
-        showAlert('error', 'Error', 'An error occurred while updating the SAP code.');
-    }
-};
+const saveSAPCode = () => saveItem({
+    url: '/api/payroll/updateSAPCodes',
+    fields: ['id', 'sapcodes', 'sap_desc', 'coa', 'status'],
+    modalId: 'editSAPCode',
+    successMessage: 'SAP code updated successfully!'
+});
+
 
 // Alert for add and update
 const showAlert = (icon, title, text) => {
@@ -896,10 +853,10 @@ const showAlert = (icon, title, text) => {
     });
 };
 
-const deleteChartofAccount = async (coa) => {
+const deleteItem = async ({ item, url, nameField, idField, successMessage }) => {
     const confirmDelete = await Swal.fire({
         title: 'Are you sure?',
-        text: `You want to delete the "${coa.desc}" business unit?`,
+        text: `You want to delete the "${item[nameField]}" business unit?`,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#3085d6',
@@ -909,52 +866,38 @@ const deleteChartofAccount = async (coa) => {
 
     if (confirmDelete.isConfirmed) {
         try {
-            const response = await axios.post('/api/payroll/deleteChartofAccount', {
-                id: coa.id,
-                coa_desc: coa.desc
+            const response = await axios.post(url, {
+                id: item[idField],
+                [nameField]: item[nameField]
             });
 
             if (response.data.success) {
                 await getChartofAccount();
-                showAlert('success', 'Deleted!', response.data.message);
+                showAlert('success', 'Deleted!', successMessage || response.data.message);
             } else {
                 showAlert('error', 'Error!', response.data.message);
             }
         } catch (error) {
-            console.error('Error deleting chart of account:', error);
-            showAlert('error', 'Error', 'An error occurred while deleting the chart of account.');
+            console.error(`Error deleting ${nameField}:`, error);
+            showAlert('error', 'Error', `An error occurred while deleting the ${nameField}.`);
         }
     }
 };
 
-const deleteSAPCode = async (sapcode) => {
-    const confirmDelete = await Swal.fire({
-        title: 'Are you sure?',
-        text: `You want to delete the "${sapcode.desc}" business unit?`,
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#3085d6',
-        cancelButtonColor: '#d33',
-        confirmButtonText: 'Yes, delete it!'
-    });
+const deleteChartofAccount = (coa) => deleteItem({
+    item: coa,
+    url: '/api/payroll/deleteChartofAccount',
+    nameField: 'desc',
+    idField: 'id',
+    successMessage: 'Chart of account deleted successfully!'
+});
 
-    if (confirmDelete.isConfirmed) {
-        try {
-            const response = await axios.post('/api/payroll/deleteSAPCodes', {
-                id: sapcode.id,
-                sapcode_desc: sapcode.desc
-            });
+const deleteSAPCode = (sapcode) => deleteItem({
+    item: sapcode,
+    url: '/api/payroll/deleteSAPCodes',
+    nameField: 'desc',
+    idField: 'id',
+    successMessage: 'SAP code deleted successfully!'
+});
 
-            if (response.data.success) {
-                await getChartofAccount();
-                showAlert('success', 'Deleted!', response.data.message);
-            } else {
-                showAlert('error', 'Error!', response.data.message);
-            }
-        } catch (error) {
-            console.error('Error deleting SAP code:', error);
-            showAlert('error', 'Error', 'An error occurred while deleting the SAP code.');
-        }
-    }
-};
 </script>

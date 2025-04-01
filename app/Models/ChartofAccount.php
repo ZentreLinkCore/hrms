@@ -17,4 +17,6 @@ class ChartofAccount extends Model
         'type',
         'status'
     ];
+
+    public $timestamps = true;
 }

@@ -21,4 +21,6 @@ class TransactionTypes extends Model
         'coaids',
         'status'
     ];
+
+    public $timestamps = true;
 }

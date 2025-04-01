@@ -186,7 +186,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
         // transaction types
         Route::apiResource('transactionTypes', TransactionTypesController::class);
-        Route::post('/uploadTransactionType', [TransactionClassController::class, 'uploadTransactionType']); // Uploader
+        Route::post('/uploadTransactionType', [TransactionTypesController::class, 'uploadTransactionType']); // Uploader
 
         // loan types
         Route::apiResource('loanTypes', LoanTypeController::class);
