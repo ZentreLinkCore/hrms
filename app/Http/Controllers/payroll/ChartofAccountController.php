@@ -8,10 +8,19 @@ use App\Models\ChartofAccount;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 use Carbon\Carbon;
 
 class ChartofAccountController extends Controller
 {
+    protected $createdBy;
+    protected $ipAddress;
+
+    public function __construct(Request $request) {
+        $this->createdBy = Auth::check() ? Auth::id() : null;
+        $this->ipAddress = $request->ip();
+    }
+
     public function index(Request $request) {
         $desc = $request->input(key: 'desc');
         $type = $request->input(key: 'type');
@@ -55,140 +64,130 @@ class ChartofAccountController extends Controller
         ]);
     }
 
-    public function store(Request $request) {
-        $createdBy = Auth::id();
-        $ipAddress = $request->ip();
+    private function validateChartOfAccount(Request $request, $id = null){
+        $rules = [
+            'code' => 'required|string|unique:chartofaccounts,code' . ($id ? ",$id" : ''),
+            'coa_desc' => 'required|string|unique:chartofaccounts,desc' . ($id ? ",$id" : ''),
+        ];
 
-        $coaID = DB::table('chartofaccounts')->insertGetId([
+        return Validator::make($request->all(), $rules);
+    }
+
+    public function store(Request $request) {
+        $validator = $this->validateChartOfAccount($request);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()
+            ]);
+        }
+
+        $newChartofAccount = ChartofAccount::create([
             'code' => $request->input('code'),
             'desc' => $request->input('coa_desc'),
             'type' => $request->input('type'),
             'status' => 1,
-            'created_at' => now(),
-            'updated_at' => now(),
         ]);
 
-        $newchartoa = ChartofAccount::where('id', $coaID)->first();
+        $coaID = $newChartofAccount->id;
 
-        DB::table('translog')->insert([
-            'date' => Carbon::now()->toDateString(),
-            'time' => Carbon::now()->toTimeString(),
-            'module' => 'Payroll Access',
-            'action' => 'Added new chart of account.',
-            'oldvalue' => '',
-            'newvalue' => 'Name: ' . $request->input('coa_desc') . ', Code: ' .  $request->input('code') . ', Type: ' . $request->input('type'),
-            'createdby' => $createdBy,
-            'ip_address' => $ipAddress,
-            'mac_address' => null,
-        ]);
+        $newcoa = ChartofAccount::find($coaID);
+
+        GlobalController::insertTransLog('Payroll Access',
+        'Added new chart of account.', '',
+      'Name: ' . $request->input('coa_desc') . ', Code: ' .  $request->input('code') . ', Type: ' . $request->input('type'),
+        $this->createdBy, $this->ipAddress
+        );
 
         return response()->json([
             'success' => true,
             'message' => 'Chart of account added successfully.',
-            'coa' => $newchartoa,
-        ], 201);
+            'coa' => $newcoa,
+        ]);
     }
 
-    public function update(Request $request) {
-        $createdBy = Auth::id();
-        $ipAddress = $request->ip();
+    public function update(Request $request, ChartofAccount $chartOfAccount) {
+        $validator = $this->validateChartOfAccount($request, $chartOfAccount->id);
 
-        $currentData = DB::table('chartofaccounts')->where('id', $request->id)->first();
-
-        $translogEntries = [];
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()
+            ]);
+        }
 
         $fieldsToCheck = [
             'code' => [
-                'current' => $currentData->code,
+                'current' => $chartOfAccount->code,
                 'new' => $request->code,
                 'action' => 'Code for "' . $request->coa_desc . '" from Chart of Account Updated.'
             ],
             'coa_desc' => [
-                'current' => $currentData->desc,
+                'current' => $chartOfAccount->desc,
                 'new' => $request->coa_desc,
                 'action' => 'Description of "' . $request->coa_desc . '" from Chart of Account Updated.'
             ],
             'type' => [
-                'current' => $currentData->type,
+                'current' => $chartOfAccount->type,
                 'new' => $request->type,
                 'action' => 'Type of "' . $request->coa_desc . '" from Chart of Account Updated.'
             ],
             'status' => [
-                'current' => $currentData->status == 1 ? 'Active' : 'Disable',
+                'current' => $chartOfAccount->status == 1 ? 'Active' : 'Disable',
                 'new' => $request->status == 1 ? 'Active' : 'Disable',
                 'action' => 'Status of "' . $request->coa_desc . '" from Chart of Account Updated.'
             ]
         ];
 
         foreach ($fieldsToCheck as $field => $details) {
-            if ($request->has($field) && $details['new'] !== $details['current']) {
-                $translogEntries[] = [
-                    'date' => now()->toDateString(),
-                    'time' => now()->toTimeString(),
-                    'module' => 'Payroll Access',
-                    'action' => $details['action'],
-                    'oldvalue' => $details['current'],
-                    'newvalue' => $details['new'],
-                    'createdby' => $createdBy,
-                    'ip_address' => $ipAddress,
-                    'mac_address' => null,
-                ];
+            if ($request->has($field) && (string) $details['new'] !== (string) $details['current']) {
+                GlobalController::insertTransLog(
+                    'Payroll Access',
+                    $details['action'],
+                    $details['current'],
+                    $details['new'],
+                    $this->createdBy,
+                    $this->ipAddress
+                );
             }
         }
 
-        $updated = DB::table('chartofaccounts')
-            ->where('id', $request->id)
-            ->update([
-                'code' => $request->code,
-                'desc' => $request->coa_desc,
-                'type' => $request->type,
-                'status' => $request->status,
-                'updated_at' => now()
-            ]);
-
-        if ($updated) {
-            DB::table('translog')->insert($translogEntries);
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Chart of account updated successfully.'
-            ]);
-        } else {
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to update chart of account. Please try again.'
-            ], 500);
-        }
-    }
-
-    public function delete(Request $request) {
-        $createdBy = Auth::id();
-        $ipAddress = $request->ip();
-
-        $deleted = DB::table('chartofaccounts')->where('id', $request->id)->delete();
-
-        DB::table('translog')->insert([
-            'date' => now()->toDateString(),
-            'time' => now()->toTimeString(),
-            'module' => 'Payroll Access',
-            'action' => 'The Chart of Account "' . $request->input('coa_desc') . '" Deleted.',
-            'oldvalue' => '',
-            'newvalue' => '',
-            'createdby' => $createdBy,
-            'ip_address' => $ipAddress,
-            'mac_address' => '',
+        $updated = $chartOfAccount->update([
+            'code' => $request->code,
+            'desc' => $request->coa_desc,
+            'type' => $request->type,
+            'status' => $request->status,
+            'updated_at' => now()
         ]);
 
-        if ($deleted) {
+        return response()->json([
+            'success' => $updated ? true : false,
+            'message' => $updated
+                ? 'Chart of account updated successfully.'
+                : 'Failed to update chart of account. Please try again.'
+        ]);
+    }
+
+    public function destroy(ChartofAccount $chartOfAccount) {
+        $deleted = $chartOfAccount->delete();
+
+        if (!$deleted) {
             return response()->json([
-                'success' => true,
-                'message' => 'Chart of Account deleted successfully.',
+                'success' => false,
+                'message' => 'Failed to delete chart of account. Please try again.'
             ]);
         }
 
+        GlobalController::insertTransLog(
+            'Payroll Access',
+            'The Chart of Account with Description of "' . $chartOfAccount->desc . '" Deleted.',
+            '', '', $this->createdBy, $this->ipAddress
+        );
+
         return response()->json([
-            'success' => false,
-            'message' => 'Chart of Account not found or could not be deleted.',
-        ], 404);
+            'success' => true,
+            'message' => 'Chart of account deleted successfully.'
+        ]);
     }
 }

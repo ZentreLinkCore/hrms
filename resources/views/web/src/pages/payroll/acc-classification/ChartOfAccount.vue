@@ -63,10 +63,15 @@
                                         :data-bs-target="getAddModalTarget">
                                         <span class="mdi mdi-plus"></span> &nbsp; Add
                                     </a>
+                                    <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal"
+                                        :data-bs-target="getUploadModalTarget">
+                                        <span class="mdi mdi-upload"></span> &nbsp; Upload
+                                    </a>
                                     <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printContent(getPrintId)">
                                         <span class="mdi mdi-printer-outline"></span> &nbsp; Print
                                     </a>
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTable"><span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel</a>
+                                    <a v-if="currentTab === 'chart_of_account'" class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportChartofAccount"><span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel</a>
+                                    <a v-if="currentTab === 'sap_code'" class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportSAPCode"><span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel</a>
                                     <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal"
                                         :data-bs-target="getFilterModalTarget">
                                         <span class="mdi mdi-magnify"></span> &nbsp; Search
@@ -476,6 +481,40 @@
             </div>
         </div>
 
+        <!-- Upload Modal -->
+         <!-- Chart of Accounts -->
+        <div class="modal fade" id="uploadChartofAccount" tabindex="-1" aria-labelledby="uploadChartofAccountLabel" aria-hidden="true">
+            <div class="modal-dialog draggable-header">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="uploadChartofAccountLabel">Upload Files</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input
+                            type="file"
+                            ref="fileInput"
+                            class="dropify"
+                            data-max-file-size="10M"
+                            data-allowed-file-extensions="xls xlsx csv"
+                            @change="handleFileChange"
+                        />
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-success me-auto" @click="exportTemplate">
+                            Download Template
+                        </button>
+                        <button type="button" class="btn btn-info" @click="previewFile" :disabled="!selectedFile">
+                            Preview
+                        </button>
+                        <button type="button" class="btn btn-primary" @click="uploadFile" :disabled="!selectedFile">
+                            Upload
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- For Print / Export / PDF -->
         <!-- Chart of Accounts -->
         <div id="printCOA" class="print-only">
@@ -547,6 +586,10 @@
 <script setup>
 import { onMounted, ref, computed, inject, getCurrentInstance } from "vue";
 import * as XLSX from "xlsx";
+import 'dropify';
+import 'dropify/dist/css/dropify.css';
+import $ from 'jquery';
+import "jquery-ui-dist/jquery-ui";
 
 const data = ref([]);
 const isLoading = ref(false);
@@ -554,6 +597,14 @@ const entriesPerPage = ref('10');
 
 const totalItems = ref([]);
 const columnCount = ref([]);
+
+const fileInput = ref(null);
+const selectedFile = ref(null);
+const isFileSelected = ref(null);
+const filePreview = ref("");
+const fileType = ref("");
+const csvHeaders = ref([]);
+const csvData = ref([]);
 
 const add = ref({
     // for Chart of Accounts
@@ -609,12 +660,30 @@ onMounted(async () => {
     const instance = getCurrentInstance();
     const makeDraggable = instance.appContext.config.globalProperties.$makeDraggable;
 
-    const modalIds = ['searchCOA', 'searchSAPCode', 'addChartofAccount', 'addSAPCode'];
+    const modalIds = ['searchCOA', 'searchSAPCode', 'addChartofAccount', 'addSAPCode', 'uploadChartofAccount'];
 
     modalIds.forEach(id => {
         const modal = document.getElementById(id);
         if (modal) makeDraggable(modal);
     });
+
+    const dropifyInstance = $(".dropify").dropify({
+        messages: {
+        default: "Drag and drop a file here or click to upload",
+        replace: "Drag and drop or click to replace",
+        remove: "Remove",
+        },
+    });
+
+    dropifyInstance.on("dropify.error.fileSize", () => {
+        showAlert("error", "File Too Large", "The file size exceeds the 10MB limit!");
+    });
+
+    dropifyInstance.on("dropify.error.fileExtension", () => {
+        showAlert("error", "Invalid File Type", "Only XLS, XLSX, and CSV files are allowed!");
+    });
+
+    $(".dropify").on("change", handleFileChange);
 });
 
 const currentTab = ref('chart_of_account');
@@ -640,6 +709,7 @@ const tabMap = {
         chart_of_account: {
             filterModal: '#searchCOA',
             addModal: '#addChartofAccount',
+            uploadModal: '#uploadChartofAccount',
             printId: 'printCOA',
             sheet: 'ChartofAccount',
             file: 'ChartofAccount.xlsx',
@@ -649,6 +719,7 @@ const tabMap = {
         sap_code: {
             filterModal: '#searchSAPCode',
             addModal: '#addSAPCode',
+            uploadModal: '#uploadSAPCode',
             printId: 'printSAPcode',
             sheet: 'SAPCode',
             file: 'SAPCode.xlsx',
@@ -659,22 +730,24 @@ const tabMap = {
 
 const getPrintId = computed(() => tabMap[currentTab.value]?.printId || 'defaultPrintId');
 const getAddModalTarget = computed(() => tabMap[currentTab.value]?.addModal || '#defaultAddModal');
+const getUploadModalTarget = computed(() => tabMap[currentTab.value]?.uploadModal || '#defaultUploadModal');
 const getFilterModalTarget = computed(() => tabMap[currentTab.value]?.filterModal || '#defaultFilterModal');
 const getApiUrl = computed(() => tabMap[currentTab.value]?.api || 'api/default');
 const getDataKey = computed(() => tabMap[currentTab.value]?.dataKey || 'defaultData');
 const getFilterKey = computed(() => tabMap[currentTab.value]?.filterKey || 'defaultFilter');
 
-const exportTable = () => {
-    const tabConfig = tabMap[currentTab.value] || {};
-    const table = document.getElementById(tabConfig.printId);
-
+const exportTable = (tableId, filename, sheetName) => {
+    const table = document.getElementById(tableId);
     if (table) {
-        const workbook = XLSX.utils.table_to_book(table, { sheet: tabConfig.sheet });
-        XLSX.writeFile(workbook, tabConfig.file);
+        const workbook = XLSX.utils.table_to_book(table, { sheet: sheetName });
+        XLSX.writeFile(workbook, filename);
     } else {
-        console.error("Table element not found!");
+        console.error(`Table with ID '${tableId}' not found!`);
     }
 };
+
+const exportChartofAccount = () => exportTable("printCOA", "Chart of Account.xlsx", "coa");
+const exportSAPCode = () => exportTable("printSAPcode", "SAP Codes.xlsx", "sap code");
 
 async function handleSearch() {
     const urlData = {
@@ -712,28 +785,23 @@ const handleAdd = async ({
     }) => {
         if (!validateFields(fields)) return;
 
-        try {
-            const { data } = await axios.post(url, add.value);
-            if (data.success) {
-                add.value = Object.fromEntries(resetFields.map(f => [f, '']));
-                await getChartofAccount();
-                $(`#${modalId}`).modal("hide");
-                showAlert('success', 'Success!', successMessage);
-            } else {
-                showAlert('error', 'Error!', data.message);
+        const { data } = await axios.post(url, add.value);
+        if (data.success) {
+            add.value = Object.fromEntries(resetFields.map(f => [f, '']));
+            await getChartofAccount();
+            $(`#${modalId}`).modal("hide");
+            showAlert('success', 'Success!', successMessage);
+        } else {
+            if (data.message.code){
+                showAlert('error', 'Error!', 'Code already exist');
+            }else{
+                showAlert('error', 'Error!', 'Description already exist.');
             }
-        } catch (error) {
-            showAlert('error', 
-                error.response?.status === 422 ? 'Validation Error' 
-                : error.response ? 'Server Error' 
-                : 'Network Error', 
-                error.response?.data?.message || 'An error occurred. Please try again.'
-            );
         }
 };
 
 const handleAddChartofAccount = () => handleAdd({
-    url: "api/payroll/addChartofAccount",
+    url: "api/payroll/chartOfAccount",
     fields: ['code', 'coa_desc', 'type'],
     modalId: "addChartofAccount",
     successMessage: "Chart of account added successfully!"
@@ -767,25 +835,25 @@ async function updateEntries(entries) {
 
 let originalData = {};
 
-const editChartofAccount = (coa) => {
-    originalData = { ...coa };
+const editData = (data, type) => {
+    originalData = { ...data };
 
-    edit.value.id = coa.id;
-    edit.value.code = coa.code;
-    edit.value.coa_desc = coa.desc;
-    edit.value.type = coa.type;
-    edit.value.status = coa.status;
+    edit.value.id = data.id;
+    edit.value.status = data.status;
+
+    if (type === 'coa') {
+        edit.value.code = data.code;
+        edit.value.coa_desc = data.desc;
+        edit.value.type = data.type;
+    } else if (type === 'sapcode') {
+        edit.value.sapcodes = data.sapcodes;
+        edit.value.sap_desc = data.desc;
+        edit.value.coa = data.coaid;
+    }
 };
 
-const editSAPCode = (sapcode) => {
-    originalData = { ...sapcode };
-
-    edit.value.id = sapcode.id;
-    edit.value.sapcodes = sapcode.sapcodes;
-    edit.value.sap_desc = sapcode.desc;
-    edit.value.coa = sapcode.coaid;
-    edit.value.status = sapcode.status;
-};
+const editChartofAccount = (coa) => editData(coa, 'coa');
+const editSAPCode = (sapcode) => editData(sapcode, 'sapcode');
 
 const cancelEdit = () => {
     edit.value = {
@@ -801,27 +869,30 @@ const cancelEdit = () => {
 };
 
 const saveItem = async ({ url, fields, modalId, successMessage }) => {
-    try {
-        const payload = Object.fromEntries(fields.map(field => [field, edit.value[field]]));
+    const payload = Object.fromEntries(fields.map(field => [field, edit.value[field]]));
 
-        const response = await axios.post(url, payload);
+    const response = await axios.put(url, payload, {
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
 
-        if (response.data.success) {
-            edit.value = Object.fromEntries(fields.map(field => [field, '']));
-            await getChartofAccount();
-            $(`#${modalId}`).modal('hide');
-            showAlert('success', 'Success', successMessage || response.data.message);
-        } else {
-            showAlert('error', 'Error', response.data.message);
+    if (response.data.success) {
+        edit.value = Object.fromEntries(fields.map(field => [field, '']));
+        await getChartofAccount();
+        $(`#${modalId}`).modal('hide');
+        showAlert('success', 'Success', successMessage || response.data.message);
+    } else {
+        if (response.data.message.code){
+            showAlert('error', 'Error!', 'Code already exist');
+        }else{
+            showAlert('error', 'Error!', 'Description already exist.');
         }
-    } catch (error) {
-        console.error(`Error updating ${modalId}:`, error);
-        showAlert('error', 'Error', `An error occurred while updating the ${modalId}.`);
     }
 };
 
 const saveChartofAccount = () => saveItem({
-    url: '/api/payroll/updateChartofAccount',
+    url: `/api/payroll/chartOfAccount/${edit.value.id}`,
     fields: ['id', 'code', 'coa_desc', 'type', 'status'],
     modalId: 'editChartofAccount',
     successMessage: 'Chart of account updated successfully!'
@@ -866,10 +937,7 @@ const deleteItem = async ({ item, url, nameField, idField, successMessage }) => 
 
     if (confirmDelete.isConfirmed) {
         try {
-            const response = await axios.post(url, {
-                id: item[idField],
-                [nameField]: item[nameField]
-            });
+            const response = await axios.delete(url);
 
             if (response.data.success) {
                 await getChartofAccount();
@@ -886,7 +954,7 @@ const deleteItem = async ({ item, url, nameField, idField, successMessage }) => 
 
 const deleteChartofAccount = (coa) => deleteItem({
     item: coa,
-    url: '/api/payroll/deleteChartofAccount',
+    url: `/api/payroll/chartOfAccount/${coa.id}`,
     nameField: 'desc',
     idField: 'id',
     successMessage: 'Chart of account deleted successfully!'
