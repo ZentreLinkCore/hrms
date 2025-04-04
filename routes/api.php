@@ -170,13 +170,11 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::prefix('payroll')->group(function() {
         // chart of accounts
         Route::apiResource('chartOfAccount', ChartofAccountController::class);
-        Route::post('/uploadChartOfAccount', [TransactionClassController::class, 'uploadChartOfAccount']); // Uploader
+        Route::post('/uploadChartOfAccount', [ChartofAccountController::class, 'uploadChartOfAccount']); // Uploader
 
         //sap codes
-        Route::get('/sapCodes', [SAPCodeController::class, 'index']);
-        Route::post('/addSAPCodes', [SAPCodeController::class, 'store']); // Add
-        Route::post('/updateSAPCodes', [SAPCodeController::class, 'update']); // Update
-        Route::post('/deleteSAPCodes', [SAPCodeController::class, 'delete']); // Delete
+        Route::apiResource('sapCodes', SAPCodeController::class);
+        Route::post('/uploadSapCodes', [SAPCodeController::class, 'uploadSapCodes']); // Uploader
 
         // transaction class
         Route::apiResource('transactionClass', TransactionClassController::class);

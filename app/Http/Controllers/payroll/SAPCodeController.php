@@ -8,10 +8,19 @@ use App\Models\SAPCodes;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 use Carbon\Carbon;
 
 class SAPCodeController extends Controller
 {
+    protected $createdBy;
+    protected $ipAddress;
+
+    public function __construct(Request $request) {
+        $this->createdBy = Auth::check() ? Auth::id() : null;
+        $this->ipAddress = $request->ip();
+    }
+
     public function index(Request $request) {
         $desc = $request->input(key: 'desc');
         $sap_code = $request->input(key: 'sap_code');
@@ -62,38 +71,47 @@ class SAPCodeController extends Controller
         ]);
     }
 
-    public function store(Request $request) {
-        $createdBy = Auth::id();
-        $ipAddress = $request->ip();
+    private function validateSAPCode(Request $request, $id = null){
+        $rules = [
+            'sapcodes' => 'required|string|unique:sapcodes,sapcodes' . ($id ? ",$id" : ''),
+            'sap_desc' => 'required|string|unique:sapcodes,desc' . ($id ? ",$id" : ''),
+        ];
 
-        $sapCodeID = DB::table('sapcodes')->insertGetId([
+        return Validator::make($request->all(), $rules);
+    }
+
+    public function store(Request $request) {
+        $validator = $this->validateSAPCode($request);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()
+            ]);
+        }
+
+        $newSAPCode = SAPCodes::create([
             'sapcodes' => $request->input('sapcodes'),
             'desc' => $request->input('sap_desc'),
             'coaid' => $request->input('coa'),
             'status' => 1,
-            'created_at' => now(),
-            'updated_at' => now(),
         ]);
 
-        $newsapcode = SAPCodes::where('id', $sapCodeID)->first();
+        $sapCodeID = $newSAPCode->id;
 
-        DB::table('translog')->insert([
-            'date' => Carbon::now()->toDateString(),
-            'time' => Carbon::now()->toTimeString(),
-            'module' => 'Payroll Access',
-            'action' => 'Added new SAP code.',
-            'oldvalue' => '',
-            'newvalue' => 'Name: ' . $request->input('sap_desc') . ', Code: ' .  $request->input('sapcodes') . ', Chart of Account: ' . $request->input('coa'),
-            'createdby' => $createdBy,
-            'ip_address' => $ipAddress,
-            'mac_address' => null,
-        ]);
+        $newsapcode = SAPCodes::find($sapCodeID);
+
+        GlobalController::insertTransLog('Payroll Access',
+        'Added SAP code.', '',
+      'Name: ' . $request->input('sap_desc') . ', Code: ' .  $request->input('sapcodes') . ', Chart of Account: ' . $request->input('coa'),
+        $this->createdBy, $this->ipAddress
+        );
 
         return response()->json([
             'success' => true,
             'message' => 'SAP code added successfully.',
-            'coa' => $newsapcode,
-        ], 201);
+            'sapcode' => $newsapcode,
+        ]);
     }
 
     public function update(Request $request) {
