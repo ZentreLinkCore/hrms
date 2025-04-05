@@ -482,12 +482,12 @@
         </div>
 
         <!-- Upload Modal -->
-         <!-- Chart of Accounts -->
-        <div class="modal fade" id="uploadChartofAccount" tabindex="-1" aria-labelledby="uploadChartofAccountLabel" aria-hidden="true">
+        <!-- Chart of Accounts -->
+        <div class="modal fade" :id="getUploadModalTarget.substring(1)" tabindex="-1" :aria-labelledby="`${getUploadModalTarget.substring(1)}Label`" aria-hidden="true">
             <div class="modal-dialog draggable-header">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title" id="uploadChartofAccountLabel">Upload Files</h5>
+                        <h5 class="modal-title" :id="`${getUploadModalTarget.substring(1)}Label`">Upload Files</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
@@ -504,13 +504,16 @@
                         <button v-if="currentTab === 'chart_of_account'" type="button" class="btn btn-success me-auto" @click="exportTemplateCOA">
                             Download Template
                         </button>
-                        <button v-if="currentTab === 'sap_code'" type="button" class="btn btn-success me-auto" @click="exportTemplate">
+                        <button v-if="currentTab === 'sap_code'" type="button" class="btn btn-success me-auto" @click="exportTemplateSAOPc">
                             Download Template
                         </button>
                         <button type="button" class="btn btn-info" @click="previewFile" :disabled="!selectedFile">
                             Preview
                         </button>
-                        <button type="button" class="btn btn-primary" @click="uploadFileCOA" :disabled="!selectedFile">
+                        <button v-if="currentTab === 'chart_of_account'" type="button" class="btn btn-primary" @click="uploadFileCOA" :disabled="!selectedFile">
+                            Upload
+                        </button>
+                        <button v-if="currentTab === 'sap_code'" type="button" class="btn btn-primary" @click="uploadFileSAPc" :disabled="!selectedFile">
                             Upload
                         </button>
                     </div>
@@ -614,6 +617,48 @@
                     <tr></tr>
                     <tr>
                         <td>Instructions: Please select only one kind of type upon entry from "TYPE" field from `COA Temp` sheet.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Chart of Account -->
+        <!-- SAP Code -->
+        <div class="print-only">
+            <table id="tempsampleSAPc" style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
+                <thead>
+                    <tr>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px">SAP CODES</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">DESCRIPTION</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">CHART OF ACCOUNT</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">100001</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">Overtime</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">1</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <table id="sheet2tempSAPc">
+                <tbody>
+                    <tr>
+                        <td colspan="2">CHART OF ACCOUNT</td>
+                    </tr>
+                    <tr>
+                        <td>ID</td>
+                        <td>DESCRIPTION</td>
+                    </tr>
+                    <tr v-for="tc in filterOptions.coa_desc" :key="tc.value">
+                        <td>{{ tc.value }}</td>
+                        <td>{{ tc.label }}</td>
+                    </tr>
+                    <tr></tr>
+                    <tr></tr>
+                    <tr>
+                        <td>Instructions: Please use ID upon entry from "CHART OF ACCOUNT" field from `SAP Code Temp` sheet.</td>
                     </tr>
                 </tbody>
             </table>
@@ -809,9 +854,25 @@ const previewFile = async () => {
     previewModal.show();
 };
 
-const expectedHeadersCOA = ["CODE", "DESCRIPTION", "TYPE"];
+const uploadFileCOA = () => {
+    uploadFile({
+        expectedHeaders: ["CODE", "DESCRIPTION", "TYPE"],
+        uploadUrl: "/api/payroll/uploadChartOfAccount",
+        modalId: "#uploadChartofAccount",
+        getData: getChartofAccount
+    });
+};
 
-const uploadFileCOA = async () => {
+const uploadFileSAPc = () => {
+    uploadFile({
+        expectedHeaders: ["SAP CODES", "DESCRIPTION", "CHART OF ACCOUNT"],
+        uploadUrl: "/api/payroll/uploadSapCodes",
+        modalId: "#uploadSAPCode",
+        getData: getChartofAccount
+    });
+};
+
+const uploadFile = async ({ expectedHeaders, uploadUrl, modalId, getData }) => {
     if (!fileInput.value.files.length) {
         showAlert("error", "No File Selected", "Please select a file before uploading.");
         return;
@@ -829,17 +890,15 @@ const uploadFileCOA = async () => {
     reader.onload = async (e) => {
         const data = new Uint8Array(e.target.result);
         const workbook = XLSX.read(data, { type: "array" });
-        const sheetName = workbook.SheetNames[0];
-        const sheet = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1 });
+        const sheet = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { header: 1 });
 
         if (!sheet.length) {
             showAlert("error", "Invalid File", "The selected file is empty.");
             return;
         }
 
-        const uploadedHeaders = sheet[0].map(header => header.trim().toUpperCase());
-
-        if (!validateHeaders(uploadedHeaders, expectedHeadersCOA)) {
+        const uploadedHeaders = sheet[0].map(h => h.trim().toUpperCase());
+        if (!validateHeaders(uploadedHeaders, expectedHeaders)) {
             showAlert("error", "Invalid File Format", "The uploaded file does not match the required template.");
             return;
         }
@@ -847,7 +906,7 @@ const uploadFileCOA = async () => {
         const formData = new FormData();
         formData.append("file", file);
 
-        const response = await axios.post("/api/payroll/uploadChartOfAccount", formData, {
+        const response = await axios.post(uploadUrl, formData, {
             headers: { "Content-Type": "multipart/form-data" },
         });
 
@@ -855,14 +914,16 @@ const uploadFileCOA = async () => {
             showAlert("success", "Upload Successful", response.data.message);
             isFileSelected.value = false;
             $(".dropify").data("dropify").clearElement();
-            $("#uploadChartofAccount").modal("hide");
-            await getChartofAccount();
+            $(modalId).modal("hide");
+            await getData();
         } else {
             await handleUploadError(response.data);
         }
     };
+
     reader.readAsArrayBuffer(file);
 };
+
 
 const validateHeaders = (uploaded, expected) => {
     return expected.every(header => uploaded.includes(header));
@@ -1004,7 +1065,19 @@ const exportTemplateCOA = () => {
 
     XLSX.writeFile(workbook, "ChartofAccountTemp.xlsx");
 }; 
-const exportTemplateSAOPc = () => {}; 
+const exportTemplateSAOPc = () => {
+    const sapCodeTable = document.getElementById("tempsampleSAPc");
+    const sheet2TemplateTable = document.getElementById("sheet2tempSAPc");
+
+    const sapcSheet = XLSX.utils.table_to_sheet(sapCodeTable);
+    const refCOASheet = XLSX.utils.table_to_sheet(sheet2TemplateTable);
+
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, sapcSheet, "SAP Code Temp");
+    XLSX.utils.book_append_sheet(workbook, refCOASheet, "COA Ref");
+
+    XLSX.writeFile(workbook, "SAPCodeTemp.xlsx");
+}; 
 
 async function handleSearch() {
     const urlData = {
@@ -1065,7 +1138,7 @@ const handleAddChartofAccount = () => handleAdd({
 });
 
 const handleAddSAPCodes = () => handleAdd({
-    url: "api/payroll/addSAPCodes",
+    url: "api/payroll/sapCodes",
     fields: ['sap_desc', 'sapcodes', 'coa'],
     modalId: "addSAPCode",
     successMessage: "SAP Code added successfully!"
@@ -1156,7 +1229,7 @@ const saveChartofAccount = () => saveItem({
 });
 
 const saveSAPCode = () => saveItem({
-    url: '/api/payroll/updateSAPCodes',
+    url: `/api/payroll/sapCodes/${edit.value.id}`,
     fields: ['id', 'sapcodes', 'sap_desc', 'coa', 'status'],
     modalId: 'editSAPCode',
     successMessage: 'SAP code updated successfully!'
@@ -1219,7 +1292,7 @@ const deleteChartofAccount = (coa) => deleteItem({
 
 const deleteSAPCode = (sapcode) => deleteItem({
     item: sapcode,
-    url: '/api/payroll/deleteSAPCodes',
+    url: `/api/payroll/sapCodes/${sapcode.id}`,
     nameField: 'desc',
     idField: 'id',
     successMessage: 'SAP code deleted successfully!'
