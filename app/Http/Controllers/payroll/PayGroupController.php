@@ -244,9 +244,20 @@ class PayGroupController extends Controller
 
         PayGroup::insert($import->getValidRows());
 
+        foreach ($import->getValidRows() as $payGroup) {
+            GlobalController::insertTransLog(
+                'Payroll Access',
+                'The Pay Group with Description of "' . $payGroup['group'] . '" was imported using file uploader.',
+                '',
+                'Code: "' . $payGroup['code'] . '" | Processing Period: "' . $payGroup['period'] . '"',
+                $this->createdBy,
+                $this->ipAddress
+            );
+        }
+
         return response()->json([
             'success' => true,
-            'message' => 'Pay Group Imported']
+            'message' => 'Pay group successfully imported.']
         );
     }
 }

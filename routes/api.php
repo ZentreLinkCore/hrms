@@ -169,34 +169,24 @@ Route::middleware(['auth:sanctum'])->group(function () {
     // Payroll Controllers
     Route::prefix('payroll')->group(function() {
         // chart of accounts
-        Route::get('/chartOfAccount', [ChartofAccountController::class, 'index']);
-        Route::post('/addChartofAccount', [ChartofAccountController::class, 'store']); // Add
-        Route::post('/updateChartofAccount', [ChartofAccountController::class, 'update']); // Update
-        Route::post('/deleteChartofAccount', [ChartofAccountController::class, 'delete']); // Delete
+        Route::apiResource('chartOfAccount', ChartofAccountController::class);
+        Route::post('/uploadChartOfAccount', [ChartofAccountController::class, 'uploadChartOfAccount']); // Uploader
 
         //sap codes
-        Route::get('/sapCodes', [SAPCodeController::class, 'index']);
-        Route::post('/addSAPCodes', [SAPCodeController::class, 'store']); // Add
-        Route::post('/updateSAPCodes', [SAPCodeController::class, 'update']); // Update
-        Route::post('/deleteSAPCodes', [SAPCodeController::class, 'delete']); // Delete
+        Route::apiResource('sapCodes', SAPCodeController::class);
+        Route::post('/uploadSapCodes', [SAPCodeController::class, 'uploadSapCodes']); // Uploader
 
         // transaction class
-        Route::get('/transactionClass', [TransactionClassController::class, 'index']);
-        Route::post('/addTransactionClass', [TransactionClassController::class, 'store']); // Add
-        Route::post('/updateTransactionClass', [TransactionClassController::class, 'update']); // Update
-        Route::post('/deleteTransactionClass', [TransactionClassController::class, 'delete']); // Delete
+        Route::apiResource('transactionClass', TransactionClassController::class);
+        Route::post('/uploadTransactionClass', [TransactionClassController::class, 'uploadTransactionClass']); // Uploader
 
         // transaction types
-        Route::get('/transactionTypes', [TransactionTypesController::class, 'index']);
-        Route::post('/addTransactionTypes', [TransactionTypesController::class, 'store']); // Add
-        Route::post('/updateTransactionType', [TransactionTypesController::class, 'update']); // Update
-        Route::post('/deleteTransactionType', [TransactionTypesController::class, 'delete']); // Delete
+        Route::apiResource('transactionTypes', TransactionTypesController::class);
+        Route::post('/uploadTransactionType', [TransactionTypesController::class, 'uploadTransactionType']); // Uploader
 
-        // transaction types
-        Route::get('/loanTypes', [LoanTypeController::class, 'index']);
-        Route::post('/addLoanTypes', [LoanTypeController::class, 'store']); // Add
-        Route::post('/updateLoanType', [LoanTypeController::class, 'update']); // Update
-        Route::post('/deleteLoanType', [LoanTypeController::class, 'delete']); // Delete
+        // loan types
+        Route::apiResource('loanTypes', LoanTypeController::class);
+        Route::post('/uploadLoanTypes', [LoanTypeController::class, 'uploadLoanType']); // Uploader
 
         // bank list
         Route::apiResource('bankList', BankSetupController::class);

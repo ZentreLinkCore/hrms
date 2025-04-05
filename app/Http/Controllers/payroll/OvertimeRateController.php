@@ -287,9 +287,20 @@ class OvertimeRateController extends Controller
 
         OvertimeRate::insert($import->getValidRows());
 
+        foreach ($import->getValidRows() as $otRate) {
+            GlobalController::insertTransLog(
+                'Payroll Access',
+                'The Overtime with Description of "' . $otRate['desc'] . '" was imported using file uploader.',
+                '',
+                'Code: "' . $otRate['code'] . '" | Rate: "' . $otRate['rate'] . '"',
+                $this->createdBy,
+                $this->ipAddress
+            );
+        }
+
         return response()->json([
             'success' => true,
-            'message' => 'Overtime Rates Imported']
+            'message' => 'Overtime rate successfully imported.']
         );
     }
 }

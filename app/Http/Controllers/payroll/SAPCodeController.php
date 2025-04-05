@@ -4,14 +4,25 @@ namespace App\Http\Controllers\payroll;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\global\GlobalController;
+use App\Imports\GenericImport;
 use App\Models\SAPCodes;
+use App\Models\ChartofAccount;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
-use Carbon\Carbon;
+use Illuminate\Support\Facades\Validator;
+use Maatwebsite\Excel\Facades\Excel;
 
 class SAPCodeController extends Controller
 {
+    protected $createdBy;
+    protected $ipAddress;
+
+    public function __construct(Request $request) {
+        $this->createdBy = Auth::check() ? Auth::id() : null;
+        $this->ipAddress = $request->ip();
+    }
+
     public function index(Request $request) {
         $desc = $request->input(key: 'desc');
         $sap_code = $request->input(key: 'sap_code');
@@ -62,140 +73,204 @@ class SAPCodeController extends Controller
         ]);
     }
 
-    public function store(Request $request) {
-        $createdBy = Auth::id();
-        $ipAddress = $request->ip();
+    private function validateSAPCode(Request $request, $id = null){
+        $rules = [
+            'sapcodes' => 'required|string|unique:sapcodes,sapcodes' . ($id ? ",$id" : ''),
+            'sap_desc' => 'required|string|unique:sapcodes,desc' . ($id ? ",$id" : ''),
+        ];
 
-        $sapCodeID = DB::table('sapcodes')->insertGetId([
+        return Validator::make($request->all(), $rules);
+    }
+
+    public function store(Request $request) {
+        $validator = $this->validateSAPCode($request);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()
+            ]);
+        }
+
+        $newSAPCode = SAPCodes::create([
             'sapcodes' => $request->input('sapcodes'),
             'desc' => $request->input('sap_desc'),
             'coaid' => $request->input('coa'),
             'status' => 1,
-            'created_at' => now(),
-            'updated_at' => now(),
         ]);
 
-        $newsapcode = SAPCodes::where('id', $sapCodeID)->first();
+        $sapCodeID = $newSAPCode->id;
 
-        DB::table('translog')->insert([
-            'date' => Carbon::now()->toDateString(),
-            'time' => Carbon::now()->toTimeString(),
-            'module' => 'Payroll Access',
-            'action' => 'Added new SAP code.',
-            'oldvalue' => '',
-            'newvalue' => 'Name: ' . $request->input('sap_desc') . ', Code: ' .  $request->input('sapcodes') . ', Chart of Account: ' . $request->input('coa'),
-            'createdby' => $createdBy,
-            'ip_address' => $ipAddress,
-            'mac_address' => null,
-        ]);
+        $newsapcode = SAPCodes::find($sapCodeID);
+
+        GlobalController::insertTransLog('Payroll Access',
+        'Added SAP code.', '',
+      'Name: ' . $request->input('sap_desc') . ', Code: ' .  $request->input('sapcodes') . ', Chart of Account: ' . $request->input('coa'),
+        $this->createdBy, $this->ipAddress
+        );
 
         return response()->json([
             'success' => true,
             'message' => 'SAP code added successfully.',
-            'coa' => $newsapcode,
-        ], 201);
+            'sapcode' => $newsapcode,
+        ]);
     }
 
-    public function update(Request $request) {
-        $createdBy = Auth::id();
-        $ipAddress = $request->ip();
+    public function update(Request $request, SAPCodes $sapCode) {
+        $validator = $this->validateSAPCode($request, $sapCode->id);
 
-        $currentData = DB::table('sapcodes')->where('id', $request->id)->first();
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()
+            ]);
+        }
 
-        $translogEntries = [];
+        $currentCoaDesc = ChartOfAccount::find($sapCode->coaid)?->desc;
+        $newCoaDesc = ChartOfAccount::find($request->coa)?->desc;
 
         $fieldsToCheck = [
             'sapcodes' => [
-                'current' => $currentData->sapcodes,
+                'current' => $sapCode->sapcodes,
                 'new' => $request->sapcodes,
                 'action' => 'Code for "' . $request->sap_desc . '" from SAP Codes Updated.'
             ],
             'sap_desc' => [
-                'current' => $currentData->desc,
+                'current' => $sapCode->desc,
                 'new' => $request->sap_desc,
                 'action' => 'Description of "' . $request->sap_desc . '" from SAP Codes Updated.'
             ],
             'coa' => [
-                'current' => DB::table('chartofaccounts')->where('id', $currentData->coaid)->value('desc') ?? 'Unknown Chart of Account',
-                'new' => DB::table('chartofaccounts')->where('id', $request->coa)->value('desc') ?? 'Unknown Chart of Account',
-                'action' => 'Chart of Account of "' . $request->coa_desc . '" from SAP Codes Updated.'
+                'current' => $currentCoaDesc,
+                'new' => $newCoaDesc,
+                'action' => 'Chart of Account of "' . $request->sap_desc . '" from SAP Codes Updated.'
             ],
             'status' => [
-                'current' => $currentData->status == 1 ? 'Active' : 'Disable',
+                'current' => $sapCode->status == 1 ? 'Active' : 'Disable',
                 'new' => $request->status == 1 ? 'Active' : 'Disable',
-                'action' => 'Status of "' . $request->coa_desc . '" from SAP Codes Updated.'
+                'action' => 'Status of "' . $request->sap_desc . '" from SAP Codes Updated.'
             ]
         ];
 
         foreach ($fieldsToCheck as $field => $details) {
-            if ($request->has($field) && $details['new'] !== $details['current']) {
-                $translogEntries[] = [
-                    'date' => now()->toDateString(),
-                    'time' => now()->toTimeString(),
-                    'module' => 'Payroll Access',
-                    'action' => $details['action'],
-                    'oldvalue' => $details['current'],
-                    'newvalue' => $details['new'],
-                    'createdby' => $createdBy,
-                    'ip_address' => $ipAddress,
-                    'mac_address' => null,
-                ];
+            if ($request->has($field) && (string) $details['new'] !== (string) $details['current']) {
+                GlobalController::insertTransLog(
+                    'Payroll Access',
+                    $details['action'],
+                    $details['current'],
+                    $details['new'],
+                    $this->createdBy,
+                    $this->ipAddress
+                );
             }
         }
 
-        $updated = DB::table('sapcodes')
-            ->where('id', $request->id)
-            ->update([
-                'sapcodes' => $request->sapcodes,
-                'desc' => $request->sap_desc,
-                'coaid' => $request->coa,
-                'status' => $request->status,
-                'updated_at' => now()
-            ]);
-
-        if ($updated) {
-            DB::table('translog')->insert($translogEntries);
-
-            return response()->json([
-                'success' => true,
-                'message' => 'SAP code updated successfully.'
-            ]);
-        } else {
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to update SAP code. Please try again.'
-            ], 500);
-        }
-    }
-
-    public function delete(Request $request) {
-        $createdBy = Auth::id();
-        $ipAddress = $request->ip();
-
-        $deleted = DB::table('sapcodes')->where('id', $request->id)->delete();
-
-        DB::table('translog')->insert([
-            'date' => now()->toDateString(),
-            'time' => now()->toTimeString(),
-            'module' => 'Payroll Access',
-            'action' => 'The SAP Code "' . $request->input('sapcode_desc') . '" Deleted.',
-            'oldvalue' => '',
-            'newvalue' => '',
-            'createdby' => $createdBy,
-            'ip_address' => $ipAddress,
-            'mac_address' => '',
+        $updated = $sapCode->update([
+            'sapcodes' => $request->sapcodes,
+            'desc' => $request->sap_desc,
+            'coaid' => $request->coa,
+            'status' => $request->status,
+            'updated_at' => now()
         ]);
 
-        if ($deleted) {
+        return response()->json([
+            'success' => $updated ? true : false,
+            'message' => $updated
+                ? 'SAP code updated successfully.'
+                : 'Failed to update SAP code. Please try again.'
+        ]);
+    }
+
+    public function destroy(SAPCodes $sapCode) {
+        $deleted = $sapCode->delete();
+
+        if (!$deleted) {
             return response()->json([
-                'success' => true,
-                'message' => 'SAP Code deleted successfully.',
+                'success' => false,
+                'message' => 'Failed to delete SAP code. Please try again.'
             ]);
+        }
+
+        GlobalController::insertTransLog(
+            'Payroll Access',
+            'The SAP Code with Description of "' . $sapCode->desc . '" Deleted.',
+            '', '', $this->createdBy, $this->ipAddress
+        );
+
+        return response()->json([
+            'success' => true,
+            'message' => 'SAP code deleted successfully.'
+        ]);
+    }
+
+    public function uploadSapCodes(Request $request) {
+        $existingCodes = SAPCodes::pluck('sapcodes')->toArray();
+        $existingDescriptions = SAPCodes::pluck('desc')->toArray();
+
+        $import = new GenericImport(function ($rows, $importInstance) use ($existingCodes, $existingDescriptions) {
+            $incoming = [];
+
+            foreach ($rows as $index => $row) {
+                $rowNumber = $index + 2;
+                $code = data_get($row, 'sap_codes');
+                $desc = data_get($row, 'description');
+
+                if (empty($code) && empty($desc)) continue;
+
+                foreach ($incoming as $existingRow) {
+                    if ($existingRow['sap_codes'] === $code || $existingRow['desc'] === $desc) {
+                        $importInstance->addDuplicate($rowNumber, $row->toArray(), "Duplicate in uploaded file");
+                        continue 2;
+                    }
+                }
+
+                if (in_array($code, $existingCodes)) {
+                    $importInstance->addDuplicate($rowNumber, $row->toArray(), "Duplicate code found");
+                    continue;
+                }
+                if (in_array($desc, $existingDescriptions)) {
+                    $importInstance->addDuplicate($rowNumber, $row->toArray(), "Duplicate description found");
+                    continue;
+                }
+
+                $incoming[] = ['sap_codes' => $code, 'desc' => $desc];
+
+                $importInstance->addValidRow([
+                    'sapcodes' => $code,
+                    'desc' => $desc,
+                    'coaid' => data_get($row, 'chart_of_account'),
+                    'status' => 1,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
+        });
+
+        Excel::import($import, $request->file('file'));
+
+        if ($import->hasDuplicates()) {
+            return response()->json([
+                'success' => false,
+                'duplicates' => $import->getDuplicateEntries(),
+            ]);
+        }
+
+        SAPCodes::insert($import->getValidRows());
+
+        foreach ($import->getValidRows() as $sapCode) {
+            GlobalController::insertTransLog(
+                'Payroll Access',
+                'The SAP Code with Description of "' . $sapCode['desc'] . '" was imported using file uploader.',
+                '',
+                'SAP Code: "' . $sapCode['sapcodes'] . '"',
+                $this->createdBy,
+                $this->ipAddress
+            );
         }
 
         return response()->json([
-            'success' => false,
-            'message' => 'SAP Code not found or could not be deleted.',
-        ], 404);
+            'success' => true,
+            'message' => 'SAP code successfully imported.']
+        );
     }
 }

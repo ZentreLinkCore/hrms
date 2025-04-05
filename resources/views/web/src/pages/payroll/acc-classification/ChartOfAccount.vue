@@ -63,10 +63,15 @@
                                         :data-bs-target="getAddModalTarget">
                                         <span class="mdi mdi-plus"></span> &nbsp; Add
                                     </a>
+                                    <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal"
+                                        :data-bs-target="getUploadModalTarget">
+                                        <span class="mdi mdi-upload"></span> &nbsp; Upload
+                                    </a>
                                     <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printContent(getPrintId)">
                                         <span class="mdi mdi-printer-outline"></span> &nbsp; Print
                                     </a>
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTable"><span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel</a>
+                                    <a v-if="currentTab === 'chart_of_account'" class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportChartofAccount"><span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel</a>
+                                    <a v-if="currentTab === 'sap_code'" class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportSAPCode"><span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel</a>
                                     <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal"
                                         :data-bs-target="getFilterModalTarget">
                                         <span class="mdi mdi-magnify"></span> &nbsp; Search
@@ -476,6 +481,46 @@
             </div>
         </div>
 
+        <!-- Upload Modal -->
+        <!-- Chart of Accounts -->
+        <div class="modal fade" :id="getUploadModalTarget.substring(1)" tabindex="-1" :aria-labelledby="`${getUploadModalTarget.substring(1)}Label`" aria-hidden="true">
+            <div class="modal-dialog draggable-header">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" :id="`${getUploadModalTarget.substring(1)}Label`">Upload Files</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input
+                            type="file"
+                            ref="fileInput"
+                            class="dropify"
+                            data-max-file-size="10M"
+                            data-allowed-file-extensions="xls xlsx csv"
+                            @change="handleFileChange"
+                        />
+                    </div>
+                    <div class="modal-footer">
+                        <button v-if="currentTab === 'chart_of_account'" type="button" class="btn btn-success me-auto" @click="exportTemplateCOA">
+                            Download Template
+                        </button>
+                        <button v-if="currentTab === 'sap_code'" type="button" class="btn btn-success me-auto" @click="exportTemplateSAOPc">
+                            Download Template
+                        </button>
+                        <button type="button" class="btn btn-info" @click="previewFile" :disabled="!selectedFile">
+                            Preview
+                        </button>
+                        <button v-if="currentTab === 'chart_of_account'" type="button" class="btn btn-primary" @click="uploadFileCOA" :disabled="!selectedFile">
+                            Upload
+                        </button>
+                        <button v-if="currentTab === 'sap_code'" type="button" class="btn btn-primary" @click="uploadFileSAPc" :disabled="!selectedFile">
+                            Upload
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- For Print / Export / PDF -->
         <!-- Chart of Accounts -->
         <div id="printCOA" class="print-only">
@@ -539,14 +584,135 @@
                 </tbody>
             </table>
         </div>
+
+        <!-- Template Sample -->
+        <!-- Chart of Account -->
+        <div class="print-only">
+            <table id="tempsample" style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
+                <thead>
+                    <tr>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px">CODE</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">DESCRIPTION</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">TYPE</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">000001</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">Overtime</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">Asset</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <table id="sheet2temp">
+                <tbody>
+                    <tr>
+                        <td colspan="2">TYPE</td>
+                    </tr>
+                    <tr><td>Asset</td></tr>
+                    <tr><td>Expense</td></tr>
+                    <tr><td>Liability</td></tr>
+                    <tr></tr>
+                    <tr></tr>
+                    <tr>
+                        <td>Instructions: Please select only one kind of type upon entry from "TYPE" field from `COA Temp` sheet.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Chart of Account -->
+        <!-- SAP Code -->
+        <div class="print-only">
+            <table id="tempsampleSAPc" style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
+                <thead>
+                    <tr>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px">SAP CODES</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">DESCRIPTION</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">CHART OF ACCOUNT</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">100001</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">Overtime</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">1</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <table id="sheet2tempSAPc">
+                <tbody>
+                    <tr>
+                        <td colspan="2">CHART OF ACCOUNT</td>
+                    </tr>
+                    <tr>
+                        <td>ID</td>
+                        <td>DESCRIPTION</td>
+                    </tr>
+                    <tr v-for="tc in filterOptions.coa_desc" :key="tc.value">
+                        <td>{{ tc.value }}</td>
+                        <td>{{ tc.label }}</td>
+                    </tr>
+                    <tr></tr>
+                    <tr></tr>
+                    <tr>
+                        <td>Instructions: Please use ID upon entry from "CHART OF ACCOUNT" field from `SAP Code Temp` sheet.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Preview Modal -->
+        <div class="modal fade" id="previewModal" tabindex="-1" aria-labelledby="previewModalLabel" aria-hidden="true">
+            <div class="modal-dialog custom-modal-width draggable-header">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="previewModalLabel">File Preview</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div v-if="fileType === 'image'">
+                            <img :src="filePreview" alt="Preview Image" class="img-fluid" />
+                        </div>
+                        <div v-else-if="fileType === 'pdf'">
+                            <iframe :src="filePreview" width="100%" height="500px"></iframe>
+                        </div>
+                        <div v-else-if="fileType === 'csv'" style="max-height: 500px; overflow-y: auto;">
+                            <table class="table table-bordered" style="border-collapse: collapse;">
+                                <thead style="position: sticky; top: 0; background: #1a1a2e; z-index: 10;">
+                                    <tr>
+                                        <th v-for="(header, index) in csvHeaders" :key="index">{{ header }}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="table-primary" v-for="(row, index) in csvData" :key="index">
+                                        <td v-for="(cell, cellIndex) in row" :key="cellIndex">{{ cell }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div v-else>
+                            <p>No preview available for this file type.</p>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
-
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/boxicons/2.1.0/css/boxicons.min.css" integrity="sha512-pVCM5+SN2+qwj36KonHToF2p1oIvoU3bsqxphdOIWMYmgr4ZqD3t5DjKvvetKhXGc/ZG5REYTT6ltKfExEei/Q==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
 <script setup>
 import { onMounted, ref, computed, inject, getCurrentInstance } from "vue";
 import * as XLSX from "xlsx";
+import 'dropify';
+import 'dropify/dist/css/dropify.css';
+import $ from 'jquery';
+import "jquery-ui-dist/jquery-ui";
 
 const data = ref([]);
 const isLoading = ref(false);
@@ -554,6 +720,14 @@ const entriesPerPage = ref('10');
 
 const totalItems = ref([]);
 const columnCount = ref([]);
+
+const fileInput = ref(null);
+const selectedFile = ref(null);
+const isFileSelected = ref(null);
+const filePreview = ref("");
+const fileType = ref("");
+const csvHeaders = ref([]);
+const csvData = ref([]);
 
 const add = ref({
     // for Chart of Accounts
@@ -609,28 +783,222 @@ onMounted(async () => {
     const instance = getCurrentInstance();
     const makeDraggable = instance.appContext.config.globalProperties.$makeDraggable;
 
-    const modalIds = ['searchCOA', 'searchSAPCode', 'addChartofAccount', 'addSAPCode'];
+    const modalIds = ['searchCOA', 'searchSAPCode', 'addChartofAccount', 'addSAPCode', 'uploadChartofAccount'];
 
     modalIds.forEach(id => {
         const modal = document.getElementById(id);
         if (modal) makeDraggable(modal);
     });
+
+    const dropifyInstance = $(".dropify").dropify({
+        messages: {
+        default: "Drag and drop a file here or click to upload",
+        replace: "Drag and drop or click to replace",
+        remove: "Remove",
+        },
+    });
+
+    dropifyInstance.on("dropify.error.fileSize", () => {
+        showAlert("error", "File Too Large", "The file size exceeds the 10MB limit!");
+    });
+
+    dropifyInstance.on("dropify.error.fileExtension", () => {
+        showAlert("error", "Invalid File Type", "Only XLS, XLSX, and CSV files are allowed!");
+    });
+
+    $(".dropify").on("change", handleFileChange);
 });
 
-const currentTab = ref('chart_of_account');
-const isDisabled = ref({
-    'chart_of_account': true,
-    'sap_code': true,
-});
+const handleFileChange = (event) => {
+  if (event.target.files.length > 0) {
+    selectedFile.value = event.target.files[0];
+  } else {
+    selectedFile.value = null;
+  }
+};
 
-const getCurrentTabLabel = (tab) => {
-    switch (tab) {
-        case 'chart_of_account':
-            return 'Chart of Accounts';
-        case 'sap_code':
-            return 'SAP Codes';
+const previewFile = async () => {
+    if (!selectedFile.value) {
+        alert("No File Selected. Please select a file before previewing.");
+        return;
+    }
+
+    const file = selectedFile.value;
+    const fileExtension = file.name.split(".").pop().toLowerCase();
+
+    if (["png", "jpg", "jpeg"].includes(fileExtension)) {
+        fileType.value = "image";
+        filePreview.value = URL.createObjectURL(file);
+    } else if (fileExtension === "pdf") {
+        fileType.value = "pdf";
+        filePreview.value = URL.createObjectURL(file);
+    } else if (["csv", "xls", "xlsx"].includes(fileExtension)) {
+        fileType.value = "csv";
+        const reader = new FileReader();
+        reader.onload = (e) => {
+        const data = new Uint8Array(e.target.result);
+        const workbook = XLSX.read(data, { type: "array" });
+        const sheetName = workbook.SheetNames[0];
+        const sheet = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1 });
+
+        csvHeaders.value = sheet[0] || [];
+        csvData.value = sheet.slice(1, 500);
+        };
+        reader.readAsArrayBuffer(file);
+    } else {
+        fileType.value = "unknown";
+        filePreview.value = "";
+    }
+
+    const previewModal = new bootstrap.Modal(document.getElementById("previewModal"));
+    previewModal.show();
+};
+
+const uploadFileCOA = () => {
+    uploadFile({
+        expectedHeaders: ["CODE", "DESCRIPTION", "TYPE"],
+        uploadUrl: "/api/payroll/uploadChartOfAccount",
+        modalId: "#uploadChartofAccount",
+        getData: getChartofAccount
+    });
+};
+
+const uploadFileSAPc = () => {
+    uploadFile({
+        expectedHeaders: ["SAP CODES", "DESCRIPTION", "CHART OF ACCOUNT"],
+        uploadUrl: "/api/payroll/uploadSapCodes",
+        modalId: "#uploadSAPCode",
+        getData: getChartofAccount
+    });
+};
+
+const uploadFile = async ({ expectedHeaders, uploadUrl, modalId, getData }) => {
+    if (!fileInput.value.files.length) {
+        showAlert("error", "No File Selected", "Please select a file before uploading.");
+        return;
+    }
+
+    const file = fileInput.value.files[0];
+    const fileExtension = file.name.split(".").pop().toLowerCase();
+
+    if (!["csv", "xls", "xlsx"].includes(fileExtension)) {
+        showAlert("error", "Invalid File Type", "Please upload a valid Excel or CSV file.");
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+        const data = new Uint8Array(e.target.result);
+        const workbook = XLSX.read(data, { type: "array" });
+        const sheet = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { header: 1 });
+
+        if (!sheet.length) {
+            showAlert("error", "Invalid File", "The selected file is empty.");
+            return;
+        }
+
+        const uploadedHeaders = sheet[0].map(h => h.trim().toUpperCase());
+        if (!validateHeaders(uploadedHeaders, expectedHeaders)) {
+            showAlert("error", "Invalid File Format", "The uploaded file does not match the required template.");
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        const response = await axios.post(uploadUrl, formData, {
+            headers: { "Content-Type": "multipart/form-data" },
+        });
+
+        if (response.data.success) {
+            showAlert("success", "Upload Successful", response.data.message);
+            isFileSelected.value = false;
+            $(".dropify").data("dropify").clearElement();
+            $(modalId).modal("hide");
+            await getData();
+        } else {
+            await handleUploadError(response.data);
+        }
+    };
+
+    reader.readAsArrayBuffer(file);
+};
+
+
+const validateHeaders = (uploaded, expected) => {
+    return expected.every(header => uploaded.includes(header));
+};
+
+const handleUploadError = async (responseData) => {
+    let errorMessage = responseData.message;
+
+    let showError = await Swal.fire({
+        title: "Duplicate Entries",
+        text: errorMessage,
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Show Error",
+        cancelButtonText: "OK",
+        reverseButtons: true,
+        didOpen: () => {
+            $(".swal2-popup").draggable({
+                handle: ".swal2-title",
+                containment: "body",
+            });
+        },
+    });
+
+    if (showError.isConfirmed && responseData.duplicates && responseData.duplicates.length > 0) {
+        let duplicateMessage = `<div style="max-height: 1200px; overflow-y: auto;">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Row</th>
+                        <th>Code</th>
+                        <th>Description</th>
+                        <th>Error</th>
+                    </tr>
+                </thead>
+                <tbody>`;
+
+        responseData.duplicates.forEach((row) => {
+            duplicateMessage += `
+                <tr>
+                    <td>${row.row}</td>
+                    <td>${row.data.code}</td>
+                    <td>${row.data.description}</td>
+                    <td>${row.error}</td>
+                </tr>`;
+        });
+
+        duplicateMessage += `</tbody></table></div>`;
+
+        await Swal.fire({
+            title: "Error Logs",
+            html: duplicateMessage,
+            width: "700px",
+            didOpen: () => {
+                $(".swal2-popup").draggable({
+                    handle: ".swal2-title",
+                    containment: "body",
+                });
+            },
+        });
     }
 };
+
+const currentTab = ref('chart_of_account');
+
+const tabLabels = {
+    chart_of_account: 'Chart of Accounts',
+    sap_code: 'SAP Codes',
+};
+
+const isDisabled = ref(Object.fromEntries(Object.keys(tabLabels).map(tab => [tab, true])));
+
+const getCurrentTabLabel = (tab) => tabLabels[tab] || '';
 
 const changeTab = (tab) => {
     currentTab.value = tab;
@@ -644,6 +1012,7 @@ const tabMap = {
         chart_of_account: {
             filterModal: '#searchCOA',
             addModal: '#addChartofAccount',
+            uploadModal: '#uploadChartofAccount',
             printId: 'printCOA',
             sheet: 'ChartofAccount',
             file: 'ChartofAccount.xlsx',
@@ -653,6 +1022,7 @@ const tabMap = {
         sap_code: {
             filterModal: '#searchSAPCode',
             addModal: '#addSAPCode',
+            uploadModal: '#uploadSAPCode',
             printId: 'printSAPcode',
             sheet: 'SAPCode',
             file: 'SAPCode.xlsx',
@@ -663,22 +1033,51 @@ const tabMap = {
 
 const getPrintId = computed(() => tabMap[currentTab.value]?.printId || 'defaultPrintId');
 const getAddModalTarget = computed(() => tabMap[currentTab.value]?.addModal || '#defaultAddModal');
+const getUploadModalTarget = computed(() => tabMap[currentTab.value]?.uploadModal || '#defaultUploadModal');
 const getFilterModalTarget = computed(() => tabMap[currentTab.value]?.filterModal || '#defaultFilterModal');
 const getApiUrl = computed(() => tabMap[currentTab.value]?.api || 'api/default');
 const getDataKey = computed(() => tabMap[currentTab.value]?.dataKey || 'defaultData');
 const getFilterKey = computed(() => tabMap[currentTab.value]?.filterKey || 'defaultFilter');
 
-const exportTable = () => {
-    const tabConfig = tabMap[currentTab.value] || {};
-    const table = document.getElementById(tabConfig.printId);
-
+const exportTable = (tableId, filename, sheetName) => {
+    const table = document.getElementById(tableId);
     if (table) {
-        const workbook = XLSX.utils.table_to_book(table, { sheet: tabConfig.sheet });
-        XLSX.writeFile(workbook, tabConfig.file);
+        const workbook = XLSX.utils.table_to_book(table, { sheet: sheetName });
+        XLSX.writeFile(workbook, filename);
     } else {
-        console.error("Table element not found!");
+        console.error(`Table with ID '${tableId}' not found!`);
     }
 };
+
+const exportChartofAccount = () => exportTable("printCOA", "Chart of Account.xlsx", "coa");
+const exportSAPCode = () => exportTable("printSAPcode", "SAP Codes.xlsx", "sap code");
+
+const exportTemplateCOA = () => {
+    const coaTable = document.getElementById("tempsample");
+    const sheet2TemplateTable = document.getElementById("sheet2temp");
+
+    const coaSheet = XLSX.utils.table_to_sheet(coaTable);
+    const refTypeSheet = XLSX.utils.table_to_sheet(sheet2TemplateTable);
+
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, coaSheet, "COA Temp");
+    XLSX.utils.book_append_sheet(workbook, refTypeSheet, "Type Ref");
+
+    XLSX.writeFile(workbook, "ChartofAccountTemp.xlsx");
+}; 
+const exportTemplateSAOPc = () => {
+    const sapCodeTable = document.getElementById("tempsampleSAPc");
+    const sheet2TemplateTable = document.getElementById("sheet2tempSAPc");
+
+    const sapcSheet = XLSX.utils.table_to_sheet(sapCodeTable);
+    const refCOASheet = XLSX.utils.table_to_sheet(sheet2TemplateTable);
+
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, sapcSheet, "SAP Code Temp");
+    XLSX.utils.book_append_sheet(workbook, refCOASheet, "COA Ref");
+
+    XLSX.writeFile(workbook, "SAPCodeTemp.xlsx");
+}; 
 
 async function handleSearch() {
     const urlData = {
@@ -690,79 +1089,60 @@ async function handleSearch() {
     await getChartofAccount(urlData);
 }
 
-const handleAddChartofAccount = async () => {
-    const fields = ['code', 'coa_desc', 'type'];
+const validateFields = (fields) => {
     errors.value = Object.fromEntries(fields.map(f => [f, '']));
-
+    
     const valid = fields.every(field => {
         if (!add.value[field]) {
-            // Set custom error messages for each field
-            if (field === 'code') errors.value[field] = 'Code is required.';
-            if (field === 'coa_desc') errors.value[field] = 'Description is required.';
-            if (field === 'type') errors.value[field] = 'Type is required.';
+            errors.value[field] = `${field.replace('_', ' ')} is required.`;
         }
         return !!add.value[field];
     });
 
     if (!valid) {
         showAlert('error', 'Validation Error', Object.values(errors.value).filter(Boolean).join('\n'));
-        return;
     }
 
-    try {
-        const { data } = await axios.post("api/payroll/addChartofAccount", add.value);
-        if (data.success) {
-            add.value = { code: '',
-                            coa_desc: '',
-                            type: '',
-                        };
-            await getChartofAccount();
-            $("#addChartofAccount").modal("hide");
-            showAlert('success', 'Success!', data.message);
-        } else {
-            showAlert('error', 'Error!', data.message);
-        }
-    } catch (error) {
-        showAlert('error', error.response?.status === 422 ? 'Validation Error' : error.response ? 'Server Error' : 'Network Error', error.response?.data?.message || 'An error occurred while adding the chart of account. Please try again.');
-    }
+    return valid;
 };
 
-const handleAddSAPCodes = async () => {
-    const fields = ['sap_desc', 'sapcodes', 'coa'];
-    errors.value = Object.fromEntries(fields.map(f => [f, '']));
+const handleAdd = async ({
+        url,
+        fields,
+        modalId,
+        successMessage = "Added successfully!",
+        resetFields = fields
+    }) => {
+        if (!validateFields(fields)) return;
 
-    const valid = fields.every(field => {
-        if (!add.value[field]) {
-            // Set custom error messages for each field
-            if (field === 'sap_desc') errors.value[field] = 'SAP description is required.';
-            if (field === 'sapcodes') errors.value[field] = 'SAP Code is required.';
-            if (field === 'coa') errors.value[field] = 'Chart of accounts is required.';
-        }
-        return !!add.value[field];
-    });
-
-    if (!valid) {
-        showAlert('error', 'Validation Error', Object.values(errors.value).filter(Boolean).join('\n'));
-        return;
-    }
-
-    try {
-        const { data } = await axios.post("api/payroll/addSAPCodes", add.value);
+        const { data } = await axios.post(url, add.value);
         if (data.success) {
-            add.value = { sap_desc: '',
-                            sapcodes: '',
-                            coa: '',
-                        };
+            add.value = Object.fromEntries(resetFields.map(f => [f, '']));
             await getChartofAccount();
-            $("#addSAPCode").modal("hide");
-            showAlert('success', 'Success!', data.message);
+            $(`#${modalId}`).modal("hide");
+            showAlert('success', 'Success!', successMessage);
         } else {
-            showAlert('error', 'Error!', data.message);
+            if (data.message.code){
+                showAlert('error', 'Error!', 'Code already exist');
+            }else{
+                showAlert('error', 'Error!', 'Description already exist.');
+            }
         }
-    } catch (error) {
-        showAlert('error', error.response?.status === 422 ? 'Validation Error' : error.response ? 'Server Error' : 'Network Error', error.response?.data?.message || 'An error occurred while adding the SAP code. Please try again.');
-    }
 };
+
+const handleAddChartofAccount = () => handleAdd({
+    url: "api/payroll/chartOfAccount",
+    fields: ['code', 'coa_desc', 'type'],
+    modalId: "addChartofAccount",
+    successMessage: "Chart of account added successfully!"
+});
+
+const handleAddSAPCodes = () => handleAdd({
+    url: "api/payroll/sapCodes",
+    fields: ['sap_desc', 'sapcodes', 'coa'],
+    modalId: "addSAPCode",
+    successMessage: "SAP Code added successfully!"
+});
 
 async function handleReset() {
     filter.value.coa_desc = '';
@@ -785,25 +1165,25 @@ async function updateEntries(entries) {
 
 let originalData = {};
 
-const editChartofAccount = (coa) => {
-    originalData = { ...coa };
+const editData = (data, type) => {
+    originalData = { ...data };
 
-    edit.value.id = coa.id;
-    edit.value.code = coa.code;
-    edit.value.coa_desc = coa.desc;
-    edit.value.type = coa.type;
-    edit.value.status = coa.status;
+    edit.value.id = data.id;
+    edit.value.status = data.status;
+
+    if (type === 'coa') {
+        edit.value.code = data.code;
+        edit.value.coa_desc = data.desc;
+        edit.value.type = data.type;
+    } else if (type === 'sapcode') {
+        edit.value.sapcodes = data.sapcodes;
+        edit.value.sap_desc = data.desc;
+        edit.value.coa = data.coaid;
+    }
 };
 
-const editSAPCode = (sapcode) => {
-    originalData = { ...sapcode };
-
-    edit.value.id = sapcode.id;
-    edit.value.sapcodes = sapcode.sapcodes;
-    edit.value.sap_desc = sapcode.desc;
-    edit.value.coa = sapcode.coaid;
-    edit.value.status = sapcode.status;
-};
+const editChartofAccount = (coa) => editData(coa, 'coa');
+const editSAPCode = (sapcode) => editData(sapcode, 'sapcode');
 
 const cancelEdit = () => {
     edit.value = {
@@ -818,65 +1198,43 @@ const cancelEdit = () => {
     };
 };
 
-const saveChartofAccount = async () => {
-    try {
-        const response = await axios.post('/api/payroll/updateChartofAccount', {
-            id: edit.value.id,
-            code: edit.value.code,
-            coa_desc: edit.value.coa_desc,
-            type: edit.value.type,
-            status: edit.value.status
+const saveItem = async ({ url, fields, modalId, successMessage }) => {
+    const payload = Object.fromEntries(fields.map(field => [field, edit.value[field]]));
+
+    const response = await axios.put(url, payload, {
+            headers: {
+                'Content-Type': 'application/json'
+            }
         });
 
-        if (response.data.success) {
-            edit.value = {
-                id: '',
-                code: '',
-                coa_desc: '',
-                type: '',
-                status: ''
-            };
-            await getChartofAccount();
-            $('#editChartofAccount').modal('hide');
-            showAlert('success', 'Success', response.data.message);
-        } else {
-            showAlert('error', 'Error', response.data.message);
+    if (response.data.success) {
+        edit.value = Object.fromEntries(fields.map(field => [field, '']));
+        await getChartofAccount();
+        $(`#${modalId}`).modal('hide');
+        showAlert('success', 'Success', successMessage || response.data.message);
+    } else {
+        if (response.data.message.code){
+            showAlert('error', 'Error!', 'Code already exist');
+        }else{
+            showAlert('error', 'Error!', 'Description already exist.');
         }
-    } catch (error) {
-        console.error('Error updating chart of account:', error);
-        showAlert('error', 'Error', 'An error occurred while updating the chart of account.');
     }
 };
 
-const saveSAPCode = async () => {
-    try {
-        const response = await axios.post('/api/payroll/updateSAPCodes', {
-            id: edit.value.id,
-            sapcodes: edit.value.sapcodes,
-            sap_desc: edit.value.sap_desc,
-            coa: edit.value.coa,
-            status: edit.value.status
-        });
+const saveChartofAccount = () => saveItem({
+    url: `/api/payroll/chartOfAccount/${edit.value.id}`,
+    fields: ['id', 'code', 'coa_desc', 'type', 'status'],
+    modalId: 'editChartofAccount',
+    successMessage: 'Chart of account updated successfully!'
+});
 
-        if (response.data.success) {
-            edit.value = {
-                id: '',
-                sapcodes: '',
-                sap_desc: '',
-                coa: '',
-                status: ''
-            };
-            await getChartofAccount();
-            $('#editSAPCode').modal('hide');
-            showAlert('success', 'Success', response.data.message);
-        } else {
-            showAlert('error', 'Error', response.data.message);
-        }
-    } catch (error) {
-        console.error('Error updating SAP code:', error);
-        showAlert('error', 'Error', 'An error occurred while updating the SAP code.');
-    }
-};
+const saveSAPCode = () => saveItem({
+    url: `/api/payroll/sapCodes/${edit.value.id}`,
+    fields: ['id', 'sapcodes', 'sap_desc', 'coa', 'status'],
+    modalId: 'editSAPCode',
+    successMessage: 'SAP code updated successfully!'
+});
+
 
 // Alert for add and update
 const showAlert = (icon, title, text) => {
@@ -896,10 +1254,10 @@ const showAlert = (icon, title, text) => {
     });
 };
 
-const deleteChartofAccount = async (coa) => {
+const deleteItem = async ({ item, url, nameField, idField, successMessage }) => {
     const confirmDelete = await Swal.fire({
         title: 'Are you sure?',
-        text: `You want to delete the "${coa.desc}" business unit?`,
+        text: `You want to delete the "${item[nameField]}" business unit?`,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#3085d6',
@@ -909,52 +1267,35 @@ const deleteChartofAccount = async (coa) => {
 
     if (confirmDelete.isConfirmed) {
         try {
-            const response = await axios.post('/api/payroll/deleteChartofAccount', {
-                id: coa.id,
-                coa_desc: coa.desc
-            });
+            const response = await axios.delete(url);
 
             if (response.data.success) {
                 await getChartofAccount();
-                showAlert('success', 'Deleted!', response.data.message);
+                showAlert('success', 'Deleted!', successMessage || response.data.message);
             } else {
                 showAlert('error', 'Error!', response.data.message);
             }
         } catch (error) {
-            console.error('Error deleting chart of account:', error);
-            showAlert('error', 'Error', 'An error occurred while deleting the chart of account.');
+            console.error(`Error deleting ${nameField}:`, error);
+            showAlert('error', 'Error', `An error occurred while deleting the ${nameField}.`);
         }
     }
 };
 
-const deleteSAPCode = async (sapcode) => {
-    const confirmDelete = await Swal.fire({
-        title: 'Are you sure?',
-        text: `You want to delete the "${sapcode.desc}" business unit?`,
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#3085d6',
-        cancelButtonColor: '#d33',
-        confirmButtonText: 'Yes, delete it!'
-    });
+const deleteChartofAccount = (coa) => deleteItem({
+    item: coa,
+    url: `/api/payroll/chartOfAccount/${coa.id}`,
+    nameField: 'desc',
+    idField: 'id',
+    successMessage: 'Chart of account deleted successfully!'
+});
 
-    if (confirmDelete.isConfirmed) {
-        try {
-            const response = await axios.post('/api/payroll/deleteSAPCodes', {
-                id: sapcode.id,
-                sapcode_desc: sapcode.desc
-            });
+const deleteSAPCode = (sapcode) => deleteItem({
+    item: sapcode,
+    url: `/api/payroll/sapCodes/${sapcode.id}`,
+    nameField: 'desc',
+    idField: 'id',
+    successMessage: 'SAP code deleted successfully!'
+});
 
-            if (response.data.success) {
-                await getChartofAccount();
-                showAlert('success', 'Deleted!', response.data.message);
-            } else {
-                showAlert('error', 'Error!', response.data.message);
-            }
-        } catch (error) {
-            console.error('Error deleting SAP code:', error);
-            showAlert('error', 'Error', 'An error occurred while deleting the SAP code.');
-        }
-    }
-};
 </script>

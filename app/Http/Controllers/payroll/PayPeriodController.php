@@ -306,9 +306,20 @@ class PayPeriodController extends Controller
 
         PayPeriod::insert($import->getValidRows());
 
+        foreach ($import->getValidRows() as $pPeriod) {
+            GlobalController::insertTransLog(
+                'Payroll Access',
+                'The Payroll Period with Paydate of "' . $pPeriod['paydate'] . '" was imported using file uploader.',
+                '',
+                'Period Start: "' . $pPeriod['period_start'] . '" | Period End: "' . $pPeriod['period_end'] . '"',
+                $this->createdBy,
+                $this->ipAddress
+            );
+        }
+
         return response()->json([
             'success' => true,
-            'message' => 'Payroll Periods Imported']
+            'message' => 'Payroll periods successfully imported.']
         );
     }
 

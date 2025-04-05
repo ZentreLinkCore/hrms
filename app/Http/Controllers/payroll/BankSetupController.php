@@ -238,9 +238,20 @@ class BankSetupController extends Controller
 
         BankSetup::insert($import->getValidRows());
 
+        foreach ($import->getValidRows() as $banks) {
+            GlobalController::insertTransLog(
+                'Payroll Access',
+                'The Bank with Description of "' . $banks['bank'] . '" was imported using file uploader.',
+                '',
+                'Acronym: "' . $banks['acronym'] . '"',
+                $this->createdBy,
+                $this->ipAddress
+            );
+        }
+
         return response()->json([
             'success' => true,
-            'message' => 'Bank Imported']
+            'message' => 'Bank successfully imported.']
         );
     }
 }
