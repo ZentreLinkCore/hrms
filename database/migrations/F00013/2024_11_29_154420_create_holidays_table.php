@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('name')->nullable();
             $table->date('date')->index('idx_holidays_date')->nullable();
+            $table->text('details')->nullable();
             $table->integer('idtype')->index('idx_holidays_idtype');
             $table->string('regcode')->nullable();
             $table->string('provcode')->nullable();

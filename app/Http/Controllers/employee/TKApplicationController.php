@@ -45,6 +45,7 @@ class TKApplicationController extends Controller
             'options' => $options,
             'app_stat' => $this->appStatus(),
             'leaves' => AccountLeave::getLeaves(Auth::id(), 1),
+            'holidays' => Holiday::getHolidaysOfTheMonth(),
             'cutoff_period' => PayPeriod::current_payperiod(),
         );
 
@@ -545,6 +546,7 @@ class TKApplicationController extends Controller
             $holidayFlag = $holidays[$formattedDate]['flag'] ?? 0;
             $isRestday = $sched[$dayOfWeek]['type'] === 'Restday';
             $bgColor = $holidayFlag == 1 ? '#f10075' : ($isRestday ? '#008080' : '#ea6f4e');
+            $className = $holidayFlag == 1 ? 'bg-danger-subtle' : ($isRestday ? 'bg-success-subtle' : 'bg-warning-subtle');
 
             return [
                 'idshift' => $sched[$dayOfWeek]['id'] ?? 0,
@@ -554,6 +556,7 @@ class TKApplicationController extends Controller
                 'description' => $holidayName,
                 'h_flag' => $holidayFlag,
                 'backgroundColor' => $bgColor,
+                'className' => $className,
             ];
         }, $dateArray);
 

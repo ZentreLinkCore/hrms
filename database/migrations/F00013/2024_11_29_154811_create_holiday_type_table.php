@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('holiday_type', function (Blueprint $table) {
             $table->id();
             $table->string('type', 150)->nullable();
-            $table->string('alias', 2)->nullable();
+            $table->string('alias', 50)->nullable();
         });
     }
 
