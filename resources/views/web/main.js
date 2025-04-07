@@ -1,4 +1,5 @@
 import '@/app/package';
+import 'bootstrap';
 import { createApp } from 'vue';
 import App from '@/App.vue';
 import router from '@/app/routes';

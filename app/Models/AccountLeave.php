@@ -13,7 +13,7 @@ class AccountLeave extends Model
         'idacct','idleave','entitle', 'balance'
     ];
     
-    public static function getLeaves($id, $type, $req = array()) {
+    public static function getLeaves($id, $type = null, $req = array()) {
         
         $paginate = !is_null($type) && $type === 'leaves_entitlement' ? 5 : 3;
         
@@ -39,9 +39,22 @@ class AccountLeave extends Model
             
         if (!is_null($sort)){
             $query->orderBy('c.type', $sort);
+        };
+        
+        if(isset($type) && $type){
+            $leaves_record = $query->paginate($paginate);
+            $pagination = array(
+                'total' => $leaves_record->total(),
+                'per_page' => $leaves_record->perPage(),
+                'current_page' => $leaves_record->currentPage(),
+                'last_page' => $leaves_record->lastPage(),
+                'from' => $leaves_record->firstItem(),
+                'to' => $leaves_record->lastItem(),
+            );
+        }else{
+            $leaves_record = $query->get();
+            $pagination = array();
         }
-            
-        $leaves_record = $query->paginate($paginate);
         
         $data = [];
         foreach($leaves_record as $leave){
@@ -67,17 +80,12 @@ class AccountLeave extends Model
         
             $data = array_values($data);
         }
+
+
         
         return [
             'data' => $data,
-            'pagination' => [
-                'total' => $leaves_record->total(),
-                'per_page' => $leaves_record->perPage(),
-                'current_page' => $leaves_record->currentPage(),
-                'last_page' => $leaves_record->lastPage(),
-                'from' => $leaves_record->firstItem(),
-                'to' => $leaves_record->lastItem(),
-            ],
+            'pagination' => $pagination,
         ];
     }
 }

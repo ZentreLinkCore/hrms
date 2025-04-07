@@ -1,5 +1,4 @@
 import '@/app/axios';
-import 'bootstrap';
 import Swal from 'sweetalert2';
 import $ from 'jquery';
 import * as XLSX from "xlsx";

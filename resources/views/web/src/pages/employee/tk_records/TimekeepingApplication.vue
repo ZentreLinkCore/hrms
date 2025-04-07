@@ -60,7 +60,7 @@
                                                         aria-expanded="false" 
                                                         :aria-controls="`collapseLeaveAccordion${index}`">
                                                         <span class="fas fa-caret-right accordion-icon me-3" data-fa-transform="shrink-2"></span>
-                                                        <span class="fw-medium font-sans-serif text-900">{{ status.title }}</span>
+                                                        <span class="fw-medium font-sans-serif text-900">{{ status.text }}</span>
                                                     </button>
                                                 </div>
                                                 <div class="accordion-collapse collapse" :id="`collapseLeaveAccordion${index}`" :aria-labelledby="`AppHeading${index}`" data-parent="#accordionApplication">
@@ -102,7 +102,7 @@
                                                         aria-expanded="false" 
                                                         :aria-controls="`collapseAppAccordion${index}`">
                                                         <span class="fas fa-caret-right accordion-icon me-3" data-fa-transform="shrink-2"></span>
-                                                        <span class="fw-medium font-sans-serif text-900">{{ credit.title }}</span>
+                                                        <span class="fw-medium font-sans-serif text-900">{{ credit.leavetype }}</span>
                                                     </button>
                                                 </div>
                                                 <div class="accordion-collapse collapse" :id="`collapseAppAccordion${index}`" :aria-labelledby="`LeaveHeading${index}`" data-parent="#accordionLeave">
@@ -118,7 +118,7 @@
                                                             </div>
                                                             <div class="leave_item d-flex justify-content-between align-items-center py-2" style="border-bottom: 1px solid #e9ecef;">
                                                                 <span>Leave Balanced</span>
-                                                                <span class="badge bg-primary fw-bolder">{{ credit.balanced }}</span>
+                                                                <span class="badge bg-primary fw-bolder">{{ credit.balance }}</span>
                                                             </div>
                                                             <div class="leave_item d-flex justify-content-between align-items-center py-2">
                                                                 <span>Total</span>
@@ -492,63 +492,6 @@ const isLoading = ref(false);
 const isLoadingFormSetup = ref(null);
 const leaveinfo = ref({});
 
-const upcoming_holiday = ref([]);
-
-const app_status = ref([
-    { 
-        title: "Change Shift",
-        pending: 0,
-        approved: 0,
-        declined: 0,
-        total: 0
-    },
-    { 
-        title: "Attendance Adjustment",
-        pending: 0,
-        approved: 0,
-        declined: 0,
-        total: 0
-    },
-    { 
-        title: "Overtime",
-        pending: 0,
-        approved: 0,
-        declined: 0,
-        total: 0
-    },
-    { 
-        title: "Officicial Business Trip",
-        pending: 0,
-        approved: 0,
-        declined: 0,
-        total: 0
-    },
-]);
-
-const leave_credits = ref([
-    {
-        title: "Vacation Leave",
-        pending: 0,
-        used: 0,
-        balanced: 0,
-        entitle: 0
-    },
-    { 
-        title: "Sick Leave",
-        pending: 0,
-        used: 0,
-        balanced: 0,
-        entitle: 0
-    },
-    { 
-        title: "Emergency Leave",
-        pending: 0,
-        used: 0,
-        balanced: 0,
-        entitle: 0
-    }
-]);
-
 const calendarRef = ref(null);
 const currentTitle = ref("");
 
@@ -560,16 +503,20 @@ const updateTitle = () => {
 const currentTab = ref('cs');
 const changeTab = (tab) => {
     currentTab.value = tab;
+    viewApplication(eventsInfo.value);
 }
 
 const calendarEvents = ref({});
 const appview = ref([]);
 const applicationEvents = ref([]);
 const option = ref([]);
-const app_stat = ref({});
-const available_leaves = ref({});
 const cutoff_period = ref({});
+const upcoming_holiday = ref([]);
+const app_status = ref([]);
+const leave_credits = ref([]);
 const period = ref('');
+const eventsInfo = ref({});
+const eventDetails = ref({});
 const getShiftSchedule = async () => {
     isLoading.value = true;
     isLoadingFormSetup.value = 'calendar';
@@ -578,10 +525,10 @@ const getShiftSchedule = async () => {
         calendarEvents.value = res.data.schedule;
         applicationEvents.value = res.data.application;
         option.value = res.data.options;
-        app_stat.value = res.data.app_stat;
-        available_leaves.value = res.data.leaves;
         cutoff_period.value = res.data.cutoff_period;
         upcoming_holiday.value = res.data.holidays;
+        app_status.value = res.data.app_stat;
+        leave_credits.value = res.data.leaves.data;
 
         let formattedPeriod = cutoff_period.value.period_start + ' - ' + cutoff_period.value.period_end;
         const [startDate, endDate] = formattedPeriod.split(' - ').map(parseISO);
@@ -616,12 +563,45 @@ const calendarOptions = ref({
     datesSet: () => {
         updateTitle();
     },
+    eventOrder: (a, b) => {
+        const isCalendarEventA = a.extendedProps && a.extendedProps.isApplication !== true;
+        const isCalendarEventB = b.extendedProps && b.extendedProps.isApplication !== true;
+
+        if (isCalendarEventA && !isCalendarEventB) {
+            return -1;
+        }
+
+        if (!isCalendarEventA && isCalendarEventB) {
+            return 1;
+        }
+        
+        return a.start - b.start;
+    },
+    eventResize(info) {
+        const startDate = info.event.start;
+        const endDate = info.event.end;
+        
+        if (endDate && startDate.toDateString() !== endDate.toDateString()) {
+            info.revert();
+        }
+    },
     eventContent(arg) {
         if (arg.event.extendedProps && arg.event.extendedProps.icon) {
             const icon = arg.event.extendedProps.icon;
             return { html: `<div class="fc-event-title fc-sticky">${icon} ${arg.event.title}</div>`};
         }
         return { html: `<div class="fc-event-title fc-sticky">${arg.event.title}</div>` };
+    },
+    eventClick(info) {
+        const event = info.event;
+        if (event.extendedProps && event.extendedProps.isApplication) {
+            const popover = document.querySelector('.fc-theme-standard .fc-popover');
+            if (popover) {
+                popover.style.display = 'none';
+            }
+            viewApplication(event, 1, 'eventClick');
+            eventsInfo.value = event;
+        }
     },
     select(info){
         $('#applicationModal').modal('show');
@@ -651,6 +631,8 @@ const today = () => {
     calendarRef.value.getApi().today();
 };
 
+const showGeneratedData = ref(false);
+const generated_events = ref({});
 const selectedDate = ref({
     startDate: null,
     endDate: null
@@ -670,6 +652,97 @@ const appDetails = ref({
     ot :false,
     obt:false,
 });
+
+const viewApplication = (info, page = 1, event) => {    
+    generated_events.value = {};
+    isNewRequest.value[currentTab.value] = false;
+    showGeneratedData.value = false;
+    
+    $('#applicationModal').modal('show');
+    
+    const params = {
+        'cutoff' : cutoff_period.value,
+        'type' : currentTab.value,
+        'page' : page,
+    }
+    
+    if (event === 'eventClick') {
+        params['type'] = info.extendedProps.type;
+        params['app_id'] = info.extendedProps.id;
+    }
+    
+    const startDate = new Date(info.startStr);
+    const endDate = new Date(info.end ?? info.startStr);
+
+    selectedDate.value = { 
+        startDate: startDate.toISOString().split("T")[0],
+        endDate: endDate.toISOString().split("T")[0]
+    };
+    
+    isLoading.value = true;
+    isLoadingFormSetup.value = 'app';
+
+    appview.value.from = 0;
+    appview.value.to = 0;
+    appview.value.total = 0;
+
+    axios.post("api/employee/view_application", params).then((res) => {
+        appview.value = res.data.data;
+
+        if(appview.value.from === null && appview.value.to === null){
+            appview.value.from = 0;
+            appview.value.to = 0;
+        }
+        
+        if (event === 'eventClick') {
+            const app_details = res.data.app_details;
+            
+            isNewRequest.value[info.extendedProps.type] = true;
+            appDetails.value[info.extendedProps.type] = true;
+            currentTab.value = info.extendedProps.type;
+
+            eventDetails.value = {
+                'id': app_details.id,
+                'docnumber': app_details.docnumber,
+                'date': app_details.date,
+                'remarks': app_details.remarks,
+                'status': app_details.status,
+            };
+            
+            if(info.extendedProps.type === 'cs'){
+                eventDetails.value['old_shift'] = app_details.oldshift_str;
+                eventDetails.value['new_shift'] = app_details.newshift_str;
+            }
+            
+            if(info.extendedProps.type === 'aa'){     
+                eventDetails.value['timein'] = app_details.stime;
+                eventDetails.value['timeout'] = app_details.etime;
+                eventDetails.value['hrs'] = app_details.hrs;
+            }   
+
+            if(info.extendedProps.type === 'ot'){    
+                eventDetails.value['stime'] = app_details.stime;
+                eventDetails.value['etime'] = app_details.etime;
+                eventDetails.value['planhrs'] = app_details.planhrs;
+            }
+
+            if(info.extendedProps.type === 'obt'){    
+                eventDetails.value['obt_type'] = app_details.obt_type;
+                eventDetails.value['hrs'] = app_details.hrs;
+            }
+
+            if(info.extendedProps.type === 'leave'){    
+                eventDetails.value['shift'] = app_details.shift_str;
+                eventDetails.value['stime'] = app_details.stime;
+                eventDetails.value['etime'] = app_details.etime;
+                eventDetails.value['hrs'] = app_details.hrs;
+                eventDetails.value['type'] = app_details.type;
+            }
+        }
+
+        isLoading.value = false;
+    });
+}
 
 const addNewRequest = (type) => {
     if(type === 'cs'){
