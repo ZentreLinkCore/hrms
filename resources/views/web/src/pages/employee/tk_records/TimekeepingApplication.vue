@@ -1070,8 +1070,177 @@
                                             </div>
                                         </div>
                                         <div v-if="currentTab === 'leave'">
-                                            <h5>Leaves</h5>
-                                            <p>Content for Leaves</p>
+                                            <div v-if="!isNewRequest.leave">                                                
+                                                <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
+                                                    <div class="d-flex align-items-center">
+                                                        <span class="fw-bolder">Leaves</span>
+                                                    </div>
+                                                    <div class="d-flex align-items-center">
+                                                        <p class="text-secondary fw-bolder mb-0">{{ period }}</p>
+                                                    </div>
+                                                    <div class="d-flex align-items-center">
+                                                        <button class="btn btn-falcon-primary btn-sm" type="button" @click.prevent="addNewRequest('leave');">
+                                                            <span class="fas fa-plus me-1" data-fa-transform="shrink-3"></span>Add Request
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                <div class="p-2 border-bottom d-flex align-items-center justify-content-between flex-wrap">
+                                                    <div class="d-none d-md-flex align-items-center flex-wrap">
+                                                        <div class="search-box" data-list='{"valueNames":["title"]}'>
+                                                            <form class="position-relative" data-bs-toggle="search" data-bs-display="static"><input
+                                                                class="form-control search-input fuzzy-search" type="search" placeholder="Search..."
+                                                                aria-label="Search" />
+                                                                <span class="fas fa-search search-box-icon"></span>
+                                                            </form>
+                                                            <div class="btn-close-falcon-container position-absolute end-0 top-50 translate-middle shadow-none"
+                                                                data-bs-dismiss="search"><button class="btn btn-link btn-close-falcon p-0" aria-label="Close"></button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="d-flex">
+                                                        <div class="d-none d-md-block">
+                                                            <small>{{ appview.from+'-'+appview.to+' of '+appview.total }}</small>
+                                                            <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click.prevent="changePage(appview.current_page - 1)" :disabled="appview.current_page === 1">
+                                                                <span class="fas fa-chevron-left"></span>
+                                                            </button>
+                                                            <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click.prevent="changePage(appview.current_page + 1)" :disabled="appview.last_page === appview.current_page">
+                                                                <span class="fas fa-chevron-right"></span>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <simplebar class="app-list" style="max-height: calc(40vh); overflow: auto;">
+                                                    <div class="app-list-item border-bottom" v-for="(leave, index) in appview.data" :key="index" @click="showAppDetails(leave, 'leave')">
+                                                        <div class="app-list-actions">
+                                                            <i :class="`${leave.status == 1 ? 'text-success' : leave.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
+                                                        </div>
+                                                        <a href="#" class="app-list-detail">
+                                                            <div class="app-content">
+                                                                <span class="from text-1000">{{ leave.status == 1 ? 'Approved' : leave.status == 2 ? 'Dissapprove' : 'Pending' }}</span>
+                                                                <p class="msg">Approver: John Lloyd Batican</p>
+                                                            </div>
+                                                            <span class="date">{{ format(leave.date, "d MMM") }}</span>
+                                                        </a>
+                                                    </div>
+                                                </simplebar>
+                                            </div>
+                                            <div v-else-if="appDetails.leave">
+                                                <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
+                                                    <div class="d-flex align-items-center">
+                                                        <span class='icon-xl bx bxs-chevron-left cursor-pointer' @click="isNewRequest.leave = false"></span>
+                                                    </div>
+                                                    <div class="d-flex align-items-center">
+                                                        <span class="fw-bolder">{{ eventDetails.type }}</span>
+                                                    </div>
+                                                    <div class="d-flex align-items-center">
+                                                        <button class="btn btn-falcon-default btn-sm" type="button" @click="cancelApplication('leave')">
+                                                            <span class="fas fa-trash" data-fa-transform="shrink-3"></span>
+                                                            <span class="d-none d-sm-inline-block d-xl-none d-xxl-inline-block ms-1">Cancel</span>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                <div class="p-3">                                                    
+                                                    <div class="row">
+                                                        <div class="col-md-4">
+                                                            <div class="mb-3">
+                                                                <h6 class="false false">Docnumber</h6>
+                                                                <p class="mb-0 text-700 fs-10">{{ eventDetails.docnumber }}</p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="mb-3">
+                                                                <h6 class="false false">Date</h6>
+                                                                <p class="mb-0 text-700 fs-10">{{ eventDetails.date }}</p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="mb-3">
+                                                                <h6 class="false false">Shift</h6>
+                                                                <p class="mb-0 text-700 fs-10">{{ eventDetails.shift }}</p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="mb-3">
+                                                                <h6 class="false false">From</h6>
+                                                                <p class="mb-0 text-700 fs-10">{{ eventDetails.stime }}</p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="mb-3">
+                                                                <h6 class="false false">To</h6>
+                                                                <p class="mb-0 text-700 fs-10">{{ eventDetails.etime }}</p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="mb-3">
+                                                                <h6 class="false false">Hours</h6>
+                                                                <p class="mb-0 text-700 fs-10">{{ eventDetails.hrs }}</p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="mb-3">
+                                                                <h6 class="false false">Remarks</h6>
+                                                                <p class="mb-0 text-700 fs-10">{{ eventDetails.remarks }}</p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="mb-3">
+                                                                <h6 class="false false">Status</h6>
+                                                                <p class="mb-0 text-700 fs-10">{{ eventDetails.status == 0 ? 'Pending' : eventDetails.status == 1 ? 'Approved' : 'Dissapproved' }}</p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="mb-3">
+                                                                <h6 class="false false">Approver</h6>
+                                                                <p class="mb-0 text-700 fs-10">John Lloyd Batican</p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div v-else-if="availableLeaves">
+                                                <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
+                                                    <div class="d-flex align-items-center">
+                                                        <span class="fw-bolder">Select Leave</span>
+                                                    </div>
+                                                </div>
+                                                <div class="p-2 border-bottom d-flex align-items-center justify-content-between flex-wrap">
+                                                    <div class="d-none d-md-flex align-items-center flex-wrap">
+                                                        <div class="search-box" data-list='{"valueNames":["title"]}'>
+                                                            <form class="position-relative" data-bs-toggle="search" data-bs-display="static"><input
+                                                                class="form-control search-input fuzzy-search" type="search" placeholder="Search..."
+                                                                aria-label="Search" />
+                                                                <span class="fas fa-search search-box-icon"></span>
+                                                            </form>
+                                                            <div class="btn-close-falcon-container position-absolute end-0 top-50 translate-middle shadow-none"
+                                                                data-bs-dismiss="search"><button class="btn btn-link btn-close-falcon p-0" aria-label="Close"></button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="d-flex">
+                                                        <div class="d-none d-md-block">
+                                                            <small>{{ appview.from+'-'+appview.to+' of '+appview.total }}</small>
+                                                            <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click.prevent="changePage(appview.current_page - 1)" :disabled="appview.current_page === 1">
+                                                                <span class="fas fa-chevron-left"></span>
+                                                            </button>
+                                                            <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click.prevent="changePage(appview.current_page + 1)" :disabled="appview.last_page === appview.current_page">
+                                                                <span class="fas fa-chevron-right"></span>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <simplebar class="app-list" style="max-height: calc(40vh); overflow: auto;">
+                                                    <div class="app-list-item border-bottom" v-for="(leave, index) in available_leaves.data" :key="index" @click="showLeaveApp(leave)">
+                                                        <a href="#" class="app-list-detail">
+                                                            <div class="app-content">
+                                                                <span class="from text-1000">{{ leave.leavetype }}</span>
+                                                                <p class="msg">Pending: {{ leave.pending }} Used: {{ leave.used }}</p>
+                                                            </div>
+                                                            <span class="badge bg-secondary fw-bolder ms-auto">{{ leave.balance }}</span>
+                                                        </a>
+                                                    </div>
+                                                </simplebar>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
