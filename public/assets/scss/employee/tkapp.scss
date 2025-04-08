@@ -161,7 +161,6 @@
 }
 
 .btn-cs {
-
     --falcon-btn-color: #fff;
     --falcon-btn-bg: #66d1d1;
     --falcon-btn-border-color: #66d1d1;
@@ -176,6 +175,57 @@
     --falcon-btn-disabled-color: #fff;
     --falcon-btn-disabled-bg: #66d1d1;
     --falcon-btn-disabled-border-color: #66d1d1;
+}
+
+.btn-aa {
+    --falcon-btn-color: #fff;
+    --falcon-btn-bg: #8a2be2;
+    --falcon-btn-border-color: #8a2be2;
+    --falcon-btn-hover-color: #fff;
+    --falcon-btn-hover-bg: #721ec1;
+    --falcon-btn-hover-border-color: #721ec1;
+    --falcon-btn-focus-shadow-rgb: 247, 147, 91;
+    --falcon-btn-active-color: #fff;
+    --falcon-btn-active-bg: #721ec1;
+    --falcon-btn-active-border-color: #6019a3;
+    --falcon-btn-active-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.125);
+    --falcon-btn-disabled-color: #fff;
+    --falcon-btn-disabled-bg: #8a2be2;
+    --falcon-btn-disabled-border-color: #8a2be2;
+}
+
+.btn-ot {
+    --falcon-btn-color: #fff;
+    --falcon-btn-bg: #8d6e63;
+    --falcon-btn-border-color: #8d6e63;
+    --falcon-btn-hover-color: #fff;
+    --falcon-btn-hover-bg: #6d544c;
+    --falcon-btn-hover-border-color: #6d544c;
+    --falcon-btn-focus-shadow-rgb: 247, 147, 91;
+    --falcon-btn-active-color: #fff;
+    --falcon-btn-active-bg: #6d544c;
+    --falcon-btn-active-border-color: #6d544c;
+    --falcon-btn-active-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.125);
+    --falcon-btn-disabled-color: #fff;
+    --falcon-btn-disabled-bg: #8d6e63;
+    --falcon-btn-disabled-border-color: #8d6e63;
+}
+
+.btn-obt {
+    --falcon-btn-color: #fff;
+    --falcon-btn-bg: #00bbf0;
+    --falcon-btn-border-color: #00bbf0;
+    --falcon-btn-hover-color: #fff;
+    --falcon-btn-hover-bg: #1486a7;
+    --falcon-btn-hover-border-color: #1486a7;
+    --falcon-btn-focus-shadow-rgb: 247, 147, 91;
+    --falcon-btn-active-color: #fff;
+    --falcon-btn-active-bg: #1486a7;
+    --falcon-btn-active-border-color: #1486a7;
+    --falcon-btn-active-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.125);
+    --falcon-btn-disabled-color: #fff;
+    --falcon-btn-disabled-bg: #00bbf0;
+    --falcon-btn-disabled-border-color: #00bbf0;
 }
 
 .responsive-table {

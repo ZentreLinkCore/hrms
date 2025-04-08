@@ -50,7 +50,7 @@ class AppChangeShift extends Model
             ->where('app_shift.idacct', $idacct)
             ->whereBetween('app_shift.date', [$cutoff['period_start'], $cutoff['period_end']])
             ->leftJoin('accounts', 'app_shift.idacct', '=', 'accounts.id')
-            ->paginate(3);
+            ->paginate(10);
             
             
         return [

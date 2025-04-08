@@ -1,5 +1,11 @@
 <style lang="scss">
 @use '/public/assets/scss/employee/tkapp.scss';
+.app-loader {
+    top: 17vh !important;
+    right: 0;
+    width: 74% !important;
+}
+
 </style>
 <template>
     <div class="page-content">
@@ -13,7 +19,7 @@
                                     <div class="calendar_plan">
                                         <div class="cl_plan">
                                             <div class="cl_title">Cutoff Period</div>
-                                            <div class="cl_copy">Apr 1, 2025 to Apr 15, 2025</div>
+                                            <div class="cl_copy">{{ period }}</div>
                                         </div>
                                     </div>
                                 </div>
@@ -139,6 +145,7 @@
             <div class="col-xl-9 mb-3 order-1 order-md-2">
                 <div class="sticky-sidebar">
                     <div class="card sticky-top">
+                        <Loading :isVisible="isLoading" v-if="isLoadingFormSetup == 'calendar'" />
                         <div class="card-body scrollbar">
                             <div class="row gx-0 align-items-center mb-3">
                                 <div class="col-auto d-flex justify-content-end order-md-1">
@@ -203,7 +210,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <FullCalendar class="calendar-outline" id="appCalendar" :options="calendarOptions" ref="calendarRef" style="height: 70vh !important" />
+                            <FullCalendar class="calendar-outline" id="appCalendar" :options="calendarOptions" ref="calendarRef" />
                         </div>
                     </div>
                 </div>
@@ -261,15 +268,16 @@
                                     </div>
                                 </div>
                                 <div class="col-lg-9 col-xxl-9 p-3">
-                                    <div class="tab-content">
-                                        <div class="fs-9" v-if="currentTab === 'cs'">
+                                    <Loading :isVisible="isLoading" v-if="isLoadingFormSetup == 'app'" class="app-loader" />
+                                    <div class="fs-9 tab-content">
+                                        <div v-if="currentTab === 'cs'">
                                             <div v-if="!isNewRequest.cs">
                                                 <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
                                                     <div class="d-flex align-items-center">
                                                         <span class="fw-bolder">Change Shift</span>
                                                     </div>
                                                     <div class="d-flex align-items-center">
-                                                        <p class="text-secondary fw-bolder mb-0">Mar 1, 2025 to Mar 15, 2025</p>
+                                                        <p class="text-secondary fw-bolder mb-0">{{ period }}</p>
                                                     </div>
                                                     <div class="d-flex align-items-center">
                                                         <button class="btn btn-falcon-primary btn-sm" type="button" @click.prevent="addNewRequest('cs');">
@@ -292,102 +300,92 @@
                                                     </div>
                                                     <div class="d-flex">
                                                         <div class="d-none d-md-block">
-                                                            <small>2 of 354</small>
-                                                            <button class="btn btn-falcon-default btn-sm ms-2" type="button">
+                                                            <small>{{ appview.from+'-'+appview.to+' of '+appview.total }}</small>
+                                                            <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click.prevent="changePage(appview.current_page - 1)" :disabled="appview.current_page === 1">
                                                                 <span class="fas fa-chevron-left"></span>
                                                             </button>
-                                                            <button class="btn btn-falcon-default btn-sm ms-2" type="button">
+                                                            <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click.prevent="changePage(appview.current_page + 1)" :disabled="appview.last_page === appview.current_page">
                                                                 <span class="fas fa-chevron-right"></span>
                                                             </button>
                                                         </div>
                                                     </div>
                                                 </div>
                                                 <simplebar class="app-list" style="max-height: calc(40vh); overflow: auto;">
-                                                    <div class="app-list-item border-bottom">
+                                                    <div class="app-list-item border-bottom" v-for="(cs, index) in appview.data" :key="index" @click="showAppDetails(cs, 'cs')">
                                                         <div class="app-list-actions">
-                                                            <i class="text-warning mdi mdi-circle"></i>
+                                                            <i :class="`${cs.status == 1 ? 'text-success' : cs.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
                                                         </div>
                                                         <a href="#" class="app-list-detail">
                                                             <div class="app-content">
-                                                                <span class="from text-1000">Pending</span>
+                                                                <span class="from text-1000">{{ cs.status == 1 ? 'Approved' : cs.status == 2 ? 'Dissapprove' : 'Pending' }}</span>
                                                                 <p class="msg">Approver: John Lloyd Batican</p>
                                                             </div>
-                                                            <span class="date">Mar 26</span>
-                                                        </a>
-                                                    </div>
-                                                    <div class="app-list-item border-bottom">
-                                                        <div class="app-list-actions">
-                                                            <i class="text-success mdi mdi-circle"></i>
-                                                        </div>
-                                                        <a href="#" class="app-list-detail">
-                                                            <div class="app-content">
-                                                                <span class="from text-1000">Approved</span>
-                                                                <p class="msg">Approver: John Lloyd Batican</p>
-                                                            </div>
-                                                            <span class="date">Mar 26</span>
-                                                        </a>
-                                                    </div>
-                                                    <div class="app-list-item border-bottom">
-                                                        <div class="app-list-actions">
-                                                            <i class="text-danger mdi mdi-circle"></i>
-                                                        </div>
-                                                        <a href="#" class="app-list-detail">
-                                                            <div class="app-content">
-                                                                <span class="from text-1000">Dissapproved</span>
-                                                                <p class="msg">Approver: John Lloyd Batican</p>
-                                                            </div>
-                                                            <span class="date">Mar 26</span>
-                                                        </a>
-                                                    </div>
-                                                    <div class="app-list-item border-bottom">
-                                                        <div class="app-list-actions">
-                                                            <i class="text-danger mdi mdi-circle"></i>
-                                                        </div>
-                                                        <a href="#" class="app-list-detail">
-                                                            <div class="app-content">
-                                                                <span class="from text-1000">Dissapproved</span>
-                                                                <p class="msg">Approver: John Lloyd Batican</p>
-                                                            </div>
-                                                            <span class="date">Mar 26</span>
-                                                        </a>
-                                                    </div>
-                                                    <div class="app-list-item border-bottom">
-                                                        <div class="app-list-actions">
-                                                            <i class="text-danger mdi mdi-circle"></i>
-                                                        </div>
-                                                        <a href="#" class="app-list-detail">
-                                                            <div class="app-content">
-                                                                <span class="from text-1000">Dissapproved</span>
-                                                                <p class="msg">Approver: John Lloyd Batican</p>
-                                                            </div>
-                                                            <span class="date">Mar 26</span>
-                                                        </a>
-                                                    </div>
-                                                    <div class="app-list-item border-bottom">
-                                                        <div class="app-list-actions">
-                                                            <i class="text-danger mdi mdi-circle"></i>
-                                                        </div>
-                                                        <a href="#" class="app-list-detail">
-                                                            <div class="app-content">
-                                                                <span class="from text-1000">Dissapproved</span>
-                                                                <p class="msg">Approver: John Lloyd Batican</p>
-                                                            </div>
-                                                            <span class="date">Mar 26</span>
-                                                        </a>
-                                                    </div>
-                                                    <div class="app-list-item border-bottom">
-                                                        <div class="app-list-actions">
-                                                            <i class="text-danger mdi mdi-circle"></i>
-                                                        </div>
-                                                        <a href="#" class="app-list-detail">
-                                                            <div class="app-content">
-                                                                <span class="from text-1000">Dissapproved</span>
-                                                                <p class="msg">Approver: John Lloyd Batican</p>
-                                                            </div>
-                                                            <span class="date">Mar 26</span>
+                                                            <span class="date">{{ format(cs.date, "d MMM") }}</span>
                                                         </a>
                                                     </div>
                                                 </simplebar>
+                                            </div>
+                                            <div v-else-if="appDetails.cs">
+                                                <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
+                                                    <div class="d-flex align-items-center">
+                                                        <span class='icon-xl bx bxs-chevron-left cursor-pointer' @click="isNewRequest.cs = false"></span>
+                                                    </div>
+                                                    <div class="d-flex align-items-center">
+                                                        <span class="fw-bolder">Change Shift</span>
+                                                    </div>
+                                                    <div class="d-flex align-items-center">
+                                                        <button class="btn btn-falcon-default btn-sm" type="button" @click="cancelApplication('cs')">
+                                                            <span class="fas fa-trash" data-fa-transform="shrink-3"></span>
+                                                            <span class="d-none d-sm-inline-block d-xl-none d-xxl-inline-block ms-1">Cancel</span>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                <div class="p-3">
+                                                    <div class="row">
+                                                        <div class="col-md-4">
+                                                            <div class="mb-3">
+                                                                <h6 class="false false">Docnumber</h6>
+                                                                <p class="mb-0 text-700 fs-10">{{ eventDetails.docnumber }}</p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="mb-3">
+                                                                <h6 class="false false">Date</h6>
+                                                                <p class="mb-0 text-700 fs-10">{{ eventDetails.date }}</p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="mb-3">
+                                                                <h6 class="false false">Old Shift</h6>
+                                                                <p class="mb-0 text-700 fs-10">{{ eventDetails.old_shift }}</p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="mb-3">
+                                                                <h6 class="false false">New Shift</h6>
+                                                                <p class="mb-0 text-700 fs-10">{{ eventDetails.new_shift }}</p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="mb-3">
+                                                                <h6 class="false false">Remarks</h6>
+                                                                <p class="mb-0 text-700 fs-10">{{ eventDetails.remarks }}</p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="mb-3">
+                                                                <h6 class="false false">Status</h6>
+                                                                <p class="mb-0 text-700 fs-10">{{ eventDetails.status == 0 ? 'Pending' : eventDetails.status == 1 ? 'Approved' : 'Dissapproved' }}</p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="mb-3">
+                                                                <h6 class="false false">Approver</h6>
+                                                                <p class="mb-0 text-700 fs-10">John Lloyd Batican</p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
                                             </div>
                                             <div v-else>
                                                 <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
@@ -398,7 +396,7 @@
                                                         <span class="fw-bolder">Change Shift</span>
                                                     </div>
                                                     <div class="d-flex align-items-center">
-                                                        <button class="btn btn-warning btn-sm" type="button">
+                                                        <button :class="`btn ${ isSubmitDisabled ? 'btn-secondary' : 'btn-warning' } btn-sm`" type="button" :disabled="isSubmitDisabled" @click="submitApplication()">
                                                             Submit
                                                         </button>
                                                     </div>
@@ -425,41 +423,651 @@
                                                         </div>
                                                         <div class="col-12 mb-3 d-flex justify-content-between">
                                                             <button type="button" class="btn btn-cs btn-sm">Reset</button>
-                                                            <button type="button" class="btn btn-cs btn-sm">Generate</button>
+                                                            <button type="button" class="btn btn-cs btn-sm" @click="generateSchedule(selectedDate)">Generate</button>
                                                         </div>
-                                                        <div class="col-12">
+                                                        <div class="col-12" v-if="showGeneratedData">
                                                             <ul class="responsive-table">
                                                                 <li class="table-header table-header-cs">
                                                                     <div class="col col-date-cs text-center">Date</div>
                                                                     <div class="col col-shift-cs text-center">Shift</div>
                                                                     <div class="col col-action-cs text-center">Action</div>
                                                                 </li>
-                                                                <li class="table-row">
-                                                                    <div class="col col-date-cs text-center"><span class="col-text">2025-04-07</span></div>
-                                                                    <div class="col col-shift-cs text-center"><span class="col-text">CWW 7:30AM - 4:30PM</span></div>
-                                                                    <div class="col col-action-cs text-center">OP 12:00AM - 8:00AM</div>
+                                                                <li class="table-row" v-if="isSmallSpinner">
+                                                                    <div class="loader-container">
+                                                                        <SmallSpinner :isVisible="isSmallSpinner" style="color: #40e0d0;" />
+                                                                    </div>
+                                                                </li>
+                                                                <li class="table-row" v-else v-for="(cs, index) in generated_events" :key="index">
+                                                                    <div class="col col-date-cs text-center" data-label="Date:"><span class="col-text">{{ cs.start }}</span></div>
+                                                                    <div class="col col-shift-cs text-center" data-label="Shift:"><span class="col-text">{{ cs.title }}</span></div>
+                                                                    <div class="col col-action-cs text-center" data-label="Action:">
+                                                                        <c-select class="w-100"
+                                                                            v-model="cs.newshift"
+                                                                            :options="option.shift"
+                                                                            :placeholder="'Select Shift'"
+                                                                        />
+                                                                    </div>
                                                                 </li>
                                                             </ul>
                                                         </div>
                                                         <div class="col-12">
                                                             <span>Remarks</span>
-                                                            <textarea class="form-control" rows="3"></textarea>
+                                                            <textarea class="form-control" v-model="generated_events.remarks" rows="3"></textarea>
                                                         </div>
                                                     </div>
                                                 </div>
                                             </div>
                                         </div>
                                         <div v-if="currentTab === 'aa'">
-                                            <h5>Missed Logs</h5>
-                                            <p>Content for Missed Logs</p>
+                                            <div v-if="!isNewRequest.aa">                                                
+                                                <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
+                                                    <div class="d-flex align-items-center">
+                                                        <span class="fw-bolder">Missed Logs</span>
+                                                    </div>
+                                                    <div class="d-flex align-items-center">
+                                                        <p class="text-secondary fw-bolder mb-0">{{ period }}</p>
+                                                    </div>
+                                                    <div class="d-flex align-items-center">
+                                                        <button class="btn btn-falcon-primary btn-sm" type="button" @click.prevent="addNewRequest('aa');">
+                                                            <span class="fas fa-plus me-1" data-fa-transform="shrink-3"></span>Add Request
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                <div class="p-2 border-bottom d-flex align-items-center justify-content-between flex-wrap">
+                                                    <div class="d-none d-md-flex align-items-center flex-wrap">
+                                                        <div class="search-box" data-list='{"valueNames":["title"]}'>
+                                                            <form class="position-relative" data-bs-toggle="search" data-bs-display="static"><input
+                                                                class="form-control search-input fuzzy-search" type="search" placeholder="Search..."
+                                                                aria-label="Search" />
+                                                                <span class="fas fa-search search-box-icon"></span>
+                                                            </form>
+                                                            <div class="btn-close-falcon-container position-absolute end-0 top-50 translate-middle shadow-none"
+                                                                data-bs-dismiss="search"><button class="btn btn-link btn-close-falcon p-0" aria-label="Close"></button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="d-flex">
+                                                        <div class="d-none d-md-block">
+                                                            <small>{{ appview.from+'-'+appview.to+' of '+appview.total }}</small>
+                                                            <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click.prevent="changePage(appview.current_page - 1)" :disabled="appview.current_page === 1">
+                                                                <span class="fas fa-chevron-left"></span>
+                                                            </button>
+                                                            <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click.prevent="changePage(appview.current_page + 1)" :disabled="appview.last_page === appview.current_page">
+                                                                <span class="fas fa-chevron-right"></span>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <simplebar class="app-list" style="max-height: calc(40vh); overflow: auto;">
+                                                    <div class="app-list-item border-bottom" v-for="(aa, index) in appview.data" :key="index" @click="showAppDetails(aa, 'aa')">
+                                                        <div class="app-list-actions">
+                                                            <i :class="`${aa.status == 1 ? 'text-success' : aa.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
+                                                        </div>
+                                                        <a href="#" class="app-list-detail">
+                                                            <div class="app-content">
+                                                                <span class="from text-1000">{{ aa.status == 1 ? 'Approved' : aa.status == 2 ? 'Dissapprove' : 'Pending' }}</span>
+                                                                <p class="msg">Approver: John Lloyd Batican</p>
+                                                            </div>
+                                                            <span class="date">{{ format(aa.date, "d MMM") }}</span>
+                                                        </a>
+                                                    </div>
+                                                </simplebar>
+                                            </div>
+                                            <div v-else-if="appDetails.aa">
+                                                <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
+                                                    <div class="d-flex align-items-center">
+                                                        <span class='icon-xl bx bxs-chevron-left cursor-pointer' @click="isNewRequest.aa = false"></span>
+                                                    </div>
+                                                    <div class="d-flex align-items-center">
+                                                        <span class="fw-bolder">Missed Logs</span>
+                                                    </div>
+                                                    <div class="d-flex align-items-center">
+                                                        <button class="btn btn-falcon-default btn-sm" type="button" @click="cancelApplication('aa')">
+                                                            <span class="fas fa-trash" data-fa-transform="shrink-3"></span>
+                                                            <span class="d-none d-sm-inline-block d-xl-none d-xxl-inline-block ms-1">Cancel</span>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                <div class="p-3">
+                                                    <div class="row">
+                                                        <div class="col-md-4">
+                                                            <div class="mb-3">
+                                                                <h6 class="false false">Docnumber</h6>
+                                                                <p class="mb-0 text-700 fs-10">{{ eventDetails.docnumber }}</p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="mb-3">
+                                                                <h6 class="false false">Date</h6>
+                                                                <p class="mb-0 text-700 fs-10">{{ eventDetails.date }}</p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="mb-3">
+                                                                <h6 class="false false">Timein</h6>
+                                                                <p class="mb-0 text-700 fs-10">{{ eventDetails.timein }}</p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="mb-3">
+                                                                <h6 class="false false">Timeout</h6>
+                                                                <p class="mb-0 text-700 fs-10">{{ eventDetails.timeout }}</p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="mb-3">
+                                                                <h6 class="false false">Remarks</h6>
+                                                                <p class="mb-0 text-700 fs-10">{{ eventDetails.remarks }}</p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="mb-3">
+                                                                <h6 class="false false">Hours</h6>
+                                                                <p class="mb-0 text-700 fs-10">{{ eventDetails.hrs }}</p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="mb-3">
+                                                                <h6 class="false false">Status</h6>
+                                                                <p class="mb-0 text-700 fs-10">{{ eventDetails.status == 0 ? 'Pending' : eventDetails.status == 1 ? 'Approved' : 'Dissapproved' }}</p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="mb-3">
+                                                                <h6 class="false false">Approver</h6>
+                                                                <p class="mb-0 text-700 fs-10">John Lloyd Batican</p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div v-else>
+                                                <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
+                                                    <div class="d-flex align-items-center">
+                                                        <span class='icon-xl bx bxs-chevron-left cursor-pointer' @click="isNewRequest.aa = false"></span>
+                                                    </div>
+                                                    <div class="d-flex align-items-center">
+                                                        <span class="fw-bolder">Missed Logs</span>
+                                                    </div>
+                                                    <div class="d-flex align-items-center">
+                                                        <button :class="`btn ${ isSubmitDisabled ? 'btn-secondary' : 'btn-warning' } btn-sm`" type="button" :disabled="isSubmitDisabled" @click="submitApplication()">
+                                                            Submit
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                <div class="pt-3">
+                                                    <div class="row">
+                                                        <div class="col-6 mb-3">
+                                                            <v-date-picker style="width: 100% !important;"
+                                                                v-model:value="selectedDate.startDate"
+                                                                format="YYYY-MM-DD"
+                                                                valueType="format"
+                                                                placeholder="Date From"
+                                                                inputClass="form-control inline-bottom"
+                                                            />  
+                                                        </div>
+                                                        <div class="col-6 mb-3">
+                                                            <v-date-picker style="width: 100% !important;"
+                                                                v-model:value="selectedDate.endDate"
+                                                                format="YYYY-MM-DD"
+                                                                valueType="format"
+                                                                placeholder="Date To"
+                                                                inputClass="form-control inline-bottom"
+                                                            />  
+                                                        </div>
+                                                        <div class="col-12 mb-3 d-flex justify-content-between">
+                                                            <button type="button" class="btn btn-aa btn-sm">Reset</button>
+                                                            <button type="button" class="btn btn-aa btn-sm" @click="generateSchedule(selectedDate)">Generate</button>
+                                                        </div>
+                                                        <div class="col-12" v-if="showGeneratedData">
+                                                            <ul class="responsive-table">
+                                                                <li class="table-header table-header-aa">
+                                                                    <div class="col col-date-aa text-center">Date</div>
+                                                                    <div class="col col-shift-aa text-center">Shift</div>
+                                                                    <div class="col col-time-aa text-center">In</div>
+                                                                    <div class="col col-time-aa text-center">Out</div>
+                                                                    <div class="col text-center">Hours</div>
+                                                                </li>
+                                                                <li class="table-row" v-if="isSmallSpinner">
+                                                                    <div class="loader-container">
+                                                                        <SmallSpinner :isVisible="isSmallSpinner" style="color: #8a2be2;" />
+                                                                    </div>
+                                                                </li>
+                                                                <li class="table-row" v-else v-for="(aa, index) in generated_events" :key="index">
+                                                                    <div class="col col-date-aa text-center" data-label="Date:"><span class="col-text">{{ aa.start }}</span></div>
+                                                                    <div class="col col-shift-aa text-center" data-label="Shift:"><span class="col-text">{{ aa.title }}</span></div>
+                                                                    <div class="col col-time-aa text-center" data-label="In:">
+                                                                        <v-date-picker style="width: 100% !important;"
+                                                                            v-model:value="aa.timein"
+                                                                            format="hh:mm a"
+                                                                            value-type="format"
+                                                                            type="time"
+                                                                            placeholder="time in"
+                                                                            inputClass="form-control font-size-aa"
+                                                                        ></v-date-picker>
+                                                                    </div>
+                                                                    <div class="col col-time-aa text-center" data-label="Out:">
+                                                                        <v-date-picker style="width: 100% !important;"
+                                                                            v-model:value="aa.timeout"
+                                                                            format="hh:mm a"
+                                                                            value-type="format"
+                                                                            type="time"
+                                                                            placeholder="time out"
+                                                                            inputClass="form-control font-size-aa"
+                                                                        ></v-date-picker>
+                                                                    </div>
+                                                                    <div class="col text-center" data-label="Hours:"><span class="col-text">{{ calculateHours(aa.break, aa.timein, aa.timeout) }}</span></div>
+                                                                </li>
+                                                            </ul>
+                                                        </div>
+                                                        <div class="col-12">
+                                                            <span>Remarks</span>
+                                                            <textarea class="form-control" v-model="generated_events.remarks" rows="3"></textarea>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </div>
                                         <div v-if="currentTab === 'ot'">
-                                            <h5>Overtime</h5>
-                                            <p>Content for Overtime</p>
+                                            <div v-if="!isNewRequest.ot">                                                
+                                                <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
+                                                    <div class="d-flex align-items-center">
+                                                        <span class="fw-bolder">Overtime</span>
+                                                    </div>
+                                                    <div class="d-flex align-items-center">
+                                                        <p class="text-secondary fw-bolder mb-0">{{ period }}</p>
+                                                    </div>
+                                                    <div class="d-flex align-items-center">
+                                                        <button class="btn btn-falcon-primary btn-sm" type="button" @click.prevent="addNewRequest('ot');">
+                                                            <span class="fas fa-plus me-1" data-fa-transform="shrink-3"></span>Add Request
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                <div class="p-2 border-bottom d-flex align-items-center justify-content-between flex-wrap">
+                                                    <div class="d-none d-md-flex align-items-center flex-wrap">
+                                                        <div class="search-box" data-list='{"valueNames":["title"]}'>
+                                                            <form class="position-relative" data-bs-toggle="search" data-bs-display="static"><input
+                                                                class="form-control search-input fuzzy-search" type="search" placeholder="Search..."
+                                                                aria-label="Search" />
+                                                                <span class="fas fa-search search-box-icon"></span>
+                                                            </form>
+                                                            <div class="btn-close-falcon-container position-absolute end-0 top-50 translate-middle shadow-none"
+                                                                data-bs-dismiss="search"><button class="btn btn-link btn-close-falcon p-0" aria-label="Close"></button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="d-flex">
+                                                        <div class="d-none d-md-block">
+                                                            <small>{{ appview.from+'-'+appview.to+' of '+appview.total }}</small>
+                                                            <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click.prevent="changePage(appview.current_page - 1)" :disabled="appview.current_page === 1">
+                                                                <span class="fas fa-chevron-left"></span>
+                                                            </button>
+                                                            <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click.prevent="changePage(appview.current_page + 1)" :disabled="appview.last_page === appview.current_page">
+                                                                <span class="fas fa-chevron-right"></span>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <simplebar class="app-list" style="max-height: calc(40vh); overflow: auto;">
+                                                    <div class="app-list-item border-bottom" v-for="(ot, index) in appview.data" :key="index" @click="showAppDetails(ot, 'ot')">
+                                                        <div class="app-list-actions">
+                                                            <i :class="`${ot.status == 1 ? 'text-success' : ot.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
+                                                        </div>
+                                                        <a href="#" class="app-list-detail">
+                                                            <div class="app-content">
+                                                                <span class="from text-1000">{{ ot.status == 1 ? 'Approved' : ot.status == 2 ? 'Dissapprove' : 'Pending' }}</span>
+                                                                <p class="msg">Approver: John Lloyd Batican</p>
+                                                            </div>
+                                                            <span class="date">{{ format(ot.date, "d MMM") }}</span>
+                                                        </a>
+                                                    </div>
+                                                </simplebar>
+                                            </div>
+                                            <div v-else-if="appDetails.ot">
+                                                <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
+                                                    <div class="d-flex align-items-center">
+                                                        <span class='icon-xl bx bxs-chevron-left cursor-pointer' @click="isNewRequest.ot = false"></span>
+                                                    </div>
+                                                    <div class="d-flex align-items-center">
+                                                        <span class="fw-bolder">Overtime</span>
+                                                    </div>
+                                                    <div class="d-flex align-items-center">
+                                                        <button class="btn btn-falcon-default btn-sm" type="button" @click="cancelApplication('ot')">
+                                                            <span class="fas fa-trash" data-fa-transform="shrink-3"></span>
+                                                            <span class="d-none d-sm-inline-block d-xl-none d-xxl-inline-block ms-1">Cancel</span>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                <div class="p-3">
+                                                    <div class="row">
+                                                        <div class="col-md-4">
+                                                            <div class="mb-3">
+                                                                <h6 class="false false">Docnumber</h6>
+                                                                <p class="mb-0 text-700 fs-10">{{ eventDetails.docnumber }}</p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="mb-3">
+                                                                <h6 class="false false">Date</h6>
+                                                                <p class="mb-0 text-700 fs-10">{{ eventDetails.date }}</p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="mb-3">
+                                                                <h6 class="false false">Start Time</h6>
+                                                                <p class="mb-0 text-700 fs-10">{{ eventDetails.stime }}</p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="mb-3">
+                                                                <h6 class="false false">End Time</h6>
+                                                                <p class="mb-0 text-700 fs-10">{{ eventDetails.etime }}</p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="mb-3">
+                                                                <h6 class="false false">Plan Hours</h6>
+                                                                <p class="mb-0 text-700 fs-10">{{ eventDetails.planhrs }}</p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="mb-3">
+                                                                <h6 class="false false">Remarks</h6>
+                                                                <p class="mb-0 text-700 fs-10">{{ eventDetails.remarks }}</p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="mb-3">
+                                                                <h6 class="false false">Status</h6>
+                                                                <p class="mb-0 text-700 fs-10">{{ eventDetails.status == 0 ? 'Pending' : eventDetails.status == 1 ? 'Approved' : 'Dissapproved' }}</p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="mb-3">
+                                                                <h6 class="false false">Approver</h6>
+                                                                <p class="mb-0 text-700 fs-10">John Lloyd Batican</p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div v-else>
+                                                <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
+                                                    <div class="d-flex align-items-center">
+                                                        <span class='icon-xl bx bxs-chevron-left cursor-pointer' @click="isNewRequest.ot = false"></span>
+                                                    </div>
+                                                    <div class="d-flex align-items-center">
+                                                        <span class="fw-bolder">Overtime</span>
+                                                    </div>
+                                                    <div class="d-flex align-items-center">
+                                                        <button :class="`btn ${ isSubmitDisabled ? 'btn-secondary' : 'btn-warning' } btn-sm`" type="button" :disabled="isSubmitDisabled" @click="submitApplication()">
+                                                            Submit
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                <div class="pt-3">
+                                                    <div class="row">
+                                                        <div class="col-6 mb-3">
+                                                            <v-date-picker style="width: 100% !important;"
+                                                                v-model:value="selectedDate.startDate"
+                                                                format="YYYY-MM-DD"
+                                                                valueType="format"
+                                                                placeholder="Date From"
+                                                                inputClass="form-control inline-bottom"
+                                                            />  
+                                                        </div>
+                                                        <div class="col-6 mb-3">
+                                                            <v-date-picker style="width: 100% !important;"
+                                                                v-model:value="selectedDate.endDate"
+                                                                format="YYYY-MM-DD"
+                                                                valueType="format"
+                                                                placeholder="Date To"
+                                                                inputClass="form-control inline-bottom"
+                                                            />  
+                                                        </div>
+                                                        <div class="col-12 mb-3 d-flex justify-content-between">
+                                                            <button type="button" class="btn btn-ot btn-sm">Reset</button>
+                                                            <button type="button" class="btn btn-ot btn-sm" @click="generateSchedule(selectedDate)">Generate</button>
+                                                        </div>
+                                                        <div class="col-12" v-if="showGeneratedData">
+                                                            <ul class="responsive-table">
+                                                                <li class="table-header table-header-ot">
+                                                                    <div class="col text-center">Shift</div>
+                                                                    <div class="col text-center">Start Time</div>
+                                                                    <div class="col text-center">End Time</div>
+                                                                    <div class="col text-center">Planhours</div>
+                                                                </li>
+                                                                <li class="table-row" v-if="isSmallSpinner">
+                                                                    <div class="loader-container">
+                                                                        <SmallSpinner :isVisible="isSmallSpinner" style="color: #8d6e63;" />
+                                                                    </div>
+                                                                </li>
+                                                                <li class="table-row" v-else>
+                                                                    <div class="col text-center" data-label="Shift:">{{ generated_events.title }}</div>
+                                                                    <div class="col text-center" data-label="Start Time:">
+                                                                        <input type="time" v-model="generated_events.stime" class="form-control font-size-aa" disabled/>
+                                                                    </div>
+                                                                    <div class="col text-center" data-label="End Time:">
+                                                                        <input type="time" v-model="generated_events.etime" class="form-control font-size-aa"/>
+                                                                    </div>
+                                                                    <div class="col text-center" data-label="Planhours:"><span class="col-text">{{ planhrs }} hrs</span></div>
+                                                                </li>
+                                                            </ul>
+                                                        </div>
+                                                        <div class="col-12 mb-3">
+                                                            <span>Remarks</span>
+                                                            <textarea class="form-control" v-model="generated_events.remarks" rows="3"></textarea>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </div>
                                         <div v-if="currentTab === 'obt'">
-                                            <h5>OBT</h5>
-                                            <p>Content for OBT</p>
+                                            <div v-if="!isNewRequest.obt">                                                
+                                                <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
+                                                    <div class="d-flex align-items-center">
+                                                        <span class="fw-bolder">Official Business Trip</span>
+                                                    </div>
+                                                    <div class="d-flex align-items-center">
+                                                        <p class="text-secondary fw-bolder mb-0">{{ period }}</p>
+                                                    </div>
+                                                    <div class="d-flex align-items-center">
+                                                        <button class="btn btn-falcon-primary btn-sm" type="button" @click.prevent="addNewRequest('obt');">
+                                                            <span class="fas fa-plus me-1" data-fa-transform="shrink-3"></span>Add Request
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                <div class="p-2 border-bottom d-flex align-items-center justify-content-between flex-wrap">
+                                                    <div class="d-none d-md-flex align-items-center flex-wrap">
+                                                        <div class="search-box" data-list='{"valueNames":["title"]}'>
+                                                            <form class="position-relative" data-bs-toggle="search" data-bs-display="static"><input
+                                                                class="form-control search-input fuzzy-search" type="search" placeholder="Search..."
+                                                                aria-label="Search" />
+                                                                <span class="fas fa-search search-box-icon"></span>
+                                                            </form>
+                                                            <div class="btn-close-falcon-container position-absolute end-0 top-50 translate-middle shadow-none"
+                                                                data-bs-dismiss="search"><button class="btn btn-link btn-close-falcon p-0" aria-label="Close"></button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="d-flex">
+                                                        <div class="d-none d-md-block">
+                                                            <small>{{ appview.from+'-'+appview.to+' of '+appview.total }}</small>
+                                                            <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click.prevent="changePage(appview.current_page - 1)" :disabled="appview.current_page === 1">
+                                                                <span class="fas fa-chevron-left"></span>
+                                                            </button>
+                                                            <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click.prevent="changePage(appview.current_page + 1)" :disabled="appview.last_page === appview.current_page">
+                                                                <span class="fas fa-chevron-right"></span>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <simplebar class="app-list" style="max-height: calc(40vh); overflow: auto;">                                                    
+                                                    <div class="app-list-item border-bottom" v-for="(obt, index) in appview.data" :key="index" @click="showAppDetails(obt, 'obt')">
+                                                        <div class="app-list-actions">
+                                                            <i :class="`${obt.status == 1 ? 'text-success' : obt.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
+                                                        </div>
+                                                        <a href="#" class="app-list-detail">
+                                                            <div class="app-content">
+                                                                <span class="from text-1000">{{ obt.status == 1 ? 'Approved' : obt.status == 2 ? 'Dissapprove' : 'Pending' }}</span>
+                                                                <p class="msg">Approver: John Lloyd Batican</p>
+                                                            </div>
+                                                            <span class="date">{{ format(obt.date, "d MMM") }}</span>
+                                                        </a>
+                                                    </div>
+                                                </simplebar>
+                                            </div>
+                                            <div v-else-if="appDetails.obt">
+                                                <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
+                                                    <div class="d-flex align-items-center">
+                                                        <span class='icon-xl bx bxs-chevron-left cursor-pointer' @click="isNewRequest.obt = false"></span>
+                                                    </div>
+                                                    <div class="d-flex align-items-center">
+                                                        <span class="fw-bolder">Official Business Trip</span>
+                                                    </div>
+                                                    <div class="d-flex align-items-center">
+                                                        <button class="btn btn-falcon-default btn-sm" type="button" @click="cancelApplication('obt')">
+                                                            <span class="fas fa-trash" data-fa-transform="shrink-3"></span>
+                                                            <span class="d-none d-sm-inline-block d-xl-none d-xxl-inline-block ms-1">Cancel</span>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                <div class="p-3">                                                    
+                                                    <div class="row">
+                                                        <div class="col-md-4">
+                                                            <div class="mb-3">
+                                                                <h6 class="false false">Docnumber</h6>
+                                                                <p class="mb-0 text-700 fs-10">{{ eventDetails.docnumber }}</p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="mb-3">
+                                                                <h6 class="false false">Date</h6>
+                                                                <p class="mb-0 text-700 fs-10">{{ eventDetails.date }}</p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="mb-3">
+                                                                <h6 class="false false">Type</h6>
+                                                                <p class="mb-0 text-700 fs-10">{{ eventDetails.obt_type }}</p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="mb-3">
+                                                                <h6 class="false false">Hours</h6>
+                                                                <p class="mb-0 text-700 fs-10">{{ eventDetails.hrs }}</p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="mb-3">
+                                                                <h6 class="false false">Remarks</h6>
+                                                                <p class="mb-0 text-700 fs-10">{{ eventDetails.remarks }}</p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="mb-3">
+                                                                <h6 class="false false">Status</h6>
+                                                                <p class="mb-0 text-700 fs-10">{{ eventDetails.status == 0 ? 'Pending' : eventDetails.status == 1 ? 'Approved' : 'Dissapproved' }}</p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="mb-3">
+                                                                <h6 class="false false">Approver</h6>
+                                                                <p class="mb-0 text-700 fs-10">John Lloyd Batican</p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div v-else>
+                                                <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
+                                                    <div class="d-flex align-items-center">
+                                                        <span class='icon-xl bx bxs-chevron-left cursor-pointer' @click="isNewRequest.obt = false"></span>
+                                                    </div>
+                                                    <div class="d-flex align-items-center">
+                                                        <span class="fw-bolder">Official Business Trip</span>
+                                                    </div>
+                                                    <div class="d-flex align-items-center">
+                                                        <button :class="`btn ${ isSubmitDisabled ? 'btn-secondary' : 'btn-warning' } btn-sm`" type="button" :disabled="isSubmitDisabled" @click="submitApplication()">
+                                                            Submit
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                <div class="pt-3">
+                                                    <div class="row">
+                                                        <div class="col-6 mb-3">
+                                                            <v-date-picker style="width: 100% !important;"
+                                                                v-model:value="selectedDate.startDate"
+                                                                format="YYYY-MM-DD"
+                                                                valueType="format"
+                                                                placeholder="Date From"
+                                                                inputClass="form-control"
+                                                            />  
+                                                        </div>
+                                                        <div class="col-6 mb-3">
+                                                            <v-date-picker style="width: 100% !important;"
+                                                                v-model:value="selectedDate.endDate"
+                                                                format="YYYY-MM-DD"
+                                                                valueType="format"
+                                                                placeholder="Date To"
+                                                                inputClass="form-control"
+                                                            />  
+                                                        </div>
+                                                        <div class="col-12 mb-3 d-flex justify-content-between">
+                                                            <button type="button" class="btn btn-obt btn-sm">Reset</button>
+                                                            <button type="button" class="btn btn-obt btn-sm" @click="generateSchedule(selectedDate)">Generate</button>
+                                                        </div>
+                                                        <div class="col-12" v-if="showGeneratedData">
+                                                            <ul class="responsive-table">
+                                                                <li class="table-header table-header-obt">
+                                                                    <div class="col col-date-aa text-center">Date</div>
+                                                                    <div class="col col-shift-aa text-center">Shift</div>
+                                                                    <div class="col col-hrs-obt text-center">Hours</div>
+                                                                    <div class="col col-action-obt text-center">Action</div>
+                                                                    <div class="col text-center">Start Time</div>
+                                                                    <div class="col text-center">End Time</div>
+                                                                </li>
+                                                                <li class="table-row" v-if="isSmallSpinner">
+                                                                    <div class="loader-container">
+                                                                        <SmallSpinner :isVisible="isSmallSpinner" style="color: #00bbf0;" />
+                                                                    </div>
+                                                                </li>
+                                                                <li class="table-row" v-else v-for="(obt, index) in generated_events" :key="index">
+                                                                    <div class="col col-date-aa text-center" data-label="Date:"><span class="col-text">{{ obt.start }}</span></div>
+                                                                    <div class="col col-shift-aa text-center" data-label="Shift:"><span class="col-text">{{ obt.title }}</span></div>
+                                                                    <div class="col col-hrs-obt text-center" data-label="Hours:"><span class="col-text">{{ obt.reghrs }}</span></div>
+                                                                    <div class="col col-action-obt text-center" data-label="Action:">
+                                                                        <c-select class="w-100"
+                                                                            v-model="obt.period"
+                                                                            :options="[
+                                                                                {value:1, label:'Whole'},
+                                                                                {value:2, label:'1st Half'},
+                                                                                {value:3, label:'2nd Half'}
+                                                                            ]"
+                                                                            :placeholder="'Select Period'"
+                                                                            @change="changePeriod(obt, 'obt')"
+                                                                        />
+                                                                    </div>
+                                                                    <div class="col text-center" data-label="Start Time:"><span class="col-text">{{ obt.stime }}</span></div>
+                                                                    <div class="col text-center" data-label="End Time:"><span class="col-text">{{ obt.ftime }}</span></div>
+                                                                </li>
+                                                            </ul>
+                                                        </div>
+                                                        <div class="col-12 mb-3">
+                                                            <span>OBT Type</span>
+                                                            <c-select class="w-100"
+                                                                v-model="generated_events.type"
+                                                                :options="['Convension','Exhibitions','Meeting','Out of Town','Out of Country','Product Expo','Seminar','Training','Others']"
+                                                                :placeholder="'Select Type'"
+                                                            ></c-select>
+                                                        </div>
+                                                        <div class="col-12 mb-3">
+                                                            <span>Remarks</span>
+                                                            <textarea class="form-control" v-model="generated_events.remarks" rows="3"></textarea>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </div>
                                         <div v-if="currentTab === 'leave'">
                                             <h5>Leaves</h5>
@@ -484,6 +1092,7 @@ import timeGridPlugin from "@fullcalendar/timegrid";
 import listPlugin from "@fullcalendar/list";
 import interactionPlugin from "@fullcalendar/interaction";
 import simplebar from 'simplebar-vue';
+import SmallSpinner from "@/src/components/Preloader/SmallSpinner.vue";
 import { useToast } from "primevue/usetoast";
 import { format, parseISO } from 'date-fns';
 
@@ -517,6 +1126,7 @@ const leave_credits = ref([]);
 const period = ref('');
 const eventsInfo = ref({});
 const eventDetails = ref({});
+const viewApp = ref(false);
 const getShiftSchedule = async () => {
     isLoading.value = true;
     isLoadingFormSetup.value = 'calendar';
@@ -604,7 +1214,19 @@ const calendarOptions = ref({
         }
     },
     select(info){
-        $('#applicationModal').modal('show');
+        if(cutoff_period.value.period_start > info.startStr && cutoff_period.value.status === 0){
+            toast.add({ 
+                severity: 'warn', 
+                summary: 'Warning', 
+                detail: 'Filing is not allowed as the cutoff period has already been closed.', 
+                life: 3000 
+            });
+            return;
+        }
+        
+        viewApplication(info, 1, 'selectDate');
+        viewApp.value = false;
+        eventsInfo.value = info;
     },
     eventReceive(eventInfo) {
         
@@ -744,10 +1366,377 @@ const viewApplication = (info, page = 1, event) => {
     });
 }
 
+const changePage = (page) => {
+    viewApplication(eventsInfo.value, page);
+}
+
 const addNewRequest = (type) => {
+    generated_events.value = {};
+
     if(type === 'cs'){
         isNewRequest.value[type] = true;
         appDetails.value[type] = false;
+    }
+    
+    if(type === 'ot'){
+        const startDate = new Date(selectedDate.value.startDate);
+        const endDate = new Date(selectedDate.value.endDate);
+        
+        const diffInTime = endDate.getTime() - startDate.getTime();
+        const diffInDays = diffInTime / (1000 * 3600 * 24);
+        
+        if (diffInDays > 2) {
+            toast.add({ 
+                severity: 'warn', 
+                summary: 'Warning', 
+                detail: 'Not allowed to file more than 2 days', 
+                life: 3000 
+            });
+            return;
+        }
+        
+        const params = {
+            'date' : selectedDate.value,
+            'type' : 'ot',
+        }
+        
+        axios.post("api/employee/checkExistingLogs", params).then((res) => {
+            if(res.data.status){
+                toast.add({ 
+                    severity: 'warn', 
+                    summary: 'Warning', 
+                    detail: res.data.message, 
+                    life: 3000 
+                });
+            }else{
+                isNewRequest.value[type] = true;
+                appDetails.value[type] = false;
+            }
+        });
+    }
+    
+    if(type === 'aa'){
+        if (fileInput.value) fileInput.value.value = '';
+        selectedFile.value = null;
+        
+        const params = {
+            'date' : selectedDate.value,
+            'type' : 'aa',
+        }
+
+        axios.post("api/employee/checkExistingLogs", params).then((res) => {
+            if(res.data.status){
+                toast.add({ 
+                    severity: 'warn', 
+                    summary: 'Warning', 
+                    detail: res.data.message, 
+                    life: 3000 
+                });
+            }else{
+                isNewRequest.value[type] = true;
+            }
+        });
+    }
+
+    if(type === 'obt'){
+        isNewRequest.value[type] = true;
+        appDetails.value[type] = false;
+    }
+
+    if(type === 'leave'){
+        availableLeaves.value = true;
+        isNewRequest.value[type] = true;
+        appDetails.value[type] = false;
+    }
+}
+
+const selectedFile = ref(null);
+const fileInput = ref(null);
+const handleFileChange = (event) => {
+    const file = event.target.files[0];
+    if (file) {
+        selectedFile.value = file;
+    }
+}
+
+const isSmallSpinner = ref(false);
+const generateSchedule = async (date) => {
+    showGeneratedData.value = true;
+    isSmallSpinner.value = true;
+
+    const params = {
+        'type' : currentTab.value,
+        'date' : date,
+    }
+
+    await axios.post("api/employee/generate_schedule", params).then((res) => {
+        generated_events.value = res.data.generated_events;
+        isSmallSpinner.value = false;
+        if(currentTab.value == 'obt'){
+            generated_events.value.forEach((obt) => {
+                obt.period = 1;
+                obt.origstime = obt.stime;
+                obt.origftime = obt.ftime;
+                obt.origreghrs = obt.reghrs;
+            });
+        }
+        if(currentTab.value == 'ot'){
+            generated_events.value = res.data.generated_events;
+        }
+        if(currentTab.value == 'leave'){
+            generated_events.value.forEach((leave) => {
+                leave.period = 1;
+                leave.origreghrs = leave.reghrs;
+                leave.origdays = leave.days;
+                leave.origstime = leave.stime;
+                leave.origetime = leave.etime;
+            });
+        }
+    });
+}
+
+const planhrs = computed(() => {
+    if (!generated_events.value.stime || !generated_events.value.etime) {
+    return 0;
+    }
+    
+    const [startHours, startMinutes] = generated_events.value.stime.split(":").map(Number);
+    const [endHours, endMinutes] = generated_events.value.etime.split(":").map(Number);
+
+    const startDate = new Date(0, 0, 0, startHours, startMinutes, 0);
+    const endDate = new Date(0, 0, 0, endHours, endMinutes, 0);
+    
+    const diff = endDate - startDate;
+
+    if (diff < 0) {
+        return 0;
+    }
+    
+    const diffHours = Math.floor(diff / (1000 * 60 * 60));
+    const diffMinutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+
+    return diffHours;
+});
+
+const isSubmitDisabled = computed(() => {
+    if(currentTab.value == 'cs'){        
+        return !generated_events.value.length || !generated_events.value.remarks ||
+        generated_events.value.some(cs => !cs.newshift);
+    }
+    if(currentTab.value == 'aa'){
+        return !generated_events.value.length || !generated_events.value.remarks ||
+            generated_events.value.some(aa => !aa.timein || !aa.timeout);   
+    }
+    if(currentTab.value == 'ot'){
+        return !generated_events.value || !generated_events.value.remarks;   
+    }
+    if(currentTab.value == 'obt'){
+        return !generated_events.value.length || !generated_events.value.remarks || 
+            !generated_events.value.type || generated_events.value.some(obt => !obt.period);   
+    }
+    if(currentTab.value == 'leave'){
+        return !generated_events.value.length || !generated_events.value.remarks;   
+    }
+});
+
+const submitApplication = () => {
+    $('#applicationModal').modal('hide');
+    isLoading.value = true;
+    isLoadingFormSetup.value = 'calendar';
+    const additional = {
+        'type' : currentTab.value,
+        'remarks' : generated_events.value.remarks,
+    };
+    
+    if(currentTab.value == 'aa') {
+        generated_events.value.forEach((aa) => {
+            aa.hrs = calculateHours(aa.break, aa.timein, aa.timeout);
+        });
+    }
+    
+    if(currentTab.value == 'ot') {
+        generated_events.value.planhrs = planhrs.value;
+    }
+    
+    if(currentTab.value == 'obt'){
+        additional['obt_type'] = generated_events.value.type;
+    }
+
+    if(currentTab.value == 'leave') {
+        generated_events.value.forEach((leave) => {
+            leave.idleave = leaveinfo.value.idleave;
+        });
+    }
+
+    const params = {
+        'additional' : additional,
+        'data' : generated_events.value,
+        'file' : selectedFile.value,
+    }
+    
+    axios.post("api/employee/submit_application", params).then((res) => {
+        getShiftSchedule().then(() => {
+            isLoading.value = false;
+            toast.add({ 
+                severity: 'success', 
+                summary: 'Success Message', 
+                detail: res.data.message, 
+                life: 3000 
+            });
+        });
+    }).catch((e) => {
+        isLoading.value = false;
+        toast.add({ 
+            severity: 'warn', 
+            summary: 'Warning', 
+            detail: e.original.response.data.message, 
+            life: 3000 
+        });
+    });
+}
+
+const calculateHours = (breakDuration, timein, timeout) => {
+    if (!timein || !timeout) return "0.00";
+
+    const parseTime = (time) => {
+        const [hour, minute, period] = time.match(/(\d+):(\d+)\s*(AM|PM)/i).slice(1);
+        let hours = parseInt(hour, 10);
+        if (period.toUpperCase() === "PM" && hours !== 12) hours += 12;
+        if (period.toUpperCase() === "AM" && hours === 12) hours = 0;
+        return { hours, minutes: parseInt(minute, 10) };
+    };
+
+    const timeIn = parseTime(timein);
+    const timeOut = parseTime(timeout);
+
+    // Convert to minutes
+    const timeInMinutes = timeIn.hours * 60 + timeIn.minutes;
+    const timeOutMinutes = timeOut.hours * 60 + timeOut.minutes;
+
+    // Calculate duration in minutes
+    let totalMinutes = timeOutMinutes - timeInMinutes;
+    if (totalMinutes < 0) totalMinutes += 24 * 60;
+
+    // Convert back to hours and subtract break duration
+    const totalHours = totalMinutes / 60 - breakDuration;
+
+    return totalHours > 0 ? totalHours.toFixed(2) : "0.00";
+}
+
+const changePeriod = (data, type) => {
+    if(type == 'obt'){
+        if(data.period == 2){
+            data.reghrs = data.origreghrs / 2;
+            data.ftime = data.breakin;
+            data.stime = data.origstime;
+        }else if(data.period == 3){
+            data.reghrs = data.origreghrs / 2;
+            data.stime = data.breakout;
+            data.ftime = data.origftime;
+        }else{
+            data.reghrs = data.origreghrs;
+            data.stime = data.origstime;
+            data.ftime = data.origftime;
+        }
+    }
+
+    if(type == 'leave'){
+        if(data.period == 2){
+            data.reghrs = data.origreghrs / 2;
+            data.days = data.origdays / 2;
+            data.etime = data.breakin;
+            data.stime = data.origstime;
+        }else if(data.period == 3){
+            data.reghrs = data.origreghrs / 2;
+            data.days = data.origdays / 2;
+            data.stime = data.breakout;
+            data.etime = data.origetime;
+        }else{
+            data.days = data.origdays;
+            data.stime = data.origstime;
+            data.etime = data.origetime;
+        }
+    }
+}
+
+const cancelApplication = (type) => {
+    if(eventDetails.value.status === 0){
+        Swal.fire({
+            title: 'Are you sure?',
+            text: 'you want to cancel this Application?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, cancel it!',
+            cancelButtonText: 'Cancel',
+        }).then( async (result) => {
+            if (result.isConfirmed) {
+                $('#applicationModal').modal('hide');
+                isLoading.value = true;
+                isLoadingFormSetup.value = 'calendar';
+
+                const params = {
+                    'id' : eventDetails.value.id,
+                    'type' : type,
+                }
+
+                axios.post("api/employee/cancel_application", params).then((res) => {
+                    getShiftSchedule().then(() => {
+                        isLoading.value = false;
+                        toast.add({ 
+                            severity: 'success', 
+                            summary: 'Success Message', 
+                            detail: res.data.message, 
+                            life: 3000 
+                        });
+                    })
+                });
+            }
+        });
+    }
+}
+
+const showAppDetails = (data, type) => {
+    appDetails.value[type] = true;
+    isNewRequest.value[type] = true;
+
+    eventDetails.value = {
+        'id': data.id,
+        'docnumber': data.docnumber,
+        'date': data.date,
+        'remarks': data.remarks,
+        'status': data.status,
+    }
+    
+    if(type === 'cs'){
+        eventDetails.value['old_shift'] = data.oldshift_str;
+        eventDetails.value['new_shift'] = data.newshift_str;
+    }
+    
+    if(type === 'aa'){
+        eventDetails.value['timein'] = data.stime;
+        eventDetails.value['timeout'] = data.etime;
+        eventDetails.value['hrs'] = data.hrs;
+    }
+
+    if(type === 'ot'){
+        eventDetails.value['stime'] = data.stime;
+        eventDetails.value['etime'] = data.etime;
+        eventDetails.value['planhrs'] = data.planhrs;
+    }
+
+    if(type === 'obt'){    
+        eventDetails.value['obt_type'] = data.obt_type;
+        eventDetails.value['hrs'] = data.hrs;
+    }
+
+    if(type === 'leave'){    
+        eventDetails.value['shift'] = data.shift_str;
+        eventDetails.value['stime'] = data.stime;
+        eventDetails.value['etime'] = data.etime;
+        eventDetails.value['hrs'] = data.hrs;
+        eventDetails.value['type'] = data.type;
     }
 }
 

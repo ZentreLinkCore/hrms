@@ -545,7 +545,7 @@ class TKApplicationController extends Controller
             $holidayName = $holidays[$formattedDate]['name'] ?? null;
             $holidayFlag = $holidays[$formattedDate]['flag'] ?? 0;
             $isRestday = $sched[$dayOfWeek]['type'] === 'Restday';
-            $bgColor = $holidayFlag == 1 ? '#f10075' : ($isRestday ? '#008080' : '#ea6f4e');
+            $bgColor = $holidayFlag == 1 ? '#e63757' : ($isRestday ? '#008080' : '#ea6f4e');
             $className = $holidayFlag == 1 ? 'bg-danger-subtle' : ($isRestday ? 'bg-success-subtle' : 'bg-warning-subtle');
 
             return [

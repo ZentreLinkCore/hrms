@@ -13,17 +13,22 @@
     font-size: .875rem;
     font-weight: 400;
     line-height: 1.5;
-    border: none !important;
-    border-bottom: 1px solid #ccc !important;
+    border: var(--falcon-border-width) solid var(--falcon-gray-300);
+    border-radius: var(--falcon-border-radius) var(--falcon-border-radius) 0 0;
     padding: .469rem 2.4rem .469rem .8rem;
     cursor: pointer;
     transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out;
-    color: var(--bs-body-color);
+    color: var(--falcon-card-bg);
     white-space: nowrap;
+    background-color: var(--falcon-quaternary-bg);
+}
+
+.border-radius {
+    border-radius: var(--falcon-border-radius);
 }
 
 .select-box:hover {
-    border-color: #888;
+    border-color: var(--falcon-input-focus-border-color-global);
 }
 
 .selected-tags {
@@ -36,7 +41,7 @@
     white-space: nowrap;
 }
 
-.placeholder {
+.placeholder-select {
     overflow: hidden;
     text-overflow: ellipsis;
     color: #999;
@@ -60,14 +65,14 @@
     top: 100%;
     left: 0;
     right: 0;
-    background-color: var(--bs-body-bg);
-    border: 1px solid #d2d6de;
-    border-radius: 00;
+    background-color: var(--falcon-quaternary-bg);
+    border: var(--falcon-border-width) solid var(--falcon-gray-300);
+    border-bottom-right-radius: var(--falcon-border-radius);
+    border-bottom-left-radius: var(--falcon-border-radius);
     border-top: none;
     transition: height 0.3s ease;
     overflow: hidden;
     z-index: 1000;
-    color: var(--bs-body-color);
     animation: fadeIn 0.3s ease-out;
 }
 
@@ -87,8 +92,8 @@
     outline: none;
     box-sizing: border-box;
     border: 1px solid #aaa;
-    background-color: var(--bs-body-bg);
-    color: var(--bs-body-color);
+    background-color: var(--falcon-quaternary-bg);
+    border-radius: var(--falcon-border-radius);
 }
 
 .select-search-field:focus {
@@ -108,24 +113,8 @@
     color: #333;
 }
 
-.scrollbar {
+.scrollbar-option {
     max-height: 200px;
-    overflow-y: auto;
-    scrollbar-width: thin;
-    scrollbar-color: #007BFF transparent;
-}
-
-.scrollbar::-webkit-scrollbar {
-    width: 8px;
-}
-
-.scrollbar::-webkit-scrollbar-thumb {
-    background-color: #007BFF;
-    border-radius: 4px;
-}
-
-.scrollbar::-webkit-scrollbar-track {
-    background: transparent;
 }
 
 .option {
@@ -226,8 +215,8 @@
 <template>
     <div class="wrapper">
         <div class="select">
-            <div ref="dropdown" class="select-box" :class="{ 'is-invalid' : validateMessage }" @click="handleClick">
-                <span v-if="multiple" class="placeholder">
+            <div ref="dropdown" :class="['select-box', { 'border-radius': !isOpen }, { 'is-invalid' : validateMessage }] " @click="handleClick">
+                <span v-if="multiple" class="placeholder-select">
                     <span v-if="selectedLabels.length" class="selected-tags">
                         <span v-for="(label, index) in selectedLabels" :key="index" class="tag">
                             {{ label }}
@@ -236,20 +225,20 @@
                     </span>
                     <span v-else>{{ placeholder }}</span>
                 </span>
-                <span v-else class="placeholder" :style="`${!selectedLabel ? 'color: #999;' : 'color: var(--bs-body-color);' }`">
+                <span v-else :class="`placeholder-select ${!selectedLabel ? 'text-400' : 'text-700'}`">
                     {{ selectedLabel || placeholder }}
                 </span>
-                <i v-if="selectedLabel" class="mdi mdi-close clear-icon" @click.stop="clearSelection"></i>
-                <i class="icon-lg mdi mdi-chevron-down arrow" :class="{ 'open': isOpen, 'text-danger': validateMessage }"></i>
+                <i v-if="selectedLabel" class="mdi mdi-close clear-icon text-700" @click.stop="clearSelection"></i>
+                <i class="icon-lg mdi mdi-chevron-down arrow text-700" :class="{ 'open': isOpen, 'text-danger': validateMessage }"></i>
             </div>
             <transition name="fade">
-                <div :class="['options', { 'options-hidden': !isOpen }]">
+                <div :class="['options', { 'options-hidden border-radius': !isOpen }]">
                     <div class="select-search-input">
                         <input ref="selectInput" class="select-search-field" v-model="searchTerm" type="text"
                             placeholder="Search..." @click.stop="isOpen = true" />
                     </div>
-                    <div class="scrollbar" @wheel="handleScroll">
-                        <div v-for="option in filteredOptions" :key="option.value" class="option"
+                    <simplebar class="scrollbar-option">
+                        <div v-for="option in filteredOptions" :key="option.value" class="option text-700"
                             :class="{ 'selected-option': isSelected(option.value) }" @click="selectOption(option.value, option.label)">
                             {{ option.label }}
                             <i v-if="isSelected(option.value)" class="check-icon">✔</i>
@@ -257,7 +246,7 @@
                         <div v-if="!filteredOptions.length" class="no-options">
                             No Result Found
                         </div>
-                    </div>
+                    </simplebar>
                 </div>
             </transition>
         </div>
@@ -269,6 +258,7 @@
 
 <script setup>
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue';
+import simplebar from 'simplebar-vue';
 
 const props = defineProps({
     options: {
@@ -381,15 +371,15 @@ const clearSelection = () => {
     });
 };
 
-const handleScroll = (event) => {
-    const container = event.currentTarget;
-    const atTop = container.scrollTop === 0;
-    const atBottom = container.scrollTop + container.clientHeight === container.scrollHeight;
+// const handleScroll = (event) => {
+//     const container = event.currentTarget;
+//     const atTop = container.scrollTop === 0;
+//     const atBottom = container.scrollTop + container.clientHeight === container.scrollHeight;
     
-    if ((atTop && event.deltaY < 0) || (atBottom && event.deltaY > 0)) {
-        event.preventDefault();
-    }
-};
+//     if ((atTop && event.deltaY < 0) || (atBottom && event.deltaY > 0)) {
+//         event.preventDefault();
+//     }
+// };
 
 watch(() => props.modelValue, (newValue) => {
     if (props.multiple) {
