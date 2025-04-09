@@ -352,6 +352,11 @@ const router = createRouter({
               component: () => import('@/src/pages/timekeeping/reports/TimesheetReport.vue'),
             },
             {
+              path: 'timekeeping/reports/timesheet-summary',
+              name: 'timekeeping_timesheet_summary',
+              component: () => import('@/src/pages/timekeeping/reports/TimesheetSummary.vue'),
+            },
+            {
               path: 'timekeeping/reports/tsadjustment',
               name: 'timekeeping_tsadjustment',
               component: () => import('@/src/pages/timekeeping/reports/TimesheetAdjustment.vue'),
