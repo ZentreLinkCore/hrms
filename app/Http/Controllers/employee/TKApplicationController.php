@@ -891,4 +891,9 @@ class TKApplicationController extends Controller
         return $summary;
     }
 
+    public function leavesCredit(){
+        $leave_credit = AccountLeave::getLeaves(Auth::id(), true);
+        return response()->json($leave_credit, 200);
+    }
+
 }

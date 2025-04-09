@@ -5,6 +5,26 @@
     right: 0;
     width: 74% !important;
 }
+.select2-container--open .select2-dropdown--below {
+    // background-color: var(--falcon-quaternary-bg);
+    z-index: 9999 !important;
+}
+
+.select2-container--open .select2-dropdown--above {
+    // background-color: var(--falcon-quaternary-bg);
+    z-index: 9999 !important;
+}
+
+// .select2-container--default .select2-selection--single {
+//     background-color: transparent !important;
+//     border-radius: 0 !important;
+//     border: none !important;
+//     border-bottom: 1px solid var(--falcon-gray-300) !important;
+// }
+
+// .select2-container--default .select2-search--dropdown .select2-search__field {
+//     background-color: var(--falcon-quaternary-bg) !important;
+// }
 
 </style>
 <template>
@@ -99,7 +119,7 @@
                                 <div class="form-group mb-2">
                                     <h6>Available Leaves</h6>
                                     <div class="accordion border rounded overflow-hidden" id="accordionLeave">
-                                        <div class="card shadow-none rounded-bottom-0 border-bottom" v-for="(credit, index) in leave_credits" :key="index">
+                                        <div class="card shadow-none rounded-bottom-0 border-bottom" v-for="(credit, index) in leave_credits.data" :key="index">
                                             <div class="accordion-item border-0">
                                                 <div class="card-header p-0" :id="`LeaveHeading${index}`">
                                                     <button class="accordion-button btn btn-link text-decoration-none d-block w-100 py-2 px-3 collapsed border-0 text-start rounded-0 shadow-none border-bottom" 
@@ -216,13 +236,15 @@
                 </div>
             </div>
         </div>
-        <div class="modal fade" id="applicationModal" tabindex="-1">
+        
+        <!-- <div id="myModal" class="modal hide fade" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true"></div> -->
+        <div class="modal fade" id="applicationModal" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true" style="overflow:hidden;">
             <div class="modal-dialog modal-dialog-centered modal-lg">
                 <div class="modal-content border-0">
                     <button type="button"  class="btn btn-falcon-default btn-sm button-close-icon" data-bs-dismiss="modal" aria-label="Close">
                         <span class="fas fa-times fs-7"></span>
                     </button>
-                    <div class="modal-body p-0">
+                    <div class="modal-body p-0" style="overflow:hidden;">
                         <div class="container">
                             <div class="row">
                                 <div class="col-lg-3 col-xxl-3 border-end-lg p-2">
@@ -271,6 +293,11 @@
                                     <Loading :isVisible="isLoading" v-if="isLoadingFormSetup == 'app'" class="app-loader" />
                                     <div class="fs-9 tab-content">
                                         <div v-if="currentTab === 'cs'">
+                                            <c-select class="w-100"
+                                                      :options="[{id:1, text:'sample1'},{id:2, text:'sample2'}]"
+                                                      :placeholder="'Select Shift'"
+                                                      :searchable="true"
+                                            ></c-select>
                                             <div v-if="!isNewRequest.cs">
                                                 <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
                                                     <div class="d-flex align-items-center">
@@ -388,6 +415,11 @@
                                                 </div>
                                             </div>
                                             <div v-else>
+                                                <c-select class="w-100"
+                                                            :options="option.shift"
+                                                            :placeholder="'Select Shift'"
+                                                            :searchable="true"
+                                                        ></c-select>
                                                 <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
                                                     <div class="d-flex align-items-center">
                                                         <span class='icon-xl bx bxs-chevron-left cursor-pointer' @click="isNewRequest.cs = false"></span>
@@ -425,9 +457,9 @@
                                                             <button type="button" class="btn btn-cs btn-sm">Reset</button>
                                                             <button type="button" class="btn btn-cs btn-sm" @click="generateSchedule(selectedDate)">Generate</button>
                                                         </div>
-                                                        <div class="col-12" v-if="showGeneratedData">
+                                                        <simplebar class="col-12" v-if="showGeneratedData" style="max-height: calc(30vh); overflow: auto;">
                                                             <ul class="responsive-table">
-                                                                <li class="table-header table-header-cs">
+                                                                <li class="table-header table-header-cs" style="position: sticky; top: 0; z-index: 2;">
                                                                     <div class="col col-date-cs text-center">Date</div>
                                                                     <div class="col col-shift-cs text-center">Shift</div>
                                                                     <div class="col col-action-cs text-center">Action</div>
@@ -445,11 +477,12 @@
                                                                             v-model="cs.newshift"
                                                                             :options="option.shift"
                                                                             :placeholder="'Select Shift'"
-                                                                        />
+                                                                            :searchable="true"
+                                                                        ></c-select>
                                                                     </div>
                                                                 </li>
                                                             </ul>
-                                                        </div>
+                                                        </simplebar>
                                                         <div class="col-12">
                                                             <span>Remarks</span>
                                                             <textarea class="form-control" v-model="generated_events.remarks" rows="3"></textarea>
@@ -619,7 +652,7 @@
                                                             <button type="button" class="btn btn-aa btn-sm">Reset</button>
                                                             <button type="button" class="btn btn-aa btn-sm" @click="generateSchedule(selectedDate)">Generate</button>
                                                         </div>
-                                                        <div class="col-12" v-if="showGeneratedData">
+                                                        <simplebar class="col-12" v-if="showGeneratedData" style="max-height: calc(30vh); overflow: auto;">
                                                             <ul class="responsive-table">
                                                                 <li class="table-header table-header-aa">
                                                                     <div class="col col-date-aa text-center">Date</div>
@@ -659,7 +692,7 @@
                                                                     <div class="col text-center" data-label="Hours:"><span class="col-text">{{ calculateHours(aa.break, aa.timein, aa.timeout) }}</span></div>
                                                                 </li>
                                                             </ul>
-                                                        </div>
+                                                        </simplebar>
                                                         <div class="col-12">
                                                             <span>Remarks</span>
                                                             <textarea class="form-control" v-model="generated_events.remarks" rows="3"></textarea>
@@ -829,7 +862,7 @@
                                                             <button type="button" class="btn btn-ot btn-sm">Reset</button>
                                                             <button type="button" class="btn btn-ot btn-sm" @click="generateSchedule(selectedDate)">Generate</button>
                                                         </div>
-                                                        <div class="col-12" v-if="showGeneratedData">
+                                                        <simplebar class="col-12" v-if="showGeneratedData" style="max-height: calc(30vh); overflow: auto;">
                                                             <ul class="responsive-table">
                                                                 <li class="table-header table-header-ot">
                                                                     <div class="col text-center">Shift</div>
@@ -853,7 +886,7 @@
                                                                     <div class="col text-center" data-label="Planhours:"><span class="col-text">{{ planhrs }} hrs</span></div>
                                                                 </li>
                                                             </ul>
-                                                        </div>
+                                                        </simplebar>
                                                         <div class="col-12 mb-3">
                                                             <span>Remarks</span>
                                                             <textarea class="form-control" v-model="generated_events.remarks" rows="3"></textarea>
@@ -1017,7 +1050,7 @@
                                                             <button type="button" class="btn btn-obt btn-sm">Reset</button>
                                                             <button type="button" class="btn btn-obt btn-sm" @click="generateSchedule(selectedDate)">Generate</button>
                                                         </div>
-                                                        <div class="col-12" v-if="showGeneratedData">
+                                                        <simplebar class="col-12" v-if="showGeneratedData" style="max-height: calc(30vh); overflow: auto;">
                                                             <ul class="responsive-table">
                                                                 <li class="table-header table-header-obt">
                                                                     <div class="col col-date-aa text-center">Date</div>
@@ -1052,7 +1085,7 @@
                                                                     <div class="col text-center" data-label="End Time:"><span class="col-text">{{ obt.ftime }}</span></div>
                                                                 </li>
                                                             </ul>
-                                                        </div>
+                                                        </simplebar>
                                                         <div class="col-12 mb-3">
                                                             <span>OBT Type</span>
                                                             <c-select class="w-100"
@@ -1201,8 +1234,12 @@
                                             <div v-else-if="availableLeaves">
                                                 <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
                                                     <div class="d-flex align-items-center">
+                                                        <span class='icon-xl bx bxs-chevron-left cursor-pointer' @click="isNewRequest.leave = false"></span>
+                                                    </div>
+                                                    <div class="d-flex align-items-center">
                                                         <span class="fw-bolder">Select Leave</span>
                                                     </div>
+                                                    <div></div>
                                                 </div>
                                                 <div class="p-2 border-bottom d-flex align-items-center justify-content-between flex-wrap">
                                                     <div class="d-none d-md-flex align-items-center flex-wrap">
@@ -1219,18 +1256,18 @@
                                                     </div>
                                                     <div class="d-flex">
                                                         <div class="d-none d-md-block">
-                                                            <small>{{ appview.from+'-'+appview.to+' of '+appview.total }}</small>
-                                                            <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click.prevent="changePage(appview.current_page - 1)" :disabled="appview.current_page === 1">
+                                                            <small>{{ appleaves.pagination?.from+'-'+appleaves.pagination?.to+' of '+appleaves.pagination?.total }}</small>
+                                                            <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click.prevent="changePage(appleaves.pagination?.current_page - 1)" :disabled="appleaves.pagination?.current_page === 1">
                                                                 <span class="fas fa-chevron-left"></span>
                                                             </button>
-                                                            <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click.prevent="changePage(appview.current_page + 1)" :disabled="appview.last_page === appview.current_page">
+                                                            <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click.prevent="changePage(appleaves.pagination?.current_page + 1)" :disabled="appleaves.pagination?.last_page === appleaves.pagination?.current_page">
                                                                 <span class="fas fa-chevron-right"></span>
                                                             </button>
                                                         </div>
                                                     </div>
                                                 </div>
                                                 <simplebar class="app-list" style="max-height: calc(40vh); overflow: auto;">
-                                                    <div class="app-list-item border-bottom" v-for="(leave, index) in available_leaves.data" :key="index" @click="showLeaveApp(leave)">
+                                                    <div class="app-list-item border-bottom" v-for="(leave, index) in appleaves.data" :key="index" @click="showLeaveApp(leave)">
                                                         <a href="#" class="app-list-detail">
                                                             <div class="app-content">
                                                                 <span class="from text-1000">{{ leave.leavetype }}</span>
@@ -1240,6 +1277,95 @@
                                                         </a>
                                                     </div>
                                                 </simplebar>
+                                            </div>
+                                            <div v-else>
+                                                <div class="d-flex align-items-center justify-content-between p-3 border-bottom fs-16px">
+                                                    <div class="d-flex align-items-center">
+                                                        <span class='icon-xl bx bxs-chevron-left cursor-pointer' @click="availableLeaves = true"></span>
+                                                    </div>
+                                                    <div class="d-flex align-items-center">
+                                                        <span class="fw-bolder">{{ leaveinfo.title }}</span>
+                                                    </div>
+                                                    <div class="d-flex align-items-center">
+                                                        <button :class="`btn ${ isSubmitDisabled ? 'btn-secondary' : 'btn-warning' } btn-sm`" type="button" :disabled="isSubmitDisabled" @click="submitApplication()">
+                                                            Submit
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                <div class="p-3">
+                                                    <div class="row">
+                                                        <div class="col-6 mb-3">
+                                                            <v-date-picker style="width: 100% !important;"
+                                                                v-model:value="selectedDate.startDate"
+                                                                format="YYYY-MM-DD"
+                                                                valueType="format"
+                                                                placeholder="Date From"
+                                                                inputClass="form-control inline-bottom"
+                                                                :disabled-date="disableDate"
+                                                            />  
+                                                        </div>
+                                                        <div class="col-6 mb-3">
+                                                            <v-date-picker style="width: 100% !important;"
+                                                                v-model:value="selectedDate.endDate"
+                                                                format="YYYY-MM-DD"
+                                                                valueType="format"
+                                                                placeholder="Date To"
+                                                                inputClass="form-control inline-bottom"
+                                                                :disabled-date="disableDate"
+                                                            />  
+                                                        </div>
+                                                        <div class="col-12 mb-3 d-flex justify-content-between">
+                                                            <button type="button" class="btn btn-success btn-sm" @click="resetGeneratedData">Reset</button>
+                                                            <button type="button" class="btn btn-success btn-sm" @click="generateSchedule(selectedDate)">Generate</button>
+                                                        </div>
+
+                                                        <simplebar class="col-12" v-if="showGeneratedData" style="max-height: calc(30vh); overflow: auto;">
+                                                            <ul class="responsive-table">
+                                                                <li class="table-header table-header-leave" :style="{'--leavebg-color': leaveinfo.color}">
+                                                                    <div class="col text-center">Date</div>
+                                                                    <div class="col text-center">Shift</div>
+                                                                    <div class="col text-center">Days</div>
+                                                                    <div class="col text-center">Action</div>
+                                                                </li>
+                                                                <li class="table-row" v-if="isSmallSpinner">
+                                                                    <div class="loader-container">
+                                                                        <SmallSpinner :isVisible="isSmallSpinner" :style="`color: ${leaveinfo.color}`" />
+                                                                    </div>
+                                                                </li>
+                                                                <li class="table-row" v-else v-for="(leave, index) in generated_events" :key="index">
+                                                                    <div class="col text-center" data-label="Date:"><span class="col-text">{{ leave.start }}</span></div>
+                                                                    <div class="col text-center" data-label="Shift:"><span class="col-text">{{ leave.title }}</span></div>
+                                                                    <div class="col text-center" data-label="Days:"><span class="col-text">{{ leave.days }}</span></div>
+                                                                    <div class="col text-center" data-label="Action:">
+                                                                        <c-select class="w-100"
+                                                                        v-model="leave.period"
+                                                                            :options="[
+                                                                                {value:1, label:'Whole'},
+                                                                                {value:2, label:'1st Half'},
+                                                                                {value:3, label:'2nd Half'}
+                                                                            ]"
+                                                                            :placeholder="'Select Period'"
+                                                                            @change="changePeriod(leave, 'leave')"
+                                                                        />
+                                                                    </div>
+                                                                </li>
+                                                            </ul>
+                                                        </simplebar>
+                                                        <div class="col-12 mb-3">
+                                                            <span>Remarks</span>
+                                                            <textarea class="form-control" v-model="generated_events.remarks" rows="3"></textarea>
+                                                        </div>
+                                                        <div class="col-12">
+                                                            <div class="form-group">
+                                                                <span>File</span>
+                                                                <input class="form-control" 
+                                                                    type="file" id="formFile" ref="fileInput"
+                                                                    accept="image/*,application/pdf"
+                                                                    @change="handleFileChange">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -1264,6 +1390,7 @@ import simplebar from 'simplebar-vue';
 import SmallSpinner from "@/src/components/Preloader/SmallSpinner.vue";
 import { useToast } from "primevue/usetoast";
 import { format, parseISO } from 'date-fns';
+import Select2 from 'vue3-select2-component';
 
 const toast = useToast();
 const isLoading = ref(false);
@@ -1307,7 +1434,7 @@ const getShiftSchedule = async () => {
         cutoff_period.value = res.data.cutoff_period;
         upcoming_holiday.value = res.data.holidays;
         app_status.value = res.data.app_stat;
-        leave_credits.value = res.data.leaves.data;
+        leave_credits.value = res.data.leaves;
 
         let formattedPeriod = cutoff_period.value.period_start + ' - ' + cutoff_period.value.period_end;
         const [startDate, endDate] = formattedPeriod.split(' - ').map(parseISO);
@@ -1398,8 +1525,6 @@ const calendarOptions = ref({
         eventsInfo.value = info;
     },
     eventReceive(eventInfo) {
-        
-        console.log(eventInfo);
         calendarEvents.value.push({
             title: eventInfo.event.title,
             start: eventInfo.event.start,
@@ -1421,6 +1546,29 @@ const next = () => {
 const today = () => {
     calendarRef.value.getApi().today();
 };
+
+const disableDate = (date) => {
+    if(currentTab.value == 'ot') {
+        if (!selectedDate.value.startDate) return true;
+
+        const startDate = new Date(selectedDate.value.startDate);
+        startDate.setHours(0, 0, 0, 0);
+
+        const currentDate = new Date(date);
+        currentDate.setHours(0, 0, 0, 0);
+        
+        const diffInTime = currentDate.getTime() - startDate.getTime();
+        const diffInDays = diffInTime / (1000 * 3600 * 24);
+
+        return diffInDays < 0 || diffInDays > 1;
+    } else { 
+        const cutoffDate = new Date(cutoff_period.value.period_start);
+        cutoffDate.setDate(cutoffDate.getDate() - 1);
+
+        const currentDate = new Date(date);
+        return currentDate <= cutoffDate;
+    }
+}
 
 const showGeneratedData = ref(false);
 const generated_events = ref({});
@@ -1539,6 +1687,8 @@ const changePage = (page) => {
     viewApplication(eventsInfo.value, page);
 }
 
+const availableLeaves = ref(false);
+const appleaves = ref([]);
 const addNewRequest = (type) => {
     generated_events.value = {};
 
@@ -1616,6 +1766,12 @@ const addNewRequest = (type) => {
         availableLeaves.value = true;
         isNewRequest.value[type] = true;
         appDetails.value[type] = false;
+        isLoading.value = true;
+        isLoadingFormSetup.value = 'app';
+        axios.post("api/employee/getLeavesCredit").then((res) => {
+            appleaves.value = res.data;
+            isLoading.value = false;
+        });
     }
 }
 
@@ -1686,6 +1842,10 @@ const planhrs = computed(() => {
 
     return diffHours;
 });
+
+const resetGeneratedData = () => {
+    showGeneratedData.value = false;
+}
 
 const isSubmitDisabled = computed(() => {
     if(currentTab.value == 'cs'){        
@@ -1907,6 +2067,26 @@ const showAppDetails = (data, type) => {
         eventDetails.value['hrs'] = data.hrs;
         eventDetails.value['type'] = data.type;
     }
+}
+
+const showLeaveApp = (leave) => {
+    if(leave.balance == 0){
+        toast.add({ 
+            severity: 'warn', 
+            summary: 'Warning', 
+            detail: 'Insufficient '+leave.leavetype, 
+            life: 3000 
+        });
+        return;
+    }
+
+    leaveinfo.value = {
+        idleave : leave.idleave,
+        color : leave.color,
+        title : leave.leavetype,
+    };
+
+    availableLeaves.value = false;
 }
 
 onMounted(() => {

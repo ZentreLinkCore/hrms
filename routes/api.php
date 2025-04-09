@@ -76,6 +76,8 @@ Route::middleware(['auth:sanctum'])->group(function () {
         
         Route::post('/checkExistingLogs', [TKApplicationController::class, 'checkExistingLogs']);
         Route::post('/cancel_application', [TKApplicationController::class, 'cancel_application']);
+
+        Route::post('/getLeavesCredit', [TKApplicationController::class, 'leavesCredit']);
     });
 
     //HR Controllers

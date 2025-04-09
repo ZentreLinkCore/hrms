@@ -67,8 +67,8 @@ class GlobalController extends Controller
         if(!empty($employees)){
             foreach($employees as $emp){
                 $filterEmployees[] = array(
-                    'value'=>$emp->id,
-                    'label'=>$emp->empid.' '.$emp->fullname
+                    'id'=>$emp->id,
+                    'text'=>$emp->empid.' '.$emp->fullname
                 );
             }
         }
@@ -86,8 +86,8 @@ class GlobalController extends Controller
         if(!empty($empname)){
             foreach($empname as $empitem){
                 $filterEmpname[] = array(
-                    'value'=>$empitem->id,
-                    'label'=>$empitem->empname
+                    'id'=>$empitem->id,
+                    'text'=>$empitem->empname
                 );
             }
         }
@@ -102,8 +102,8 @@ class GlobalController extends Controller
         if(!empty($position)){
             foreach($position as $pos){
                 $filterPosition[] = array(
-                    'value' => $pos->id,
-                    'label' => $pos->name
+                    'id' => $pos->id,
+                    'text' => $pos->name
                 );
             }
         }
@@ -118,8 +118,8 @@ class GlobalController extends Controller
         if(!empty($units)){
             foreach($units as $unit){
                 $filterUnits[] = array(
-                    'value' => $unit->id,
-                    'label' => $unit->name
+                    'id' => $unit->id,
+                    'text' => $unit->name
                 );
             }
         }
@@ -134,8 +134,8 @@ class GlobalController extends Controller
         if(!empty($unitypes)){
             foreach($unitypes as $unittype){
                 $filterUnitTypes[] = array(
-                    'value' => $unittype->id,
-                    'label' => $unittype->type
+                    'id' => $unittype->id,
+                    'text' => $unittype->type
                 );
             }
         }
@@ -150,8 +150,8 @@ class GlobalController extends Controller
         if(!empty($empstat)){
             foreach($empstat as $stat){
                 $filterEmpstat[] = array(
-                    'value' => $stat->id,
-                    'label' => $stat->type
+                    'id' => $stat->id,
+                    'text' => $stat->type
                 );
             }
         }
@@ -166,8 +166,8 @@ class GlobalController extends Controller
         if(!empty($joblvl)){
             foreach($joblvl as $lvl){
                 $filterJoblvl[] = array(
-                    'value' => $lvl->id,
-                    'label' => $lvl->type
+                    'id' => $lvl->id,
+                    'text' => $lvl->type
                 );
             }
         }
@@ -182,8 +182,8 @@ class GlobalController extends Controller
         if(!empty($shift)){
             foreach($shift as $type){
                 $filterShift[] = array(
-                    'value' => $type->id,
-                    'label' => $type->type
+                    'id' => $type->id,
+                    'text' => $type->type
                 );
             }
         }
@@ -198,8 +198,8 @@ class GlobalController extends Controller
         if(!empty($site)){
             foreach($site as $type){
                 $filterSite[] = array(
-                    'value' => $type->id,
-                    'label' => $type->name
+                    'id' => $type->id,
+                    'text' => $type->name
                 );
             }
         }
@@ -214,8 +214,8 @@ class GlobalController extends Controller
         if(!empty($nationality)){
             foreach($nationality as $type){
                 $filterNationality[] = array(
-                    'value' => $type->id,
-                    'label' => $type->name
+                    'id' => $type->id,
+                    'text' => $type->name
                 );
             }
         }
@@ -230,8 +230,8 @@ class GlobalController extends Controller
         if(!empty($acctype)){
             foreach($acctype as $type){
                 $FilterAccType[] = array(
-                    'value' => $type->id,
-                    'label' => $type->type
+                    'id' => $type->id,
+                    'text' => $type->type
                 );
             }
         }
@@ -246,8 +246,8 @@ class GlobalController extends Controller
         if(!empty($paygrp)){
             foreach($paygrp as $grp){
                 $filterPayGroup[] = array(
-                    'value' => $grp->id,
-                    'label' => $grp->group
+                    'id' => $grp->id,
+                    'text' => $grp->group
                 );
             }
         }
@@ -262,8 +262,8 @@ class GlobalController extends Controller
         if(!empty($prefmeasure)){
             foreach($prefmeasure as $pref){
                 $filterPrefMeasure[] = array(
-                    'value' => $pref->id,
-                    'label' => $pref->measure
+                    'id' => $pref->id,
+                    'text' => $pref->measure
                 );
             }
         }
@@ -278,8 +278,8 @@ class GlobalController extends Controller
         if(!empty($allowancetype)){
             foreach($allowancetype as $type){
                 $filterAllowanceType[] = array(
-                    'value' => $type->id,
-                    'label' => $type->type
+                    'id' => $type->id,
+                    'text' => $type->type
                 );
             }
         }
@@ -294,8 +294,8 @@ class GlobalController extends Controller
         if(!empty($leavestype)){
             foreach($leavestype as $type){
                 $filterLeaveType[] = array(
-                    'value' => $type->id,
-                    'label' => $type->type
+                    'id' => $type->id,
+                    'text' => $type->type
                 );
             }
         }
@@ -310,8 +310,8 @@ class GlobalController extends Controller
         if(!empty($compindustry)){
             foreach($compindustry as $industry){
                 $filterCompIndustry[] = array(
-                    'value' => $industry->id,
-                    'label' => $industry->industry
+                    'id' => $industry->id,
+                    'text' => $industry->industry
                 );
             }
         }
@@ -326,8 +326,8 @@ class GlobalController extends Controller
         if(!empty($chartofaccount)){
             foreach($chartofaccount as $coa){
                 $filterChartofAccount[] = array(
-                    'value' => $coa->id,
-                    'label' => $coa->desc
+                    'id' => $coa->id,
+                    'text' => $coa->desc
                 );
             }
         }
@@ -342,8 +342,8 @@ class GlobalController extends Controller
         if(!empty($sapcode)){
             foreach($sapcode as $sapc){
                 $filterSAPCodes[] = array(
-                    'value' => $sapc->id,
-                    'label' => $sapc->desc
+                    'id' => $sapc->id,
+                    'text' => $sapc->desc
                 );
             }
         }
@@ -358,8 +358,8 @@ class GlobalController extends Controller
         if(!empty($transclasscode)){
             foreach($transclasscode as $tclasscode){
                 $filterTransClassCode[] = array(
-                    'value' => $tclasscode->id,
-                    'label' => $tclasscode->code
+                    'id' => $tclasscode->id,
+                    'text' => $tclasscode->code
                 );
             }
         }
@@ -374,8 +374,8 @@ class GlobalController extends Controller
         if(!empty($transclassdesc)){
             foreach($transclassdesc as $tclassdesc){
                 $filterTransClassDesc[] = array(
-                    'value' => $tclassdesc->id,
-                    'label' => $tclassdesc->desc
+                    'id' => $tclassdesc->id,
+                    'text' => $tclassdesc->desc
                 );
             }
         }
@@ -393,8 +393,8 @@ class GlobalController extends Controller
         if(!empty($transtypescode)){
             foreach($transtypescode as $ttypescode){
                 $filterTransTypesCode[] = array(
-                    'value' => $ttypescode->id,
-                    'label' => $ttypescode->code,
+                    'id' => $ttypescode->id,
+                    'text' => $ttypescode->code,
                     'name' => $ttypescode->desc
                 );
             }
@@ -413,8 +413,8 @@ class GlobalController extends Controller
         if(!empty($loantypescode)){
             foreach($loantypescode as $ltypescode){
                 $filterLoanTypesCode[] = array(
-                    'value' => $ltypescode->id,
-                    'label' => $ltypescode->code,
+                    'id' => $ltypescode->id,
+                    'text' => $ltypescode->code,
                     'name' => $ltypescode->desc
                 );
             }
@@ -433,8 +433,8 @@ class GlobalController extends Controller
         if(!empty($banklist)){
             foreach($banklist as $blist){
                 $filterBankSetup[] = array(
-                    'value' => $blist->id,
-                    'label' => $blist->acronym,
+                    'id' => $blist->id,
+                    'text' => $blist->acronym,
                     'name' => $blist->bank
                 );
             }

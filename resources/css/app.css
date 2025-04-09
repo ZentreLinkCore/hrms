@@ -4,16 +4,16 @@
 /* @import 'jquery-ui/themes/base/all.css'; */
 /* @import 'vue3-perfect-scrollbar/style.css'; */
 @import 'vue-datepicker-next/index.css';
-/* @import '/public/assets/css/hr/action_button.css'; */
+@import '/public/assets/css/hr/action_button.css';
 @import 'boxicons/css/boxicons.min.css';
 @import 'simplebar-vue/dist/simplebar.min.css';
 @import "@fortawesome/fontawesome-free/css/all.min.css";
 
-/* .inline-bottom {
+.inline-bottom {
     border-top: none !important;
     border-right: none !important;
     border-left: none !important;
-    border-bottom: 1px solid #ccc;
+    border-bottom: 1px solid var(--falcon-gray-300) !important;
     background-color: transparent !important;
     border-radius: 0 !important;
     outline: none !important;
@@ -23,7 +23,7 @@
     color: var(--bs-body-color) !important;
 }
 
-div:where(.swal2-container).swal2-center>.swal2-popup {
+/* div:where(.swal2-container).swal2-center>.swal2-popup {
     background: var(--bs-body-bg) !important;
     color: var(--bs-body-color) !important;
 }

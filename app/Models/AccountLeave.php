@@ -13,9 +13,11 @@ class AccountLeave extends Model
         'idacct','idleave','entitle', 'balance'
     ];
     
-    public static function getLeaves($id, $type = null, $req = array()) {
+    public static function getLeaves($id, $type = false, $req = array()) {
         
-        $paginate = !is_null($type) && $type === 'leaves_entitlement' ? 5 : 3;
+        if(isset($type) && $type){
+            $paginate = 5;
+        }
         
         $sort = $req['sort'] ?? null;
         $search = $req['search'] ?? null;
@@ -80,8 +82,6 @@ class AccountLeave extends Model
         
             $data = array_values($data);
         }
-
-
         
         return [
             'data' => $data,
