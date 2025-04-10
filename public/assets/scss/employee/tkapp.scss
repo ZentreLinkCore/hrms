@@ -54,6 +54,26 @@
     }
 }
 
+@media (max-width: 991.98px) {
+    .app-name {
+        margin: 0;
+    }
+    .email-aside-nav {
+        display: none !important;   
+    }
+    .app-adjust-header {
+        border-bottom: var(--falcon-border-width) var(--falcon-border-style) var(--falcon-border-color) !important;
+    }
+    .app-adjust-body {
+        padding-top: 0 !important;
+    }
+    
+    .app-toggle {
+        position: relative;
+        right: 1.5rem;
+    }
+}
+
 .button-close-icon {
     width: 40px;
     height: 40px;
@@ -236,6 +256,12 @@
         display: flex;
         justify-content: space-between;
         margin-bottom: 15px;
+    }
+    
+    .table-header {
+        position: sticky;
+        top: 0;
+        z-index: 2;
     }
 
     .table-header-cs {

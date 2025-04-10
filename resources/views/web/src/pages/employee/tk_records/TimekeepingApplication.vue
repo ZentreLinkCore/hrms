@@ -5,32 +5,12 @@
     right: 0;
     width: 74% !important;
 }
-.select2-container--open .select2-dropdown--below {
-    // background-color: var(--falcon-quaternary-bg);
-    z-index: 9999 !important;
-}
-
-.select2-container--open .select2-dropdown--above {
-    // background-color: var(--falcon-quaternary-bg);
-    z-index: 9999 !important;
-}
-
-// .select2-container--default .select2-selection--single {
-//     background-color: transparent !important;
-//     border-radius: 0 !important;
-//     border: none !important;
-//     border-bottom: 1px solid var(--falcon-gray-300) !important;
-// }
-
-// .select2-container--default .select2-search--dropdown .select2-search__field {
-//     background-color: var(--falcon-quaternary-bg) !important;
-// }
-
 </style>
 <template>
     <div class="page-content">
+        <Toast />
         <div class="row">
-            <div class="col-xl-3 mb-3 order-2 order-md-1 pe-0">
+            <div class="col-xl-3 mb-3 order-2 order-md-1 pe-xl-0">
                 <div class="card fs-10">
                     <div class="row">
                         <div class="col-md-12">
@@ -237,51 +217,53 @@
             </div>
         </div>
         
-        <!-- <div id="myModal" class="modal hide fade" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true"></div> -->
-        <div class="modal fade" id="applicationModal" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true" style="overflow:hidden;">
+        <div class="modal fade" id="applicationModal" role="dialog" tabindex="-1" data-bs-focus="false">
             <div class="modal-dialog modal-dialog-centered modal-lg">
                 <div class="modal-content border-0">
-                    <button type="button"  class="btn btn-falcon-default btn-sm button-close-icon" data-bs-dismiss="modal" aria-label="Close">
+                    <button type="button" class="btn btn-falcon-default btn-sm button-close-icon" data-bs-dismiss="modal" aria-label="Close">
                         <span class="fas fa-times fs-7"></span>
                     </button>
-                    <div class="modal-body p-0" style="overflow:hidden;">
+                    <div class="modal-body p-0">
                         <div class="container">
                             <div class="row">
-                                <div class="col-lg-3 col-xxl-3 border-end-lg p-2">
+                                <div class="col-lg-3 col-xxl-3 border-end-lg p-2 app-adjust-header">
                                     <div class="d-flex align-items-center justify-content-between">
+                                        <button class="btn btn-falcon-default d-block d-lg-none app-toggle" type="button">
+                                            <span class="fas fa-chevron-down" data-fa-transform="shrink-3"></span>
+                                        </button>
                                         <div class="order-first">
                                             <h3 class="mb-0">Application</h3>
-                                            <p class="text-secondary">John Lloyd Batican</p>
+                                            <p class="text-secondary app-name">John Lloyd Batican</p>
                                         </div>
                                     </div>
-                                    <div class="email-aside-nav collapse">
+                                    <div class="email-aside-nav collapse ">
                                         <ul class="nav flex-column">
                                             <li class="nav-item" :class="{ 'active': currentTab === 'cs' }" @click="changeTab('cs')">
-                                                <a class="nav-link nav-link-tk d-flex align-items-center text-1000 py-2x2" href="#">
+                                                <a class="nav-link nav-link-tk d-flex align-items-center text-1000 py-2x2" type="button">
                                                     <i class="fas fa-sync-alt me-2"></i>
                                                     Change Shift
                                                 </a>
                                             </li>
                                             <li class="nav-item" :class="{ 'active': currentTab === 'aa' }" @click="changeTab('aa')">
-                                                <a class="nav-link nav-link-tk d-flex align-items-center text-1000 py-2x2" href="#">
+                                                <a class="nav-link nav-link-tk d-flex align-items-center text-1000 py-2x2" type="button">
                                                     <i class="fas fa-user-check me-2"></i>
                                                     Missed Logs
                                                 </a>
                                             </li>
                                             <li class="nav-item" :class="{ 'active': currentTab === 'ot' }" @click="changeTab('ot')">
-                                                <a class="nav-link nav-link-tk d-flex align-items-center text-1000 py-2x2" href="#">
+                                                <a class="nav-link nav-link-tk d-flex align-items-center text-1000 py-2x2" type="button">
                                                     <i class="fas fa-user-clock me-2"></i>
                                                     Overtime
                                                 </a>
                                             </li>
                                             <li class="nav-item" :class="{ 'active': currentTab === 'obt' }" @click="changeTab('obt')">
-                                                <a class="nav-link nav-link-tk d-flex align-items-center text-1000 py-2x2" href="#">
+                                                <a class="nav-link nav-link-tk d-flex align-items-center text-1000 py-2x2" type="button">
                                                     <i class="fas fa-business-time me-2"></i>
                                                     OBT
                                                 </a>
                                             </li>
                                             <li class="nav-item" :class="{ 'active': currentTab === 'leave' }" @click="changeTab('leave')">
-                                                <a class="nav-link nav-link-tk d-flex align-items-center text-1000 py-2x2" href="#">
+                                                <a class="nav-link nav-link-tk d-flex align-items-center text-1000 py-2x2" type="button">
                                                     <i class="fas fa-house-user me-2"></i>
                                                     Leaves
                                                 </a>
@@ -289,15 +271,10 @@
                                         </ul>
                                     </div>
                                 </div>
-                                <div class="col-lg-9 col-xxl-9 p-3">
+                                <div class="col-lg-9 col-xxl-9 p-3 app-adjust-body">
                                     <Loading :isVisible="isLoading" v-if="isLoadingFormSetup == 'app'" class="app-loader" />
                                     <div class="fs-9 tab-content">
                                         <div v-if="currentTab === 'cs'">
-                                            <c-select class="w-100"
-                                                      :options="[{id:1, text:'sample1'},{id:2, text:'sample2'}]"
-                                                      :placeholder="'Select Shift'"
-                                                      :searchable="true"
-                                            ></c-select>
                                             <div v-if="!isNewRequest.cs">
                                                 <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
                                                     <div class="d-flex align-items-center">
@@ -342,7 +319,7 @@
                                                         <div class="app-list-actions">
                                                             <i :class="`${cs.status == 1 ? 'text-success' : cs.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
                                                         </div>
-                                                        <a href="#" class="app-list-detail">
+                                                        <a type="button" class="app-list-detail">
                                                             <div class="app-content">
                                                                 <span class="from text-1000">{{ cs.status == 1 ? 'Approved' : cs.status == 2 ? 'Dissapprove' : 'Pending' }}</span>
                                                                 <p class="msg">Approver: John Lloyd Batican</p>
@@ -415,11 +392,6 @@
                                                 </div>
                                             </div>
                                             <div v-else>
-                                                <c-select class="w-100"
-                                                            :options="option.shift"
-                                                            :placeholder="'Select Shift'"
-                                                            :searchable="true"
-                                                        ></c-select>
                                                 <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
                                                     <div class="d-flex align-items-center">
                                                         <span class='icon-xl bx bxs-chevron-left cursor-pointer' @click="isNewRequest.cs = false"></span>
@@ -459,7 +431,7 @@
                                                         </div>
                                                         <simplebar class="col-12" v-if="showGeneratedData" style="max-height: calc(30vh); overflow: auto;">
                                                             <ul class="responsive-table">
-                                                                <li class="table-header table-header-cs" style="position: sticky; top: 0; z-index: 2;">
+                                                                <li class="table-header table-header-cs">
                                                                     <div class="col col-date-cs text-center">Date</div>
                                                                     <div class="col col-shift-cs text-center">Shift</div>
                                                                     <div class="col col-action-cs text-center">Action</div>
@@ -477,7 +449,7 @@
                                                                             v-model="cs.newshift"
                                                                             :options="option.shift"
                                                                             :placeholder="'Select Shift'"
-                                                                            :searchable="true"
+                                                                            searchable
                                                                         ></c-select>
                                                                     </div>
                                                                 </li>
@@ -536,7 +508,7 @@
                                                         <div class="app-list-actions">
                                                             <i :class="`${aa.status == 1 ? 'text-success' : aa.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
                                                         </div>
-                                                        <a href="#" class="app-list-detail">
+                                                        <a type="button" class="app-list-detail">
                                                             <div class="app-content">
                                                                 <span class="from text-1000">{{ aa.status == 1 ? 'Approved' : aa.status == 2 ? 'Dissapprove' : 'Pending' }}</span>
                                                                 <p class="msg">Approver: John Lloyd Batican</p>
@@ -746,7 +718,7 @@
                                                         <div class="app-list-actions">
                                                             <i :class="`${ot.status == 1 ? 'text-success' : ot.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
                                                         </div>
-                                                        <a href="#" class="app-list-detail">
+                                                        <a type="button" class="app-list-detail">
                                                             <div class="app-content">
                                                                 <span class="from text-1000">{{ ot.status == 1 ? 'Approved' : ot.status == 2 ? 'Dissapprove' : 'Pending' }}</span>
                                                                 <p class="msg">Approver: John Lloyd Batican</p>
@@ -940,7 +912,7 @@
                                                         <div class="app-list-actions">
                                                             <i :class="`${obt.status == 1 ? 'text-success' : obt.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
                                                         </div>
-                                                        <a href="#" class="app-list-detail">
+                                                        <a type="button" class="app-list-detail">
                                                             <div class="app-content">
                                                                 <span class="from text-1000">{{ obt.status == 1 ? 'Approved' : obt.status == 2 ? 'Dissapprove' : 'Pending' }}</span>
                                                                 <p class="msg">Approver: John Lloyd Batican</p>
@@ -1073,9 +1045,9 @@
                                                                         <c-select class="w-100"
                                                                             v-model="obt.period"
                                                                             :options="[
-                                                                                {value:1, label:'Whole'},
-                                                                                {value:2, label:'1st Half'},
-                                                                                {value:3, label:'2nd Half'}
+                                                                                {id:1, text:'Whole'},
+                                                                                {id:2, text:'1st Half'},
+                                                                                {id:3, text:'2nd Half'}
                                                                             ]"
                                                                             :placeholder="'Select Period'"
                                                                             @change="changePeriod(obt, 'obt')"
@@ -1092,6 +1064,7 @@
                                                                 v-model="generated_events.type"
                                                                 :options="['Convension','Exhibitions','Meeting','Out of Town','Out of Country','Product Expo','Seminar','Training','Others']"
                                                                 :placeholder="'Select Type'"
+                                                                searchable
                                                             ></c-select>
                                                         </div>
                                                         <div class="col-12 mb-3">
@@ -1147,7 +1120,7 @@
                                                         <div class="app-list-actions">
                                                             <i :class="`${leave.status == 1 ? 'text-success' : leave.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
                                                         </div>
-                                                        <a href="#" class="app-list-detail">
+                                                        <a type="button" class="app-list-detail">
                                                             <div class="app-content">
                                                                 <span class="from text-1000">{{ leave.status == 1 ? 'Approved' : leave.status == 2 ? 'Dissapprove' : 'Pending' }}</span>
                                                                 <p class="msg">Approver: John Lloyd Batican</p>
@@ -1268,7 +1241,7 @@
                                                 </div>
                                                 <simplebar class="app-list" style="max-height: calc(40vh); overflow: auto;">
                                                     <div class="app-list-item border-bottom" v-for="(leave, index) in appleaves.data" :key="index" @click="showLeaveApp(leave)">
-                                                        <a href="#" class="app-list-detail">
+                                                        <a type="button" class="app-list-detail">
                                                             <div class="app-content">
                                                                 <span class="from text-1000">{{ leave.leavetype }}</span>
                                                                 <p class="msg">Pending: {{ leave.pending }} Used: {{ leave.used }}</p>
@@ -1340,9 +1313,9 @@
                                                                         <c-select class="w-100"
                                                                         v-model="leave.period"
                                                                             :options="[
-                                                                                {value:1, label:'Whole'},
-                                                                                {value:2, label:'1st Half'},
-                                                                                {value:3, label:'2nd Half'}
+                                                                                {id:1, text:'Whole'},
+                                                                                {id:2, text:'1st Half'},
+                                                                                {id:3, text:'2nd Half'}
                                                                             ]"
                                                                             :placeholder="'Select Period'"
                                                                             @change="changePeriod(leave, 'leave')"
@@ -1390,7 +1363,6 @@ import simplebar from 'simplebar-vue';
 import SmallSpinner from "@/src/components/Preloader/SmallSpinner.vue";
 import { useToast } from "primevue/usetoast";
 import { format, parseISO } from 'date-fns';
-import Select2 from 'vue3-select2-component';
 
 const toast = useToast();
 const isLoading = ref(false);
@@ -1871,6 +1843,7 @@ const isSubmitDisabled = computed(() => {
 const submitApplication = () => {
     $('#applicationModal').modal('hide');
     isLoading.value = true;
+    
     isLoadingFormSetup.value = 'calendar';
     const additional = {
         'type' : currentTab.value,

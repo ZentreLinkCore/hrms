@@ -20,15 +20,14 @@
     transition: border-color 0.3s ease;
     padding: .469rem .8rem !important;
     font-size: .875rem !important;
-    color: var(--bs-body-color) !important;
 }
 
-/* div:where(.swal2-container).swal2-center>.swal2-popup {
-    background: var(--bs-body-bg) !important;
-    color: var(--bs-body-color) !important;
+div:where(.swal2-container).swal2-center>.swal2-popup {
+    background: var(--falcon-emphasis-bg) !important;
+    color: var(--falcon-emphasis-color) !important;
 }
 
 .mx-icon-calendar, .mx-icon-clear {
-    color: var(--bs-body-color);
-} */
+    color: var(--falcon-emphasis-color);
+}
 

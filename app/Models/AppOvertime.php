@@ -22,7 +22,7 @@ class AppOvertime extends Model
         'idpayperiod',
     ];
 
-    public static function getOvertimeByCutoff($idacct, $cutoff) {
+    public static function getOvertimeByCutoff($idacct, $cutoff) {        
        $overtime = self::select(
                 'app_overtime.id', 
                 'accounts.fname',
