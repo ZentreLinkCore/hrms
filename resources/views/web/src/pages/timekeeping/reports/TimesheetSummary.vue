@@ -64,43 +64,92 @@
                                         <th rowspan="2" class="custom-th sticky-column" style="text-align: center; vertical-align: middle;">EmpID</th>
                                         <th rowspan="2" class="custom-th sticky-column" style="text-align: center; vertical-align: middle;">Employee Name</th>
                                         <th rowspan="2" class="custom-th" style="text-align: center; vertical-align: middle;">Business Unit</th>
-                                        <th colspan="4" style="text-align: center;">Attendance</th>
-                                        <th colspan="13" style="text-align: center;">Leaves (Days)</th>
-                                        <th style="text-align: center;">OBT</th>
-                                        <th colspan="13" style="text-align: center;">Overtime</th>
+                                        <th colspan="4" class="custom-th-tk-red" style="text-align: center; color: #f2473e;">Attendance</th>
+                                        <th colspan="13" class="custom-th-tk-blue" style="text-align: center; color: #174de3;">Leaves (Days)</th>
+                                        <th class="custom-th-tk-orange" style="text-align: center; color: #f39716;">OBT</th>
+                                        <th colspan="7" class="custom-th-tk-green" style="text-align: center; color: #049119;">Overtime</th>
+                                        <th colspan="6" class="custom-th-tk-violet" style="text-align: center; color: #3b0172;">Night Premium</th>
+                                        <th colspan="6" class="custom-th-tk-dsky" style="text-align: center; color: #007fb6;">Night Premium Overtime</th>
+                                        <th colspan="4" class="custom-th-tk-dorange" style="text-align: center; color: #c15700;">Holidays</th>
+                                        <th colspan="3" class="custom-th-tk-pink" style="text-align: center; color: #aa00b0;">Adjustment Attendance</th>
+                                        <th colspan="7" class="custom-th-tk-bluegreen" style="text-align: center; color: #00a083;">Adjustment Overtime</th>
+                                        <th colspan="6" class="custom-th-tk-dlemon" style="text-align: center; color: #4c4f02ed;">Adjustment Night Premium</th>
+                                        <th colspan="6" class="custom-th-tk-dgreen" style="text-align: center; color: #026019ed;">Adjustment Night Premium Overtime</th>
                                     </tr>
                                     <tr>
-                                        <th class="custom-th" style="text-align: center;">Work Hours</th>
-                                        <th class="custom-th" style="text-align: center;">Tardy</th>
-                                        <th class="custom-th" style="text-align: center;">Undertime</th>
-                                        <th class="custom-th" style="text-align: center;">Absent</th>
-                                        <th class="custom-th" style="text-align: center;">LWOP</th>
-                                        <th class="custom-th" style="text-align: center;">VL</th>
-                                        <th class="custom-th" style="text-align: center;">SL</th>
-                                        <th class="custom-th" style="text-align: center;">BDL</th>
-                                        <th class="custom-th" style="text-align: center;">EL</th>
-                                        <th class="custom-th" style="text-align: center;">EDO</th>
-                                        <th class="custom-th" style="text-align: center;">CL</th>
-                                        <th class="custom-th" style="text-align: center;">BRVL</th>
-                                        <th class="custom-th" style="text-align: center;">ML</th>
-                                        <th class="custom-th" style="text-align: center;">PL</th>
-                                        <th class="custom-th" style="text-align: center;">SPL</th>
-                                        <th class="custom-th" style="text-align: center;">VAWC</th>
-                                        <th class="custom-th" style="text-align: center;">MCL</th>
-                                        <th class="custom-th" style="text-align: center;">OBT</th>
-                                        <th class="custom-th" style="text-align: center;">Reg. OT</th>
-                                        <th class="custom-th" style="text-align: center;">RD</th>
-                                        <th class="custom-th" style="text-align: center;">OT RD</th>
-                                        <th class="custom-th" style="text-align: center;">OT SH</th>
-                                        <th class="custom-th" style="text-align: center;">OT LH</th>
-                                        <th class="custom-th" style="text-align: center;">OT LSH</th>
-                                        <th class="custom-th" style="text-align: center;">OT DSH</th>
-                                        <th class="custom-th" style="text-align: center;">OT DLH</th>
-                                        <th class="custom-th" style="text-align: center;">OT RD SH</th>
-                                        <th class="custom-th" style="text-align: center;">OT RD LH</th>
-                                        <th class="custom-th" style="text-align: center;">OT RD LSH</th>
-                                        <th class="custom-th" style="text-align: center;">OT RD DSH</th>
-                                        <th class="custom-th" style="text-align: center;">OT RD DLH</th>
+                                        <th class="custom-th-tk-red" style="text-align: center;">Work Hours</th>
+                                        <th class="custom-th-tk-red" style="text-align: center;">Tardy</th>
+                                        <th class="custom-th-tk-red" style="text-align: center;">Undertime</th>
+                                        <th class="custom-th-tk-red" style="text-align: center;">Absent</th>
+                                        <!-- Leaves -->
+                                        <th class="custom-th-tk-blue" style="text-align: center;">LWOP</th>
+                                        <th class="custom-th-tk-blue" style="text-align: center;">VL</th>
+                                        <th class="custom-th-tk-blue" style="text-align: center;">SL</th>
+                                        <th class="custom-th-tk-blue" style="text-align: center;">BDL</th>
+                                        <th class="custom-th-tk-blue" style="text-align: center;">EL</th>
+                                        <th class="custom-th-tk-blue" style="text-align: center;">EDO</th>
+                                        <th class="custom-th-tk-blue" style="text-align: center;">CL</th>
+                                        <th class="custom-th-tk-blue" style="text-align: center;">BRVL</th>
+                                        <th class="custom-th-tk-blue" style="text-align: center;">ML</th>
+                                        <th class="custom-th-tk-blue" style="text-align: center;">PL</th>
+                                        <th class="custom-th-tk-blue" style="text-align: center;">SPL</th>
+                                        <th class="custom-th-tk-blue" style="text-align: center;">VAWC</th>
+                                        <th class="custom-th-tk-blue" style="text-align: center;">MCL</th>
+                                        <!-- OBT -->
+                                        <th class="custom-th-tk-orange" style="text-align: center;">OBT</th>
+                                        <!-- Overtime -->
+                                        <th class="custom-th-tk-green" style="text-align: center;">Reg. OT</th>
+                                        <th class="custom-th-tk-green" style="text-align: center;">RD</th>
+                                        <th class="custom-th-tk-green" style="text-align: center;">OT RD</th>
+                                        <th class="custom-th-tk-green" style="text-align: center;">OT SH</th>
+                                        <th class="custom-th-tk-green" style="text-align: center;">OT LH</th>
+                                        <th class="custom-th-tk-green" style="text-align: center;">OT RD SH</th>
+                                        <th class="custom-th-tk-green" style="text-align: center;">OT RD LH</th>
+                                        <!-- NP -->
+                                        <th class="custom-th-tk-violet" style="text-align: center;">Reg. NP</th>
+                                        <th class="custom-th-tk-violet" style="text-align: center;">NP RD</th>
+                                        <th class="custom-th-tk-violet" style="text-align: center;">NP SH</th>
+                                        <th class="custom-th-tk-violet" style="text-align: center;">NP LH</th>
+                                        <th class="custom-th-tk-violet" style="text-align: center;">NP RD SH</th>
+                                        <th class="custom-th-tk-violet" style="text-align: center;">NP RD LH</th>
+                                        <!-- NPOT -->
+                                        <th class="custom-th-tk-dsky" style="text-align: center;">Reg. NPOT</th>
+                                        <th class="custom-th-tk-dsky" style="text-align: center;">NPOT RD</th>
+                                        <th class="custom-th-tk-dsky" style="text-align: center;">NPOT SH</th>
+                                        <th class="custom-th-tk-dsky" style="text-align: center;">NPOT LH</th>
+                                        <th class="custom-th-tk-dsky" style="text-align: center;">NPOT RD SH</th>
+                                        <th class="custom-th-tk-dsky" style="text-align: center;">NPOT RD LH</th>
+                                        <!-- HOLIDAY -->
+                                        <th class="custom-th-tk-dorange" style="text-align: center;">SH</th>
+                                        <th class="custom-th-tk-dorange" style="text-align: center;">LH</th>
+                                        <th class="custom-th-tk-dorange" style="text-align: center;">SHRD</th>
+                                        <th class="custom-th-tk-dorange" style="text-align: center;">LHRD</th>
+                                        <!-- ADJUSTMENT -->
+                                        <th class="custom-th-tk-pink" style="text-align: center;">ADJ Tardy</th>
+                                        <th class="custom-th-tk-pink" style="text-align: center;">ADJ Undertime</th>
+                                        <th class="custom-th-tk-pink" style="text-align: center;">ADJ Absent</th>
+                                        <!-- ADJ OT -->
+                                        <th class="custom-th-tk-bluegreen" style="text-align: center;">Reg. OT</th>
+                                        <th class="custom-th-tk-bluegreen" style="text-align: center;">RD</th>
+                                        <th class="custom-th-tk-bluegreen" style="text-align: center;">OT RD</th>
+                                        <th class="custom-th-tk-bluegreen" style="text-align: center;">OT SH</th>
+                                        <th class="custom-th-tk-bluegreen" style="text-align: center;">OT LH</th>
+                                        <th class="custom-th-tk-bluegreen" style="text-align: center;">OT RD SH</th>
+                                        <th class="custom-th-tk-bluegreen" style="text-align: center;">OT RD LH</th>
+                                        <!-- ADJ NP -->
+                                        <th class="custom-th-tk-dlemon" style="text-align: center;">Reg. NP</th>
+                                        <th class="custom-th-tk-dlemon" style="text-align: center;">NP RD</th>
+                                        <th class="custom-th-tk-dlemon" style="text-align: center;">NP SH</th>
+                                        <th class="custom-th-tk-dlemon" style="text-align: center;">NP LH</th>
+                                        <th class="custom-th-tk-dlemon" style="text-align: center;">NP RD SH</th>
+                                        <th class="custom-th-tk-dlemon" style="text-align: center;">NP RD LH</th>
+                                        <!-- ADJ NPOT -->
+                                        <th class="custom-th-tk-dgreen" style="text-align: center;">Reg. NPOT</th>
+                                        <th class="custom-th-tk-dgreen" style="text-align: center;">NPOT RD</th>
+                                        <th class="custom-th-tk-dgreen" style="text-align: center;">NPOT SH</th>
+                                        <th class="custom-th-tk-dgreen" style="text-align: center;">NPOT DLH</th>
+                                        <th class="custom-th-tk-dgreen" style="text-align: center;">NPOT RD SH</th>
+                                        <th class="custom-th-tk-dgreen" style="text-align: center;">NPOT RD LH</th>
                                     </tr>
                                 </thead>
                                 <tbody class="table-group-divider">
@@ -132,6 +181,95 @@
                                         <td style="text-align: center">{{ emp.bank_acc_no }}</td>
                                         <td style="text-align: center">{{ emp.emp_stat }}</td>
                                         <td style="text-align: center">{{ emp.acct_stat }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="2" style="background-color: rgb(117 111 116 / 93%);">Head Count: 90</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%); text-align: end;">Total</td>
+
+                                        <!-- Grand Total Attendance -->
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+
+                                        <!-- Leaves -->
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+
+                                        <!-- OBT -->
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+
+                                        <!-- Overtime -->
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+
+                                        <!-- NP -->
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+
+                                        <!-- NPOT -->
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+
+                                        <!-- HOLIDAY -->
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+
+                                        <!-- ADJUSTMENT -->
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+
+                                        <!-- ADJ OT -->
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+
+                                        <!-- ADJ NP -->
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+
+                                        <!-- ADJ NPOT -->
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
+                                        <td style="background-color: rgb(117 111 116 / 93%);">0.00</td>
                                     </tr>
                                 </tbody>
                             </table>
