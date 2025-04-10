@@ -232,11 +232,16 @@
                                             <span class="fas fa-chevron-down" data-fa-transform="shrink-3"></span>
                                         </button>
                                         <div class="order-first">
-                                            <h3 class="mb-0">Application</h3>
-                                            <p class="text-secondary app-name">John Lloyd Batican</p>
+                                            <a class="pe-3 text-700 d-flex align-items-center ms-2" type="button">
+                                                <div class="fas fa-chevron-left me-3"></div>
+                                                <div>
+                                                    <h4 class="mb-0">Application</h4>
+                                                    <p class="text-secondary app-name">John Lloyd Batican</p>
+                                                </div>
+                                            </a>
                                         </div>
                                     </div>
-                                    <div class="email-aside-nav collapse ">
+                                    <div class="email-aside-nav collapse">
                                         <ul class="nav flex-column">
                                             <li class="nav-item" :class="{ 'active': currentTab === 'cs' }" @click="changeTab('cs')">
                                                 <a class="nav-link nav-link-tk d-flex align-items-center text-1000 py-2x2" type="button">
@@ -326,6 +331,9 @@
                                                             </div>
                                                             <span class="date">{{ format(cs.date, "d MMM") }}</span>
                                                         </a>
+                                                    </div>
+                                                    <div v-if="appview.data?.length === 0" class="text-center py-3 border-bottom">
+                                                        <p class="mb-0">No application found.</p>
                                                     </div>
                                                 </simplebar>
                                             </div>
@@ -515,6 +523,9 @@
                                                             </div>
                                                             <span class="date">{{ format(aa.date, "d MMM") }}</span>
                                                         </a>
+                                                    </div>
+                                                    <div v-if="appview.data?.length === 0" class="text-center py-3 border-bottom">
+                                                        <p class="mb-0">No application found.</p>
                                                     </div>
                                                 </simplebar>
                                             </div>
@@ -726,6 +737,9 @@
                                                             <span class="date">{{ format(ot.date, "d MMM") }}</span>
                                                         </a>
                                                     </div>
+                                                    <div v-if="appview.data?.length === 0" class="text-center py-3 border-bottom">
+                                                        <p class="mb-0">No application found.</p>
+                                                    </div>
                                                 </simplebar>
                                             </div>
                                             <div v-else-if="appDetails.ot">
@@ -919,6 +933,9 @@
                                                             </div>
                                                             <span class="date">{{ format(obt.date, "d MMM") }}</span>
                                                         </a>
+                                                    </div>
+                                                    <div v-if="appview.data?.length === 0" class="text-center py-3 border-bottom">
+                                                        <p class="mb-0">No application found.</p>
                                                     </div>
                                                 </simplebar>
                                             </div>
@@ -1127,6 +1144,9 @@
                                                             </div>
                                                             <span class="date">{{ format(leave.date, "d MMM") }}</span>
                                                         </a>
+                                                    </div>
+                                                    <div v-if="appview.data?.length === 0" class="text-center py-3 border-bottom">
+                                                        <p class="mb-0">No application found.</p>
                                                     </div>
                                                 </simplebar>
                                             </div>

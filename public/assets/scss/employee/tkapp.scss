@@ -57,9 +57,23 @@
 @media (max-width: 991.98px) {
     .app-name {
         margin: 0;
+        font-size: 14px;
     }
     .email-aside-nav {
-        display: none !important;   
+        display: none !important;
+
+       &.show {
+            display: block !important;
+            position: absolute;
+            padding: 1rem;
+            left: 0;
+            top: 0;
+            background-color: var(--falcon-emphasis-bg);
+            z-index: 2;
+            right: 50%;
+            bottom: 0;
+            overflow: auto;
+        }
     }
     .app-adjust-header {
         border-bottom: var(--falcon-border-width) var(--falcon-border-style) var(--falcon-border-color) !important;
