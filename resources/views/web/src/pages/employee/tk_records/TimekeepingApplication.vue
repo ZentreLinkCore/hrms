@@ -22,25 +22,82 @@
     border: none;
 }
 
-@media (min-width: 576px) {
-    .contacts-list {
+.app-sidebar {
+    position: absolute;
+    height: 100%;
+    z-index: 11;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    -webkit-transition: all 0.5s ease;
+    transition: all 0.5s ease;
+    overflow: hidden;
+
+    .app-sidebar-list {
+        height: calc(100% - 2rem);
         background-color: var(--falcon-emphasis-bg);
-        height: 100%;
+        border-right: 1px solid var(--falcon-border-color);
+        width: 100%;
+    }
+
+    @media (min-width: 576px) {
+        .app-sidebar-list {
+            height: 100%;
+        }
     }
 }
+
 
 @media (min-width: 992px) {
-    .chat-sidebar {
+    .app-sidebar {
+        -webkit-box-flex: 0;
+        -ms-flex: 0 0 17.5rem;
+        flex: 0 0 17.5rem;
         max-width: 14rem;
+        height: auto;
     }
 }
 
-.chat-sidebar.show {
+@media (min-width: 768px) {
+  .app-sidebar {
+    position: relative;
+    height: auto;
+    top: 0;
+    left: 0 !important;
+    width: 4.063rem;
+    -webkit-transition: none;
+    transition: none;
+  }
+}
+
+.app-sidebar.show {
     left: 0;
 }
 
 .card-chat {
-    height: calc(100vh - var(--falcon-top-nav-height) - 10.5rem);
+    height: 100%;
+}
+
+.app-notfound {
+    padding-top: 8.5rem !important;
+    padding-bottom: 8.5rem !important;
+}
+
+.app-tab-content {
+    min-height: 20rem;
+    height: auto;
+}
+
+.app-list {
+    max-height: 11.5rem;
+}
+
+.app-list-footer {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    margin-bottom: 1rem;
+    width: 100%;
 }
 
 </style>
@@ -264,8 +321,8 @@
                     <div class="modal-body p-0">
                         <div class="card card-chat overflow-hidden">
                             <div class="card-body d-flex p-0 h-100">
-                                <div class="chat-sidebar" :class="`${ tabCollapse === 'show' ? 'show' : '' }`" ref="tabCollapseRef">
-                                    <simplebar class="contacts-list">
+                                <div class="app-sidebar" :class="`${ tabCollapse === 'show' ? 'show' : '' }`" ref="tabCollapseRef">
+                                    <div class="app-sidebar-list">
                                         <div class="nav nav-tabs border-0 flex-column" role="tablist" aria-orientation="vertical">
                                             <div class="d-flex p-3 border-bottom">
                                                 <div class="avatar avatar-xl status-online">
@@ -281,50 +338,48 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div>
-                                                <div class="hover-actions-trigger chat-contact nav-item" :class="{ 'active': currentTab === 'cs' }" @click="changeTab('cs')">
-                                                    <div class="d-flex ms-2">
-                                                        <a class="nav-link nav-link-tk d-flex align-items-center text-1000 py-2x2" type="button">
-                                                            <i class="fas fa-sync-alt me-2"></i>
-                                                            <span class="d-md-none d-lg-block">Change Shift</span>
-                                                        </a>
-                                                    </div>
+                                            <div class="hover-actions-trigger chat-contact nav-item" :class="{ 'active': currentTab === 'cs' }" @click="changeTab('cs', 'Change Shift')">
+                                                <div class="d-flex ms-2">
+                                                    <a class="nav-link nav-link-tk d-flex align-items-center text-1000 py-2x2" type="button">
+                                                        <i class="fas fa-sync-alt me-2"></i>
+                                                        <span class="d-md-none d-lg-block">Change Shift</span>
+                                                    </a>
                                                 </div>
-                                                <div class="hover-actions-trigger chat-contact nav-item" :class="{ 'active': currentTab === 'aa' }" @click="changeTab('aa')">
-                                                    <div class="d-flex ms-2">
-                                                        <a class="nav-link nav-link-tk d-flex align-items-center text-1000 py-2x2" type="button">
-                                                            <i class="fas fa-user-check me-2"></i>
-                                                            <span class="d-md-none d-lg-block">Missed Logs</span>
-                                                        </a>
-                                                    </div>
+                                            </div>
+                                            <div class="hover-actions-trigger chat-contact nav-item" :class="{ 'active': currentTab === 'aa' }" @click="changeTab('aa', 'Missed Logs')">
+                                                <div class="d-flex ms-2">
+                                                    <a class="nav-link nav-link-tk d-flex align-items-center text-1000 py-2x2" type="button">
+                                                        <i class="fas fa-user-check me-2"></i>
+                                                        <span class="d-md-none d-lg-block">Missed Logs</span>
+                                                    </a>
                                                 </div>
-                                                <div class="hover-actions-trigger chat-contact nav-item" :class="{ 'active': currentTab === 'ot' }" @click="changeTab('ot')">
-                                                    <div class="d-flex ms-2">
-                                                        <a class="nav-link nav-link-tk d-flex align-items-center text-1000 py-2x2" type="button">
-                                                            <i class="fas fa-user-clock me-2"></i>
-                                                            <span class="d-md-none d-lg-block">Overtime</span>
-                                                        </a>
-                                                    </div>
+                                            </div>
+                                            <div class="hover-actions-trigger chat-contact nav-item" :class="{ 'active': currentTab === 'ot' }" @click="changeTab('ot', 'Overtime')">
+                                                <div class="d-flex ms-2">
+                                                    <a class="nav-link nav-link-tk d-flex align-items-center text-1000 py-2x2" type="button">
+                                                        <i class="fas fa-user-clock me-2"></i>
+                                                        <span class="d-md-none d-lg-block">Overtime</span>
+                                                    </a>
                                                 </div>
-                                                <div class="hover-actions-trigger chat-contact nav-item" :class="{ 'active': currentTab === 'obt' }" @click="changeTab('obt')">
-                                                    <div class="d-flex ms-2">
-                                                        <a class="nav-link nav-link-tk d-flex align-items-center text-1000 py-2x2" type="button">
-                                                            <i class="fas fa-business-time me-2"></i>
-                                                            <span class="d-md-none d-lg-block">OBT</span>
-                                                        </a>
-                                                    </div>
+                                            </div>
+                                            <div class="hover-actions-trigger chat-contact nav-item" :class="{ 'active': currentTab === 'obt' }" @click="changeTab('obt', 'Official Business Trip')">
+                                                <div class="d-flex ms-2">
+                                                    <a class="nav-link nav-link-tk d-flex align-items-center text-1000 py-2x2" type="button">
+                                                        <i class="fas fa-business-time me-2"></i>
+                                                        <span class="d-md-none d-lg-block">OBT</span>
+                                                    </a>
                                                 </div>
-                                                <div class="hover-actions-trigger chat-contact nav-item" :class="{ 'active': currentTab === 'leave' }" @click="changeTab('leave')">
-                                                    <div class="d-flex ms-2">
-                                                        <a class="nav-link nav-link-tk d-flex align-items-center text-1000 py-2x2" type="button">
-                                                            <i class="fas fa-house-user me-2"></i>
-                                                            <span class="d-md-none d-lg-block">Leave</span>
-                                                        </a>
-                                                    </div>
+                                            </div>
+                                            <div class="hover-actions-trigger chat-contact nav-item" :class="{ 'active': currentTab === 'leave' }" @click="changeTab('leave', 'Leaves Application')">
+                                                <div class="d-flex ms-2">
+                                                    <a class="nav-link nav-link-tk d-flex align-items-center text-1000 py-2x2" type="button">
+                                                        <i class="fas fa-house-user me-2"></i>
+                                                        <span class="d-md-none d-lg-block">Leave</span>
+                                                    </a>
                                                 </div>
                                             </div>
                                         </div>
-                                    </simplebar>
+                                    </div>
                                 </div>
                                 <div class="tab-content card-chat-content">
                                     <div class="tab-pane card-chat-pane active" id="chat-0" role="tabpanel" aria-labelledby="chat-link-0" style="height: 100%;">
@@ -334,18 +389,18 @@
                                                     <div class="fas fa-chevron-left"></div>
                                                     </a>
                                                     <div class="min-w-0">
-                                                    <h5 class="mb-0 text-truncate fs-9">Change Shift</h5>
+                                                    <h5 class="mb-0 text-truncate fs-9">{{ currentText }}</h5>
                                                     <div class="fs-11 text-400">{{ period }}</div>
                                                     </div>
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="chat-content-body">
-                                            <div class="fs-9 tab-content p-3 pt-0">
+                                            <div class="fs-9 tab-content app-tab-content p-3 pt-0">
                                                 <div v-if="currentTab === 'cs'">
                                                     <div v-if="!isNewRequest.cs">
                                                         <div class="p-2 border-bottom d-flex align-items-center justify-content-between flex-wrap">
-                                                            <div class="d-none d-md-flex align-items-center flex-wrap">
+                                                            <div class="d-flex align-items-center flex-wrap">
                                                                 <div class="search-box" style="width: 100% !important;">
                                                                     <form class="position-relative" data-bs-toggle="search" data-bs-display="static"><input
                                                                         class="form-control search-input fuzzy-search" type="search" placeholder="Search..."
@@ -357,19 +412,13 @@
                                                                     </div>
                                                                 </div>
                                                             </div>
-                                                            <div class="d-flex">
-                                                                <div class="d-none d-md-block">
-                                                                    <small>{{ appview.from+'-'+appview.to+' of '+appview.total }}</small>
-                                                                    <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click.prevent="changePage(appview.current_page - 1)" :disabled="appview.current_page === 1">
-                                                                        <span class="fas fa-chevron-left"></span>
-                                                                    </button>
-                                                                    <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click.prevent="changePage(appview.current_page + 1)" :disabled="appview.last_page === appview.current_page">
-                                                                        <span class="fas fa-chevron-right"></span>
-                                                                    </button>
-                                                                </div>
+                                                            <div class="d-flex align-items-center">
+                                                                <button class="btn btn-falcon-primary btn-sm" type="button" @click.prevent="addNewRequest('cs');">
+                                                                    <span class="fas fa-plus me-1" data-fa-transform="shrink-3"></span>Add Request
+                                                                </button>
                                                             </div>
                                                         </div>
-                                                        <simplebar class="app-list" style="max-height: 41vh">
+                                                        <simplebar class="app-list">
                                                             <div class="app-list-item border-bottom" v-for="(cs, index) in appview.data" :key="index" @click="showAppDetails(cs, 'cs')">
                                                                 <div class="app-list-actions">
                                                                     <i :class="`${cs.status == 1 ? 'text-success' : cs.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
@@ -381,75 +430,32 @@
                                                                     </div>
                                                                     <span class="date">{{ format(cs.date, "d MMM") }}</span>
                                                                 </a>
-                                                                <hr>
-                                                            </div>
-                                                            <div class="app-list-item border-bottom">
-                                                                <div class="app-list-actions">
-                                                                    <i class="text-warning mdi mdi-circle"></i>
-                                                                </div>
-                                                                <a type="button" class="app-list-detail">
-                                                                    <div class="app-content">
-                                                                        <span class="from text-1000">Pending</span>
-                                                                        <p class="msg">Approver: John Lloyd Batican</p>
-                                                                    </div>
-                                                                    <span class="date">4 Mar</span>
-                                                                </a><hr>
-                                                            </div>
-                                                            <div class="app-list-item border-bottom">
-                                                                <div class="app-list-actions">
-                                                                    <i class="text-warning mdi mdi-circle"></i>
-                                                                </div>
-                                                                <a type="button" class="app-list-detail">
-                                                                    <div class="app-content">
-                                                                        <span class="from text-1000">Pending</span>
-                                                                        <p class="msg">Approver: John Lloyd Batican</p>
-                                                                    </div>
-                                                                    <span class="date">4 Mar</span>
-                                                                </a><hr>
-                                                            </div>
-                                                            <div class="app-list-item border-bottom">
-                                                                <div class="app-list-actions">
-                                                                    <i class="text-warning mdi mdi-circle"></i>
-                                                                </div>
-                                                                <a type="button" class="app-list-detail">
-                                                                    <div class="app-content">
-                                                                        <span class="from text-1000">Pending</span>
-                                                                        <p class="msg">Approver: John Lloyd Batican</p>
-                                                                    </div>
-                                                                    <span class="date">4 Mar</span>
-                                                                </a><hr>
-                                                            </div>
-                                                            <div class="app-list-item border-bottom">
-                                                                <div class="app-list-actions">
-                                                                    <i class="text-warning mdi mdi-circle"></i>
-                                                                </div>
-                                                                <a type="button" class="app-list-detail">
-                                                                    <div class="app-content">
-                                                                        <span class="from text-1000">Pending</span>
-                                                                        <p class="msg">Approver: John Lloyd Batican</p>
-                                                                    </div>
-                                                                    <span class="date">4 Mar</span>
-                                                                </a><hr>
-                                                            </div>
-                                                            <div v-if="appview.data?.length === 0" class="text-center py-3 border-bottom">
-                                                                <p class="mb-0">No application found.</p>
                                                             </div>
                                                         </simplebar>
+                                                        <div v-if="appview.data?.length === 0" class="text-center py-7 border-bottom">
+                                                            <p class="mb-0">No application found.</p>
+                                                        </div>
+                                                        <div class="text-center app-list-footer">
+                                                            <small>{{ appview.from+'-'+appview.to+' of '+appview.total }}</small>
+                                                            <div class="d-flex justify-content-center mt-1">
+                                                                <button class="btn btn-sm btn-falcon-default me-1" type="button" title="Previous" @click.prevent="changePage(appview.current_page - 1)" :disabled="appview.current_page === 1">
+                                                                    <span class="fas fa-chevron-left"></span>
+                                                                </button>
+                                                                <button class="btn btn-sm btn-falcon-default ms-1" type="button" title="Next" @click.prevent="changePage(appview.current_page + 1)" :disabled="appview.last_page === appview.current_page">
+                                                                    <span class="fas fa-chevron-right"></span>
+                                                                </button>
+                                                            </div>
+                                                        </div>
                                                     </div>
                                                     <div v-else-if="appDetails.cs">
                                                         <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
-                                                            <div class="d-flex align-items-center">
-                                                                <span class='icon-xl bx bxs-chevron-left cursor-pointer' @click="isNewRequest.cs = false"></span>
-                                                            </div>
-                                                            <div class="d-flex align-items-center">
-                                                                <span class="fw-bolder">Change Shift</span>
-                                                            </div>
-                                                            <div class="d-flex align-items-center">
-                                                                <button class="btn btn-falcon-default btn-sm" type="button" @click="cancelApplication('cs')">
-                                                                    <span class="fas fa-trash" data-fa-transform="shrink-3"></span>
-                                                                    <span class="d-none d-sm-inline-block d-xl-none d-xxl-inline-block ms-1">Cancel</span>
-                                                                </button>
-                                                            </div>
+                                                            <button class="btn btn-falcon-default btn-sm" type="button" @click="isNewRequest.cs = false">
+                                                                <span class="fas fa-arrow-left"></span>
+                                                            </button>
+                                                            <button class="btn btn-falcon-default btn-sm" type="button" @click="cancelApplication('cs')">
+                                                                <span class="fas fa-trash" data-fa-transform="shrink-3"></span>
+                                                                <span class="d-none d-sm-inline-block d-xl-none d-xxl-inline-block ms-1">Cancel</span>
+                                                            </button>
                                                         </div>
                                                         <div class="p-3">
                                                             <div class="row">
@@ -500,17 +506,13 @@
                                                     </div>
                                                     <div v-else>
                                                         <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
-                                                            <div class="d-flex align-items-center">
-                                                                <span class='icon-xl bx bxs-chevron-left cursor-pointer' @click="isNewRequest.cs = false"></span>
-                                                            </div>
-                                                            <div class="d-flex align-items-center">
-                                                                <span class="fw-bolder">Change Shift</span>
-                                                            </div>
-                                                            <div class="d-flex align-items-center">
-                                                                <button :class="`btn ${ isSubmitDisabled ? 'btn-secondary' : 'btn-warning' } btn-sm`" type="button" :disabled="isSubmitDisabled" @click="submitApplication()">
-                                                                    Submit
-                                                                </button>
-                                                            </div>
+                                                            <button class="btn btn-falcon-default btn-sm" type="button" @click="isNewRequest.cs = false">
+                                                                <span class="fas fa-arrow-left"></span>
+                                                            </button>
+                                                            <button :class="`btn ${ isSubmitDisabled ? 'btn-secondary' : 'btn-warning' } btn-sm`" type="button" :disabled="isSubmitDisabled" @click="submitApplication()">
+                                                                <span class="fas fa-external-link-alt"></span>
+                                                                <span class="ms-1">Submit</span>
+                                                            </button>
                                                         </div>
                                                         <div class="pt-3">
                                                             <div class="row">
@@ -571,13 +573,18 @@
                                                     </div>
                                                 </div>
                                                 <div v-if="currentTab === 'aa'">
-                                                    <div v-if="!isNewRequest.aa">                                                
-                                                        <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
-                                                            <div class="d-flex align-items-center">
-                                                                <span class="fw-bolder">Missed Logs</span>
-                                                            </div>
-                                                            <div class="d-flex align-items-center">
-                                                                <p class="text-secondary fw-bolder mb-0">{{ period }}</p>
+                                                    <div v-if="!isNewRequest.aa">
+                                                        <div class="p-2 border-bottom d-flex align-items-center justify-content-between flex-wrap">
+                                                            <div class="d-flex align-items-center flex-wrap">
+                                                                <div class="search-box" style="width: 100% !important;">
+                                                                    <form class="position-relative" data-bs-toggle="search" data-bs-display="static">
+                                                                        <input class="form-control search-input fuzzy-search" type="search" placeholder="Search..." aria-label="Search" />
+                                                                        <span class="fas fa-search search-box-icon"></span>
+                                                                    </form>
+                                                                    <div class="btn-close-falcon-container position-absolute end-0 top-50 translate-middle shadow-none" data-bs-dismiss="search">
+                                                                        <button class="btn btn-link btn-close-falcon p-0" aria-label="Close"></button>
+                                                                    </div>
+                                                                </div>
                                                             </div>
                                                             <div class="d-flex align-items-center">
                                                                 <button class="btn btn-falcon-primary btn-sm" type="button" @click.prevent="addNewRequest('aa');">
@@ -585,32 +592,7 @@
                                                                 </button>
                                                             </div>
                                                         </div>
-                                                        <div class="p-2 border-bottom d-flex align-items-center justify-content-between flex-wrap">
-                                                            <div class="d-none d-md-flex align-items-center flex-wrap">
-                                                                <div class="search-box" style="width: 100% !important;">
-                                                                    <form class="position-relative" data-bs-toggle="search" data-bs-display="static"><input
-                                                                        class="form-control search-input fuzzy-search" type="search" placeholder="Search..."
-                                                                        aria-label="Search" />
-                                                                        <span class="fas fa-search search-box-icon"></span>
-                                                                    </form>
-                                                                    <div class="btn-close-falcon-container position-absolute end-0 top-50 translate-middle shadow-none"
-                                                                        data-bs-dismiss="search"><button class="btn btn-link btn-close-falcon p-0" aria-label="Close"></button>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                            <div class="d-flex">
-                                                                <div class="d-none d-md-block">
-                                                                    <small>{{ appview.from+'-'+appview.to+' of '+appview.total }}</small>
-                                                                    <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click.prevent="changePage(appview.current_page - 1)" :disabled="appview.current_page === 1">
-                                                                        <span class="fas fa-chevron-left"></span>
-                                                                    </button>
-                                                                    <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click.prevent="changePage(appview.current_page + 1)" :disabled="appview.last_page === appview.current_page">
-                                                                        <span class="fas fa-chevron-right"></span>
-                                                                    </button>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <simplebar class="app-list" style="max-height: calc(40vh); overflow: auto;">
+                                                        <simplebar class="app-list">
                                                             <div class="app-list-item border-bottom" v-for="(aa, index) in appview.data" :key="index" @click="showAppDetails(aa, 'aa')">
                                                                 <div class="app-list-actions">
                                                                     <i :class="`${aa.status == 1 ? 'text-success' : aa.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
@@ -623,25 +605,31 @@
                                                                     <span class="date">{{ format(aa.date, "d MMM") }}</span>
                                                                 </a>
                                                             </div>
-                                                            <div v-if="appview.data?.length === 0" class="text-center py-3 border-bottom">
-                                                                <p class="mb-0">No application found.</p>
-                                                            </div>
                                                         </simplebar>
+                                                        <div v-if="appview.data?.length === 0" class="text-center py-7 border-bottom">
+                                                            <p class="mb-0">No application found.</p>
+                                                        </div>
+                                                        <div class="text-center app-list-footer">
+                                                            <small>{{ appview.from+'-'+appview.to+' of '+appview.total }}</small>
+                                                            <div class="d-flex justify-content-center mt-1">
+                                                                <button class="btn btn-sm btn-falcon-default me-1" type="button" title="Previous" @click.prevent="changePage(appview.current_page - 1)" :disabled="appview.current_page === 1">
+                                                                    <span class="fas fa-chevron-left"></span>
+                                                                </button>
+                                                                <button class="btn btn-sm btn-falcon-default ms-1" type="button" title="Next" @click.prevent="changePage(appview.current_page + 1)" :disabled="appview.last_page === appview.current_page">
+                                                                    <span class="fas fa-chevron-right"></span>
+                                                                </button>
+                                                            </div>
+                                                        </div>
                                                     </div>
                                                     <div v-else-if="appDetails.aa">
                                                         <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
-                                                            <div class="d-flex align-items-center">
-                                                                <span class='icon-xl bx bxs-chevron-left cursor-pointer' @click="isNewRequest.aa = false"></span>
-                                                            </div>
-                                                            <div class="d-flex align-items-center">
-                                                                <span class="fw-bolder">Missed Logs</span>
-                                                            </div>
-                                                            <div class="d-flex align-items-center">
-                                                                <button class="btn btn-falcon-default btn-sm" type="button" @click="cancelApplication('aa')">
-                                                                    <span class="fas fa-trash" data-fa-transform="shrink-3"></span>
-                                                                    <span class="d-none d-sm-inline-block d-xl-none d-xxl-inline-block ms-1">Cancel</span>
-                                                                </button>
-                                                            </div>
+                                                            <button class="btn btn-falcon-default btn-sm" type="button" @click="isNewRequest.aa = false">
+                                                                <span class="fas fa-arrow-left"></span>
+                                                            </button>
+                                                            <button class="btn btn-falcon-default btn-sm" type="button" @click="cancelApplication('aa')">
+                                                                <span class="fas fa-trash" data-fa-transform="shrink-3"></span>
+                                                                <span class="d-none d-sm-inline-block d-xl-none d-xxl-inline-block ms-1">Cancel</span>
+                                                            </button>
                                                         </div>
                                                         <div class="p-3">
                                                             <div class="row">
@@ -698,17 +686,13 @@
                                                     </div>
                                                     <div v-else>
                                                         <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
-                                                            <div class="d-flex align-items-center">
-                                                                <span class='icon-xl bx bxs-chevron-left cursor-pointer' @click="isNewRequest.aa = false"></span>
-                                                            </div>
-                                                            <div class="d-flex align-items-center">
-                                                                <span class="fw-bolder">Missed Logs</span>
-                                                            </div>
-                                                            <div class="d-flex align-items-center">
-                                                                <button :class="`btn ${ isSubmitDisabled ? 'btn-secondary' : 'btn-warning' } btn-sm`" type="button" :disabled="isSubmitDisabled" @click="submitApplication()">
-                                                                    Submit
-                                                                </button>
-                                                            </div>
+                                                            <button class="btn btn-falcon-default btn-sm" type="button" @click="isNewRequest.aa = false">
+                                                                <span class="fas fa-arrow-left"></span>
+                                                            </button>
+                                                            <button :class="`btn ${ isSubmitDisabled ? 'btn-secondary' : 'btn-warning' } btn-sm`" type="button" :disabled="isSubmitDisabled" @click="submitApplication()">
+                                                                <span class="fas fa-external-link-alt"></span>
+                                                                <span class="ms-1">Submit</span>
+                                                            </button>
                                                         </div>
                                                         <div class="pt-3">
                                                             <div class="row">
@@ -784,13 +768,18 @@
                                                     </div>
                                                 </div>
                                                 <div v-if="currentTab === 'ot'">
-                                                    <div v-if="!isNewRequest.ot">                                                
-                                                        <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
-                                                            <div class="d-flex align-items-center">
-                                                                <span class="fw-bolder">Overtime</span>
-                                                            </div>
-                                                            <div class="d-flex align-items-center">
-                                                                <p class="text-secondary fw-bolder mb-0">{{ period }}</p>
+                                                    <div v-if="!isNewRequest.ot">
+                                                        <div class="p-2 border-bottom d-flex align-items-center justify-content-between flex-wrap">
+                                                            <div class="d-flex align-items-center flex-wrap">
+                                                                <div class="search-box" style="width: 100% !important;">
+                                                                    <form class="position-relative" data-bs-toggle="search" data-bs-display="static">
+                                                                        <input class="form-control search-input fuzzy-search" type="search" placeholder="Search..." aria-label="Search" />
+                                                                        <span class="fas fa-search search-box-icon"></span>
+                                                                    </form>
+                                                                    <div class="btn-close-falcon-container position-absolute end-0 top-50 translate-middle shadow-none" data-bs-dismiss="search">
+                                                                        <button class="btn btn-link btn-close-falcon p-0" aria-label="Close"></button>
+                                                                    </div>
+                                                                </div>
                                                             </div>
                                                             <div class="d-flex align-items-center">
                                                                 <button class="btn btn-falcon-primary btn-sm" type="button" @click.prevent="addNewRequest('ot');">
@@ -798,32 +787,7 @@
                                                                 </button>
                                                             </div>
                                                         </div>
-                                                        <div class="p-2 border-bottom d-flex align-items-center justify-content-between flex-wrap">
-                                                            <div class="d-none d-md-flex align-items-center flex-wrap">
-                                                                <div class="search-box" style="width: 100% !important;">
-                                                                    <form class="position-relative" data-bs-toggle="search" data-bs-display="static"><input
-                                                                        class="form-control search-input fuzzy-search" type="search" placeholder="Search..."
-                                                                        aria-label="Search" />
-                                                                        <span class="fas fa-search search-box-icon"></span>
-                                                                    </form>
-                                                                    <div class="btn-close-falcon-container position-absolute end-0 top-50 translate-middle shadow-none"
-                                                                        data-bs-dismiss="search"><button class="btn btn-link btn-close-falcon p-0" aria-label="Close"></button>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                            <div class="d-flex">
-                                                                <div class="d-none d-md-block">
-                                                                    <small>{{ appview.from+'-'+appview.to+' of '+appview.total }}</small>
-                                                                    <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click.prevent="changePage(appview.current_page - 1)" :disabled="appview.current_page === 1">
-                                                                        <span class="fas fa-chevron-left"></span>
-                                                                    </button>
-                                                                    <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click.prevent="changePage(appview.current_page + 1)" :disabled="appview.last_page === appview.current_page">
-                                                                        <span class="fas fa-chevron-right"></span>
-                                                                    </button>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <simplebar class="app-list" style="max-height: calc(40vh); overflow: auto;">
+                                                        <simplebar class="app-list">
                                                             <div class="app-list-item border-bottom" v-for="(ot, index) in appview.data" :key="index" @click="showAppDetails(ot, 'ot')">
                                                                 <div class="app-list-actions">
                                                                     <i :class="`${ot.status == 1 ? 'text-success' : ot.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
@@ -836,25 +800,31 @@
                                                                     <span class="date">{{ format(ot.date, "d MMM") }}</span>
                                                                 </a>
                                                             </div>
-                                                            <div v-if="appview.data?.length === 0" class="text-center py-3 border-bottom">
-                                                                <p class="mb-0">No application found.</p>
-                                                            </div>
                                                         </simplebar>
+                                                        <div v-if="appview.data?.length === 0" class="text-center py-7 border-bottom">
+                                                            <p class="mb-0">No application found.</p>
+                                                        </div>
+                                                        <div class="text-center app-list-footer">
+                                                            <small>{{ appview.from+'-'+appview.to+' of '+appview.total }}</small>
+                                                            <div class="d-flex justify-content-center mt-1">
+                                                                <button class="btn btn-sm btn-falcon-default me-1" type="button" title="Previous" @click.prevent="changePage(appview.current_page - 1)" :disabled="appview.current_page === 1">
+                                                                    <span class="fas fa-chevron-left"></span>
+                                                                </button>
+                                                                <button class="btn btn-sm btn-falcon-default ms-1" type="button" title="Next" @click.prevent="changePage(appview.current_page + 1)" :disabled="appview.last_page === appview.current_page">
+                                                                    <span class="fas fa-chevron-right"></span>
+                                                                </button>
+                                                            </div>
+                                                        </div>
                                                     </div>
                                                     <div v-else-if="appDetails.ot">
                                                         <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
-                                                            <div class="d-flex align-items-center">
-                                                                <span class='icon-xl bx bxs-chevron-left cursor-pointer' @click="isNewRequest.ot = false"></span>
-                                                            </div>
-                                                            <div class="d-flex align-items-center">
-                                                                <span class="fw-bolder">Overtime</span>
-                                                            </div>
-                                                            <div class="d-flex align-items-center">
-                                                                <button class="btn btn-falcon-default btn-sm" type="button" @click="cancelApplication('ot')">
-                                                                    <span class="fas fa-trash" data-fa-transform="shrink-3"></span>
-                                                                    <span class="d-none d-sm-inline-block d-xl-none d-xxl-inline-block ms-1">Cancel</span>
-                                                                </button>
-                                                            </div>
+                                                            <button class="btn btn-falcon-default btn-sm" type="button" @click="isNewRequest.ot = false">
+                                                                <span class="fas fa-arrow-left"></span>
+                                                            </button>
+                                                            <button class="btn btn-falcon-default btn-sm" type="button" @click="cancelApplication('ot')">
+                                                                <span class="fas fa-trash" data-fa-transform="shrink-3"></span>
+                                                                <span class="d-none d-sm-inline-block d-xl-none d-xxl-inline-block ms-1">Cancel</span>
+                                                            </button>
                                                         </div>
                                                         <div class="p-3">
                                                             <div class="row">
@@ -911,17 +881,13 @@
                                                     </div>
                                                     <div v-else>
                                                         <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
-                                                            <div class="d-flex align-items-center">
-                                                                <span class='icon-xl bx bxs-chevron-left cursor-pointer' @click="isNewRequest.ot = false"></span>
-                                                            </div>
-                                                            <div class="d-flex align-items-center">
-                                                                <span class="fw-bolder">Overtime</span>
-                                                            </div>
-                                                            <div class="d-flex align-items-center">
-                                                                <button :class="`btn ${ isSubmitDisabled ? 'btn-secondary' : 'btn-warning' } btn-sm`" type="button" :disabled="isSubmitDisabled" @click="submitApplication()">
-                                                                    Submit
-                                                                </button>
-                                                            </div>
+                                                            <button class="btn btn-falcon-default btn-sm" type="button" @click="isNewRequest.ot = false">
+                                                                <span class="fas fa-arrow-left"></span>
+                                                            </button>
+                                                            <button :class="`btn ${ isSubmitDisabled ? 'btn-secondary' : 'btn-warning' } btn-sm`" type="button" :disabled="isSubmitDisabled" @click="submitApplication()">
+                                                                <span class="fas fa-external-link-alt"></span>
+                                                                <span class="ms-1">Submit</span>
+                                                            </button>
                                                         </div>
                                                         <div class="pt-3">
                                                             <div class="row">
@@ -981,13 +947,18 @@
                                                     </div>
                                                 </div>
                                                 <div v-if="currentTab === 'obt'">
-                                                    <div v-if="!isNewRequest.obt">                                                
-                                                        <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
-                                                            <div class="d-flex align-items-center">
-                                                                <span class="fw-bolder">Official Business Trip</span>
-                                                            </div>
-                                                            <div class="d-flex align-items-center">
-                                                                <p class="text-secondary fw-bolder mb-0">{{ period }}</p>
+                                                    <div v-if="!isNewRequest.obt">
+                                                        <div class="p-2 border-bottom d-flex align-items-center justify-content-between flex-wrap">
+                                                            <div class="d-flex align-items-center flex-wrap">
+                                                                <div class="search-box" style="width: 100% !important;">
+                                                                    <form class="position-relative" data-bs-toggle="search" data-bs-display="static">
+                                                                        <input class="form-control search-input fuzzy-search" type="search" placeholder="Search..." aria-label="Search" />
+                                                                        <span class="fas fa-search search-box-icon"></span>
+                                                                    </form>
+                                                                    <div class="btn-close-falcon-container position-absolute end-0 top-50 translate-middle shadow-none" data-bs-dismiss="search">
+                                                                        <button class="btn btn-link btn-close-falcon p-0" aria-label="Close"></button>
+                                                                    </div>
+                                                                </div>
                                                             </div>
                                                             <div class="d-flex align-items-center">
                                                                 <button class="btn btn-falcon-primary btn-sm" type="button" @click.prevent="addNewRequest('obt');">
@@ -995,32 +966,7 @@
                                                                 </button>
                                                             </div>
                                                         </div>
-                                                        <div class="p-2 border-bottom d-flex align-items-center justify-content-between flex-wrap">
-                                                            <div class="d-none d-md-flex align-items-center flex-wrap">
-                                                                <div class="search-box" style="width: 100% !important;">
-                                                                    <form class="position-relative" data-bs-toggle="search" data-bs-display="static"><input
-                                                                        class="form-control search-input fuzzy-search" type="search" placeholder="Search..."
-                                                                        aria-label="Search" />
-                                                                        <span class="fas fa-search search-box-icon"></span>
-                                                                    </form>
-                                                                    <div class="btn-close-falcon-container position-absolute end-0 top-50 translate-middle shadow-none"
-                                                                        data-bs-dismiss="search"><button class="btn btn-link btn-close-falcon p-0" aria-label="Close"></button>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                            <div class="d-flex">
-                                                                <div class="d-none d-md-block">
-                                                                    <small>{{ appview.from+'-'+appview.to+' of '+appview.total }}</small>
-                                                                    <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click.prevent="changePage(appview.current_page - 1)" :disabled="appview.current_page === 1">
-                                                                        <span class="fas fa-chevron-left"></span>
-                                                                    </button>
-                                                                    <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click.prevent="changePage(appview.current_page + 1)" :disabled="appview.last_page === appview.current_page">
-                                                                        <span class="fas fa-chevron-right"></span>
-                                                                    </button>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <simplebar class="app-list" style="max-height: calc(40vh); overflow: auto;">                                                    
+                                                        <simplebar class="app-list">
                                                             <div class="app-list-item border-bottom" v-for="(obt, index) in appview.data" :key="index" @click="showAppDetails(obt, 'obt')">
                                                                 <div class="app-list-actions">
                                                                     <i :class="`${obt.status == 1 ? 'text-success' : obt.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
@@ -1033,25 +979,31 @@
                                                                     <span class="date">{{ format(obt.date, "d MMM") }}</span>
                                                                 </a>
                                                             </div>
-                                                            <div v-if="appview.data?.length === 0" class="text-center py-3 border-bottom">
-                                                                <p class="mb-0">No application found.</p>
-                                                            </div>
                                                         </simplebar>
+                                                        <div v-if="appview.data?.length === 0" class="text-center py-7 border-bottom">
+                                                            <p class="mb-0">No application found.</p>
+                                                        </div>
+                                                        <div class="text-center app-list-footer">
+                                                            <small>{{ appview.from+'-'+appview.to+' of '+appview.total }}</small>
+                                                            <div class="d-flex justify-content-center mt-1">
+                                                                <button class="btn btn-sm btn-falcon-default me-1" type="button" title="Previous" @click.prevent="changePage(appview.current_page - 1)" :disabled="appview.current_page === 1">
+                                                                    <span class="fas fa-chevron-left"></span>
+                                                                </button>
+                                                                <button class="btn btn-sm btn-falcon-default ms-1" type="button" title="Next" @click.prevent="changePage(appview.current_page + 1)" :disabled="appview.last_page === appview.current_page">
+                                                                    <span class="fas fa-chevron-right"></span>
+                                                                </button>
+                                                            </div>
+                                                        </div>
                                                     </div>
                                                     <div v-else-if="appDetails.obt">
                                                         <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
-                                                            <div class="d-flex align-items-center">
-                                                                <span class='icon-xl bx bxs-chevron-left cursor-pointer' @click="isNewRequest.obt = false"></span>
-                                                            </div>
-                                                            <div class="d-flex align-items-center">
-                                                                <span class="fw-bolder">Official Business Trip</span>
-                                                            </div>
-                                                            <div class="d-flex align-items-center">
-                                                                <button class="btn btn-falcon-default btn-sm" type="button" @click="cancelApplication('obt')">
-                                                                    <span class="fas fa-trash" data-fa-transform="shrink-3"></span>
-                                                                    <span class="d-none d-sm-inline-block d-xl-none d-xxl-inline-block ms-1">Cancel</span>
-                                                                </button>
-                                                            </div>
+                                                            <button class="btn btn-falcon-default btn-sm" type="button" @click="isNewRequest.obt = false">
+                                                                <span class="fas fa-arrow-left"></span>
+                                                            </button>
+                                                            <button class="btn btn-falcon-default btn-sm" type="button" @click="cancelApplication('obt')">
+                                                                <span class="fas fa-trash" data-fa-transform="shrink-3"></span>
+                                                                <span class="d-none d-sm-inline-block d-xl-none d-xxl-inline-block ms-1">Cancel</span>
+                                                            </button>
                                                         </div>
                                                         <div class="p-3">                                                    
                                                             <div class="row">
@@ -1102,17 +1054,13 @@
                                                     </div>
                                                     <div v-else>
                                                         <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
-                                                            <div class="d-flex align-items-center">
-                                                                <span class='icon-xl bx bxs-chevron-left cursor-pointer' @click="isNewRequest.obt = false"></span>
-                                                            </div>
-                                                            <div class="d-flex align-items-center">
-                                                                <span class="fw-bolder">Official Business Trip</span>
-                                                            </div>
-                                                            <div class="d-flex align-items-center">
-                                                                <button :class="`btn ${ isSubmitDisabled ? 'btn-secondary' : 'btn-warning' } btn-sm`" type="button" :disabled="isSubmitDisabled" @click="submitApplication()">
-                                                                    Submit
-                                                                </button>
-                                                            </div>
+                                                            <button class="btn btn-falcon-default btn-sm" type="button" @click="isNewRequest.obt = false">
+                                                                <span class="fas fa-arrow-left"></span>
+                                                            </button>
+                                                            <button :class="`btn ${ isSubmitDisabled ? 'btn-secondary' : 'btn-warning' } btn-sm`" type="button" :disabled="isSubmitDisabled" @click="submitApplication()">
+                                                                <span class="fas fa-external-link-alt"></span>
+                                                                <span class="ms-1">Submit</span>
+                                                            </button>
                                                         </div>
                                                         <div class="pt-3">
                                                             <div class="row">
@@ -1192,13 +1140,18 @@
                                                     </div>
                                                 </div>
                                                 <div v-if="currentTab === 'leave'">
-                                                    <div v-if="!isNewRequest.leave">                                                
-                                                        <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
-                                                            <div class="d-flex align-items-center">
-                                                                <span class="fw-bolder">Leaves</span>
-                                                            </div>
-                                                            <div class="d-flex align-items-center">
-                                                                <p class="text-secondary fw-bolder mb-0">{{ period }}</p>
+                                                    <div v-if="!isNewRequest.leave">
+                                                        <div class="p-2 border-bottom d-flex align-items-center justify-content-between flex-wrap">
+                                                            <div class="d-flex align-items-center flex-wrap">
+                                                                <div class="search-box" style="width: 100% !important;">
+                                                                    <form class="position-relative" data-bs-toggle="search" data-bs-display="static">
+                                                                        <input class="form-control search-input fuzzy-search" type="search" placeholder="Search..." aria-label="Search" />
+                                                                        <span class="fas fa-search search-box-icon"></span>
+                                                                    </form>
+                                                                    <div class="btn-close-falcon-container position-absolute end-0 top-50 translate-middle shadow-none" data-bs-dismiss="search">
+                                                                        <button class="btn btn-link btn-close-falcon p-0" aria-label="Close"></button>
+                                                                    </div>
+                                                                </div>
                                                             </div>
                                                             <div class="d-flex align-items-center">
                                                                 <button class="btn btn-falcon-primary btn-sm" type="button" @click.prevent="addNewRequest('leave');">
@@ -1206,32 +1159,7 @@
                                                                 </button>
                                                             </div>
                                                         </div>
-                                                        <div class="p-2 border-bottom d-flex align-items-center justify-content-between flex-wrap">
-                                                            <div class="d-none d-md-flex align-items-center flex-wrap">
-                                                                <div class="search-box" style="width: 100% !important;">
-                                                                    <form class="position-relative" data-bs-toggle="search" data-bs-display="static"><input
-                                                                        class="form-control search-input fuzzy-search" type="search" placeholder="Search..."
-                                                                        aria-label="Search" />
-                                                                        <span class="fas fa-search search-box-icon"></span>
-                                                                    </form>
-                                                                    <div class="btn-close-falcon-container position-absolute end-0 top-50 translate-middle shadow-none"
-                                                                        data-bs-dismiss="search"><button class="btn btn-link btn-close-falcon p-0" aria-label="Close"></button>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                            <div class="d-flex">
-                                                                <div class="d-none d-md-block">
-                                                                    <small>{{ appview.from+'-'+appview.to+' of '+appview.total }}</small>
-                                                                    <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click.prevent="changePage(appview.current_page - 1)" :disabled="appview.current_page === 1">
-                                                                        <span class="fas fa-chevron-left"></span>
-                                                                    </button>
-                                                                    <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click.prevent="changePage(appview.current_page + 1)" :disabled="appview.last_page === appview.current_page">
-                                                                        <span class="fas fa-chevron-right"></span>
-                                                                    </button>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <simplebar class="app-list" style="max-height: calc(40vh); overflow: auto;">
+                                                        <simplebar class="app-list">
                                                             <div class="app-list-item border-bottom" v-for="(leave, index) in appview.data" :key="index" @click="showAppDetails(leave, 'leave')">
                                                                 <div class="app-list-actions">
                                                                     <i :class="`${leave.status == 1 ? 'text-success' : leave.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
@@ -1244,25 +1172,32 @@
                                                                     <span class="date">{{ format(leave.date, "d MMM") }}</span>
                                                                 </a>
                                                             </div>
-                                                            <div v-if="appview.data?.length === 0" class="text-center py-3 border-bottom">
-                                                                <p class="mb-0">No application found.</p>
-                                                            </div>
                                                         </simplebar>
+                                                        <div v-if="appview.data?.length === 0" class="text-center py-7 border-bottom">
+                                                            <p class="mb-0">No application found.</p>
+                                                        </div>
+                                                        <div class="text-center app-list-footer">
+                                                            <small>{{ appview.from+'-'+appview.to+' of '+appview.total }}</small>
+                                                            <div class="d-flex justify-content-center mt-1">
+                                                                <button class="btn btn-sm btn-falcon-default me-1" type="button" title="Previous" @click.prevent="changePage(appview.current_page - 1)" :disabled="appview.current_page === 1">
+                                                                    <span class="fas fa-chevron-left"></span>
+                                                                </button>
+                                                                <button class="btn btn-sm btn-falcon-default ms-1" type="button" title="Next" @click.prevent="changePage(appview.current_page + 1)" :disabled="appview.last_page === appview.current_page">
+                                                                    <span class="fas fa-chevron-right"></span>
+                                                                </button>
+                                                            </div>
+                                                        </div>
                                                     </div>
                                                     <div v-else-if="appDetails.leave">
                                                         <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
-                                                            <div class="d-flex align-items-center">
-                                                                <span class='icon-xl bx bxs-chevron-left cursor-pointer' @click="isNewRequest.leave = false"></span>
-                                                            </div>
-                                                            <div class="d-flex align-items-center">
-                                                                <span class="fw-bolder">{{ eventDetails.type }}</span>
-                                                            </div>
-                                                            <div class="d-flex align-items-center">
-                                                                <button class="btn btn-falcon-default btn-sm" type="button" @click="cancelApplication('leave')">
-                                                                    <span class="fas fa-trash" data-fa-transform="shrink-3"></span>
-                                                                    <span class="d-none d-sm-inline-block d-xl-none d-xxl-inline-block ms-1">Cancel</span>
-                                                                </button>
-                                                            </div>
+                                                            <button class="btn btn-falcon-default btn-sm" type="button" @click="isNewRequest.leave = false">
+                                                                <span class="fas fa-arrow-left"></span>
+                                                            </button>
+                                                            <span class="fw-bolder">{{ eventDetails.type }}</span>
+                                                            <button class="btn btn-falcon-default btn-sm" type="button" @click="cancelApplication('leave')">
+                                                                <span class="fas fa-trash" data-fa-transform="shrink-3"></span>
+                                                                <span class="d-none d-sm-inline-block d-xl-none d-xxl-inline-block ms-1">Cancel</span>
+                                                            </button>
                                                         </div>
                                                         <div class="p-3">                                                    
                                                             <div class="row">
@@ -1324,38 +1259,23 @@
                                                         </div>
                                                     </div>
                                                     <div v-else-if="availableLeaves">
-                                                        <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
-                                                            <div class="d-flex align-items-center">
-                                                                <span class='icon-xl bx bxs-chevron-left cursor-pointer' @click="isNewRequest.leave = false"></span>
-                                                            </div>
-                                                            <div class="d-flex align-items-center">
+                                                        <div class="row p-2 border-bottom fs-16px">
+                                                            <div class="col-md-4">
+                                                                <button class="btn btn-falcon-default btn-sm" type="button" @click="isNewRequest.leave = false">
+                                                                    <span class="fas fa-arrow-left"></span>
+                                                                </button>
+                                                            </div>                                                            
+                                                            <div class="col-md-4 d-flex align-items-center justify-content-center">
                                                                 <span class="fw-bolder">Select Leave</span>
                                                             </div>
-                                                            <div></div>
-                                                        </div>
-                                                        <div class="p-2 border-bottom d-flex align-items-center justify-content-between flex-wrap">
-                                                            <div class="d-none d-md-flex align-items-center flex-wrap">
-                                                                <div class="search-box" style="width: 100% !important;">
-                                                                    <form class="position-relative" data-bs-toggle="search" data-bs-display="static"><input
-                                                                        class="form-control search-input fuzzy-search" type="search" placeholder="Search..."
-                                                                        aria-label="Search" />
-                                                                        <span class="fas fa-search search-box-icon"></span>
-                                                                    </form>
-                                                                    <div class="btn-close-falcon-container position-absolute end-0 top-50 translate-middle shadow-none"
-                                                                        data-bs-dismiss="search"><button class="btn btn-link btn-close-falcon p-0" aria-label="Close"></button>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                            <div class="d-flex">
-                                                                <div class="d-none d-md-block">
-                                                                    <small>{{ appleaves.pagination?.from+'-'+appleaves.pagination?.to+' of '+appleaves.pagination?.total }}</small>
-                                                                    <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click.prevent="changePage(appleaves.pagination?.current_page - 1)" :disabled="appleaves.pagination?.current_page === 1">
-                                                                        <span class="fas fa-chevron-left"></span>
-                                                                    </button>
-                                                                    <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click.prevent="changePage(appleaves.pagination?.current_page + 1)" :disabled="appleaves.pagination?.last_page === appleaves.pagination?.current_page">
-                                                                        <span class="fas fa-chevron-right"></span>
-                                                                    </button>
-                                                                </div>
+                                                            <div class="col-md-4 text-end">
+                                                                <small>{{ appleaves.pagination?.from+'-'+appleaves.pagination?.to+' of '+appleaves.pagination?.total }}</small>
+                                                                <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click.prevent="changePage(appleaves.pagination?.current_page - 1)" :disabled="appleaves.pagination?.current_page === 1">
+                                                                    <span class="fas fa-chevron-left"></span>
+                                                                </button>
+                                                                <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click.prevent="changePage(appleaves.pagination?.current_page + 1)" :disabled="appleaves.pagination?.last_page === appleaves.pagination?.current_page">
+                                                                    <span class="fas fa-chevron-right"></span>
+                                                                </button>
                                                             </div>
                                                         </div>
                                                         <simplebar class="app-list" style="max-height: calc(40vh); overflow: auto;">
@@ -1365,22 +1285,25 @@
                                                                         <span class="from text-1000">{{ leave.leavetype }}</span>
                                                                         <p class="msg">Pending: {{ leave.pending }} Used: {{ leave.used }}</p>
                                                                     </div>
-                                                                    <span class="badge bg-secondary fw-bolder ms-auto">{{ leave.balance }}</span>
+                                                                    <span class="badge rounded-pill badge-subtle-info fw-bolder ms-auto">{{ leave.balance }}</span>
                                                                 </a>
                                                             </div>
                                                         </simplebar>
                                                     </div>
                                                     <div v-else>
-                                                        <div class="d-flex align-items-center justify-content-between p-3 border-bottom fs-16px">
-                                                            <div class="d-flex align-items-center">
-                                                                <span class='icon-xl bx bxs-chevron-left cursor-pointer' @click="availableLeaves = true"></span>
+                                                        <div class="row p-2 border-bottom fs-16px">
+                                                            <div class="col-md-4">
+                                                                <button class="btn btn-falcon-default btn-sm" type="button" @click="availableLeaves = true">
+                                                                    <span class="fas fa-arrow-left"></span>
+                                                                </button>
                                                             </div>
-                                                            <div class="d-flex align-items-center">
+                                                            <div class="col-md-4 d-flex align-items-center justify-content-center">
                                                                 <span class="fw-bolder">{{ leaveinfo.title }}</span>
                                                             </div>
-                                                            <div class="d-flex align-items-center">
+                                                            <div class="col-md-4 text-end">
                                                                 <button :class="`btn ${ isSubmitDisabled ? 'btn-secondary' : 'btn-warning' } btn-sm`" type="button" :disabled="isSubmitDisabled" @click="submitApplication()">
-                                                                    Submit
+                                                                    <span class="fas fa-external-link-alt"></span>
+                                                                    <span class="ms-1">Submit</span>
                                                                 </button>
                                                             </div>
                                                         </div>
@@ -1499,11 +1422,13 @@ const updateTitle = () => {
 };
 
 const currentTab = ref('cs');
+const currentText = ref('Change Shift');
 const tabCollapse = ref('hide');
 const tabCollapseRef = ref(null);
 
-const changeTab = (tab) => {
+const changeTab = (tab, text) => {
     currentTab.value = tab;
+    currentText.value = text;
     viewApplication(eventsInfo.value);
     tabCollapse.value = 'hide';
     document.removeEventListener('click', handleClickOutside);
@@ -1623,6 +1548,9 @@ const calendarOptions = ref({
         }
     },
     select(info){
+        currentTab.value = 'cs';
+        currentText.value = 'Change Shift';
+
         if(cutoff_period.value.period_start > info.startStr && cutoff_period.value.status === 0){
             toast.add({ 
                 severity: 'warn', 
@@ -1764,23 +1692,27 @@ const viewApplication = (info, page = 1, event) => {
             if(info.extendedProps.type === 'cs'){
                 eventDetails.value['old_shift'] = app_details.oldshift_str;
                 eventDetails.value['new_shift'] = app_details.newshift_str;
+                currentText.value = 'Change Shift';
             }
             
             if(info.extendedProps.type === 'aa'){     
                 eventDetails.value['timein'] = app_details.stime;
                 eventDetails.value['timeout'] = app_details.etime;
                 eventDetails.value['hrs'] = app_details.hrs;
+                currentText.value = 'Mised Logs';
             }   
 
             if(info.extendedProps.type === 'ot'){    
                 eventDetails.value['stime'] = app_details.stime;
                 eventDetails.value['etime'] = app_details.etime;
                 eventDetails.value['planhrs'] = app_details.planhrs;
+                currentText.value = 'Overtime';
             }
 
             if(info.extendedProps.type === 'obt'){    
                 eventDetails.value['obt_type'] = app_details.obt_type;
                 eventDetails.value['hrs'] = app_details.hrs;
+                currentText.value = 'Official Business Trip';
             }
 
             if(info.extendedProps.type === 'leave'){    
@@ -1789,6 +1721,7 @@ const viewApplication = (info, page = 1, event) => {
                 eventDetails.value['etime'] = app_details.etime;
                 eventDetails.value['hrs'] = app_details.hrs;
                 eventDetails.value['type'] = app_details.type;
+                currentText.value = 'Leave Application';
             }
         }
 
@@ -1866,6 +1799,7 @@ const addNewRequest = (type) => {
                 });
             }else{
                 isNewRequest.value[type] = true;
+                appDetails.value[type] = false;
             }
         });
     }
