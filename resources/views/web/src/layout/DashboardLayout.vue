@@ -1,5 +1,5 @@
 <template>
-    <!-- <loader-component :show="isLoader"></loader-component> -->
+    <loader-component :show="isLoader"></loader-component>
     <main class="main" id="top">
         <div class="container-fluid" data-layout="container">
             <component :is="access" />
@@ -16,7 +16,7 @@
 <script setup>
 import { ref, computed, onMounted, inject } from "vue"
 import store from '@/app/store'
-// import LoaderComponent from '@/src/components/custom/LoaderComponent.vue';
+import LoaderComponent from '@/src/components/custom/LoaderComponent.vue';
 import EmpSidebar from '@/src/pages/employee/Sidebar.vue';
 // import HRSidebar from '@/src/pages/hr/Sidebar.vue';
 // import AdminSidebar from '@/src/pages/admin/Sidebar.vue';

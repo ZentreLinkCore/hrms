@@ -19,7 +19,7 @@ export default {
 
 <style lang="scss">
   .loader.simple-loader {
-    background-color: var(--bs-body-bg);
+    background-color: var(--falcon-quaternary-bg);
     height: 100%;
     width: 100%;
     position: fixed;
