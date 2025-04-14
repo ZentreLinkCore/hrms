@@ -1,105 +1,8 @@
 <style lang="scss">
 @use '/public/assets/scss/employee/tkapp.scss';
 .app-loader {
-    top: 17vh !important;
-    right: 0;
-    width: 74% !important;
+    top: 18vh !important;
 }
-
-.chat-contact::after { 
-    width: 100%;
-}
-
-.chat-contact:hover::after, .chat-contact:focus::after {
-    background-color: rgba(121, 135, 161, 0.2);
-}
-
-.chat-contact.active::after {
-    background-color: rgba(121, 135, 161, 0.2);
-}
-
-.chat-contact.active:not(:first-child), .chat-contact.active + .chat-contact {
-    border: none;
-}
-
-.app-sidebar {
-    position: absolute;
-    height: 100%;
-    z-index: 11;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    -webkit-transition: all 0.5s ease;
-    transition: all 0.5s ease;
-    overflow: hidden;
-
-    .app-sidebar-list {
-        height: calc(100% - 2rem);
-        background-color: var(--falcon-emphasis-bg);
-        border-right: 1px solid var(--falcon-border-color);
-        width: 100%;
-    }
-
-    @media (min-width: 576px) {
-        .app-sidebar-list {
-            height: 100%;
-        }
-    }
-}
-
-
-@media (min-width: 992px) {
-    .app-sidebar {
-        -webkit-box-flex: 0;
-        -ms-flex: 0 0 17.5rem;
-        flex: 0 0 17.5rem;
-        max-width: 14rem;
-        height: auto;
-    }
-}
-
-@media (min-width: 768px) {
-  .app-sidebar {
-    position: relative;
-    height: auto;
-    top: 0;
-    left: 0 !important;
-    width: 4.063rem;
-    -webkit-transition: none;
-    transition: none;
-  }
-}
-
-.app-sidebar.show {
-    left: 0;
-}
-
-.card-chat {
-    height: 100%;
-}
-
-.app-notfound {
-    padding-top: 8.5rem !important;
-    padding-bottom: 8.5rem !important;
-}
-
-.app-tab-content {
-    min-height: 20rem;
-    height: auto;
-}
-
-.app-list {
-    max-height: 11.5rem;
-}
-
-.app-list-footer {
-    position: absolute;
-    bottom: 0;
-    right: 0;
-    margin-bottom: 1rem;
-    width: 100%;
-}
-
 </style>
 <template>
     <div class="page-content">
@@ -381,9 +284,9 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="tab-content card-chat-content">
-                                    <div class="tab-pane card-chat-pane active" id="chat-0" role="tabpanel" aria-labelledby="chat-link-0" style="height: 100%;">
-                                        <div class="chat-content-header">
+                                <div class="tab-content card-app-content">
+                                    <div class="tab-pane card-app-pane active" id="chat-0" role="tabpanel" aria-labelledby="chat-link-0" style="height: 100%;">
+                                        <div class="card-app-content-header">
                                             <div class="row flex-between-center">
                                                 <div class="col-6 col-sm-8 d-flex align-items-center"><a class="pe-3 text-700 d-md-none contacts-list-show" type="button" @click="openTabCollapse">
                                                     <div class="fas fa-chevron-left"></div>
@@ -395,11 +298,12 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="chat-content-body">
+                                        <div class="app-content-body">
+                                            <Loading :isVisible="isLoading" v-if="isLoadingFormSetup == 'app'" :class="`app-loader ${!isNewRequest[currentTab] ? 'h-50' : ''}`" />
                                             <div class="fs-9 tab-content app-tab-content p-3 pt-0">
                                                 <div v-if="currentTab === 'cs'">
                                                     <div v-if="!isNewRequest.cs">
-                                                        <div class="p-2 border-bottom d-flex align-items-center justify-content-between flex-wrap">
+                                                        <div class="p-2 border-bottom d-flex align-items-center justify-content-between flex-wrap app-content-header">
                                                             <div class="d-flex align-items-center flex-wrap">
                                                                 <div class="search-box" style="width: 100% !important;">
                                                                     <form class="position-relative" data-bs-toggle="search" data-bs-display="static"><input
@@ -418,7 +322,7 @@
                                                                 </button>
                                                             </div>
                                                         </div>
-                                                        <simplebar class="app-list">
+                                                        <div class="app-list">
                                                             <div class="app-list-item border-bottom" v-for="(cs, index) in appview.data" :key="index" @click="showAppDetails(cs, 'cs')">
                                                                 <div class="app-list-actions">
                                                                     <i :class="`${cs.status == 1 ? 'text-success' : cs.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
@@ -431,7 +335,7 @@
                                                                     <span class="date">{{ format(cs.date, "d MMM") }}</span>
                                                                 </a>
                                                             </div>
-                                                        </simplebar>
+                                                        </div>
                                                         <div v-if="appview.data?.length === 0" class="text-center py-7 border-bottom">
                                                             <p class="mb-0">No application found.</p>
                                                         </div>
@@ -592,7 +496,7 @@
                                                                 </button>
                                                             </div>
                                                         </div>
-                                                        <simplebar class="app-list">
+                                                        <div class="app-list">
                                                             <div class="app-list-item border-bottom" v-for="(aa, index) in appview.data" :key="index" @click="showAppDetails(aa, 'aa')">
                                                                 <div class="app-list-actions">
                                                                     <i :class="`${aa.status == 1 ? 'text-success' : aa.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
@@ -605,7 +509,7 @@
                                                                     <span class="date">{{ format(aa.date, "d MMM") }}</span>
                                                                 </a>
                                                             </div>
-                                                        </simplebar>
+                                                        </div>
                                                         <div v-if="appview.data?.length === 0" class="text-center py-7 border-bottom">
                                                             <p class="mb-0">No application found.</p>
                                                         </div>
@@ -787,7 +691,7 @@
                                                                 </button>
                                                             </div>
                                                         </div>
-                                                        <simplebar class="app-list">
+                                                        <div class="app-list">
                                                             <div class="app-list-item border-bottom" v-for="(ot, index) in appview.data" :key="index" @click="showAppDetails(ot, 'ot')">
                                                                 <div class="app-list-actions">
                                                                     <i :class="`${ot.status == 1 ? 'text-success' : ot.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
@@ -800,7 +704,7 @@
                                                                     <span class="date">{{ format(ot.date, "d MMM") }}</span>
                                                                 </a>
                                                             </div>
-                                                        </simplebar>
+                                                        </div>
                                                         <div v-if="appview.data?.length === 0" class="text-center py-7 border-bottom">
                                                             <p class="mb-0">No application found.</p>
                                                         </div>
@@ -966,7 +870,7 @@
                                                                 </button>
                                                             </div>
                                                         </div>
-                                                        <simplebar class="app-list">
+                                                        <div class="app-list">
                                                             <div class="app-list-item border-bottom" v-for="(obt, index) in appview.data" :key="index" @click="showAppDetails(obt, 'obt')">
                                                                 <div class="app-list-actions">
                                                                     <i :class="`${obt.status == 1 ? 'text-success' : obt.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
@@ -979,7 +883,7 @@
                                                                     <span class="date">{{ format(obt.date, "d MMM") }}</span>
                                                                 </a>
                                                             </div>
-                                                        </simplebar>
+                                                        </div>
                                                         <div v-if="appview.data?.length === 0" class="text-center py-7 border-bottom">
                                                             <p class="mb-0">No application found.</p>
                                                         </div>
@@ -1159,7 +1063,7 @@
                                                                 </button>
                                                             </div>
                                                         </div>
-                                                        <simplebar class="app-list">
+                                                        <div class="app-list">
                                                             <div class="app-list-item border-bottom" v-for="(leave, index) in appview.data" :key="index" @click="showAppDetails(leave, 'leave')">
                                                                 <div class="app-list-actions">
                                                                     <i :class="`${leave.status == 1 ? 'text-success' : leave.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
@@ -1172,7 +1076,7 @@
                                                                     <span class="date">{{ format(leave.date, "d MMM") }}</span>
                                                                 </a>
                                                             </div>
-                                                        </simplebar>
+                                                        </div>
                                                         <div v-if="appview.data?.length === 0" class="text-center py-7 border-bottom">
                                                             <p class="mb-0">No application found.</p>
                                                         </div>
@@ -1699,7 +1603,7 @@ const viewApplication = (info, page = 1, event) => {
                 eventDetails.value['timein'] = app_details.stime;
                 eventDetails.value['timeout'] = app_details.etime;
                 eventDetails.value['hrs'] = app_details.hrs;
-                currentText.value = 'Mised Logs';
+                currentText.value = 'Missed Logs';
             }   
 
             if(info.extendedProps.type === 'ot'){    

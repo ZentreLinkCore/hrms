@@ -1,5 +1,5 @@
 <template>
-  <nav class="navbar navbar-light navbar-glass navbar-top navbar-expand navbar-card" v-if="isNav == 'vertical'">
+  <nav class="navbar navbar-light navbar-glass navbar-top navbar-expand" v-if="isNav == 'vertical'">
     <div class="d-flex align-items-center">
       <button 
         class="btn navbar-toggler-humburger-icon navbar-toggler me-1" 

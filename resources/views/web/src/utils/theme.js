@@ -13,6 +13,5 @@ export const setTheme = (theme) => {
 };
 
 export const setSidebarStyle = (style) => {
-    document.querySelector('.navbar').classList.add('navbar-'+style);
     localStorage.setItem('sidebar-style', style);
 };

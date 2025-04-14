@@ -119,28 +119,41 @@ const setCustomizeStyle = (value, type) => {
 
     if(type == 'sidebarStyle') {
         const storedSidebarStyle = getStoredSidebarStyle();
-        document.querySelector('.navbar').classList.remove('navbar-'+storedSidebarStyle);
+
+        const sidebar = document.querySelector('.navbar-vertical');
+        const topbar = document.querySelector('.navbar-top');
+
+        if (sidebar) {
+            sidebar.classList.remove('navbar-' + storedSidebarStyle);
+            sidebar.classList.add('navbar-' + value);
+        }
+
+        if (topbar) {
+            topbar.classList.remove('navbar-' + storedSidebarStyle);
+            topbar.classList.add('navbar-' + value);
+        }
 
         change.value.sidebarStyle = value;
-        setSidebarStyle(change.value.sidebarStyle);
+        setSidebarStyle(value);
     }
 };
 
 onMounted(() => {
-    // const isContainer = localStorage.getItem('isContainer') === 'true';
-    const isNavPosition = localStorage.getItem('isNavPosition') || 'vertical';
-    const isSidebarStyle = getStoredSidebarStyle() || 'trasparent';
-    
-    // toggleContainerClass(isContainer);
+  const isNavPosition = localStorage.getItem('isNavPosition') || 'vertical';
+  const isSidebarStyle = getStoredSidebarStyle() || 'transparent';
 
-    // change.value.fluid = isContainer;
-    change.value.navigation = isNavPosition;
-    change.value.sidebarStyle = isSidebarStyle;
+  change.value.navigation = isNavPosition;
+  change.value.sidebarStyle = isSidebarStyle;
 
-    if(isSidebarStyle){
-        document.querySelector('.navbar').classList.add('navbar-'+isSidebarStyle);
-    } else {
-        document.querySelector('.navbar').classList.add('navbar-transparent');
-    }
+  const sidebar = document.querySelector('.navbar-vertical');
+  const topbar = document.querySelector('.navbar-top');
+
+  if (sidebar) {
+    sidebar.classList.add('navbar-' + isSidebarStyle);
+  }
+
+  if (topbar) {
+    topbar.classList.add('navbar-' + isSidebarStyle);
+  }
 });
 </script>

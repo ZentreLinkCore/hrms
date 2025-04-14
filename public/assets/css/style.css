@@ -305,7 +305,7 @@
   --falcon-navbar-vertical-inverted-hr-color: rgba(255, 255, 255, 0.08);
   --falcon-navbar-vertical-inverted-scrollbar-color: #b6c1d2;
   --falcon-navbar-vertical-inverted-label-color: #5e6e82;
-  --falcon-navbar-vertical-vibrant-bg-image: linear-gradient(-45deg, rgba(0, 160, 255, 0.86), #0048a2), url(../img/generic/bg-navbar.png);
+  --falcon-navbar-vertical-vibrant-bg-image: linear-gradient(-45deg, rgba(0, 160, 255, 0.86), #0048a2), url(/public/assets/images/generic/bg-navbar.png);
   --falcon-navbar-vertical-vibrant-link-color: rgba(255, 255, 255, 0.75);
   --falcon-navbar-vertical-vibrant-link-hover-color: #fff;
   --falcon-navbar-vertical-vibrant-link-active-color: #fff;
@@ -3289,7 +3289,10 @@ svg.icon-xxl {
     border-bottom: none !important;
   }
   
-  .navbar-vertical.navbar-card, .navbar-vertical.navbar-vibrant, .navbar-vertical.navbar-inverted {
+  .navbar-vertical.navbar-card, 
+  .navbar-vertical.navbar-transparent, 
+  .navbar-vertical.navbar-vibrant, 
+  .navbar-vertical.navbar-inverted {
     padding-left: 2rem !important;
     padding-right: 0 !important;
   }
@@ -5816,6 +5819,11 @@ fieldset:disabled .tox .tox-dialog__footer .tox-button--secondary,
   -webkit-transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out;
   transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out;
 }
+
+.navbar.navbar-inverted .nav-link {
+  color: var(--falcon-navbar-vertical-inverted-link-color);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .nav-link {
     -webkit-transition: none;
@@ -5990,9 +5998,16 @@ fieldset:disabled .tox .tox-dialog__footer .tox-button--secondary,
 }
 
 .navbar-top-header {
-  background-color: var(--falcon-navbar-vertical-card-bg-color);
   height: var(--falcon-top-nav-height);
   border-bottom: 1px solid var(--falcon-border-color);
+}
+
+.navbar-card .navbar-top-header, .navbar-vibrant .navbar-top-header {
+  background-color: var(--falcon-navbar-vertical-card-bg-color);
+}
+
+.navbar-inverted .navbar-top-header {
+  background-color: var(--falcon-navbar-vertical-inverted-bg-color);
 }
 
 .navbar-brand {
@@ -26423,7 +26438,10 @@ h5, .h5 {
 .navbar-vertical .navbar-nav .nav .nav .nav .nav .nav-item .nav-link {
   padding-left: 5.625rem;
 }
-.navbar-vertical.navbar-card, .navbar-vertical.navbar-vibrant, .navbar-vertical.navbar-inverted {
+.navbar-vertical.navbar-card, 
+.navbar-vertical.navbar-transparent, 
+.navbar-vertical.navbar-vibrant, 
+.navbar-vertical.navbar-inverted {
   padding-left: 1rem;
   padding-right: 1rem;
 }
@@ -26531,6 +26549,41 @@ h5, .h5 {
 .navbar-vertical.navbar-card .settings .card {
   border: 1px solid var(--falcon-border-color);
 }
+/* .navbar-vertical.navbar-transparent .navbar-collapse {
+  background-color: transparent;
+  -webkit-box-shadow: 0 7px 14px 0 rgba(65, 69, 88, 0.1), 0 3px 6px 0 rgba(0, 0, 0, 0.07) !important;
+  box-shadow: 0 7px 14px 0 rgba(65, 69, 88, 0.1), 0 3px 6px 0 rgba(0, 0, 0, 0.07) !important;
+}
+.navbar-vertical.navbar-transparent .navbar-nav .nav-item .navbar-vertical-label-wrapper {
+  min-height: 1.125rem;
+}
+.navbar-vertical.navbar-transparent .navbar-nav .nav-item .navbar-vertical-label {
+  color: var(--falcon-navbar-vertical-card-label-color);
+}
+.navbar-vertical.navbar-transparent .navbar-nav .nav-item .nav-link {
+  color: var(--falcon-navbar-vertical-card-link-color);
+}
+.navbar-vertical.navbar-transparent .navbar-nav .nav-item .nav-link.dropdown-indicator:after {
+  border-color: var(--falcon-navbar-vertical-card-link-color);
+}
+.navbar-vertical.navbar-transparent .navbar-nav .nav-item .nav-link:hover, .navbar-vertical.navbar-transparent .navbar-nav .nav-item .nav-link:focus {
+  color: var(--falcon-navbar-vertical-card-link-hover-color);
+}
+.navbar-vertical.navbar-transparent .navbar-nav .nav-item .nav-link:hover.dropdown-indicator:after, .navbar-vertical.navbar-transparent .navbar-nav .nav-item .nav-link:focus.dropdown-indicator:after {
+  border-color: var(--falcon-navbar-vertical-card-link-hover-color);
+}
+.navbar-vertical.navbar-transparent .navbar-nav .nav-item .nav-link.active {
+  color: var(--falcon-navbar-vertical-card-link-active-color);
+}
+.navbar-vertical.navbar-transparent .navbar-nav .nav-item .nav-link.nav-link-disable {
+  color: var(--falcon-navbar-vertical-card-link-disable-color) !important;
+}
+.navbar-vertical.navbar-transparent .navbar-vertical-divider {
+  color: var(--falcon-navbar-vertical-card-hr-color);
+}
+.navbar-vertical.navbar-transparent .settings .card {
+  border: 1px solid var(--falcon-border-color);
+} */
 .navbar-vertical.navbar-vibrant .navbar-collapse {
   background-image: var(--falcon-navbar-vertical-vibrant-bg-image);
   background-position: center;
@@ -26588,6 +26641,13 @@ h5, .h5 {
 .windows.firefox .navbar-vertical.navbar-card .scrollbar, .windows.firefox .navbar-vertical.navbar-card .dt-container .dt-scroll .dt-scroll-body, .dt-container .dt-scroll .windows.firefox .navbar-vertical.navbar-card .dt-scroll-body {
   scrollbar-color: var(--falcon-navbar-vertical-card-scrollbar-color) transparent;
 }
+
+/* .windows.chrome .navbar-vertical.navbar-transparent .scrollbar::-webkit-scrollbar-thumb, .windows.chrome .navbar-vertical.navbar-transparent .dt-container .dt-scroll .dt-scroll-body::-webkit-scrollbar-thumb, .dt-container .dt-scroll .windows.chrome .navbar-vertical.navbar-transparent .dt-scroll-body::-webkit-scrollbar-thumb {
+  background-color: var(--falcon-navbar-vertical-card-scrollbar-color);
+}
+.windows.firefox .navbar-vertical.navbar-transparent .scrollbar, .windows.firefox .navbar-vertical.navbar-transparent .dt-container .dt-scroll .dt-scroll-body, .dt-container .dt-scroll .windows.firefox .navbar-vertical.navbar-transparent .dt-scroll-body {
+  scrollbar-color: var(--falcon-navbar-vertical-card-scrollbar-color) transparent;
+} */
 
 .windows.chrome .navbar-vertical.navbar-vibrant .scrollbar::-webkit-scrollbar-thumb, .windows.chrome .navbar-vertical.navbar-vibrant .dt-container .dt-scroll .dt-scroll-body::-webkit-scrollbar-thumb, .dt-container .dt-scroll .windows.chrome .navbar-vertical.navbar-vibrant .dt-scroll-body::-webkit-scrollbar-thumb {
   background-color: var(--falcon-navbar-vertical-vibrant-scrollbar-color);
@@ -26656,24 +26716,40 @@ h5, .h5 {
     display: -ms-flexbox;
     display: flex;
   }
-  .navbar-vertical.navbar-expand-xxl.navbar-card, .navbar-vertical.navbar-expand-xxl.navbar-vibrant, .navbar-vertical.navbar-expand-xxl.navbar-inverted {
+  .navbar-vertical.navbar-expand-xxl.navbar-card, 
+  .navbar-vertical.navbar-expand-xxl.navbar-transparent, 
+  .navbar-vertical.navbar-expand-xxl.navbar-vibrant, 
+  .navbar-vertical.navbar-expand-xxl.navbar-inverted {
     padding: 0;
     max-width: 14.625rem !important;
   }
-  .navbar-vertical.navbar-expand-xxl.navbar-card .navbar-vertical-content, .navbar-vertical.navbar-expand-xxl.navbar-vibrant .navbar-vertical-content, .navbar-vertical.navbar-expand-xxl.navbar-inverted .navbar-vertical-content {
+  .navbar-vertical.navbar-expand-xxl.navbar-card .navbar-vertical-content, 
+  .navbar-vertical.navbar-expand-xxl.navbar-transparent .navbar-vertical-content, 
+  .navbar-vertical.navbar-expand-xxl.navbar-vibrant .navbar-vertical-content, 
+  .navbar-vertical.navbar-expand-xxl.navbar-inverted .navbar-vertical-content {
     padding: 0.5rem 0.625rem 0 1rem !important;
   }
-  .navbar-vertical.navbar-expand-xxl.navbar-card .toggle-icon-wrapper, .navbar-vertical.navbar-expand-xxl.navbar-vibrant .toggle-icon-wrapper, .navbar-vertical.navbar-expand-xxl.navbar-inverted .toggle-icon-wrapper {
+  .navbar-vertical.navbar-expand-xxl.navbar-card .toggle-icon-wrapper, 
+  .navbar-vertical.navbar-expand-xxl.navbar-transparent .toggle-icon-wrapper, 
+  .navbar-vertical.navbar-expand-xxl.navbar-vibrant .toggle-icon-wrapper, 
+  .navbar-vertical.navbar-expand-xxl.navbar-inverted .toggle-icon-wrapper {
     margin-left: 0.25rem;
     margin-right: 1.5rem;
   }
   .navbar-vertical.navbar-expand-xxl.navbar-card .navbar-collapse,
-  .navbar-vertical.navbar-expand-xxl.navbar-card .navbar-vertical-content, .navbar-vertical.navbar-expand-xxl.navbar-vibrant .navbar-collapse,
-  .navbar-vertical.navbar-expand-xxl.navbar-vibrant .navbar-vertical-content, .navbar-vertical.navbar-expand-xxl.navbar-inverted .navbar-collapse,
+  .navbar-vertical.navbar-expand-xxl.navbar-card .navbar-vertical-content, 
+  .navbar-vertical.navbar-expand-xxl.navbar-transparent .navbar-collapse,
+  .navbar-vertical.navbar-expand-xxl.navbar-transparent .navbar-vertical-content, 
+  .navbar-vertical.navbar-expand-xxl.navbar-vibrant .navbar-collapse,
+  .navbar-vertical.navbar-expand-xxl.navbar-vibrant .navbar-vertical-content, 
+  .navbar-vertical.navbar-expand-xxl.navbar-inverted .navbar-collapse,
   .navbar-vertical.navbar-expand-xxl.navbar-inverted .navbar-vertical-content {
     width: 14.625rem !important;
   }
-  .navbar-vertical.navbar-expand-xxl.navbar-card + .page-wrapper, .navbar-vertical.navbar-expand-xxl.navbar-vibrant + .page-wrapper, .navbar-vertical.navbar-expand-xxl.navbar-inverted + .page-wrapper {
+  .navbar-vertical.navbar-expand-xxl.navbar-card + .page-wrapper, 
+  .navbar-vertical.navbar-expand-xxl.navbar-transparent + .page-wrapper, 
+  .navbar-vertical.navbar-expand-xxl.navbar-vibrant + .page-wrapper, 
+  .navbar-vertical.navbar-expand-xxl.navbar-inverted + .page-wrapper {
     margin-left: 15.625rem;
   }
   .navbar-vertical.navbar-expand-xxl + .page-wrapper {
@@ -26728,17 +26804,29 @@ h5, .h5 {
   .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xxl + .page-wrapper .navbar-top {
     padding-left: 13.5rem;
   }
-  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xxl.navbar-card, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xxl.navbar-vibrant, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xxl.navbar-inverted {
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xxl.navbar-card, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xxl.navbar-transparent, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xxl.navbar-vibrant, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xxl.navbar-inverted {
     width: 4.125rem;
   }
-  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xxl.navbar-card .navbar-collapse, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xxl.navbar-vibrant .navbar-collapse, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xxl.navbar-inverted .navbar-collapse {
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xxl.navbar-card .navbar-collapse, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xxl.navbar-transparent .navbar-collapse, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xxl.navbar-vibrant .navbar-collapse, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xxl.navbar-inverted .navbar-collapse {
     width: 4.125rem;
     margin-left: 0;
   }
-  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xxl.navbar-card + .page-wrapper, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xxl.navbar-vibrant + .page-wrapper, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xxl.navbar-inverted + .page-wrapper {
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xxl.navbar-card + .page-wrapper, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xxl.navbar-transparent + .page-wrapper, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xxl.navbar-vibrant + .page-wrapper, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xxl.navbar-inverted + .page-wrapper {
     margin-left: 4.125rem;
   }
-  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xxl.navbar-card + .page-wrapper .navbar-top, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xxl.navbar-vibrant + .page-wrapper .navbar-top, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xxl.navbar-inverted + .page-wrapper .navbar-top {
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xxl.navbar-card + .page-wrapper .navbar-top, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xxl.navbar-transparent + .page-wrapper .navbar-top, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xxl.navbar-vibrant + .page-wrapper .navbar-top, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xxl.navbar-inverted + .page-wrapper .navbar-top {
     padding-left: 12.5rem;
   }
   .navbar-vertical-collapsed:not(.navbar-vertical-collapsed-hover) .navbar-vertical.navbar-expand-xxl .navbar-collapse,
@@ -26770,12 +26858,19 @@ h5, .h5 {
   .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xxl .navbar-vertical-label {
     display: block;
   }
-  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xxl.navbar-card, .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xxl.navbar-vibrant, .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xxl.navbar-inverted {
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xxl.navbar-card, 
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xxl.navbar-transparent, 
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xxl.navbar-vibrant, 
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xxl.navbar-inverted {
     width: 14.625rem;
   }
   .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xxl.navbar-card .navbar-collapse,
-  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xxl.navbar-card .navbar-vertical-content, .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xxl.navbar-vibrant .navbar-collapse,
-  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xxl.navbar-vibrant .navbar-vertical-content, .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xxl.navbar-inverted .navbar-collapse,
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xxl.navbar-card .navbar-vertical-content, 
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xxl.navbar-transparent .navbar-collapse,
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xxl.navbar-transparent .navbar-vertical-content, 
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xxl.navbar-vibrant .navbar-collapse,
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xxl.navbar-vibrant .navbar-vertical-content, 
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xxl.navbar-inverted .navbar-collapse,
   .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xxl.navbar-inverted .navbar-vertical-content {
     width: 14.625rem !important;
   }
@@ -26804,7 +26899,7 @@ h5, .h5 {
     transition-property: width, box-shadow, -webkit-box-shadow;
     display: inline-block !important;
     width: 14.625rem;
-    border-right: 1px solid var(--falcon-border-color);
+    /* border-right: 1px solid var(--falcon-border-color); */
   }
   .navbar-vertical.navbar-expand-xl .navbar-vertical-content {
     width: 14.625rem;
@@ -26816,24 +26911,40 @@ h5, .h5 {
     display: -ms-flexbox;
     display: flex;
   }
-  .navbar-vertical.navbar-expand-xl.navbar-card, .navbar-vertical.navbar-expand-xl.navbar-vibrant, .navbar-vertical.navbar-expand-xl.navbar-inverted {
+  .navbar-vertical.navbar-expand-xl.navbar-card, 
+  .navbar-vertical.navbar-expand-xl.navbar-transparent, 
+  .navbar-vertical.navbar-expand-xl.navbar-vibrant, 
+  .navbar-vertical.navbar-expand-xl.navbar-inverted {
     padding: 0;
     max-width: 14.625rem !important;
   }
-  .navbar-vertical.navbar-expand-xl.navbar-card .navbar-vertical-content, .navbar-vertical.navbar-expand-xl.navbar-vibrant .navbar-vertical-content, .navbar-vertical.navbar-expand-xl.navbar-inverted .navbar-vertical-content {
+  .navbar-vertical.navbar-expand-xl.navbar-card .navbar-vertical-content,
+  .navbar-vertical.navbar-expand-xl.navbar-transparent .navbar-vertical-content, 
+  .navbar-vertical.navbar-expand-xl.navbar-vibrant .navbar-vertical-content, 
+  .navbar-vertical.navbar-expand-xl.navbar-inverted .navbar-vertical-content {
     padding: 1rem !important;
   }
-  .navbar-vertical.navbar-expand-xl.navbar-card .toggle-icon-wrapper, .navbar-vertical.navbar-expand-xl.navbar-vibrant .toggle-icon-wrapper, .navbar-vertical.navbar-expand-xl.navbar-inverted .toggle-icon-wrapper {
+  .navbar-vertical.navbar-expand-xl.navbar-card .toggle-icon-wrapper, 
+  .navbar-vertical.navbar-expand-xl.navbar-transparent .toggle-icon-wrapper, 
+  .navbar-vertical.navbar-expand-xl.navbar-vibrant .toggle-icon-wrapper, 
+  .navbar-vertical.navbar-expand-xl.navbar-inverted .toggle-icon-wrapper {
     margin-left: 0.25rem;
     margin-right: 1.5rem;
   }
   .navbar-vertical.navbar-expand-xl.navbar-card .navbar-collapse,
-  .navbar-vertical.navbar-expand-xl.navbar-card .navbar-vertical-content, .navbar-vertical.navbar-expand-xl.navbar-vibrant .navbar-collapse,
-  .navbar-vertical.navbar-expand-xl.navbar-vibrant .navbar-vertical-content, .navbar-vertical.navbar-expand-xl.navbar-inverted .navbar-collapse,
+  .navbar-vertical.navbar-expand-xl.navbar-card .navbar-vertical-content, 
+  .navbar-vertical.navbar-expand-xl.navbar-transparent .navbar-collapse,
+  .navbar-vertical.navbar-expand-xl.navbar-transparent .navbar-vertical-content, 
+  .navbar-vertical.navbar-expand-xl.navbar-vibrant .navbar-collapse,
+  .navbar-vertical.navbar-expand-xl.navbar-vibrant .navbar-vertical-content, 
+  .navbar-vertical.navbar-expand-xl.navbar-inverted .navbar-collapse,
   .navbar-vertical.navbar-expand-xl.navbar-inverted .navbar-vertical-content {
     width: 14.625rem !important;
   }
-  .navbar-vertical.navbar-expand-xl.navbar-card + .page-wrapper, .navbar-vertical.navbar-expand-xl.navbar-vibrant + .page-wrapper, .navbar-vertical.navbar-expand-xl.navbar-inverted + .page-wrapper {
+  .navbar-vertical.navbar-expand-xl.navbar-card + .page-wrapper, 
+  .navbar-vertical.navbar-expand-xl.navbar-transparent + .page-wrapper, 
+  .navbar-vertical.navbar-expand-xl.navbar-vibrant + .page-wrapper, 
+  .navbar-vertical.navbar-expand-xl.navbar-inverted + .page-wrapper {
     margin-left: 14.625rem;
   }
   .navbar-vertical.navbar-expand-xl + .page-wrapper {
@@ -26889,17 +27000,29 @@ h5, .h5 {
   .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xl + .page-wrapper .navbar-top {
     padding-left: 11.5rem;
   }
-  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xl.navbar-card, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xl.navbar-vibrant, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xl.navbar-inverted {
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xl.navbar-card, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xl.navbar-transparent, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xl.navbar-vibrant, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xl.navbar-inverted {
     width: 4.125rem;
   }
-  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xl.navbar-card .navbar-collapse, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xl.navbar-vibrant .navbar-collapse, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xl.navbar-inverted .navbar-collapse {
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xl.navbar-card .navbar-collapse, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xl.navbar-transparent .navbar-collapse, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xl.navbar-vibrant .navbar-collapse, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xl.navbar-inverted .navbar-collapse {
     width: 4.125rem;
     margin-left: 0;
   }
-  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xl.navbar-card + .page-wrapper, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xl.navbar-vibrant + .page-wrapper, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xl.navbar-inverted + .page-wrapper {
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xl.navbar-card + .page-wrapper, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xl.navbar-transparent + .page-wrapper, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xl.navbar-vibrant + .page-wrapper, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xl.navbar-inverted + .page-wrapper {
     margin-left: 4.125rem;
   }
-  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xl.navbar-card + .page-wrapper .navbar-top, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xl.navbar-vibrant + .page-wrapper .navbar-top, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xl.navbar-inverted + .page-wrapper .navbar-top {
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xl.navbar-card + .page-wrapper .navbar-top, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xl.navbar-transparent + .page-wrapper .navbar-top, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xl.navbar-vibrant + .page-wrapper .navbar-top, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xl.navbar-inverted + .page-wrapper .navbar-top {
     padding-left: 11.5rem;
   }
   .navbar-vertical-collapsed:not(.navbar-vertical-collapsed-hover) .navbar-vertical.navbar-expand-xl .navbar-collapse,
@@ -26931,12 +27054,19 @@ h5, .h5 {
   .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xl .navbar-vertical-label {
     display: block;
   }
-  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xl.navbar-card, .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xl.navbar-vibrant, .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xl.navbar-inverted {
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xl.navbar-card, 
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xl.navbar-transparent, 
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xl.navbar-vibrant, 
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xl.navbar-inverted {
     width: 14.625rem;
   }
   .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xl.navbar-card .navbar-collapse,
-  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xl.navbar-card .navbar-vertical-content, .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xl.navbar-vibrant .navbar-collapse,
-  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xl.navbar-vibrant .navbar-vertical-content, .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xl.navbar-inverted .navbar-collapse,
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xl.navbar-card .navbar-vertical-content, 
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xl.navbar-transparent .navbar-collapse,
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xl.navbar-transparent .navbar-vertical-content,
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xl.navbar-vibrant .navbar-collapse,
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xl.navbar-vibrant .navbar-vertical-content, 
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xl.navbar-inverted .navbar-collapse,
   .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xl.navbar-inverted .navbar-vertical-content {
     width: 14.625rem !important;
   }
@@ -26976,24 +27106,40 @@ h5, .h5 {
     display: -ms-flexbox;
     display: flex;
   }
-  .navbar-vertical.navbar-expand-lg.navbar-card, .navbar-vertical.navbar-expand-lg.navbar-vibrant, .navbar-vertical.navbar-expand-lg.navbar-inverted {
+  .navbar-vertical.navbar-expand-lg.navbar-card, 
+  .navbar-vertical.navbar-expand-lg.navbar-transparent, 
+  .navbar-vertical.navbar-expand-lg.navbar-vibrant, 
+  .navbar-vertical.navbar-expand-lg.navbar-inverted {
     padding: 0;
     max-width: 14.625rem !important;
   }
-  .navbar-vertical.navbar-expand-lg.navbar-card .navbar-vertical-content, .navbar-vertical.navbar-expand-lg.navbar-vibrant .navbar-vertical-content, .navbar-vertical.navbar-expand-lg.navbar-inverted .navbar-vertical-content {
+  .navbar-vertical.navbar-expand-lg.navbar-card .navbar-vertical-content, 
+  .navbar-vertical.navbar-expand-lg.navbar-transparent .navbar-vertical-content, 
+  .navbar-vertical.navbar-expand-lg.navbar-vibrant .navbar-vertical-content, 
+  .navbar-vertical.navbar-expand-lg.navbar-inverted .navbar-vertical-content {
     padding: 0.5rem 0.625rem 0 1rem !important;
   }
-  .navbar-vertical.navbar-expand-lg.navbar-card .toggle-icon-wrapper, .navbar-vertical.navbar-expand-lg.navbar-vibrant .toggle-icon-wrapper, .navbar-vertical.navbar-expand-lg.navbar-inverted .toggle-icon-wrapper {
+  .navbar-vertical.navbar-expand-lg.navbar-card .toggle-icon-wrapper, 
+  .navbar-vertical.navbar-expand-lg.navbar-transparent .toggle-icon-wrapper, 
+  .navbar-vertical.navbar-expand-lg.navbar-vibrant .toggle-icon-wrapper, 
+  .navbar-vertical.navbar-expand-lg.navbar-inverted .toggle-icon-wrapper {
     margin-left: 0.25rem;
     margin-right: 1.5rem;
   }
   .navbar-vertical.navbar-expand-lg.navbar-card .navbar-collapse,
-  .navbar-vertical.navbar-expand-lg.navbar-card .navbar-vertical-content, .navbar-vertical.navbar-expand-lg.navbar-vibrant .navbar-collapse,
-  .navbar-vertical.navbar-expand-lg.navbar-vibrant .navbar-vertical-content, .navbar-vertical.navbar-expand-lg.navbar-inverted .navbar-collapse,
+  .navbar-vertical.navbar-expand-lg.navbar-card .navbar-vertical-content, 
+  .navbar-vertical.navbar-expand-lg.navbar-transparent .navbar-collapse,
+  .navbar-vertical.navbar-expand-lg.navbar-transparent .navbar-vertical-content, 
+  .navbar-vertical.navbar-expand-lg.navbar-vibrant .navbar-collapse,
+  .navbar-vertical.navbar-expand-lg.navbar-vibrant .navbar-vertical-content, 
+  .navbar-vertical.navbar-expand-lg.navbar-inverted .navbar-collapse,
   .navbar-vertical.navbar-expand-lg.navbar-inverted .navbar-vertical-content {
     width: 14.625rem !important;
   }
-  .navbar-vertical.navbar-expand-lg.navbar-card + .page-wrapper, .navbar-vertical.navbar-expand-lg.navbar-vibrant + .page-wrapper, .navbar-vertical.navbar-expand-lg.navbar-inverted + .page-wrapper {
+  .navbar-vertical.navbar-expand-lg.navbar-card + .page-wrapper, 
+  .navbar-vertical.navbar-expand-lg.navbar-transparent + .page-wrapper, 
+  .navbar-vertical.navbar-expand-lg.navbar-vibrant + .page-wrapper, 
+  .navbar-vertical.navbar-expand-lg.navbar-inverted + .page-wrapper {
     margin-left: 15.625rem;
   }
   .navbar-vertical.navbar-expand-lg + .page-wrapper {
@@ -27048,17 +27194,29 @@ h5, .h5 {
   .navbar-vertical-collapsed .navbar-vertical.navbar-expand-lg + .page-wrapper .navbar-top {
     padding-left: 13.5rem;
   }
-  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-lg.navbar-card, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-lg.navbar-vibrant, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-lg.navbar-inverted {
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-lg.navbar-card, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-lg.navbar-transparent, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-lg.navbar-vibrant, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-lg.navbar-inverted {
     width: 4.125rem;
   }
-  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-lg.navbar-card .navbar-collapse, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-lg.navbar-vibrant .navbar-collapse, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-lg.navbar-inverted .navbar-collapse {
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-lg.navbar-card .navbar-collapse, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-lg.navbar-transparent .navbar-collapse, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-lg.navbar-vibrant .navbar-collapse, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-lg.navbar-inverted .navbar-collapse {
     width: 4.125rem;
     margin-left: 0;
   }
-  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-lg.navbar-card + .page-wrapper, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-lg.navbar-vibrant + .page-wrapper, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-lg.navbar-inverted + .page-wrapper {
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-lg.navbar-card + .page-wrapper, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-lg.navbar-transparent + .page-wrapper, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-lg.navbar-vibrant + .page-wrapper, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-lg.navbar-inverted + .page-wrapper {
     margin-left: 4.125rem;
   }
-  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-lg.navbar-card + .page-wrapper .navbar-top, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-lg.navbar-vibrant + .page-wrapper .navbar-top, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-lg.navbar-inverted + .page-wrapper .navbar-top {
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-lg.navbar-card + .page-wrapper .navbar-top, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-lg.navbar-transparent + .page-wrapper .navbar-top, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-lg.navbar-vibrant + .page-wrapper .navbar-top, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-lg.navbar-inverted + .page-wrapper .navbar-top {
     padding-left: 12.5rem;
   }
   .navbar-vertical-collapsed:not(.navbar-vertical-collapsed-hover) .navbar-vertical.navbar-expand-lg .navbar-collapse,
@@ -27090,12 +27248,19 @@ h5, .h5 {
   .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-lg .navbar-vertical-label {
     display: block;
   }
-  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-lg.navbar-card, .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-lg.navbar-vibrant, .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-lg.navbar-inverted {
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-lg.navbar-card, 
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-lg.navbar-transparent, 
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-lg.navbar-vibrant, 
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-lg.navbar-inverted {
     width: 14.625rem;
   }
   .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-lg.navbar-card .navbar-collapse,
-  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-lg.navbar-card .navbar-vertical-content, .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-lg.navbar-vibrant .navbar-collapse,
-  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-lg.navbar-vibrant .navbar-vertical-content, .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-lg.navbar-inverted .navbar-collapse,
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-lg.navbar-card .navbar-vertical-content, 
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-lg.navbar-transparent .navbar-collapse,
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-lg.navbar-transparent .navbar-vertical-content, 
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-lg.navbar-vibrant .navbar-collapse,
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-lg.navbar-vibrant .navbar-vertical-content, 
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-lg.navbar-inverted .navbar-collapse,
   .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-lg.navbar-inverted .navbar-vertical-content {
     width: 14.625rem !important;
   }
@@ -27135,24 +27300,40 @@ h5, .h5 {
     display: -ms-flexbox;
     display: flex;
   }
-  .navbar-vertical.navbar-expand-md.navbar-card, .navbar-vertical.navbar-expand-md.navbar-vibrant, .navbar-vertical.navbar-expand-md.navbar-inverted {
+  .navbar-vertical.navbar-expand-md.navbar-card, 
+  .navbar-vertical.navbar-expand-md.navbar-transparent, 
+  .navbar-vertical.navbar-expand-md.navbar-vibrant, 
+  .navbar-vertical.navbar-expand-md.navbar-inverted {
     padding: 0;
     max-width: 14.625rem !important;
   }
-  .navbar-vertical.navbar-expand-md.navbar-card .navbar-vertical-content, .navbar-vertical.navbar-expand-md.navbar-vibrant .navbar-vertical-content, .navbar-vertical.navbar-expand-md.navbar-inverted .navbar-vertical-content {
+  .navbar-vertical.navbar-expand-md.navbar-card .navbar-vertical-content, 
+  .navbar-vertical.navbar-expand-md.navbar-transparent .navbar-vertical-content, 
+  .navbar-vertical.navbar-expand-md.navbar-vibrant .navbar-vertical-content, 
+  .navbar-vertical.navbar-expand-md.navbar-inverted .navbar-vertical-content {
     padding: 0.5rem 0.625rem 0 1rem !important;
   }
-  .navbar-vertical.navbar-expand-md.navbar-card .toggle-icon-wrapper, .navbar-vertical.navbar-expand-md.navbar-vibrant .toggle-icon-wrapper, .navbar-vertical.navbar-expand-md.navbar-inverted .toggle-icon-wrapper {
+  .navbar-vertical.navbar-expand-md.navbar-card .toggle-icon-wrapper, 
+  .navbar-vertical.navbar-expand-md.navbar-transparent .toggle-icon-wrapper, 
+  .navbar-vertical.navbar-expand-md.navbar-vibrant .toggle-icon-wrapper, 
+  .navbar-vertical.navbar-expand-md.navbar-inverted .toggle-icon-wrapper {
     margin-left: 0.25rem;
     margin-right: 1.5rem;
   }
   .navbar-vertical.navbar-expand-md.navbar-card .navbar-collapse,
-  .navbar-vertical.navbar-expand-md.navbar-card .navbar-vertical-content, .navbar-vertical.navbar-expand-md.navbar-vibrant .navbar-collapse,
-  .navbar-vertical.navbar-expand-md.navbar-vibrant .navbar-vertical-content, .navbar-vertical.navbar-expand-md.navbar-inverted .navbar-collapse,
+  .navbar-vertical.navbar-expand-md.navbar-card .navbar-vertical-content, 
+  .navbar-vertical.navbar-expand-md.navbar-transparent .navbar-collapse,
+  .navbar-vertical.navbar-expand-md.navbar-transparent .navbar-vertical-content, 
+  .navbar-vertical.navbar-expand-md.navbar-vibrant .navbar-collapse,
+  .navbar-vertical.navbar-expand-md.navbar-vibrant .navbar-vertical-content, 
+  .navbar-vertical.navbar-expand-md.navbar-inverted .navbar-collapse,
   .navbar-vertical.navbar-expand-md.navbar-inverted .navbar-vertical-content {
     width: 14.625rem !important;
   }
-  .navbar-vertical.navbar-expand-md.navbar-card + .page-wrapper, .navbar-vertical.navbar-expand-md.navbar-vibrant + .page-wrapper, .navbar-vertical.navbar-expand-md.navbar-inverted + .page-wrapper {
+  .navbar-vertical.navbar-expand-md.navbar-card + .page-wrapper, 
+  .navbar-vertical.navbar-expand-md.navbar-transparent + .page-wrapper, 
+  .navbar-vertical.navbar-expand-md.navbar-vibrant + .page-wrapper, 
+  .navbar-vertical.navbar-expand-md.navbar-inverted + .page-wrapper {
     margin-left: 15.625rem;
   }
   .navbar-vertical.navbar-expand-md + .page-wrapper {
@@ -27207,17 +27388,29 @@ h5, .h5 {
   .navbar-vertical-collapsed .navbar-vertical.navbar-expand-md + .page-wrapper .navbar-top {
     padding-left: 13.5rem;
   }
-  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-md.navbar-card, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-md.navbar-vibrant, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-md.navbar-inverted {
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-md.navbar-card, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-md.navbar-transparent, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-md.navbar-vibrant, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-md.navbar-inverted {
     width: 4.125rem;
   }
-  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-md.navbar-card .navbar-collapse, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-md.navbar-vibrant .navbar-collapse, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-md.navbar-inverted .navbar-collapse {
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-md.navbar-card .navbar-collapse, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-md.navbar-transparent .navbar-collapse, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-md.navbar-vibrant .navbar-collapse, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-md.navbar-inverted .navbar-collapse {
     width: 4.125rem;
     margin-left: 0;
   }
-  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-md.navbar-card + .page-wrapper, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-md.navbar-vibrant + .page-wrapper, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-md.navbar-inverted + .page-wrapper {
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-md.navbar-card + .page-wrapper, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-md.navbar-transparent + .page-wrapper, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-md.navbar-vibrant + .page-wrapper, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-md.navbar-inverted + .page-wrapper {
     margin-left: 4.125rem;
   }
-  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-md.navbar-card + .page-wrapper .navbar-top, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-md.navbar-vibrant + .page-wrapper .navbar-top, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-md.navbar-inverted + .page-wrapper .navbar-top {
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-md.navbar-card + .page-wrapper .navbar-top, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-md.navbar-transparent + .page-wrapper .navbar-top, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-md.navbar-vibrant + .page-wrapper .navbar-top, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-md.navbar-inverted + .page-wrapper .navbar-top {
     padding-left: 12.5rem;
   }
   .navbar-vertical-collapsed:not(.navbar-vertical-collapsed-hover) .navbar-vertical.navbar-expand-md .navbar-collapse,
@@ -27249,12 +27442,19 @@ h5, .h5 {
   .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-md .navbar-vertical-label {
     display: block;
   }
-  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-md.navbar-card, .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-md.navbar-vibrant, .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-md.navbar-inverted {
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-md.navbar-card, 
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-md.navbar-transparent, 
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-md.navbar-vibrant, 
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-md.navbar-inverted {
     width: 14.625rem;
   }
   .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-md.navbar-card .navbar-collapse,
-  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-md.navbar-card .navbar-vertical-content, .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-md.navbar-vibrant .navbar-collapse,
-  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-md.navbar-vibrant .navbar-vertical-content, .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-md.navbar-inverted .navbar-collapse,
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-md.navbar-card .navbar-vertical-content, 
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-md.navbar-transparent .navbar-collapse,
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-md.navbar-transparent .navbar-vertical-content, 
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-md.navbar-vibrant .navbar-collapse,
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-md.navbar-vibrant .navbar-vertical-content, 
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-md.navbar-inverted .navbar-collapse,
   .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-md.navbar-inverted .navbar-vertical-content {
     width: 14.625rem !important;
   }
@@ -27294,24 +27494,40 @@ h5, .h5 {
     display: -ms-flexbox;
     display: flex;
   }
-  .navbar-vertical.navbar-expand-sm.navbar-card, .navbar-vertical.navbar-expand-sm.navbar-vibrant, .navbar-vertical.navbar-expand-sm.navbar-inverted {
+  .navbar-vertical.navbar-expand-sm.navbar-card, 
+  .navbar-vertical.navbar-expand-sm.navbar-transparent, 
+  .navbar-vertical.navbar-expand-sm.navbar-vibrant, 
+  .navbar-vertical.navbar-expand-sm.navbar-inverted {
     padding: 0;
     max-width: 14.625rem !important;
   }
-  .navbar-vertical.navbar-expand-sm.navbar-card .navbar-vertical-content, .navbar-vertical.navbar-expand-sm.navbar-vibrant .navbar-vertical-content, .navbar-vertical.navbar-expand-sm.navbar-inverted .navbar-vertical-content {
+  .navbar-vertical.navbar-expand-sm.navbar-card .navbar-vertical-content, 
+  .navbar-vertical.navbar-expand-sm.navbar-transparent .navbar-vertical-content, 
+  .navbar-vertical.navbar-expand-sm.navbar-vibrant .navbar-vertical-content, 
+  .navbar-vertical.navbar-expand-sm.navbar-inverted .navbar-vertical-content {
     padding: 0.5rem 0.625rem 0 1rem !important;
   }
-  .navbar-vertical.navbar-expand-sm.navbar-card .toggle-icon-wrapper, .navbar-vertical.navbar-expand-sm.navbar-vibrant .toggle-icon-wrapper, .navbar-vertical.navbar-expand-sm.navbar-inverted .toggle-icon-wrapper {
+  .navbar-vertical.navbar-expand-sm.navbar-card .toggle-icon-wrapper, 
+  .navbar-vertical.navbar-expand-sm.navbar-transparent .toggle-icon-wrapper, 
+  .navbar-vertical.navbar-expand-sm.navbar-vibrant .toggle-icon-wrapper, 
+  .navbar-vertical.navbar-expand-sm.navbar-inverted .toggle-icon-wrapper {
     margin-left: 0.25rem;
     margin-right: 1.5rem;
   }
   .navbar-vertical.navbar-expand-sm.navbar-card .navbar-collapse,
-  .navbar-vertical.navbar-expand-sm.navbar-card .navbar-vertical-content, .navbar-vertical.navbar-expand-sm.navbar-vibrant .navbar-collapse,
-  .navbar-vertical.navbar-expand-sm.navbar-vibrant .navbar-vertical-content, .navbar-vertical.navbar-expand-sm.navbar-inverted .navbar-collapse,
+  .navbar-vertical.navbar-expand-sm.navbar-card .navbar-vertical-content, 
+  .navbar-vertical.navbar-expand-sm.navbar-transparent .navbar-collapse,
+  .navbar-vertical.navbar-expand-sm.navbar-transparent .navbar-vertical-content, 
+  .navbar-vertical.navbar-expand-sm.navbar-vibrant .navbar-collapse,
+  .navbar-vertical.navbar-expand-sm.navbar-vibrant .navbar-vertical-content, 
+  .navbar-vertical.navbar-expand-sm.navbar-inverted .navbar-collapse,
   .navbar-vertical.navbar-expand-sm.navbar-inverted .navbar-vertical-content {
     width: 14.625rem !important;
   }
-  .navbar-vertical.navbar-expand-sm.navbar-card + .page-wrapper, .navbar-vertical.navbar-expand-sm.navbar-vibrant + .page-wrapper, .navbar-vertical.navbar-expand-sm.navbar-inverted + .page-wrapper {
+  .navbar-vertical.navbar-expand-sm.navbar-card + .page-wrapper, 
+  .navbar-vertical.navbar-expand-sm.navbar-transparent + .page-wrapper, 
+  .navbar-vertical.navbar-expand-sm.navbar-vibrant + .page-wrapper, 
+  .navbar-vertical.navbar-expand-sm.navbar-inverted + .page-wrapper {
     margin-left: 15.625rem;
   }
   .navbar-vertical.navbar-expand-sm + .page-wrapper {
@@ -27366,17 +27582,29 @@ h5, .h5 {
   .navbar-vertical-collapsed .navbar-vertical.navbar-expand-sm + .page-wrapper .navbar-top {
     padding-left: 13.5rem;
   }
-  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-sm.navbar-card, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-sm.navbar-vibrant, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-sm.navbar-inverted {
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-sm.navbar-card, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-sm.navbar-transparent, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-sm.navbar-vibrant, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-sm.navbar-inverted {
     width: 4.125rem;
   }
-  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-sm.navbar-card .navbar-collapse, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-sm.navbar-vibrant .navbar-collapse, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-sm.navbar-inverted .navbar-collapse {
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-sm.navbar-card .navbar-collapse, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-sm.navbar-transparent .navbar-collapse, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-sm.navbar-vibrant .navbar-collapse, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-sm.navbar-inverted .navbar-collapse {
     width: 4.125rem;
     margin-left: 0;
   }
-  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-sm.navbar-card + .page-wrapper, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-sm.navbar-vibrant + .page-wrapper, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-sm.navbar-inverted + .page-wrapper {
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-sm.navbar-card + .page-wrapper, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-sm.navbar-transparent + .page-wrapper, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-sm.navbar-vibrant + .page-wrapper, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-sm.navbar-inverted + .page-wrapper {
     margin-left: 4.125rem;
   }
-  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-sm.navbar-card + .page-wrapper .navbar-top, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-sm.navbar-vibrant + .page-wrapper .navbar-top, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-sm.navbar-inverted + .page-wrapper .navbar-top {
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-sm.navbar-card + .page-wrapper .navbar-top, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-sm.navbar-transparent + .page-wrapper .navbar-top, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-sm.navbar-vibrant + .page-wrapper .navbar-top, 
+  .navbar-vertical-collapsed .navbar-vertical.navbar-expand-sm.navbar-inverted + .page-wrapper .navbar-top {
     padding-left: 12.5rem;
   }
   .navbar-vertical-collapsed:not(.navbar-vertical-collapsed-hover) .navbar-vertical.navbar-expand-sm .navbar-collapse,
@@ -27408,12 +27636,19 @@ h5, .h5 {
   .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-sm .navbar-vertical-label {
     display: block;
   }
-  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-sm.navbar-card, .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-sm.navbar-vibrant, .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-sm.navbar-inverted {
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-sm.navbar-card, 
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-sm.navbar-transparent, 
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-sm.navbar-vibrant, 
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-sm.navbar-inverted {
     width: 14.625rem;
   }
   .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-sm.navbar-card .navbar-collapse,
-  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-sm.navbar-card .navbar-vertical-content, .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-sm.navbar-vibrant .navbar-collapse,
-  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-sm.navbar-vibrant .navbar-vertical-content, .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-sm.navbar-inverted .navbar-collapse,
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-sm.navbar-card .navbar-vertical-content, 
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-sm.navbar-transparent .navbar-collapse,
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-sm.navbar-transparent .navbar-vertical-content, 
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-sm.navbar-vibrant .navbar-collapse,
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-sm.navbar-vibrant .navbar-vertical-content, 
+  .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-sm.navbar-inverted .navbar-collapse,
   .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-sm.navbar-inverted .navbar-vertical-content {
     width: 14.625rem !important;
   }
@@ -27452,24 +27687,40 @@ h5, .h5 {
   display: -ms-flexbox;
   display: flex;
 }
-.navbar-vertical.navbar-expand-xs.navbar-card, .navbar-vertical.navbar-expand-xs.navbar-vibrant, .navbar-vertical.navbar-expand-xs.navbar-inverted {
+.navbar-vertical.navbar-expand-xs.navbar-card, 
+.navbar-vertical.navbar-expand-xs.navbar-transparent, 
+.navbar-vertical.navbar-expand-xs.navbar-vibrant, 
+.navbar-vertical.navbar-expand-xs.navbar-inverted {
   padding: 0;
   max-width: 14.625rem !important;
 }
-.navbar-vertical.navbar-expand-xs.navbar-card .navbar-vertical-content, .navbar-vertical.navbar-expand-xs.navbar-vibrant .navbar-vertical-content, .navbar-vertical.navbar-expand-xs.navbar-inverted .navbar-vertical-content {
+.navbar-vertical.navbar-expand-xs.navbar-card .navbar-vertical-content, 
+.navbar-vertical.navbar-expand-xs.navbar-transparent .navbar-vertical-content, 
+.navbar-vertical.navbar-expand-xs.navbar-vibrant .navbar-vertical-content, 
+.navbar-vertical.navbar-expand-xs.navbar-inverted .navbar-vertical-content {
   padding: 0.5rem 0.625rem 0 1rem !important;
 }
-.navbar-vertical.navbar-expand-xs.navbar-card .toggle-icon-wrapper, .navbar-vertical.navbar-expand-xs.navbar-vibrant .toggle-icon-wrapper, .navbar-vertical.navbar-expand-xs.navbar-inverted .toggle-icon-wrapper {
+.navbar-vertical.navbar-expand-xs.navbar-card .toggle-icon-wrapper, 
+.navbar-vertical.navbar-expand-xs.navbar-transparent .toggle-icon-wrapper, 
+.navbar-vertical.navbar-expand-xs.navbar-vibrant .toggle-icon-wrapper, 
+.navbar-vertical.navbar-expand-xs.navbar-inverted .toggle-icon-wrapper {
   margin-left: 0.25rem;
   margin-right: 1.5rem;
 }
 .navbar-vertical.navbar-expand-xs.navbar-card .navbar-collapse,
-.navbar-vertical.navbar-expand-xs.navbar-card .navbar-vertical-content, .navbar-vertical.navbar-expand-xs.navbar-vibrant .navbar-collapse,
-.navbar-vertical.navbar-expand-xs.navbar-vibrant .navbar-vertical-content, .navbar-vertical.navbar-expand-xs.navbar-inverted .navbar-collapse,
+.navbar-vertical.navbar-expand-xs.navbar-card .navbar-vertical-content, 
+.navbar-vertical.navbar-expand-xs.navbar-transparent .navbar-collapse,
+.navbar-vertical.navbar-expand-xs.navbar-transparent .navbar-vertical-content, 
+.navbar-vertical.navbar-expand-xs.navbar-vibrant .navbar-collapse,
+.navbar-vertical.navbar-expand-xs.navbar-vibrant .navbar-vertical-content, 
+.navbar-vertical.navbar-expand-xs.navbar-inverted .navbar-collapse,
 .navbar-vertical.navbar-expand-xs.navbar-inverted .navbar-vertical-content {
   width: 14.625rem !important;
 }
-.navbar-vertical.navbar-expand-xs.navbar-card + .page-wrapper, .navbar-vertical.navbar-expand-xs.navbar-vibrant + .page-wrapper, .navbar-vertical.navbar-expand-xs.navbar-inverted + .page-wrapper {
+.navbar-vertical.navbar-expand-xs.navbar-card + .page-wrapper, 
+.navbar-vertical.navbar-expand-xs.navbar-transparent + .page-wrapper, 
+.navbar-vertical.navbar-expand-xs.navbar-vibrant + .page-wrapper, 
+.navbar-vertical.navbar-expand-xs.navbar-inverted + .page-wrapper {
   margin-left: 15.625rem;
 }
 .navbar-vertical.navbar-expand-xs + .page-wrapper {
@@ -27525,17 +27776,29 @@ h5, .h5 {
 .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xs + .page-wrapper .navbar-top {
   padding-left: 13.5rem;
 }
-.navbar-vertical-collapsed .navbar-vertical.navbar-expand-xs.navbar-card, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xs.navbar-vibrant, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xs.navbar-inverted {
+.navbar-vertical-collapsed .navbar-vertical.navbar-expand-xs.navbar-card, 
+.navbar-vertical-collapsed .navbar-vertical.navbar-expand-xs.navbar-transparent, 
+.navbar-vertical-collapsed .navbar-vertical.navbar-expand-xs.navbar-vibrant, 
+.navbar-vertical-collapsed .navbar-vertical.navbar-expand-xs.navbar-inverted {
   width: 4.125rem;
 }
-.navbar-vertical-collapsed .navbar-vertical.navbar-expand-xs.navbar-card .navbar-collapse, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xs.navbar-vibrant .navbar-collapse, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xs.navbar-inverted .navbar-collapse {
+.navbar-vertical-collapsed .navbar-vertical.navbar-expand-xs.navbar-card .navbar-collapse, 
+.navbar-vertical-collapsed .navbar-vertical.navbar-expand-xs.navbar-transparent .navbar-collapse, 
+.navbar-vertical-collapsed .navbar-vertical.navbar-expand-xs.navbar-vibrant .navbar-collapse, 
+.navbar-vertical-collapsed .navbar-vertical.navbar-expand-xs.navbar-inverted .navbar-collapse {
   width: 4.125rem;
   margin-left: 0;
 }
-.navbar-vertical-collapsed .navbar-vertical.navbar-expand-xs.navbar-card + .page-wrapper, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xs.navbar-vibrant + .page-wrapper, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xs.navbar-inverted + .page-wrapper {
+.navbar-vertical-collapsed .navbar-vertical.navbar-expand-xs.navbar-card + .page-wrapper, 
+.navbar-vertical-collapsed .navbar-vertical.navbar-expand-xs.navbar-transparent + .page-wrapper, 
+.navbar-vertical-collapsed .navbar-vertical.navbar-expand-xs.navbar-vibrant + .page-wrapper, 
+.navbar-vertical-collapsed .navbar-vertical.navbar-expand-xs.navbar-inverted + .page-wrapper {
   margin-left: 4.125rem;
 }
-.navbar-vertical-collapsed .navbar-vertical.navbar-expand-xs.navbar-card + .page-wrapper .navbar-top, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xs.navbar-vibrant + .page-wrapper .navbar-top, .navbar-vertical-collapsed .navbar-vertical.navbar-expand-xs.navbar-inverted + .page-wrapper .navbar-top {
+.navbar-vertical-collapsed .navbar-vertical.navbar-expand-xs.navbar-card + .page-wrapper .navbar-top, 
+.navbar-vertical-collapsed .navbar-vertical.navbar-expand-xs.navbar-transparent + .page-wrapper .navbar-top, 
+.navbar-vertical-collapsed .navbar-vertical.navbar-expand-xs.navbar-vibrant + .page-wrapper .navbar-top, 
+.navbar-vertical-collapsed .navbar-vertical.navbar-expand-xs.navbar-inverted + .page-wrapper .navbar-top {
   padding-left: 12.5rem;
 }
 .navbar-vertical-collapsed:not(.navbar-vertical-collapsed-hover) .navbar-vertical.navbar-expand-xs .navbar-collapse,
@@ -27568,12 +27831,19 @@ h5, .h5 {
 .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xs .navbar-vertical-label {
   display: block;
 }
-.navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xs.navbar-card, .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xs.navbar-vibrant, .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xs.navbar-inverted {
+.navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xs.navbar-card, 
+.navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xs.navbar-transparent, 
+.navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xs.navbar-vibrant, 
+.navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xs.navbar-inverted {
   width: 14.625rem;
 }
 .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xs.navbar-card .navbar-collapse,
-.navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xs.navbar-card .navbar-vertical-content, .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xs.navbar-vibrant .navbar-collapse,
-.navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xs.navbar-vibrant .navbar-vertical-content, .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xs.navbar-inverted .navbar-collapse,
+.navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xs.navbar-card .navbar-vertical-content, 
+.navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xs.navbar-transparent .navbar-collapse,
+.navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xs.navbar-transparent .navbar-vertical-content, 
+.navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xs.navbar-vibrant .navbar-collapse,
+.navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xs.navbar-vibrant .navbar-vertical-content, 
+.navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xs.navbar-inverted .navbar-collapse,
 .navbar-vertical-collapsed-hover .navbar-vertical.navbar-expand-xs.navbar-inverted .navbar-vertical-content {
   width: 14.625rem !important;
 }
@@ -27586,11 +27856,11 @@ h5, .h5 {
   top: 0;
   font-size: 0.8333333333rem;
   font-weight: 600;
-  background-color: var(--falcon-navbar-vertical-card-bg-color);
   border-bottom: 1px solid var(--falcon-border-color);
   z-index: 1020;
   background-image: none;
   min-height: var(--falcon-top-nav-height);
+  box-shadow: rgba(0, 0, 0, 0.2) 0px 0.5rem 0.5rem -0.5rem !important;
 }
 .navbar-top .navbar-nav-icons .dropdown-menu {
   position: absolute;
@@ -27612,6 +27882,14 @@ h5, .h5 {
 }
 .navbar-top[data-navbar-top=combo] .navbar-collapse {
   width: auto;
+}
+
+.navbar-top.navbar-card, .navbar-top.navbar-vibrant {
+  background-color: var(--falcon-navbar-vertical-card-bg-color);
+}
+
+.navbar-top.navbar-inverted {
+  background-color: var(--falcon-navbar-vertical-inverted-bg-color);
 }
 
 .dropdown-menu-card {
