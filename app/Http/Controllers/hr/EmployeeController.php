@@ -61,9 +61,9 @@ class EmployeeController extends Controller
 
         foreach ($employees as $employee) {
             if (isset($employee->pos_id)) {
-                $values = array_column($filter['positions'], 'value');
+                $values = array_column($filter['positions'], 'id');
                 $index = array_search($employee->pos_id, $values);
-                $employee->position = $filter['positions'][$index]['label'];
+                $employee->position = $filter['positions'][$index]['text'];
             }
 
             if ($employee->status === 1) {

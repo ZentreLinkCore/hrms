@@ -5,40 +5,29 @@
 <template>
     <Spinner :isVisible="isLoading" />
     <div class="page-content">
-        <!-- Render Spinner while loading -->
-        <nav class="page-breadcrumb">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="#">HR ACCESS</a></li>
-                <li class="breadcrumb-item"><a href="#">Pages</a></li>
-                <li class="breadcrumb-item active" aria-current="page">Employees</li>
-            </ol>
-        </nav>
-        <div class="row align-items-center">
-            <div class="col-md-6">
-                <div class="mb-3">
-                    <h5 class="card-title">Employees List <span class="text-muted fw-normal ms-2">({{ totalEmployees
-                            }})</span></h5>
-                </div>
-            </div>
-            <div class="col-md-6">
-                <div class="d-flex flex-wrap align-items-center justify-content-end gap-2 mb-3">
-                    <!-- <button type="button" class="btn btn-outline-primary btn-icon-text">
-                        <i class=" icon-lg mdi mdi-view-grid"></i>
-                    </button> -->
-                    <button type="button" class="btn btn-outline-primary btn-icon-text"
-                        @click="toggleGridView">
-                        <i class="icon-lg" :class="isGridViewVisible ? 'mdi mdi-view-grid' : 'mdi mdi-view-list'"></i>
-                    </button>
-
-                    <button type="button" class="btn btn-outline-primary btn-icon-text">
-                        <i class="icon-lg mdi mdi-plus"></i>
-                        Add New
-                    </button>
-                    <button type="button" class="btn btn-outline-primary btn-icon-text" data-bs-toggle="modal"
-                        data-bs-target="#searchFilter">
-                        <i class="icon-lg mdi mdi-account-search"></i>
-                        Search
-                    </button>
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="row flex-between-center">
+                    <div class="col-sm-auto mb-2 mb-sm-0">
+                        <h6 class="mb-0">Employees List <span class="text-muted fw-normal">({{ totalEmployees }})</span></h6>
+                    </div>
+                    <div class="col-sm-auto">
+                        <div class="row gx-2 align-items-center">
+                            <div class="d-flex align-items-center justify-content-between justify-content-lg-end">
+                                <button class="btn btn-falcon-default btn-sm me-2" type="button" @click="toggleGridView">
+                                    <span :class="isGridViewVisible ? 'mdi mdi-view-grid' : 'mdi mdi-view-list'" data-fa-transform="shrink-3 down-1"></span>
+                                </button>
+                                <button class="btn btn-falcon-default btn-sm me-2" type="button">
+                                    <span class="fas fa-plus" data-fa-transform="shrink-3"></span>
+                                    <span class="d-none d-sm-inline-block d-xl-none d-xxl-inline-block ms-1">Add Employee</span>
+                                </button>
+                                <button class="btn btn-falcon-default btn-sm" type="button">
+                                    <span class="fas fa-search" data-fa-transform="shrink-3"></span>
+                                    <span class="d-none d-sm-inline-block d-xl-none d-xxl-inline-block ms-1">Search</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -95,20 +84,25 @@
                             <div class="row search-body mb-3">
                                 <div class="col-lg-12">
                                     <div class="search-result">
-                                        <div class="result-header">
-                                            <div class="row">
-                                                <div class="col-lg-12">
-                                                    <div class="result-actions">
-                                                        <div>Showing: <b>{{ data.from }}-{{ data.to }}</b> of <b>{{
-                                                                data.total }}</b> result</div>
-                                                        <div class="result-sorting">
-                                                            <span>Sort By:</span>
-                                                            <select class="form-control border-0" id="exampleOption" v-model="filter.sort" @change="handleSearch">
-                                                                <option value="">Relevance</option>
-                                                                <option value="ASC">Names (A-Z)</option>
-                                                                <option value="DESC">Names (Z-A)</option>
-                                                            </select>
-                                                        </div>
+                                        <div class="row flex-between-center">
+                                            <div class="col-sm-auto mb-2 mb-sm-0">
+                                                <h6 class="mb-0">Showing <b>{{ data.from }}-{{ data.to }}</b> of <b>{{ data.total }}</b></h6>
+                                            </div>
+                                            <div class="col-sm-auto">
+                                                <div class="row gx-2 align-items-center">
+                                                    <div class="col-auto">
+                                                        <form class="row gx-2">
+                                                            <div class="col-auto">
+                                                                <small>Sort by: </small>
+                                                            </div>
+                                                            <div class="col-auto">
+                                                                <select class="form-select form-select-sm" v-model="filter.sort" @change="handleSearch">
+                                                                    <option selected="">Relevance</option>
+                                                                    <option value="ASC">Names (A-Z)</option>
+                                                                    <option value="DESC">Names (Z-A)</option>
+                                                                </select>
+                                                            </div>
+                                                        </form>
                                                     </div>
                                                 </div>
                                             </div>
@@ -166,6 +160,25 @@
                                 </div>
                             </div>
                             <div class="d-flex justify-content-center">
+                                <!-- <button class="btn btn-falcon-default btn-sm me-2" type="button" disabled="disabled" data-bs-toggle="tooltip" data-bs-placement="top" title="first">
+                                    <span class="fas fa-angle-double-left"></span>
+                                </button>
+                                <button class="btn btn-falcon-default btn-sm me-2" type="button" disabled="disabled" data-bs-toggle="tooltip" data-bs-placement="top" title="prev">
+                                    <span class="fas fa-angle-left"></span>
+                                </button>
+                                <a class="btn btn-sm btn-falcon-default text-primary me-2" href="#!">1</a>
+                                <a class="btn btn-sm btn-falcon-default me-2" href="#!">2</a>
+                                <a class="btn btn-sm btn-falcon-default me-2" href="#!">
+                                    <span class="fas fa-ellipsis-h"></span>
+                                </a>
+                                <a class="btn btn-sm btn-falcon-default me-2" href="#!">35</a>
+                                <button class="btn btn-falcon-default btn-sm me-2" type="button" data-bs-toggle="tooltip" data-bs-placement="top" title="next">
+                                    <span class="fas fa-angle-right"></span>
+                                </button>
+                                <button class="btn btn-falcon-default btn-sm" type="button" data-bs-toggle="tooltip" data-bs-placement="top" title="last">
+                                    <span class="fas fa-angle-double-right"></span>
+                                </button> -->
+
                                 <center-pagination 
                                     :data="{ from: data.from, to: data.to, total: data.total }"
                                     :currentPage="data.current_page || 1" 

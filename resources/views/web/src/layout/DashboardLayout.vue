@@ -18,7 +18,7 @@ import { ref, computed, onMounted, inject } from "vue"
 import store from '@/app/store'
 import LoaderComponent from '@/src/components/custom/LoaderComponent.vue';
 import EmpSidebar from '@/src/pages/employee/Sidebar.vue';
-// import HRSidebar from '@/src/pages/hr/Sidebar.vue';
+import HRSidebar from '@/src/pages/hr/Sidebar.vue';
 // import AdminSidebar from '@/src/pages/admin/Sidebar.vue';
 // import PayrollSidebar from '@/src/pages/payroll/Sidebar.vue';
 // import ManagerSidebar from '@/src/pages/manager/Sidebar.vue';
