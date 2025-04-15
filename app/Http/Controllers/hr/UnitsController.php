@@ -40,20 +40,20 @@ class UnitsController extends Controller
 
         foreach ($bunits as $bunit) {
             if (isset($bunit->idlvl)) {
-                $values = array_column($joblvl, 'value');
+                $values = array_column($joblvl, 'id');
                 $index = array_search($bunit->idlvl, $values);
-                $bunit->joblvl = $joblvl[$index]['label'];
+                $bunit->joblvl = $joblvl[$index]['text'];
             }
             if (isset($bunit->unit_id)) {
-                $values = array_column($filter['units'], 'value');
+                $values = array_column($filter['units'], 'id');
                 $index = array_search($bunit->unit_id, $values);
-                $bunit->unit = $filter['units'][$index]['label'];
+                $bunit->unit = $filter['units'][$index]['text'];
 
             }
             if (isset($bunit->pos_id)) {
-                $values = array_column($filter['positions'], 'value');
+                $values = array_column($filter['positions'], 'id');
                 $index = array_search($bunit->pos_id, $values);
-                $bunit->position = $filter['positions'][$index]['label'];
+                $bunit->position = $filter['positions'][$index]['text'];
             }
         }
 

@@ -131,6 +131,7 @@
   --falcon-form-valid-border-color: #00d27a;
   --falcon-form-invalid-color: #e63757;
   --falcon-form-invalid-border-color: #e63757;
+  --falcon-card-body-bg: rgba(0, 0, 0, 0);
 }
 
 [data-bs-theme=dark] {
@@ -187,6 +188,7 @@
   --falcon-form-valid-border-color: #00d27a;
   --falcon-form-invalid-color: #f0879a;
   --falcon-form-invalid-border-color: #e63757;
+  --falcon-card-body-bg: #000;
 }
 
 :root,
@@ -12559,6 +12561,10 @@ fieldset:disabled .tox .tox-dialog__footer .tox-button--secondary,
 
 .bg-gradient {
   background-image: var(--falcon-gradient) !important;
+}
+
+.bg-body-card {
+  background-color: var(--falcon-emphasis-bg) !important;
 }
 
 .user-select-all {

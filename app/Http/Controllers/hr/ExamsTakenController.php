@@ -63,14 +63,14 @@ class ExamsTakenController extends Controller
             }
 
             if (isset($examtaken->unit_id)) {
-                $values = array_column($filter['units'], 'value');
+                $values = array_column($filter['units'], 'id');
                 $index = array_search($examtaken->unit_id, $values);
-                $examtaken->unitsname = $filter['units'][$index]['label'];
+                $examtaken->unitsname = $filter['units'][$index]['text'];
             }
             if (isset($examtaken->pos_id)) {
-                $values = array_column($filter['positions'], 'value');
+                $values = array_column($filter['positions'], 'id');
                 $index = array_search($examtaken->pos_id, $values);
-                $examtaken->positionname = $filter['positions'][$index]['label'];
+                $examtaken->positionname = $filter['positions'][$index]['text'];
             }
         }
 

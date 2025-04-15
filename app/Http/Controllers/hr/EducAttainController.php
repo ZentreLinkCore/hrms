@@ -60,15 +60,15 @@ class EducAttainController extends Controller
             }
 
             if (isset($educdata->unit_id)) {
-                $values = array_column($filter['units'], 'value');
+                $values = array_column($filter['units'], 'id');
                 $index = array_search($educdata->unit_id, $values);
-                $educdata->unitsname = $filter['units'][$index]['label'];
+                $educdata->unitsname = $filter['units'][$index]['text'];
             }
 
             if (isset($educdata->pos_id)) {
-                $values = array_column($filter['positions'], 'value');
+                $values = array_column($filter['positions'], 'id');
                 $index = array_search($educdata->pos_id, $values);
-                $educdata->positionname = $filter['positions'][$index]['label'];
+                $educdata->positionname = $filter['positions'][$index]['text'];
             }
         }
 

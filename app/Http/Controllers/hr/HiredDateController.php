@@ -46,20 +46,20 @@ class HiredDateController extends Controller
 
         foreach ($hireddates as $hireddate) {
             if (isset($hireddate->idlvl)) {
-                $values = array_column($joblvl, 'value');
+                $values = array_column($joblvl, 'id');
                 $index = array_search($hireddate->idlvl, $values);
-                $hireddate->joblvl = $joblvl[$index]['label'];
+                $hireddate->joblvl = $joblvl[$index]['text'];
             }
             if (isset($hireddate->unit_id)) {
-                $values = array_column($filter['units'], 'value');
+                $values = array_column($filter['units'], 'id');
                 $index = array_search($hireddate->unit_id, $values);
-                $hireddate->unit = $filter['units'][$index]['label'];
+                $hireddate->unit = $filter['units'][$index]['text'];
 
             }
             if (isset($hireddate->pos_id)) {
-                $values = array_column($filter['positions'], 'value');
+                $values = array_column($filter['positions'], 'id');
                 $index = array_search($hireddate->pos_id, $values);
-                $hireddate->position = $filter['positions'][$index]['label'];
+                $hireddate->position = $filter['positions'][$index]['text'];
             }
         }
         

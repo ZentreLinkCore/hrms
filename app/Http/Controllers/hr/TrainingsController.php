@@ -62,19 +62,19 @@ class TrainingsController extends Controller
             }
 
             if (isset($trainingdata->idlvl)) {
-                $values = array_column($joblvl, 'value');
+                $values = array_column($joblvl, 'id');
                 $index = array_search($trainingdata->idlvl, $values);
-                $trainingdata->joblvl = $joblvl[$index]['label'];
+                $trainingdata->joblvl = $joblvl[$index]['text'];
             }
             if (isset($trainingdata->unit_id)) {
-                $values = array_column($filter['units'], 'value');
+                $values = array_column($filter['units'], 'id');
                 $index = array_search($trainingdata->unit_id, $values);
-                $trainingdata->unitsname = $filter['units'][$index]['label'];
+                $trainingdata->unitsname = $filter['units'][$index]['text'];
             }
             if (isset($trainingdata->pos_id)) {
-                $values = array_column($filter['positions'], 'value');
+                $values = array_column($filter['positions'], 'id');
                 $index = array_search($trainingdata->pos_id, $values);
-                $trainingdata->positionname = $filter['positions'][$index]['label'];
+                $trainingdata->positionname = $filter['positions'][$index]['text'];
             }
         }
 

@@ -69,7 +69,7 @@ class LoanTypeController extends Controller
             }
 
             if (isset($loantype->idtrans)) {
-                $values = array_column($filter['trans_type'], 'value');
+                $values = array_column($filter['trans_type'], 'id');
                 $index = array_search($loantype->idtrans, $values);
                 $loantype->trans_type = $filter['trans_type'][$index]['name'];
             }

@@ -65,19 +65,19 @@ class EmpHistoryController extends Controller
             }
 
             if (isset($history->idlvl)) {
-                $values = array_column($joblvl, 'value');
+                $values = array_column($joblvl, 'id');
                 $index = array_search($history->idlvl, $values);
-                $history->joblvl = $joblvl[$index]['label'];
+                $history->joblvl = $joblvl[$index]['text'];
             }
             if (isset($history->unit_id)) {
-                $values = array_column($filter['units'], 'value');
+                $values = array_column($filter['units'], 'id');
                 $index = array_search($history->unit_id, $values);
-                $history->unitsname = $filter['units'][$index]['label'];
+                $history->unitsname = $filter['units'][$index]['text'];
             }
             if (isset($history->pos_id)) {
-                $values = array_column($filter['positions'], 'value');
+                $values = array_column($filter['positions'], 'id');
                 $index = array_search($history->pos_id, $values);
-                $history->positionname = $filter['positions'][$index]['label'];
+                $history->positionname = $filter['positions'][$index]['text'];
             }
         }
 

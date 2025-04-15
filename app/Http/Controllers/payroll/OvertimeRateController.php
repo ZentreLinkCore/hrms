@@ -55,14 +55,14 @@ class OvertimeRateController extends Controller
 
         foreach ($otrates as $overtimerates) {
             if (isset($overtimerates->idclass)) {
-                $values = array_column($filter['tclassdesc'], 'value');
+                $values = array_column($filter['tclassdesc'], 'id');
                 $index = array_search($overtimerates->idclass, $values);
-                $overtimerates->tclassdesc = $filter['tclassdesc'][$index]['label'];
+                $overtimerates->tclassdesc = $filter['tclassdesc'][$index]['text'];
             }
             if (isset($overtimerates->coaids)) {
-                $values = array_column($filter['coadesc'], 'value');
+                $values = array_column($filter['coadesc'], 'id');
                 $index = array_search($overtimerates->coaids, $values);
-                $overtimerates->coadesc = $filter['coadesc'][$index]['label'];
+                $overtimerates->coadesc = $filter['coadesc'][$index]['text'];
             }
             $overtimerates->statname = $overtimerates->status == 1 ? 'Active' : 'Disable';
         }

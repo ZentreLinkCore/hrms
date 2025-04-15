@@ -67,14 +67,14 @@ class TransactionTypesController extends Controller
 
         foreach ($ttypes as $transtypes) {
             if (isset($transtypes->idclass)) {
-                $values = array_column($filter['tclassdesc'], 'value');
+                $values = array_column($filter['tclassdesc'], 'id');
                 $index = array_search($transtypes->idclass, $values);
-                $transtypes->tclassdesc = $filter['tclassdesc'][$index]['label'];
+                $transtypes->tclassdesc = $filter['tclassdesc'][$index]['text'];
             }
             if (isset($transtypes->coaids)) {
-                $values = array_column($filter['coa_desc'], 'value');
+                $values = array_column($filter['coa_desc'], 'id');
                 $index = array_search($transtypes->coaids, $values);
-                $transtypes->coa_desc = $filter['coa_desc'][$index]['label'];
+                $transtypes->coa_desc = $filter['coa_desc'][$index]['text'];
             }
             if (isset($transtypes->entrytype)) {
                 $entryTypes = array_map('trim', explode(',', $transtypes->entrytype));

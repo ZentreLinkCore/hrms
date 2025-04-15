@@ -2,36 +2,36 @@
 
 return [
     'labor_type' => [
-        ['value' => 1, 'label' => 'Direct Labor'],
-        ['value' => 2, 'label' => 'Indirect Labor'],
-        ['value' => 3, 'label' => 'G & A'],
-        ['value' => 4, 'label' => 'Fixed Labor'],
+        ['id' => 1, 'text' => 'Direct Labor'],
+        ['id' => 2, 'text' => 'Indirect Labor'],
+        ['id' => 3, 'text' => 'G & A'],
+        ['id' => 4, 'text' => 'Fixed Labor'],
     ],
     'shift_type' => [
-        ['value' => 1, 'label' => 'Admin'],
-        ['value' => 2, 'label' => 'Operation'],
+        ['id' => 1, 'text' => 'Admin'],
+        ['id' => 2, 'text' => 'Operation'],
     ],
     'bank_type' => [
-        ['value' => 1, 'label' => 'Security Bank'],
-        ['value' => 2, 'label' => 'BDO'],
+        ['id' => 1, 'text' => 'Security Bank'],
+        ['id' => 2, 'text' => 'BDO'],
     ],
     'paytype' => [
-        ['value' => 1, 'label' => 'Default'],
-        ['value' => 2, 'label' => 'Custom'],
-        ['value' => 3, 'label' => 'None'],
+        ['id' => 1, 'text' => 'Default'],
+        ['id' => 2, 'text' => 'Custom'],
+        ['id' => 3, 'text' => 'None'],
     ],
     'govtype' => [
-        ['value' => 1, 'label' => 'Default'],
-        ['value' => 2, 'label' => 'Actual'],
-        ['value' => 3, 'label' => 'Custom'],
-        ['value' => 4, 'label' => 'Manual'],
+        ['id' => 1, 'text' => 'Default'],
+        ['id' => 2, 'text' => 'Actual'],
+        ['id' => 3, 'text' => 'Custom'],
+        ['id' => 4, 'text' => 'Manual'],
     ],
     'allowance_method' => [
-        ['value' => 1, 'label' => 'Fixed'],
-        ['value' => 2, 'label' => 'Tenure'],
-        ['value' => 3, 'label' => 'Days Worked'],
-        ['value' => 4, 'label' => 'Calendar Month'],
-        ['value' => 5, 'label' => 'Salary(%)'],
-        ['value' => 6, 'label' => 'Earnings(%)'],
+        ['id' => 1, 'text' => 'Fixed'],
+        ['id' => 2, 'text' => 'Tenure'],
+        ['id' => 3, 'text' => 'Days Worked'],
+        ['id' => 4, 'text' => 'Calendar Month'],
+        ['id' => 5, 'text' => 'Salary(%)'],
+        ['id' => 6, 'text' => 'Earnings(%)'],
     ]
 ];

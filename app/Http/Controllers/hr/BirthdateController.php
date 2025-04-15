@@ -45,20 +45,20 @@ class BirthdateController extends Controller
 
         foreach ($birthdates as $birthdate) {
             if (isset($birthdate->idlvl)) {
-                $values = array_column($joblvl, 'value');
+                $values = array_column($joblvl, 'id');
                 $index = array_search($birthdate->idlvl, $values);
-                $birthdate->joblvl = $joblvl[$index]['label'];
+                $birthdate->joblvl = $joblvl[$index]['text'];
             }
             if (isset($birthdate->unit_id)) {
-                $values = array_column($filter['units'], 'value');
+                $values = array_column($filter['units'], 'id');
                 $index = array_search($birthdate->unit_id, $values);
-                $birthdate->unit = $filter['units'][$index]['label'];
+                $birthdate->unit = $filter['units'][$index]['text'];
 
             }
             if (isset($birthdate->pos_id)) {
-                $values = array_column($filter['positions'], 'value');
+                $values = array_column($filter['positions'], 'id');
                 $index = array_search($birthdate->pos_id, $values);
-                $birthdate->position = $filter['positions'][$index]['label'];
+                $birthdate->position = $filter['positions'][$index]['text'];
             }
         }
 

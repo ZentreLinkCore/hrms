@@ -53,7 +53,7 @@ class EmployeeController extends Controller
             $query->orderBy('lname', $sort);
         }
 
-        $employees = $query->paginate(8);
+        $employees = $query->paginate(9);
         
         $filter['employees'] = GlobalController::getFilterEmployees();
         $filter['positions'] = GlobalController::getFilterPosition();
@@ -139,99 +139,99 @@ class EmployeeController extends Controller
         }
 
         if (isset($employee->pos_id)) {
-            $values = array_column($positions, 'value');
+            $values = array_column($positions, 'id');
             $index = array_search($employee->pos_id, $values);
-            $employee->position = $positions[$index]['label'];
+            $employee->position = $positions[$index]['text'];
         }
 
         if (isset($employee->unit_id)) {
-            $values = array_column($classifications, 'value');
+            $values = array_column($classifications, 'id');
             $index = array_search($employee->unit_id, $values);
-            $employee->unit = $classifications[$index]['label'];
+            $employee->unit = $classifications[$index]['text'];
         }
 
         if (isset($employee->emptype_id)) {
-            $values = array_column($empstatus, 'value');
+            $values = array_column($empstatus, 'id');
             $index = array_search($employee->emptype_id, $values);
-            $employee->emptype = $empstatus[$index]['label'];
+            $employee->emptype = $empstatus[$index]['text'];
         }
 
         if (isset($employee->idlvl)) {
-            $values = array_column($joblvl, 'value');
+            $values = array_column($joblvl, 'id');
             $index = array_search($employee->idlvl, $values);
-            $employee->joblvltype = $joblvl[$index]['label'];
+            $employee->joblvltype = $joblvl[$index]['text'];
         }
 
         if (isset($employee->laborid)) {
-            $values = array_column($laborTypes, 'value');
+            $values = array_column($laborTypes, 'id');
             $index = array_search($employee->laborid, $values);
-            $employee->labortype = $laborTypes[$index]['label'];
+            $employee->labortype = $laborTypes[$index]['text'];
         }
 
         if (isset($employee->bankid)) {
-            $values = array_column($bankTypes, 'value');
+            $values = array_column($bankTypes, 'id');
             $index = array_search($employee->bankid, $values);
-            $employee->banktype = $bankTypes[$index]['label'];
+            $employee->banktype = $bankTypes[$index]['text'];
         }
 
         if ($employee->wshifttype_id) {
-            $values = array_column($shiftTypes, 'value');
+            $values = array_column($shiftTypes, 'id');
             $index = array_search($employee->wshifttype_id, $values);
-            $employee->wshifttype = $shiftTypes[$index]['label'];
+            $employee->wshifttype = $shiftTypes[$index]['text'];
         }
 
         if (isset($employee->nationality)) {
-            $values = array_column($nationality, 'value');
+            $values = array_column($nationality, 'id');
             $index = array_search($employee->nationality, $values);
-            $employee->nationality_name = $nationality[$index]['label'];
+            $employee->nationality_name = $nationality[$index]['text'];
         }
 
         if (isset($employee->idpaygrp)) {
-            $values = array_column($paygrp, 'value');
+            $values = array_column($paygrp, 'id');
             $index = array_search($employee->idpaygrp, $values);
-            $employee->paygrp = $paygrp[$index]['label'];
+            $employee->paygrp = $paygrp[$index]['text'];
         }
         
         if (isset($employee->idbasicpay)) {
-            $values = array_column($paytypes, 'value');
+            $values = array_column($paytypes, 'id');
             $index = array_search($employee->idbasicpay, $values);
-            $employee->basicpay = $paytypes[$index]['label'];
+            $employee->basicpay = $paytypes[$index]['text'];
         }
         
         if (isset($employee->idabsences)) {
-            $values = array_column($paytypes, 'value');
+            $values = array_column($paytypes, 'id');
             $index = array_search($employee->idabsences, $values);
-            $employee->absences = $paytypes[$index]['label'];
+            $employee->absences = $paytypes[$index]['text'];
         }
         
         if (isset($employee->idlates)) {
-            $values = array_column($paytypes, 'value');
+            $values = array_column($paytypes, 'id');
             $index = array_search($employee->idlates, $values);
-            $employee->lates = $paytypes[$index]['label'];
+            $employee->lates = $paytypes[$index]['text'];
         }
         
         if (isset($employee->idundertime)) {
-            $values = array_column($paytypes, 'value');
+            $values = array_column($paytypes, 'id');
             $index = array_search($employee->idundertime, $values);
-            $employee->undertime = $paytypes[$index]['label'];
+            $employee->undertime = $paytypes[$index]['text'];
         }
         
         if (isset($employee->sss_type_id)) {
-            $values = array_column($govtypes, 'value');
+            $values = array_column($govtypes, 'id');
             $index = array_search($employee->sss_type_id, $values);
-            $employee->sss_type = $govtypes[$index]['label'];
+            $employee->sss_type = $govtypes[$index]['text'];
         }
         
         if (isset($employee->ibig_type_id)) {
-            $values = array_column($govtypes, 'value');
+            $values = array_column($govtypes, 'id');
             $index = array_search($employee->ibig_type_id, $values);
-            $employee->ibig_type = $govtypes[$index]['label'];
+            $employee->ibig_type = $govtypes[$index]['text'];
         }
         
         if (isset($employee->philhealth_type_id)) {
-            $values = array_column($govtypes, 'value');
+            $values = array_column($govtypes, 'id');
             $index = array_search($employee->philhealth_type_id, $values);
-            $employee->philhealth_type = $govtypes[$index]['label'];
+            $employee->philhealth_type = $govtypes[$index]['text'];
         }
         
         $employee->sss_type_arr = isset($employee->sss_period_type) ? json_decode($employee->sss_period_type) : [];
@@ -394,25 +394,25 @@ class EmployeeController extends Controller
 
         foreach ($empmasterlists as $masterlists) {
             if (isset($masterlists->idlvl)) {
-                $values = array_column($filter['joblvl'], 'value');
+                $values = array_column($filter['joblvl'], 'id');
                 $index = array_search($masterlists->idlvl, $values);
-                $masterlists->joblvl = $filter['joblvl'][$index]['label'];
+                $masterlists->joblvl = $filter['joblvl'][$index]['text'];
             }
             if (isset($masterlists->pos_id)) {
-                $values = array_column($filter['positions'], 'value');
+                $values = array_column($filter['positions'], 'id');
                 $index = array_search($masterlists->pos_id, $values);
-                $masterlists->position = $filter['positions'][$index]['label'];
+                $masterlists->position = $filter['positions'][$index]['text'];
 
             }
             if (isset($masterlists->unit_id)) {
-                $values = array_column($filter['units'], 'value');
+                $values = array_column($filter['units'], 'id');
                 $index = array_search($masterlists->unit_id, $values);
-                $masterlists->unit = $filter['units'][$index]['label'];
+                $masterlists->unit = $filter['units'][$index]['text'];
             }
             if (isset($masterlists->emptype_id)) {
-                $values = array_column($filter['emptype'], 'value');
+                $values = array_column($filter['emptype'], 'id');
                 $index = array_search($masterlists->emptype_id, $values);
-                $masterlists->emp_stat = $filter['emptype'][$index]['label'];
+                $masterlists->emp_stat = $filter['emptype'][$index]['text'];
             }
 
             if ($masterlists->status == 1) {

@@ -46,20 +46,20 @@ class ResignedController extends Controller
 
         foreach ($resigned as $resign) {
             if (isset($resign->idlvl)) {
-                $values = array_column($joblvl, 'value');
+                $values = array_column($joblvl, 'id');
                 $index = array_search($resign->idlvl, $values);
-                $resign->joblvl = $joblvl[$index]['label'];
+                $resign->joblvl = $joblvl[$index]['text'];
             }
             if (isset($resign->unit_id)) {
-                $values = array_column($filter['units'], 'value');
+                $values = array_column($filter['units'], 'id');
                 $index = array_search($resign->unit_id, $values);
-                $resign->unit = $filter['units'][$index]['label'];
+                $resign->unit = $filter['units'][$index]['text'];
 
             }
             if (isset($resign->pos_id)) {
-                $values = array_column($filter['positions'], 'value');
+                $values = array_column($filter['positions'], 'id');
                 $index = array_search($resign->pos_id, $values);
-                $resign->position = $filter['positions'][$index]['label'];
+                $resign->position = $filter['positions'][$index]['text'];
             }
         }
 

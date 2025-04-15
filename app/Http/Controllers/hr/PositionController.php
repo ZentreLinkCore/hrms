@@ -39,9 +39,9 @@ class PositionController extends Controller
 
         foreach ($position as $pos_item) {
             if (isset($pos_item->unitid)) {
-                $values = array_column($filter['units'], 'value');
+                $values = array_column($filter['units'], 'id');
                 $index = array_search($pos_item->unitid, $values);
-                $pos_item->unitname = $filter['units'][$index]['label'];
+                $pos_item->unitname = $filter['units'][$index]['text'];
             }
 
             if ($pos_item->status == 1) {
