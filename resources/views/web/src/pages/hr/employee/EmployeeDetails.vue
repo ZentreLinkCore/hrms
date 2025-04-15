@@ -25,7 +25,7 @@
         <div class="view-account">
             <div class="card fs-10">
                 <div class="card-body card-module">
-                    <div class="side-bar">
+                    <div class="side-bar bg-body-tertiary">
                         <div class="user-info">
                             <figure>
                                 <img :src="profileImage" class="img-profile rounded-circle" alt="profile">
