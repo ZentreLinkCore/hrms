@@ -65,7 +65,7 @@
                         <!-- <Spinner :isVisible="isLoading"/> -->
                         <form class="form-horizontal">
                             <fieldset class="fieldset">
-                                <div class="bg-white dark__bg-1100 rounded-3 shadow-sm card-view-height">
+                                <div class="bg-body-card rounded-3 shadow-sm card-view-height">
                                     <div class="card-header d-flex align-items-center justify-content-between">
                                         <div class="pe-5">
                                             <p class="mb-0 fs-10 fw-semi-bold text-600 text-nowrap">View and manage a list of 201 records, including key details and updates.</p>
