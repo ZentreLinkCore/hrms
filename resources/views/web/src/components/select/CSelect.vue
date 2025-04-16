@@ -1,7 +1,6 @@
 <style scoped>
 .dropdown {
     position: relative;
-    width: 200px;
 }
 
 .select-input {
@@ -160,7 +159,7 @@
 </style>
 
 <template>
-    <div class="dropdown" :class="{ 'is-disabled': disabled }" @click="handleClick" ref="dropdown">            
+    <div class="dropdown" :class="{ 'is-disabled': disabled }" @click="handleClick" ref="dropdown">
         <div :class="['select-input', { 'border-radius': !isOpen }] ">
             <span v-if="multiple" class="placeholder-select">
                 <span v-if="selectedLabels?.length > 0" class="selected-tags">
@@ -304,12 +303,10 @@ watch(() => props.modelValue, (newValue) => {
             return option ? option[props.textField] : null;
         })
         .filter(label => label !== null);    
-    } else if (!props.multiple) {
-        const option = props.options.find(opt => opt[props.valueField] === newValue);
-        selectedLabels.value = option ? [option[props.textField]] : [];
     } else {
-        selectedLabels.value = [];
-    }    
+        const option = normalizedOptions.value.find(option => String(option.id) === String(newValue));
+        selectedLabel.value = option ? option[props.textField] : null;
+    }  
 });
 
 onMounted(() => {
@@ -362,11 +359,12 @@ const clearSelection = () => {
     selectedLabel.value = null;
     searchQuery.value = null;
     isOpen.value = true;
-    if(selectInput.value){
-        nextTick(() => {
-            if (isOpen.value) selectInput.value.focus();
-        });
-    }
+    nextTick(() => {
+        if (isOpen.value) {
+            updateDropdownPosition();
+            selectInput.value?.focus();
+        }
+    });
 };
 
 const normalizedOptions = computed(() => {

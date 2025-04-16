@@ -107,6 +107,7 @@ $margin-bottom: 15px;
                         color: #9499a3;
                         padding: 5px;
                         border-bottom: 2px solid transparent;
+                        text-decoration: none;
 
                         &:hover {
                             color: $font-color;
@@ -601,9 +602,9 @@ $margin-bottom: 15px;
     }
 
     .view-account .side-bar {
-        position: absolute;
-        width: 240px;
-        min-height: 600px;
+        // position: absolute;
+        // width: 240px;
+        // height: 100%;
 
         .user-info {
             margin-bottom: 0;

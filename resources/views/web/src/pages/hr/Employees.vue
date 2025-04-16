@@ -66,7 +66,7 @@
             <div v-else class="card-body">
                 <div class="row flex-between-center mb-2">
                     <div class="col-sm-auto mb-2 mb-sm-0">
-                        <h6 class="mb-0">Showing <b>{{ data.from }}-{{ data.to }}</b> of <b>{{ data.total }}</b></h6>
+                        <h6 class="mb-0">Showing <b>{{ data.from }}-{{ data.to }}</b> of <b>{{ data.total }}</b> result</h6>
                     </div>
                     <div class="col-sm-auto">
                         <div class="row gx-2 align-items-center">
@@ -139,7 +139,6 @@
                         :currentPage="data.current_page || 1" 
                         :totalPages="data.last_page || 1" 
                         :limit="3"
-                        :isLoading="isLoading"
                         @page-changed="changePage">
                     </center-pagination>
                 </div>

@@ -10,10 +10,11 @@
     @click.prevent="changePage(currentPage - 1)">
     <span class="fas fa-angle-left"></span>
 </button>
+
 <a v-for="(page, index) in pagesToShow" :key="index" 
     class="btn btn-sm btn-falcon-default me-2" 
     :class="[{ 'text-primary': page === currentPage }]" 
-    type="button" @click.prevent="changePage(currentPage + 1)">
+    type="button" @click.prevent="changePage(page)">
     {{ page }}
 </a>
 <!-- <a class="btn btn-sm btn-falcon-default me-2" type="button">2</a>
@@ -37,6 +38,10 @@
 import { computed, ref } from 'vue';
 
 const props = defineProps({
+    data: {
+        type: Object,
+        required: true,
+    },
     currentPage: {
         type: Number,
         required: true,

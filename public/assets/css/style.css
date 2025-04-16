@@ -25597,7 +25597,7 @@ em-emoji-picker {
 .table thead > tr > th:last-child,
 .table tr th:last-child,
 .table tr td:last-child {
-  padding-right: 1.25rem;
+  padding-right: 0.75rem;
 }
 
 .white-space-nowrap {

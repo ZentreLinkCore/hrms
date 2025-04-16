@@ -23,7 +23,7 @@
                 <a v-for="(page, index) in pagesToShow" :key="index" 
                     class="btn btn-sm btn-falcon-default me-2" 
                     :class="[{ 'text-primary': page === currentPage }]" 
-                    type="button" @click.prevent="changePage(currentPage + 1)">
+                    type="button" @click.prevent="changePage(page)">
                     {{ page }}
                 </a>
             <!-- <a class="btn btn-sm btn-falcon-default me-2" type="button">2</a>
