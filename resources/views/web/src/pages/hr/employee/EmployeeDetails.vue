@@ -71,11 +71,11 @@
                     <div class="form-group" v-if="currentTab === 'general'">
                         <div class="card overflow-hidden mb-2">
                             <div class="card-header border-bottom">
-                                <div class="row align-items-center">
-                                    <div class="col">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <div class="d-flex align-items-center">
                                         <h5 class="mb-0">General Information</h5>
                                     </div>
-                                    <div class="col">
+                                    <div>
                                         <div class="d-flex align-items-center justify-content-between justify-content-lg-end">
                                             <button class="btn btn-falcon-default btn-sm me-2" type="button">
                                                 <span class="far fa-edit" data-fa-transform="shrink-3"></span>
@@ -174,11 +174,11 @@
                         </div>
                         <div class="card overflow-hidden">
                             <div class="card-header border-bottom">
-                                <div class="row align-items-center">
-                                    <div class="col">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <div class="d-flex align-items-center">
                                         <h5 class="mb-0">Assignment</h5>
                                     </div>
-                                    <div class="col">
+                                    <div>
                                         <div class="d-flex align-items-center justify-content-between justify-content-lg-end">
                                             <button class="btn btn-falcon-default btn-sm me-2" type="button">
                                                 <span class="far fa-edit" data-fa-transform="shrink-3"></span>
@@ -218,11 +218,11 @@
                     <div class="form-group" v-if="currentTab === 'remuneration'">
                         <div class="card mb-3">
                             <div class="card-header border-bottom">
-                                <div class="row align-items-center">
-                                    <div class="col">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <div class="d-flex align-items-center">
                                         <h5 class="mb-0">Remuneration</h5>
                                     </div>
-                                    <div class="col">
+                                    <div>
                                         <div class="d-flex align-items-center justify-content-between justify-content-lg-end">
                                             <button class="btn btn-falcon-default btn-sm me-2" type="button">
                                                 <span class="far fa-edit" data-fa-transform="shrink-3"></span>
@@ -790,11 +790,11 @@
                     <div class="form-group" v-if="currentTab === 'documents'">
                         <div class="card mb-3">
                             <div class="card-header border-bottom">
-                                <div class="row align-items-center">
-                                    <div class="col">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <div class="d-flex align-items-center">
                                         <h5 class="mb-0">Documents</h5>
                                     </div>
-                                    <div class="col">
+                                    <div>
                                         <div class="d-flex align-items-center justify-content-between justify-content-lg-end">
                                             <button class="btn btn-falcon-default btn-sm me-2" type="button">
                                                 <span class="far fa-edit" data-fa-transform="shrink-3"></span>
@@ -804,7 +804,6 @@
                                     </div>
                                 </div>
                             </div>
-                            
                             <div class="card-body p-0">
                                 <div class="tab-content">
                                     <div class="tab-pane active" id="employment-type" role="tabpanel" aria-labelledby="employment-type-tab">
