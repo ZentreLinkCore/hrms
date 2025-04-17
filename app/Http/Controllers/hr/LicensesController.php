@@ -66,14 +66,14 @@ class LicensesController extends Controller
             }
 
             if (isset($list->unit_id)) {
-                $values = array_column($filter['units'], 'value');
+                $values = array_column($filter['units'], 'id');
                 $index = array_search($list->unit_id, $values);
-                $list->unitsname = $filter['units'][$index]['label'];
+                $list->unitsname = $filter['units'][$index]['text'];
             }
             if (isset($list->pos_id)) {
-                $values = array_column($filter['positions'], 'value');
+                $values = array_column($filter['positions'], 'id');
                 $index = array_search($list->pos_id, $values);
-                $list->positionname = $filter['positions'][$index]['label'];
+                $list->positionname = $filter['positions'][$index]['text'];
             }
 
         }

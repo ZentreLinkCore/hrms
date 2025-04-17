@@ -34,9 +34,9 @@ class Allowance extends Model
         
             foreach ($allowances as &$allowance) {  // Use reference `&` to modify the array
                 if (isset($allowance['idmethod'])) {
-                    $values = array_column($allowanceMethod, 'value');
+                    $values = array_column($allowanceMethod, 'id');
                     $index = array_search($allowance['idmethod'], $values);
-                    $allowance['method'] = $index !== false ? $allowanceMethod[$index]['label'] : '';
+                    $allowance['method'] = $index !== false ? $allowanceMethod[$index]['text'] : '';
                 }
         
                 $allowance['period_arr'] = isset($allowance['period']) ? json_decode($allowance['period'], true) : [];

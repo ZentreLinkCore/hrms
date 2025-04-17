@@ -56,20 +56,20 @@ class DailyTemperatureController extends Controller
 
         foreach ($dailytemp as $temp) {
             if (isset($temp->idlvl)) {
-                $values = array_column($joblvl, 'value');
+                $values = array_column($joblvl, 'id');
                 $index = array_search($temp->idlvl, $values);
-                $temp->joblvl = $joblvl[$index]['label'];
+                $temp->joblvl = $joblvl[$index]['text'];
             }
             if (isset($temp->unit_id)) {
-                $values = array_column($filter['units'], 'value');
+                $values = array_column($filter['units'], 'id');
                 $index = array_search($temp->unit_id, $values);
-                $temp->unit = $filter['units'][$index]['label'];
+                $temp->unit = $filter['units'][$index]['text'];
 
             }
             if (isset($temp->pos_id)) {
-                $values = array_column($filter['positions'], 'value');
+                $values = array_column($filter['positions'], 'id');
                 $index = array_search($temp->pos_id, $values);
-                $temp->position = $filter['positions'][$index]['label'];
+                $temp->position = $filter['positions'][$index]['text'];
             }
         }
         

@@ -4,52 +4,50 @@
 
 <template>
 <div class="search-body">
-    <div class="search-result mb-2">
-        <div class="result-header">
-            <div class="row result-actions">
-                <div class="col-md-8">
-                    <div class="result-sorting">
-                        <span>Sort By:</span>
-                        <select class="form-control border-0 w-auto" id="exampleOption" v-model="filter.sort" @change="handleSearch(filter.sort, 'sort')">
-                            <option value="">Relevance</option>
-                            <option value="ASC">Names (A-Z)</option>
-                            <option value="DESC">Names (Z-A)</option>
-                        </select>
+    <div class="search-result mb-2">        
+        <div class="result-header mb-1">            
+            <div class="d-flex align-items-center justify-content-between result-actions">
+                <div class="result-sorting">
+                    <span class="me-2">Sort By:</span>
+                    <select class="w-auto form-select form-select-sm" v-model="filter.sort" @change="handleSearch(filter.sort, 'sort')">>
+                        <option value="">Relevance</option>
+                        <option value="ASC">Names (A-Z)</option>
+                        <option value="DESC">Names (Z-A)</option>
+                    </select>
+                </div>
+                <form @submit.prevent="handleSearch(filter.search, 'search')" class="d-flex align-items-center justify-content-between justify-content-lg-end">
+                    <div class="input-group input-search-width">
+                        <input class="form-control form-control-sm shadow-none search" v-model="filter.search" type="search" placeholder="Search..." aria-label="search" />
+                        <button type="submit" class="btn btn-sm btn-outline-secondary border-300 hover-border-secondary">
+                            <span class="fa fa-search fs-10"></span>
+                        </button>
                     </div>
-                </div>
-                <div class="col-md-4">
-                    <form @submit.prevent="handleSearch(filter.search, 'search')">
-                        <div class="input-group mb-2">
-                            <input class="form-control" type="text" v-model="filter.search" placeholder="Search...">
-                            <button class="btn btn-icon border bg-transparent" type="submit" id="button-search-addon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>
-                        </div>
-                    </form>
-                </div>
+                </form>
             </div>
         </div>
         <div class="result-body">
             <div class="table-responsive">
                 <table class="table table-bordered widget-26">
-                    <thead>
+                    <thead class="bg-200">
                         <tr>
-                            <th class="text-center align-middle" v-for="(head, index) in header" :key="index" v-html="head"></th>
+                            <th class="text-center align-middle text-800 border-end" v-for="(head, index) in header" :key="index" v-html="head"></th>
                         </tr>
                     </thead>
                     <tbody v-if="isLoading">
                         <tr>
-                            <td :colspan="header.length" class="text-center align-middle">
+                            <td :colspan="header.length" class="text-center text-800 align-middle">
                                 <Loading class="position-relative" :isVisible="isLoading"/>
                             </td>
                         </tr>
                     </tbody>
                     <tbody v-else>
                         <tr v-if="data.length == 0">
-                            <td :colspan="header.length" class="text-center align-middle">
-                                <p class="text-center text-muted">No records found for {{ title }}.</p>
+                            <td :colspan="header.length" class="text-center text-800 align-middle">
+                                <p class="text-center text-muted m-0">No records found for {{ title }}.</p>
                             </td>
                         </tr>
                         <tr v-else v-for="(row, index) in data" :key="index">
-                            <td :class="addClass[col.type] ?? addClass[col]" class="align-middle" v-for="(col, key) in body" :key="key">
+                            <td :class="addClass[col.type] ?? addClass[col]" class="text-800 align-middle border-start border-end border-bottom" v-for="(col, key) in body" :key="key">
                                 <template v-if="col === 'index'">
                                     {{ index + 1 }}
                                 </template>
@@ -68,9 +66,9 @@
                                     </div>
                                 </template>
                                 <template v-else-if="col.type === 'button'">
-                                    <button type="button" :class="`btn ${btn.class} text-center btn-xs mx-1`" v-for="(btn, key1) in col.buttons" :key="key1" @click.prevent="handleAction(btn.action,row)">
-                                        <i v-if="typeof btn.icon !== 'undefined' && btn.icon" :class="`btn-icon-prepend ${btn.icon} icon-inherit`"></i>
-                                        {{ btn.label }}
+                                    <button :class="`btn ${btn.class} btn-sm mx-1`" type="button" v-for="(btn, key1) in col.buttons" :key="key1" @click.prevent="handleAction(btn.action,row)">
+                                        <span v-if="typeof btn.icon !== 'undefined' && btn.icon" :class="[btn.icon]" data-fa-transform="shrink-3"></span>
+                                        <span class="ms-1">{{ btn.label }}</span>
                                     </button>
                                 </template>
                                 <template v-else-if="col.type === 'custom'">                                    

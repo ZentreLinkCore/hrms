@@ -40,20 +40,20 @@ class CompAndBenefitsController extends Controller
 
         foreach ($compbenefits as $benefits) {
             if (isset($benefits->idlvl)) {
-                $values = array_column($joblvl, 'value');
+                $values = array_column($joblvl, 'id');
                 $index = array_search($benefits->idlvl, $values);
-                $benefits->joblvl = $joblvl[$index]['label'];
+                $benefits->joblvl = $joblvl[$index]['text'];
             }
             if (isset($benefits->unit_id)) {
-                $values = array_column($filter['units'], 'value');
+                $values = array_column($filter['units'], 'id');
                 $index = array_search($benefits->unit_id, $values);
-                $benefits->unit = $filter['units'][$index]['label'];
+                $benefits->unit = $filter['units'][$index]['text'];
 
             }
             if (isset($benefits->pos_id)) {
-                $values = array_column($filter['positions'], 'value');
+                $values = array_column($filter['positions'], 'id');
                 $index = array_search($benefits->pos_id, $values);
-                $benefits->position = $filter['positions'][$index]['label'];
+                $benefits->position = $filter['positions'][$index]['text'];
             }
         }
 

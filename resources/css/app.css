@@ -1,32 +1,34 @@
 @import '/public/assets/css/style.css';
 @import '@mdi/font/css/materialdesignicons.css';
-@import 'flatpickr/dist/flatpickr.css';
-@import 'jquery-ui/themes/base/all.css';
-@import 'vue3-perfect-scrollbar/style.css';
+/* @import 'flatpickr/dist/flatpickr.css'; */
+/* @import 'jquery-ui/themes/base/all.css'; */
+/* @import 'vue3-perfect-scrollbar/style.css'; */
 @import 'vue-datepicker-next/index.css';
 @import '/public/assets/css/hr/action_button.css';
 @import 'boxicons/css/boxicons.min.css';
+@import 'simplebar-vue/dist/simplebar.min.css';
+@import "@fortawesome/fontawesome-free/css/all.min.css";
 
 .inline-bottom {
     border-top: none !important;
     border-right: none !important;
     border-left: none !important;
-    border-bottom: 1px solid #ccc;
+    border-bottom: 1px solid var(--falcon-gray-300) !important;
     background-color: transparent !important;
     border-radius: 0 !important;
     outline: none !important;
     transition: border-color 0.3s ease;
     padding: .469rem .8rem !important;
     font-size: .875rem !important;
-    color: var(--bs-body-color) !important;
+    color: var(--falcon-gray-900) !important;
 }
 
 div:where(.swal2-container).swal2-center>.swal2-popup {
-    background: var(--bs-body-bg) !important;
-    color: var(--bs-body-color) !important;
+    background: var(--falcon-emphasis-bg) !important;
+    color: var(--falcon-emphasis-color) !important;
 }
 
 .mx-icon-calendar, .mx-icon-clear {
-    color: var(--bs-body-color);
+    color: var(--falcon-emphasis-color);
 }
 

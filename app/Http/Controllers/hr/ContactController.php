@@ -40,20 +40,20 @@ class ContactController extends Controller
 
         foreach ($contacts as $contact) {
             if (isset($contact->idlvl)) {
-                $values = array_column($joblvl, 'value');
+                $values = array_column($joblvl, 'id');
                 $index = array_search($contact->idlvl, $values);
-                $contact->joblvl = $joblvl[$index]['label'];
+                $contact->joblvl = $joblvl[$index]['text'];
             }
             if (isset($contact->unit_id)) {
-                $values = array_column($filter['units'], 'value');
+                $values = array_column($filter['units'], 'id');
                 $index = array_search($contact->unit_id, $values);
-                $contact->unit = $filter['units'][$index]['label'];
+                $contact->unit = $filter['units'][$index]['text'];
 
             }
             if (isset($contact->pos_id)) {
-                $values = array_column($filter['positions'], 'value');
+                $values = array_column($filter['positions'], 'id');
                 $index = array_search($contact->pos_id, $values);
-                $contact->position = $filter['positions'][$index]['label'];
+                $contact->position = $filter['positions'][$index]['text'];
             }
         }
 

@@ -1,29 +1,26 @@
-<style>
-.select {
+<style scoped>
+.dropdown {
     position: relative;
-    width: 100%;
-    font-family: 'Arial', sans-serif;
-    color: #333;
 }
 
-.select-box {
+.select-input {
     display: flex;
     justify-content: space-between;
     align-items: center;
     font-size: .875rem;
     font-weight: 400;
     line-height: 1.5;
-    border: none !important;
-    border-bottom: 1px solid #ccc !important;
+    border: var(--falcon-border-width) solid var(--falcon-gray-300);
+    border-radius: var(--falcon-border-radius) var(--falcon-border-radius) 0 0;
     padding: .469rem 2.4rem .469rem .8rem;
     cursor: pointer;
     transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out;
-    color: var(--bs-body-color);
+    color: var(--falcon-card-bg);
     white-space: nowrap;
-}
-
-.select-box:hover {
-    border-color: #888;
+    background-color: var(--falcon-quaternary-bg);
+    max-height: 100px;
+    overflow-y: auto;
+    overflow-x: hidden;
 }
 
 .selected-tags {
@@ -36,10 +33,10 @@
     white-space: nowrap;
 }
 
-.placeholder {
+.placeholder-select {
     overflow: hidden;
     text-overflow: ellipsis;
-    color: #999;
+    font-size: 0.775rem !important;
 }
 
 .tag {
@@ -50,50 +47,18 @@
     align-items: center;
 }
 
-.tag-remove {
-    margin-left: 5px;
-    cursor: pointer;
+.border-radius {
+    border-radius: var(--falcon-border-radius);
 }
 
-.options {
+.arrow {
     position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    background-color: var(--bs-body-bg);
-    border: 1px solid #d2d6de;
-    border-radius: 00;
-    border-top: none;
-    transition: height 0.3s ease;
-    overflow: hidden;
-    z-index: 1000;
-    color: var(--bs-body-color);
-    animation: fadeIn 0.3s ease-out;
+    right: 10px;
+    transition: transform 0.3s ease;
 }
 
-.options-hidden {
-    height: 0;
-    visibility: hidden;
-}
-
-.select-search-input {
-    display: block;
-    padding: 4px;
-}
-
-.select-search-field {
-    padding: 4px;
-    width: 100%;
-    outline: none;
-    box-sizing: border-box;
-    border: 1px solid #aaa;
-    background-color: var(--bs-body-bg);
-    color: var(--bs-body-color);
-}
-
-.select-search-field:focus {
-    outline: 0;
-    border: 1px solid #3c8dbc;
+.arrow.open {
+    transform: rotate(180deg);
 }
 
 .clear-icon {
@@ -108,24 +73,55 @@
     color: #333;
 }
 
-.scrollbar {
+.options {
+    background-color: var(--falcon-quaternary-bg);
+    border: var(--falcon-border-width) solid var(--falcon-gray-300);
+    border-bottom-right-radius: var(--falcon-border-radius);
+    border-bottom-left-radius: var(--falcon-border-radius);
+    border-top: none;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.search-box-input {
+    display: block;
+    padding: 8px;
+}
+
+.search-field-input {
+    padding: 4px;
+    width: 100%;
+    outline: none;
+    box-sizing: border-box;
+    border: 1px solid #aaa;
+    background-color: var(--falcon-quaternary-bg);
+    border-radius: var(--falcon-border-radius);
+    font-size: 0.775rem !important;
+}
+
+.search-field-input:focus {
+    outline: 0;
+    border: 1px solid #3c8dbc;
+}
+
+.options-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.options-list li {
+    padding: 5px 12px;
+    cursor: pointer;
+}
+
+.options-list li:hover,
+.options-list li.selected {
+    background-color: #e0f7fa;
+    font-weight: bold;
+}
+
+.scrollbar-option {
     max-height: 200px;
-    overflow-y: auto;
-    scrollbar-width: thin;
-    scrollbar-color: #007BFF transparent;
-}
-
-.scrollbar::-webkit-scrollbar {
-    width: 8px;
-}
-
-.scrollbar::-webkit-scrollbar-thumb {
-    background-color: #007BFF;
-    border-radius: 4px;
-}
-
-.scrollbar::-webkit-scrollbar-track {
-    background: transparent;
 }
 
 .option {
@@ -133,13 +129,8 @@
     cursor: pointer;
     transition: background-color 0.2s ease;
     position: relative;
-    padding-block-start: 5px;
-    padding-block-end: 5px;
-    min-block-size: 1.2em;
-    padding-inline: 10px;
     /* white-space: nowrap; */
-    z-index: 1;
-    overflow-y: hidden;
+    font-size: .775rem !important;
 }
 
 .option:hover {
@@ -149,219 +140,212 @@
     pointer-events: auto;
 }
 
-/* Highlight selected option */
 .selected-option {
     background-color: #e0f7fa;
     font-weight: bold;
     color: #333;
 }
 
-/* Add checkmark for selected option */
 .check-icon {
     position: absolute;
     right: 10px;
-    color: #00796b;
+    margin-top: 5px;
 }
 
-.no-options {
-    padding: 10px;
-    color: #999;
-}
-
-.arrow {
-    position: absolute;
-    right: 10px;
-    transition: transform 0.3s ease;
-}
-
-.arrow.open {
-    transform: rotate(180deg);
-}
-
-.ps {
-    position: relative;
-    max-height: 200px;
-}
-
-.is-invalid {
-    border-bottom-color: rgba(var(--bs-danger-rgb)) !important;
-    animation: shake 0.3s ease;
-}
-
-@keyframes shake {
-    0% {
-        transform: translateX(0);
-    }
-
-    25% {
-        transform: translateX(-5px);
-    }
-
-    50% {
-        transform: translateX(5px);
-    }
-
-    75% {
-        transform: translateX(-5px);
-    }
-
-    100% {
-        transform: translateX(0);
-    }
-}
-
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(-10px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+.is-disabled {
+    pointer-events: none;
+    opacity: 0.6;
 }
 </style>
 
 <template>
-    <div class="wrapper">
-        <div class="select">
-            <div ref="dropdown" class="select-box" :class="{ 'is-invalid' : validateMessage }" @click="handleClick">
-                <span v-if="multiple" class="placeholder">
-                    <span v-if="selectedLabels.length" class="selected-tags">
-                        <span v-for="(label, index) in selectedLabels" :key="index" class="tag">
-                            {{ label }}
-                            <i class="mdi mdi-close tag-remove" @click.stop="removeSelection(index)"></i>
-                        </span>
+    <div class="dropdown" :class="{ 'is-disabled': disabled }" @click="handleClick" ref="dropdown">
+        <div :class="['select-input', { 'border-radius': !isOpen }] ">
+            <span v-if="multiple" class="placeholder-select">
+                <span v-if="selectedLabels?.length > 0" class="selected-tags">
+                    <span v-for="(label, index) in selectedLabels" :key="index" class="tag">
+                        {{ label }}
+                        <i class="mdi mdi-close tag-remove" @click.stop="removeSelection(index)"></i>
                     </span>
-                    <span v-else>{{ placeholder }}</span>
                 </span>
-                <span v-else class="placeholder" :style="`${!selectedLabel ? 'color: #999;' : 'color: var(--bs-body-color);' }`">
-                    {{ selectedLabel || placeholder }}
-                </span>
-                <i v-if="selectedLabel" class="mdi mdi-close clear-icon" @click.stop="clearSelection"></i>
-                <i class="icon-lg mdi mdi-chevron-down arrow" :class="{ 'open': isOpen, 'text-danger': validateMessage }"></i>
-            </div>
-            <transition name="fade">
-                <div :class="['options', { 'options-hidden': !isOpen }]">
-                    <div class="select-search-input">
-                        <input ref="selectInput" class="select-search-field" v-model="searchTerm" type="text"
-                            placeholder="Search..." @click.stop="isOpen = true" />
-                    </div>
-                    <div class="scrollbar" @wheel="handleScroll">
-                        <div v-for="option in filteredOptions" :key="option.value" class="option"
-                            :class="{ 'selected-option': isSelected(option.value) }" @click="selectOption(option.value, option.label)">
-                            {{ option.label }}
-                            <i v-if="isSelected(option.value)" class="check-icon">✔</i>
-                        </div>
-                        <div v-if="!filteredOptions.length" class="no-options">
-                            No Result Found
-                        </div>
-                    </div>
+                <span class="text-400" v-else>{{ placeholder }}</span>
+            </span>
+            <span v-else :class="`placeholder-select ${!selectedLabel ? 'text-400' : 'text-700'}`">
+                {{ selectedLabel ?? placeholder }}
+            </span>
+            <i v-if="selectedLabel" class="mdi mdi-close clear-icon text-700" @click.stop="clearSelection"></i>
+            <i class="icon-lg mdi mdi-chevron-down arrow text-700" :class="{ 'open': isOpen }"></i>
+        </div>   
+
+        <!-- Use teleport to render options outside -->
+        <teleport to="body">
+            <div v-if="isOpen" :style="dropdownStyles" class="options" ref="optionsContainer">
+                <div class="search-box-input" v-if="searchable" @click.stop>
+                    <input ref="selectInput" id="search" type="text" v-model="searchQuery" class="search-field-input" placeholder="Search..." @click.stop="isOpen = true" />
                 </div>
-            </transition>
-        </div>
-        <span :class="['text-danger', { 'error-message': validateMessage }]" v-if="validateMessage">
-            {{ validateMessage }}
-        </span>
+                <simplebar class="scrollbar-option">
+                    <ul class="options-list">
+                        <li class="option" v-for="option in filteredOptions" :key="option[valueField]" @click.stop="selectOption(option)"
+                            :class="{ 'selected-option': isSelected(option.id) }">
+                            {{ option[textField] }}
+                            <i v-if="isSelected(option.id)" class="text-success fas fa-check check-icon"></i>
+                        </li>
+                    </ul>
+                </simplebar>
+            </div>
+        </teleport>
     </div>
 </template>
 
 <script setup>
-import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount, nextTick, watch } from 'vue';
+import simplebar from 'simplebar-vue';
 
 const props = defineProps({
     options: {
-        type: [Array, Object],
+        type: Array,
         required: true,
     },
     modelValue: {
-        type: [Array, String, Number],
-        default: () => [],
+        type: [String, Number, Array, null],
+        default: null,
+    },
+    placeholder: {
+        type: String,
+        default: 'Select an option',
+    },
+    disabled: {
+        type: Boolean,
+        default: false,
+    },
+    textField: {
+        type: String,
+        default: 'text',
+    },
+    valueField: {
+        type: String,
+        default: 'id',
+    },
+    searchable: {
+        type: Boolean,
+        default: false,
     },
     multiple: {
         type: Boolean,
         default: false,
     },
-    placeholder: {
-        type: String,
-        default: ''
-    },
-    validate: {
-        type: String,
-        default: '',
-    },
 });
 
-const emit = defineEmits(['update:modelValue', 'change', 'clear-error']);
+const emit = defineEmits(['update:modelValue', 'change']);
 
 const isOpen = ref(false);
-const searchTerm = ref('');
-const selectedLabels = ref([]);
-const selectedLabel = ref('');
-const selectInput = ref(null);
+const searchQuery = ref(null);
 const dropdown = ref(null);
-const validateMessage = ref(props.validate);
-
-watch(() => props.validate, (newMessage) => {
-    validateMessage.value = newMessage;
-});
-
-const normalizedOptions = computed(() => {
-    return props.options.map(option => {
-        if (typeof option === 'string') {
-            return { value: option, label: option };
-        } else if (typeof option === 'object') {
-            return { value: option.value, label: option.label };
-        }
-        return { value: option, label: option };
-    });
-});
-
-const filteredOptions = computed(() => {
-    const lowerCaseSearchTerm = searchTerm.value.toLowerCase();
-    return normalizedOptions.value.filter(option =>
-        option.label.toLowerCase().includes(lowerCaseSearchTerm)
-    );
-});
+const selectedLabels = ref([]);
+const selectedLabel = ref(null);
+const selectInput = ref(null);
+const optionsContainer = ref(null);
+const dropdownStyles = ref({});
 
 const toggleDropdown = () => {
-    isOpen.value = !isOpen.value;
+    if (!props.disabled) isOpen.value = !isOpen.value;
 };
 
 const handleClick = () => {
     toggleDropdown();
     nextTick(() => {
-        if (isOpen.value) selectInput.value.focus();
+        if (isOpen.value) {
+            updateDropdownPosition();
+            selectInput.value?.focus();
+        }
     });
 };
 
-const selectOption = (value, label) => {
-    const finalValue = value;
+const updateDropdownPosition = () => {
+    if (dropdown.value) {
+        const rect = dropdown.value.getBoundingClientRect();
+        dropdownStyles.value = {
+            position: 'absolute',
+            top: `${rect.bottom + window.scrollY}px`,
+            left: `${rect.left + window.scrollX}px`,
+            width: `${rect.width}px`,
+            zIndex: 9999,
+            pointerEvents: 'auto'
+        };
+    }
+};
 
-    if (props.multiple) {
-        const newValue = props.modelValue.includes(finalValue)
-            ? props.modelValue.filter(v => v !== finalValue)
-            : [...props.modelValue, finalValue];
+const handleOutsideScroll = (event) => {
+    // Check if the scroll target is outside the dropdown or options container
+    const isOutside =
+        !dropdown.value?.contains(event.target) &&
+        !optionsContainer.value?.contains(event.target);
 
-        emit('update:modelValue', newValue);
-    } else {
-        emit('update:modelValue', finalValue);
-        selectedLabel.value = label;
+    if (isOutside) {
         isOpen.value = false;
     }
+};
 
-    emit('clear-error');
+const handleClickOutside = (event) => {
+    if (
+        dropdown.value &&
+        !dropdown.value.contains(event.target) &&
+        !optionsContainer.value?.contains(event.target)
+    ) {
+        isOpen.value = false;
+    }
+};
+
+watch(() => props.modelValue, (newValue) => {
+    if (props.multiple && Array.isArray(newValue)) {
+        selectedLabels.value = newValue.map(val => {
+            const option = props.options.find(opt => opt.id === val);
+            return option ? option[props.textField] : null;
+        })
+        .filter(label => label !== null);    
+    } else {
+        const option = normalizedOptions.value.find(option => String(option.id) === String(newValue));
+        selectedLabel.value = option ? option[props.textField] : null;
+    }  
+});
+
+onMounted(() => {
+    document.addEventListener('click', handleClickOutside);
+    window.addEventListener('resize', updateDropdownPosition);
+    window.addEventListener('scroll', updateDropdownPosition);
+    document.addEventListener('scroll', handleOutsideScroll, true);
+});
+
+onBeforeUnmount(() => {
+    document.removeEventListener('click', handleClickOutside);
+    window.removeEventListener('resize', updateDropdownPosition);
+    window.removeEventListener('scroll', updateDropdownPosition);
+    document.removeEventListener('scroll', handleOutsideScroll, true);
+});
+
+const selectOption = (option) => {
+    if (props.multiple) {
+        const newValue = Array.isArray(props.modelValue) ? [...props.modelValue] : [];
+        const exists = newValue.includes(option.id);
+        if (exists) {
+            emit('update:modelValue', newValue.filter(id => id !== option.id));
+        } else {
+            emit('update:modelValue', [...newValue, option.id]);
+        }
+    } else {
+        emit('update:modelValue', option.id);
+        selectedLabel.value = option.text;
+        isOpen.value = false;
+    }
+    
     emit('change', props.modelValue);
-    validateMessage.value = '';
 };
 
 const isSelected = (value) => {
-    const stringValue = String(value);
     if (props.multiple) {
-        return props.modelValue.some(v => String(v) === stringValue);
+        return Array.isArray(props.modelValue) && props.modelValue.includes(value);
     }
-    return String(props.modelValue) === stringValue;
+    return String(props.modelValue) === String(value);
 };
 
 const removeSelection = (index) => {
@@ -371,50 +355,43 @@ const removeSelection = (index) => {
 };
 
 const clearSelection = () => {
-    emit('update:modelValue', props.multiple ? [] : '');
-    selectedLabels.value = [];
-    selectedLabel.value = '';
-    validateMessage.value = props.validate;
+    emit('update:modelValue', null);
+    selectedLabel.value = null;
+    searchQuery.value = null;
     isOpen.value = true;
     nextTick(() => {
-        if (isOpen.value) selectInput.value.focus();
+        if (isOpen.value) {
+            updateDropdownPosition();
+            selectInput.value?.focus();
+        }
     });
 };
 
-const handleScroll = (event) => {
-    const container = event.currentTarget;
-    const atTop = container.scrollTop === 0;
-    const atBottom = container.scrollTop + container.clientHeight === container.scrollHeight;
-    
-    if ((atTop && event.deltaY < 0) || (atBottom && event.deltaY > 0)) {
-        event.preventDefault();
-    }
-};
-
-watch(() => props.modelValue, (newValue) => {
-    if (props.multiple) {
-        selectedLabels.value = newValue.length > 0
-            ? normalizedOptions.value
-                .filter(option => newValue.some(v => String(v) === String(option.value)))
-                .map(option => option.label)
-            : [];
-    } else {
-        selectedLabel.value = normalizedOptions.value.find(option => String(option.value) === String(newValue))?.label || '';
-    }
-}, { immediate: true });
-
-onMounted(() => {
-    document.addEventListener('click', handleClickOutside);
+const normalizedOptions = computed(() => {
+    return props.options.map(option => {
+        if (typeof option === 'object') {
+            return option; // Already in correct format
+        }
+        return {
+            [props.valueField]: option,
+            [props.textField]: option
+        };
+    });
 });
 
-onBeforeUnmount(() => {
-    document.removeEventListener('click', handleClickOutside);
+const selectedOptionText = computed(() => {
+    const selected = normalizedOptions.value.find(
+        (option) => option[props.valueField] === props.modelValue
+    );
+    return selected ? selected[props.textField] : '';
 });
 
-const handleClickOutside = (event) => {
-    if (dropdown.value && !dropdown.value.contains(event.target)) {
-        isOpen.value = false; // Close the dropdown if clicking outside
-    }
-};
+const filteredOptions = computed(() => {
+    if (!props.searchable || !searchQuery.value) return normalizedOptions.value;
+    return normalizedOptions.value.filter((option) =>
+        option[props.textField]
+            .toLowerCase()
+            .includes(searchQuery.value.toLowerCase())
+    );
+});
 </script>
-

@@ -50,10 +50,10 @@ class OBTripStatusController extends Controller
                 $approverNameKey = "approver{$i}_name";
                 
                 if (isset($obtrip->$approverKey)) {
-                    $values = array_column($empname, 'value');
+                    $values = array_column($empname, 'id');
                     $index = array_search($obtrip->$approverKey, $values);
                     if ($index !== false) {
-                        $obtrip->$approverNameKey = $empname[$index]['label'];
+                        $obtrip->$approverNameKey = $empname[$index]['text'];
                     }
                 }
             }

@@ -1,45 +1,47 @@
 <template>
-    <ul class="pagination mb-sm-0">
-        <!-- First button -->
-        <li :class="['page-item', { disabled: currentPage === 1 }]">
-            <a href="#" class="page-link" @click.prevent="changePage(1)">
-                <i class="mdi mdi-chevron-double-left"></i>
-            </a>
-        </li>
 
-        <!-- Previous button -->
-        <li :class="['page-item', { disabled: currentPage === 1 }]">
-            <a href="#" class="page-link" @click.prevent="changePage(currentPage - 1)">
-                <i class="mdi mdi-chevron-left"></i>
-            </a>
-        </li>
+<button class="btn btn-falcon-default btn-sm me-2" 
+    :class="[{ 'disabled': currentPage === 1 }]" type="button" 
+    @click.prevent="changePage(1)">
+    <span class="fas fa-angle-double-left"></span>
+</button>
+<button class="btn btn-falcon-default btn-sm me-2" 
+    :class="[{ 'disabled': currentPage === 1 }]" type="button" 
+    @click.prevent="changePage(currentPage - 1)">
+    <span class="fas fa-angle-left"></span>
+</button>
 
-        <!-- Page numbers limited by props.limit -->
-        <li v-for="(page, index) in pagesToShow" :key="index"
-            :class="['page-item', { active: page === currentPage }]">
-            <a href="#" class="page-link" @click.prevent="changePage(page)">{{ page }}</a>
-        </li>
-
-        <!-- Next button -->
-        <li :class="['page-item', { disabled: currentPage === totalPages }]">
-            <a href="#" class="page-link" @click.prevent="changePage(currentPage + 1)">
-                <i class="mdi mdi-chevron-right"></i>
-            </a>
-        </li>
-
-        <!-- Last button -->
-        <li :class="['page-item', { disabled: currentPage === totalPages }]">
-            <a href="#" class="page-link" @click.prevent="changePage(totalPages)">
-                <i class="mdi mdi-chevron-double-right"></i>
-            </a>
-        </li>
-    </ul>
+<a v-for="(page, index) in pagesToShow" :key="index" 
+    class="btn btn-sm btn-falcon-default me-2" 
+    :class="[{ 'text-primary': page === currentPage }]" 
+    type="button" @click.prevent="changePage(page)">
+    {{ page }}
+</a>
+<!-- <a class="btn btn-sm btn-falcon-default me-2" type="button">2</a>
+<a class="btn btn-sm btn-falcon-default me-2" type="button">
+    <span class="fas fa-ellipsis-h"></span>
+</a> -->
+<!-- <a class="btn btn-sm btn-falcon-default me-2" type="button">35</a> -->
+<button :class="[{ disabled: currentPage === totalPages }]" 
+    class="btn btn-falcon-default btn-sm me-2" 
+    type="button" @click.prevent="changePage(currentPage + 1)">
+    <span class="fas fa-angle-right"></span>
+</button>
+<button :class="[{ disabled: currentPage === totalPages }]" 
+    class="btn btn-falcon-default btn-sm" 
+    type="button" @click.prevent="changePage(totalPages)">
+    <span class="fas fa-angle-double-right"></span>
+</button>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue';
 
 const props = defineProps({
+    data: {
+        type: Object,
+        required: true,
+    },
     currentPage: {
         type: Number,
         required: true,

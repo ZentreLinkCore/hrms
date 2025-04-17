@@ -59,15 +59,15 @@ class BusinessUnitController extends Controller
             }
 
             if (isset($buniitem->site)) {
-                $values = array_column($filter['site'], 'value');
+                $values = array_column($filter['site'], 'id');
                 $index = array_search($buniitem->site, $values);
-                $buniitem->sitename = $filter['site'][$index]['label'];
+                $buniitem->sitename = $filter['site'][$index]['text'];
             }
 
             if (isset($buniitem->idunder)) {
-                $values = array_column($filter['units'], 'value');
+                $values = array_column($filter['units'], 'id');
                 $index = array_search($buniitem->idunder, $values);
-                $buniitem->undername = $filter['units'][$index]['label'];
+                $buniitem->undername = $filter['units'][$index]['text'];
             }
         }
 

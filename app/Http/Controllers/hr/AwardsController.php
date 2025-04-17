@@ -66,19 +66,19 @@ class AwardsController extends Controller
             }
 
             if (isset($awards->idlvl)) {
-                $values = array_column($joblvl, 'value');
+                $values = array_column($joblvl, 'id');
                 $index = array_search($awards->idlvl, $values);
-                $awards->joblvl = $joblvl[$index]['label'];
+                $awards->joblvl = $joblvl[$index]['text'];
             }
             if (isset($awards->unit_id)) {
-                $values = array_column($filter['units'], 'value');
+                $values = array_column($filter['units'], 'id');
                 $index = array_search($awards->unit_id, $values);
-                $awards->unitsname = $filter['units'][$index]['label'];
+                $awards->unitsname = $filter['units'][$index]['text'];
             }
             if (isset($awards->pos_id)) {
-                $values = array_column($filter['positions'], 'value');
+                $values = array_column($filter['positions'], 'id');
                 $index = array_search($awards->pos_id, $values);
-                $awards->positionname = $filter['positions'][$index]['label'];
+                $awards->positionname = $filter['positions'][$index]['text'];
             }
         }
 

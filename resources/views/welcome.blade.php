@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html data-bs-theme="dark" lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="ltr" class="chrome windows fontawesome-i2svg-active fontawesome-i2svg-complete">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+        <meta name="theme-color" content="#ffffff">
 
         <link rel="icon" href="/SUB.png">
 
@@ -10,14 +11,10 @@
          <title>SUB HRMS</title>
 
         <!-- Styles -->
-        <link rel="stylesheet" href="{{asset('assets/vendors/core/core.css')}}">
         @vite('resources/css/app.css')
     </head>
-    <body class="sidebar-dark">
-        <div id="app">
-            @vite('resources/views/web/main.js')
-        </div>
-       
-        <script src="{{asset('assets/vendors/core/core.js')}}"></script>
+    <body>
+        <div id="app"></div>
+        @vite('resources/views/web/main.js')
     </body>
 </html>

@@ -1,27 +1,20 @@
 <template>
     <loader-component :show="isLoader"></loader-component>
-    <div class="main-wrapper">
-        <component :is="access" />
-        <!-- partial -->
-
-        <div class="page-wrapper">
-
-            <!-- partial:partials/_navbar.html -->
-            <Navigation :user="user" @logout="logout" />
-            <!-- partial -->
-
-            <router-view />
-
-            <!-- partial:partials/_footer.html -->
-            <Footer />
-            <!-- partial -->
-
+    <main class="main" id="top">
+        <div class="container-fluid" data-layout="container">
+            <component :is="access" />
+            <div class="page-wrapper">
+                <navbar-layout :user="user"></navbar-layout>
+                <router-view></router-view>
+                <footer-layout></footer-layout>
+            </div>
         </div>
-    </div>
+    </main>
+    <settings-offcanvas></settings-offcanvas>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, inject } from "vue"
+import { ref, computed, onMounted } from "vue"
 import store from '@/app/store'
 import LoaderComponent from '@/src/components/custom/LoaderComponent.vue';
 import EmpSidebar from '@/src/pages/employee/Sidebar.vue';
@@ -30,11 +23,11 @@ import AdminSidebar from '@/src/pages/admin/Sidebar.vue';
 import PayrollSidebar from '@/src/pages/payroll/Sidebar.vue';
 import ManagerSidebar from '@/src/pages/manager/Sidebar.vue';
 import TkSidebar from '@/src/pages/timekeeping/Sidebar.vue';
-import Navigation from '@/src/layout/Navigation.vue';
-import Footer from '@/src/layout/Footer.vue';
+import NavbarLayout from '@/src/layout/NavbarLayout.vue';
+import FooterLayout from '@/src/layout/FooterLayout.vue';
+import SettingsOffcanvas from '@/src/components/custom/SettingsOffcanvas.vue';
 import router from '@/app/routes'
 
-const initializeTemplate = inject('initializeTemplate');
 const user = ref({})
 const isLoader = ref(true);
 
@@ -64,15 +57,8 @@ onMounted(async () => {
     if (store.getters.role !== res.access_type_id) {
         router.push({ name: '500' });
     }
-    if (initializeTemplate) {
-        await initializeTemplate();
-    }
     setTimeout(() => {
         isLoader.value = false
     }, 300)
 });
-
-function logout() {
-    store.dispatch("logout");
-}
 </script>

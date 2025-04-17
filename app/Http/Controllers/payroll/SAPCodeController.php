@@ -57,9 +57,9 @@ class SAPCodeController extends Controller
 
         foreach ($sapcode as $sap) {
             if (isset($sap->coaid)) {
-                $values = array_column($filter['coa_desc'], 'value');
+                $values = array_column($filter['coa_desc'], 'id');
                 $index = array_search($sap->coaid, $values);
-                $sap->coa_desc = $filter['coa_desc'][$index]['label'];
+                $sap->coa_desc = $filter['coa_desc'][$index]['text'];
             }
 
             $sap->statname = $sap->status == 1 ? 'Active' : 'Disable';

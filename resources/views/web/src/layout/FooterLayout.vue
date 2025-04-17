@@ -3,7 +3,7 @@
         <p class="text-secondary mb-1 mb-md-0">
             Copyright © 2024 <a href="https://www.darwinsumayang.com/" target="_blank">Start Up Builders</a>. All rights reserved.
         </p>
-        <p class="text-secondary">{{ formattedDateTime }}</p>
+        <p class="text-secondary mb-1 mb-md-0">{{ formattedDateTime }}</p>
     </footer>
 </template>
 
