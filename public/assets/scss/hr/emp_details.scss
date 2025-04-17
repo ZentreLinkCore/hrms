@@ -33,7 +33,6 @@ $margin-bottom: 15px;
         .user-info {
             text-align: center;
             margin-bottom: $margin-bottom;
-            padding:20px;
             // color: $font-color;
             border-bottom: 1px solid $border-color;
 
@@ -568,10 +567,6 @@ $margin-bottom: 15px;
     .view-account .content-panel {
         padding-top: 0;
     }
-    
-    .view-account .side-bar .user-info {
-        padding: 20px;
-    }
 
     .view-account .mail-subject .subject {
         max-width: 200px;
@@ -636,14 +631,20 @@ $margin-bottom: 15px;
                         padding-left: 30px;
 
                         &:hover {
-                            background: $hover-color;
+                            --falcon-bg-opacity: 1;
+                            background: rgba(121, 135, 161, 0.2);;
+                            border-right: 5px solid $active-color;
+                            border-radius: 5px;
+                            color: $active-color;
                         }
                     }
 
                     &.active a {
-                        background: $hover-color;
-                        border-right: 4px solid $active-color;
+                        --falcon-bg-opacity: 1;
+                        background: rgba(121, 135, 161, 0.2);;
+                        border-right: 5px solid $active-color;
                         border-bottom: none;
+                        border-radius: 5px;
                     }
                 }
             }

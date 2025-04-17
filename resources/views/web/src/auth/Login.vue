@@ -1,75 +1,66 @@
 <style scoped>
-    .input-icon {
-        position: relative;
-    }
+.input-icon {
+    position: relative;
+}
 
-    .input-icon i {
-        position: absolute;
-        top: 50%;
-        transform: translateY(-50%);
-        color: var(--bs-tertiary-color);
-    }
-    
-    .input-icon .toggle-password {
-        right: 10px;
-        cursor: pointer;
-    }
-    
-    .input-icon .form-control {
-        padding-left: 30px;
-        padding-right: 30px;
-        border: none !important;
-        border-bottom: 2px solid var(--bs-border-color-translucent) !important;
-        background-color: transparent !important;
-        border-radius: 0 !important;
-        outline: none !important;
-        /* box-shadow: none !important; */
-        transition: border-color 0.3s ease;
-    }
-    
-    .input-icon .form-control:focus {
-        border-bottom-color: var(--bs-secondary-color) !important;
-    }
+.input-icon i {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--bs-tertiary-color);
+}
+
+.input-icon .toggle-password {
+    right: 10px;
+    cursor: pointer;
+}
+
 </style>
 
 <template>
-    <form class="forms-sample" @submit.prevent="onSubmit">
-        <h5 class="text-muted fw-normal mb-3">Welcome back! Log in to your account.</h5>
-        <div class="row">
-            <div class="col-md-12 mb-3">
-                <div class="form-group">
-                    <label for="email" class="form-label">Email address</label>
-                    <div class="input-icon">
-                        <i class="icon-lg mdi mdi-email"></i>
-                        <input type="email" class="form-control" id="userEmail" v-model="form.email" placeholder="Email" @input="clearError('email')">
-                    </div>
-                    <small class="text-danger">{{ errors.email }}</small>
-                </div>
+    <div class="p-4 p-md-5 flex-grow-1">
+        <div class="row flex-between-center">
+            <div class="col-auto">
+                <h3>Account Login</h3>
             </div>
-            <div class="col-md-12 mb-3">
-                <div class="form-group">
-                    <label for="userPassword" class="form-label">Password</label>
-                    <div class="input-icon">
-                        <i class="icon-lg mdi mdi-lock"></i>
-                        <input :type="passwordVisible ? 'text' : 'password'" class="form-control" id="userPassword" v-model="form.password" placeholder="Password" @input="clearError('password')">
-                        <i :class="passwordVisible ? 'mdi-eye-off' : 'mdi-eye'" class="toggle-password icon-lg mdi" @click="togglePasswordVisibility" id="togglePassword"></i>
-                    </div>
-                    <small class="text-danger">{{ errors.password }}</small>
-                </div>
-            </div>
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" id="rememberMe" value=""/>
-                    <label class="form-check-label" for="rememberMe"> Remember me </label>
-                </div>
-                <a href="#!">Forgot password?</a>
-            </div>
-            <div class="d-grid gap-2">
-                <button type="submit" class="btn btn-primary">Login</button>
-            </div>        
-            <router-link class="d-block mt-3 text-muted" to="/register">Not a user? Sign up</router-link>
         </div>
-    </form>
+        <form @submit.prevent="onSubmit">
+            <div class="mb-3">
+                <label class="form-label" for="card-email">Email address</label>
+                <input class="form-control" id="card-email" v-model="form.email" placeholder="Email" type="email" @input="clearError('email')" />
+            </div>
+            <div class="mb-3">
+                <div class="d-flex justify-content-between">
+                    <label class="form-label" for="card-password">Password</label>
+                </div>
+                <div class="input-icon">
+                    <input class="form-control" id="card-password userPassword" v-model="form.password" :type="passwordVisible ? 'text' : 'password'" placeholder="Password" @input="clearError('password')" />
+                    <i :class="passwordVisible ? 'mdi-eye-off' : 'mdi-eye'" class="toggle-password icon-lg mdi" @click="togglePasswordVisibility" id="togglePassword"></i>
+                </div>
+                <small class="text-danger">{{ errors.password }}</small>
+            </div>
+            <div class="row flex-between-center">
+                <div class="col-auto">
+                    <div class="form-check mb-0"><input class="form-check-input" type="checkbox" id="card-checkbox"
+                            checked="checked" /><label class="form-check-label mb-0" for="card-checkbox">Remember
+                            me</label></div>
+                </div>
+                <div class="col-auto"><a class="fs-10" href="forgot-password.html">Forgot Password?</a></div>
+            </div>
+            <div class="mb-3"><button class="btn btn-primary d-block w-100 mt-3" type="submit" name="submit">Log
+                    in</button></div>
+        </form>
+        <div class="position-relative mt-4">
+            <hr />
+            <div class="divider-content-center">or log in with</div>
+        </div>
+        <div class="row g-2 mt-2">
+            <div class="col-sm-6"><a class="btn btn-outline-google-plus btn-sm d-block w-100" href="#"><span
+                        class="fab fa-google-plus-g me-2" data-fa-transform="grow-8"></span> google</a></div>
+            <div class="col-sm-6"><a class="btn btn-outline-facebook btn-sm d-block w-100" href="#"><span
+                        class="fab fa-facebook-square me-2" data-fa-transform="grow-8"></span> facebook</a></div>
+        </div>
+    </div>
 </template>
 
 <script setup>
@@ -79,7 +70,7 @@ import store from '@/app/store'
 const passwordVisible = ref(false);
 
 function togglePasswordVisibility() {
-  passwordVisible.value = !passwordVisible.value;
+    passwordVisible.value = !passwordVisible.value;
 }
 
 const form = reactive({
@@ -121,7 +112,7 @@ function clearError(field) {
 const onSubmit = async () => {
     if (validate()) {
         await store.dispatch("login", form);
-    }else{
+    } else {
         swal.fire({
             icon: "error",
             title: "can't access database",

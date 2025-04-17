@@ -17,26 +17,13 @@
             </div>
         </div>
         <div class="offcanvas-body scrollbar-overlay px-x1 h-100" id="themeController">
-            <div class="d-flex justify-content-between">
-                <div class="d-flex align-items-start">
-                    <img class="me-2" src="https://prium.github.io/falcon/v3.23.0/assets/img/icons/arrows-h.svg" width="20" alt="" />
-                    <div class="flex-1">
-                        <h5 class="fs-9">Fluid Layout</h5>
-                        <p class="fs-10 mb-0">Toggle container layout system </p>
-                    </div>
-                </div>
-                <div class="form-check form-switch">
-                    <input class="form-check-input ms-0" id="mode-fluid" type="checkbox" v-model="change.fluid" @change="setCustomizeStyle(change.fluid, 'fluid')"/>
-                </div>
-            </div>
-            <hr />
             <div class="d-flex align-items-start"><img class="me-2"
                     src="https://prium.github.io/falcon/v3.23.0/assets/img/icons/paragraph.svg" width="20" alt="" />
                 <div class="flex-1">
                     <h5 class="fs-9 d-flex align-items-center">Navigation Position</h5>
                     <p class="fs-10 mb-2">Select a suitable navigation system for your web application </p>
                     <div>
-                        <select class="form-select form-select-sm" aria-label="Navbar position" data-theme-control="navbarPosition" v-model="change.navigation" @change="setCustomizeStyle(change.navigation, 'navigation')">
+                        <select disabled class="form-select form-select-sm" aria-label="Navbar position" data-theme-control="navbarPosition" v-model="change.navigation" @change="setCustomizeStyle(change.navigation, 'navigation')">
                             <option value="vertical">Vertical</option>
                             <option value="top">Top</option>
                             <option value="double-top">Double Top</option>
@@ -46,10 +33,7 @@
             </div>
             <hr />
             <h5 class="fs-9 d-flex align-items-center">Vertical Navbar Style</h5>
-            <p class="fs-10 mb-0">Switch between styles for your vertical navbar </p>
-            <p> <a class="fs-10"
-                    href="https://prium.github.io/falcon/v3.23.0/modules/components/navs-and-tabs/vertical-navbar.html#navbar-styles">See
-                    Documentation</a></p>
+            <p class="fs-10">Switch between styles for your vertical navbar </p>
             <div class="btn-group d-block w-100 btn-group-navbar-style">
                 <div class="row gx-2">
                     <div class="col-6">
@@ -140,7 +124,7 @@ const setCustomizeStyle = (value, type) => {
 
 onMounted(() => {
   const isNavPosition = localStorage.getItem('isNavPosition') || 'vertical';
-  const isSidebarStyle = getStoredSidebarStyle() || 'transparent';
+  const isSidebarStyle = getStoredSidebarStyle() || 'card';
 
   change.value.navigation = isNavPosition;
   change.value.sidebarStyle = isSidebarStyle;

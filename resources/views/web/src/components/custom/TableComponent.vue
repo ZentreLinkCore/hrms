@@ -43,7 +43,7 @@
                     <tbody v-else>
                         <tr v-if="data.length == 0">
                             <td :colspan="header.length" class="text-center text-800 align-middle">
-                                <p class="text-center text-muted">No records found for {{ title }}.</p>
+                                <p class="text-center text-muted m-0">No records found for {{ title }}.</p>
                             </td>
                         </tr>
                         <tr v-else v-for="(row, index) in data" :key="index">

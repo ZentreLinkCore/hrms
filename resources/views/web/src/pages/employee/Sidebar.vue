@@ -78,7 +78,7 @@
                         <router-link class="nav-link" active-class="active" to="/employee/dashboard" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
-                                    <span class="fas fa-chart-pie"></span>
+                                    <span class="fas fa-home"></span>
                                 </span>
                                 <span class="nav-link-text ps-1">Dashboard</span>
                             </div>
@@ -91,7 +91,7 @@
                         <router-link class="nav-link" active-class="active" to="/employee/pages/tk-record/calendar" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
-                                    <span class="fas fa-calendar-alt"></span>
+                                    <span class="fas fa-calendar"></span>
                                 </span>
                                 <span class="nav-link-text ps-1">Calendar</span>
                             </div>
@@ -99,7 +99,7 @@
                         <router-link class="nav-link" active-class="active" to="/employee/pages/tk-record/timesheet-details" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
-                                    <span class="far fa-file-alt"></span>
+                                    <span class="fas fa-clock"></span>
                                 </span>
                                 <span class="nav-link-text ps-1">Timesheet Details</span>
                             </div>
@@ -107,7 +107,7 @@
                         <router-link class="nav-link" active-class="active" to="/employee/pages/tk-record/tk-applications" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
-                                    <span class="fas fa-book"></span>
+                                    <span class="fas fa-file-alt"></span>
                                 </span>
                                 <span class="nav-link-text ps-1">Timekeeping Applications</span>
                             </div>
@@ -120,7 +120,7 @@
                         <router-link class="nav-link" active-class="active" to="/employee/status/application-status" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
-                                    <span class="fas fa-file-medical-alt"></span>
+                                    <span class="fas fa-info-circle"></span>
                                 </span>
                                 <span class="nav-link-text ps-1">Application Status</span>
                             </div>
@@ -133,7 +133,7 @@
                         <router-link class="nav-link" active-class="active" to="/employee/pages/compensation/pay-slip" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
-                                    <span class="fas fa-columns"></span>
+                                    <span class="fas fa-money-check-alt"></span>
                                 </span>
                                 <span class="nav-link-text ps-1">Pay Slip</span>
                             </div>
@@ -141,7 +141,7 @@
                         <router-link class="nav-link" active-class="active" to="/employee/pages/compensation/loans" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
-                                    <span class="fas fa-user-minus"></span>
+                                    <span class="fas fa-hand-holding-usd"></span>
                                 </span>
                                 <span class="nav-link-text ps-1">Loans</span>
                             </div>
@@ -149,7 +149,7 @@
                         <router-link class="nav-link" active-class="active" to="/employee/pages/compensation/compensation-and-benefits" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
-                                    <span class="fas fa-user-plus"></span>
+                                    <span class="fas fa-gift"></span>
                                 </span>
                                 <span class="nav-link-text ps-1">Compensation and Benefits</span>
                             </div>
@@ -157,7 +157,7 @@
                         <router-link class="nav-link" active-class="active" to="/employee/pages/compensation/year-to-date" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
-                                    <span class="fas fa-book-open"></span>
+                                    <span class="fas fa-calendar-check"></span>
                                 </span>
                                 <span class="nav-link-text ps-1">Year to Date</span>
                             </div>
@@ -170,7 +170,7 @@
                         <router-link class="nav-link" active-class="active" to="/employee/pages/employee-profile/employee-details" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
-                                    <span class="fas fa-user-check"></span>
+                                    <span class="fas fa-id-card"></span>
                                 </span>
                                 <span class="nav-link-text ps-1">Employee Details</span>
                             </div>
@@ -178,7 +178,7 @@
                         <router-link class="nav-link" active-class="active" to="/employee/pages/employee-profile/change-request" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
-                                    <span class="fas fa-user-edit"></span>
+                                    <span class="fas fa-edit"></span>
                                 </span>
                                 <span class="nav-link-text ps-1">Change Request</span>
                             </div>
@@ -191,7 +191,7 @@
                         <router-link class="nav-link" active-class="active" to="/employee/pages/announcement" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
-                                    <span class="fas fa-phone-volume"></span>
+                                    <span class="fas fa-bullhorn"></span>
                                 </span>
                                 <span class="nav-link-text ps-1">Announcement</span>
                             </div>

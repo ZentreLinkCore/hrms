@@ -29,8 +29,8 @@
                 </div>
             </div>
             <div class="card-body bg-body-tertiary" v-if="isGridViewVisible">
-                <div class="row mb-3">
-                    <div class="col-lg-4 col-xl-4" v-for="emp in data.data" :key="emp.id"> 
+                <div class="row">
+                    <div class="col-lg-4 col-xl-4 mb-3" v-for="emp in data.data" :key="emp.id"> 
                         <div class="bg-body-card border rounded-1 h-100 p-3">
                             <div class="text-center">
                                 <div class="avatar avatar-4xl text-center">                                                

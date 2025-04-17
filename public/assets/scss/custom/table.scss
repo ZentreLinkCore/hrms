@@ -66,14 +66,6 @@ $text-color: #3c4142;
                         flex-shrink: 0;
                         font-size: 0.8125rem;
                     }
-
-                    select {
-                        color: $secondary-color;
-
-                        option {
-                            color: $text-color;
-                        }
-                    }
                 }
             }
         }

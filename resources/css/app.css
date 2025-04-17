@@ -20,6 +20,7 @@
     transition: border-color 0.3s ease;
     padding: .469rem .8rem !important;
     font-size: .875rem !important;
+    color: var(--falcon-gray-900) !important;
 }
 
 div:where(.swal2-container).swal2-center>.swal2-popup {

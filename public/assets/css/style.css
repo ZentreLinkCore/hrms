@@ -29036,6 +29036,18 @@ a[href].bg-200:hover, a[href].bg-200:focus {
   color: var(--falcon-danger) !important;
 }
 
+.hover-info:hover, .hover-info:focus {
+  color: var(--falcon-info) !important;
+}
+
+.hover-success:hover, .hover-success:focus {
+  color: var(--falcon-success) !important;
+}
+
+.hover-warning:hover, .hover-warning:focus {
+  color: var(--falcon-warning) !important;
+}
+
 .hover-shadow:hover, .hover-shadow:focus {
   -webkit-box-shadow: 0 0 0.5rem 0 rgba(0, 0, 0, 0.1);
   box-shadow: 0 0 0.5rem 0 rgba(0, 0, 0, 0.1);

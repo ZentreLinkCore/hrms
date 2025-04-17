@@ -14,15 +14,15 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, inject } from "vue"
+import { ref, computed, onMounted } from "vue"
 import store from '@/app/store'
 import LoaderComponent from '@/src/components/custom/LoaderComponent.vue';
 import EmpSidebar from '@/src/pages/employee/Sidebar.vue';
 import HRSidebar from '@/src/pages/hr/Sidebar.vue';
-// import AdminSidebar from '@/src/pages/admin/Sidebar.vue';
-// import PayrollSidebar from '@/src/pages/payroll/Sidebar.vue';
-// import ManagerSidebar from '@/src/pages/manager/Sidebar.vue';
-// import TkSidebar from '@/src/pages/timekeeping/Sidebar.vue';
+import AdminSidebar from '@/src/pages/admin/Sidebar.vue';
+import PayrollSidebar from '@/src/pages/payroll/Sidebar.vue';
+import ManagerSidebar from '@/src/pages/manager/Sidebar.vue';
+import TkSidebar from '@/src/pages/timekeeping/Sidebar.vue';
 import NavbarLayout from '@/src/layout/NavbarLayout.vue';
 import FooterLayout from '@/src/layout/FooterLayout.vue';
 import SettingsOffcanvas from '@/src/components/custom/SettingsOffcanvas.vue';

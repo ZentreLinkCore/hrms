@@ -7,6 +7,7 @@
 </style>
 
 <template>
+    <Spinner :isVisible="isSpinner" />
     <div class="page-content">
         <Toast />
         <div class="card shadow-none border mb-3">
@@ -31,31 +32,31 @@
                                 <div class="side-bar">
                                     <div class="user-info">
                                         <figure>
-                                            <img :src="profileImage" class="img-profile rounded-circle" alt="profile">
-                                            <div class="status online"></div>
+                                            <img class="img-thumbnail img-fluid rounded-circle shadow-sm" :src="profileImage" alt="profile" width="100" />
                                         </figure>
                                         <div>
-                                            <p class="text-muted fw-medium">{{ display.empid }}</p>
+                                            <p class="text-muted fw-medium m-0">{{ display.empid }}</p>
                                             <h5>{{ display.fname }} {{ display.mname ? `${display.mname.charAt(0)}.` : '' }} {{ display.lname }}</h5>                                        
                                             <span class="text-success badge rounded-pill border border-success">{{ display.position }}</span>
                                         </div>
                                     </div>
+                                    <hr>
                                     <div class="side-menu">
                                         <ul class="nav" id="sidebarNav">
                                             <li :class="{ 'active': currentTab === 'general' }" @click="changeTab('general')">              
-                                                <a class="d-flex align-items-center" type="button">
+                                                <a class="text-800 d-flex align-items-center" type="button">
                                                     <span class="icon-md bx bxs-user"></span> 
                                                     <span class="d-none d-md-block ms-2">General Information</span>
                                                 </a>
                                             </li>
                                             <li :class="{ 'active': currentTab === 'remuneration' }" @click="changeTab('remuneration')">
-                                                <a class="d-flex align-items-center" type="button">
+                                                <a class="text-800 d-flex align-items-center" type="button">
                                                     <span class="icon-md bx bx-dollar-circle"></span> 
                                                     <span class="d-none d-md-block ms-2">Remuneration</span>
                                                 </a>
                                             </li>
                                             <li :class="{ 'active': currentTab === 'documents' }" @click="changeTab('documents')">
-                                                <a class="d-flex align-items-center" type="button">
+                                                <a class="text-800 d-flex align-items-center" type="button">
                                                     <span class="icon-md bx bx-envelope"></span>
                                                     <span class="d-none d-md-block ms-2">Documents</span>
                                                 </a>
