@@ -26,28 +26,28 @@
             </div>
         </div>
         <div class="result-body">
-            <div class="table-responsive">
-                <table class="table table-bordered widget-26">
-                    <thead class="bg-200">
-                        <tr>
-                            <th class="text-center align-middle text-800 border-end" v-for="(head, index) in header" :key="index" v-html="head"></th>
+            <div class="table-responsive scrollbar">
+                <table :class="['table widget-26', type]">
+                    <thead :class="[addClass.header?.thead]">
+                        <tr :class="[addClass.header?.tr]">
+                            <th :class="['text-center align-middle text-800', addClass.header?.th]" v-for="(head, index) in header.column" :key="index" v-html="head"></th>
                         </tr>
                     </thead>
                     <tbody v-if="isLoading">
                         <tr>
-                            <td :colspan="header.length" class="text-center text-800 align-middle">
+                            <td :colspan="header.column.length" class="text-center text-800 align-middle">
                                 <Loading class="position-relative" :isVisible="isLoading"/>
                             </td>
                         </tr>
                     </tbody>
-                    <tbody v-else>
-                        <tr v-if="data.length == 0">
-                            <td :colspan="header.length" class="text-center text-800 align-middle">
+                    <tbody :class="[addClass.body?.tbody]" v-else>
+                        <tr :class="[addClass.body?.tr]" v-if="data.length == 0">
+                            <td :colspan="header.column.length" :class="['text-center text-800 align-middle', addClass.body?.td]">
                                 <p class="text-center text-muted m-0">No records found for {{ title }}.</p>
                             </td>
                         </tr>
-                        <tr v-else v-for="(row, index) in data" :key="index">
-                            <td :class="addClass[col.type] ?? addClass[col]" class="text-800 align-middle border-start border-end border-bottom" v-for="(col, key) in body" :key="key">
+                        <tr :class="[addClass.body?.tr]" v-else v-for="(row, index) in data" :key="index">
+                            <td :class="[body.addClass?.[col.type] ?? body.addClass?.[col], addClass.body?.td]" class="text-800 align-middle" v-for="(col, key) in body.column" :key="key">
                                 <template v-if="col === 'index'">
                                     {{ index + 1 }}
                                 </template>
@@ -59,8 +59,8 @@
                                 </template>
                                 <template v-else-if="col.type === 'link'">
                                     <div class="widget-26-job-title">
-                                        <a :href="`/${col.link}/${row[col.column]}`">
-                                            <span class="mdi mdi-file-outline"></span>
+                                        <a :href="`/${col.link}${row[col.column]}`">
+                                            <span v-if="col.icon" class="mdi mdi-file-outline"></span>
                                             {{ row[col.column] }}
                                         </a>
                                     </div>
@@ -113,8 +113,9 @@ import { format } from 'date-fns';
 
 const props = defineProps({
     title: String,
-    header: Array,
-    body: Array,
+    type: { type: String, default: null },
+    header: Object,
+    body: Object,
     addClass: { type: Object, default: () => ({}) },
     data: Array,
     formatType: { type: Object, default: () => ({}) },

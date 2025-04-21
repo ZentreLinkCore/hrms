@@ -17,8 +17,7 @@ $text-color: #3c4142;
 
         a {
             font-weight: 400;
-            font-size: 0.875rem;
-            color: var(--bs-body-color);
+            color: var(--falcon-body-color);
             line-height: 1.5;
 
             &:hover {
@@ -31,7 +30,7 @@ $text-color: #3c4142;
             margin: 0;
             line-height: 1.5;
             font-weight: 400;
-            color: var(--bs-body-color);
+            color: var(--falcon-body-color);
             font-size: 0.8125rem;
 
             &:hover {

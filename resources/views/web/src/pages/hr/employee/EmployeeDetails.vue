@@ -290,27 +290,36 @@
                                                     </div>
                                                     <table-component
                                                         :title="'Allowances'"
-                                                        :header="['Type', 'Method', 'Amount', 'Period', 'Action']"
-                                                        :body="['type', 'method', 'amount', 'period', 
-                                                            {   
-                                                                type: 'button', 
-                                                                buttons: [
-                                                                    { 
-                                                                        label: 'Edit', 
-                                                                        icon: 'far fa-edit', 
-                                                                        class: 'btn-primary', 
-                                                                        action: (row) => showModal('updateallowance', row)
-                                                                    },
-                                                                    { 
-                                                                        label: 'Delete', 
-                                                                        icon: 'fas fa-trash-alt', 
-                                                                        class: 'btn-danger', 
-                                                                        action: (row) => deleteRowType('allowance', row.id)
-                                                                    }
-                                                                ]
-                                                            }
-                                                        ]"
-                                                        :addClass="{ method:'text-center', amount:'text-end', period:'text-center', button:'text-center' }"
+                                                        :type="'table-bordered'"
+                                                        :header="{ column: ['Type', 'Method', 'Amount', 'Period', 'Action'] }"
+                                                        :body="
+                                                        {
+                                                            addClass: { method:'text-center', amount:'text-end', period:'text-center', button:'text-center' },
+                                                            column:
+                                                            ['type', 'method', 'amount', 'period', 
+                                                                {   
+                                                                    type: 'button', 
+                                                                    buttons: [
+                                                                        { 
+                                                                            label: 'Edit', 
+                                                                            icon: 'far fa-edit', 
+                                                                            class: 'btn-primary', 
+                                                                            action: (row) => showModal('updateallowance', row)
+                                                                        },
+                                                                        { 
+                                                                            label: 'Delete', 
+                                                                            icon: 'fas fa-trash-alt', 
+                                                                            class: 'btn-danger', 
+                                                                            action: (row) => deleteRowType('allowance', row.id)
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        }"
+                                                        :addClass="{ 
+                                                            header : {thead: 'table-bg-200', th: 'border'},
+                                                            body : {td: 'border-start border-end border-bottom'}
+                                                        }"
                                                         :formatType="{ amount: 'amount' }"
                                                         :data="allowances.data"
                                                         :pagination="{ 
@@ -332,27 +341,36 @@
                                                     </div>
                                                     <table-component
                                                         :title="'Leaves Entitlement'"
-                                                        :header="['Leaves', 'Entitlement<br>(Day/s)', 'Used<br>(Day/s)', 'Balance<br>(Day/s)', 'Action']"
-                                                        :body="['leavetype', 'entitle', 'used', 'balance', 
-                                                            { 
-                                                                type: 'button', 
-                                                                buttons: [
-                                                                    { 
-                                                                        label: 'Edit', 
-                                                                        icon: 'far fa-edit', 
-                                                                        class: 'btn-primary', 
-                                                                        action: (row) => showModal('updateleaves', row)
-                                                                    },
-                                                                    { 
-                                                                        label: 'Delete', 
-                                                                        icon: 'fas fa-trash-alt', 
-                                                                        class: 'btn-danger', 
-                                                                        action: (row) => deleteRowType('leave', row.id)
-                                                                    }
-                                                                ]
-                                                            }
-                                                        ]"
-                                                        :addClass="{ type:'align-middle', method:'text-center align-middle', amount:'text-end align-middle', period:'text-center align-middle', button:'text-center' }"
+                                                        :type="'table-bordered'"
+                                                        :header="{ column: ['Leaves', 'Entitlement<br>(Day/s)', 'Used<br>(Day/s)', 'Balance<br>(Day/s)', 'Action']}"
+                                                        :body="
+                                                        {
+                                                            addClass: { method:'text-center', amount:'text-end', period:'text-center', button:'text-center' },
+                                                            column:
+                                                            ['leavetype', 'entitle', 'used', 'balance', 
+                                                                { 
+                                                                    type: 'button', 
+                                                                    buttons: [
+                                                                        { 
+                                                                            label: 'Edit', 
+                                                                            icon: 'far fa-edit', 
+                                                                            class: 'btn-primary', 
+                                                                            action: (row) => showModal('updateleaves', row)
+                                                                        },
+                                                                        { 
+                                                                            label: 'Delete', 
+                                                                            icon: 'fas fa-trash-alt', 
+                                                                            class: 'btn-danger', 
+                                                                            action: (row) => deleteRowType('leave', row.id)
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        }"
+                                                        :addClass="{ 
+                                                            header : {thead: 'table-bg-200', th: 'border'},
+                                                            body : {td: 'border-start border-end border-bottom'},
+                                                        }"
                                                         :formatType="{ amount: 'amount' }"
                                                         :data="leaves.data"
                                                         :pagination="{ 
@@ -777,25 +795,32 @@
                                                 </form>
                                                 <table-component
                                                     :title="'Attachments'"
-                                                    :header="['#', 'Document Type', 'Filename', 'Date Upload', 'Action']"
-                                                    :body="[
-                                                        'index',
-                                                        'doc_type',
-                                                        { type: 'link', link: 'storage/attachments', column: 'filename' },
-                                                        'created_at',
-                                                        {   
-                                                            type: 'button',
-                                                            buttons: [
-                                                                { 
-                                                                    label: 'Delete', 
-                                                                    icon: 'fas fa-trash-alt', 
-                                                                    class: 'btn-danger', 
-                                                                    action: (row) => deleteRowType('attachment', row.id)
-                                                                }
-                                                            ]
-                                                        }
-                                                    ]"
-                                                    :addClass="{ created_at:'text-center', button:'text-center' }"
+                                                    :type="'table-bordered'"
+                                                    :header="{ column: ['#', 'Document Type', 'Filename', 'Created At', 'Action'] }"
+                                                    :body="
+                                                    {
+                                                        addClass: { created_at:'text-center', button:'text-center' },
+                                                        column:
+                                                        ['index', 'doc_type',
+                                                            { type: 'link', link: 'storage/attachments/', icon: 'mdi mdi-file-outline', column: 'filename' },
+                                                            'created_at',
+                                                            {   
+                                                                type: 'button',
+                                                                buttons: [
+                                                                    { 
+                                                                        label: 'Delete', 
+                                                                        icon: 'fas fa-trash-alt', 
+                                                                        class: 'btn-danger', 
+                                                                        action: (row) => deleteRowType('attachment', row.id)
+                                                                    }
+                                                                ]
+                                                            }
+                                                        ]
+                                                    }"
+                                                    :addClass="{ 
+                                                        header : {thead: 'table-bg-200', th: 'border'},
+                                                        body : {td: 'border-start border-end border-bottom'},
+                                                    }"
                                                     :formatType="{ date: 'created_at' }"
                                                     :data="attachments.data"
                                                     :pagination="{ 
@@ -820,36 +845,44 @@
                                                 </div>
                                                 <table-component
                                                     :title="'Educational Background'"
-                                                    :header="['#', 'Educational<br>Attainment', 'School', 'School Year<br>(From - To)', 'Action']"
-                                                    :body="[
-                                                        'index',
-                                                        'lvl',
-                                                        'school',
-                                                        { 
-                                                            type: 'custom',
-                                                            custom: function(row) {
-                                                                return row.from + '-' + row.to;
-                                                            }
-                                                        },
-                                                        {   
-                                                            type: 'button', 
-                                                            buttons: [
-                                                                { 
-                                                                    label: 'Edit', 
-                                                                    icon: 'far fa-edit', 
-                                                                    class: 'btn-primary', 
-                                                                    action: (row) => showModal('updateEducational', row)
-                                                                },
-                                                                { 
-                                                                    label: 'Delete', 
-                                                                    icon: 'fas fa-trash-alt', 
-                                                                    class: 'btn-danger', 
-                                                                    action: (row) => deleteRowType('education', row.id)
+                                                    :type="'table-bordered'"
+                                                    :header="{
+                                                        column: ['#', 'Educational<br>Attainment', 'School', 'School Year<br>(From - To)', 'Action']  
+                                                    }"
+                                                    :body="
+                                                    {
+                                                        addClass: { index:'text-center', custom:'text-center', button:'text-center' },
+                                                        column:
+                                                        ['index', 'lvl', 'school',
+                                                            { 
+                                                                type: 'custom',
+                                                                custom: function(row) {
+                                                                    return row.from + '-' + row.to;
                                                                 }
-                                                            ]
-                                                        }
-                                                    ]"
-                                                    :addClass="{ index:'text-center', custom:'text-center', button:'text-center' }"
+                                                            },
+                                                            {   
+                                                                type: 'button', 
+                                                                buttons: [
+                                                                    { 
+                                                                        label: 'Edit', 
+                                                                        icon: 'far fa-edit', 
+                                                                        class: 'btn-primary', 
+                                                                        action: (row) => showModal('updateEducational', row)
+                                                                    },
+                                                                    { 
+                                                                        label: 'Delete', 
+                                                                        icon: 'fas fa-trash-alt', 
+                                                                        class: 'btn-danger', 
+                                                                        action: (row) => deleteRowType('education', row.id)
+                                                                    }
+                                                                ]
+                                                            }
+                                                        ]
+                                                    }"
+                                                    :addClass="{ 
+                                                        header : {thead: 'table-bg-200', th: 'border'},
+                                                        body : {td: 'border-start border-end border-bottom'}
+                                                    }"
                                                     :data="background.education.data"
                                                     :pagination="{ 
                                                         current_page: background.education.current_page ?? 0,
@@ -870,31 +903,38 @@
                                                 </div>
                                                 <table-component
                                                     :title="'Employment History'"
-                                                    :header="['#', 'Company', 'Position', 'Year<br>(from-to)', 'Action']"
-                                                    :body="[
-                                                        'index',
-                                                        'company',
-                                                        'position',
-                                                        'from_to',
-                                                        {   
-                                                            type: 'button', 
-                                                            buttons: [
-                                                                { 
-                                                                    label: 'Edit', 
-                                                                    icon: 'far fa-edit', 
-                                                                    class: 'btn-primary', 
-                                                                    action: (row) => showModal('updateEmpHistory', row)
-                                                                },
-                                                                { 
-                                                                    label: 'Delete', 
-                                                                    icon: 'fas fa-trash-alt', 
-                                                                    class: 'btn-danger', 
-                                                                    action: (row) => deleteRowType('experience', row.id)
-                                                                }
-                                                            ]
-                                                        }
-                                                    ]"
-                                                    :addClass="{ index:'text-center', custom:'text-center', button:'text-center' }"
+                                                    :type="'table-bordered'"
+                                                    :header="{
+                                                        column: ['#', 'Company', 'Position', 'Year<br>(from-to)', 'Action']  
+                                                    }"
+                                                    :body="
+                                                    {
+                                                        addClass: { index:'text-center', custom:'text-center', button:'text-center' },
+                                                        column:
+                                                        ['index', 'company', 'position', 'from_to',
+                                                            {   
+                                                                type: 'button', 
+                                                                buttons: [
+                                                                    { 
+                                                                        label: 'Edit', 
+                                                                        icon: 'far fa-edit', 
+                                                                        class: 'btn-primary', 
+                                                                        action: (row) => showModal('updateEmpHistory', row)
+                                                                    },
+                                                                    { 
+                                                                        label: 'Delete', 
+                                                                        icon: 'fas fa-trash-alt', 
+                                                                        class: 'btn-danger', 
+                                                                        action: (row) => deleteRowType('experience', row.id)
+                                                                    }
+                                                                ]
+                                                            }
+                                                        ]
+                                                    }"
+                                                    :addClass="{ 
+                                                        header : {thead: 'table-bg-200', th: 'border'},
+                                                        body : {td: 'border-start border-end border-bottom'} 
+                                                    }"
                                                     :data="background.experience.data"
                                                     :pagination="{ 
                                                         current_page: background.experience.current_page ?? 0,
