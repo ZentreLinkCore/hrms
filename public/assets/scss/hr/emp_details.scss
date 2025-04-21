@@ -633,7 +633,7 @@ $margin-bottom: 15px;
                         &:hover {
                             --falcon-bg-opacity: 1;
                             background: rgba(121, 135, 161, 0.2);;
-                            border-right: 5px solid $active-color;
+                            // border-right: 5px solid $active-color;
                             border-radius: 5px;
                             color: $active-color;
                         }
@@ -642,7 +642,7 @@ $margin-bottom: 15px;
                     &.active a {
                         --falcon-bg-opacity: 1;
                         background: rgba(121, 135, 161, 0.2);;
-                        border-right: 5px solid $active-color;
+                        // border-right: 5px solid $active-color;
                         border-bottom: none;
                         border-radius: 5px;
                     }

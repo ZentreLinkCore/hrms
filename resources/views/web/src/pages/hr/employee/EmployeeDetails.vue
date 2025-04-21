@@ -31,9 +31,9 @@
                             <div class="card-body">
                                 <div class="side-bar">
                                     <div class="user-info">
-                                        <figure>
-                                            <img class="img-thumbnail img-fluid rounded-circle shadow-sm" :src="profileImage" alt="profile" width="100" />
-                                        </figure>
+                                        <div class="avatar avatar-4xl text-center">                                                
+                                            <img class="img-thumbnail img-fluid rounded-circle mb-3 shadow-sm" :src="profileImage" alt="Profile" />
+                                        </div>
                                         <div>
                                             <p class="text-muted fw-medium m-0">{{ display.empid }}</p>
                                             <h5>{{ display.fname }} {{ display.mname ? `${display.mname.charAt(0)}.` : '' }} {{ display.lname }}</h5>                                        
@@ -247,7 +247,7 @@
                                                             <span v-if="field.label !== 'Salary'" :class="field.spanClass">{{ field.value ?? 'N/A' }}</span>
                                                             <div v-else class="d-flex justify-content-between align-items-center">
                                                                 <span :class="field.spanClass">{{ field.value ?? 'N/A' }}</span>
-                                                                <a type="button" class="badge bg-success" @click="showModal('salary')">
+                                                                <a type="button" class="badge bg-success text-decoration-none" @click="showModal('salary')">
                                                                     <i class="btn-icon-prepend bx bx-lock-alt"></i>
                                                                     Show Salary
                                                                 </a>
@@ -286,7 +286,7 @@
                                                 <div class="tab-pane active show" id="team-tab" role="tabpanel">
                                                     <div class="d-flex justify-content-between align-items-center mb-2">
                                                         <div class="me-2 text-muted fw-medium">Allowances</div>
-                                                        <a type="button" class="badge bg-success" @click="showModal('allowances')">Add Allowances</a>
+                                                        <a type="button" class="badge bg-success text-decoration-none" @click="showModal('allowances')">Add Allowances</a>
                                                     </div>
                                                     <table-component
                                                         :title="'Allowances'"
@@ -328,7 +328,7 @@
                                                     </table-component>
                                                     <div class="d-flex justify-content-between align-items-center mt-3 mb-2">
                                                         <div class="me-2 text-muted fw-medium">Leaves Entitlement</div>
-                                                        <a type="button" class="badge bg-success" @click="showModal('leave')">Add Leaves</a>
+                                                        <a type="button" class="badge bg-success text-decoration-none" @click="showModal('leave')">Add Leaves</a>
                                                     </div>
                                                     <table-component
                                                         :title="'Leaves Entitlement'"
@@ -478,80 +478,6 @@
                                             </div>
                                         </div>
                                     </div>
-                                    
-                                    <!-- <div class="modal-body">
-                                        <div class="row" v-if="!showSalary">
-                                            <div class="col-md-12 mb-2">
-                                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                                    <div class="fw-medium">
-                                                        <div class="text-muted fs-12px">SALARY</div>
-                                                        <span class="fs-4 fw-bolder">{{ salhis.salary }}</span>
-                                                    </div>
-                                                    <div class="d-grid gap-2">
-                                                        <button type="button" class="btn btn-success btn-sm" @click="showSalary = true">Show Salary History</button>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="col-md-12 mb-2">
-                                                <div class="fw-medium">
-                                                    <div class="text-muted fs-12px">EFFECTIVE DATE</div>
-                                                    <span class="fs-4 fw-bolder">{{ salhis.effective_date }}</span>
-                                                </div>
-                                            </div>
-                                            <div class="col-md-12">
-                                                <div class="form-check form-check-inline">
-                                                    <input type="checkbox" class="form-check-input" id="checkInlineChecked">
-                                                    <label class="form-check-label" for="checkInlineChecked">
-                                                        Remember Password
-                                                    </label>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div v-else>
-                                            <form @submit.prevent="filterDataTable(filter.search, 'search', 'salhis')">
-                                                <div class="input-group mb-2">
-                                                    <input class="form-control" v-model='filter.search' type="text" placeholder="Search...">
-                                                    <button class="btn btn-icon border bg-transparent" type="submit" id="button-search-addon">
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                                                    </button>
-                                                </div>
-                                            </form>
-                                            <table class="table table-bordered">
-                                                <thead>
-                                                    <tr>
-                                                        <th class="text-center align-middle">Amount</th>
-                                                        <th class="text-center align-middle">Effective Date</th>
-                                                        <th class="text-center align-middle">Status</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    <tr v-for="(form, index) in salhis.data" :key="index">
-                                                        <td class="text-center align-middle">{{ form.amount }}</td>
-                                                        <td class="text-center align-middle">{{ form.effective_date }}</td>
-                                                        <td class="text-center align-middle"><span :class="`badge ${ form.status == 1 ? 'bg-success' : form.status == 2 ? 'bg-info' : 'bg-secondary' }`">{{ form.stat_str }}</span></td>
-                                                    </tr>
-                                                </tbody>
-                                            </table>
-                                            <div class="row mt-2">
-                                                <div class="col-sm-12 mb-2">
-                                                    <div class="text-center">
-                                                        Showing: <b>{{ salhis.from }}-{{ salhis.to }}</b> of <b>{{ salhis.total }}</b> result
-                                                    </div>
-                                                </div>
-                                                <div class="col-sm-12">
-                                                    <div class="d-flex justify-content-center">
-                                                        <center-pagination
-                                                            :data="{ from: salhis.from, to: salhis.to, total: salhis.total }"
-                                                            :currentPage="salhis.current_page || 1" 
-                                                            :totalPages="salhis.last_page || 1" 
-                                                            :limit="3"
-                                                            @page-changed="(page) => changePage(page, 'salhis')">
-                                                        </center-pagination>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div> -->
                                     <div class="modal-footer">
                                         <button class="btn btn-secondary" type="button" data-bs-dismiss="modal">Close</button>
                                     </div>
@@ -890,7 +816,7 @@
                                                 <h4 class="fs-9 fw-bold mb-2">Background</h4>
                                                 <div class="d-flex justify-content-between align-items-center mb-2">
                                                     <div class="me-2 text-muted fw-medium">Educational Background</div>
-                                                    <a type="button" class="badge bg-success" @click="showModal('education')">Add Education</a>
+                                                    <a type="button" class="badge bg-success text-decoration-none" @click="showModal('education')">Add Education</a>
                                                 </div>
                                                 <table-component
                                                     :title="'Educational Background'"
@@ -940,7 +866,7 @@
                                                 </table-component>
                                                 <div class="d-flex justify-content-between align-items-center mt-3 mb-2">
                                                     <div class="me-2 text-muted fw-medium">Employment History</div>
-                                                    <a type="button" class="badge bg-success" @click="showModal('experience')">Add Employment History</a>
+                                                    <a type="button" class="badge bg-success text-decoration-none" @click="showModal('experience')">Add Employment History</a>
                                                 </div>
                                                 <table-component
                                                     :title="'Employment History'"
