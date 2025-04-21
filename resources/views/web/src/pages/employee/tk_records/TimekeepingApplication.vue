@@ -1,8 +1,5 @@
 <style lang="scss">
 @use '/public/assets/scss/employee/tkapp.scss';
-.app-loader {
-    top: 18vh !important;
-}
 </style>
 <template>
     <div class="page-content">
@@ -299,7 +296,7 @@
                                             </div>
                                         </div>
                                         <div class="app-content-body">
-                                            <Loading :isVisible="isLoading" v-if="isLoadingFormSetup == 'app'" :class="`app-loader ${!isNewRequest[currentTab] ? 'h-50' : ''}`" />
+                                            <Loading :isVisible="isLoading" v-if="isLoadingFormSetup == 'app'" />
                                             <div class="fs-9 tab-content app-tab-content p-3 pt-0">
                                                 <div v-if="currentTab === 'cs'">
                                                     <div v-if="!isNewRequest.cs">
