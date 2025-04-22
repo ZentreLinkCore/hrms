@@ -71,12 +71,19 @@ class BusinessUnitController extends Controller
             }
         }
 
+        // return response()->json([
+        //     'list' => $bunit->total(),
+        //     'businessunit' => $bunit,
+        //     'filter' => $filter,
+        //     'column' => count($selectedColumns)
+        // ]);
+        
+        $units = Unit::getUnits($request);
+        
         return response()->json([
-            'list' => $bunit->total(),
-            'businessunit' => $bunit,
-            'filter' => $filter,
-            'column' => count($selectedColumns)
-        ]);
+            'units' => $units,
+            'filter' => $filter
+        ],200);
     }
 
     public function store(Request $request) {
@@ -130,94 +137,98 @@ class BusinessUnitController extends Controller
         ], 201);
     }
 
-    public function update(Request $request) {
-        $createdBy = auth()->id();
-        $ipAddress = $request->ip();
+    // public function update(Request $request) {
+    //     $createdBy = auth()->id();
+    //     $ipAddress = $request->ip();
 
-        $currentData = DB::table('units')->where('id', $request->id)->first();
+    //     $currentData = DB::table('units')->where('id', $request->id)->first();
 
-        $translogEntries = [];
+    //     $translogEntries = [];
 
-        $fieldsToCheck = [
-            'unittype' => [
-                'current' => DB::table('unittype')->where('id', $currentData->unittype)->value('type') ?? 'Unknown Type',
-                'new' => DB::table('unittype')->where('id', $request->unittype)->value('type') ?? 'Unknown Type',
-                'action' => 'Unit Type for Business Unit Name "' . $request->class_name . '" Updated.'
-            ],
-            'class_name' => [
-                'current' => $currentData->name,
-                'new' => $request->class_name,
-                'action' => 'Business Unit Name "' . $request->class_name . '" Updated.'
-            ],
-            'idhead' => [
-                'current' => DB::table('accounts')
-                            ->where('id', $currentData->idhead)
-                            ->selectRaw("CONCAT(fname, ' ', LEFT(mname, 1), '. ', lname)")
-                            ->value('CONCAT(fname, \' \', LEFT(mname, 1), \'. \', lname)') ?? 'Unknown Head Name',
-                'new' => DB::table('accounts')
-                        ->where('id', $request->idhead)
-                        ->selectRaw("CONCAT(fname, ' ', LEFT(mname, 1), '. ', lname)")
-                        ->value('CONCAT(fname, \' \', LEFT(mname, 1), \'. \', lname)') ?? 'Unknown Head Name',
-                'action' => 'Head for Business Unit Name "' . $request->class_name . '" Updated.'
-            ],
-            'units' => [
-                'current' => DB::table('units')->where('id', $currentData->idunder)->value('name') ?? 'Unknown Department Under',
-                'new' => DB::table('units')->where('id', $request->units)->value('name') ?? 'Unknown Department Under',
-                'action' => 'Department Under for Business Unit Name "' . $request->class_name . '" Updated.'
-            ],
-            'status' => [
-                'current' => $currentData->status == 1 ? 'Active' : 'Disable',
-                'new' => $request->status == 1 ? 'Active' : 'Disable',
-                'action' => 'Status for Business Unit Name "' . $request->class_name . '" Updated.'
-            ],
-            'site' => [
-                'current' => DB::table('site')->where('id', $currentData->site)->value('name') ?? 'Unknown Site',
-                'new' => DB::table('site')->where('id', $request->site)->value('name') ?? 'Unknown Site',
-                'action' => 'Site for Business Unit Name "' . $request->class_name . '" Updated.'
-            ]
-        ];
+    //     $fieldsToCheck = [
+    //         'unittype' => [
+    //             'current' => DB::table('unittype')->where('id', $currentData->unittype)->value('type') ?? 'Unknown Type',
+    //             'new' => DB::table('unittype')->where('id', $request->unittype)->value('type') ?? 'Unknown Type',
+    //             'action' => 'Unit Type for Business Unit Name "' . $request->class_name . '" Updated.'
+    //         ],
+    //         'class_name' => [
+    //             'current' => $currentData->name,
+    //             'new' => $request->class_name,
+    //             'action' => 'Business Unit Name "' . $request->class_name . '" Updated.'
+    //         ],
+    //         'idhead' => [
+    //             'current' => DB::table('accounts')
+    //                         ->where('id', $currentData->idhead)
+    //                         ->selectRaw("CONCAT(fname, ' ', LEFT(mname, 1), '. ', lname)")
+    //                         ->value('CONCAT(fname, \' \', LEFT(mname, 1), \'. \', lname)') ?? 'Unknown Head Name',
+    //             'new' => DB::table('accounts')
+    //                     ->where('id', $request->idhead)
+    //                     ->selectRaw("CONCAT(fname, ' ', LEFT(mname, 1), '. ', lname)")
+    //                     ->value('CONCAT(fname, \' \', LEFT(mname, 1), \'. \', lname)') ?? 'Unknown Head Name',
+    //             'action' => 'Head for Business Unit Name "' . $request->class_name . '" Updated.'
+    //         ],
+    //         'units' => [
+    //             'current' => DB::table('units')->where('id', $currentData->idunder)->value('name') ?? 'Unknown Department Under',
+    //             'new' => DB::table('units')->where('id', $request->units)->value('name') ?? 'Unknown Department Under',
+    //             'action' => 'Department Under for Business Unit Name "' . $request->class_name . '" Updated.'
+    //         ],
+    //         'status' => [
+    //             'current' => $currentData->status == 1 ? 'Active' : 'Disable',
+    //             'new' => $request->status == 1 ? 'Active' : 'Disable',
+    //             'action' => 'Status for Business Unit Name "' . $request->class_name . '" Updated.'
+    //         ],
+    //         'site' => [
+    //             'current' => DB::table('site')->where('id', $currentData->site)->value('name') ?? 'Unknown Site',
+    //             'new' => DB::table('site')->where('id', $request->site)->value('name') ?? 'Unknown Site',
+    //             'action' => 'Site for Business Unit Name "' . $request->class_name . '" Updated.'
+    //         ]
+    //     ];
 
-        foreach ($fieldsToCheck as $field => $details) {
-            if ($request->has($field) && $details['new'] !== $details['current']) {
-                $translogEntries[] = [
-                    'date' => now()->toDateString(),
-                    'time' => now()->toTimeString(),
-                    'module' => 'HR Access',
-                    'action' => $details['action'],
-                    'oldvalue' => $details['current'],
-                    'newvalue' => $details['new'],
-                    'createdby' => $createdBy,
-                    'ip_address' => $ipAddress,
-                    'mac_address' => null,
-                ];
-            }
-        }
+    //     foreach ($fieldsToCheck as $field => $details) {
+    //         if ($request->has($field) && $details['new'] !== $details['current']) {
+    //             $translogEntries[] = [
+    //                 'date' => now()->toDateString(),
+    //                 'time' => now()->toTimeString(),
+    //                 'module' => 'HR Access',
+    //                 'action' => $details['action'],
+    //                 'oldvalue' => $details['current'],
+    //                 'newvalue' => $details['new'],
+    //                 'createdby' => $createdBy,
+    //                 'ip_address' => $ipAddress,
+    //                 'mac_address' => null,
+    //             ];
+    //         }
+    //     }
 
-        $updated = DB::table('units')
-            ->where('id', $request->id)
-            ->update([
-                'name' => $request->class_name,
-                'idhead' => $request->idhead,
-                'site' => $request->site,
-                'idunder' => $request->units,
-                'unittype' => $request->unittype,
-                'status' => $request->status,
-                'updated_at' => now()
-            ]);
+    //     $updated = DB::table('units')
+    //         ->where('id', $request->id)
+    //         ->update([
+    //             'name' => $request->class_name,
+    //             'idhead' => $request->idhead,
+    //             'site' => $request->site,
+    //             'idunder' => $request->units,
+    //             'unittype' => $request->unittype,
+    //             'status' => $request->status,
+    //             'updated_at' => now()
+    //         ]);
 
-        if ($updated) {
-            DB::table('translog')->insert($translogEntries);
+    //     if ($updated) {
+    //         DB::table('translog')->insert($translogEntries);
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Business units updated successfully.'
-            ]);
-        } else {
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to update business units. Please try again.'
-            ], 500);
-        }
+    //         return response()->json([
+    //             'success' => true,
+    //             'message' => 'Business units updated successfully.'
+    //         ]);
+    //     } else {
+    //         return response()->json([
+    //             'success' => false,
+    //             'message' => 'Failed to update business units. Please try again.'
+    //         ], 500);
+    //     }
+    // }
+    
+    public function update(Request $request, $id) {        
+        dump($request->all());
     }
 
     public function delete(Request $request) {

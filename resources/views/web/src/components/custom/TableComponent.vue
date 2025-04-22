@@ -30,7 +30,7 @@
                 <table :class="['table widget-26', type]">
                     <thead :class="[addClass.header?.thead]">
                         <tr :class="[addClass.header?.tr]">
-                            <th :class="['text-center align-middle text-800', addClass.header?.th]" v-for="(head, index) in header.column" :key="index" v-html="head"></th>
+                            <th :class="['text-center align-middle text-800', addClass.header?.th, header.addClass?.th?.[index]]" v-for="(head, index) in header.column" :key="index" v-html="head"></th>
                         </tr>
                     </thead>
                     <tbody v-if="isLoading">
@@ -41,12 +41,12 @@
                         </tr>
                     </tbody>
                     <tbody :class="[addClass.body?.tbody]" v-else>
-                        <tr :class="[addClass.body?.tr]" v-if="data.length == 0">
+                        <tr :class="[addClass.body?.tr]" v-if="data.data.length == 0">
                             <td :colspan="header.column.length" :class="['text-center text-800 align-middle', addClass.body?.td]">
                                 <p class="text-center text-muted m-0">No records found for {{ title }}.</p>
                             </td>
                         </tr>
-                        <tr :class="[addClass.body?.tr]" v-else v-for="(row, index) in data" :key="index">
+                        <tr :class="[addClass.body?.tr]" v-else v-for="(row, index) in data.data" :key="index">
                             <td :class="[body.addClass?.[col.type] ?? body.addClass?.[col], addClass.body?.td]" class="text-800 align-middle" v-for="(col, key) in body.column" :key="key">
                                 <template v-if="col === 'index'">
                                     {{ index + 1 }}
@@ -87,18 +87,22 @@
     <div class="row g-0 align-items-center">
         <div class="col-sm-6">
             <div class="mb-2 mb-sm-0 text-center text-sm-start">
-                Showing: <b>{{ pagination.from }}-{{ pagination.to }}</b> of <b>{{ pagination.total }}</b> result
+                Showing: <b>{{ data.from ?? 0 }}-{{ data.to ?? 0 }}</b> of <b>{{ data.total ?? 0 }}</b> result
             </div>
         </div>
 
         <div class="col-sm-6">
             <div class="d-flex justify-content-center justify-content-sm-end">
                 <center-pagination
-                    :data="{ from: pagination.from, to: pagination.to, total: pagination.total }"
-                    :currentPage="pagination.current_page || 1" 
-                    :totalPages="pagination.last_page || 1" 
-                    :limit="pagination.limit"
-                    @page-changed="pagination.page_changed">
+                    :data="{ 
+                        from: data.from ?? 0, 
+                        to: data.to ?? 0, 
+                        total: data.total ?? 0
+                    }"
+                    :currentPage="data.current_page ?? 0" 
+                    :totalPages="data.last_page ?? 0" 
+                    :limit="3"
+                    @page-changed="handlePageChange">
                 </center-pagination>
             </div>
         </div>
@@ -117,13 +121,13 @@ const props = defineProps({
     header: Object,
     body: Object,
     addClass: { type: Object, default: () => ({}) },
-    data: Array,
+    data: { type: [Object, Array], default: () => ([]) },
     formatType: { type: Object, default: () => ({}) },
     pagination: { type: Object, default: () => ({}) },
     isLoading: { type: Boolean, default: false }
 });
 
-const emit = defineEmits(['search', 'showAction']);
+const emit = defineEmits(['search', 'showAction', 'page_changed']);
 
 const filter = ref({
     sort: "",
@@ -139,6 +143,10 @@ function formatAmount(amount) {
 
 const handleSearch = (search, type) => {
     emit('search', search, type);
+};
+
+const handlePageChange = (page) => {
+    emit('page_changed', page);
 };
 
 const handleAction = (action, row) => {

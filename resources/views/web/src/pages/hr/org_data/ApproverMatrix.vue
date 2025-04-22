@@ -20,6 +20,7 @@
                     :title="'Approver Matrix'"
                     :type="'table-hover table-striped overflow-hidden'"
                     :header="{
+                        addClass: { th: { 5:'px-5' } },
                         column: ['Job Level', 'Approver1', 'Approver2', 'Approver3', 'Status', 'Action']
                     }"
                     :body="
@@ -29,9 +30,9 @@
                             { 
                                 type: 'custom',
                                 custom: function(row) {
-                                    let color = row.status === 1 ? 'bg-success' : 'bg-danger';
+                                    let color = row.status === 1 ? 'badge-subtle-success' : 'badge-subtle-danger';
                                     let text = row.status === 1 ? 'Active' : 'Inactive';
-                                    return `<span class='badge rounded-pill ${color}'>${text}</span>`;
+                                    return `<span class='badge fs-10 w-100 ${color}'>${text}</span>`;
                                 }
                             },
                             {   

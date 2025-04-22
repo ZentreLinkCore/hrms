@@ -24,16 +24,16 @@
                     {
                         column:
                         [
-                            { type: 'link', link: 'hr/org_data/approver-matrix?classification=', column: 'classification' }, 
+                            { type: 'link', link: 'hr/org_data/approver-matrix?classification=', column: 'name' }, 
                             'type', 
                             'head', 
                             'location',
                             { 
                                 type: 'custom',
                                 custom: function(row) {
-                                    let color = row.status === 1 ? 'bg-success' : 'bg-danger';
+                                    let color = row.status === 1 ? 'badge-subtle-success' : 'badge-subtle-danger';
                                     let text = row.status === 1 ? 'Active' : 'Inactive';
-                                    return `<span class='badge rounded-pill ${color}'>${text}</span>`;
+                                    return `<span class='badge fs-10 w-100 ${color}'>${text}</span>`;
                                 }
                             },
                             {   
@@ -43,7 +43,7 @@
                                         label: 'Edit', 
                                         icon: 'far fa-edit', 
                                         class: 'btn-primary', 
-                                        action: (row) => showModal('updateallowance', row)
+                                        action: (col) => showModal('updateUnits', col)
                                     },
                                     { 
                                         label: 'Delete', 
@@ -55,44 +55,157 @@
                             }
                         ]
                     }"
-                    :data="[{
-                        classification: 'Engineering',
-                        type: 'Department',
-                        head: 'Julmar Serdan',
-                        location: 'Startup Builder Cebu Inc.',
-                        status: 1
-                    }, {
-                        classification: 'Executive Office',
-                        type: 'Department',
-                        head: 'Rolando Belmonte Jr.',
-                        location: 'Startup Builder Cebu Inc.',
-                        status: 1
-                    }, {
-                        classification: 'Banquet',
-                        type: 'Section',
-                        head: 'Aubree H. Rogahn',
-                        location: 'Startup Builder Cebu Inc.',
-                        status: 1
-                    }]"
-                    :pagination="{ 
-                        current_page: 0,
-                        from: 0,
-                        to: 0,
-                        last_page: 0,
-                        per_page: 0,
-                        total: 0,
-                        limit: 3,
-                        page_changed: (page) => changePage(page, 'allowances')
-                    }"
-                    @search="(filter, type) => filterDataTable(filter, type, 'allowances')">
+                    :data="units"
+                    @page_changed="(page) => changePage(page)"
+                    @search="(filter, type) => filterUnits(filter, type)">
                 </table-component>
+            </div>
+        </div>
+        
+        <div class="modal fade" id="editBusinessUnit" tabindex="-1" data-bs-focus="false">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editBusinessUnitLabel">Update Business Unit</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <label for="type">Type</label>
+                                    <c-select
+                                        v-model="edit.unittype"
+                                        :options="options.unittype" 
+                                        :placeholder="'Select Unit Type'"
+                                        searchable
+                                    />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <label for="units">Classification Name</label>
+                                    <input id="units" type="text" class="form-control" v-model="edit.name" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <label for="idheadname">Head</label>
+                                    <c-select
+                                        v-model="edit.idhead"
+                                        :options="options.empname" 
+                                        :placeholder="'Select Employee'" 
+                                        searchable
+                                    />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <label for="units">Classification Under</label>
+                                    <c-select
+                                        v-model="edit.unitid"
+                                        :options="options.units" 
+                                        :placeholder="'Select Classification'"
+                                        searchable 
+                                    />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <label for="site">Site</label>
+                                    <c-select
+                                        v-model="edit.site" 
+                                        :options="options.site" 
+                                        :placeholder="'Select Site'" 
+                                    />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <label for="status">Status</label>
+                                    <c-select 
+                                        v-model="edit.status"
+                                        :options="[
+                                            {id: 1, text: 'Active'}, 
+                                            {id: 2, text: 'Inactive'}]" 
+                                        :placeholder="'Select Status'" 
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary me-1 mb-1" type="button" data-bs-dismiss="modal" @click="handleReset">
+                        <span class="fas fa-cancel me-1" data-fa-transform="shrink-3"></span>Cancel
+                    </button>
+                    <button class="btn btn-success me-1 mb-1" type="button" @click="updateUnit">
+                        <span class="fas fa-save me-1" data-fa-transform="shrink-3"></span>Save
+                    </button>
+                </div>
+                </div>
             </div>
         </div>
     </div>
 </template>
 
 <script setup>
+import { onMounted, reactive, ref } from "vue";
 import { useToast } from "primevue/usetoast";
 const toast = useToast();
 import TableComponent from '@/src/components/custom/TableComponent.vue';
+
+const isLoading = ref(false);
+const units = ref({data:[]});
+const options = ref({
+    units : [],
+    unittype : [],
+    empname : [],
+    site: []
+});
+
+async function getBusinessUnit(params = {}) {
+    isLoading.value = true;
+    
+    await axios.get("api/hr/businessunit", { params }).then((res) => {
+        units.value = res.data.units;
+        options.value = res.data.filter;
+        isLoading.value = false;
+    })
+}
+
+const filterUnit = ref({});
+async function changePage(page) {
+    let filterValue = filterUnit.value;
+    await getBusinessUnit({ page, ...filterValue });
+}
+
+const filterUnits = async (filter, type) => {
+    
+    filterUnit.value[type] = filter;
+    const params = {};
+    params[type] = filterUnit.value[type];
+    
+    await getBusinessUnit(params);
+}
+
+const edit = ref({});
+const showModal = (type, col) => {
+    getBusinessUnit();
+    if(type === 'updateUnits'){
+        edit.value = col;
+        $("#editBusinessUnit").modal("show");
+    }
+}
+
+const updateUnit = async () => {
+    await axios.put(`api/hr/businessunit/${edit.value.unitid}`, edit.value).then((res) => {
+        console.log(res);
+    })
+}
+
+onMounted(async () => {
+    getBusinessUnit();
+});
 </script>
