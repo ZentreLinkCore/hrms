@@ -22,6 +22,7 @@
                     :header="{ column: ['Classification', 'Type', 'Head', 'Location', 'Status', 'Action'] }"
                     :body="
                     {
+                        addClass: { button:'text-center' },
                         column:
                         [
                             { type: 'link', link: 'hr/org_data/approver-matrix?classification=', column: 'name' }, 
@@ -49,7 +50,7 @@
                                         label: 'Delete', 
                                         icon: 'fas fa-trash-alt', 
                                         class: 'btn-danger', 
-                                        action: (row) => deleteRowType('allowance', row.id)
+                                        action: (row) => deleteRowType(row.unitid)
                                     }
                                 ]
                             }
@@ -86,7 +87,7 @@
                             <div class="col-sm-6">
                                 <div class="mb-3">
                                     <label for="units">Classification Name</label>
-                                    <input id="units" type="text" class="form-control" v-model="edit.name" />
+                                    <input id="units" type="text" class="form-control fs-10" v-model="edit.name" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
@@ -104,7 +105,7 @@
                                 <div class="mb-3">
                                     <label for="units">Classification Under</label>
                                     <c-select
-                                        v-model="edit.unitid"
+                                        v-model="edit.idunder"
                                         :options="options.units" 
                                         :placeholder="'Select Classification'"
                                         searchable 
@@ -201,8 +202,35 @@ const showModal = (type, col) => {
 
 const updateUnit = async () => {
     await axios.put(`api/hr/businessunit/${edit.value.unitid}`, edit.value).then((res) => {
-        console.log(res);
+        $("#editBusinessUnit").modal("hide");
+        getBusinessUnit();
     })
+}
+
+const deleteRowType = async (id) => {
+    Swal.fire({
+        title: "Are you sure",
+        text: 'You want to delete this Business Unit ?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes, delete it!',
+        cancelButtonText: 'Cancel',
+    }).then((result) => {
+        if (result.isConfirmed) {
+            axios.delete(`api/hr/businessunit/${id}`).then((res) => {
+                getBusinessUnit().then(() => {
+                    toast.add({ 
+                        severity: 'success', 
+                        summary: 'Success', 
+                        detail: 'Business Unit Deleted Successfully', 
+                        life: 3000 
+                    });
+                })
+            });
+        }
+    });
 }
 
 onMounted(async () => {

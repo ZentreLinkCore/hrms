@@ -66,7 +66,7 @@
                                     </div>
                                 </template>
                                 <template v-else-if="col.type === 'button'">
-                                    <button :class="`btn ${btn.class} btn-sm mx-1`" type="button" v-for="(btn, key1) in col.buttons" :key="key1" @click.prevent="handleAction(btn.action,row)">
+                                    <button :class="`btn ${btn.class} btn-sm m-1`" type="button" v-for="(btn, key1) in col.buttons" :key="key1" @click.prevent="handleAction(btn.action,row)">
                                         <span v-if="typeof btn.icon !== 'undefined' && btn.icon" :class="[btn.icon]" data-fa-transform="shrink-3"></span>
                                         <span class="ms-1">{{ btn.label }}</span>
                                     </button>

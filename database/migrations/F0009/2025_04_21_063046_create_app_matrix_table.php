@@ -13,10 +13,9 @@ return new class extends Migration
     {
         Schema::create('app_matrix', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('unit_id')->index('idx_app_matrix_unit_id');
             $table->integer('idacct')->index('idx_app_matrix_idacct');
+            $table->foreignId('unitid')->constrained('units')->onDelete('cascade')->onUpdate('cascade');
             $table->timestamps();
-            $table->foreignId('unit_id')->constrained('units')->onDelete('cascade')->onUpdate('cascade');
         });
     }
 
