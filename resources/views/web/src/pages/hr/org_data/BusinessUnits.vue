@@ -14,7 +14,29 @@
                 </div>
             </div>
         </div>
-        <div class="card">
+        <div class="card fs-10">
+            <div class="card-header bg-body-tertiary">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center">
+                        <span class="me-2">Show</span>
+                        <select v-model="entriesPerPage" @change="updateEntries(entriesPerPage)" class="form-select form-select-sm">
+                            <option value="10">10</option>
+                            <option value="20">20</option>
+                            <option value="30">30</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                            <option value="500">500</option>
+                        </select>
+                        <span class="ms-2">Entries</span>
+                    </div>
+                    <div class="d-flex align-items-center justify-content-between justify-content-lg-end">
+                        <button class="btn btn-falcon-default btn-sm" type="button" @click="showModal('addUnit')">
+                            <span class="fas fa-plus" data-fa-transform="shrink-3"></span>
+                            <span class="ms-1">Add Unit</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
             <div class="card-body">
                 <table-component
                     :title="'Business Units'"
@@ -63,6 +85,92 @@
             </div>
         </div>
         
+        <!-- Add Modal -->
+        <div class="modal fade" id="addBusinessUnit" tabindex="-1" data-bs-focus="false" aria-hidden="true">
+            <div class="modal-dialog fs-10">
+                <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Create Business Unit</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <div class="mb-2">
+                                <label>Type</label>
+                                <c-select
+                                    v-model="add.unittype"
+                                    :options="options.unittype" 
+                                    :placeholder="'Select Unit Type'"
+                                    searchable
+                                />
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="mb-2">
+                                <label>Classification Name</label>
+                                <input id="units" type="text" class="form-control fs-10" placeholder="Enter Classification Name" v-model="add.name" />
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="mb-2">
+                                <label>Head</label>
+                                <c-select
+                                    v-model="add.idhead"
+                                    :options="options.empname" 
+                                    :placeholder="'Select Employee'" 
+                                    searchable
+                                />
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="mb-2">
+                                <label>Classification Under</label>
+                                <c-select
+                                    v-model="add.idunder"
+                                    :options="options.units" 
+                                    :placeholder="'Select Classification'"
+                                    searchable 
+                                />
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="mb-2">
+                                <label>Site</label>
+                                <c-select
+                                    v-model="add.site" 
+                                    :options="options.site" 
+                                    :placeholder="'Select Site'" 
+                                />
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="mb-2">
+                                <label>Status</label>
+                                <c-select 
+                                    v-model="add.status"
+                                    :options="[
+                                        {id: 1, text: 'Active'}, 
+                                        {id: 2, text: 'Inactive'}]" 
+                                    :placeholder="'Select Status'" 
+                                />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary me-1 mb-1" type="button" data-bs-dismiss="modal" @click="handleReset">
+                        <span class="fas fa-cancel me-1" data-fa-transform="shrink-3"></span>Cancel
+                    </button>
+                    <button class="btn btn-success me-1 mb-1" type="button" @click="addUnit">
+                        <span class="fas fa-save me-1" data-fa-transform="shrink-3"></span>Save
+                    </button>
+                </div>
+                </div>
+            </div>
+        </div>
+        
+         <!-- Update Modal -->
         <div class="modal fade" id="editBusinessUnit" tabindex="-1" data-bs-focus="false">
             <div class="modal-dialog">
                 <div class="modal-content">
@@ -71,78 +179,76 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
                 </div>
                 <div class="modal-body">
-                    <form>
-                        <div class="row">
-                            <div class="col-sm-6">
-                                <div class="mb-3">
-                                    <label for="type">Type</label>
-                                    <c-select
-                                        v-model="edit.unittype"
-                                        :options="options.unittype" 
-                                        :placeholder="'Select Unit Type'"
-                                        searchable
-                                    />
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="mb-3">
-                                    <label for="units">Classification Name</label>
-                                    <input id="units" type="text" class="form-control fs-10" v-model="edit.name" />
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="mb-3">
-                                    <label for="idheadname">Head</label>
-                                    <c-select
-                                        v-model="edit.idhead"
-                                        :options="options.empname" 
-                                        :placeholder="'Select Employee'" 
-                                        searchable
-                                    />
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="mb-3">
-                                    <label for="units">Classification Under</label>
-                                    <c-select
-                                        v-model="edit.idunder"
-                                        :options="options.units" 
-                                        :placeholder="'Select Classification'"
-                                        searchable 
-                                    />
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="mb-3">
-                                    <label for="site">Site</label>
-                                    <c-select
-                                        v-model="edit.site" 
-                                        :options="options.site" 
-                                        :placeholder="'Select Site'" 
-                                    />
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="mb-3">
-                                    <label for="status">Status</label>
-                                    <c-select 
-                                        v-model="edit.status"
-                                        :options="[
-                                            {id: 1, text: 'Active'}, 
-                                            {id: 2, text: 'Inactive'}]" 
-                                        :placeholder="'Select Status'" 
-                                    />
-                                </div>
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <div class="mb-2">
+                                <label for="type">Type</label>
+                                <c-select
+                                    v-model="edit.unittype"
+                                    :options="options.unittype" 
+                                    :placeholder="'Select Unit Type'"
+                                    searchable
+                                />
                             </div>
                         </div>
-                    </form>
+                        <div class="col-sm-6">
+                            <div class="mb-2">
+                                <label for="units">Classification Name</label>
+                                <input id="units" type="text" class="form-control fs-10" v-model="edit.name" />
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="mb-2">
+                                <label for="idheadname">Head</label>
+                                <c-select
+                                    v-model="edit.idhead"
+                                    :options="options.empname" 
+                                    :placeholder="'Select Employee'" 
+                                    searchable
+                                />
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="mb-2">
+                                <label for="units">Classification Under</label>
+                                <c-select
+                                    v-model="edit.idunder"
+                                    :options="options.units" 
+                                    :placeholder="'Select Classification'"
+                                    searchable 
+                                />
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="mb-2">
+                                <label for="site">Site</label>
+                                <c-select
+                                    v-model="edit.site" 
+                                    :options="options.site" 
+                                    :placeholder="'Select Site'" 
+                                />
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="mb-2">
+                                <label for="status">Status</label>
+                                <c-select 
+                                    v-model="edit.status"
+                                    :options="[
+                                        {id: 1, text: 'Active'}, 
+                                        {id: 2, text: 'Inactive'}]" 
+                                    :placeholder="'Select Status'" 
+                                />
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <div class="modal-footer">
-                    <button class="btn btn-secondary me-1 mb-1" type="button" data-bs-dismiss="modal" @click="handleReset">
+                    <button class="btn btn-secondary me-1 mb-1" type="button" data-bs-dismiss="modal">
                         <span class="fas fa-cancel me-1" data-fa-transform="shrink-3"></span>Cancel
                     </button>
                     <button class="btn btn-success me-1 mb-1" type="button" @click="updateUnit">
-                        <span class="fas fa-save me-1" data-fa-transform="shrink-3"></span>Save
+                        <span class="fas fa-save me-1" data-fa-transform="shrink-3"></span>Update
                     </button>
                 </div>
                 </div>
@@ -176,10 +282,17 @@ async function getBusinessUnit(params = {}) {
     })
 }
 
+const entriesPerPage = ref('10');
 const filterUnit = ref({});
+async function updateEntries(entries) {
+    let filterValue = filterUnit.value;
+    const urlData = { entries , ...filterValue };
+    await getBusinessUnit(urlData);
+}
+
 async function changePage(page) {
     let filterValue = filterUnit.value;
-    await getBusinessUnit({ page, ...filterValue });
+    await getBusinessUnit({ page, entries : entriesPerPage.value, ...filterValue });
 }
 
 const filterUnits = async (filter, type) => {
@@ -192,18 +305,46 @@ const filterUnits = async (filter, type) => {
 }
 
 const edit = ref({});
+const add = ref({});
 const showModal = (type, col) => {
-    getBusinessUnit();
+    // getBusinessUnit();
     if(type === 'updateUnits'){
-        edit.value = col;
+        edit.value = {
+            unittype: col.unittype,
+            name: col.name,
+            idhead: col.idhead,
+            idunder: col.idunder,
+            site: col.site,
+            status: col.status,
+            unitid: col.unitid
+        }
         $("#editBusinessUnit").modal("show");
     }
+    
+    if(type === 'addUnit'){
+        $("#addBusinessUnit").modal("show");
+    }
+}
+
+const addUnit = async () => {
+    await axios.post('api/hr/businessunit', add.value).then((res) => {
+        $("#addBusinessUnit").modal("hide");
+        getBusinessUnit();
+    })
 }
 
 const updateUnit = async () => {
     await axios.put(`api/hr/businessunit/${edit.value.unitid}`, edit.value).then((res) => {
-        $("#editBusinessUnit").modal("hide");
-        getBusinessUnit();
+        let filterValue = filterUnit.value;
+        getBusinessUnit({...filterValue}).then(() => {
+            $("#editBusinessUnit").modal("hide");
+            toast.add({ 
+                severity: 'success', 
+                summary: 'Success', 
+                detail: 'Business Unit Updated Successfully', 
+                life: 3000 
+            });
+        })
     })
 }
 

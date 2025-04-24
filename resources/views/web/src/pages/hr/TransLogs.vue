@@ -1,269 +1,191 @@
 <style scoped>
-@import '/public/assets/css/hr/main_hr.css';
+/* @import '/public/assets/css/hr/main_hr.css'; */
 </style>
 
 <template>
     <div class="page-content">
-        <!-- Render Spinner while loading -->
-        <Spinner :isVisible="isLoading"/>
-        <nav class="page-breadcrumb">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="#">HR ACCESS</a></li>
-                <li class="breadcrumb-item"><a href="#">Reports</a></li>
-                <li class="breadcrumb-item active" aria-current="page">Transaction Logs</li>
-            </ol>
-        </nav>
-        <div class="row">
-            <div class="col-lg-12 grid-margin stretch-card">
-                <div class="card">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-baseline mb-3">
-                            <h6 class="card-title mb-0">Transaction Logs</h6>
-                            <div class="dropdown">
-                                <button class="btn btn-link p-0" type="button" id="dropdownMenuButton3" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                    <i class="icon-lg text-muted pb-3px mdi mdi-dots-horizontal"></i>
-                                </button>
-                                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton3">
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printContent('printTable')"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTransLogs"><span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel</a>
-                                    <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#searchFilter">
-                                        <span class="mdi mdi-magnify"></span> &nbsp; Search
-                                    </a>
-                                </div>
-                            </div>
+        <div class="card shadow-none border mb-3">
+            <div class="bg-holder bg-card d-none d-md-block"></div><!--/.bg-holder-->
+            <div class="card-header z-1">
+                <div class="row flex-between-center gx-0">
+                    <div class="col-lg-auto d-flex align-items-center">
+                        <div class="icon-item icon-item-xl shadow-none bg-primary-subtle">
+                            <img class="img-fluid" src="/public/assets/images/illustrations/translog.png" width="45" alt="" />
                         </div>
-                        <div class="d-flex">
-                            <div class="d-flex align-items-center">
-                                <select v-model="entriesPerPage" @change="updateEntries(entriesPerPage)" class="form-select form-select-sm">
-                                    <option value="10">10</option>
-                                    <option value="20">20</option>
-                                    <option value="30">30</option>
-                                    <option value="50">50</option>
-                                    <option value="100">100</option>
-                                    <option value="500">500</option>
-                                </select>
-                                <label class="ms-2">entries</label>
-                            </div>
-                        </div>
-                        <div class="table-responsive">
-                            <table class="table table-hover">
-                                <thead>
-                                    <tr>
-                                        <th class="custom-th sticky-column">Date</th>
-                                        <th class="custom-th sticky-column">Time</th>
-                                        <th class="custom-th sticky-column">Module</th>
-                                        <th class="custom-th">Description</th>
-                                        <th class="custom-th">From</th>
-                                        <th class="custom-th">To</th>
-                                        <th class="custom-th">Created By</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr v-if="isLoading">
-                                        <td style="text-align: center"></td>
-                                    </tr>
-                                    <tr v-else-if="totalItems == 0">
-                                        <td :colspan="columnCount" style="text-align: center">"No Records Found."</td>
-                                    </tr>
-                                    <tr v-else v-for="ta in data.data" :key="ta.action">
-                                        <td class="sticky-column">{{ ta.date }}</td>
-                                        <td class="sticky-column">{{ ta.time }}</td>
-                                        <td class="sticky-column">{{ ta.module }}</td>
-                                        <td>{{ ta.action }}</td>
-                                        <td>{{ ta.oldvalue }}</td>
-                                        <td>{{ ta.newvalue }}</td>
-                                        <td>{{ ta.createdby }}</td> 
-                                    </tr>
-                                </tbody>
-                            </table>
+                        <div class="ms-x1">
+                            <h4 class="mb-0 text-primary fw-bold">Transaction <span class="text-info fw-medium">Logs</span></h4>
+                            <h6 class="mb-1 text-primary">A record-keeping mechanism that captures all changes made to a <br> database, ensuring data integrity, recovery, and auditing</h6>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
+        <div class="card fs-10">
+            <div class="card-body">
+                <table-component
+                    :title="'Transaction Logs'"
+                    :type="'table-bordered'"
+                    :header="{ column: ['Created at', 'Module', 'Description', 'Action Type', 'Details' ] }"
+                    :body="{ 
+                        addClass: { created_at: 'text-center', module: 'text-center', custom: 'text-center', button: 'text-center' },
+                        column: [ 'created_at', 'module', 'action',
+                            { 
+                                type: 'custom',
+                                custom: function(row) {
+                                    let color = row.action_type === 0 ? 'badge-subtle-warning' : row.action_type === 1 ? 'badge-subtle-success' : 'badge-subtle-danger';
+                                    return `<span class='badge fs-10 ${color}'>${row.action_type_str}</span>`;
+                                }
+                            },
+                            {   
+                                type: 'button', 
+                                buttons: [
+                                    { 
+                                        label: 'View',
+                                        class: 'btn-primary', 
+                                        action: (col) => showModal('detail', col)
+                                    },
+                                ]
+                            }
+                        ] 
+                    }"
+                    :data="translog"
+                    @page_changed="(page) => changePage(page)">
+                </table-component>
+            </div>
+        </div>
         
-        <!-- Pagination -->
-        <Pagination
-            :data="{ from: data.from, to: data.to, total: data.total }"
-            :currentPage="data.current_page || 1"
-            :totalPages="data.last_page || 1"
-            :limit="3"
-            :isLoading="isLoading"
-            @page-changed="changePage"
-        />
-
-        <!-- Search Modal -->
-        <div class="modal fade" id="searchFilter" tabindex="-1" aria-labelledby="searchFilterLabel" aria-hidden="true">
-            <div class="modal-dialog draggable-header">
+        <div class="modal fade" id="modalDetails" tabindex="-1" data-bs-focus="false" aria-hidden="true">
+            <div class="modal-dialog fs-10">
                 <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="searchFilterLabel">Search</h5>
+                    <h5 class="modal-title">Transaction Logs Details</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
                 </div>
                 <div class="modal-body">
-                    <form>
-                        <div class="row">
-                            <div class="col-sm-12">
-                                <div class="mb-3" style="text-align: center;">
-                                    <input type="text" class="form-control"  v-model="filter.action" :placeholder="'Enter Action Keyword'">
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="mb-3">
-                                    <flat-pickr type="text" v-model="filter.datefrom" class="form-control inline-bottom" :placeholder="'Date From'" />
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="mb-3">
-                                    <flat-pickr type="text" v-model="filter.dateto" class="form-control inline-bottom" :placeholder="'Date To'" />
-                                </div>
-                            </div>
+                    <h5>{{ view.action_type == 0 ? 'Inserted By' : view.action_type == 1 ? 'Updated By' : 'Deleted By' }} : {{ view.createdby }}</h5>
+                    <p class="fs-10">{{ view.created_at ? format(new Date(view.created_at), 'MMMM d, yyyy h:mm a') : 'N/A' }}</p>
+                    
+                    <div class="row" v-if="view.action_type == 1">
+                        <div class="col-md-12">
+                            <p class="fw-bold m-0">Changes To:</p>
+                            <ul v-if="view.displayvalue" class="list-unstyled m-0">
+                                <li v-for="(value, key) in view.displayvalue" :key="key" class="d-flex align-items-center">
+                                    <span class="me-2 text-danger">{{ value.old }}</span>
+                                    <span class="me-2">→</span>
+                                    <span class="text-success">{{ value.new }}</span>
+                                </li>
+                            </ul>
                         </div>
-                    </form>
+                    </div>
+
+                    <div class="row" v-if="view.action_type == 0">                        
+                        <div class="col-md-12">
+                            <p class="fw-bold m-0">Inserted Values:</p>
+                            <ul v-if="view.displayvalue" class="list-unstyled m-0">
+                                <li v-for="(value, key) in view.displayvalue" :key="key" class="d-flex align-items-center">
+                                    <p class="mb-0 fw-bold text-capitalize"> <strong>{{ value.key }}: </strong><span class="text-success">{{ value.new }}</span></p>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="row" v-if="view.action_type == 2">
+                        <div class="col-md-12">
+                            <p class="fw-bold m-0">Deleted Values:</p>
+                            <ul v-if="view.displayvalue" class="list-unstyled m-0">
+                                <li v-for="(value, key) in view.displayvalue" :key="key" class="d-flex align-items-center">
+                                    <p class="mb-0 fw-bold text-capitalize"> <strong>{{ value.key }}: </strong><span class="text-danger">{{ value.old }}</span></p>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <p class="fw-bold m-0">Module:</p>
+                            <p class="m-0">{{ view.module || 'N/A' }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="fw-bold m-0">Action Type:</p>
+                            <p class="m-0">
+                                <span :class="{
+                                    'badge-subtle-warning': view.action_type === 0,
+                                    'badge-subtle-success': view.action_type === 1,
+                                    'badge-subtle-danger': view.action_type === 2
+                                }" class="badge fs-10">
+                                    {{ view.action_type_str || 'N/A' }}
+                                </span>
+                            </p>
+                        </div>
+                    </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-primary btn-icon-text btn-danger" @click="handleReset">
-                        <i class="btn-icon-prepend" data-feather="refresh-ccw"></i>
-                        Reset
-                    </button>
-                    <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="handleSearch">
-                        <i class="btn-icon-prepend" data-feather="search"></i>
-                        Search
+                    <button class="btn btn-secondary me-1 mb-1" type="button" data-bs-dismiss="modal" @click="handleReset">
+                        Close
                     </button>
                 </div>
                 </div>
             </div>
         </div>
-
-        <!-- For Print / Export / PDF -->
-        <div id="printTable" class="print-only">
-            <div style="font-family: Verdana, Geneva, Tahoma, sans-serif; border-bottom: 2px solid black;">
-                <p style="text-align: center; font-size: 20px; text-decoration: underline; font-weight: 600;">
-                    Start Up Builder Software Solutions Inc.
-                    <span style="font-size: 11px; font-weight: bold; text-align: left; text-decoration: none;"></span><br>
-                </p>
-                <p style="text-align: center; font-size: 16px;  margin-top: -21px;">
-                    Mandaue City Cebu
-                </p><br>
-                <p style="font-weight: 600; font-size: 16px;">
-                    HR Access - Transaction Logs Report
-                </p>
-            </div><br>
-            <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
-                <thead>
-                    <tr>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 8cqi">Date</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 80px;">Time</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 80px;">Module</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 300px;">Description</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">From</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">To</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 100px;">Created By</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr v-for="ta in data.data" :key="ta.action">
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ ta.date }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ ta.time }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ ta.module }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ ta.action }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ ta.oldvalue }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ ta.newvalue }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ ta.createdby }}</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
     </div>
 </template>
 
 <script setup>
-import { onMounted, ref, inject, getCurrentInstance } from "vue";
-import * as XLSX from "xlsx";
+import { onMounted, ref, computed } from "vue";
+import TableComponent from '@/src/components/custom/TableComponent.vue';
+import { format } from 'date-fns';
 
-const data = ref([]);
 const isLoading = ref(false);
-const entriesPerPage = ref('10');
+const translog = ref([]);
 
-const totalItems = ref([]);
-const columnCount = ref([]);
-
-const printContent = inject('printContent');
-
-const filter = ref({
-    action : '',
-    datefrom : '',
-    dateto : '',
-});
-
-async function getTransLogs(params = {}) {
+async function getTranslog(params = {}) {
     isLoading.value = true;
-
-    params.module = "HR Access"; 
-
     await axios.get("api/transLogs", { params }).then((res) => {
-        data.value = res.data.translog;
-        totalItems.value = res.data.list;
-        columnCount.value = res.data.column;
-        $("#searchFilter").modal("hide");
+        translog.value = res.data.translog;
+        
+        translog.value.data = translog.value.data.map((item) => {
+            if (Object.keys(item.oldvalue).length === 0) {
+                item.displayvalue = Object.keys(item.newvalue).map((key) => {
+                    return {
+                        key: key,
+                        new: item.newvalue[key]
+                    };
+                });
+            } else {
+                item.displayvalue = Object.keys(item.oldvalue).map((key) => {
+                    if (item.oldvalue[key] !== item.newvalue[key]) {
+                        return {
+                            key: key,
+                            old: item.oldvalue[key],
+                            new: item.newvalue[key]
+                        };
+                    }
+                }).filter(Boolean);
+            }
+            return {
+                ...item,
+                created_at: format(new Date(item.created_at), 'yyyy-MM-dd HH:mm:ss')
+            };
+        });
         isLoading.value = false;
     })
 }
 
-onMounted(async () => {
-    getTransLogs();
+async function changePage(page) {
+    // let filterValue = filterUnit.value;
+    await getTranslog({ page });
+}
 
-    const instance = getCurrentInstance();
-    const makeDraggable = instance.appContext.config.globalProperties.$makeDraggable;
-
-    const modalIds = ['searchFilter'];
-
-    modalIds.forEach(id => {
-        const modal = document.getElementById(id);
-        if (modal) makeDraggable(modal);
-    });
-});
-
-const exportTable = (tableId, filename, sheetName) => {
-    const table = document.getElementById(tableId);
-    if (table) {
-        const workbook = XLSX.utils.table_to_book(table, { sheet: sheetName });
-        const sheet = workbook.Sheets[sheetName];
-
-        XLSX.writeFile(workbook, filename);
-    } else {
-        console.error(`Table with ID '${tableId}' not found!`);
+const view = ref({});
+const showModal = (type, data) => {
+    if (type === 'detail') {
+        $("#modalDetails").modal("show");
+        view.value = data;
     }
 };
 
-const exportTransLogs = () => exportTable("printTable", "HR Access - TransLogs.xlsx", "hr_translogs");
-
-async function handleSearch() {
-    const urlData = {
-        action: filter.value.action,
-        datefrom: filter.value.datefrom,
-        dateto: filter.value.dateto,
-    };
-    await getTransLogs(urlData);
-}
-
-async function handleReset() {
-    filter.value.action = '';
-    filter.value.datefrom = '';
-    filter.value.dateto = '';
-    await getTransLogs();
-};
-
-async function changePage(page) {
-    let filterValue = filter.value;
-    const urlData = { page, entries : entriesPerPage.value , ...filterValue };
-    await getTransLogs(urlData);
-}
-
-async function updateEntries(entries) {
-    let filterValue = filter.value;
-    const urlData = { entries , ...filterValue };
-    await getTransLogs(urlData);
-}
+onMounted(() => {
+    getTranslog();
+});
 
 </script>

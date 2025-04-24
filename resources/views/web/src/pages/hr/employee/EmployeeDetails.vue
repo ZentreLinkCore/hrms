@@ -1,9 +1,5 @@
 <style lang="scss">
 @use '/public/assets/scss/hr/emp_details.scss';
-
-.bg-card {
-    background-image: url('/public/assets/images/illustrations/reports-bg.png');
-}
 </style>
 
 <template>

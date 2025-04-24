@@ -41,7 +41,7 @@
                         </tr>
                     </tbody>
                     <tbody :class="[addClass.body?.tbody]" v-else>
-                        <tr :class="[addClass.body?.tr]" v-if="data.data.length == 0">
+                        <tr :class="[addClass.body?.tr]" v-if="typeof data.data === 'undefined' || data.data?.length == 0">
                             <td :colspan="header.column.length" :class="['text-center text-800 align-middle', addClass.body?.td]">
                                 <p class="text-center text-muted m-0">No records found for {{ title }}.</p>
                             </td>
@@ -75,7 +75,7 @@
                                     <div v-html="col.custom(row)"></div>
                                 </template>
                                 <template v-else>
-                                    {{ row[col] }}
+                                    <span v-html="typeof col === 'string' ? row[col] : ''"></span>
                                 </template>
                             </td>
                         </tr>

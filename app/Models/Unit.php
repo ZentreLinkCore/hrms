@@ -34,6 +34,7 @@ class Unit extends Model
         
         $sort = $req['sort'] ?? null;
         $search = $req['search'] ?? null;
+        $entries = $req['entries'] ?? 10;
         
         $query = self::leftJoin('unittype', 'units.unittype', '=', 'unittype.id')
             ->leftJoin('accounts', 'units.idhead', '=', 'accounts.id')
@@ -60,7 +61,7 @@ class Unit extends Model
             });
         }
         
-        $units = $query->paginate(10);
+        $units = $query->paginate($entries);
                     
         return $units;
     }

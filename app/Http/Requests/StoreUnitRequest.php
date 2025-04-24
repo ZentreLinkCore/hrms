@@ -26,7 +26,7 @@ class StoreUnitRequest extends FormRequest
             'unittype' => 'required|integer|exists:unittype,id',
             'idunder' => 'required|integer|exists:units,id',
             'site' => 'required|integer|exists:site,id',
-            'status' => 'required|integer|in:0,1',
+            'status' => 'required|integer|in:1,2',
         ];
     }
     

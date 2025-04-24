@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('translog', function (Blueprint $table) {
             $table->id();
             $table->string('module', 150);
-            $table->string('action');
+            $table->text('action');
             $table->tinyInteger('action_type')->comment('0=insert, 1=update, 2=delete');
             $table->json('oldvalue')->nullable();
             $table->json('newvalue')->nullable();
