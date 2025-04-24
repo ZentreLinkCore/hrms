@@ -13,54 +13,40 @@ class AccountLeave extends Model
         'idacct','idleave','entitle', 'balance'
     ];
     
-    public static function getLeaves($id, $type = false, $req = array()) {
-        
-        if(isset($type) && $type){
-            $paginate = 5;
-        }
-        
+    public static function getLeaves($id, $type = false, $req = []) 
+    {
+        $paginate = $type ? 5 : null;
         $sort = $req['sort'] ?? null;
         $search = $req['search'] ?? null;
-        
+
         $leaveCounts = AppLeave::select('idleave', 'idacct')
             ->selectRaw('SUM(CASE WHEN `status` = 1 THEN 1 ELSE 0 END) AS used')
             ->selectRaw('SUM(CASE WHEN `status` = 0 THEN 1 ELSE 0 END) AS pending')
             ->groupBy('idleave', 'idacct');
-            
+
         $query = self::from('account_leaves AS a')
             ->leftJoinSub($leaveCounts, 'lc', function ($join) {
                 $join->on('a.idleave', '=', 'lc.idleave')
                      ->on('a.idacct', '=', 'lc.idacct');
-            })->leftJoin('leaves AS c', 'a.idleave', '=', 'c.id')
-            ->select('a.id', 'a.idacct', 'a.idleave', 'c.type', 'a.entitle',
-            DB::raw('IFNULL(lc.used, 0) AS used'),
-            DB::raw('IFNULL(lc.pending, 0) AS pending'),
-            DB::raw('a.entitle - (IFNULL(lc.used, 0) + IFNULL(lc.pending, 0)) AS balance'),
-            'a.eto_stat', 'c.color')
+            })
+            ->leftJoin('leaves AS c', 'a.idleave', '=', 'c.id')
+            ->select(
+                'a.id', 'a.idacct', 'a.idleave', 'c.type', 'a.entitle',
+                DB::raw('IFNULL(lc.used, 0) AS used'),
+                DB::raw('IFNULL(lc.pending, 0) AS pending'),
+                DB::raw('a.entitle - (IFNULL(lc.used, 0) + IFNULL(lc.pending, 0)) AS balance'),
+                'a.eto_stat', 'c.color'
+            )
             ->where('a.idacct', $id);
-            
-        if (!is_null($sort)){
+
+        if ($sort) {
             $query->orderBy('c.type', $sort);
-        };
-        
-        if(isset($type) && $type){
-            $leaves_record = $query->paginate($paginate);
-            $pagination = array(
-                'total' => $leaves_record->total(),
-                'per_page' => $leaves_record->perPage(),
-                'current_page' => $leaves_record->currentPage(),
-                'last_page' => $leaves_record->lastPage(),
-                'from' => $leaves_record->firstItem(),
-                'to' => $leaves_record->lastItem(),
-            );
-        }else{
-            $leaves_record = $query->get();
-            $pagination = array();
         }
-        
-        $data = [];
-        foreach($leaves_record as $leave){
-            $data[] = array(
+
+        $leavesRecord = $paginate ? $query->paginate($paginate) : $query->get();
+
+        $data = $leavesRecord->map(function ($leave) {
+            return [
                 'id' => $leave->id,
                 'idleave' => $leave->idleave,
                 'leavetype' => $leave->type,
@@ -69,23 +55,33 @@ class AccountLeave extends Model
                 'pending' => $leave->pending,
                 'balance' => $leave->balance,
                 'color' => $leave->color,
-            );
-        }
-        
-        if (!is_null($search)) {
+            ];
+        })->toArray();
+
+        if ($search) {
             $data = array_filter($data, function ($leave) use ($search) {
                 return stripos($leave['leavetype'] ?? '', $search) !== false ||
                        stripos((string) $leave['entitle'] ?? '', str_replace(',', '', $search)) !== false ||
                        stripos((string) $leave['used'] ?? '', str_replace(',', '', $search)) !== false ||
                        stripos((string) $leave['balance'] ?? '', str_replace(',', '', $search)) !== false;
             });
-        
+
             $data = array_values($data);
         }
-        
-        return [
-            'data' => $data,
-            'pagination' => $pagination,
-        ];
+
+        $response = ['data' => $data];
+
+        if ($paginate) {
+            $response = array_merge($response, [
+                'total' => $leavesRecord->total(),
+                'per_page' => $leavesRecord->perPage(),
+                'current_page' => $leavesRecord->currentPage(),
+                'last_page' => $leavesRecord->lastPage(),
+                'from' => $leavesRecord->firstItem(),
+                'to' => $leavesRecord->lastItem(),
+            ]);
+        }
+
+        return $response;
     }
 }

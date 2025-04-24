@@ -3,41 +3,37 @@
 namespace App\Http\Controllers\global;
 
 use App\Http\Controllers\Controller;
+use App\Models\TransLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class TransactionLogsController extends Controller
 {
-    public function index(Request $request) {
-        $module = $request->query('module');
-
-        $action = $request->input('action');
-        $datefrom = $request->input('datefrom');
-        $dateto = $request->input('dateto');
-        $entries = $request->input('entries', 10);
-
-        $selectedColumns = ['ta.date', DB::raw("DATE_FORMAT(ta.time, '%h:%i %p') as time"), 'ta.module', 'ta.action', 'ta.oldvalue', 'ta.newvalue', 'us.fullname as createdby'];
-
-        $query = DB::table('translog as ta')
-                ->leftJoin('vw_accounts_details as us', 'ta.createdby', '=', 'us.id')
-                ->select($selectedColumns)
-                ->where('ta.module', '=', $module)
-                ->orderBy('date', 'desc')
-                ->orderBy('time', 'desc');
-
-        if (isset($action)) {
-            $query->where('action', 'like', "%{$action}%");
-        }
-        if (isset($datefrom) && isset($dateto)) {
-            $query->whereBetween('date', [$datefrom, $dateto]);
-        }
-
-        $translog = $query->paginate($entries);
-
+    public function index() {
+        $translog = TransLog::paginate(10);
+        
+        $translog->map(function ($logs) {
+            $oldValues = json_decode($logs->oldvalue, true);
+            $newValues = json_decode($logs->newvalue, true);
+            $oldValues = is_array($oldValues) ? $oldValues : [];
+            $newValues = is_array($newValues) ? $newValues : [];
+            $oldValues = array_map(function($value) {
+                return is_array($value) ? implode(', ', $value) : $value;
+            }, $oldValues);
+            $newValues = array_map(function($value) {
+                return is_array($value) ? implode(', ', $value) : $value;
+            }, $newValues);
+            $logs->oldvalue = $oldValues;
+            $logs->newvalue = $newValues;
+            $logs->createdby = DB::table('accounts')->where('id', $logs->createdby)->value('fname') . ' ' . DB::table('accounts')->where('id', $logs->createdby)->value('lname');
+            $logs->ip_address = $logs->ip_address;
+            $logs->mac_address = $logs->mac_address;
+            $logs->action_type_str = $logs->action_type == 0 ? 'Insert' : ($logs->action_type == 1 ? 'Update' : 'Delete');
+            return $logs;
+        })->toArray();
+        
         return response()->json([
-            'list' => $translog->total(),
-            'translog' => $translog,
-            'column' => count($selectedColumns)
-        ]);
+            'translog' => $translog
+        ], 200);
     }
 }

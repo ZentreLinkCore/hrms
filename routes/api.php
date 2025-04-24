@@ -156,10 +156,9 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/deletePreferences', [PreferencesController::class, 'delete']);
 
         // business unit
-        Route::get('/businessunit', [BusinessUnitController::class, 'index']);
-        Route::post('/addBusinessUnit', [BusinessUnitController::class, 'store']); // Add
-        Route::post('/updateBusinessUnit', [BusinessUnitController::class, 'update']); // Update
-        Route::post('/deleteBusinessUnit', [BusinessUnitController::class, 'delete']); // Delete
+        Route::apiResource('businessunit', BusinessUnitController::class)->only([
+            'index', 'store', 'update', 'destroy'
+        ]);
 
         // position
         Route::get('/position', [PositionController::class, 'index']);

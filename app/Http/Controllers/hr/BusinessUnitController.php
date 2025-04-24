@@ -2,252 +2,134 @@
 
 namespace App\Http\Controllers\hr;
 
-use App\Http\Controllers\Controller;
-use App\Http\Controllers\global\GlobalController;
 use App\Models\Unit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreUnitRequest;
 use Illuminate\Support\Facades\Validator;
+use App\Http\Controllers\global\GlobalController;
+use App\Models\TransLog;
+use Illuminate\Support\Facades\Auth;
 
 class BusinessUnitController extends Controller
 {
     public function index(Request $request) {
-        $units = $request->input('units');
-        $unittype = $request->input('unittype');
-        $status = $request->input('status');
-        $entries = $request->input('entries', 10);
-
-        $selectedColumns = ['u.id', 'ut.type', 's.name as site', 'u.name as classification', 'u.status', 'u.unittype',
-                            DB::raw("CONCAT(us.fname, ' ', LEFT(us.mname, 1), '. ', us.lname) AS idheadname"),
-                            'u.idhead', 'u.site', 'u.idunder'];
-
-        $query = DB::table('units as u')
-                ->leftJoin('unittype as ut', 'u.unittype', '=', 'ut.id')
-                ->leftJoin('site as s', 'u.site', '=', 's.id')
-                ->leftJoin('accounts as us', 'u.idhead', '=', 'us.id')
-                ->select($selectedColumns, 'u.idhead')
-                ->where('u.idhead', '!=', 0)
-                ->orderBy('u.id', 'asc');
-
-        if (isset($status)) {
-            // gamit para filtering
-            $query->where('u.status', '=', $status);
-        } else {
-            // default
-            $query->where('u.status', '=', 1);
-        }
-
-        if (isset($units)) {
-            $query->where('u.id', '=', $units);
-        }
-        if (isset($unittype)) {
-            $query->where('u.unittype', '=', $unittype);
-        }
-        
-        $bunit = $query->paginate($entries);
-
         $filter['units'] = GlobalController::getFilterUnits();
         $filter['unittype'] = GlobalController::getFilterUnitType();
         $filter['empname'] = GlobalController::getFilterEmpname();
         $filter['site'] = GlobalController::getFilterSite();
-
-        foreach ($bunit as $buniitem) {
-            if ($buniitem->status == 1) {
-                $buniitem->statusname = 'Active';
-            }else{
-                $buniitem->statusname = 'Disable';
-            }
-
-            if (isset($buniitem->site)) {
-                $values = array_column($filter['site'], 'id');
-                $index = array_search($buniitem->site, $values);
-                $buniitem->sitename = $filter['site'][$index]['text'];
-            }
-
-            if (isset($buniitem->idunder)) {
-                $values = array_column($filter['units'], 'id');
-                $index = array_search($buniitem->idunder, $values);
-                $buniitem->undername = $filter['units'][$index]['text'];
-            }
-        }
-
+        
+        $units = Unit::getUnits($request);
+        
         return response()->json([
-            'list' => $bunit->total(),
-            'businessunit' => $bunit,
-            'filter' => $filter,
-            'column' => count($selectedColumns)
-        ]);
+            'units' => $units,
+            'filter' => $filter
+        ],200);
     }
 
-    public function store(Request $request) {
-        $validator = Validator::make($request->all(), [
-            'class_name' => 'required|string|max:255',
-            'unittype' => 'required|integer|exists:unittype,id',
-            'idhead' => 'nullable|integer|exists:accounts,id',
-            'units' => 'required|integer',
-            'site' => 'required|integer|exists:site,id',
-        ]);
+    public function store(StoreUnitRequest $request) {
+        $validated = $request->validated();
+        if ($validated) {
+            DB::transaction(function () use ($validated, $request) {
+                $unit = Unit::create([
+                    'name' => $validated['name'],
+                    'unittype' => $validated['unittype'],
+                    'idhead' => $request['idhead'],
+                    'idunder' => $validated['idunder'],
+                    'site' => $validated['site'],
+                    'status' => $validated['status'],
+                ]);
+                
+                $newValue = Unit::unitByID($unit->id);
 
-        if ($validator->fails()) {
+                if ($unit) {
+                    $userName = optional(Auth::user())->fname . ' ' . optional(Auth::user())->lname ?? 'Unknown User';
+                    $description = "$userName created Business Unit: " . $unit->name;
+                    TransLog::logAction($description, null, $newValue, 'HR Access', $request, 0);
+                }
+            });
             return response()->json([
-                'success' => false,
-                'message' => $validator->errors()
-            ], 422);
+                'message' => 'Business Unit created successfully.'
+            ], 200);
         }
-
-        $createdBy = auth()->id();
-        $ipAddress = $request->ip();
-
-        $businessUnitID = DB::table('units')->insertGetId([
-            'name' => $request->input('class_name'),
-            'unittype' => $request->input('unittype'),
-            'idhead' => $request->input('idhead'),
-            'idunder' => $request->input('units'),
-            'site' => $request->input('site'),
-            'status' => 1,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-
-        $newbusinessUnit = Unit::where('id', $businessUnitID)->first();
-
-        DB::table('translog')->insert([
-            'date' => now()->toDateString(),
-            'time' => now()->toTimeString(),
-            'module' => 'HR Access',
-            'action' => 'Business Unit Added.',
-            'oldvalue' => '',
-            'newvalue' => 'Name : ' . $request->input('class_name'),
-            'createdby' => $createdBy,
-            'ip_address' => $ipAddress,
-            'mac_address' => null,
-        ]);
-
-        Return response()->json([
-            'success' => true,
-            'message' => 'Business unit added successfully.',
-            'businessunit' => $newbusinessUnit,
-        ], 201);
     }
+    
+    public function update(StoreUnitRequest $request, $id) {
+        
+        $validated = $request->validated();
 
-    public function update(Request $request) {
-        $createdBy = auth()->id();
-        $ipAddress = $request->ip();
+        if ($validated) {
+            DB::transaction(function () use ($validated, $request, $id) {
+                $unit = Unit::findOrFail($id);
+                $oldValues = Unit::unitByID($id);
 
-        $currentData = DB::table('units')->where('id', $request->id)->first();
+                $unit->update([
+                    'name' => $validated['name'],
+                    'unittype' => $validated['unittype'],
+                    'idhead' => $request['idhead'],
+                    'idunder' => $validated['idunder'],
+                    'site' => $validated['site'],
+                    'status' => $validated['status'],
+                ]);
+                
+                if ($unit->wasChanged()) {
+                    
+                    $newValues = Unit::unitByID($id);
 
-        $translogEntries = [];
+                    if ($oldValues !== $newValues) {
+                        $changes = [];
+                        
+                        $arrkeys = array_keys($oldValues->getAttributes());
+                    
+                        foreach ($arrkeys as $arrkey) {
+                            $oldValue = $oldValues[$arrkey];
+                            $newValue = $newValues[$arrkey];
 
-        $fieldsToCheck = [
-            'unittype' => [
-                'current' => DB::table('unittype')->where('id', $currentData->unittype)->value('type') ?? 'Unknown Type',
-                'new' => DB::table('unittype')->where('id', $request->unittype)->value('type') ?? 'Unknown Type',
-                'action' => 'Unit Type for Business Unit Name "' . $request->class_name . '" Updated.'
-            ],
-            'class_name' => [
-                'current' => $currentData->name,
-                'new' => $request->class_name,
-                'action' => 'Business Unit Name "' . $request->class_name . '" Updated.'
-            ],
-            'idhead' => [
-                'current' => DB::table('accounts')
-                            ->where('id', $currentData->idhead)
-                            ->selectRaw("CONCAT(fname, ' ', LEFT(mname, 1), '. ', lname)")
-                            ->value('CONCAT(fname, \' \', LEFT(mname, 1), \'. \', lname)') ?? 'Unknown Head Name',
-                'new' => DB::table('accounts')
-                        ->where('id', $request->idhead)
-                        ->selectRaw("CONCAT(fname, ' ', LEFT(mname, 1), '. ', lname)")
-                        ->value('CONCAT(fname, \' \', LEFT(mname, 1), \'. \', lname)') ?? 'Unknown Head Name',
-                'action' => 'Head for Business Unit Name "' . $request->class_name . '" Updated.'
-            ],
-            'units' => [
-                'current' => DB::table('units')->where('id', $currentData->idunder)->value('name') ?? 'Unknown Department Under',
-                'new' => DB::table('units')->where('id', $request->units)->value('name') ?? 'Unknown Department Under',
-                'action' => 'Department Under for Business Unit Name "' . $request->class_name . '" Updated.'
-            ],
-            'status' => [
-                'current' => $currentData->status == 1 ? 'Active' : 'Disable',
-                'new' => $request->status == 1 ? 'Active' : 'Disable',
-                'action' => 'Status for Business Unit Name "' . $request->class_name . '" Updated.'
-            ],
-            'site' => [
-                'current' => DB::table('site')->where('id', $currentData->site)->value('name') ?? 'Unknown Site',
-                'new' => DB::table('site')->where('id', $request->site)->value('name') ?? 'Unknown Site',
-                'action' => 'Site for Business Unit Name "' . $request->class_name . '" Updated.'
-            ]
-        ];
+                            if ($oldValue != $newValue) {
+                                $fieldMapping = [
+                                    'name' => $newValues['type'] === 'Division' ? 'Division name' : 
+                                            ($newValues['type'] === 'Department' ? 'Department name' : 'Section name'),
+                                    'type' => 'Unit type',
+                                    'head' => 'Head',
+                                    'site' => 'Site',
+                                    'under' => 'Department under',
+                                ];
 
-        foreach ($fieldsToCheck as $field => $details) {
-            if ($request->has($field) && $details['new'] !== $details['current']) {
-                $translogEntries[] = [
-                    'date' => now()->toDateString(),
-                    'time' => now()->toTimeString(),
-                    'module' => 'HR Access',
-                    'action' => $details['action'],
-                    'oldvalue' => $details['current'],
-                    'newvalue' => $details['new'],
-                    'createdby' => $createdBy,
-                    'ip_address' => $ipAddress,
-                    'mac_address' => null,
-                ];
-            }
-        }
-
-        $updated = DB::table('units')
-            ->where('id', $request->id)
-            ->update([
-                'name' => $request->class_name,
-                'idhead' => $request->idhead,
-                'site' => $request->site,
-                'idunder' => $request->units,
-                'unittype' => $request->unittype,
-                'status' => $request->status,
-                'updated_at' => now()
-            ]);
-
-        if ($updated) {
-            DB::table('translog')->insert($translogEntries);
-
+                                $fieldName = $fieldMapping[$arrkey] ?? ucfirst(str_replace('_', ' ', $arrkey));
+                                $changes[] = "$fieldName changed from '$oldValue' to '$newValue'";
+                            }
+                        }
+                    
+                        $userName = optional(Auth::user())->fname . ' ' . optional(Auth::user())->lname ?? 'Unknown User';
+                        $description = "$userName updated Business Unit: <br>" . implode('<br> ', $changes);
+                        
+                        TransLog::logAction($description, $oldValues, $newValues, 'HR Access', $request, 1);
+                    }
+                }
+            });
+            
             return response()->json([
-                'success' => true,
-                'message' => 'Business units updated successfully.'
-            ]);
-        } else {
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to update business units. Please try again.'
-            ], 500);
+                'message' => 'Business Unit updated successfully.'
+            ], 200);
         }
     }
 
-    public function delete(Request $request) {
-        $createdBy = auth()->id();
-        $ipAddress = $request->ip();
+    public function destroy(Request $request, $id) {
+        DB::transaction(function () use ($request, $id) {
+            $unit = Unit::findOrFail($id); // or Unit::where('id', $id)->firstOrFail();
 
-        $deleted = DB::table('units')->where('id', $request->id)->delete();
+            $oldValues = Unit::unitByID($id);
+            $unit->delete();
 
-        DB::table('translog')->insert([
-            'date' => now()->toDateString(),
-            'time' => now()->toTimeString(),
-            'module' => 'HR Access',
-            'action' => 'Business Unit Name "' . $request->input('class_name') . '" Deleted.',
-            'oldvalue' => '',
-            'newvalue' => '',
-            'createdby' => $createdBy,
-            'ip_address' => $ipAddress,
-            'mac_address' => '',
-        ]);
+            // Build log message
+            $user = Auth::user();
+            $userName = $user ? $user->fname . ' ' . $user->lname : 'Unknown User';
 
-        if ($deleted) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Business unit deleted successfully.',
-            ]);
-        }
-
-        return response()->json([
-            'success' => false,
-            'message' => 'Business unit not found or could not be deleted.',
-        ], 404);
+            $unitLabel = $oldValues['type'] . ': ' . $oldValues['name'];
+            $description = "$userName deleted Business Unit → $unitLabel";
+            
+            TransLog::logAction($description, $oldValues, null, 'HR Access', $request, 2);
+        });
     }
 }

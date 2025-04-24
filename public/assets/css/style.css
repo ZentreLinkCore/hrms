@@ -12482,6 +12482,72 @@ fieldset:disabled .tox .tox-dialog__footer .tox-button--secondary,
   background-color: rgba(var(--falcon-gray-1100-rgb), var(--falcon-bg-opacity)) !important;
 }
 
+.bg-100 {
+  --falcon-bg-opacity: 1;
+  background-color: rgba(var(--falcon-gray-100-rgb), var(--falcon-bg-opacity)) !important;
+  border-color: rgba(var(--falcon-gray-100-rgb), var(--falcon-bg-opacity)) !important;
+}
+
+.table-bg-200 {
+  --falcon-bg-opacity: 1;
+  background-color: rgba(var(--falcon-gray-200-rgb), var(--falcon-bg-opacity)) !important;
+  border-color: rgba(var(--falcon-gray-200-rgb), var(--falcon-bg-opacity)) !important;
+}
+
+.table-bg-300 {
+  --falcon-bg-opacity: 1;
+  background-color: rgba(var(--falcon-gray-300-rgb), var(--falcon-bg-opacity)) !important;
+  border-color: rgba(var(--falcon-gray-300-rgb), var(--falcon-bg-opacity)) !important;
+}
+
+.table-bg-400 {
+  --falcon-bg-opacity: 1;
+  background-color: rgba(var(--falcon-gray-400-rgb), var(--falcon-bg-opacity)) !important;
+  border-color: rgba(var(--falcon-gray-400-rgb), var(--falcon-bg-opacity)) !important;
+}
+
+.table-bg-500 {
+  --falcon-bg-opacity: 1;
+  background-color: rgba(var(--falcon-gray-500-rgb), var(--falcon-bg-opacity)) !important;
+  border-color: rgba(var(--falcon-gray-500-rgb), var(--falcon-bg-opacity)) !important;
+}
+
+.table-bg-600 {
+  --falcon-bg-opacity: 1;
+  background-color: rgba(var(--falcon-gray-600-rgb), var(--falcon-bg-opacity)) !important;
+  border-color: rgba(var(--falcon-gray-600-rgb), var(--falcon-bg-opacity)) !important;
+}
+
+.table-bg-700 {
+  --falcon-bg-opacity: 1;
+  background-color: rgba(var(--falcon-gray-700-rgb), var(--falcon-bg-opacity)) !important;
+  border-color: rgba(var(--falcon-gray-700-rgb), var(--falcon-bg-opacity)) !important;
+}
+
+.table-bg-800 {
+  --falcon-bg-opacity: 1;
+  background-color: rgba(var(--falcon-gray-800-rgb), var(--falcon-bg-opacity)) !important;
+  border-color: rgba(var(--falcon-gray-800-rgb), var(--falcon-bg-opacity)) !important;
+}
+
+.table-bg-900 {
+  --falcon-bg-opacity: 1;
+  background-color: rgba(var(--falcon-gray-900-rgb), var(--falcon-bg-opacity)) !important;
+  border-color: rgba(var(--falcon-gray-900-rgb), var(--falcon-bg-opacity)) !important;
+}
+
+.table-bg-1000 {
+  --falcon-bg-opacity: 1;
+  background-color: rgba(var(--falcon-gray-1000-rgb), var(--falcon-bg-opacity)) !important;
+  border-color: rgba(var(--falcon-gray-1000-rgb), var(--falcon-bg-opacity)) !important;
+}
+
+.table-bg-1100 {
+  --falcon-bg-opacity: 1;
+  background-color: rgba(var(--falcon-gray-1100-rgb), var(--falcon-bg-opacity)) !important;
+  border-color: rgba(var(--falcon-gray-1100-rgb), var(--falcon-bg-opacity)) !important;
+}
+
 .bg-transparent {
   --falcon-bg-opacity: 1;
   background-color: transparent !important;

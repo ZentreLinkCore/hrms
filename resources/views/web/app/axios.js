@@ -17,8 +17,7 @@ const axiosInstance = axios.create({
     headers: {
         'X-Requested-With': 'XMLHttpRequest',
         'Accept': 'application/json',
-        'Content-Type': 'application/json',
-        'Content-Type': 'multipart/form-data'
+        'Content-Type': 'application/json'
     }
 });
 
@@ -26,6 +25,10 @@ axiosInstance.interceptors.request.use(config => {
     const getAccess = JSON.parse(localStorage.getItem('access'));
     if (getAccess) {
         config.headers.Authorization = 'Bearer ' + getAccess.token;
+    }
+    
+    if (config.data instanceof FormData) {
+        config.headers['Content-Type'] = 'multipart/form-data';
     }
     return config;
 }, error => {

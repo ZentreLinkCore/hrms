@@ -13,15 +13,15 @@ return new class extends Migration
     {
         Schema::create('translog', function (Blueprint $table) {
             $table->id();
-            $table->date('date')->index('idx_translog_date');
-            $table->time('time');
             $table->string('module', 150);
-            $table->string('action');
-            $table->string('oldvalue');
-            $table->string('newvalue');
+            $table->text('action');
+            $table->tinyInteger('action_type')->comment('0=insert, 1=update, 2=delete');
+            $table->json('oldvalue')->nullable();
+            $table->json('newvalue')->nullable();
             $table->integer('createdby')->index('idx_translog_createdby');
             $table->string('ip_address');
             $table->string('mac_address')->nullable();
+            $table->timestamps();
         });
     }
 
