@@ -269,7 +269,7 @@
 
         <!-- Search Modal -->
         <!-- Chart of Account -->
-        <div class="modal fade" id="searchCOA" tabindex="-1" aria-labelledby="searchCOALabel" aria-hidden="true">
+        <div class="modal fade" id="searchCOA" tabindex="-1" aria-labelledby="searchCOALabel" data-bs-focus="false" aria-hidden="true">
             <div class="modal-dialog draggable-header">
                 <div class="modal-content">
                 <div class="modal-header">
@@ -281,7 +281,7 @@
                         <div class="row">
                             <div class="col-sm-12">
                                 <div class="mb-3">
-                                    <CSelect :options="filterOptions.coa_desc" v-model="filter.coa_desc" :placeholder="'Select Description'" />
+                                    <CSelect :options="filterOptions.coa_desc" v-model="filter.coa_desc" :placeholder="'Select Description'" searchable/>
                                 </div>
                             </div>
                             <div class="col-sm-6">
@@ -289,10 +289,11 @@
                                     <CSelect 
                                         v-model="filter.type"
                                         :options="[
-                                            {value: 'Asset', label: 'Asset'}, 
-                                            {value: 'Expense', label: 'Expense'}, 
-                                            {value: 'Liability', label: 'Liability'}]" 
-                                        :placeholder="'Select Type'" 
+                                            {id: 'Asset', text: 'Asset'}, 
+                                            {id: 'Expense', text: 'Expense'}, 
+                                            {id: 'Liability', text: 'Liability'}]" 
+                                        :placeholder="'Select Type'"
+                                        searchable
                                     />
                                 </div>
                             </div>
@@ -301,9 +302,10 @@
                                     <CSelect 
                                         v-model="filter.status"
                                         :options="[
-                                            {value: 1, label: 'Active'}, 
-                                            {value: 0, label: 'Disable'}]" 
-                                        :placeholder="'Select Status'" 
+                                            {id: 1, text: 'Active'}, 
+                                            {id: 0, text: 'Disable'}]" 
+                                        :placeholder="'Select Status'"
+                                        searchable
                                     />
                                 </div>
                             </div>
@@ -323,8 +325,8 @@
                 </div>
             </div>
         </div>
-        <!-- Chart of Account -->
-        <div class="modal fade" id="searchSAPCode" tabindex="-1" aria-labelledby="searchSAPCodeLabel" aria-hidden="true">
+        <!-- SAP Code -->
+        <div class="modal fade" id="searchSAPCode" tabindex="-1" aria-labelledby="searchSAPCodeLabel" data-bs-focus="false" aria-hidden="true">
             <div class="modal-dialog draggable-header">
                 <div class="modal-content">
                 <div class="modal-header">
@@ -336,12 +338,12 @@
                         <div class="row">
                             <div class="col-sm-12">
                                 <div class="mb-3">
-                                    <CSelect :options="filterOptions.sap_code" v-model="filter.sap_code" :placeholder="'Select Description'" />
+                                    <CSelect :options="filterOptions.sap_code" v-model="filter.sap_code" :placeholder="'Select Description'" searchable/>
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <CSelect :options="filterOptions.coa_desc" v-model="filter.coa_desc" :placeholder="'Select Chart of Accounts'" />
+                                    <CSelect :options="filterOptions.coa_desc" v-model="filter.coa_desc" :placeholder="'Select Chart of Accounts'" searchable />
                                 </div>
                             </div>
                             <div class="col-sm-6">
@@ -349,9 +351,10 @@
                                     <CSelect 
                                         v-model="filter.status"
                                         :options="[
-                                            {value: 1, label: 'Active'}, 
-                                            {value: 0, label: 'Disable'}]" 
+                                            {id: 1, text: 'Active'}, 
+                                            {id: 0, text: 'Disable'}]" 
                                         :placeholder="'Select Status'" 
+                                        searchable
                                     />
                                 </div>
                             </div>
@@ -374,7 +377,7 @@
 
         <!-- Add Modal -->
         <!-- Chart of Account -->
-        <div class="modal fade" id="addChartofAccount" tabindex="-1" aria-labelledby="addChartofAccountLabel" aria-hidden="true">
+        <div class="modal fade" id="addChartofAccount" tabindex="-1" aria-labelledby="addChartofAccountLabel" data-bs-focus="false" aria-hidden="true">
             <div class="modal-dialog draggable-header">
                 <div class="modal-content">
                 <div class="modal-header">
@@ -407,10 +410,11 @@
                                     <CSelect 
                                         v-model="add.type"
                                         :options="[
-                                            {value: 'Asset', label: 'Asset'}, 
-                                            {value: 'Expense', label: 'Expense'}, 
-                                            {value: 'Liability', label: 'Liability'}]" 
+                                            {id: 'Asset', text: 'Asset'}, 
+                                            {id: 'Expense', text: 'Expense'}, 
+                                            {id: 'Liability', text: 'Liability'}]" 
                                         :placeholder="'Select Type'" 
+                                        searchable
                                     />
                                 </div>
                             </div>
@@ -431,7 +435,7 @@
             </div>
         </div>
         <!-- SAP Code -->
-        <div class="modal fade" id="addSAPCode" tabindex="-1" aria-labelledby="addaddSAPCodeLabel" aria-hidden="true">
+        <div class="modal fade" id="addSAPCode" tabindex="-1" aria-labelledby="addaddSAPCodeLabel" data-bs-focus="false" aria-hidden="true">
             <div class="modal-dialog draggable-header">
                 <div class="modal-content">
                 <div class="modal-header">
@@ -461,7 +465,7 @@
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3" style="text-align: center;">
-                                    <CSelect :options="filterOptions.coa_desc" v-model="add.coa" :placeholder="'Select Chart of Accounts'" />
+                                    <CSelect :options="filterOptions.coa_desc" v-model="add.coa" :placeholder="'Select Chart of Accounts'" searchable/>
                                 </div>
                             </div>
                         </div>
@@ -769,9 +773,14 @@ async function getChartofAccount(params = {}) {
 
     await axios.get(getApiUrl.value, { params }).then((res) => {
         data.value = res.data[getDataKey.value] || {};
-        filterOptions.value = res.data[getFilterKey.value] || {};
         totalItems.value = res.data.list;
         columnCount.value = res.data.column;
+        const filters = res.data[getFilterKey.value] || {};
+        filterOptions.value.coa_desc = filters.coa_desc || [];
+        console.log(filterOptions.value);
+        filterOptions.value.sap_code = filters.sap_code || [];
+
+        // Hide modals
         ["#searchCOA", "#searchSAPCode"].forEach(modalId => $(modalId).modal("hide"));
         isLoading.value = false;
     })

@@ -6926,7 +6926,7 @@ fieldset:disabled .tox .tox-dialog__footer .tox-button--secondary,
   float: left;
   padding-right: var(--falcon-breadcrumb-item-padding-x);
   color: var(--falcon-breadcrumb-divider-color);
-  content: var(--falcon-breadcrumb-divider, "https://prium.github.io/") /* rtl: var(--falcon-breadcrumb-divider, "/") */;
+  content: var(--falcon-breadcrumb-divider, "/") /* rtl: var(--falcon-breadcrumb-divider, "/") */;
 }
 .breadcrumb-item.active {
   color: var(--falcon-breadcrumb-item-active-color);
@@ -22104,6 +22104,22 @@ fieldset:disabled .tox .tox-dialog__footer .tox-button--secondary,
   .d-print-none {
     display: none !important;
   }
+  body * {
+    visibility: hidden;
+  }
+  #printTable, #printTable * {
+      visibility: visible;
+  }
+  #printTable {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+  }
+}
+
+.print-only {
+  display: none;
 }
 /*-----------------------------------------------
 |   Theme Styles
