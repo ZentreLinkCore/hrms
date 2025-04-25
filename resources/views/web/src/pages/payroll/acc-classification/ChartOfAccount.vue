@@ -777,8 +777,8 @@ async function getChartofAccount(params = {}) {
         columnCount.value = res.data.column;
         const filters = res.data[getFilterKey.value] || {};
         filterOptions.value.coa_desc = filters.coa_desc || [];
-        console.log(filterOptions.value);
         filterOptions.value.sap_code = filters.sap_code || [];
+        console.log(filterOptions.value);
 
         // Hide modals
         ["#searchCOA", "#searchSAPCode"].forEach(modalId => $(modalId).modal("hide"));
