@@ -15,6 +15,9 @@ return new class extends Migration
             $table->id();
             $table->integer('idacct')->index('idx_app_matrix_idacct');
             $table->foreignId('unitid')->constrained('units')->onDelete('cascade')->onUpdate('cascade');
+            $table->integer('approver_control')->default(0);
+            $table->integer('lvlid')->default(0);
+            $table->json('posid')->nullable();
             $table->timestamps();
         });
     }

@@ -318,6 +318,7 @@
                                                         }"
                                                         :formatType="{ amount: 'amount' }"
                                                         :data="allowances"
+                                                        :forms="{'sort': true, 'search': true}"
                                                         @page_changed="(page) => changePage(page, 'allowances')"
                                                         @search="(filter, type) => filterDataTable(filter, type, 'allowances')"
                                                         :isLoading="isLoading.allowance">
@@ -360,6 +361,7 @@
                                                         }"
                                                         :formatType="{ amount: 'amount' }"
                                                         :data="leaves"
+                                                        :forms="{'sort': true, 'search': true}"
                                                         @page_changed="(page) => changePage(page, 'leaves_entitlement')"
                                                         @search="(filter, type) => filterDataTable(filter, type, 'leaves_entitlement')"
                                                         :isLoading="isLoading.leave">
@@ -801,6 +803,7 @@
                                                     }"
                                                     :formatType="{ date: 'created_at' }"
                                                     :data="attachments"
+                                                    :forms="{'sort': true, 'search': true}"
                                                     @page_changed="(page) => changePage(page, 'attachments')"
                                                     @search="(filter, type) => filterDataTable(filter, type, 'attachments')"
                                                     :isLoading="isLoading.attachment">
@@ -853,6 +856,7 @@
                                                         body : {td: 'border-start border-end border-bottom'}
                                                     }"
                                                     :data="background.education"
+                                                    :forms="{'sort': true, 'search': true}"
                                                     @page_changed="(page) => changePage(page, 'educational_background')"
                                                     @search="(filter, type) => filterDataTable(filter, type, 'educational_background')"
                                                     :isLoading="isLoading.education">
@@ -896,6 +900,7 @@
                                                         body : {td: 'border-start border-end border-bottom'} 
                                                     }"
                                                     :data="background.experience"
+                                                    :forms="{'sort': true, 'search': true}"
                                                     @page_changed="(page) => changePage(page, 'employment_history')"
                                                     @search="(filter, type) => filterDataTable(filter, type, 'employment_history')"
                                                     :isLoading="isLoading.experience">

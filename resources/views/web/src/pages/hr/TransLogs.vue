@@ -48,8 +48,10 @@
                             }
                         ] 
                     }"
+                    :forms="{'search': true, 'entries': true}"
                     :data="translog"
-                    @page_changed="(page) => changePage(page)">
+                    @page_changed="(page) => changePage(page)"
+                    @search="(filter, type) => filterLogs(filter, type)">
                 </table-component>
             </div>
         </div>
@@ -118,6 +120,13 @@
                             </p>
                         </div>
                     </div>
+
+                    <div class="row mt-3">
+                        <div class="col-md-12">
+                            <p class="fw-bold m-0">Description:</p>
+                            <p class="m-0" v-html="view.action || 'N/A'"></p>
+                        </div>
+                    </div>
                 </div>
                 <div class="modal-footer">
                     <button class="btn btn-secondary me-1 mb-1" type="button" data-bs-dismiss="modal" @click="handleReset">
@@ -137,6 +146,7 @@ import { format } from 'date-fns';
 
 const isLoading = ref(false);
 const translog = ref([]);
+const filterLog = ref({});
 
 async function getTranslog(params = {}) {
     isLoading.value = true;
@@ -172,8 +182,14 @@ async function getTranslog(params = {}) {
 }
 
 async function changePage(page) {
-    // let filterValue = filterUnit.value;
-    await getTranslog({ page });
+    let filterValue = filterLog.value;
+    await getTranslog({ page, ...filterValue });
+}
+
+const filterLogs = async (filter, type) => {
+    filterLog.value[type] = filter;
+    let filterValue = filterLog.value;
+    await getTranslog({ ...filterValue });
 }
 
 const view = ref({});
