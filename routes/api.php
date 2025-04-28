@@ -30,7 +30,7 @@ use App\Http\Controllers\employee\ChangeShiftStatusController;
 use App\Http\Controllers\employee\OvertimeStatusController;
 use App\Http\Controllers\employee\OBTripStatusController;
 use App\Http\Controllers\employee\LeaveStatusController;
-
+use App\Http\Controllers\hr\ApproverMatrixController;
 use App\Http\Controllers\payroll\ChartofAccountController;
 use App\Http\Controllers\payroll\SAPCodeController;
 use App\Http\Controllers\payroll\TransactionClassController;
@@ -159,6 +159,13 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::apiResource('businessunit', BusinessUnitController::class)->only([
             'index', 'store', 'update', 'destroy'
         ]);
+        
+        // approver matrix
+        Route::apiResource('appmatrix', ApproverMatrixController::class)->only([
+            'index', 'store'
+        ]);
+        
+        Route::post('showFilter', [ApproverMatrixController::class, 'showFilter']);
 
         // position
         Route::get('/position', [PositionController::class, 'index']);

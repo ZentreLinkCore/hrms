@@ -204,7 +204,7 @@ import simplebar from 'simplebar-vue';
 const props = defineProps({
     options: {
         type: Array,
-        required: true,
+        default: () => [],
     },
     modelValue: {
         type: [String, Number, Array, null],

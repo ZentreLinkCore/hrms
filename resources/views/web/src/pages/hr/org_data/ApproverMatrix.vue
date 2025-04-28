@@ -1,5 +1,16 @@
 <style>
+.approver-list {
+    padding-bottom: 0.25rem;
+    white-space: nowrap;
+}
 
+.approver-column {
+    display: inline-block !important;
+    width: 15rem;
+    white-space: normal;
+    vertical-align: top;
+    margin-right: 1rem;
+}
 </style>
 
 <template>
@@ -22,18 +33,52 @@
             </div>
         </div>
         <div class="card">
-            <div class="card-body">
+            <div class="card-body fs-10">
                 <table-component
                     :title="'Approver Matrix'"
                     :type="'table-hover table-striped overflow-hidden'"
                     :header="{
                         addClass: { th: { 5:'px-5' } },
-                        column: ['Job Level', 'Approver1', 'Approver2', 'Approver3', 'Status', 'Action']
+                        column: ['Job Level', 'Approvers', 'Positions Under Approval', 'Status', 'Action']
                     }"
-                    :body="
-                    {
-                        column:
-                        ['lvl', 'a1', 'a2', 'a3',
+                    :body="{ 
+                        addClass: { custom: 'text-center', button: 'text-center' },
+                        column: [
+                            'lvlname',
+                            { 
+                                type: 'custom',
+                                custom: function(row) {
+                                    if(row.approver_list && Array.isArray(row.approver_list) && row.approver_list.length > 0){
+                                            return row.approver_list.map(approver => {                                                
+                                                return `
+                                                    <div class='d-flex text-start'>
+                                                        <div class='avatar avatar-xl status-online me-2'>
+                                                            <img class='rounded-circle' src='${approver.account.pic && approver.account.pic !== undefined ? '/assets/images/profile/'+approver.account?.pic : '/assets/images/profile/default.webp' }' alt='' />
+                                                        </div>
+                                                        <div class='ms-1'>
+                                                            <h6 class='mb-0 text-nowrap'>Approver ${approver.sort}</h6>
+                                                            <p class='text-secondary mb-2'>${approver.account.approver_name}</p>
+                                                        </div>
+                                                    </div>
+                                                `;
+                                            }).join('');
+                                    } else {
+                                            return `<p class='mb-0'>No Approver Found</p>`;
+                                    }
+                                }
+                            },
+                            { 
+                                type: 'custom',
+                                custom: function(row) {
+                                    if(row.approver_list && Array.isArray(row.approver_list) && row.approver_list.length > 0){
+                                            return row.positions.map(pos => {                                                
+                                                return `<span class='badge py-1 me-1 mb-1 badge-subtle-info'>${pos.name}</span>`;
+                                            }).join('');
+                                    } else {
+                                            return `<p class='mb-0'>No Approver Found</p>`;
+                                    }
+                                }
+                            },
                             { 
                                 type: 'custom',
                                 custom: function(row) {
@@ -49,45 +94,16 @@
                                         label: 'Sequence', 
                                         icon: 'far fa-edit', 
                                         class: 'btn-primary', 
-                                        action: (row) => showModal(row)
+                                        action: (col) => showModal(col)
                                     },
                                 ]
                             }
-                        ]
+                        ] 
                     }"
                     :addClass="{ 
                         header : {thead: 'bg-body-tertiary'}
                     }"
-                    :data="
-                    {   data:
-                        [
-                            {
-                                lvl: 'Department Head',
-                                a1: '(1A) Sarah Anne Danielle Villanueva',
-                                a2: '(2A) Myra Yamsuan',
-                                a3: '(3A) Rolando Belmonte Jr.',
-                                status: 1
-                            }, {
-                                lvl: 'Assistant Department Head',
-                                a1: '(1A) Marvin Garcia',
-                                a2: '(2A) Sarah Anne Danielle Villanueva',
-                                a3: '',
-                                status: 1
-                            }, {
-                                lvl: 'Supervisor',
-                                a1: '(1A) Domingo Valderas',
-                                a2: '(2A) Marvin Garcia',
-                                a3: '(3A) Sarah Anne Danielle Villanueva',
-                                status: 1
-                            }, {
-                                lvl: 'Rank & File',
-                                a1: '(1A) Domingo Valderas',
-                                a2: '(2A) Marvin Garcia',
-                                a3: '(3A) Sarah Anne Danielle Villanueva',
-                                status: 1
-                            }
-                        ]
-                    }"
+                    :data="appmatrix"
                     :forms="{'search': true, 'entries': true}"
                     @search="(filter, type) => filterDataTable(filter, type, 'allowances')">
                 </table-component>
@@ -105,14 +121,22 @@
                         <form>
                             <div class="row">
                                 <div class="col-md-12">
-                                    <div class="row">
-                                        <div class="col-md-4 approver-item btn-reveal-trigger gap-2 py-2" v-for="(app, index) in approverList" :key="index">
+                                    <div class="approver-list scrollbar">
+                                        <div class="approver-column approver-item btn-reveal-trigger gap-2 py-2" v-for="(app, index) in approverList" :key="index">
                                             <div class="d-flex flex-column">
                                                 <div class="d-flex">
                                                     <div>
                                                         <h5 class="fs-9 text-primary">Approver {{ index+1 }}</h5>
-                                                        <p class="fs-10 text-900 mb-0">{{ app.approver }}</p>
-                                                        <p class="fs-10 text-700 mb-0">{{ app.position }}</p>
+                                                        
+                                                        <div class='d-flex align-items-center'>
+                                                            <div class='avatar avatar-xl status-online me-2'>
+                                                                <img class='rounded-circle' :src="`${ app.account.pic && app.account.pic !== undefined ? '/assets/images/profile/'+app.account.pic : '/assets/images/profile/default.webp' }`" alt='' />
+                                                            </div>
+                                                            <div class='ms-1'>
+                                                                <p class="fs-10 text-900 mb-0">{{ app.account.approver_name }}</p>
+                                                                <p class="fs-10 text-700 mb-0">{{ app.account.position_name }}</p>
+                                                            </div>
+                                                        </div>
                                                     </div>
                                                     <div class="ms-auto">
                                                         <div class="dropdown font-sans-serif position-static d-inline-block btn-reveal-trigger">
@@ -130,12 +154,12 @@
                                                 </div>
                                                 <div class="mt-2 fs-10" v-if="addSubApproverForm[index]">
                                                     <h5 class="fs-9 text-primary">Add Sub Approver</h5>
-                                                    <form @submit.prevent="submitSubApprover">
+                                                    <form @submit.prevent="saveForm('addSub', subApprover, index)">
                                                         <div class="mb-2">
                                                             <label for="subApproverName" class="form-label">Name</label>
                                                             <c-select class="w-100"
-                                                                v-model="subApprover.name"
-                                                                :options="[ 'John Doe', 'Jane Smith', 'Alice Johnson' ]" 
+                                                                v-model="subApprover['name' + index]"
+                                                                :options="filter.employees" 
                                                                 :placeholder="'Select Sub Approver'"
                                                                 searchable
                                                             />
@@ -143,7 +167,7 @@
                                                         <div class="mb-2">
                                                             <label for="subApproverStartDate" class="form-label">Start Date</label>
                                                             <v-date-picker class="w-100"
-                                                                v-model:value="subApprover.startDate"
+                                                                v-model:value="subApprover['startDate' + index]"
                                                                 format="YYYY-MM-DD"
                                                                 valueType="format"
                                                                 placeholder="Start Date"
@@ -153,7 +177,7 @@
                                                         <div class="mb-2">
                                                             <label for="subApproverEndDate" class="form-label">End Date</label>
                                                             <v-date-picker class="w-100"
-                                                                v-model:value="subApprover.endDate"
+                                                                v-model:value="subApprover['endDate' + index]"
                                                                 format="YYYY-MM-DD"
                                                                 valueType="format"
                                                                 placeholder="End Date"
@@ -166,12 +190,12 @@
                                                 </div>
                                                 <div class="mt-2 fs-10" v-if="editApproverForm[index]">
                                                     <h5 class="fs-9 text-primary">Edit Approver {{ index+1 }}</h5>
-                                                    <form @submit.prevent="submitSubApprover">
+                                                    <form>
                                                         <div class="mb-2">
                                                             <label for="subApproverName" class="form-label">Name</label>
                                                             <c-select class="w-100"
-                                                                v-model="approver.name"
-                                                                :options="[ 'John Doe', 'Mark Smith', 'Alice Johnson' ]" 
+                                                                v-model="approver[`name${index}`]"
+                                                                :options="filter.employees" 
                                                                 :placeholder="'Select Sub Approver'"
                                                                 searchable
                                                             />
@@ -180,12 +204,13 @@
                                                         <button type="button" class="btn btn-secondary btn-sm" @click="cancelButton('main', index)">Cancel</button>
                                                     </form>
                                                 </div>
-                                                <!-- <div class="d-flex mt-3" v-if="showSubApprover">
+                                                <div class="d-flex mt-3" v-if="showSubApprover[index]">
                                                     <div>
-                                                        <h5 class="fs-9 text-primary">Sub Approver 1</h5>
-                                                        <p class="fs-10 text-900 mb-0">{{ subApprover.name }}</p>
-                                                        <p class="fs-10 text-700 mb-0">{{ subApprover.startDate }}</p>
-                                                        <p class="fs-10 text-700 mb-0">{{ subApprover.endDate }}</p>
+                                                        <h5 class="fs-9 text-primary">Sub Approver {{ index + 1 }}</h5>
+                                                        <p class="fs-10 text-900 mb-0">{{ subApprover['name'+index] }}</p>
+                                                        <p class="fs-10 text-700 mb-0">Software Developer</p>
+                                                        <p class="fs-10 text-700 mb-0">Start Date: <strong class="text-success">{{ subApprover['startDate'+index] }}</strong></p>
+                                                        <p class="fs-10 text-700 mb-0">End Date: <strong class="text-success">{{ subApprover['endDate'+index] }}</strong></p>
                                                     </div>
                                                     <div class="ms-auto">
                                                         <div class="dropdown font-sans-serif position-static d-inline-block btn-reveal-trigger">
@@ -195,47 +220,11 @@
                                                             <div class="dropdown-menu dropdown-menu-end border py-2" aria-labelledby="dropdown-sub-approver-1">
                                                                 <a class="dropdown-item" @click="editSubApprover(subApprover)">Edit Sub Approver</a>
                                                                 <div class="dropdown-divider"></div>
-                                                                <a class="dropdown-item text-danger" @click="deleteSubApprover">Delete Sub Approver</a>
+                                                                <a class="dropdown-item text-danger" @click="deleteForm('delete_sub', index)">Delete Sub Approver</a>
                                                             </div>
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div class="mt-2 fs-10" v-if="editSubApproverForm">
-                                                    <h5 class="fs-9 text-primary">Add Sub Approver</h5>
-                                                    <form @submit.prevent="submitSubApprover">
-                                                        <div class="mb-2">
-                                                            <label for="subApproverName" class="form-label">Name</label>
-                                                            <c-select class="w-100"
-                                                                v-model="subApprover.name"
-                                                                :options="[ 'John Doe', 'Jane Smith', 'Alice Johnson' ]" 
-                                                                :placeholder="'Select Sub Approver'"
-                                                                searchable
-                                                            />
-                                                        </div>
-                                                        <div class="mb-2">
-                                                            <label for="subApproverStartDate" class="form-label">Start Date</label>
-                                                            <v-date-picker
-                                                                v-model:value="subApprover.startDate"
-                                                                format="YYYY-MM-DD"
-                                                                valueType="format"
-                                                                placeholder="Start Date"
-                                                                :inputClass="'form-control fs-10'"
-                                                            />
-                                                        </div>
-                                                        <div class="mb-2">
-                                                            <label for="subApproverEndDate" class="form-label">End Date</label>
-                                                            <v-date-picker
-                                                                v-model:value="subApprover.endDate"
-                                                                format="YYYY-MM-DD"
-                                                                valueType="format"
-                                                                placeholder="End Date"
-                                                                :inputClass="'form-control fs-10'"
-                                                            />
-                                                        </div>
-                                                        <button type="submit" class="btn btn-primary btn-sm me-2">Save</button>
-                                                        <button type="button" class="btn btn-secondary btn-sm" @click="cancelSubApprover">Cancel</button>
-                                                    </form>
-                                                </div> -->
                                             </div>
                                         </div>
                                     </div>
@@ -260,27 +249,34 @@ import { useToast } from "primevue/usetoast";
 const toast = useToast();
 import TableComponent from '@/src/components/custom/TableComponent.vue';
 
-const subApprover = ref({
-    name: '',
-    startDate: '',
-    endDate: ''
-});
+const appmatrix = ref([]);
 
-const showSubApprover = ref(false);
+const subApprover = ref({});
+
+const showSubApprover = ref([]);
 const editSubApproverForm = ref(false);
 const approverList = ref([]);
 const approver = ref({});
 const addSubApproverForm = ref([]);
 const editApproverForm = ref([]);
+const filter = ref({});
 
-const showForm = (type, index) => {
+const showForm = async (type, index) => {
     if (type === 'add_sub_app') {
         addSubApproverForm.value[index] = true;
         editApproverForm.value[index] = false;
     } else if (type === 'edit_app') {
+        approver.value['name' + index] = approverList.value[index].account.id;
+        
+        console.log('Approver edited:', approver.value);
+                
         editApproverForm.value[index] = true;
         addSubApproverForm.value[index] = false;
     }
+    
+    await axios.post("api/hr/showFilter").then((res) => {
+       filter.value = res.data;
+    })
 };
 
 const cancelButton = (type, index) => {
@@ -298,16 +294,24 @@ const saveForm = (type, data, index) => {
         };
         editApproverForm.value[index] = false;
     }
-    toast.add({ severity: 'success', summary: 'Success', detail: 'Approver edited successfully!', life: 3000 });
-    console.log('Form saved:', approverList.value[index]);
+    
+    if (type === 'addSub') {
+        console.log('Sub Approver added:', data);
+        addSubApproverForm.value[index] = false;
+        showSubApprover.value[index] = true;
+    }
 };
 
-const getApprovers = () => {
-    approverList.value = [
-        { approver: 'John Doe', position : 'General Manager' },
-        { approver: 'Mark Smith', position: 'Assistant Manager' },
-        { approver: 'Sarah Johnson', position: 'Department Head' }
-    ];
+const deleteForm = (type, index) => {
+    if (type === 'delete_sub') {
+        showSubApprover.value[index] = false;
+    }
+};
+
+const getApproverMatrix = async (params = {}) => {
+    await axios.get("api/hr/appmatrix", { params }).then((res) => {
+        appmatrix.value = res.data;
+    })
 };
 
 const getSelectedFormPosition = (index) => {
@@ -329,18 +333,12 @@ const editSubApprover = (data) => {
     toast.add({ severity: 'success', summary: 'Success', detail: 'Sub Approver edited successfully!', life: 3000 });
 };
 
-const deleteSubApprover = () => {
-    // Handle delete logic here
-    console.log('Sub Approver deleted');
-    toast.add({ severity: 'success', summary: 'Success', detail: 'Sub Approver deleted successfully!', life: 3000 });
-    showSubApprover.value = false;
-};
 const showModal = (row) => {
     $('#modalAppMatrix').modal('show');
-    console.log(row);
+    approverList.value = row.approver_list;
 }
 
 onMounted(() => {
-    getApprovers();
+    getApproverMatrix();
 });
 </script>
