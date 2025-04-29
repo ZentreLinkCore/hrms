@@ -13,8 +13,8 @@ return new class extends Migration
     {
         Schema::create('approver_list', function (Blueprint $table) {
             $table->id();
-            $table->integer('sort')->default(0);
             $table->foreignId('approver_matrix_id')->constrained('approver_matrix')->onDelete('cascade')->onUpdate('cascade');
+            $table->integer('sort')->default(0);
             $table->integer('idacct')->index('idx_approver_list_idacct');
             $table->tinyInteger('status')->default(1)->comment('1=active, 0=inactive');
             $table->timestamps();
