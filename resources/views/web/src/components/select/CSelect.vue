@@ -309,20 +309,6 @@ watch(() => props.modelValue, (newValue) => {
     }  
 });
 
-onMounted(() => {
-    document.addEventListener('click', handleClickOutside);
-    window.addEventListener('resize', updateDropdownPosition);
-    window.addEventListener('scroll', updateDropdownPosition);
-    document.addEventListener('scroll', handleOutsideScroll, true);
-});
-
-onBeforeUnmount(() => {
-    document.removeEventListener('click', handleClickOutside);
-    window.removeEventListener('resize', updateDropdownPosition);
-    window.removeEventListener('scroll', updateDropdownPosition);
-    document.removeEventListener('scroll', handleOutsideScroll, true);
-});
-
 const selectOption = (option) => {
     if (props.multiple) {
         const newValue = Array.isArray(props.modelValue) ? [...props.modelValue] : [];
@@ -393,5 +379,22 @@ const filteredOptions = computed(() => {
             .toLowerCase()
             .includes(searchQuery.value.toLowerCase())
     );
+});
+
+onMounted(() => {
+    const option = normalizedOptions.value.find(option => String(option.id) === String(props.modelValue));
+    selectedLabel.value = option ? option[props.textField] : null;
+    
+    document.addEventListener('click', handleClickOutside);
+    window.addEventListener('resize', updateDropdownPosition);
+    window.addEventListener('scroll', updateDropdownPosition);
+    document.addEventListener('scroll', handleOutsideScroll, true);
+});
+
+onBeforeUnmount(() => {
+    document.removeEventListener('click', handleClickOutside);
+    window.removeEventListener('resize', updateDropdownPosition);
+    window.removeEventListener('scroll', updateDropdownPosition);
+    document.removeEventListener('scroll', handleOutsideScroll, true);
 });
 </script>

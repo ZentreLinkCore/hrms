@@ -110,7 +110,7 @@
             </div>
         </div>
         
-        <div class="modal fade" id="modalAppMatrix" tabindex="-1" data-bs-focus="false" aria-hidden="true">
+        <div class="modal fade" id="modalAppMatrix" tabindex="-1" data-bs-focus="false">
             <div class="modal-dialog modal-lg">
                 <div class="modal-content">
                     <div class="modal-header bg-primary text-white">
@@ -200,17 +200,24 @@
                                                                 searchable
                                                             />
                                                         </div>
-                                                        <button type="submit" class="btn btn-primary btn-sm me-2" @click="saveForm('main', approver, index)">Save</button>
+                                                        <button type="button" class="btn btn-primary btn-sm me-2" @click="saveForm('main', approver, index)">Save</button>
                                                         <button type="button" class="btn btn-secondary btn-sm" @click="cancelButton('main', index)">Cancel</button>
                                                     </form>
                                                 </div>
                                                 <div class="d-flex mt-3" v-if="showSubApprover[index]">
                                                     <div>
                                                         <h5 class="fs-9 text-primary">Sub Approver {{ index + 1 }}</h5>
-                                                        <p class="fs-10 text-900 mb-0">{{ subApprover['name'+index] }}</p>
-                                                        <p class="fs-10 text-700 mb-0">Software Developer</p>
-                                                        <p class="fs-10 text-700 mb-0">Start Date: <strong class="text-success">{{ subApprover['startDate'+index] }}</strong></p>
-                                                        <p class="fs-10 text-700 mb-0">End Date: <strong class="text-success">{{ subApprover['endDate'+index] }}</strong></p>
+                                                        <div class='d-flex'>
+                                                            <div class='avatar avatar-xl status-online me-2 mt-1'>
+                                                                <img class='rounded-circle' :src="`${ subApprover['pic'+index] && subApprover['pic'+index] !== undefined ? '/assets/images/profile/'+subApprover['pic'+index] : '/assets/images/profile/default.webp' }`" alt='' />
+                                                            </div>
+                                                            <div class='ms-1'>
+                                                                <p class="fs-10 text-900 mb-0">{{ subApprover['name'+index] }}</p>
+                                                                <p class="fs-10 text-700 mb-0">{{ subApprover['position'+index] }}</p>
+                                                                <p class="fs-10 text-700 mb-0">Start Date: <strong class="text-success">{{ subApprover['startDate'+index] }}</strong></p>
+                                                                <p class="fs-10 text-700 mb-0">End Date: <strong class="text-success">{{ subApprover['endDate'+index] }}</strong></p>
+                                                            </div>
+                                                        </div>
                                                     </div>
                                                     <div class="ms-auto">
                                                         <div class="dropdown font-sans-serif position-static d-inline-block btn-reveal-trigger">
@@ -234,7 +241,7 @@
                         </form>
                     </div>
                     <div class="modal-footer d-flex justify-content-between">
-                        <button type="button" class="btn btn-primary px-4">Save</button>
+                        <button type="button" class="btn btn-primary px-4" @click.prevent="saveAppmatrix">Save</button>
                         <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Close</button>
                     </div>
                 </div>
@@ -248,10 +255,11 @@ import { onMounted, ref } from 'vue';
 import { useToast } from "primevue/usetoast";
 const toast = useToast();
 import TableComponent from '@/src/components/custom/TableComponent.vue';
+import { sub } from 'date-fns';
 
 const appmatrix = ref([]);
 
-const subApprover = ref({});
+const subApprover = ref([]);
 
 const showSubApprover = ref([]);
 const editSubApproverForm = ref(false);
@@ -261,22 +269,15 @@ const addSubApproverForm = ref([]);
 const editApproverForm = ref([]);
 const filter = ref({});
 
-const showForm = async (type, index) => {
+const showForm = (type, index) => {
     if (type === 'add_sub_app') {
         addSubApproverForm.value[index] = true;
         editApproverForm.value[index] = false;
-    } else if (type === 'edit_app') {
+    } else if (type === 'edit_app') { 
         approver.value['name' + index] = approverList.value[index].account.id;
-        
-        console.log('Approver edited:', approver.value);
-                
         editApproverForm.value[index] = true;
         addSubApproverForm.value[index] = false;
     }
-    
-    await axios.post("api/hr/showFilter").then((res) => {
-       filter.value = res.data;
-    })
 };
 
 const cancelButton = (type, index) => {
@@ -285,21 +286,52 @@ const cancelButton = (type, index) => {
         editApproverForm.value[index] = false;
     }
 };
-const saveForm = (type, data, index) => {
-    if (type === 'main') {
-        approverList.value[index] = {
-            ...approverList.value[index],
-            approver: data.name,
-            position: getSelectedFormPosition(index)
-        };
-        editApproverForm.value[index] = false;
+
+const subApproverArr = ref([]);
+const saveForm = async (type, data, index) => {
+    
+    if (!data['name' + index]) {
+        toast.add({ 
+            severity: 'warn', 
+            summary: 'Warning', 
+            detail: 'Approver '+ (index+1) +' cannot be empty!', 
+            life: 3000 
+        });
+        return;
     }
     
-    if (type === 'addSub') {
-        console.log('Sub Approver added:', data);
-        addSubApproverForm.value[index] = false;
-        showSubApprover.value[index] = true;
-    }
+    const params = {
+        id: data['name' + index],
+    };
+    
+    await axios.post("api/hr/approverFormControl", params).then((res) => {
+        const response = res.data;
+
+        if (type === 'main') {
+            approverList.value[index].account = response;
+            editApproverForm.value[index] = false;
+        }
+        
+        if (type === 'addSub') { 
+            addSubApproverForm.value[index] = false;
+            subApprover.value['name' + index] = response.approver_name;
+            subApprover.value['position' + index] = response.position_name;
+            subApprover.value['pic' + index] = response.pic;
+            showSubApprover.value[index] = true;
+
+            if (!Array.isArray(subApproverArr.value[index])) {
+                subApproverArr.value[index] = [];
+            }
+            
+            subApproverArr.value[index] = {
+                applist: approverList.value[index].id,
+                idacct: response.id,
+                startDate: data['startDate' + index],
+                endDate: data['endDate' + index]
+            };
+        }
+        
+    });
 };
 
 const deleteForm = (type, index) => {
@@ -335,8 +367,31 @@ const editSubApprover = (data) => {
 
 const showModal = (row) => {
     $('#modalAppMatrix').modal('show');
-    approverList.value = row.approver_list;
-}
+    axios.post("api/hr/showFilter").then((res) => {
+        filter.value = res.data;
+    });
+    
+    approverList.value = row.approver_list.map(item => ({ ...item }));
+    addSubApproverForm.value = [];
+    editApproverForm.value = [];
+};
+
+const saveAppmatrix = async () => {
+    
+    const params = {
+        approverList: approverList.value,
+    }; 
+    
+    if(subApproverArr.value !== undefined && subApproverArr.value.length > 0){
+        params.subApproverArr = Object.values(subApproverArr.value);
+    }
+
+    await axios.post("api/hr/saveAppMatrix", params).then((res) => {
+        const data = res.data;
+        appmatrix.value = data;
+        toast.add({ severity: 'success', summary: 'Success', detail: 'Approver Matrix saved successfully!', life: 3000 });
+    });
+};
 
 onMounted(() => {
     getApproverMatrix();

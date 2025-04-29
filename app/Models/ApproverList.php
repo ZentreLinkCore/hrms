@@ -12,6 +12,8 @@ class ApproverList extends Model
     protected $fillable = [
         'approver_matrix_id',
         'idacct',
+        'sort',
+        'status',
     ];
 
     public function approverMatrix()

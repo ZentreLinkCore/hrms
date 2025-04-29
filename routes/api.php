@@ -166,6 +166,9 @@ Route::middleware(['auth:sanctum'])->group(function () {
         ]);
         
         Route::post('showFilter', [ApproverMatrixController::class, 'showFilter']);
+        Route::post('/approverFormControl', [ApproverMatrixController::class, 'approverFormControl']);
+        Route::post('/addSubApprover', [ApproverMatrixController::class, 'addSubApprover']);
+        Route::post('/saveAppMatrix', [ApproverMatrixController::class, 'saveAppMatrix']);
 
         // position
         Route::get('/position', [PositionController::class, 'index']);

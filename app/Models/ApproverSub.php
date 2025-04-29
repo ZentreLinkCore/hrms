@@ -12,6 +12,8 @@ class ApproverSub extends Model
     protected $fillable = [
         'approver_list_id',
         'idacct',
+        'sdate',
+        'edate',
         'status',
     ];
 
