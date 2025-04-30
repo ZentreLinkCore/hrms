@@ -16,13 +16,15 @@ class ApproverList extends Model
         'status',
     ];
 
-    public function approverMatrix()
-    {
+    public function approverMatrix() {
         return $this->belongsTo(ApproverMatrix::class, 'approver_matrix_id');
     }
     
-    public function account()
-    {
+    public function approverSub() {
+        return $this->hasMany(ApproverSub::class, 'approver_list_id');
+    }
+    
+    public function account() {
         return $this->belongsTo(Account::class, 'idacct')
             ->select(
                 'accounts.id', 

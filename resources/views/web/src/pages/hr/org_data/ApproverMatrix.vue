@@ -117,7 +117,7 @@
                         <h5 class="modal-title fw-bold">Approver Setup</h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
-                    <div class="modal-body">
+                    <div class="modal-body fs-9">
                         <form>
                             <div class="row">
                                 <div class="col-md-12">
@@ -144,17 +144,63 @@
                                                                 <span class="fas fa-ellipsis-h fs-10"></span>
                                                             </button>
                                                             <div class="dropdown-menu dropdown-menu-end border py-2" aria-labelledby="dropdown-approver-1">
-                                                                <a class="dropdown-item" type="button" @click="showForm('add_sub_app', index)">Add Sub Approver</a>
+                                                                <a class="dropdown-item" type="button" v-if="app.approver_sub.length < 1" @click="showForm('add_sub_app', index)">Add Sub Approver</a>
                                                                 <a class="dropdown-item" type="button" @click="showForm('edit_app', index)">Edit Approver</a>
                                                                 <div class="dropdown-divider"></div>
-                                                                <a class="dropdown-item text-danger" type="button">Delete Approver</a>
+                                                                <a class="dropdown-item text-danger" type="button" @click="deleteForm(app, index, 'delete_approver')">Delete Approver</a>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="mt-2 fs-10" v-if="editApproverForm[index]">
+                                                    <h5 class="fs-9 text-primary">Edit Approver {{ index+1 }}</h5>
+                                                    <form>
+                                                        <div class="mb-2">
+                                                            <label for="subApproverName" class="form-label">Name</label>
+                                                            <c-select class="w-100"
+                                                                v-model="approver[`name${index}`]"
+                                                                :options="filter.employees" 
+                                                                :placeholder="'Select Sub Approver'"
+                                                                searchable
+                                                            />
+                                                        </div>
+                                                        <button type="button" class="btn btn-primary btn-sm me-2" @click="saveForm('main', approver, index)">Save</button>
+                                                        <button type="button" class="btn btn-secondary btn-sm" @click="cancelButton('main', index)">Cancel</button>
+                                                    </form>
+                                                </div>
+                                                <div v-if="app.approver_sub && Array.isArray(app.approver_sub) && app.approver_sub.length > 0">
+                                                    <div class="d-flex mt-3" v-for="(sub, subIndex) in app.approver_sub" :key="subIndex">
+                                                        <div class="form-group">
+                                                            <h5 class="fs-9 text-primary">Sub Approver {{ index + 1 }}</h5>
+                                                            <div class='d-flex'>
+                                                                <div class='avatar avatar-xl status-online me-2 mt-1'>
+                                                                    <img class='rounded-circle' :src="`${ sub?.['account']['pic'] && sub?.['account']['pic'] !== undefined ? '/assets/images/profile/'+sub?.['account']['pic'] : '/assets/images/profile/default.webp' }`" alt='' />
+                                                                </div>
+                                                                <div class='ms-1'>
+                                                                    <p class="fs-10 text-900 mb-0">{{ sub?.['account']['approver_name'] }}</p>
+                                                                    <p class="fs-10 text-700 mb-0">{{ sub?.['account']['position_name'] }}</p>
+                                                                    <p class="fs-10 text-700 mb-0">Start Date: <strong class="text-success">{{ sub['sdate'] }}</strong></p>
+                                                                    <p class="fs-10 text-700 mb-0">End Date: <strong class="text-success">{{ sub['edate'] }}</strong></p>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="ms-auto">
+                                                            <div class="dropdown font-sans-serif position-static d-inline-block btn-reveal-trigger">
+                                                                <button class="btn btn-link text-600 btn-sm dropdown-toggle btn-reveal dropdown-caret-none" type="button" id="dropdown-sub-approver-1" data-bs-toggle="dropdown" data-boundary="window" aria-haspopup="true" aria-expanded="false" data-bs-reference="parent">
+                                                                    <span class="fas fa-ellipsis-h fs-10"></span>
+                                                                </button>
+                                                                <div class="dropdown-menu dropdown-menu-end border py-2" aria-labelledby="dropdown-sub-approver-1">
+                                                                    <a class="dropdown-item" @click="editSubApprover(sub, index, 'edit_sub')">Edit Sub Approver</a>
+                                                                    <div class="dropdown-divider"></div>
+                                                                    <a class="dropdown-item text-danger" @click="deleteForm(sub, index, 'delete_sub')">Delete Sub Approver</a>
+                                                                </div>
                                                             </div>
                                                         </div>
                                                     </div>
                                                 </div>
                                                 <div class="mt-2 fs-10" v-if="addSubApproverForm[index]">
-                                                    <h5 class="fs-9 text-primary">Add Sub Approver</h5>
-                                                    <form @submit.prevent="saveForm('addSub', subApprover, index)">
+                                                    <h5 class="fs-9 text-primary">{{ text.title }}</h5>
+                                                    <form @submit.prevent="saveForm( text.checker, subApprover, index)">
                                                         <div class="mb-2">
                                                             <label for="subApproverName" class="form-label">Name</label>
                                                             <c-select class="w-100"
@@ -184,58 +230,31 @@
                                                                 :inputClass="'form-control fs-10'"
                                                             />
                                                         </div>
-                                                        <button type="submit" class="btn btn-primary btn-sm me-2">Add</button>
+                                                        <button type="submit" class="btn btn-primary btn-sm me-2">{{ text.button }}</button>
                                                         <button type="button" class="btn btn-secondary btn-sm" @click="cancelButton('main', index)">Cancel</button>
                                                     </form>
-                                                </div>
-                                                <div class="mt-2 fs-10" v-if="editApproverForm[index]">
-                                                    <h5 class="fs-9 text-primary">Edit Approver {{ index+1 }}</h5>
-                                                    <form>
-                                                        <div class="mb-2">
-                                                            <label for="subApproverName" class="form-label">Name</label>
-                                                            <c-select class="w-100"
-                                                                v-model="approver[`name${index}`]"
-                                                                :options="filter.employees" 
-                                                                :placeholder="'Select Sub Approver'"
-                                                                searchable
-                                                            />
-                                                        </div>
-                                                        <button type="button" class="btn btn-primary btn-sm me-2" @click="saveForm('main', approver, index)">Save</button>
-                                                        <button type="button" class="btn btn-secondary btn-sm" @click="cancelButton('main', index)">Cancel</button>
-                                                    </form>
-                                                </div>
-                                                <div class="d-flex mt-3" v-if="showSubApprover[index]">
-                                                    <div>
-                                                        <h5 class="fs-9 text-primary">Sub Approver {{ index + 1 }}</h5>
-                                                        <div class='d-flex'>
-                                                            <div class='avatar avatar-xl status-online me-2 mt-1'>
-                                                                <img class='rounded-circle' :src="`${ subApprover['pic'+index] && subApprover['pic'+index] !== undefined ? '/assets/images/profile/'+subApprover['pic'+index] : '/assets/images/profile/default.webp' }`" alt='' />
-                                                            </div>
-                                                            <div class='ms-1'>
-                                                                <p class="fs-10 text-900 mb-0">{{ subApprover['name'+index] }}</p>
-                                                                <p class="fs-10 text-700 mb-0">{{ subApprover['position'+index] }}</p>
-                                                                <p class="fs-10 text-700 mb-0">Start Date: <strong class="text-success">{{ subApprover['startDate'+index] }}</strong></p>
-                                                                <p class="fs-10 text-700 mb-0">End Date: <strong class="text-success">{{ subApprover['endDate'+index] }}</strong></p>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div class="ms-auto">
-                                                        <div class="dropdown font-sans-serif position-static d-inline-block btn-reveal-trigger">
-                                                            <button class="btn btn-link text-600 btn-sm dropdown-toggle btn-reveal dropdown-caret-none" type="button" id="dropdown-sub-approver-1" data-bs-toggle="dropdown" data-boundary="window" aria-haspopup="true" aria-expanded="false" data-bs-reference="parent">
-                                                                <span class="fas fa-ellipsis-h fs-10"></span>
-                                                            </button>
-                                                            <div class="dropdown-menu dropdown-menu-end border py-2" aria-labelledby="dropdown-sub-approver-1">
-                                                                <a class="dropdown-item" @click="editSubApprover(subApprover)">Edit Sub Approver</a>
-                                                                <div class="dropdown-divider"></div>
-                                                                <a class="dropdown-item text-danger" @click="deleteForm('delete_sub', index)">Delete Sub Approver</a>
-                                                            </div>
-                                                        </div>
-                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
-                                    <a class="btn btn-link btn-sm px-0 fw-medium" href="#!"> <span class="fas fa-plus me-1 fs-11"></span>Add New Approver</a>
+                                    <a class="btn btn-link btn-sm px-0 fw-medium" type="button" @click="showForm('add_approver')">
+                                        <span class="fas fa-plus me-1 fs-11"></span>Add New Approver
+                                    </a>
+                                </div>
+                                <div class="col-md-5" v-if="addNewApprover">
+                                    <form>
+                                        <div class="mb-2">
+                                            <label for="subApproverName" class="form-label">Approver {{ text.approver }}</label>
+                                            <c-select class="w-100"
+                                                v-model="newapprover.approver"
+                                                :options="filter.employees" 
+                                                :placeholder="'Select Approver'"
+                                                searchable
+                                            />
+                                        </div>
+                                        <button type="button" class="btn btn-primary btn-sm me-2" @click="saveForm('new_approver', newapprover)">Add</button>
+                                        <button type="button" class="btn btn-secondary btn-sm" @click="cancelButton('new_approver', index)">Cancel</button>
+                                    </form>
                                 </div>
                             </div>
                         </form>
@@ -255,22 +274,51 @@ import { onMounted, ref } from 'vue';
 import { useToast } from "primevue/usetoast";
 const toast = useToast();
 import TableComponent from '@/src/components/custom/TableComponent.vue';
-import { sub } from 'date-fns';
 
 const appmatrix = ref([]);
 
 const subApprover = ref([]);
 
 const showSubApprover = ref([]);
-const editSubApproverForm = ref(false);
+const addNewApprover = ref(false);
 const approverList = ref([]);
+const approvalSetup = ref({});
 const approver = ref({});
 const addSubApproverForm = ref([]);
 const editApproverForm = ref([]);
 const filter = ref({});
+const text = ref({});
+const newapprover = ref({});
 
 const showForm = (type, index) => {
-    if (type === 'add_sub_app') {
+    if (type === 'add_approver') {
+        addNewApprover.value = true;
+        text.value = {
+            title: 'Add New Approver',
+            button: 'Add',
+            checker: 'addNew',
+            approver: approverList.value.length + 1
+        };
+        // approver.value = {};
+        // approverList.value.push({
+        //     account: approver,
+        //     approver_sub: [],
+        //     sort: approverList.value.length + 1
+        // });
+        // editApproverForm.value.push(false);
+        // addSubApproverForm.value.push(false);
+    } else if (type === 'delete_approver') {
+        approverList.value.splice(index, 1);
+    } else if (type === 'delete_sub') {
+        showSubApprover.value[index] = false;
+        
+    } else if (type === 'add_sub_app') {
+        text.value = {
+            title: 'Add Sub Approver',
+            button: 'Add',
+            checker: 'addSub'
+        };
+        subApprover.value = [];
         addSubApproverForm.value[index] = true;
         editApproverForm.value[index] = false;
     } else if (type === 'edit_app') { 
@@ -281,31 +329,53 @@ const showForm = (type, index) => {
 };
 
 const cancelButton = (type, index) => {
-    if (type === 'main') {
-        addSubApproverForm.value[index] = false;
-        editApproverForm.value[index] = false;
+    addSubApproverForm.value[index] = false;
+    editApproverForm.value[index] = false;
+    
+    if (type === 'new_approver') {
+        addNewApprover.value = false;
     }
 };
 
-const subApproverArr = ref([]);
 const saveForm = async (type, data, index) => {
     
-    if (!data['name' + index]) {
-        toast.add({ 
-            severity: 'warn', 
-            summary: 'Warning', 
-            detail: 'Approver '+ (index+1) +' cannot be empty!', 
-            life: 3000 
-        });
-        return;
-    }
+    let params = {};
     
-    const params = {
-        id: data['name' + index],
-    };
+    if (type === 'new_approver') { 
+        params = {
+            id: data['approver'],
+        };
+    } else {
+        if (!data['name' + index]) {
+            toast.add({ 
+                severity: 'warn', 
+                summary: 'Warning', 
+                detail: 'Approver '+ (index+1) +' cannot be empty!', 
+                life: 3000 
+            });
+            return;
+        }
+        
+        params = {
+            id: data['name' + index],
+        };
+    }
     
     await axios.post("api/hr/approverFormControl", params).then((res) => {
         const response = res.data;
+        
+        if (type === 'new_approver') {
+            approverList.value.push({
+                account: response,
+                id: 0,
+                approver_matrix_id: approvalSetup.value.id,
+                approver_sub: [],
+                sort: approverList.value.length + 1
+            });
+            editApproverForm.value.push(false);
+            addSubApproverForm.value.push(false);
+            addNewApprover.value = false;
+        }
 
         if (type === 'main') {
             approverList.value[index].account = response;
@@ -313,30 +383,48 @@ const saveForm = async (type, data, index) => {
         }
         
         if (type === 'addSub') { 
-            addSubApproverForm.value[index] = false;
-            subApprover.value['name' + index] = response.approver_name;
-            subApprover.value['position' + index] = response.position_name;
-            subApprover.value['pic' + index] = response.pic;
-            showSubApprover.value[index] = true;
-
-            if (!Array.isArray(subApproverArr.value[index])) {
-                subApproverArr.value[index] = [];
+            if (!approverList.value[index]) {
+                console.error(`Approver at index ${index} does not exist.`);
+                return;
             }
             
-            subApproverArr.value[index] = {
-                applist: approverList.value[index].id,
-                idacct: response.id,
-                startDate: data['startDate' + index],
-                endDate: data['endDate' + index]
-            };
+            if (!approverList.value[index].approver_sub) {
+                approverList.value[index].approver_sub = [];
+            }
+            
+            approverList.value[index].approver_sub.push({
+                account : response,
+                id : 0,
+                sdate : data['startDate' + index],
+                edate : data['endDate' + index]
+            });
+            addSubApproverForm.value[index] = false;
         }
         
+        if(type === 'editSub') {
+            approverList.value[index].approver_sub = [{
+                account : response,
+                id : data['id' + index],
+                sdate : data['startDate' + index],
+                edate : data['endDate' + index]
+            }];
+            addSubApproverForm.value[index] = false;
+        }
     });
 };
 
-const deleteForm = (type, index) => {
+const deleteForm = (data, index, type) => {
+    if (type === 'delete_approver') {
+        approverList.value.splice(index, 1);
+        approverList.value[index].delete_app_id = data['id'];
+        approverList.value[index].approver_sub = [];
+    }
+    
     if (type === 'delete_sub') {
         showSubApprover.value[index] = false;
+        
+        approverList.value[index].approver_sub_id = data['id'];
+        approverList.value[index].approver_sub = [];
     }
 };
 
@@ -346,23 +434,20 @@ const getApproverMatrix = async (params = {}) => {
     })
 };
 
-const getSelectedFormPosition = (index) => {
-    if (approverList.value[index]) {
-        return approverList.value[index].position;
-    }
-    return null;
-};
-
-const editSubApprover = (data) => {
-    editSubApproverForm.value = true;
-    subApprover.value = {
-        name: data.name,
-        startDate: data.startDate,
-        endDate: data.endDate
+const editSubApprover = (data, index) => {
+    
+    text.value = {
+        title: 'Edit Sub Approver',
+        button: 'Update',
+        checker: 'editSub'
     };
     
-    console.log('Sub Approver edited:', subApprover.value);
-    toast.add({ severity: 'success', summary: 'Success', detail: 'Sub Approver edited successfully!', life: 3000 });
+    addSubApproverForm.value[index] = true;
+    
+    subApprover.value['id' + index] = data.id;
+    subApprover.value['name' + index] = data.account.id;
+    subApprover.value['startDate' + index] = data.sdate;
+    subApprover.value['endDate' + index] = data.edate;
 };
 
 const showModal = (row) => {
@@ -371,25 +456,28 @@ const showModal = (row) => {
         filter.value = res.data;
     });
     
-    approverList.value = row.approver_list.map(item => ({ ...item }));
+    approvalSetup.value = row;
+    approverList.value = approvalSetup.value.approver_list.map(item => ({ ...item }));
+    
     addSubApproverForm.value = [];
     editApproverForm.value = [];
 };
 
 const saveAppmatrix = async () => {
-    
     const params = {
         approverList: approverList.value,
-    }; 
+    };
     
-    if(subApproverArr.value !== undefined && subApproverArr.value.length > 0){
-        params.subApproverArr = Object.values(subApproverArr.value);
-    }
-
-    await axios.post("api/hr/saveAppMatrix", params).then((res) => {
-        const data = res.data;
-        appmatrix.value = data;
-        toast.add({ severity: 'success', summary: 'Success', detail: 'Approver Matrix saved successfully!', life: 3000 });
+    await axios.post("api/hr/saveAppMatrix", params).then(() => {
+        $('#modalAppMatrix').modal('hide');
+        getApproverMatrix().then(() => {
+            toast.add({ 
+                severity: 'success', 
+                summary: 'Success', 
+                detail: 'Approver Matrix saved successfully!', 
+                life: 3000 
+            });
+        });
     });
 };
 

@@ -2,16 +2,16 @@
 
 namespace App\Http\Controllers\hr;
 
+use App\Models\Account;
 use App\Models\Position;
+use App\Models\ApproverSub;
 use App\Models\ApproverList;
 use Illuminate\Http\Request;
 use App\Models\ApproverMatrix;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\global\GlobalController;
-use App\Models\Account;
-use App\Models\ApproverSub;
-use Illuminate\Database\Console\DumpCommand;
 
 class ApproverMatrixController extends Controller
 {
@@ -28,7 +28,7 @@ class ApproverMatrixController extends Controller
             ->leftJoin('units', 'approver_matrix.unitid', '=', 'units.id')
             ->leftJoin('joblvl', 'approver_matrix.lvlid', '=', 'joblvl.id')
             ->orderBy('approver_matrix.id', 'desc')
-            ->with('approverList.account')
+            ->with('approverList.account', 'approverList.approverSub.account')
             ->paginate(10);
 
         $allPosIds = collect();
@@ -113,43 +113,72 @@ class ApproverMatrixController extends Controller
     }
     
     public function saveAppMatrix(Request $request) {        
-        $validatedData = $request->validate([
+        $request->validate([
             'approverList' => 'required|array',
-            'approverList.*.id' => 'required|integer|exists:approver_list,id',
             'approverList.*.account.id' => 'required|integer|exists:accounts,id',
         ], [
             'approverList.required' => 'The approver list is required.',
             'approverList.*.id.required' => 'Each approver must have a valid ID.',
-            'approverList.*.id.exists' => 'The selected approver ID does not exist.',
             'approverList.*.account.id.required' => 'Each approver must have a valid account ID.',
             'approverList.*.account.id.exists' => 'The selected account ID does not exist.',
         ]);
 
-        foreach ($validatedData['approverList'] as $app) {
-            DB::transaction(function () use ($app) {
-                $applist = ApproverList::findOrFail($app['id']);
-                $applist->update([
-                    'idacct' => $app['account']['id']
-                ]);
+        try {
+            DB::transaction(function () use ($request) {
+                foreach ($request['approverList'] as $app) {
+                    ApproverList::updateOrCreate(
+                        [
+                            'id' => $app['id']
+                        ],
+                        [
+                            'idacct' => $app['account']['id'],
+                            'approver_matrix_id' => $app['approver_matrix_id'],
+                            'sort' => $app['sort'],
+                        ]
+                    );
+                    
+                    if(isset($app['delete_app_id']) && $app['delete_app_id']) {
+                        ApproverList::where('id', $app['delete_app_id'])->delete();
+                        
+                        // update sort after delete
+                        ApproverList::where('approver_matrix_id', $app['approver_matrix_id'])
+                            ->where('sort', '>', $app['sort'])
+                            ->decrement('sort');
+                    }
+    
+                    if (!empty($app['approver_sub']) && is_array($app['approver_sub'])) {                        
+                        foreach ($app['approver_sub'] as $sub) {
+                            ApproverSub::updateOrCreate(
+                                [
+                                    'id' => $sub['id'],
+                                    'approver_list_id' => $app['id'],
+                                ],
+                                [
+                                    'idacct' => $sub['account']['id'],
+                                    'sdate' => $sub['sdate'],
+                                    'edate' => $sub['edate'],
+                                ]
+                            );
+                        }
+                    }
+                    
+                    if(isset($app['approver_sub_id']) && $app['approver_sub_id']) {
+                        ApproverSub::where('id', $app['approver_sub_id'])->delete();
+                    }
+                    
+                }
             });
+    
+            return response()->json([
+                'message' => 'Approver Matrix saved successfully.'
+            ], 200);
+        } catch (\Exception $e) {
+            Log::error('Failed to save Approver Matrix', ['error' => $e->getMessage()]);
+    
+            return response()->json([
+                'message' => 'An error occurred while saving the Approver Matrix.',
+                'error' => $e->getMessage(),
+            ], 500);
         }
-        
-        if(isset($request['subApproverArr']) && is_array($request['subApproverArr']) && count($request['subApproverArr']) > 0){
-            foreach ($request['subApproverArr'] as $sub) {
-                DB::transaction(function () use ($sub) {
-                    ApproverSub::create([
-                        'approver_list_id' => $sub['applist'],
-                        'idacct' => $sub['idacct'],
-                        'sdate' => $sub['startDate'],
-                        'edate' => $sub['endDate'],
-                    ]);
-                });
-            }
-            
-        }
-
-        return response()->json([
-            'message' => 'Approver Matrix saved successfully.'
-        ], 200);
     }
 }
