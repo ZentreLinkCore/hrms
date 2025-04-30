@@ -28,9 +28,16 @@ class PositionController extends Controller
     }
 
     public function store(StorePositionRequest $request) {
-        try {
-            $validated = $request->validated();
-    
+        $validated = $request->validated();
+
+        if ($validated->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validated->errors()
+            ]);
+        }
+
+        if ($validated) {
             DB::transaction(function () use ($validated, $request) {
                 $position = Position::create([
                     'name' => $validated['position'],
@@ -39,25 +46,18 @@ class PositionController extends Controller
                 ]);
                 
                 $buName = Unit::find($validated['units'])?->name;
-                $newValue = "Position: " . $validated['position'] . ", Business Unit: " . $buName;
-    
+                $newValue = "Position: ".$validated['position'].", Business Unit: ".$buName."" ;
+
                 if ($position) {
                     $userName = optional(Auth::user())->fname . ' ' . optional(Auth::user())->lname ?? 'Unknown User';
                     $description = "$userName created Position: " . $position->name;
-                    TransLog::logAction($description, '-', $newValue, 'HR Access', $request, 0);
+                    TransLog::logAction($description,'-', $newValue, 'HR Access', $request, 0);
                 }
             });
-    
             return response()->json([
                 'success' => true,
                 'message' => 'Position created successfully.'
             ]);
-        } catch (\Exception $e) {
-            // Handle the exception and return a user-friendly error message
-            return response()->json([
-                'success' => false,
-                'message' => 'An error occurred while creating the position: ' . $e->getMessage()
-            ], 500);
         }
     }
 
