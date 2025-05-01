@@ -125,7 +125,22 @@ class ApproverMatrixController extends Controller
 
         try {
             DB::transaction(function () use ($request) {
+                if (!empty($request['deleteIds']) && is_array($request['deleteIds'])) {
+                    ApproverList::whereIn('id', array_filter($request['deleteIds']))->delete();
+                }
+
                 foreach ($request['approverList'] as $app) {
+                    // Check for duplicate idacct and sort
+                    $duplicate = ApproverList::where('approver_matrix_id', $app['approver_matrix_id'])
+                        ->where('idacct', $app['account']['id'])
+                        ->where('sort', $app['sort'])
+                        ->where('id', '!=', $app['id'] ?? 0)
+                        ->exists();
+
+                    if ($duplicate) {
+                        throw new \Exception('Duplicate idacct and sort combination detected.');
+                    }
+
                     ApproverList::updateOrCreate(
                         [
                             'id' => $app['id']
@@ -136,15 +151,6 @@ class ApproverMatrixController extends Controller
                             'sort' => $app['sort'],
                         ]
                     );
-                    
-                    if(isset($app['delete_app_id']) && $app['delete_app_id']) {
-                        ApproverList::where('id', $app['delete_app_id'])->delete();
-                        
-                        // update sort after delete
-                        ApproverList::where('approver_matrix_id', $app['approver_matrix_id'])
-                            ->where('sort', '>', $app['sort'])
-                            ->decrement('sort');
-                    }
     
                     if (!empty($app['approver_sub']) && is_array($app['approver_sub'])) {                        
                         foreach ($app['approver_sub'] as $sub) {

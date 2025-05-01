@@ -17,7 +17,7 @@ class ApproverMatrix extends Model
     ];
     public function approverList()
     {
-        return $this->hasMany(ApproverList::class, 'approver_matrix_id');
+        return $this->hasMany(ApproverList::class, 'approver_matrix_id')->orderBY('sort', 'asc');
     }
     
     public function unit() {
