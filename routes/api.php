@@ -161,10 +161,10 @@ Route::middleware(['auth:sanctum'])->group(function () {
         ]);
 
         // position
-        Route::get('/position', [PositionController::class, 'index']);
-        Route::post('/addPosition', [PositionController::class, 'store']); // Add
-        Route::post('/updatePosition', [PositionController::class, 'update']); // Update
-        Route::post('/deletePosition', [PositionController::class, 'delete']); // Delete
+        Route::apiResource('position', PositionController::class)->only([
+            'index', 'store', 'update', 'destroy'
+        ]);
+        Route::post('/uploadPosition', [PositionController::class, 'uploadPosition']); // Uploader
     });
 
     // Payroll Controllers
