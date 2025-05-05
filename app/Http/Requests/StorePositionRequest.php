@@ -21,10 +21,19 @@ class StorePositionRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
-            'position' => 'required|string|max:255|unique:positions,name',
+        $rules = [
+            'position' => 'required|string|max:255',
             'units' => 'required|integer|exists:units,id',
         ];
+    
+        if ($this->isMethod('post')) {
+            $rules['position'] .= '|unique:positions,name';
+        } elseif ($this->isMethod('put') || $this->isMethod('patch')) {
+            $positionId = $this->route('position');
+            $rules['position'] .= '|unique:positions,name,' . $positionId;
+        }
+    
+        return $rules;
     }
 
     /**

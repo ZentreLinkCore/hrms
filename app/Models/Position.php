@@ -24,13 +24,13 @@ class Position extends Model
         $entries = $req['entries'] ?? 10;
 
         $query = self::leftJoin('units', 'positions.unitid', '=', 'units.id')
-            ->select('positions.name as positions', 'units.name as unitname', 'positions.unitid', 'positions.status',
+            ->select('positions.id as posid', 'positions.name as position', 'units.name as unitname', 'positions.unitid', 'positions.status',
             DB::raw("IF(positions.status = 1, 'Active', 'Inactive') as status_str"));
 
-        if($sort) {
-            $query->orderBy('positions.name', $sort);
-        }else{
-            $query->orderBy('positions.name', 'asc');
+        $query->orderBy('positions.name', $sort ?? 'asc');
+
+        if (!$search || stripos($search, 'inactive') === false) {
+            $query->where('positions.status', 1);
         }
 
         if ($search) {

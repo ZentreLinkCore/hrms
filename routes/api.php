@@ -164,6 +164,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::apiResource('position', PositionController::class)->only([
             'index', 'store', 'update', 'destroy'
         ]);
+        Route::post('/uploadPosition', [PositionController::class, 'uploadPosition']); // Uploader
     });
 
     // Payroll Controllers
