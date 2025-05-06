@@ -104,6 +104,14 @@
                                 <span class="nav-link-text ps-1">Employee Masterlist</span>
                             </div>
                         </router-link>
+                        <router-link class="nav-link" active-class="active" to="/hr/reports/masterlistv2" role="button">
+                            <div class="d-flex align-items-center">
+                                <span class="nav-link-icon">
+                                    <span class="fas fa-list"></span>
+                                </span>
+                                <span class="nav-link-text ps-1">Employee Masterlist v2</span>
+                            </div>
+                        </router-link>
                         <router-link class="nav-link" active-class="active" to="/hr/reports/master-file-reports" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">

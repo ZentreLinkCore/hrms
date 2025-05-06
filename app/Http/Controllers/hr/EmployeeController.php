@@ -350,7 +350,7 @@ class EmployeeController extends Controller
     }
 
 
-    public function getEmployeeMasterlist(Request $request) {
+    public function employeeMasterlist(Request $request) {
         $id = $request->input('id');
         $position = $request->input('position');
         $unit = $request->input('unit');

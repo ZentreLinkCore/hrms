@@ -153,6 +153,11 @@ const router = createRouter({
               component: () => import('@/src/pages/hr/Emp_MasterList.vue'),
             },
             {
+              path: 'hr/reports/masterlistv2',
+              name: 'hr_masterlistv2',
+              component: () => import('@/src/pages/hr/Emp_MasterListv2.vue'),
+            },
+            {
               path: 'hr/reports/master-file-reports/hiredate',
               name: 'hr_hiredate',
               component: () => import('@/src/pages/hr/master-file-reports/HireDate.vue'),

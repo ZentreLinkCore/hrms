@@ -84,7 +84,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::prefix('hr')->group(function(){
         Route::get('/employees', [EmployeeController::class, 'index']);
         Route::get('/getEmployeeDetails', [EmployeeController::class, 'getEmployeeDetails']);
-        Route::get('/getEmployeeMasterlist', [EmployeeController::class, 'getEmployeeMasterlist']);
+        Route::get('/employeeMasterlist', [EmployeeController::class, 'employeeMasterlist']);
        
         Route::prefix('employeeDetails')->group(function(){
             Route::post('/fetchTableData', [EmployeeController::class, 'fetchTableData']);
