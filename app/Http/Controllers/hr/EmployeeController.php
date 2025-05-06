@@ -351,16 +351,11 @@ class EmployeeController extends Controller
 
 
     public function employeeMasterlist(Request $request) {
-        $id = $request->input('id');
-        $position = $request->input('position');
-        $unit = $request->input('unit');
-        $joblvl = $request->input('joblvl');
-        $empstat = $request->input('empstat');
-        $emptype = $request->input('emptype');
+        $search = $request->input('search');
         $entries = $request->input('entries', 10);
 
         $query = DB::table('vw_accounts_details')
-                ->select('empid', 'lname', 'fname', 'mname', 'contact_number', 'status', 'idlvl', 'gender', 'pos_id', 'hire_date', 'regular_date',
+                ->select('empid', 'lname', 'fname', 'mname', 'contact_number', 'status', 'idlvl', 'gender', 'pos_id', 'idpaygrp', 'hire_date', 'regular_date',
                         'separation_date', 'unit_id', 'years_of_service', 'tin_no', 'sss_no', 'philhealth_no', 'hdmf_no', 'bank_acc_no', 'emptype_id', 'status')
                 ->where('id', '!=', 1)
                 ->orderBy('fullname', 'asc');
@@ -391,6 +386,7 @@ class EmployeeController extends Controller
         $filter['positions'] = GlobalController::getFilterPosition();
         $filter['units'] = GlobalController::getFilterUnits();
         $filter['emptype'] = GlobalController::getFilterEmployeeStatus();
+        $filter['paygroup'] = GlobalController::getFilterPayGroup();
 
         foreach ($empmasterlists as $masterlists) {
             if (isset($masterlists->idlvl)) {
@@ -413,6 +409,11 @@ class EmployeeController extends Controller
                 $values = array_column($filter['emptype'], 'id');
                 $index = array_search($masterlists->emptype_id, $values);
                 $masterlists->emp_stat = $filter['emptype'][$index]['text'];
+            }
+            if (isset($masterlists->idpaygrp)) {
+                $values = array_column($filter['paygroup'], 'id');
+                $index = array_search($masterlists->idpaygrp, $values);
+                $masterlists->paygroup = $filter['paygroup'][$index]['text'];
             }
 
             if ($masterlists->status == 1) {

@@ -55,7 +55,7 @@
                         addClass: { button:'text-center' },
                         column:
                         [
-                            'empid', 'lname', 'fname', 'mname', 'joblvl', 'gender', 'position', '', 'hire_date', 'regular_date',
+                            'empid', 'lname', 'fname', 'mname', 'joblvl', 'gender', 'position', 'paygroup', 'hire_date', 'regular_date',
                             'separation_date', 'years_of_service', 'unit', '', 'sss_no', 'philhealth_no', 'hdmf_no', 'tin_no',
                             'bank_acc_no', 'emp_stat',
                             { 
@@ -70,7 +70,7 @@
                     }"
                     :data="masterlist"
                     @page_changed="(page) => changePage(page)"
-                    @search="(filter, type) => filterPosition(filter, type)">
+                    @search="(filter, type) => filterEmpMasterlist(filter, type)">
                 </table-component>
             </div>
         </div>
@@ -134,24 +134,24 @@ async function fetchEmployeeMasterlist(params = {}) {
 }
 
 const entriesPerPage = ref('10');
-const filterPos = ref({});
+const filterMasterlist = ref({});
 
 async function updateEntries(entries) {
-    let filterValue = filterPos.value;
+    let filterValue = filterMasterlist.value;
     const urlData = { entries , ...filterValue };
     await fetchEmployeeMasterlist(urlData);
 }
 
 async function changePage(page) {
-    let filterValue = filterPos.value;
+    let filterValue = filterMasterlist.value;
     await fetchEmployeeMasterlist({ page, entries : entriesPerPage.value, ...filterValue });
 }
 
-const filterPosition = async (filter, type) => {
+const filterEmpMasterlist = async (filter, type) => {
     
-    filterPos.value[type] = filter;
+    filterMasterlist.value[type] = filter;
     const params = {};
-    params[type] = filterPos.value[type];
+    params[type] = filterMasterlist.value[type];
     
     await fetchEmployeeMasterlist(params);
 }
