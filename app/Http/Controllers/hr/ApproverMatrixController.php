@@ -49,7 +49,7 @@ class ApproverMatrixController extends Controller
                 ? array_filter(array_map(function ($id) use ($positions) {
                     return isset($positions[$id]) ? [
                         'id' => $id,
-                        'name' => $positions[$id]
+                        'text' => $positions[$id]
                     ] : null;
                 }, $posid))
                 : [];
@@ -65,6 +65,7 @@ class ApproverMatrixController extends Controller
     public function showFilter() {
         $filter['units'] = GlobalController::getFilterUnits();
         $filter['employees'] = GlobalController::getFilterEmpname();
+        $filter['positions'] = GlobalController::getFilterPosition();
         
         return response()->json($filter);
     }

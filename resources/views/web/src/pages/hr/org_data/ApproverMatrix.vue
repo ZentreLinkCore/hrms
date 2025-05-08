@@ -11,6 +11,16 @@
     vertical-align: top;
     margin-right: 1rem;
 }
+
+.position-under > .select-input {
+    max-height: 15vh;
+    border-top: none !important;
+    border-right: none !important;
+    border-left: none !important;
+    border-bottom: 1px solid var(--falcon-gray-300) !important;
+    background-color: transparent !important;
+    border-radius: 0 !important;
+}
 </style>
 
 <template>
@@ -120,6 +130,16 @@
                     <div class="modal-body fs-9">
                         <form>
                             <div class="row">
+                                <div class="col-md-6 mb-2">
+                                    <h5 class="fs-9 text-primary">Positions Under Approval</h5>
+                                    <c-select class="w-100 position-under"
+                                        v-model="newapprover.positions"
+                                        :options="filter.positions"
+                                        :placeholder="'Select Positions Under Approval'"
+                                        searchable
+                                        multiple
+                                    />
+                                </div>
                                 <div class="col-md-12">
                                     <div class="approver-list scrollbar">
                                         <div class="approver-column approver-item btn-reveal-trigger gap-2 py-2" v-for="(app, index) in approverList.slice().sort((a, b) => a.sort - b.sort)" :key="index">
@@ -314,6 +334,8 @@ const showModal = (row) => {
         
         approvalSetup.value = row;
         approverList.value = approvalSetup.value.approver_list.map(item => ({ ...item }));
+        
+        newapprover.value['positions'] = approvalSetup.value.positions;
 
         addSubApproverForm.value = [];
         editApproverForm.value = [];
