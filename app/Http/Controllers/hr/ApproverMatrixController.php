@@ -47,10 +47,7 @@ class ApproverMatrixController extends Controller
 
             $logs->positions = is_array($posid)
                 ? array_filter(array_map(function ($id) use ($positions) {
-                    return isset($positions[$id]) ? [
-                        'id' => $id,
-                        'text' => $positions[$id]
-                    ] : null;
+                    return isset($positions[$id]) ? $id : null;
                 }, $posid))
                 : [];
 
