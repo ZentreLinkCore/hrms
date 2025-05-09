@@ -13,7 +13,7 @@
 }
 
 .position-under > .select-input {
-    max-height: 15vh;
+    height: 15vh;
     border-top: none !important;
     border-right: none !important;
     border-left: none !important;
@@ -43,16 +43,27 @@
             </div>
         </div>
         <div class="card">
+            <div class="card-header bg-body-tertiary">
+                <div class="d-flex align-items-center justify-content-between">
+                    <router-link class="btn btn-falcon-default btn-sm" to="/hr/org_data/business-units" role="button">
+                        <span class="fas fa-arrow-left" data-fa-transform="shrink-3"></span>
+                    </router-link>
+                    <button class="btn btn-falcon-default btn-sm" type="button" @click="showModal('add_approver')">
+                        <span class="fas fa-plus" data-fa-transform="shrink-3"></span>
+                        <span class="ms-1">Add Approver</span>
+                    </button>
+                </div>
+            </div>
             <div class="card-body fs-10">
                 <table-component
                     :title="'Approver Matrix'"
                     :type="'table-hover table-striped overflow-hidden'"
                     :header="{
-                        addClass: { th: { 5:'px-5' } },
+                        addClass: { th: { 2:'w-25', 5:'px-5' } },
                         column: ['Job Level', 'Approvers', 'Positions Under Approval', 'Status', 'Action']
                     }"
                     :body="{ 
-                        addClass: { custom: 'text-center', button: 'text-center' },
+                        addClass: { lvlname:'text-center', custom: 'text-center', button: 'text-center' },
                         column: [
                             'lvlname',
                             { 
@@ -82,7 +93,7 @@
                                 custom: function(row) {
                                     if(row.approver_list && Array.isArray(row.approver_list) && row.approver_list.length > 0){
                                             return row.positions.map(pos => {                                                
-                                                return `<span class='badge py-1 me-1 mb-1 badge-subtle-info'>${pos.name}</span>`;
+                                                return `<span class='badge py-1 me-1 mb-1 badge-subtle-info'>${pos.text}</span>`;
                                             }).join('');
                                     } else {
                                             return `<p class='mb-0'>No Approver Found</p>`;
@@ -104,7 +115,13 @@
                                         label: 'Sequence', 
                                         icon: 'far fa-edit', 
                                         class: 'btn-primary', 
-                                        action: (col) => showModal(col)
+                                        action: (col) => showModal('update_approver',col)
+                                    },
+                                    { 
+                                        label: 'Delete', 
+                                        icon: 'fas fa-trash-alt', 
+                                        class: 'btn-danger', 
+                                        action: (row) => deleteRowType(row.id)
                                     },
                                 ]
                             }
@@ -130,10 +147,35 @@
                     <div class="modal-body fs-9">
                         <form>
                             <div class="row">
-                                <div class="col-md-6 mb-2">
+                                <div class="col-md-4 mb-2">
+                                    <div class="row">
+                                        <div class="col-md-12 mb-2">
+                                            <h5 class="fs-9 text-primary">Job Level</h5>
+                                            <c-select class="w-100"
+                                                v-model="approvalSetup.lvlid"
+                                                :options="filter.joblvl"
+                                                :placeholder="'Select Positions Under Approval'"
+                                                searchable
+                                            />
+                                        </div>
+                                        <div class="col-md-12">
+                                            <h5 class="fs-9 text-primary">Status</h5>
+                                            <c-select class="w-100"
+                                                v-model="approvalSetup.stat"
+                                                :options="[
+                                                    { id: 1, text: 'Active' },
+                                                    { id: 0, text: 'Inactive' }
+                                                ]"
+                                                :placeholder="'Select Positions Under Approval'"
+                                                searchable
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-8 mb-2">
                                     <h5 class="fs-9 text-primary">Positions Under Approval</h5>
                                     <c-select class="w-100 position-under"
-                                        v-model="newapprover.positions"
+                                        v-model="approvalSetup.position_ids"
                                         :options="filter.positions"
                                         :placeholder="'Select Positions Under Approval'"
                                         searchable
@@ -301,9 +343,14 @@
 
 <script setup>
 import { onMounted, ref } from 'vue';
+import { useRoute, useRouter } from "vue-router";
 import { useToast } from "primevue/usetoast";
 const toast = useToast();
 import TableComponent from '@/src/components/custom/TableComponent.vue';
+
+
+const route = useRoute();
+const router = useRouter();
 
 const appmatrix = ref([]);
 
@@ -322,23 +369,38 @@ const newapprover = ref({});
 const deleteIds = ref([]);
 
 const getApproverMatrix = async (params = {}) => {
+    params = {
+        unit: route.query.classification,
+    };
+    
     await axios.get("api/hr/appmatrix", { params }).then((res) => {
         appmatrix.value = res.data;
     })
 };
 
-const showModal = (row) => {
+const showModal = (type, row) => {
     $('#modalAppMatrix').modal('show');
     axios.post("api/hr/showFilter").then((res) => {
         filter.value = res.data;
         
-        approvalSetup.value = row;
-        approverList.value = approvalSetup.value.approver_list.map(item => ({ ...item }));
-        
-        newapprover.value['positions'] = approvalSetup.value.positions;
+        if(type === 'update_approver') {
+            approvalSetup.value = row;
+            approverList.value = approvalSetup.value.approver_list.map(item => ({ ...item })) ?? [];
+            
+            approvalSetup.value.position_ids = approvalSetup.value.positions.map(pos => pos.id) ?? [];
+            approvalSetup.value.stat = row.status;
 
-        addSubApproverForm.value = [];
-        editApproverForm.value = [];
+            addSubApproverForm.value = [];
+            editApproverForm.value = [];   
+        } else {
+            approvalSetup.value = {
+                id: 0,
+                unitid: appmatrix.value.idunit,
+                lvlid: null,
+                stat: 1,
+                position_ids: [],
+            };
+        }
     });
 };
 
@@ -530,7 +592,34 @@ const editSubApprover = (data, index) => {
     subApprover.value['endDate' + index] = data.edate;
 };
 
-const saveAppmatrix = async () => {
+const validateForm = (data) => {
+    const validationMessages = [
+        { condition: !data.lvlid, message: 'Job Level cannot be empty!' },
+        { condition: data.stat === null || data.stat === undefined, message: 'Status cannot be empty!' },
+        { condition: !data.position_ids || data.position_ids.length < 1, message: 'Positions Under Approval cannot be empty!' },
+        { condition: approverList.value.length < 1, message: 'Approver List cannot be empty!' }
+    ];
+
+    for (const { condition, message } of validationMessages) {
+        if (condition) {
+            toast.add({
+                severity: 'warn',
+                summary: 'Warning',
+                detail: message,
+                life: 3000
+            });
+            return false;
+        }
+    }
+
+    return true;
+};
+
+const saveAppmatrix = async () => {    
+    if (!validateForm(approvalSetup.value)) {
+        return;
+    }
+    
     if (addNewApprover.value || addSubApproverForm.value.some(form => form) || editApproverForm.value.some(form => form)) {
         toast.add({ 
             severity: 'warn', 
@@ -540,10 +629,13 @@ const saveAppmatrix = async () => {
         });
         return;
     }
-
+    
     const params = {
         approverList: approverList.value,
+        approvalSetup: approvalSetup.value,
     };
+    
+    delete params.approvalSetup.status;
 
     if (Array.isArray(deleteIds.value) && deleteIds.value.length > 0) {
         params.deleteIds = deleteIds.value.filter(id => typeof id === 'number' && id > 0);
@@ -559,6 +651,45 @@ const saveAppmatrix = async () => {
                 life: 3000 
             });
         });
+    }).catch((error) => {
+        toast.add({ 
+            severity: 'warn',
+            summary: 'Warning',
+            detail: error.original.response.data.message,
+            life: 3000
+        });
+    });
+};
+
+const deleteRowType = (id) => {
+    console.log(id);
+    Swal.fire({
+        title: "Are you sure",
+        text: 'You want to delete this Approver Setup ?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes, delete it!',
+        cancelButtonText: 'Cancel',
+    }).then((result) => {
+        if (result.isConfirmed) {
+            
+            const params = {
+                delete_setup: id,
+            };
+            
+            axios.post("api/hr/saveAppMatrix", params).then(() => {
+                getApproverMatrix().then(() => {
+                    toast.add({ 
+                        severity: 'success', 
+                        summary: 'Success', 
+                        detail: 'Approver Setup Deleted Successfully', 
+                        life: 3000 
+                    });
+                });
+            });
+        }
     });
 };
 

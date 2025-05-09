@@ -12,10 +12,22 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\global\GlobalController;
+use App\Models\Unit;
 
 class ApproverMatrixController extends Controller
 {
-    public function index() {
+    public function index(Request $request) {
+        $unit = null;
+        if ($request->filled('unit')) {
+            $unit = Unit::where('name', $request->unit)->first(['id']);
+        }
+
+        if (!$unit) {
+            return response()->json([
+            'message' => 'Unit not found.'
+            ], 404);
+        }
+        
         $appmatrix = ApproverMatrix::select(
                 'approver_matrix.id', 
                 'approver_matrix.unitid', 
@@ -27,6 +39,7 @@ class ApproverMatrixController extends Controller
             )
             ->leftJoin('units', 'approver_matrix.unitid', '=', 'units.id')
             ->leftJoin('joblvl', 'approver_matrix.lvlid', '=', 'joblvl.id')
+            ->where('approver_matrix.unitid', $unit->id)
             ->orderBy('approver_matrix.id', 'desc')
             ->with('approverList.account', 'approverList.approverSub.account')
             ->paginate(10);
@@ -47,7 +60,10 @@ class ApproverMatrixController extends Controller
 
             $logs->positions = is_array($posid)
                 ? array_filter(array_map(function ($id) use ($positions) {
-                    return isset($positions[$id]) ? $id : null;
+                    return isset($positions[$id]) ? [
+                        'id' => $id,
+                        'text' => $positions[$id]
+                    ] : null;
                 }, $posid))
                 : [];
 
@@ -56,13 +72,23 @@ class ApproverMatrixController extends Controller
             return $logs;
         });
         
-        return response()->json($appmatrix);
+        return response()->json([
+            'idunit' => $unit ? $unit->id : null,
+            'data' => $appmatrix->items(),
+            'total' => $appmatrix->total(),
+            'per_page' => $appmatrix->perPage(),
+            'current_page' => $appmatrix->currentPage(),
+            'last_page' => $appmatrix->lastPage(),
+            'from' => $appmatrix->firstItem(),
+            'to' => $appmatrix->lastItem(),
+        ]);
     }
     
     public function showFilter() {
         $filter['units'] = GlobalController::getFilterUnits();
         $filter['employees'] = GlobalController::getFilterEmpname();
         $filter['positions'] = GlobalController::getFilterPosition();
+        $filter['joblvl'] = GlobalController::getFilterJoblvl();
         
         return response()->json($filter);
     }
@@ -110,7 +136,13 @@ class ApproverMatrixController extends Controller
         ], 200);
     }
     
-    public function saveAppMatrix(Request $request) {        
+    public function saveAppMatrix(Request $request) {
+        
+       if ($request->filled('delete_setup')) {
+            ApproverMatrix::find($request->delete_setup)?->delete();
+            return response()->json(['message' => 'Approver Setup Deleted Successfully.'], 200);
+        }
+        
         $request->validate([
             'approverList' => 'required|array',
             'approverList.*.account.id' => 'required|integer|exists:accounts,id',
@@ -123,13 +155,33 @@ class ApproverMatrixController extends Controller
 
         try {
             DB::transaction(function () use ($request) {
+                if(!empty($request['approvalSetup'])){
+                    $matrix = ApproverMatrix::updateOrCreate(
+                        [
+                            'id' => $request['approvalSetup']['id']
+                        ],
+                        [
+                            'unitid' => $request['approvalSetup']['unitid'],
+                            'lvlid' => $request['approvalSetup']['lvlid'],
+                            'posid' => json_encode($request['approvalSetup']['position_ids']),
+                            'status' => $request['approvalSetup']['stat'],
+                        ]
+                    );
+                }
+                
+                if (isset($request['delete_setup']) && $request['delete_setup']) {
+                    ApproverMatrix::where('id', $request['delete_setup'])->delete();   
+                }
+                
                 if (!empty($request['deleteIds']) && is_array($request['deleteIds'])) {
                     ApproverList::whereIn('id', array_filter($request['deleteIds']))->delete();
                 }
 
                 foreach ($request['approverList'] as $app) {
+                    $matrixId = isset($app['approver_matrix_id']) && $app['approver_matrix_id'] !== 0 ? $app['approver_matrix_id'] : $matrix->id;
+                    
                     // Check for duplicate idacct and sort
-                    $duplicate = ApproverList::where('approver_matrix_id', $app['approver_matrix_id'])
+                    $duplicate = ApproverList::where('approver_matrix_id', $matrixId)
                         ->where('idacct', $app['account']['id'])
                         ->where('sort', $app['sort'])
                         ->where('id', '!=', $app['id'] ?? 0)
@@ -145,7 +197,7 @@ class ApproverMatrixController extends Controller
                         ],
                         [
                             'idacct' => $app['account']['id'],
-                            'approver_matrix_id' => $app['approver_matrix_id'],
+                            'approver_matrix_id' => $matrixId,
                             'sort' => $app['sort'],
                         ]
                     );

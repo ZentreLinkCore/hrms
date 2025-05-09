@@ -295,10 +295,9 @@ const handleClickOutside = (event) => {
 watch(() => props.modelValue, (newValue) => {
     if (props.multiple && Array.isArray(newValue)) {
         selectedLabels.value = newValue.map(val => {            
-            const option = props.options.find(opt => opt.id === val);
-            return option ? option[props.textField] : val;
-        })
-        .filter(label => label !== null);
+            const option = props.options.find(opt => opt.id == (val.id ?? val));
+            return option ? option[props.textField] : (val.id ?? val);
+        }).filter(label => label !== null);
     } else {
         const option = normalizedOptions.value.find(option => String(option.id) === String(newValue));
         selectedLabel.value = option ? option[props.textField] : null;
