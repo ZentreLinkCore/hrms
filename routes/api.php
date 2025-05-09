@@ -6,6 +6,7 @@ use App\Http\Controllers\global\TransactionLogsController;
 use App\Http\Controllers\hr\BirthdateController;
 use App\Http\Controllers\hr\ContactController;
 use App\Http\Controllers\hr\EmployeeController;
+use App\Http\Controllers\hr\EmpMasterlistController;
 use App\Http\Controllers\hr\ExamsTakenController;
 use App\Http\Controllers\hr\HiredDateController;
 use App\Http\Controllers\hr\UnitsController;
@@ -84,7 +85,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::prefix('hr')->group(function(){
         Route::get('/employees', [EmployeeController::class, 'index']);
         Route::get('/getEmployeeDetails', [EmployeeController::class, 'getEmployeeDetails']);
-        Route::get('/getEmployeeMasterlist', [EmployeeController::class, 'getEmployeeMasterlist']);
+        Route::get('/employeeMasterlist', [EmpMasterlistController::class, 'index']);
        
         Route::prefix('employeeDetails')->group(function(){
             Route::post('/fetchTableData', [EmployeeController::class, 'fetchTableData']);
@@ -171,10 +172,10 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/saveAppMatrix', [ApproverMatrixController::class, 'saveAppMatrix']);
 
         // position
-        Route::get('/position', [PositionController::class, 'index']);
-        Route::post('/addPosition', [PositionController::class, 'store']); // Add
-        Route::post('/updatePosition', [PositionController::class, 'update']); // Update
-        Route::post('/deletePosition', [PositionController::class, 'delete']); // Delete
+        Route::apiResource('position', PositionController::class)->only([
+            'index', 'store', 'update', 'destroy'
+        ]);
+        Route::post('/uploadPosition', [PositionController::class, 'uploadPosition']); // Uploader
     });
 
     // Payroll Controllers
