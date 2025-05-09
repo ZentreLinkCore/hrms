@@ -263,15 +263,15 @@ const router = createRouter({
               component: () => import('@/src/pages/hr/org_data/BusinessUnits.vue'),
             },
             {
+              path: 'hr/org_data/business-units/approver-matrix',
+              name: 'hr_app_matrix',
+              component: () => import('@/src/pages/hr/org_data/ApproverMatrix.vue'),
+            },
+            {
               path: 'hr/org_data/position',
               name: 'hr_position',
               component: () => import('@/src/pages/hr/org_data/Position.vue'),
-            },
-            {
-              path: 'hr/org_data/approver-matrix',
-              name: 'hr_approver_matrix',
-              component: () => import('@/src/pages/hr/org_data/ApproverMatrix.vue'),
-            },
+            }
           ],
         },
         {

@@ -4,9 +4,6 @@
 }
 
 .select-input {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
     font-size: .875rem;
     font-weight: 400;
     line-height: 1.5;
@@ -18,7 +15,6 @@
     color: var(--falcon-card-bg);
     white-space: nowrap;
     background-color: var(--falcon-quaternary-bg);
-    max-height: 100px;
     overflow-y: auto;
     overflow-x: hidden;
 }
@@ -160,10 +156,10 @@
 
 <template>
     <div class="dropdown" :class="{ 'is-disabled': disabled }" @click="handleClick" ref="dropdown">
-        <div :class="['select-input', { 'border-radius': !isOpen }] ">
+        <div :class="['select-input scrollbar', { 'border-radius': !isOpen }, { 'd-flex flex-between-center': !multiple }] " :style="[{ 'padding-right': multiple ? '0.8rem !important' : '' }]">
             <span v-if="multiple" class="placeholder-select">
-                <span v-if="selectedLabels?.length > 0" class="selected-tags">
-                    <span v-for="(label, index) in selectedLabels" :key="index" class="tag">
+                <span v-if="selectedLabels?.length > 0" class="selected-tags fs-9">
+                    <span v-for="(label, index) in selectedLabels" :key="index" class="badge badge-subtle-info">
                         {{ label }}
                         <i class="mdi mdi-close tag-remove" @click.stop="removeSelection(index)"></i>
                     </span>
@@ -174,7 +170,7 @@
                 {{ selectedLabel ?? placeholder }}
             </span>
             <i v-if="selectedLabel" class="mdi mdi-close clear-icon text-700" @click.stop="clearSelection"></i>
-            <i class="icon-lg mdi mdi-chevron-down arrow text-700" :class="{ 'open': isOpen }"></i>
+            <i v-if="!multiple" class="icon-lg mdi mdi-chevron-down arrow text-700" :class="{ 'open': isOpen }"></i>
         </div>   
 
         <!-- Use teleport to render options outside -->
@@ -204,7 +200,7 @@ import simplebar from 'simplebar-vue';
 const props = defineProps({
     options: {
         type: Array,
-        required: true,
+        default: () => [],
     },
     modelValue: {
         type: [String, Number, Array, null],
@@ -298,29 +294,14 @@ const handleClickOutside = (event) => {
 
 watch(() => props.modelValue, (newValue) => {
     if (props.multiple && Array.isArray(newValue)) {
-        selectedLabels.value = newValue.map(val => {
-            const option = props.options.find(opt => opt.id === val);
-            return option ? option[props.textField] : null;
-        })
-        .filter(label => label !== null);    
+        selectedLabels.value = newValue.map(val => {            
+            const option = props.options.find(opt => opt.id == (val.id ?? val));
+            return option ? option[props.textField] : (val.id ?? val);
+        }).filter(label => label !== null);
     } else {
         const option = normalizedOptions.value.find(option => String(option.id) === String(newValue));
         selectedLabel.value = option ? option[props.textField] : null;
     }  
-});
-
-onMounted(() => {
-    document.addEventListener('click', handleClickOutside);
-    window.addEventListener('resize', updateDropdownPosition);
-    window.addEventListener('scroll', updateDropdownPosition);
-    document.addEventListener('scroll', handleOutsideScroll, true);
-});
-
-onBeforeUnmount(() => {
-    document.removeEventListener('click', handleClickOutside);
-    window.removeEventListener('resize', updateDropdownPosition);
-    window.removeEventListener('scroll', updateDropdownPosition);
-    document.removeEventListener('scroll', handleOutsideScroll, true);
 });
 
 const selectOption = (option) => {
@@ -393,5 +374,22 @@ const filteredOptions = computed(() => {
             .toLowerCase()
             .includes(searchQuery.value.toLowerCase())
     );
+});
+
+onMounted(() => {
+    const option = normalizedOptions.value.find(option => String(option.id) === String(props.modelValue));
+    selectedLabel.value = option ? option[props.textField] : null;
+    
+    document.addEventListener('click', handleClickOutside);
+    window.addEventListener('resize', updateDropdownPosition);
+    window.addEventListener('scroll', updateDropdownPosition);
+    document.addEventListener('scroll', handleOutsideScroll, true);
+});
+
+onBeforeUnmount(() => {
+    document.removeEventListener('click', handleClickOutside);
+    window.removeEventListener('resize', updateDropdownPosition);
+    window.removeEventListener('scroll', updateDropdownPosition);
+    document.removeEventListener('scroll', handleOutsideScroll, true);
 });
 </script>

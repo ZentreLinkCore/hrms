@@ -11,10 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('app_matrix', function (Blueprint $table) {
+        Schema::create('approver_matrix', function (Blueprint $table) {
             $table->id();
-            $table->integer('idacct')->index('idx_app_matrix_idacct');
             $table->foreignId('unitid')->constrained('units')->onDelete('cascade')->onUpdate('cascade');
+            $table->integer('lvlid')->default(0);
+            $table->json('posid')->nullable();
+            $table->tinyInteger('status')->default(1)->comment('1=active, 0=inactive');
             $table->timestamps();
         });
     }
@@ -24,6 +26,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('app_matrix');
+        Schema::dropIfExists('approver_matrix');
     }
 };

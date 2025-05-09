@@ -157,14 +157,6 @@
                                 <span class="nav-link-text ps-1">Position</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="/hr/org_data/approver-matrix" role="button">
-                            <div class="d-flex align-items-center">
-                                <span class="nav-link-icon">
-                                    <span class="fas fa-check-circle"></span>
-                                </span>
-                                <span class="nav-link-text ps-1">Approver Matrix</span>
-                            </div>
-                        </router-link>
                         <router-link class="nav-link" active-class="active" to="/hr/org_data/company-activities" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">

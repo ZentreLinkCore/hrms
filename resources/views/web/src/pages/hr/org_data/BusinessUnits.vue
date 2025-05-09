@@ -19,7 +19,7 @@
                 <div class="d-flex align-items-center justify-content-between">
                     <div class="d-flex align-items-center">
                         <span class="me-2">Show</span>
-                        <select v-model="entriesPerPage" @change="updateEntries(entriesPerPage)" class="form-select form-select-sm">
+                        <select v-model="entriesPerPage" @change="filterUnits(entriesPerPage, 'entries')" class="form-select form-select-sm">
                             <option value="10">10</option>
                             <option value="20">20</option>
                             <option value="30">30</option>
@@ -44,10 +44,10 @@
                     :header="{ column: ['Classification', 'Type', 'Head', 'Location', 'Status', 'Action'] }"
                     :body="
                     {
-                        addClass: { button:'text-center' },
+                        addClass: { button:'text-center', custom:'text-center' },
                         column:
                         [
-                            { type: 'link', link: 'hr/org_data/approver-matrix?classification=', column: 'name' }, 
+                            { type: 'link', link: 'hr/org_data/business-units/approver-matrix?classification=', column: 'name' }, 
                             'type', 
                             'head', 
                             'location',
@@ -56,7 +56,7 @@
                                 custom: function(row) {
                                     let color = row.status === 1 ? 'badge-subtle-success' : 'badge-subtle-danger';
                                     let text = row.status === 1 ? 'Active' : 'Inactive';
-                                    return `<span class='badge fs-10 w-100 ${color}'>${text}</span>`;
+                                    return `<span class='badge fs-10 ${color}'>${text}</span>`;
                                 }
                             },
                             {   
@@ -79,6 +79,7 @@
                         ]
                     }"
                     :data="units"
+                    :forms="{'sort': true, 'search': true}"
                     @page_changed="(page) => changePage(page)"
                     @search="(filter, type) => filterUnits(filter, type)">
                 </table-component>
@@ -284,24 +285,16 @@ async function getBusinessUnit(params = {}) {
 
 const entriesPerPage = ref('10');
 const filterUnit = ref({});
-async function updateEntries(entries) {
-    let filterValue = filterUnit.value;
-    const urlData = { entries , ...filterValue };
-    await getBusinessUnit(urlData);
-}
 
 async function changePage(page) {
     let filterValue = filterUnit.value;
-    await getBusinessUnit({ page, entries : entriesPerPage.value, ...filterValue });
+    await getBusinessUnit({ page, ...filterValue });
 }
 
 const filterUnits = async (filter, type) => {
-    
     filterUnit.value[type] = filter;
-    const params = {};
-    params[type] = filterUnit.value[type];
-    
-    await getBusinessUnit(params);
+    let filterValue = filterUnit.value;
+    await getBusinessUnit({ ...filterValue });
 }
 
 const edit = ref({});
