@@ -31953,3 +31953,10 @@ html[data-bs-theme=dark] .bg-priority-low:checked {
 .custom-modal-width {
   max-width: 65vw;
 }
+
+mark {
+  background-color: #81C784;
+  font-weight: bold;
+  padding: 0 2px;
+  color: #496b12;
+}

@@ -56,7 +56,7 @@
                         column:
                         [
                             'empid', 'lname', 'fname', 'mname', 'joblvl', 'gender', 'position', 'paygroup', 'hire_date', 'regular_date',
-                            'separation_date', 'years_of_service', 'unit', '', 'sss_no', 'philhealth_no', 'hdmf_no', 'tin_no',
+                            'separation_date', 'years_of_service', 'unit', 'head_name', 'sss_no', 'philhealth_no', 'hdmf_no', 'tin_no',
                             'bank_acc_no', 'emp_stat',
                             { 
                                 type: 'custom',
@@ -69,6 +69,7 @@
                         ]
                     }"
                     :data="masterlist"
+                    :highlight="filterMasterlist.search"
                     @page_changed="(page) => changePage(page)"
                     @search="(filter, type) => filterEmpMasterlist(filter, type)">
                 </table-component>

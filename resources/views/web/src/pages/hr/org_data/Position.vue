@@ -89,6 +89,7 @@
                         ]
                     }"
                     :data="positions"
+                    :highlight="filterPos.search"
                     @page_changed="(page) => changePage(page)"
                     @search="(filter, type) => filterPosition(filter, type)">
                 </table-component>

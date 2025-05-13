@@ -44,7 +44,6 @@
 
     const categories = [
         { name: "Hired Dates", icon: "mdi mdi-calendar-clock", path: "master-file-reports/hiredate" },
-        { name: "Hired Dates v2", icon: "mdi mdi-calendar-clock", path: "master-file-reports/hiredatev2" },
         { name: "Birthday", icon: "mdi mdi-calendar-account", path: "master-file-reports/birthday" },
         { name: "Contacts", icon: "mdi mdi-card-account-phone", path: "master-file-reports/contacts" },
         { name: "Classifications", icon: "mdi mdi-account-tie", path: "master-file-reports/classification" },

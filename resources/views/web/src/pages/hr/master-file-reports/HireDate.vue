@@ -1,159 +1,71 @@
-<style scoped>
-.modal-content {
-    margin-top: 150px;
-}
-</style>
-
 <template>
     <div class="page-content">
-        <!-- Render Spinner while loading -->
-        <Spinner :isVisible="isLoading"/>
-        <div class="row align-items-center">
-            <div class="col-md-6">
-                <nav class="page-breadcrumb">
-                    <ol class="breadcrumb">
-                        <li class="breadcrumb-item"><a href="#">HR ACCESS</a></li>
-                        <li class="breadcrumb-item"><a href="#">Reports</a></li>
-                        <li class="breadcrumb-item"><a href="#">Masterfile Reports</a></li>
-                        <li class="breadcrumb-item active" aria-current="page">Hired Dates</li>
-                    </ol>
-                </nav>
-            </div>
-            <div class="col-md-6">
-                <div class="d-flex flex-wrap align-items-center justify-content-end gap-2 mb-3">
-                    <button type="button" class="btn btn-outline-primary btn-icon-text" @click="goBack">
-                        <i class="icon-lg mdi mdi-arrow-left-bold-circle"></i>
-                        Back
-                    </button>
-                </div>
-            </div>
-        </div>
-        <div class="row">
-            <div class="col-lg-12 grid-margin stretch-card">
-                <div class="card">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-baseline mb-3">
-                            <h6 class="card-title mb-0">Hired Dates</h6>
-                            <div class="dropdown">
-                                <button class="btn btn-link p-0" type="button" id="dropdownMenuButton3" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                    <i class="icon-lg text-muted pb-3px mdi mdi-dots-horizontal"></i>
-                                </button>
-                                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton3">
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printContent('printTable')"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTable"><span class="mdi mdi-file-excel-outline"></span> &nbsp; Export to Excel</a>
-                                    <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#searchFilter">
-                                        <span class="mdi mdi-magnify"></span> &nbsp; Search
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="d-flex">
-                            <div class="d-flex align-items-center">
-                                <select v-model="entriesPerPage" @change="updateEntries(entriesPerPage)" class="form-select form-select-sm">
-                                    <option value="10">10</option>
-                                    <option value="20">20</option>
-                                    <option value="30">30</option>
-                                    <option value="50">50</option>
-                                    <option value="100">100</option>
-                                    <option value="500">500</option>
-                                </select>
-                                <label class="ms-2">entries</label>
-                            </div>
-                        </div>
-                        <div class="table-responsive">
-                            <table class="table table-hover">
-                                <thead>
-                                    <tr>
-                                        <th class="custom-th sticky-column">EmpID</th>
-                                        <th class="custom-th sticky-column">Employee Name</th>
-                                        <th class="custom-th">Job Level</th>
-                                        <th class="custom-th">Classification</th>
-                                        <th class="custom-th">Position</th>
-                                        <th class="custom-th">Hired Date</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="table-group-divider">
-                                    <tr v-if="isLoading">
-                                        <td style="text-align: center"></td>
-                                    </tr>
-                                    <tr v-else-if="totalItems == 0">
-                                        <td :colspan="columnCount" style="text-align: center">"No Records Found."</td>
-                                    </tr>
-                                    <tr v-else v-for="hd in data.data" :key="hd.id">
-                                        <td class="sticky-column">{{ hd.empid }}</td>
-                                        <td class="sticky-column">{{ hd.fullname }}</td>
-                                        <td>{{ hd.joblvl }}</td>
-                                        <td>{{ hd.unit }}</td>
-                                        <td>{{ hd.position }}</td>
-                                        <td>{{ hd.hire_date }}</td> 
-                                    </tr>
-                                </tbody>
-                            </table>
+        <Toast />
+        <div class="card shadow-none border mb-3">
+            <div class="bg-holder bg-card d-none d-md-block"></div><!--/.bg-holder-->
+            <div class="card-header z-1">
+                <div class="row flex-between-center gx-0">
+                    <div class="d-flex align-items-center justify-content-between justify-content-lg-end">
+                        <button class="btn btn-falcon-default btn-sm ms-1" type="button" @click="goBack">
+                            <span class="fa fa-arrow-left" data-fa-transform="shrink-3"></span>
+                            <span class="ms-1">Back</span>
+                        </button>
+                    </div>
+                    <div class="col-lg-auto d-flex align-items-center"><img class="img-fluid" src="/public/assets/images/illustrations/hiredate.png" alt="" />
+                        <div class="ms-x1">
+                            <h4 class="mb-0 text-primary fw-bold">Hire <span class="text-info fw-medium">Date</span></h4>
+                            <h6 class="mb-1 text-primary">The date an employee officially began their employment with the company.</h6>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-        
-        <Pagination
-            :data="{ from: data.from, to: data.to, total: data.total }"
-            :currentPage="data.current_page || 1"
-            :totalPages="data.last_page || 1"
-            :limit="3"
-            :isLoading="isLoading"
-            @page-changed="changePage"
-        />
-
-        <!-- Search Modal -->
-        <div class="modal fade" id="searchFilter" tabindex="-1" aria-labelledby="searchFilterLabel" aria-hidden="true">
-            <div class="modal-dialog draggable-header">
-                <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="searchFilterLabel">Search : Hired Employees</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+        <div class="card fs-10">
+            <div class="card-header bg-body-tertiary">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center">
+                        <span class="me-2">Show</span>
+                        <select v-model="entriesPerPage" @change="updateEntries(entriesPerPage)" class="form-select form-select-sm">
+                            <option value="10">10</option>
+                            <option value="20">20</option>
+                            <option value="30">30</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                            <option value="500">500</option>
+                        </select>
+                        <span class="ms-2">Entries</span>
+                    </div>
+                    <div class="d-flex align-items-center justify-content-between justify-content-lg-end">
+                        <button class="btn btn-falcon-default btn-sm ms-4" type="button" @click="printContent('printTable')">
+                            <span class="fas fa-print" data-fa-transform="shrink-3"></span>
+                            <span class="ms-1">Print</span>
+                        </button>
+                        <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click="exportHireDate">
+                            <span class="fas fa-file-excel" data-fa-transform="shrink-3"></span>
+                            <span class="ms-1">Export</span>
+                        </button>
+                    </div>
                 </div>
-                <div class="modal-body">
-                    <form>
-                        <div class="row">
-                            <div class="col-sm-12">
-                                <div class="mb-3">
-                                    <CSelect :options="filterOptions.employees" v-model="filter.employee" :placeholder="'Select Employee'" />
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="mb-3">
-                                    <CSelect :options="filterOptions.positions" v-model="filter.position" :placeholder="'Select Position'" />
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="mb-3">
-                                    <CSelect :options="filterOptions.units" v-model="filter.units" :placeholder="'Select Classification'" />
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="mb-3">
-                                    <flat-pickr type="text" v-model="filter.hiredfrom" class="form-control inline-bottom" :placeholder="'Hired From'" />
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="mb-3">
-                                    <flat-pickr type="text" v-model="filter.hiredto" class="form-control inline-bottom" :placeholder="'Hired To'" />
-                                </div>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-primary btn-icon-text btn-danger" @click="handleReset">
-                        <i class="btn-icon-prepend" data-feather="refresh-ccw"></i>
-                        Reset
-                    </button>
-                    <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="handleSearch">
-                        <i class="btn-icon-prepend" data-feather="search"></i>
-                        Search
-                    </button>
-                </div>
-                </div>
+            </div>
+            <div class="card-body">
+                <table-component
+                    :title="'Hire Date'"
+                    :type="'table-bordered'"
+                    :header="{ column: ['EmpID', 'Employee Name', 'Job Level', 'Classification', 'Position', 'Hired Date'
+                            ] }"
+                    :body="
+                    {
+                        addClass: { button:'text-center' },
+                        column:
+                        [
+                            'empid', 'fullname', 'joblvl', 'unit', 'position', 'hire_date'
+                        ]
+                    }"
+                    :data="hiredate"
+                    :highlight="filterHireDate.search"
+                    @page_changed="(page) => changePage(page)"
+                    @search="(filter, type) => filterEmpHireDate(filter, type)">
+                </table-component>
             </div>
         </div>
 
@@ -168,28 +80,28 @@
                     Mandaue City Cebu
                 </p><br>
                 <p style="font-weight: 600; font-size: 16px;">
-                    Employee's Hire Dates Report
+                    Employee's Hire Date
                 </p>
             </div><br>
             <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
                 <thead>
                     <tr>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 80px;">EmpID</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Employee Name</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Job Level</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Classification</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Position</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Hired Date</th>
+                        <th style="text-align: center;border: 1px solid black; padding: 5px;">EmpID</th>
+                        <th style="text-align: center;border: 1px solid black; padding: 5px;">Employee Name</th>
+                        <th style="text-align: center;border: 1px solid black; padding: 5px;">Job Level</th>
+                        <th style="text-align: center;border: 1px solid black; padding: 5px;">Classification</th>
+                        <th style="text-align: center;border: 1px solid black; padding: 5px;">Position</th>
+                        <th style="text-align: center;border: 1px solid black; padding: 5px;">Hired Date</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="hd in data.data" :key="hd.id">
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ hd.empid }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ hd.fullname }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ hd.joblvl }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ hd.unit }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ hd.position }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ hd.hire_date }}</td> 
+                    <tr v-for="emp in hiredate.data" :key="emp.id">
+                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ emp.empid }}</td>
+                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ emp.fullname }}</td>
+                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ emp.joblvl }}</td>
+                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ emp.unit }}</td>
+                        <td style="padding: 5px; text-align: center;border: 1px solid black;">{{ emp.position }}</td>
+                        <td style="padding: 5px; text-align: center;border: 1px solid black;">{{ emp.hire_date }}</td>
                     </tr>
                 </tbody>
             </table>
@@ -197,105 +109,62 @@
     </div>
 </template>
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/boxicons/2.1.0/css/boxicons.min.css" integrity="sha512-pVCM5+SN2+qwj36KonHToF2p1oIvoU3bsqxphdOIWMYmgr4ZqD3t5DjKvvetKhXGc/ZG5REYTT6ltKfExEei/Q==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-
 <script setup>
-import { onMounted, ref, inject, getCurrentInstance } from "vue";
+import { onMounted, ref, inject } from "vue";
+import TableComponent from '@/src/components/custom/TableComponent.vue';
+import { exportTable } from '@/src/components/js/exportExcel.js';
 import { useRouter } from "vue-router";
 
 const router = useRouter();
 
-const data = ref([]);
 const isLoading = ref(false);
-const entriesPerPage = ref(10);
-
-const totalItems = ref([]);
-const columnCount = ref([]);
-
-const printContent = inject('printContent');
-
-const filter = ref({
-    hiredfrom : '',
-    hiredto : '',
-});
-const filterOptions = ref({
-    employees : [],
-    positions : [],
-    units : [],
+const hiredate = ref({data:[]});
+const options = ref({
+    units : []
 });
 
 const goBack = () => {
     router.back();
 };
 
-async function fetchHiredDates(params = {}) {
-    isLoading.value = true;
+const printContent = inject('printContent');
 
-    await axios.get("api/hr/hiredDate", { params }).then((res) => {
-        data.value = res.data.hireddates;
-        filterOptions.value = res.data.filter;
-        totalItems.value = res.data.list;
-        columnCount.value = res.data.column;
-        $("#searchFilter").modal("hide");
+const exportHireDate = () => exportTable("printTable", "Employee Hire Date.xlsx", "hire date");
+
+async function getHireDate(params = {}) {
+    isLoading.value = true;
+    
+    await axios.get("api/hr/employeeMasterlist", { params }).then((res) => {
+        hiredate.value = res.data.empmasterlists;
+        options.value = res.data.filter;
         isLoading.value = false;
     })
 }
 
-onMounted(async () => {
-    fetchHiredDates();
-
-    const instance = getCurrentInstance();
-    const makeDraggable = instance.appContext.config.globalProperties.$makeDraggable;
-
-    const searchModal = document.getElementById('searchFilter');
-
-    if (searchModal) {
-        makeDraggable(searchModal);
-    }
-});
-
-const exportTable = () => {
-    const table = document.getElementById("printTable");
-
-    if (table) {
-        const workbook = XLSX.utils.table_to_book(table, { sheet: "hired_dates" });
-        
-        XLSX.writeFile(workbook, "hireddate.xlsx");
-    } else {
-        console.error("Table element not found!");
-    }
-};
-
-async function handleSearch() {
-    const urlData = {
-        id: filter.value.employee,
-        position: filter.value.position,
-        units: filter.value.units,
-        hiredfrom: filter.value.hiredfrom,
-        hiredto: filter.value.hiredto
-    };
-    await fetchHiredDates(urlData);
-}
-
-async function handleReset() {
-    filter.value.employee = '';
-    filter.value.position = '';
-    filter.value.units= '';
-    filter.value.hiredfrom= '';
-    filter.value.hiredto= '';
-    await fetchHiredDates();
-};
-
-async function changePage(page) {
-    let filterValue = filter.value;
-    const urlData = { page, entries : entriesPerPage.value , ...filterValue };
-    await fetchHiredDates(urlData);
-}
+const entriesPerPage = ref('10');
+const filterHireDate = ref({});
 
 async function updateEntries(entries) {
-    let filterValue = filter.value;
+    let filterValue = filterHireDate.value;
     const urlData = { entries , ...filterValue };
-    await fetchHiredDates(urlData);
+    await getHireDate(urlData);
 }
 
+async function changePage(page) {
+    let filterValue = filterHireDate.value;
+    await getHireDate({ page, entries : entriesPerPage.value, ...filterValue });
+}
+
+const filterEmpHireDate = async (filter, type) => {
+    
+    filterHireDate.value[type] = filter;
+    const params = {};
+    params[type] = filterHireDate.value[type];
+    
+    await getHireDate(params);
+}
+
+onMounted(async () => {
+    getHireDate();
+});
 </script>
