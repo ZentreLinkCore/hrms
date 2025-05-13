@@ -12,6 +12,7 @@ class AppOvertime extends Model
         'docnumber',
         'idacct',
         'idshift',
+        'date',
         'date_from',
         'date_to',
         'stime',
@@ -20,6 +21,7 @@ class AppOvertime extends Model
         'hrs',
         'remarks',
         'idpayperiod',
+        'approvers',
     ];
 
     public static function getOvertimeByCutoff($idacct, $cutoff) {        

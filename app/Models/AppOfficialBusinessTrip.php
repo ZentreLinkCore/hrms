@@ -22,6 +22,7 @@ class AppOfficialBusinessTrip extends Model
         'hrs',
         'remarks',
         'idpayperiod',
+        'approvers',
     ];
 
     public static function getOBTByCutoff($idacct, $cutoff)

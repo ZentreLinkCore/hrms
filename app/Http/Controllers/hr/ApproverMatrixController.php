@@ -86,7 +86,7 @@ class ApproverMatrixController extends Controller
     
     public function showFilter() {
         $filter['units'] = GlobalController::getFilterUnits();
-        $filter['employees'] = GlobalController::getFilterEmpname();
+        $filter['employees'] = GlobalController::getFilterEmployees();
         $filter['positions'] = GlobalController::getFilterPosition();
         $filter['joblvl'] = GlobalController::getFilterJoblvl();
         

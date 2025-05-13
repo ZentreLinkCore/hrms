@@ -9,7 +9,7 @@ class AppChangeShift extends Model
     protected $table = 'app_shift';
     
     protected $fillable = [
-        'docnumber', 'idacct', 'oldshiftid', 'newshiftid', 'date', 'remarks', 'idpayperiod'
+        'docnumber', 'idacct', 'oldshiftid', 'newshiftid', 'date', 'remarks', 'idpayperiod', 'approvers',
     ];
     
     public static function app_shift($idacct) {

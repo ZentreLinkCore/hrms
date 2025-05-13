@@ -22,6 +22,7 @@ class AppLeave extends Model
         'remarks',
         'file',
         'idpayperiod',
+        'approvers',
     ];
 
     public static function app_leave($idacct) {

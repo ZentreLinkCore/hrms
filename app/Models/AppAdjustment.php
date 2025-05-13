@@ -18,6 +18,7 @@ class AppAdjustment extends Model
         'hrs',
         'remarks',
         'idpayperiod',
+        'approvers',
         'file',
     ];
     
