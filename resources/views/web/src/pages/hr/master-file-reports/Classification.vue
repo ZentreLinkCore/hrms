@@ -110,9 +110,7 @@
 </template>
 
 <script setup>
-import { onMounted, ref, inject } from "vue";
-import TableComponent from '@/src/components/custom/TableComponent.vue';
-import { exportTable } from '@/src/components/js/exportExcel.js';
+import { onMounted, ref, inject, getCurrentInstance } from "vue";
 import { useRouter } from "vue-router";
 
 const router = useRouter();
@@ -131,7 +129,8 @@ const searchKeyword = ref('');
 
 const printContent = inject('printContent');
 
-const exportClassification = () => exportTable("printTable", "Employee Classification.xlsx", "classifications");
+const { proxy } = getCurrentInstance();
+const exportClassification = () => proxy.$exportTable("printTable", "Employee Classification.xlsx", "classifications");
 
 async function getClassification(params = {}) {
     isLoading.value = true;

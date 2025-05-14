@@ -110,9 +110,7 @@
 </template>
 
 <script setup>
-import { onMounted, ref, inject } from "vue";
-import TableComponent from '@/src/components/custom/TableComponent.vue';
-import { exportTable } from '@/src/components/js/exportExcel.js';
+import { onMounted, ref, inject, getCurrentInstance } from "vue";
 import { useRouter } from "vue-router";
 
 const router = useRouter();
@@ -129,7 +127,8 @@ const goBack = () => {
 
 const printContent = inject('printContent');
 
-const exportHireDate = () => exportTable("printTable", "Employee Hire Date.xlsx", "hire date");
+const { proxy } = getCurrentInstance();
+const exportHireDate = () => proxy.$exportTable("printTable", "Employee Hire Date.xlsx", "hire date");
 
 async function getHireDate(params = {}) {
     isLoading.value = true;

@@ -3,14 +3,9 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\global\GlobalController;
 use App\Http\Controllers\global\TransactionLogsController;
-use App\Http\Controllers\hr\BirthdateController;
-use App\Http\Controllers\hr\ContactController;
 use App\Http\Controllers\hr\EmployeeController;
 use App\Http\Controllers\hr\EmpMasterlistController;
 use App\Http\Controllers\hr\ExamsTakenController;
-use App\Http\Controllers\hr\HiredDateController;
-use App\Http\Controllers\hr\UnitsController;
-use App\Http\Controllers\hr\CompAndBenefitsController;
 use App\Http\Controllers\hr\ResignedController;
 use App\Http\Controllers\hr\DailyTemperatureController;
 use App\Http\Controllers\hr\EducAttainController;
@@ -114,16 +109,6 @@ Route::middleware(['auth:sanctum'])->group(function () {
             Route::post('/uploadAttachment', [EmployeeController::class, 'uploadAttachment']);
             Route::delete('/deleteAttachment/{id}', [EmployeeController::class, 'deleteAttachment']);
         });
-
-        Route::get('/hiredDate', [HiredDateController::class, 'index']);
-
-        Route::get('/birthdate', [BirthdateController::class, 'index']);
-
-        Route::get('/contact', [ContactController::class, 'index']);
-        
-        Route::get('/unitList', [UnitsController::class, 'index']);
-
-        Route::get('/compensationAndBenefits', [CompAndBenefitsController::class, 'index']);
 
         Route::get('/resignee', [ResignedController::class, 'index']);
 

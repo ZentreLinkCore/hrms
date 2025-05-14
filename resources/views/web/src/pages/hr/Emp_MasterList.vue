@@ -148,8 +148,6 @@
 
 <script setup>
 import { onMounted, reactive, ref, inject, getCurrentInstance } from "vue";
-import TableComponent from '@/src/components/custom/TableComponent.vue';
-import { exportTable } from '@/src/components/js/exportExcel.js';
 
 const isLoading = ref(false);
 const masterlist = ref({data:[]});
@@ -159,7 +157,8 @@ const options = ref({
 
 const printContent = inject('printContent');
 
-const exportEmployeeMasterlist = () => exportTable("printTable", "Employee Masterlist.xlsx", "masterlist");
+const { proxy } = getCurrentInstance();
+const exportEmployeeMasterlist = () => proxy.$exportTable("printTable", "Employee Masterlist.xlsx", "masterlist");
 
 async function fetchEmployeeMasterlist(params = {}) {
     isLoading.value = true;

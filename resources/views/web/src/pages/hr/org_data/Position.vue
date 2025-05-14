@@ -335,8 +335,6 @@
 import { onMounted, reactive, ref, inject, getCurrentInstance } from "vue";
 import { useToast } from "primevue/usetoast";
 const toast = useToast();
-import TableComponent from '@/src/components/custom/TableComponent.vue';
-import { exportTable } from '@/src/components/js/exportExcel.js';
 import 'dropify';
 import 'dropify/dist/css/dropify.css';
 import $ from 'jquery';
@@ -359,7 +357,8 @@ const csvData = ref([]);
 
 const printContent = inject('printContent');
 
-const exportPosition = () => exportTable("printTable", "Position.xlsx", "position");
+const { proxy } = getCurrentInstance();
+const exportPosition = () => proxy.$exportTable("printTable", "Position.xlsx", "position");
 
 const exportTemplate = () => {
     const positionTable = document.getElementById("tempsample");

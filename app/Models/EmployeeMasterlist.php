@@ -68,7 +68,7 @@ class EmployeeMasterlist extends Model
                   ->orWhere('vw_accounts_details.contact_number', 'like', "%{$search}%")
                   ->orWhere('vw_accounts_details.email', 'like', "%{$search}%")
                   ->orWhere('head_name.fullname', 'like', "%{$search}%")
-                  ->orWhere('head_name.salary', 'like', "%{$search}%")
+                  ->orWhere('vw_accounts_details.salary', 'like', "%{$search}%")
                   ->orWhere(DB::raw("IF(vw_accounts_details.status = 1, 'Active', 'Resigned')"), 'like',"%{$search}%");
             });
         }

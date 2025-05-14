@@ -14,7 +14,7 @@
                     <div class="col-lg-auto d-flex align-items-center"><img class="img-fluid" src="/public/assets/images/illustrations/hr_comp_benefits.png" alt="" />
                         <div class="ms-x1">
                             <h4 class="mb-0 text-primary fw-bold">Compensation & <span class="text-info fw-medium">Benefits</span></h4>
-                            <h6 class="mb-1 text-primary">refer to the total rewards provided to employees for their work, including salary, <br> bonuses, health insurance, retirement plans, and other perks. These elements are essential for <br> attracting, retaining, and motivating talent within an organization.</h6>
+                            <h6 class="mb-1 text-primary">Refer to the total rewards provided to employees for their work, including salary, <br> bonuses, health insurance, retirement plans, and other perks. These elements are essential for <br> attracting, retaining, and motivating talent within an organization.</h6>
                         </div>
                     </div>
                 </div>
@@ -123,9 +123,7 @@
 
 
 <script setup>
-import { onMounted, ref, inject } from "vue";
-import TableComponent from '@/src/components/custom/TableComponent.vue';
-import { exportTable } from '@/src/components/js/exportExcel.js';
+import { onMounted, ref, inject, getCurrentInstance } from "vue";
 import { useRouter } from "vue-router";
 
 const router = useRouter();
@@ -144,7 +142,8 @@ const searchKeyword = ref('');
 
 const printContent = inject('printContent');
 
-const exportCompBen = () => exportTable("printTable", "Employee Compensation and Benefits.xlsx", "comp_ben");
+const { proxy } = getCurrentInstance();
+const exportCompBen = () => proxy.$exportTable("printTable", "Employee Compensation and Benefits.xlsx", "comp_ben");
 
 async function getCompBen(params = {}) {
     isLoading.value = true;

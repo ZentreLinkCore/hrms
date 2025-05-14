@@ -9,65 +9,46 @@ use Illuminate\Support\Facades\DB;
 
 class ResignedController extends Controller
 {
-    public function index(Request $request) {
-        $id = $request->input('id');
-        $position = $request->input('position');
-        $unit = $request->input('units');
-        $resignfrom = $request->input('resignfrom');
-        $resignto = $request->input('resignto');
-        $perPage = $request->input('per_page', 10);
-
-        $selectedColumns = ['empid', 'fullname', 'idlvl', 'unit_id', 'pos_id', 'hire_date', 'separation_date'];
+    public function index(Request $request){
+        $sort = $request->input('sort') ?? 'asc';
+        $search = $request->input('search');
+        $entries = $request->input('entries') ?? 10;
 
         $query = DB::table('vw_accounts_details')
-                    ->select($selectedColumns)
-                    ->where('status', 3)
-                    ->where('id', '!=', 1)
-                    ->orderBy('fullname', 'asc');
-        if (isset($id)) {
-            $query->where('id', $id);
-        }
-        if (isset($position)) {
-            $query->where('pos_id', $position);
-        }
-        if (isset($unit)) {
-            $query->where('unit_id', $unit);
-        }
-        if (isset($resignfrom) && isset($resignto)) {
-            $query->whereBetween('separation_date', [$resignfrom, $resignto]);
+            ->leftJoin('joblvl', 'vw_accounts_details.idlvl', '=', 'joblvl.id')
+            ->leftJoin('units', 'vw_accounts_details.unit_id', '=', 'units.id')
+            ->leftJoin('positions', 'vw_accounts_details.pos_id', '=', 'positions.id')
+            ->where('vw_accounts_details.status', 3)
+            ->where('vw_accounts_details.id', '!=', 1)
+            ->select('vw_accounts_details.empid', 'vw_accounts_details.fullname', 'joblvl.type as joblvl',
+                'units.name as unit', 'positions.name as position', 'vw_accounts_details.hire_date', 'vw_accounts_details.separation_date')
+            ->orderBy('vw_accounts_details.fullname', $sort);
+
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('vw_accounts_details.empid', 'like', "%{$search}%")
+                ->orWhere('vw_accounts_details.fullname', 'like', "%{$search}%")
+                ->orWhere('joblvl.type', 'like', "%{$search}%")
+                ->orWhere('units.name', 'like', "%{$search}%")
+                ->orWhere('positions.name', 'like', "%{$search}%")
+                ->orWhere('vw_accounts_details.hire_date', 'like', "%{$search}%")
+                ->orWhere('vw_accounts_details.separation_date', 'like', "%{$search}%");
+            });
         }
 
-        $resigned = $query->paginate($perPage);
+        $resigned = $query->paginate($entries);
 
-        $joblvl = GlobalController::getFilterJoblvl();
-        $filter['units'] = GlobalController::getFilterUnits();
-        $filter['positions'] = GlobalController::getFilterPosition();
-        $filter['employees'] = GlobalController::getFilterEmployees();
-
-        foreach ($resigned as $resign) {
-            if (isset($resign->idlvl)) {
-                $values = array_column($joblvl, 'id');
-                $index = array_search($resign->idlvl, $values);
-                $resign->joblvl = $joblvl[$index]['text'];
-            }
-            if (isset($resign->unit_id)) {
-                $values = array_column($filter['units'], 'id');
-                $index = array_search($resign->unit_id, $values);
-                $resign->unit = $filter['units'][$index]['text'];
-
-            }
-            if (isset($resign->pos_id)) {
-                $values = array_column($filter['positions'], 'id');
-                $index = array_search($resign->pos_id, $values);
-                $resign->position = $filter['positions'][$index]['text'];
-            }
-        }
+        $filter = [
+            'employees' => GlobalController::getFilterEmployees(),
+            'joblvl' => GlobalController::getFilterJoblvl(),
+            'positions' => GlobalController::getFilterPosition(),
+            'units' => GlobalController::getFilterUnits(),
+        ];
 
         return response()->json([
-            'list' => $resigned->total(),
             'resigned' => $resigned,
             'filter' => $filter,
-            'column' => count($selectedColumns),
         ]);
     }
+
 }
