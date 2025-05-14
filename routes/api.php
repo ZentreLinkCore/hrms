@@ -32,6 +32,7 @@ use App\Http\Controllers\employee\OvertimeStatusController;
 use App\Http\Controllers\employee\OBTripStatusController;
 use App\Http\Controllers\employee\LeaveStatusController;
 use App\Http\Controllers\hr\ApproverMatrixController;
+use App\Http\Controllers\manager\ApprovalRequestController;
 use App\Http\Controllers\payroll\ChartofAccountController;
 use App\Http\Controllers\payroll\SAPCodeController;
 use App\Http\Controllers\payroll\TransactionClassController;
@@ -79,6 +80,11 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/cancel_application', [TKApplicationController::class, 'cancel_application']);
 
         Route::post('/getLeavesCredit', [TKApplicationController::class, 'leavesCredit']);
+    });
+    
+    //Manager Controllers
+    Route::prefix('manager')->group(function(){
+        Route::get('/getApprovalRequest', [ApprovalRequestController::class, 'index']);
     });
 
     //HR Controllers

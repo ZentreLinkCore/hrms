@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Database\Eloquent\Model;
 
 class AppAdjustment extends Model
@@ -77,5 +79,57 @@ class AppAdjustment extends Model
              ->first();
              
         return $app_adjustment_details;
+    }
+    
+    public static function pendingApproval() {
+        $userId = Auth::id();
+        
+        $pendingAdjustment = self::select([
+            'app_adjustment.id',
+            'app_adjustment.docnumber',
+            'shift.type as shift',
+            DB::raw("CONCAT(accounts.empid, ' ', accounts.fname, ' ', accounts.lname) as name"),
+            'accounts.pic as pic',
+            'app_adjustment.date',
+            'app_adjustment.stime',
+            'app_adjustment.etime',
+            'app_adjustment.hrs',
+            'app_adjustment.remarks',
+            'app_adjustment.file',
+            'app_adjustment.idpayperiod',
+            'app_adjustment.approvers',
+            'app_adjustment.status',
+            ])
+            ->leftJoin('shift', 'app_adjustment.idshift', '=', 'shift.id')
+            ->leftJoin('accounts', 'app_adjustment.idacct', '=', 'accounts.id')
+            ->where('app_adjustment.status', 0)
+            ->where(function ($query) use ($userId) {
+                $query->whereRaw("
+                    JSON_CONTAINS(JSON_EXTRACT(app_adjustment.approvers, '$[*].approver'), CAST(? AS JSON))
+                ", [$userId])
+                ->orWhereRaw("
+                    JSON_SEARCH(JSON_EXTRACT(app_adjustment.approvers, '$[*].sub_approver'), 'one', CAST(? AS CHAR)) IS NOT NULL
+                ", [$userId]);
+            })->get();
+            
+            if ($pendingAdjustment->isNotEmpty() && $pendingAdjustment) {
+                $pendingAdjustment = $pendingAdjustment->map(function ($item) {
+                    $item->approvers = json_decode($item->approvers);
+                    
+                    $stime = date('g:i A', strtotime($item->stime));
+                    $etime = date('g:i A', strtotime($item->etime));
+
+                    $item->content =
+                        '<li class="d-flex align-items-center">
+                            <span class="fw-bold">Time adjusted:</span>
+                            <span class="mx-1 me-2">' . $stime . ' to ' . $etime . ' (' . $item->hrs . ' hrs) </span>
+                        </li>
+                        ';
+                    $item->type = 'Attendance Adjustment';
+                    return $item;
+                });
+            }
+
+        return $pendingAdjustment;
     }
 }
