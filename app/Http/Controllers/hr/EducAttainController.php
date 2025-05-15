@@ -10,75 +10,61 @@ use Illuminate\Support\Facades\DB;
 
 class EducAttainController extends Controller
 {
-    public function index(Request $request) {
+    public function index(Request $request){
         $id = $request->input('id');
         $position = $request->input('position');
-        $unit = $request->input('units');
-        $school = $request->input('school');
-        $entries = $request->input('entries', 10);
+        $unit = $request->input('unit');
+        $sort = $request->input('sort') ?? 'asc';
 
-        $selectedColumns = ['a.id', 'a.empid', 'a.fullname', 'a.status'];
-
-        $query = DB::table('vw_accounts_details AS a')
-                ->select($selectedColumns)
-                ->leftJoin('educational AS b', 'a.id', '=', 'b.idacct')
-                ->where('a.id', '!=', 1)
-                ->groupBy('a.id')
-                ->orderBy('a.id', 'asc');
+        $query = DB::table('vw_accounts_details')
+                  ->select('access_type', 'profile', 'empid', 'fullname', 'email', 'pos_id', 'unit_id', 'contact_number', 'gender', 'status')
+                  ->where('id', '!=', 1)
+                  ->orderBy('vw_accounts_details.fullname', $sort);
 
         if (isset($id)) {
-            $query->where('a.id', $id);
+            $query->where('id', $id);
         }
         if (isset($position)) {
-            $query->where('a.pos_id', $position);
+            $query->where('pos_id', $position);
         }
         if (isset($unit)) {
-            $query->where('a.unit_id', $unit);
+            $query->where('unit_id', $unit);
         }
-        if (!empty($school)) {
-            $query->where('b.school', 'LIKE', '%'.$school.'%');
-        }
-
-        $educattain = $query->paginate($entries);
-
-        $filter['units'] = GlobalController::getFilterUnits();
-        $filter['positions'] = GlobalController::getFilterPosition();
-
-        $sitenameList = [];
-
-        foreach($educattain as $educdata) {
-            if (isset($educdata->id)) {
-                $educdata->education = SchoolBackground::education($educdata->id);
-            }
-
-            if ($educdata->status == 1) {
-                $educdata->status = 'Active';
-            } else if ($educdata->status == 2) {
-                $educdata->status = 'Inactive';
-            } else {
-                $educdata->status = 'Resigned';
-            }
-
-            if (isset($educdata->unit_id)) {
-                $values = array_column($filter['units'], 'id');
-                $index = array_search($educdata->unit_id, $values);
-                $educdata->unitsname = $filter['units'][$index]['text'];
-            }
-
-            if (isset($educdata->pos_id)) {
-                $values = array_column($filter['positions'], 'id');
-                $index = array_search($educdata->pos_id, $values);
-                $educdata->positionname = $filter['positions'][$index]['text'];
-            }
+        if(!is_null($sort)){
+            $query->orderBy('lname', $sort);
         }
 
+        $employees = $query->paginate(9);
+        
         $filter['employees'] = GlobalController::getFilterEmployees();
+        $filter['positions'] = GlobalController::getFilterPosition();
+        $filter['units'] = GlobalController::getFilterUnits();
 
+        foreach ($employees as $employee) {
+            if (isset($employee->pos_id)) {
+                $values = array_column($filter['positions'], 'id');
+                $index = array_search($employee->pos_id, $values);
+                $employee->position = $filter['positions'][$index]['text'];
+            }
+            if (isset($employee->unit_id)) {
+                $values = array_column($filter['units'], 'id');
+                $index = array_search($employee->unit_id, $values);
+                $employee->bunit = $filter['units'][$index]['text'];
+            }
+
+            if ($employee->status === 1) {
+                $employee->status_str = 'Active';
+            } elseif ($employee->status === 2) {
+                $employee->status_str = 'Inactive';
+            } else {
+                $employee->status_str = 'Resigned';
+            }
+        }
+                
         return response()->json([
-            'educattain' => $educattain,
+            'list' => $employees->total(),
+            'employees' => $employees,
             'filter' => $filter,
-            'column' => count($selectedColumns),
-            'sitenameList' => $sitenameList,
-        ]);
+        ], 200);
     }
 }

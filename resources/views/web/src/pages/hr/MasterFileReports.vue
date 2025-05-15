@@ -10,7 +10,7 @@
             <div class="card-header">
                 <div class="row align-items-center">
                     <div class="col">
-                        <h5 class="mb-0" id="followers">Employment Record Reports</h5>
+                        <h5 class="mb-0" id="followers">Masterfile Reports</h5>
                     </div>
                 </div>
             </div>
