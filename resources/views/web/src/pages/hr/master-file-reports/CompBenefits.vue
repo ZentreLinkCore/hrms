@@ -65,6 +65,7 @@
                     :data="compben"
                     :formatType="{ amount: 'salary' }"
                     :highlight="filterCompBen.search"
+                    :forms="{'sort': true, 'search': true}"
                     @page_changed="(page) => changePage(page)"
                     @search="(filter, type) => filterEmpCompBen(filter, type)">
                 </table-component>

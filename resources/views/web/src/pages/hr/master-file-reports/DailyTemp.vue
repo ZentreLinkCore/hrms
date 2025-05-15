@@ -91,6 +91,7 @@
                     }"
                     :data="dailytemp"
                     :highlight="filterDailyTemp.search"
+                    :forms="{'sort': true, 'search': true}"
                     @page_changed="(page) => changePage(page)"
                     @search="(filter, type) => filterDailyTemperature(filter, type)">
                 </table-component>

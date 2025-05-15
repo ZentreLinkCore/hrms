@@ -63,6 +63,7 @@
                     }"
                     :data="hiredate"
                     :highlight="filterHireDate.search"
+                    :forms="{'sort': true, 'search': true}"
                     @page_changed="(page) => changePage(page)"
                     @search="(filter, type) => filterEmpHireDate(filter, type)">
                 </table-component>

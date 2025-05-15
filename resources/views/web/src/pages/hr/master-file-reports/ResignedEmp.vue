@@ -63,6 +63,7 @@
                     }"
                     :data="resigned"
                     :highlight="filterResigned.search"
+                    :forms="{'sort': true, 'search': true}"
                     @page_changed="(page) => changePage(page)"
                     @search="(filter, type) => filterEmpResigned(filter, type)">
                 </table-component>

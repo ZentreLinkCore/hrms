@@ -90,6 +90,7 @@
                     }"
                     :data="positions"
                     :highlight="filterPos.search"
+                    :forms="{'sort': true, 'search': true}"
                     @page_changed="(page) => changePage(page)"
                     @search="(filter, type) => filterPosition(filter, type)">
                 </table-component>

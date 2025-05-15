@@ -63,6 +63,7 @@
                     }"
                     :data="bunits"
                     :highlight="filterClassification.search"
+                    :forms="{'sort': true, 'search': true}"
                     @page_changed="(page) => changePage(page)"
                     @search="(filter, type) => filterEmpClassification(filter, type)">
                 </table-component>

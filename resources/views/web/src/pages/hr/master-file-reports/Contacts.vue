@@ -63,6 +63,7 @@
                     }"
                     :data="contact"
                     :highlight="filterContacts.search"
+                    :forms="{'sort': true, 'search': true}"
                     @page_changed="(page) => changePage(page)"
                     @search="(filter, type) => filterEmpContacts(filter, type)">
                 </table-component>
