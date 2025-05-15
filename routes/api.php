@@ -85,6 +85,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
     //Manager Controllers
     Route::prefix('manager')->group(function(){
         Route::get('/getApprovalRequest', [ApprovalRequestController::class, 'index']);
+        Route::post('/approveRequest', [ApprovalRequestController::class, 'store']);
     });
 
     //HR Controllers

@@ -170,8 +170,7 @@
                     <div class="dropdown-divider"></div>
                     <a class="dropdown-item"
                         href="https://prium.github.io/falcon/v3.23.0/pages/user/settings.html">Settings</a>
-                    <a class="dropdown-item" @click="logout()"
-                        href="https://prium.github.io/falcon/v3.23.0/pages/authentication/card/logout.html">Logout</a>
+                    <a class="dropdown-item" @click="logout()" type="button">Logout</a>
                 </div>
             </div>
         </li>

@@ -305,24 +305,9 @@ const router = createRouter({
               component: () => import('@/src/pages/manager/approvers_menu/Logsheet.vue'),
             },
             {
-              path: 'manager/approvers-menu/changeshift',
-              name: 'manager_changeshift',
-              component: () => import('@/src/pages/manager/approvers_menu/ChangeShift.vue'),
-            },
-            {
-              path: 'manager/approvers-menu/overtime',
-              name: 'manager_overtime',
-              component: () => import('@/src/pages/manager/approvers_menu/Overtime.vue'),
-            },
-            {
-              path: 'manager/approvers-menu/obtrip',
-              name: 'manager_obtrip',
-              component: () => import('@/src/pages/manager/approvers_menu/ObTrip.vue'),
-            },
-            {
-              path: 'manager/approvers-menu/leaves',
-              name: 'manager_leaves',
-              component: () => import('@/src/pages/manager/approvers_menu/Leaves.vue'),
+              path: 'manager/approvers-menu/applications-request',
+              name: 'manager_apprequests',
+              component: () => import('@/src/pages/manager/approvers_menu/ApplicationRequest.vue'),
             },
             {
               path: 'manager/approvers-menu/appcancellation',

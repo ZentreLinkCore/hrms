@@ -124,19 +124,61 @@ class AppLeave extends Model
             ->leftJoin('shift', 'app_leave.idshift', '=', 'shift.id')
             ->leftJoin('leaves', 'app_leave.idleave', '=', 'leaves.id')
             ->leftJoin('accounts', 'app_leave.idacct', '=', 'accounts.id')
+            ->join(DB::raw("
+                JSON_TABLE(
+                    app_leave.approvers,
+                    '$[*]' COLUMNS (
+                        approver INT PATH '$.approver',
+                        status INT PATH '$.status',
+                        sub_approver JSON PATH '$.sub_approver'
+                    )
+                ) as approver_data
+            "), function ($join) {
+                $join->on(DB::raw('1'), '=', DB::raw('1'));
+            })
             ->where('app_leave.status', 0)
             ->where(function ($query) use ($userId) {
-                $query->whereRaw("
-                    JSON_CONTAINS(JSON_EXTRACT(app_leave.approvers, '$[*].approver'), CAST(? AS JSON))
-                ", [$userId])
-                ->orWhereRaw("
-                    JSON_SEARCH(JSON_EXTRACT(app_leave.approvers, '$[*].sub_approver'), 'one', CAST(? AS CHAR)) IS NOT NULL
-                ", [$userId]);
+                $query->where(function ($q) use ($userId) {
+                    $q->where('approver_data.approver', $userId)
+                    ->where('approver_data.status', 0);
+                })->orWhere(function ($q) use ($userId) {
+                    $q->where('approver_data.status', 0)
+                    ->whereRaw("JSON_CONTAINS(approver_data.sub_approver, '$userId', '$')");
+                });
             })->get();
             
             if($pendingLeaves->isNotEmpty() && $pendingLeaves) {
-                $pendingLeaves = $pendingLeaves->map(function ($item) {                    
+                $pendingLeaves = $pendingLeaves->map(function ($item) use ($userId) {  
+                    $item->idacct = $userId;                  
                     $item->approvers = json_decode($item->approvers);
+                    
+                    $firstPendingOrder = null;
+                    $item->pending = 0;
+                    $item->count = 0;
+
+                    foreach ($item->approvers as $approver) {
+                        if ($approver->status === 0) {
+                            $item->count++;
+                            if ($firstPendingOrder === null) {
+                                $firstPendingOrder = $approver->order;
+                            }
+                            if ($approver->order === $firstPendingOrder && $approver->approver == $userId) {
+                                $item->pending = 1;
+                            }
+                            if (!empty($approver->sub_approver) && is_array($approver->sub_approver)) {
+                                foreach ($approver->sub_approver as $subApprover) {
+                                    if ($subApprover == $userId) {
+                                        $item->pending = 1;
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    $item->message = $item->pending === 0 && $firstPendingOrder !== null
+                        ? 'Pending Approver ' . $firstPendingOrder
+                        : null;
+                    
                     $formattedDate = \Carbon\Carbon::parse($item->date)->format('M d, Y');
                     $item->content = 
                     '<li class="d-flex align-items-center">
@@ -144,6 +186,7 @@ class AppLeave extends Model
                     </li>
                     ';
                     $item->type = 'Leave';
+                    $item->alias = 'leave';
                     return $item;
                 });
             }
