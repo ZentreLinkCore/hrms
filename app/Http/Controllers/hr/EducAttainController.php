@@ -10,61 +10,44 @@ use Illuminate\Support\Facades\DB;
 
 class EducAttainController extends Controller
 {
-    public function index(Request $request){
-        $id = $request->input('id');
-        $position = $request->input('position');
-        $unit = $request->input('unit');
+    public function index(Request $request) {
         $sort = $request->input('sort') ?? 'asc';
+        $search = $request->input('search');
+        $entries = $request->input('entries') ?? 10;
 
         $query = DB::table('vw_accounts_details')
-                  ->select('access_type', 'profile', 'empid', 'fullname', 'email', 'pos_id', 'unit_id', 'contact_number', 'gender', 'status')
-                  ->where('id', '!=', 1)
-                  ->orderBy('vw_accounts_details.fullname', $sort);
+                ->leftJoin('educational', 'vw_accounts_details.id', '=', 'educational.idacct')
+                ->select('vw_accounts_details.id', 'vw_accounts_details.empid', 'vw_accounts_details.fullname', 'vw_accounts_details.status', 'vw_accounts_details.profile')
+                ->where('vw_accounts_details.id', '!=', 1)
+                ->where('educational.id', '!=', null)
+                ->groupBy('vw_accounts_details.id')
+                ->orderBy('vw_accounts_details.fullname', $sort);
 
-        if (isset($id)) {
-            $query->where('id', $id);
-        }
-        if (isset($position)) {
-            $query->where('pos_id', $position);
-        }
-        if (isset($unit)) {
-            $query->where('unit_id', $unit);
-        }
-        if(!is_null($sort)){
-            $query->orderBy('lname', $sort);
+        if(!$search) {
+            $query->where('vw_accounts_details.status', 1);
         }
 
-        $employees = $query->paginate(9);
-        
-        $filter['employees'] = GlobalController::getFilterEmployees();
-        $filter['positions'] = GlobalController::getFilterPosition();
-        $filter['units'] = GlobalController::getFilterUnits();
+        if($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('vw_accounts_details.empid', 'like', "%{$search}%")
+                ->orWhere('vw_accounts_details.fullname', 'like', "%{$search}%")
+                ->orWhere('educational.from', 'like', "%{$search}%")
+                ->orWhere('educational.to', 'like', "%{$search}%")
+                ->orWhere('educational.lvl', 'like', "%{$search}%")
+                ->orWhere('educational.school', 'like', "%{$search}%");
+            });
+        }
 
-        foreach ($employees as $employee) {
-            if (isset($employee->pos_id)) {
-                $values = array_column($filter['positions'], 'id');
-                $index = array_search($employee->pos_id, $values);
-                $employee->position = $filter['positions'][$index]['text'];
-            }
-            if (isset($employee->unit_id)) {
-                $values = array_column($filter['units'], 'id');
-                $index = array_search($employee->unit_id, $values);
-                $employee->bunit = $filter['units'][$index]['text'];
-            }
+        $educattain = $query->paginate($entries);
 
-            if ($employee->status === 1) {
-                $employee->status_str = 'Active';
-            } elseif ($employee->status === 2) {
-                $employee->status_str = 'Inactive';
-            } else {
-                $employee->status_str = 'Resigned';
+        foreach($educattain as $educdata) {
+            if (isset($educdata->id)) {
+                $educdata->education = SchoolBackground::getEducAttain($educdata->id);
             }
         }
-                
+
         return response()->json([
-            'list' => $employees->total(),
-            'employees' => $employees,
-            'filter' => $filter,
-        ], 200);
+            'educattain' => $educattain
+        ]);
     }
 }

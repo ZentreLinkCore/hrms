@@ -44,4 +44,13 @@ class SchoolBackground extends Model
         
         return $education;
     }
+
+    public static function getEducAttain($id) {
+        $educattain = self::where('idacct', $id)
+            ->select('from', 'to', 'lvl', 'school')
+            ->orderBy('from', 'desc')
+            ->get();
+
+        return $educattain;
+    }
 }

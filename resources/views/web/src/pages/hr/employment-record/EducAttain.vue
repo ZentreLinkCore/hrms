@@ -1,247 +1,275 @@
-<style lang="scss">
-@use "/public/assets/scss/hr/employee.scss";
-</style>
-
 <template>
-    <Spinner :isVisible="isLoading" />
     <div class="page-content">
-        <div class="card">
-            <div :class="`card-header ${!isGridViewVisible ? 'bg-body-tertiary' : ''}`">
-                <div class="row align-items-center">
-                    <div class="col">
-                        <h5 class="mb-0" id="followers">Employees List <span class="d-none d-sm-inline-block">({{ totalEmployees }})</span></h5>
+        <Toast />
+        <div class="card shadow-none border mb-3">
+            <div class="bg-holder bg-card d-none d-md-block"></div><!--/.bg-holder-->
+            <div class="card-header z-1">
+                <div class="row flex-between-center gx-0">
+                    <div class="d-flex align-items-center justify-content-between justify-content-lg-end">
+                        <button class="btn btn-falcon-default btn-sm ms-1" type="button" @click="goBack">
+                            <span class="fa fa-arrow-left" data-fa-transform="shrink-3"></span>
+                            <span class="ms-1">Back</span>
+                        </button>
                     </div>
-                    <div class="col">
-                        <div class="d-flex align-items-center justify-content-between justify-content-lg-end">
-                            <button class="btn btn-falcon-default btn-sm me-2" type="button" @click="toggleGridView">
-                                <span :class="isGridViewVisible ? 'mdi mdi-view-grid' : 'mdi mdi-view-list'" data-fa-transform="shrink-3 down-1"></span>
-                            </button>
-                            <button class="btn btn-falcon-default btn-sm" type="button">
-                                <span class="fas fa-search" data-fa-transform="shrink-3"></span>
-                                <span class="d-none d-sm-inline-block d-xl-none d-xxl-inline-block ms-1">Search</span>
-                            </button>
+                    <div class="col-lg-auto d-flex align-items-center"><img class="img-fluid" src="/public/assets/images/illustrations/hr_educ_attain.png" alt="" />
+                        <div class="ms-x1">
+                            <h4 class="mb-0 text-primary fw-bold">Educational <span class="text-info fw-medium">Attainment</span></h4>
+                            <h6 class="mb-1 text-primary">The date an employee officially began their employment with the company.</h6>
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="card-body bg-body-tertiary" v-if="isGridViewVisible">
+        </div>
+        <div class="card fs-10">
+            <div :class="`card-header ${!isGridViewVisible ? 'bg-body-tertiary' : ''}`">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center">
+                        <span class="me-2">Show</span>
+                        <select v-model="entriesPerPage" @change="updateEntries(entriesPerPage)" class="form-select form-select-sm">
+                            <option value="10">10</option>
+                            <option value="20">20</option>
+                            <option value="30">30</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                            <option value="500">500</option>
+                        </select>
+                        <span class="ms-2">Entries</span>
+                    </div>
+                    <div class="d-flex align-items-center justify-content-between justify-content-lg-end">
+                        <button class="btn btn-falcon-default btn-sm ms-4" type="button" @click="toggleGridView">
+                            <span :class="isGridViewVisible ? 'mdi mdi-view-grid' : 'mdi mdi-view-list'" data-fa-transform="shrink-3 down-1"></span>
+                        </button>
+                        <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click="printContent('printTable')">
+                            <span class="fas fa-print" data-fa-transform="shrink-3"></span>
+                            <span class="ms-1">Print</span>
+                        </button>
+                        <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click="exportEducationalAttain">
+                            <span class="fas fa-file-excel" data-fa-transform="shrink-3"></span>
+                            <span class="ms-1">Export</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div v-if="!isGridViewVisible" class="card-header bg-body-tertiary">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <form class="row gx-2">
+                            <div class="col-auto">
+                                <span class="me-2">Sort By:</span>
+                            </div>
+                            <div class="col-auto">
+                                <select class="form-select form-select-sm" v-model="filter.sort" @change="filterEmpEducAttain(filter.sort, 'sort')">
+                                    <option value="">Relevance</option>
+                                    <option value="ASC">Names (A-Z)</option>
+                                    <option value="DESC">Names (Z-A)</option>
+                                </select>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="d-flex align-items-center justify-content-between justify-content-lg-end">
+                        <form @submit.prevent="filterEmpEducAttain(filter.search, 'search')" class="d-flex align-items-center justify-content-between justify-content-lg-end">
+                            <div class="input-group input-search-width">
+                                <input class="form-control form-control-sm shadow-none search" v-model="filter.search" type="search" placeholder="Search..." aria-label="search" />
+                                <button type="submit" class="btn btn-sm btn-outline-secondary border-300 hover-border-secondary">
+                                    <span class="fa fa-search fs-10"></span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-body bg-body-tertiary" v-if="!isGridViewVisible">
                 <div class="row">
-                    <div class="col-lg-4 col-xl-4 mb-3" v-for="emp in data.data" :key="emp.id"> 
-                        <div class="bg-body-card border rounded-1 h-100 p-3">
+                    <div class="col-lg-4 col-xl-4 mb-3" v-for="emp in educattain.data" :key="emp.id"> 
+                        <div class="bg-body-card border rounded-2 h-100 p-3">
                             <div class="text-center">
                                 <div class="avatar avatar-4xl text-center">                                                
                                     <img class="img-thumbnail img-fluid rounded-circle mb-3 shadow-sm" :src="emp.profile ? `/assets/images/profile/${emp.profile}` : '/assets/images/profile/default.webp'" alt="Profile" />
                                 </div>
                             </div>
                             <div class="text-center mt-2">
-                                <h5 class="mb-1 text-800 fs-9">{{ emp.empid }}</h5> 
-                                <h5 class="mb-1 text-800 fs-9">{{ emp.fullname }}</h5>  
-                                <h5 class="mb-0 fs-10">{{ emp.bunit }}</h5>
+                                <h5 class="mb-1 text-800 fs-9">{{ emp.empid }}</h5>
+                                <h5 class="mb-1 text-800 fs-9">{{ emp.fullname }}</h5>
                             </div>
-                            <div class="text-center mt-1">
-                                <span class="badge rounded-pill border"
-                                    :class="{
-                                    'text-success border-success': emp.status_str === 'Active',
-                                    'text-warning border-warning': emp.status_str === 'Inactive',
-                                    'text-danger border-danger': emp.status_str === 'Resigned'
-                                    }">
-                                    {{ emp.status_str }}
-                                </span>
-                            </div>
-                            <div class="mt-3 mt-md-4 mt-lg-3 order-md-1 order-lg-0">
-                                <router-link class="btn btn-primary btn-md w-100" type="button">
-                                    View Details
-                                </router-link>
+                            <div class="text-center mt-2" style="padding: 30px;">
+                                <table :class="['table widget-26', type]">
+                                    <tbody>
+                                        <tr>
+                                            <td style="padding: 3px; font-weight: 900; text-align: center;">LEVEL</td>
+                                            <td style="padding: 3px; font-weight: 900; text-align: center;">SCHOOL</td>
+                                            <td style="padding: 3px; font-weight: 900; text-align: center;">FROM</td>
+                                            <td style="padding: 3px; font-weight: 900; text-align: center;">TO</td>
+                                        </tr>
+                                        <tr v-for="at in emp.education" :key="at.school">
+                                            <td style="padding: 3px; text-align: left;">{{ at.lvl }}</td>
+                                            <td style="padding: 3px; text-align: left;">{{ at.school }}</td>
+                                            <td style="padding: 3px; text-align: center;">{{ at.from }}</td>
+                                            <td style="padding: 3px; text-align: center;">{{ at.to }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
                             </div>
                         </div>
                     </div>
                 </div>
-                <Pagination :data="{ from: data.from, to: data.to, total: data.total }"
-                :currentPage="data.current_page || 1" :totalPages="data.last_page || 1" :limit="3"
+                <Pagination :data="{ from: educattain.from, to: educattain.to, total: educattain.total }"
+                :currentPage="educattain.current_page || 1" :totalPages="educattain.last_page || 1" :limit="3"
                 :isLoading="isLoading" @page-changed="changePage" />
             </div>
             <div v-else class="card-body">
-                <div class="row flex-between-center mb-2">
-                    <div class="col-sm-auto mb-2 mb-sm-0">
-                        <h6 class="mb-0">Showing <b>{{ data.from }}-{{ data.to }}</b> of <b>{{ data.total }}</b> result</h6>
-                    </div>
-                    <div class="col-sm-auto">
-                        <div class="row gx-2 align-items-center">
-                            <div class="col-auto">
-                                <form class="row gx-2">
-                                    <div class="col-auto">
-                                        <small>Sort by: </small>
-                                    </div>
-                                    <div class="col-auto">
-                                        <select class="form-select form-select-sm" v-model="filter.sort" @change="handleSearch">
-                                            <option value="">Relevance</option>
-                                            <option value="ASC">Names (A-Z)</option>
-                                            <option value="DESC">Names (Z-A)</option>
-                                        </select>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="table-responsive mb-3">
-                    <table class="table widget-26 mb-0 fs-10">
-                        <thead class="bg-body-tertiary">
-                            <tr>
-                                <th class="text-center text-800">#</th>
-                                <th class="text-800">Fullname</th>
-                                <th class="text-800">Attainment</th>
-                                <th class="text-800">School</th>
-                                <th class="text-800">Course</th>
-                                <th class="text-800">From</th>
-                                <th class="text-800">To</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr v-for="emp in data.data" :key="emp.id">
-                                <td class="text-center align-middle">
-                                    <div class="avatar avatar-xl">                                                
-                                        <img class="rounded-circle" :src="emp.profile ? `/assets/images/profile/${emp.profile}` : '/assets/images/profile/default.webp'" alt="Profile" />
-                                    </div>
-                                </td>
-                                <td>
-                                    <div class="widget-26-job-title text-900">
-                                        <router-link  :to="{ path: 'employees/details', query: { empid: emp.empid } }">{{ emp.empid }}
-                                            <p class="m-0">
-                                                {{ emp.fullname }}
-                                            </p>
-                                        </router-link>
-                                    </div>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-                <div class="d-flex justify-content-center">
-                    <center-pagination 
-                        :data="{ from: data.from, to: data.to, total: data.total }"
-                        :currentPage="data.current_page || 1" 
-                        :totalPages="data.last_page || 1" 
-                        :limit="3"
-                        @page-changed="changePage">
-                    </center-pagination>
-                </div>
+                <table-component
+                    :title="'Hire Date'"
+                    :type="'table-bordered'"
+                    :header="{ column: ['EmpID', 'Employee Name', 'Attainment', 'School', 'From', 'To'
+                            ] }"
+                    :body="
+                    {
+                        addClass: { button:'text-center' },
+                        column:
+                        [
+                            'empid', 'fullname',
+                            {
+                                type: 'custom',
+                                custom: function(row) {
+                                    return row.education[0];
+                                }
+                            }
+                        ]
+                    }"
+                    :data="educattain"
+                    :highlight="filterEducAttain.search"
+                    :forms="{'sort': true, 'search': true}"
+                    @page_changed="(page) => changePage(page)"
+                    @search="(filter, type) => filterEmpEducAttain(filter, type)">
+                </table-component>
             </div>
         </div>
-        <div class="modal fade" id="searchFilter" tabindex="-1" aria-labelledby="searchFilterLabel">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title">Search : Employees</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
-                    </div>
-                    <div class="modal-body">
-                        <div class="row">
-                            <div class="col-md-12 mb-3">
-                                <div class="form-group">
-                                    <CSelect :options="filterEmployees" v-model="filter.employee"
-                                        :placeholder="'Select Employees'" />
-                                </div>
+
+        <!-- For Print / Export / PDF -->
+        <div id="printTable" class="print-only">
+            <div style="font-family: Verdana, Geneva, Tahoma, sans-serif; border-bottom: 2px solid black;">
+                <p style="text-align: center; font-size: 20px; text-decoration: underline; font-weight: 600;">
+                    Start Up Builder Software Solutions Inc.
+                    <span style="font-size: 11px; font-weight: bold; text-align: left; text-decoration: none;"></span><br>
+                </p>
+                <p style="text-align: center; font-size: 16px;  margin-top: -21px;">
+                    Mandaue City Cebu
+                </p><br>
+                <p style="font-weight: 600; font-size: 16px;">
+                    Educational Attainment Report
+                </p>
+            </div><br>
+            <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
+                <thead>
+                    <tr>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 50px;">EmpID</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Employee Name</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 1500px;" colspan="5">Educational Background</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="ea in educattain.data" :key="ea.id">
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ ea.empid }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ ea.fullname }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">
+                            <div>
+                                <table style="width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11px;">
+                                    <tbody>
+                                        <tr>
+                                            <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">Level</td>
+                                            <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">School</td>
+                                            <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">From</td>
+                                            <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">To</td>
+                                        </tr>
+                                        <tr v-for="at in ea.education" :key="at.school">
+                                            <td style="padding: 3px; text-align: left;">{{ at.lvl }}</td>
+                                            <td style="padding: 3px; text-align: left;">{{ at.school }}</td>
+                                            <td style="padding: 3px; text-align: center;">{{ at.from }}</td>
+                                            <td style="padding: 3px; text-align: center;">{{ at.to }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
                             </div>
-                            <div class="col-md-6 mb-3">
-                                <div class="form-group">
-                                    <CSelect :options="filterPosition" v-model="filter.position"
-                                        :placeholder="'Select Position'" />
-                                </div>
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <div class="form-group">
-                                    <CSelect :options="filterUnits" v-model="filter.units"
-                                        :placeholder="'Select Classification'" />
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-danger btn-icon-text" @click.prevent="handleReset">
-                            <i class="icon-lg mdi mdi-cached"></i>
-                            Reset
-                        </button>
-                        <button type="button" class="btn btn-success btn-icon-text" @click.prevent="handleSearch">
-                            <i class="icon-lg mdi mdi-magnify"></i>
-                            Search
-                        </button>
-                    </div>
-                </div>
-            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
         </div>
     </div>
 </template>
 
 <script setup>
-import { onMounted, ref } from "vue";
-import CenterPagination from "@/src/components/custom/CenterPaginationComponent.vue";
+import { onMounted, ref, inject, getCurrentInstance } from "vue";
+import { useRouter } from "vue-router";
 
-const data = ref([]);
+const router = useRouter();
+
 const isLoading = ref(false);
-const filter = ref({
-    sort: "",
+const educattain = ref({data:[]});
+const options = ref({
+    units : []
 });
-const filterEmployees = ref([]);
-const filterPosition = ref([]);
-const filterUnits = ref([]);
-const totalEmployees = ref(0);
-const isGridViewVisible = ref(true);
 
-async function fetchEmployees(params = {}) {
+const filter = ref({
+    entries: 10,
+    sort: "",
+    search: "",
+})
+
+const goBack = () => {
+    router.back();
+};
+
+const printContent = inject('printContent');
+
+const { proxy } = getCurrentInstance();
+const exportEducationalAttain = () => proxy.$exportTable("printTable", "Employee Educational Attainment.xlsx", "educ_attain");
+
+async function getEducAttain(params = {}) {
     isLoading.value = true;
+    
     await axios.get("api/hr/educAttainment", { params }).then((res) => {
-        data.value = res.data.employees;
-        filterEmployees.value = res.data.filter.employees;
-        filterPosition.value = res.data.filter.positions;
-        filterUnits.value = res.data.filter.units;
-        totalEmployees.value = res.data.list;
-
-        $("#searchFilter").modal("hide");
+        educattain.value = res.data.educattain;
+        console.log(educattain.value);
+        options.value = res.data.filter;
         isLoading.value = false;
     })
 }
+
+const entriesPerPage = ref('10');
+const filterEducAttain = ref({});
+
+async function updateEntries(entries) {
+    let filterValue = filterEducAttain.value;
+    const urlData = { entries , ...filterValue };
+    await getEducAttain(urlData);
+}
+
+async function changePage(page) {
+    let filterValue = filterEducAttain.value;
+    await getEducAttain({ page, entries : entriesPerPage.value, ...filterValue });
+}
+
+const filterEmpEducAttain = async (filter, type) => {
+    
+    filterEducAttain.value[type] = filter;
+    const params = {};
+    params[type] = filterEducAttain.value[type];
+    
+    await getEducAttain(params);
+}
+
+const isGridViewVisible = ref(true);
 
 function toggleGridView() {
     isGridViewVisible.value = !isGridViewVisible.value;
     localStorage.setItem('isGridView', isGridViewVisible.value);
 }
 
-function getStatusClass(status) {
-    switch (status) {
-        case 'active':
-            return 'bg-success';
-        case 'inactive':
-            return 'bg-secondary';
-        case 'resign':
-            return 'bg-danger';
-        default:
-            return '';
-    }
-}
-
-async function handleSearch() {
-    const urlData = {
-        id: filter.value.employee,
-        position: filter.value.position,
-        unit: filter.value.units,
-        sort: filter.value.sort
-    };
-
-    await fetchEmployees(urlData);
-}
-
-async function handleReset() {
-    await fetchEmployees();
-}
-
-async function changePage(page) {
-    if (isLoading.value) return;
-    await fetchEmployees({ page });
-}
-
 onMounted(async () => {
-    fetchEmployees();
+    getEducAttain();
+
     const isGridView = localStorage.getItem('isGridView');
     if (isGridView) {
         isGridViewVisible.value = isGridView === 'true';
