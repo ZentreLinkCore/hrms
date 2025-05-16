@@ -81,7 +81,14 @@ class AppAdjustment extends Model
         return $app_adjustment_details;
     }
     
-    public static function pendingApproval() {
+    public static function pendingApproval($cutoff_period) {
+        if (empty($cutoff_period)) {
+            return [
+                'message' => 'No cutoff period provided.',
+                'data' => []
+            ];
+        }
+        
         $userId = Auth::id();
         
         $pendingAdjustment = self::select([
@@ -115,6 +122,7 @@ class AppAdjustment extends Model
                 $join->on(DB::raw('1'), '=', DB::raw('1'));
             })
             ->where('app_adjustment.status', 0)
+            ->whereBetween('app_adjustment.date', [$cutoff_period['period_start'], $cutoff_period['period_end']])
             ->where(function ($query) use ($userId) {
                 $query->where(function ($q) use ($userId) {
                     $q->where('approver_data.approver', $userId)

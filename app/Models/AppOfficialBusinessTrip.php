@@ -87,7 +87,13 @@ class AppOfficialBusinessTrip extends Model
         return $obt_details;
     }
     
-    public static function pendingApproval() {
+    public static function pendingApproval($cutoff_period) {
+        if (empty($cutoff_period)) {
+            return [
+                'message' => 'No cutoff period provided.',
+                'data' => []
+            ];
+        }
         $userId = Auth::id();
         
         $pendingOBT = self::select([
@@ -122,6 +128,7 @@ class AppOfficialBusinessTrip extends Model
                 $join->on(DB::raw('1'), '=', DB::raw('1'));
             })
             ->where('app_obt.status', 0)
+            ->whereBetween('app_obt.date', [$cutoff_period['period_start'], $cutoff_period['period_end']])
             ->where(function ($query) use ($userId) {
                 $query->where(function ($q) use ($userId) {
                     $q->where('approver_data.approver', $userId)

@@ -2,30 +2,57 @@
 
 namespace App\Http\Controllers\manager;
 
+use App\Models\AppLeave;
+use App\Models\PayPeriod;
+use App\Models\AppOvertime;
 use Illuminate\Http\Request;
+use App\Models\AppAdjustment;
 use App\Models\AppChangeShift;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
-use App\Models\AppAdjustment;
-use App\Models\AppLeave;
-use App\Models\AppOfficialBusinessTrip;
-use App\Models\AppOvertime;
 use Illuminate\Support\Facades\Auth;
+use App\Models\AppOfficialBusinessTrip;
+
+use function PHPSTORM_META\map;
 
 class ApprovalRequestController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $shifts = AppChangeShift::pendingApproval();
-        $adjustments = AppAdjustment::pendingApproval();
-        $overtime = AppOvertime::pendingApproval();
-        $obt = AppOfficialBusinessTrip::pendingApproval();
-        $leaves = AppLeave::pendingApproval();
+        $req = $request->all();
+        $cutoff_period = PayPeriod::current_payperiod($req);
+        
+        $period = array(
+            'id' => $cutoff_period->id,
+            'period_start' => $cutoff_period->period_start,
+            'period_end' => $cutoff_period->period_end,
+        );
+        
+        if (!empty($req['period'])) {
+            if (isset($req['period'][0])) {
+                $period['period_start'] = \Carbon\Carbon::parse($req['period'][0])->addDay()->toDateString();
+            }
+            if (isset($req['period'][1])) {
+                $period['period_end'] = \Carbon\Carbon::parse($req['period'][1])->addDay()->toDateString();
+            }
+        }
+        
+        $shifts = AppChangeShift::pendingApproval($period);
+        $adjustments = AppAdjustment::pendingApproval($period);
+        $overtime = AppOvertime::pendingApproval($period);
+        $obt = AppOfficialBusinessTrip::pendingApproval($period);
+        $leaves = AppLeave::pendingApproval($period);
 
         // Merge all three collections
         $merged = collect([$shifts, $adjustments, $overtime, $obt, $leaves])->flatten(1);
 
-        return response()->json($merged, 200);
+        if (!empty($req['filter']) && $req['filter'] !== 'all') {
+            $merged = $merged->where('alias', $req['filter'])->values();
+        }
+        return response()->json([
+            'data' => $merged,
+            'period' => $period,
+        ], 200);
     }
     
     public function store(Request $request){

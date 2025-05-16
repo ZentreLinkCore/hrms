@@ -88,7 +88,15 @@ class AppChangeShift extends Model
         return $shift_details;
     }
     
-    public static function pendingApproval() {
+    public static function pendingApproval($cutoff_period) {
+        if (empty($cutoff_period)) {
+            return [
+                'message' => 'No cutoff period provided.',
+                'data' => []
+            ];
+        }
+        
+        // Get the authenticated user's ID
         $userId = Auth::id();
         
         $pendingShift = self::select([
@@ -102,12 +110,14 @@ class AppChangeShift extends Model
             'app_shift.remarks',
             'app_shift.file',
             'app_shift.idpayperiod',
+            'payroll_period.status as pay_period_status',
             'app_shift.approvers',
             'app_shift.status',
         ])
         ->leftJoin('shift as old_shift', 'app_shift.oldshiftid', '=', 'old_shift.id')
         ->leftJoin('shift as new_shift', 'app_shift.newshiftid', '=', 'new_shift.id')
         ->leftJoin('accounts', 'app_shift.idacct', '=', 'accounts.id')
+        ->leftJoin('payroll_period', 'app_shift.idpayperiod', '=', 'payroll_period.id')
         ->join(DB::raw("
             JSON_TABLE(
                 app_shift.approvers,
@@ -121,6 +131,7 @@ class AppChangeShift extends Model
             $join->on(DB::raw('1'), '=', DB::raw('1'));
         })
         ->where('app_shift.status', 0)
+        ->whereBetween('app_shift.date', [$cutoff_period['period_start'], $cutoff_period['period_end']])
         ->where(function ($query) use ($userId) {
             $query->where(function ($q) use ($userId) {
                 $q->where('approver_data.approver', $userId)

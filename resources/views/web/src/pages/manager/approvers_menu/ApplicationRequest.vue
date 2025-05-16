@@ -23,57 +23,116 @@
             <div class="card-header">
                 <div class="row align-items-center">
                     <div class="col d-flex align-items-center">
+                        <!-- Bulk Select Checkbox -->
                         <div class="form-check mb-0 d-none d-sm-block">
-                            <input class="form-check-input checkbox-bulk-select" type="checkbox" v-model="selectAll" @change="toggleAll" />
+                            <input
+                                class="form-check-input checkbox-bulk-select"
+                                type="checkbox"
+                                v-model="selectAll"
+                                @change="toggleAll"
+                            />
                         </div>
-                        <button class="btn btn-falcon-default btn-sm ms-sm-1" type="button"onclick="location.reload()">
+                        <!-- Filter Dropdown -->
+                        <div class="dropdown font-sans-serif">
+                            <button
+                                class="btn btn-falcon-default text-600 btn-sm dropdown-toggle dropdown-caret-none ms-2"
+                                type="button"
+                                id="email-filter"
+                                data-bs-toggle="dropdown"
+                                aria-haspopup="true"
+                                aria-expanded="false"
+                            >
+                                <span class="fas fa-sliders-h"></span>
+                            </button>
+                            <div class="dropdown-menu border py-0" aria-labelledby="email-filter">
+                                <div class="bg-body-quaternary py-2">
+                                    <a class="dropdown-item d-flex justify-content-between" href="#!" @click.prevent="setFilter('all')">
+                                        All
+                                        <span v-if="filter == 'all'" class="fas fa-check ms-3" data-fa-transform="down-4 shrink-4"></span>
+                                    </a>
+                                    <a class="dropdown-item d-flex justify-content-between" href="#!" @click.prevent="setFilter('cs')">
+                                        Change Shift
+                                        <span v-if="filter == 'cs'" class="fas fa-check ms-3" data-fa-transform="down-4 shrink-4"></span>
+                                    </a>
+                                    <a class="dropdown-item d-flex justify-content-between" href="#!" @click.prevent="setFilter('aa')">
+                                        Attendance Adjustment
+                                        <span v-if="filter == 'aa'" class="fas fa-check ms-3" data-fa-transform="down-4 shrink-4"></span>
+                                    </a>
+                                    <a class="dropdown-item d-flex justify-content-between" href="#!" @click.prevent="setFilter('ot')">
+                                        Overtime
+                                        <span v-if="filter == 'ot'" class="fas fa-check ms-3" data-fa-transform="down-4 shrink-4"></span>
+                                    </a>
+                                    <a class="dropdown-item d-flex justify-content-between" href="#!" @click.prevent="setFilter('obt')">
+                                        Official Business Trip
+                                        <span v-if="filter == 'obt'" class="fas fa-check ms-3" data-fa-transform="down-4 shrink-4"></span>
+                                    </a>
+                                    <a class="dropdown-item d-flex justify-content-between" href="#!" @click.prevent="setFilter('leave')">
+                                        Leaves
+                                        <span v-if="filter == 'leave'" class="fas fa-check ms-3" data-fa-transform="down-4 shrink-4"></span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Date Picker -->
+                        <div class="mx-2">
+                            <button class="btn btn-falcon-default btn-sm ms-sm-1 me-2" type="button" 
+                                @click="getApprovalRequest({ prev: 'prev', id: pendingApprovals.period.id, filter: filter })" 
+                                :disabled="change_period_flg">
+                                <span class="fas fa-chevron-left"></span>
+                            </button>
+                            <v-date-picker
+                                style="width: 15rem;"
+                                class="me-2"
+                                v-model:value="selectedCutoffPeriod"
+                                type="date"
+                                range
+                                placeholder="Select date range"
+                                inputClass="form-control inline-bottom"
+                                @change="getApprovalRequest({ period: selectedCutoffPeriod.map(date => date.toISOString().split('T')[0]), filter: filter })"
+                            ></v-date-picker>
+                            <button class="btn btn-falcon-default btn-sm ms-sm-1" type="button" 
+                                @click="getApprovalRequest({ next: 'next', id: pendingApprovals.period.id, filter: filter })"
+                                :disabled="change_period_flg">
+                                <span class="fas fa-chevron-right"></span>
+                            </button>
+                        </div>
+                        
+                        <!-- Reload Button -->
+                        <button class="btn btn-falcon-default btn-sm ms-sm-1" type="button" @click="change_period_flg = false; filter = 'all'; getApprovalRequest()">
                             <span class="fas fa-redo"></span>
                         </button>
-                        <div class="dropdown font-sans-serif"><button
-                                class="btn btn-falcon-default text-600 btn-sm dropdown-toggle dropdown-caret-none ms-2"
-                                type="button" id="email-filter" data-bs-toggle="dropdown" aria-haspopup="true"
-                                aria-expanded="false"><span class="fas fa-sliders-h"></span></button>
-                            <div class="dropdown-menu border py-0" aria-labelledby="email-filter">
-                                <div class="bg-body-quaternary py-2"><a
-                                        class="dropdown-item d-flex justify-content-between" href="#!">All<span
-                                            class="fas fa-check" data-fa-transform="down-4 shrink-4"></span></a><a
-                                        class="dropdown-item" href="#!">Unread</a><a class="dropdown-item" href="#!">To
-                                        me</a><a class="dropdown-item" href="#!">Flagged</a><a class="dropdown-item"
-                                        href="#!">Mentions</a><a class="dropdown-item" href="#!">Attachments</a></div>
-                            </div>
-                        </div>
-                        <div class="border-start ms-3 ps-3 d-none" id="emails-actions">
-                            <div class="btn-group btn-group-sm"><button class="btn btn-falcon-default" type="button"
-                                    data-bs-toggle="tooltip" data-bs-placement="top" title="Archive"><span
-                                        class="fas fa-archive"></span></button><button class="btn btn-falcon-default"
-                                    type="button" data-bs-toggle="tooltip" data-bs-placement="top" title="Delete"><span
-                                        class="fas fa-trash-alt"></span></button><button class="btn btn-falcon-default"
-                                    type="button" data-bs-toggle="tooltip" data-bs-placement="top"
-                                    title="Mark as unread"><span class="fas fa-envelope"></span></button><button
-                                    class="btn btn-falcon-default" type="button" data-bs-toggle="tooltip"
-                                    data-bs-placement="top" title="Snooze"><span class="fas fa-clock"></span></button>
-                            </div>
-                        </div>
                     </div>
-                    <div class="col-auto"><a class="btn btn-falcon-primary btn-sm" href="compose.html"><span
-                                class="fas fa-plus me-1" data-fa-transform="shrink-3"></span>Compose</a></div>
+                    <div v-if="selectAll" class="col-auto">
+                        <button class="btn btn-success btn-sm me-2" @click.prevent="approveRequest(pendingApprovals, 1)">
+                            Approve
+                        </button>
+                        <button class="btn btn-danger btn-sm">
+                            Dissapprove
+                        </button>
+                    </div>
                 </div>
             </div>
             <div class="card-body fs-10 border-top border-200 p-0">
                 <h5 class="fs-9 px-3 pt-3 pb-2 mb-0 border-bottom border-200">Pending Request</h5>
-                <div v-if="pendingApprovals.length === 0" class="d-flex flex-column align-items-center justify-content-center py-5 text-muted">
+                <div v-if="pendingApprovals && pendingApprovals.data && pendingApprovals.data.length === 0"  class="d-flex flex-column align-items-center justify-content-center py-5 text-muted">
                     <img src="/public/assets/images/illustrations/empty.png" alt="No Data" style="width: 120px; opacity: 0.7;" class="mb-3" />
                     <h5 class="mb-1">No Pending Approvals</h5>
                     <p class="mb-0">There are currently no Application requests awaiting your approval.</p>
                 </div>
                 <div v-else>
-                    <div v-for="(item, index) in pendingApprovals" :key="index" class="row border-bottom border-200 hover-actions-trigger hover-shadow py-2 px-3 mx-0 bg-white dark__bg-dark"
+                    <div v-for="(item, index) in pendingApprovals.data" :key="index" class="row border-bottom border-200 hover-actions-trigger hover-shadow py-2 px-3 mx-0 bg-white dark__bg-dark"
                         data-href="email-detail.html">
                         <div class="col-auto d-none d-sm-block">
                             <div class="d-flex bg-white dark__bg-dark">
                                 <div class="form-check mb-0 fs-9">
-                                    <input v-if="item.pending === 1" class="form-check-input" type="checkbox" id="checkbox-2" v-model="item.selected" @change="checkIfAllSelected" />
-                                    <input v-else class="form-check-input" type="checkbox" id="checkbox-2" disabled />
+                                    <template v-if="item.pay_period_status === 1">
+                                        <span class="fas fa-lock text-muted" title="Locked"></span>
+                                    </template>
+                                    <template v-else>
+                                        <input v-if="item.pending === 1" class="form-check-input" type="checkbox" id="checkbox-2" v-model="item.selected" @change="checkIfAllSelected" />
+                                        <input v-else class="form-check-input" type="checkbox" id="checkbox-2" disabled />
+                                    </template>
                                 </div>
                             </div>
                         </div>
@@ -109,12 +168,17 @@
                             <span class="text-muted small">{{ formatDate(item.date) }}</span>
                         </div>
                         <div class="border-bottom mt-2 mb-2"></div>
-                        <div class="d-flex justify-content-end" v-if="item.pending === 1">
-                            <button class="btn btn-success btn-sm m-1" @click.prevent="approveRequest(item, 1)">Approve</button>
-                            <button class="btn btn-danger btn-sm m-1" @click.prevent="approveRequest(item, 2)">Disapprove</button>
+                        <div v-if="item.pay_period_status === 1" class="d-flex justify-content-end">
+                            <button class="btn btn-secondary disabled btn-sm m-1">Locked</button>
                         </div>
-                        <div class="d-flex justify-content-end" v-else>
-                            <button class="btn btn-secondary disabled btn-sm m-1">{{ item.message }}</button>
+                        <div v-else>
+                            <div class="d-flex justify-content-end" v-if="item.pending === 1">
+                                <button class="btn btn-success btn-sm m-1" @click.prevent="approveRequest(item, 1)">Approve</button>
+                                <button class="btn btn-danger btn-sm m-1" @click.prevent="approveRequest(item, 2)">Disapprove</button>
+                            </div>
+                            <div class="d-flex justify-content-end" v-else>
+                                <button class="btn btn-secondary disabled btn-sm m-1">{{ item.message }}</button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -148,22 +212,54 @@ import { useToast } from "primevue/usetoast";
 const toast = useToast();
 
 const pendingApprovals = ref([]);
+const filter = ref('all');
 const selectAll = ref(false);
+
 const toggleAll = () => {
-    pendingApprovals.value.forEach(item => {
+    pendingApprovals.value.data.forEach(item => {
         item.selected = selectAll.value;
     });
 };
 
 const checkIfAllSelected = () => {
-  selectAll.value = pendingApprovals.value.every(item => item.selected);
+  selectAll.value = pendingApprovals.value.data.every(item => item.selected);
 };
 
+const selectedCutoffPeriod = ref([]);
+const change_period_flg = ref(false);
+
 async function getApprovalRequest(params = {}) {
+    if (params.period) {
+        change_period_flg.value = selectedCutoffPeriod.value.length > 0 ? true : false;
+    }
     await axios.get("api/manager/getApprovalRequest", { params }).then((res) => {
         pendingApprovals.value = res.data;
+        
+        const sdate = pendingApprovals.value.period.period_start;
+        const edate = pendingApprovals.value.period.period_end;
+
+        selectedCutoffPeriod.value = [
+            new Date(`${sdate}T00:00:00+08:00`),
+            new Date(`${edate}T00:00:00+08:00`)
+        ];
     })
 }
+
+const setFilter = (newFilter) => { 
+    filter.value = newFilter;
+    change_period_flg.value = false;
+
+    const params = { filter: newFilter };
+    if (selectedCutoffPeriod.value.length === 2) {
+        params.period = selectedCutoffPeriod.value.map(date => date.toISOString().split('T')[0]);
+    }
+
+    if (newFilter === 'all') {
+        getApprovalRequest(params.period ? params : {});
+    } else {
+        getApprovalRequest(params);
+    }
+};
 
 function formatDate(dateStr) {
     if (!dateStr) return '';
@@ -179,20 +275,22 @@ const dissapproveRequest = ref({
 const approveRequest = (data, stat) => {
     
     if(stat == 1){
-        Swal.fire({
-            title: "Are you sure",
-            text: 'You want to Approve this '+ data.type +' Request?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, approve it!',
-            cancelButtonText: 'Cancel',
-        }).then((result) => {
-            if (result.isConfirmed) {
-                saveApprovalRequest(data, stat);
-            }
-        });   
+        console.log("Approving request:", data);
+        
+        // Swal.fire({
+        //     title: "Are you sure",
+        //     text: 'You want to Approve this '+ data.type +' Request?',
+        //     icon: 'warning',
+        //     showCancelButton: true,
+        //     confirmButtonColor: '#3085d6',
+        //     cancelButtonColor: '#d33',
+        //     confirmButtonText: 'Yes, approve it!',
+        //     cancelButtonText: 'Cancel',
+        // }).then((result) => {
+        //     if (result.isConfirmed) {
+        //         saveApprovalRequest(data, stat);
+        //     }
+        // });   
     }
     
     if(stat == 2){
@@ -203,9 +301,7 @@ const approveRequest = (data, stat) => {
     }
 }
 
-const saveApprovalRequest = async (data, stat) => {
-    console.log("Saving Approval Request", data, stat);
-    
+const saveApprovalRequest = async (data, stat) => {    
     data.approvers.map(item => {
         if (item.approver === data.idacct || (Array.isArray(item.sub_approver) && item.sub_approver[0] === data.idacct)) {
             item.status = stat;
