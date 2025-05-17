@@ -130,8 +130,8 @@ const exportHireDate = () => proxy.$exportTable("printTable", "Employee Hire Dat
 async function getHireDate(params = {}) {
     isLoading.value = true;
     
-    await axios.get("api/hr/employeeMasterlist", { params }).then((res) => {
-        hiredate.value = res.data.empmasterlists;
+    await axios.get("api/hr/masterFileReports/hireDate", { params }).then((res) => {
+        hiredate.value = res.data.hiredate;
         isLoading.value = false;
     })
 }

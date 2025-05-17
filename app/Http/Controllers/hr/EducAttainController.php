@@ -17,7 +17,7 @@ class EducAttainController extends Controller
 
         $query = DB::table('vw_accounts_details')
                 ->leftJoin('educational', 'vw_accounts_details.id', '=', 'educational.idacct')
-                ->select('vw_accounts_details.id', 'vw_accounts_details.empid', 'vw_accounts_details.fullname', 'vw_accounts_details.status', 'vw_accounts_details.profile')
+                ->select('vw_accounts_details.id', 'vw_accounts_details.empid', 'vw_accounts_details.fullname', 'vw_accounts_details.status','vw_accounts_details.profile')
                 ->where('vw_accounts_details.id', '!=', 1)
                 ->where('educational.id', '!=', null)
                 ->groupBy('vw_accounts_details.id')

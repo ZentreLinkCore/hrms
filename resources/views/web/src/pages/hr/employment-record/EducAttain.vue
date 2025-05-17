@@ -14,7 +14,7 @@
                     <div class="col-lg-auto d-flex align-items-center"><img class="img-fluid" src="/public/assets/images/illustrations/hr_educ_attain.png" alt="" />
                         <div class="ms-x1">
                             <h4 class="mb-0 text-primary fw-bold">Educational <span class="text-info fw-medium">Attainment</span></h4>
-                            <h6 class="mb-1 text-primary">The date an employee officially began their employment with the company.</h6>
+                            <h6 class="mb-1 text-primary">Summarizes your academic qualifications, including degrees, institutions, <br> and relevant coursework or certifications.</h6>
                         </div>
                     </div>
                 </div>
@@ -89,8 +89,13 @@
                                 </div>
                             </div>
                             <div class="text-center mt-2">
-                                <h5 class="mb-1 text-800 fs-9">{{ emp.empid }}</h5>
-                                <h5 class="mb-1 text-800 fs-9">{{ emp.fullname }}</h5>
+                                <h5 class="mb-1 text-800 fs-9" v-html="highlightMatch(emp.empid)"></h5>
+                                <h5 class="mb-1 text-800 fs-9" v-html="highlightMatch(emp.fullname)"></h5>
+                            </div>
+                            <div class="text-center mt-1">
+                                <span class="badge rounded-pill" :class="getStatusClass(emp.status)">
+                                    {{ getStatusLabel(emp.status) }}
+                                </span>
                             </div>
                             <div class="text-center mt-2" style="padding: 30px;">
                                 <table :class="['table widget-26', type]">
@@ -102,10 +107,10 @@
                                             <td style="padding: 3px; font-weight: 900; text-align: center;">TO</td>
                                         </tr>
                                         <tr v-for="at in emp.education" :key="at.school">
-                                            <td style="padding: 3px; text-align: left;">{{ at.lvl }}</td>
-                                            <td style="padding: 3px; text-align: left;">{{ at.school }}</td>
-                                            <td style="padding: 3px; text-align: center;">{{ at.from }}</td>
-                                            <td style="padding: 3px; text-align: center;">{{ at.to }}</td>
+                                            <td style="padding: 3px; text-align: left;" v-html="highlightMatch(at.lvl)"></td>
+                                            <td style="padding: 3px; text-align: left;" v-html="highlightMatch(at.school)"></td>
+                                            <td style="padding: 3px; text-align: left;" v-html="highlightMatch(at.from)"></td>
+                                            <td style="padding: 3px; text-align: left;" v-html="highlightMatch(at.to)"></td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -132,7 +137,25 @@
                             {
                                 type: 'custom',
                                 custom: function(row) {
-                                    return row.education[0];
+                                    return row.education.map(e => e.lvl).join('<br>');
+                                }
+                            },
+                            {
+                                type: 'custom',
+                                custom: function(row) {
+                                    return row.education.map(e => e.school).join('<br>');
+                                }
+                            },
+                            {
+                                type: 'custom',
+                                custom: function(row) {
+                                    return row.education.map(e => e.from).join('<br>');
+                                }
+                            },
+                            {
+                                type: 'custom',
+                                custom: function(row) {
+                                    return row.education.map(e => e.to).join('<br>');
                                 }
                             }
                         ]
@@ -267,6 +290,26 @@ const isGridViewVisible = ref(true);
 function toggleGridView() {
     isGridViewVisible.value = !isGridViewVisible.value;
     localStorage.setItem('isGridView', isGridViewVisible.value);
+}
+
+function highlightMatch(text) {
+    const search = filter.value.search;
+    if (!search) return text;
+
+    const escapedSearch = search.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
+    const pattern = new RegExp(`(${escapedSearch})`, 'gi');
+    return text.replace(pattern, '<mark>$1</mark>');
+}
+
+function getStatusLabel(status) {
+    if (status === 1) return 'Active';
+    if (status === 3) return 'Resigned';
+    return 'Inactive';
+}
+function getStatusClass(status) {
+    if (status === 1) return 'border border-success text-success';
+    if (status === 3) return 'border border-danger text-danger';
+    return 'border border-secondary text-secondary';
 }
 
 onMounted(async () => {

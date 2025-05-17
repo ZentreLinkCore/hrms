@@ -144,8 +144,8 @@ const exportCompBen = () => proxy.$exportTable("printTable", "Employee Compensat
 async function getCompBen(params = {}) {
     isLoading.value = true;
     
-    await axios.get("api/hr/employeeMasterlist", { params }).then((res) => {
-        compben.value = res.data.empmasterlists;
+    await axios.get("api/hr/masterFileReports/compBenefits", { params }).then((res) => {
+        compben.value = res.data.compben;
         isLoading.value = false;
     })
 }
