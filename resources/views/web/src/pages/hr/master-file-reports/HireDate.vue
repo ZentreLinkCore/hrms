@@ -25,7 +25,7 @@
                 <div class="d-flex align-items-center justify-content-between">
                     <div class="d-flex align-items-center">
                         <span class="me-2">Show</span>
-                        <select v-model="entriesPerPage" @change="updateEntries(entriesPerPage)" class="form-select form-select-sm">
+                        <select v-model="entriesPerPage" @change="filterEmpHireDate(entriesPerPage, 'entries')" class="form-select form-select-sm">
                             <option value="10">10</option>
                             <option value="20">20</option>
                             <option value="30">30</option>
@@ -118,10 +118,6 @@ const router = useRouter();
 
 const isLoading = ref(false);
 const hiredate = ref({data:[]});
-const options = ref({
-    units : []
-});
-
 const goBack = () => {
     router.back();
 };
@@ -136,7 +132,6 @@ async function getHireDate(params = {}) {
     
     await axios.get("api/hr/employeeMasterlist", { params }).then((res) => {
         hiredate.value = res.data.empmasterlists;
-        options.value = res.data.filter;
         isLoading.value = false;
     })
 }
@@ -144,24 +139,15 @@ async function getHireDate(params = {}) {
 const entriesPerPage = ref('10');
 const filterHireDate = ref({});
 
-async function updateEntries(entries) {
-    let filterValue = filterHireDate.value;
-    const urlData = { entries , ...filterValue };
-    await getHireDate(urlData);
-}
-
 async function changePage(page) {
     let filterValue = filterHireDate.value;
-    await getHireDate({ page, entries : entriesPerPage.value, ...filterValue });
+    await getHireDate({ page, ...filterValue });
 }
 
 const filterEmpHireDate = async (filter, type) => {
-    
     filterHireDate.value[type] = filter;
-    const params = {};
-    params[type] = filterHireDate.value[type];
-    
-    await getHireDate(params);
+    let filterValue = filterHireDate.value;
+    await getHireDate({ ...filterValue });
 }
 
 onMounted(async () => {

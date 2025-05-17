@@ -25,7 +25,7 @@
                 <div class="d-flex align-items-center justify-content-between">
                     <div class="d-flex align-items-center">
                         <span class="me-2">Show</span>
-                        <select v-model="entriesPerPage" @change="updateEntries(entriesPerPage)" class="form-select form-select-sm">
+                        <select v-model="entriesPerPage" @change="filterEmpContacts(entriesPerPage, 'entries')" class="form-select form-select-sm">
                             <option value="10">10</option>
                             <option value="20">20</option>
                             <option value="30">30</option>
@@ -122,9 +122,6 @@ const router = useRouter();
 
 const isLoading = ref(false);
 const contact = ref({data:[]});
-const options = ref({
-    units : []
-});
 
 const goBack = () => {
     router.back();
@@ -140,7 +137,6 @@ async function getContacts(params = {}) {
     
     await axios.get("api/hr/employeeMasterlist", { params }).then((res) => {
         contact.value = res.data.empmasterlists;
-        options.value = res.data.filter;
         isLoading.value = false;
     })
 }
@@ -148,24 +144,15 @@ async function getContacts(params = {}) {
 const entriesPerPage = ref('10');
 const filterContacts = ref({});
 
-async function updateEntries(entries) {
-    let filterValue = filterContacts.value;
-    const urlData = { entries , ...filterValue };
-    await getContacts(urlData);
-}
-
 async function changePage(page) {
     let filterValue = filterContacts.value;
-    await getContacts({ page, entries : entriesPerPage.value, ...filterValue });
+    await getContacts({ page, ...filterValue });
 }
 
 const filterEmpContacts = async (filter, type) => {
-    
     filterContacts.value[type] = filter;
-    const params = {};
-    params[type] = filterContacts.value[type];
-    
-    await getContacts(params);
+    let filterValue = filterContacts.value;
+    await getContacts({ ...filterValue });
 }
 
 onMounted(async () => {

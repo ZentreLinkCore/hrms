@@ -25,7 +25,7 @@
                 <div class="d-flex align-items-center justify-content-between">
                     <div class="d-flex align-items-center">
                         <span class="me-2">Show</span>
-                        <select v-model="entriesPerPage" @change="updateEntries(entriesPerPage)" class="form-select form-select-sm">
+                        <select v-model="entriesPerPage" @change="filterEmpCompBen(entriesPerPage, 'entries')" class="form-select form-select-sm">
                             <option value="10">10</option>
                             <option value="20">20</option>
                             <option value="30">30</option>
@@ -131,15 +131,10 @@ const router = useRouter();
 
 const isLoading = ref(false);
 const compben = ref({data:[]});
-const options = ref({
-    units : []
-});
 
 const goBack = () => {
     router.back();
 };
-
-const searchKeyword = ref('');
 
 const printContent = inject('printContent');
 
@@ -151,7 +146,6 @@ async function getCompBen(params = {}) {
     
     await axios.get("api/hr/employeeMasterlist", { params }).then((res) => {
         compben.value = res.data.empmasterlists;
-        options.value = res.data.filter;
         isLoading.value = false;
     })
 }
@@ -159,25 +153,15 @@ async function getCompBen(params = {}) {
 const entriesPerPage = ref('10');
 const filterCompBen = ref({});
 
-async function updateEntries(entries) {
-    let filterValue = filterCompBen.value;
-    const urlData = { entries , ...filterValue };
-    await getCompBen(urlData);
-}
-
 async function changePage(page) {
     let filterValue = filterCompBen.value;
-    await getCompBen({ page, entries : entriesPerPage.value, ...filterValue });
+    await getCompBen({ page, ...filterValue });
 }
 
 const filterEmpCompBen = async (filter, type) => {
-    
     filterCompBen.value[type] = filter;
-    searchKeyword.value = filter;
-    const params = {};
-    params[type] = filterCompBen.value[type];
-    
-    await getCompBen(params);
+    let filterValue = filterCompBen.value;
+    await getCompBen({ ...filterValue });
 }
 
 onMounted(async () => {

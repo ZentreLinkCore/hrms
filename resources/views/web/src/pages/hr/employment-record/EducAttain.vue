@@ -205,6 +205,10 @@ import { useRouter } from "vue-router";
 
 const router = useRouter();
 
+const props = defineProps({
+    type: { type: String, default: null }
+});
+
 const isLoading = ref(false);
 const educattain = ref({data:[]});
 const options = ref({
@@ -248,16 +252,14 @@ async function updateEntries(entries) {
 
 async function changePage(page) {
     let filterValue = filterEducAttain.value;
-    await getEducAttain({ page, entries : entriesPerPage.value, ...filterValue });
+    await getEducAttain({ page, ...filterValue });
 }
 
 const filterEmpEducAttain = async (filter, type) => {
-    
     filterEducAttain.value[type] = filter;
-    const params = {};
-    params[type] = filterEducAttain.value[type];
-    
-    await getEducAttain(params);
+    let filterValue = filterEducAttain.value;
+
+    await getEducAttain({ ...filterValue });
 }
 
 const isGridViewVisible = ref(true);

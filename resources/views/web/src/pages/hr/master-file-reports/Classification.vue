@@ -25,7 +25,7 @@
                 <div class="d-flex align-items-center justify-content-between">
                     <div class="d-flex align-items-center">
                         <span class="me-2">Show</span>
-                        <select v-model="entriesPerPage" @change="updateEntries(entriesPerPage)" class="form-select form-select-sm">
+                        <select v-model="entriesPerPage" @change="filterEmpClassification(entriesPerPage, 'entries')" class="form-select form-select-sm">
                             <option value="10">10</option>
                             <option value="20">20</option>
                             <option value="30">30</option>
@@ -118,15 +118,10 @@ const router = useRouter();
 
 const isLoading = ref(false);
 const bunits = ref({data:[]});
-const options = ref({
-    units : []
-});
 
 const goBack = () => {
     router.back();
 };
-
-const searchKeyword = ref('');
 
 const printContent = inject('printContent');
 
@@ -138,7 +133,6 @@ async function getClassification(params = {}) {
     
     await axios.get("api/hr/employeeMasterlist", { params }).then((res) => {
         bunits.value = res.data.empmasterlists;
-        options.value = res.data.filter;
         isLoading.value = false;
     })
 }
@@ -146,25 +140,15 @@ async function getClassification(params = {}) {
 const entriesPerPage = ref('10');
 const filterClassification = ref({});
 
-async function updateEntries(entries) {
-    let filterValue = filterClassification.value;
-    const urlData = { entries , ...filterValue };
-    await getClassification(urlData);
-}
-
 async function changePage(page) {
     let filterValue = filterClassification.value;
-    await getClassification({ page, entries : entriesPerPage.value, ...filterValue });
+    await getClassification({ page, ...filterValue });
 }
 
 const filterEmpClassification = async (filter, type) => {
-    
     filterClassification.value[type] = filter;
-    searchKeyword.value = filter;
-    const params = {};
-    params[type] = filterClassification.value[type];
-    
-    await getClassification(params);
+    let filterValue = filterClassification.value;
+    await getClassification({ ...filterValue });
 }
 
 onMounted(async () => {

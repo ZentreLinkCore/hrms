@@ -25,7 +25,7 @@
                 <div class="d-flex align-items-center justify-content-between">
                     <div class="d-flex align-items-center">
                         <span class="me-2">Show</span>
-                        <select v-model="entriesPerPage" @change="updateEntries(entriesPerPage)" class="form-select form-select-sm">
+                        <select v-model="entriesPerPage" @change="filterEmpResigned(entriesPerPage, 'entries')" class="form-select form-select-sm">
                             <option value="10">10</option>
                             <option value="20">20</option>
                             <option value="30">30</option>
@@ -121,15 +121,10 @@ const router = useRouter();
 
 const isLoading = ref(false);
 const resigned = ref({data:[]});
-const options = ref({
-    units : []
-});
 
 const goBack = () => {
     router.back();
 };
-
-const searchKeyword = ref('');
 
 const printContent = inject('printContent');
 
@@ -141,7 +136,6 @@ async function getResigned(params = {}) {
     
     await axios.get("api/hr/resignee", { params }).then((res) => {
         resigned.value = res.data.resigned;
-        options.value = res.data.filter;
         isLoading.value = false;
     })
 }
@@ -149,25 +143,15 @@ async function getResigned(params = {}) {
 const entriesPerPage = ref('10');
 const filterResigned = ref({});
 
-async function updateEntries(entries) {
-    let filterValue = filterResigned.value;
-    const urlData = { entries , ...filterValue };
-    await getResigned(urlData);
-}
-
 async function changePage(page) {
     let filterValue = filterResigned.value;
-    await getResigned({ page, entries : entriesPerPage.value, ...filterValue });
+    await getResigned({ page, ...filterValue });
 }
 
 const filterEmpResigned = async (filter, type) => {
-    
     filterResigned.value[type] = filter;
-    searchKeyword.value = filter;
-    const params = {};
-    params[type] = filterResigned.value[type];
-    
-    await getResigned(params);
+    let filterValue = filterResigned.value;
+    await getResigned({ ...filterValue });
 }
 
 onMounted(async () => {

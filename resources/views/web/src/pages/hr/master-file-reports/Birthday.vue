@@ -25,7 +25,7 @@
                 <div class="d-flex align-items-center justify-content-between">
                     <div class="d-flex align-items-center">
                         <span class="me-2">Show</span>
-                        <select v-model="entriesPerPage" @change="updateEntries(entriesPerPage)" class="form-select form-select-sm">
+                        <select v-model="entriesPerPage" @change="filterEmpBirthDate(entriesPerPage, 'entries')" class="form-select form-select-sm">
                             <option value="10">10</option>
                             <option value="20">20</option>
                             <option value="30">30</option>
@@ -144,24 +144,15 @@ async function getBirthDate(params = {}) {
 const entriesPerPage = ref('10');
 const filterBirthdate = ref({});
 
-async function updateEntries(entries) {
-    let filterValue = filterBirthdate.value;
-    const urlData = { entries , ...filterValue };
-    await getBirthDate(urlData);
-}
-
 async function changePage(page) {
     let filterValue = filterBirthdate.value;
-    await getBirthDate({ page, entries : entriesPerPage.value, ...filterValue });
+    await getBirthDate({ page, ...filterValue });
 }
 
 const filterEmpBirthDate = async (filter, type) => {
-    
     filterBirthdate.value[type] = filter;
-    const params = {};
-    params[type] = filterBirthdate.value[type];
-    
-    await getBirthDate(params);
+    let filterValue = filterBirthdate.value;
+    await getBirthDate({ ...filterValue });
 }
 
 onMounted(async () => {

@@ -25,7 +25,7 @@
                 <div class="d-flex align-items-center justify-content-between">
                     <div class="d-flex align-items-center">
                         <span class="me-2">Show</span>
-                        <select v-model="entriesPerPage" @change="updateEntries(entriesPerPage)" class="form-select form-select-sm">
+                        <select v-model="entriesPerPage" @change="filterDailyTemperature(entriesPerPage, 'entries')" class="form-select form-select-sm">
                             <option value="10">10</option>
                             <option value="20">20</option>
                             <option value="30">30</option>
@@ -146,15 +146,10 @@ const router = useRouter();
 
 const isLoading = ref(false);
 const dailytemp = ref({data:[]});
-const options = ref({
-    units : []
-});
 
 const goBack = () => {
     router.back();
 };
-
-const searchKeyword = ref('');
 
 const printContent = inject('printContent');
 
@@ -166,7 +161,6 @@ async function getDailyTemperature(params = {}) {
     
     await axios.get("api/hr/dailyTemperature", { params }).then((res) => {
         dailytemp.value = res.data.dailytemp;
-        options.value = res.data.filter;
         isLoading.value = false;
     })
 }
@@ -174,25 +168,15 @@ async function getDailyTemperature(params = {}) {
 const entriesPerPage = ref('10');
 const filterDailyTemp = ref({});
 
-async function updateEntries(entries) {
-    let filterValue = filterDailyTemp.value;
-    const urlData = { entries , ...filterValue };
-    await getDailyTemperature(urlData);
-}
-
 async function changePage(page) {
     let filterValue = filterDailyTemp.value;
-    await getDailyTemperature({ page, entries : entriesPerPage.value, ...filterValue });
+    await getDailyTemperature({ page, ...filterValue });
 }
 
 const filterDailyTemperature = async (filter, type) => {
-    
     filterDailyTemp.value[type] = filter;
-    searchKeyword.value = filter;
-    const params = {};
-    params[type] = filterDailyTemp.value[type];
-    
-    await getDailyTemperature(params);
+    let filterValue = filterDailyTemp.value;
+    await getDailyTemperature({ ...filterValue });
 }
 
 const today = new Date().toISOString().slice(0, 10);

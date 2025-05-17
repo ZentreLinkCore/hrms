@@ -35,11 +35,15 @@ class EmployeeMasterlist extends Model
                 'vw_accounts_details.regular_date', 'vw_accounts_details.separation_date', 'vw_accounts_details.years_of_service', 'units.name as unit', 'units.id as unitid',
                 'vw_accounts_details.sss_no', 'vw_accounts_details.philhealth_no', 'vw_accounts_details.hdmf_no', 'vw_accounts_details.tin_no', 'vw_accounts_details.salary',
                 'vw_accounts_details.bank_acc_no', 'employee_status.type as emp_stat', 'vw_accounts_details.status', 'vw_accounts_details.bdate', 'vw_accounts_details.address',
-                DB::raw("IF(vw_accounts_details.status = 1, 'Active', 'Resigned') as status_name"), 'vw_accounts_details.contact_number', 'vw_accounts_details.email',
+                DB::raw("IF(vw_accounts_details.status = 1, 'Active', IF(vw_accounts_details.status = 3, 'Inactive', 'Resigned')) as status_name"), 'vw_accounts_details.contact_number', 'vw_accounts_details.email',
                 'head_name.fullname as head_name'
             );
 
         $query->orderBy('vw_accounts_details.lname', $sort ?? 'asc');
+
+        if(!$search) {
+            $query->where('vw_accounts_details.status', 1);
+        }
 
         if ($search) {
             $query->where(function ($q) use ($search) {
@@ -69,7 +73,7 @@ class EmployeeMasterlist extends Model
                   ->orWhere('vw_accounts_details.email', 'like', "%{$search}%")
                   ->orWhere('head_name.fullname', 'like', "%{$search}%")
                   ->orWhere('vw_accounts_details.salary', 'like', "%{$search}%")
-                  ->orWhere(DB::raw("IF(vw_accounts_details.status = 1, 'Active', 'Resigned')"), 'like',"%{$search}%");
+                  ->orWhere(DB::raw("IF(vw_accounts_details.status = 1, 'Active', IF(vw_accounts_details.status = 3, 'Inactive', 'Resigned'))"), 'like',"%{$search}%");
             });
         }
 
