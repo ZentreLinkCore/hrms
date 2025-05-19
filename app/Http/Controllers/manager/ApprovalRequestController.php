@@ -29,6 +29,10 @@ class ApprovalRequestController extends Controller
         );
         
         if (!empty($req['period'])) {
+            // if (isset($req['period']['id'])) {
+            //     $period['id'] = $req['period']['id'];
+            // }
+            
             if (isset($req['period'][0])) {
                 $period['period_start'] = \Carbon\Carbon::parse($req['period'][0])->addDay()->toDateString();
             }

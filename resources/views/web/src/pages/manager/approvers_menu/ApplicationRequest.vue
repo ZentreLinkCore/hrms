@@ -73,35 +73,10 @@
                                 </div>
                             </div>
                         </div>
-
-                        <!-- Date Picker -->
-                        <div class="mx-2">
-                            <button class="btn btn-falcon-default btn-sm ms-sm-1 me-2" type="button" 
-                                @click="getApprovalRequest({ prev: 'prev', id: pendingApprovals.period.id, filter: filter })" 
-                                :disabled="change_period_flg">
-                                <span class="fas fa-chevron-left"></span>
-                            </button>
-                            <v-date-picker
-                                style="width: 15rem;"
-                                class="me-2"
-                                v-model:value="selectedCutoffPeriod"
-                                type="date"
-                                range
-                                placeholder="Select date range"
-                                inputClass="form-control inline-bottom"
-                                @change="getApprovalRequest({ period: selectedCutoffPeriod.map(date => date.toISOString().split('T')[0]), filter: filter })"
-                            ></v-date-picker>
-                            <button class="btn btn-falcon-default btn-sm ms-sm-1" type="button" 
-                                @click="getApprovalRequest({ next: 'next', id: pendingApprovals.period.id, filter: filter })"
-                                :disabled="change_period_flg">
-                                <span class="fas fa-chevron-right"></span>
-                            </button>
-                        </div>
-                        
-                        <!-- Reload Button -->
-                        <button class="btn btn-falcon-default btn-sm ms-sm-1" type="button" @click="change_period_flg = false; filter = 'all'; getApprovalRequest()">
-                            <span class="fas fa-redo"></span>
-                        </button>
+                        <period-component
+                            :data="{ period: pendingApprovals.period, selectedCutoffPeriod: selectedCutoffPeriod }"
+                            @periodChanged="getApprovalRequest"
+                        ></period-component>
                     </div>
                     <div v-if="selectAll" class="col-auto">
                         <button class="btn btn-success btn-sm me-2" @click.prevent="approveRequest(pendingApprovals, 1)">
@@ -209,6 +184,7 @@
 import { ref, onMounted } from 'vue';
 import TableComponent from '@/src/components/custom/TableComponent.vue';
 import { useToast } from "primevue/usetoast";
+import PeriodComponent from '@/src/components/custom/PeriodComponent.vue';
 const toast = useToast();
 
 const pendingApprovals = ref([]);
@@ -226,11 +202,13 @@ const checkIfAllSelected = () => {
 };
 
 const selectedCutoffPeriod = ref([]);
-const change_period_flg = ref(false);
 
 async function getApprovalRequest(params = {}) {
-    if (params.period) {
-        change_period_flg.value = selectedCutoffPeriod.value.length > 0 ? true : false;
+    
+    if (Object.keys(params).length === 0) {
+        params.filter = 'all';
+    }else{
+        params.filter = filter.value;
     }
     await axios.get("api/manager/getApprovalRequest", { params }).then((res) => {
         pendingApprovals.value = res.data;
@@ -247,9 +225,11 @@ async function getApprovalRequest(params = {}) {
 
 const setFilter = (newFilter) => { 
     filter.value = newFilter;
-    change_period_flg.value = false;
 
     const params = { filter: newFilter };
+    params['id'] = pendingApprovals.value.period.id;
+    
+    console.log(pendingApprovals.value);
     if (selectedCutoffPeriod.value.length === 2) {
         params.period = selectedCutoffPeriod.value.map(date => date.toISOString().split('T')[0]);
     }
