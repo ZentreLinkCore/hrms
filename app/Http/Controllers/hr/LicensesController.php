@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\hr;
 
 use App\Http\Controllers\Controller;
-use App\Http\Controllers\global\GlobalController;
 use App\Models\LicensesModel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -11,78 +10,41 @@ use Illuminate\Support\Facades\DB;
 class LicensesController extends Controller
 {
     public function index(Request $request) {
-        $id = $request->input('id');
-        $position = $request->input('position');
-        $unit = $request->input('units');
-        $type = $request->input('type');
-        $number = $request->input('number');
-        $entries = $request->input('entries', 10);
-
-        $seletedColumns = ['id', 'empid', 'fullname', 'idlvl', 'status', 'unit_id', 'pos_id'];
+        $sort = $request->input('sort') ?? 'asc';
+        $search = $request->input('search');
+        $entries = $request->input('entries') ?? 10;
 
         $query = DB::table('vw_accounts_details')
-                ->select($seletedColumns)
-                ->where('id', '!=', 1)
-                ->orderBy('fullname', 'asc')
-                ->whereExists(function ($subquery) use ($type, $number) {
-                    $subquery->select(DB::raw(1))
-                             ->from('licenses')
-                             ->whereColumn('licenses.idacct', 'vw_accounts_details.id');
-                             if (isset($type)) {
-                                $subquery->where('licenses.type', 'like', "%{$type}%");
-                             };
-                             if (isset($number)) {
-                                $subquery->where('licenses.number', 'like', "%{$number}%");
-                             };
-                });
-        
-        if (isset($id)) {
-            $query->where('id', $id);
+                ->leftJoin('licenses', 'vw_accounts_details.id', '=', 'licenses.idacct')
+                ->select('vw_accounts_details.id', 'vw_accounts_details.empid', 'vw_accounts_details.fullname', 'vw_accounts_details.status','vw_accounts_details.profile')
+                ->where('vw_accounts_details.id', '!=', 1)
+                ->where('licenses.id', '!=', null)
+                ->groupBy('vw_accounts_details.id')
+                ->orderBy('vw_accounts_details.fullname', $sort);
+
+        if(!$search) {
+            $query->where('vw_accounts_details.status', 1);
         }
-        if (isset($position)) {
-            $query->where('pos_id', $position);
+
+        if($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('vw_accounts_details.empid', 'like', "%{$search}%")
+                ->orWhere('vw_accounts_details.fullname', 'like', "%{$search}%")
+                ->orWhere('licenses.type', 'like', "%{$search}%")
+                ->orWhere('licenses.number', 'like', "%{$search}%");
+            });
         }
-        if (isset($unit)) {
-            $query->where('unit_id', $unit);
-        }
-        
-        $licenses = $query->paginate($entries);
-        
-        $filter['employees'] = GlobalController::getFilterEmployees();
-        $filter['positions'] = GlobalController::getFilterPosition();
-        $filter['units'] = GlobalController::getFilterUnits();
 
-        foreach($licenses as $list) {
-            if (isset($list->id)) {
-                $list->license = LicensesModel::licenses($list->id);
-            }
+        $licences = $query->paginate($entries);
 
-            if ($list->status == 1) {
-                $list->status = 'Active';
-            } else if ($list->status == 2) {
-                $list->status = 'Inactive';
-            } else {
-                $list->status = 'Resigned';
+        foreach($licences as $licence) {
+            if (isset($licence->id)) {
+                $licence->lisensya = LicensesModel::getLicences($licence->id);
             }
-
-            if (isset($list->unit_id)) {
-                $values = array_column($filter['units'], 'id');
-                $index = array_search($list->unit_id, $values);
-                $list->unitsname = $filter['units'][$index]['text'];
-            }
-            if (isset($list->pos_id)) {
-                $values = array_column($filter['positions'], 'id');
-                $index = array_search($list->pos_id, $values);
-                $list->positionname = $filter['positions'][$index]['text'];
-            }
-
         }
 
         return response()->json([
-            'list' => $licenses->total(),
-            'licenses' => $licenses,
-            'filter' => $filter,
-            'column' => count($seletedColumns)
+            'licences' => $licences
         ]);
     }
 }

@@ -47,4 +47,13 @@ class WorkExperience extends Model
 
         return $experience;
     }
+
+    public static function getWorkExperience($id) {
+        $workexp = self::where('idacct', $id)
+            ->select('from', 'to', 'company', 'address', 'position')
+            ->orderBy('from', 'desc')
+            ->get();
+
+        return $workexp;
+    }
 }

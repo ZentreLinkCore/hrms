@@ -25,7 +25,7 @@
                 <div class="d-flex align-items-center justify-content-between">
                     <div class="d-flex align-items-center">
                         <span class="me-2">Show</span>
-                        <select v-model="entriesPerPage" @change="updateEntries(entriesPerPage)" class="form-select form-select-sm">
+                        <select v-model="entriesPerPage" @change="filterEmpEducAttain(entriesPerPage, 'entries')" class="form-select form-select-sm">
                             <option value="10">10</option>
                             <option value="20">20</option>
                             <option value="30">30</option>
@@ -124,7 +124,7 @@
             </div>
             <div v-else class="card-body">
                 <table-component
-                    :title="'Hire Date'"
+                    :title="'Educational Attainment'"
                     :type="'table-bordered'"
                     :header="{ column: ['EmpID', 'Employee Name', 'Attainment', 'School', 'From', 'To'
                             ] }"
@@ -266,12 +266,6 @@ async function getEducAttain(params = {}) {
 
 const entriesPerPage = ref('10');
 const filterEducAttain = ref({});
-
-async function updateEntries(entries) {
-    let filterValue = filterEducAttain.value;
-    const urlData = { entries , ...filterValue };
-    await getEducAttain(urlData);
-}
 
 async function changePage(page) {
     let filterValue = filterEducAttain.value;
