@@ -126,30 +126,9 @@
                                 </router-link>
                             </li>
                             <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/manager/approvers-menu/changeshift">
+                                <router-link class="nav-link" active-class="active" to="/manager/approvers-menu/applications-request">
                                     <div class="d-flex align-items-center">
-                                        <span class="nav-link-text ps-1">Change Shift</span>
-                                    </div>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/manager/approvers-menu/overtime">
-                                    <div class="d-flex align-items-center">
-                                        <span class="nav-link-text ps-1">Overtime</span>
-                                    </div>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/manager/approvers-menu/obtrip">
-                                    <div class="d-flex align-items-center">
-                                        <span class="nav-link-text ps-1">OBT</span>
-                                    </div>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/manager/approvers-menu/leaves">
-                                    <div class="d-flex align-items-center">
-                                        <span class="nav-link-text ps-1">Leaves</span>
+                                        <span class="nav-link-text ps-1">Applications Request</span>
                                     </div>
                                 </router-link>
                             </li>

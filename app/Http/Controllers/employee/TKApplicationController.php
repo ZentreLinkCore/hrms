@@ -8,23 +8,25 @@ use DatePeriod;
 use DateInterval;
 use App\Models\Shift;
 use App\Models\Holiday;
+use App\Models\AppLeave;
 use App\Models\PayPeriod;
+use App\Models\Timesheet;
 use App\Models\AccountJob;
 use App\Models\AppOvertime;
 use App\Models\AccountLeave;
 use Illuminate\Http\Request;
 use App\Models\AppAdjustment;
 use App\Models\AppChangeShift;
+use App\Models\ApproverMatrix;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\App;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use App\Models\AppOfficialBusinessTrip;
 use Illuminate\Support\Facades\Validator;
 use Barryvdh\Debugbar\Twig\Extension\Dump;
 use App\Http\Controllers\global\GlobalController;
-use App\Models\AppLeave;
-use App\Models\Timesheet;
-use Illuminate\Support\Facades\App;
 
 class TKApplicationController extends Controller
 {
@@ -139,7 +141,22 @@ class TKApplicationController extends Controller
     public function submit_application(Request $request){
         $items = $request->data;
         $additional = $request->additional;
+        $userdetails = DB::table('vw_accounts_details')->where('id', Auth::id())->first();
+        
+        $getApprovers = ApproverMatrix::getApprovers($userdetails);        
+        if (empty($getApprovers) || empty($getApprovers->approverList)) {
+            return response()->json([
+            'message' => 'Approval process cannot proceed. No approvers have been configured for your account',
+            ], 400);
+        }
 
+        $approverList = $getApprovers->approverList->map(function ($item) {
+            if (isset($item['sub_approver']) && $item['sub_approver'] instanceof Collection) {
+                $item['sub_approver'] = $item['sub_approver']->values()->all();
+            }
+            return $item;
+        })->toArray();
+        
         if($additional['type'] == 'cs' && isset($additional['type'])){
             foreach ($items as $item) {
                 $exists = AppChangeShift::where('idacct', Auth::id())
@@ -154,7 +171,7 @@ class TKApplicationController extends Controller
                 }
             }
             
-            DB::transaction(function () use ($additional, $items) {
+            DB::transaction(function () use ($additional, $items, $approverList) {
                 $ctr=1;
                 foreach($items as $item){
                     $docnumber = "CS".Auth::id().strtotime(now()).$ctr;
@@ -180,6 +197,7 @@ class TKApplicationController extends Controller
                             'date' => $item['start'] ?? null,
                             'remarks' => $additional['remarks'] ?? null,
                             'idpayperiod' => $item['idpayperiod'] ?? 0,
+                            'approvers' => json_encode($approverList),
                         ]);
                     }
                 }
@@ -204,7 +222,7 @@ class TKApplicationController extends Controller
                 }
             }
             
-            DB::transaction(function () use ($request, $additional, $items) {
+            DB::transaction(function () use ($request, $additional, $items, $approverList) {
                 $ctr = 1;
         
                 foreach ($items as $index => $item) {
@@ -224,6 +242,7 @@ class TKApplicationController extends Controller
                         'hrs' => $item['hrs'] ?? 0.00,
                         'remarks' => $additional['remarks'] ?? null,
                         'idpayperiod' => $item['idpayperiod'] ?? 0,
+                        'approvers' => json_encode($approverList),
                     ]);
                     
                     if(isset($adjustment) && $adjustment){
@@ -252,7 +271,7 @@ class TKApplicationController extends Controller
                 ], 409);
             }
             
-            DB::transaction(function () use ($additional, $items) {
+            DB::transaction(function () use ($additional, $items, $approverList) {
                 $docnumber = "OT" . Auth::id() . strtotime(now());
     
                 AppOvertime::create([
@@ -268,6 +287,7 @@ class TKApplicationController extends Controller
                     'hrs' => $items['reghrs'] ?? 0.00,
                     'remarks' => $additional['remarks'] ?? null,
                     'idpayperiod' => $items['idpayperiod'] ?? 0,
+                    'approvers' => json_encode($approverList),
                 ]);
             });
 
@@ -289,7 +309,7 @@ class TKApplicationController extends Controller
                     ], 409);
                 }
             }
-            DB::transaction(function () use ($additional, $items) {
+            DB::transaction(function () use ($additional, $items, $approverList) {
                 $ctr = 1;
         
                 foreach ($items as $index => $item) {
@@ -307,6 +327,7 @@ class TKApplicationController extends Controller
                         'hrs' => $item['reghrs'] ?? 0,
                         'remarks' => $additional['remarks'] ?? null,
                         'idpayperiod' => $item['idpayperiod'] ?? 0,
+                        'approvers' => json_encode($approverList),
                     ]);
                 }
             });
@@ -329,7 +350,7 @@ class TKApplicationController extends Controller
                     ], 409);
                 }
             }
-            DB::transaction(function () use ($request, $additional, $items) {
+            DB::transaction(function () use ($request, $additional, $items, $approverList) {
                 $ctr = 1;
         
                 foreach ($items as $index => $item) {
@@ -349,6 +370,7 @@ class TKApplicationController extends Controller
                         'days' => $item['days'] ?? 0,
                         'remarks' => $additional['remarks'] ?? null,
                         'idpayperiod' => $item['idpayperiod'] ?? 0,
+                        'approvers' => json_encode($approverList),
                     ]);
 
                     if(isset($leave) && $leave){

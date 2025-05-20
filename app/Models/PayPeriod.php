@@ -29,8 +29,23 @@ class PayPeriod extends Model
         'status',
     ];
 
-    public static function current_payperiod() {
+    public static function current_payperiod($req) {
+        
         $payperiod = self::where('status', 0)->first();
+        
+        if(isset($req['id']) && $req['id'] && empty($req['prev']) && empty($req['next'])) {
+            $payperiod = self::where('id', $req['id'])->first();
+        }
+        
+        if (isset($req['prev'])) {
+            $payperiod = self::where('id', '<', $req['id'])
+                ->orderBy('id', 'desc')
+                ->first();            
+        } elseif (isset($req['next'])) {
+            $payperiod = self::where('id', '>', $req['id'])
+                ->orderBy('id', 'asc')
+                ->first();
+        }
 
         return $payperiod;
     }
