@@ -26,7 +26,6 @@ app.component('CSelect', CSelect);
 app.component('Pagination', Pagination);
 app.component('Spinner', Spinner);
 app.component('Loading', Loading);
-app.component('TableComponent', TableComponent);
 app.component('VDatePicker', DatePicker);
 
 app.use(PrimeVue, {
