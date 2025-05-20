@@ -78,11 +78,11 @@
                             @periodChanged="getApprovalRequest"
                         ></period-component>
                     </div>
-                    <div v-if="selectAll" class="col-auto">
-                        <button class="btn btn-success btn-sm me-2" @click.prevent="approveRequest(pendingApprovals, 1)">
+                    <div v-if="countChecked > 0" class="col-auto">
+                        <button class="btn btn-success btn-sm me-2" @click.prevent="approveRequest(pendingApprovals, 1, 'multiple')">
                             Approve
                         </button>
-                        <button class="btn btn-danger btn-sm">
+                        <button class="btn btn-danger btn-sm" @click.prevent="approveRequest(pendingApprovals, 2, 'multiple')">
                             Dissapprove
                         </button>
                     </div>
@@ -190,15 +190,23 @@ const toast = useToast();
 const pendingApprovals = ref([]);
 const filter = ref('all');
 const selectAll = ref(false);
+const countChecked = ref(0);
 
 const toggleAll = () => {
     pendingApprovals.value.data.forEach(item => {
-        item.selected = selectAll.value;
+        if (item.pending === 1) {
+            item.selected = selectAll.value;
+        }
     });
+    countChecked.value = pendingApprovals.value.data.filter(item => item.pending === 1 && item.selected).length;
 };
 
 const checkIfAllSelected = () => {
-  selectAll.value = pendingApprovals.value.data.every(item => item.selected);
+    countChecked.value = pendingApprovals.value.data
+        .filter(item => item.pending === 1 && item.selected).length;
+    const totalPending = pendingApprovals.value.data
+        .filter(item => item.pending === 1).length;
+    selectAll.value = countChecked.value === totalPending && totalPending > 0;
 };
 
 const selectedCutoffPeriod = ref([]);
@@ -210,6 +218,7 @@ async function getApprovalRequest(params = {}) {
     }else{
         params.filter = filter.value;
     }
+    
     await axios.get("api/manager/getApprovalRequest", { params }).then((res) => {
         pendingApprovals.value = res.data;
         
@@ -220,7 +229,14 @@ async function getApprovalRequest(params = {}) {
             new Date(`${sdate}T00:00:00+08:00`),
             new Date(`${edate}T00:00:00+08:00`)
         ];
-    })
+    }).catch((error) => {
+        toast.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: error.original.response.data.message,
+            life: 3000
+        });
+    });
 }
 
 const setFilter = (newFilter) => { 
@@ -229,7 +245,6 @@ const setFilter = (newFilter) => {
     const params = { filter: newFilter };
     params['id'] = pendingApprovals.value.period.id;
     
-    console.log(pendingApprovals.value);
     if (selectedCutoffPeriod.value.length === 2) {
         params.period = selectedCutoffPeriod.value.map(date => date.toISOString().split('T')[0]);
     }
@@ -252,48 +267,58 @@ const dissapproveRequest = ref({
     stat: 0 
 });
 
-const approveRequest = (data, stat) => {
+const approveRequest = (data, stat, type = null) => {
+    
+    let selectedApprovals = [];
+    if(type == 'multiple'){
+        selectedApprovals = data.data.filter(item => item.pending === 1 && item.selected);
+    } else {
+        selectedApprovals  = [data];
+    }
     
     if(stat == 1){
-        console.log("Approving request:", data);
-        
-        // Swal.fire({
-        //     title: "Are you sure",
-        //     text: 'You want to Approve this '+ data.type +' Request?',
-        //     icon: 'warning',
-        //     showCancelButton: true,
-        //     confirmButtonColor: '#3085d6',
-        //     cancelButtonColor: '#d33',
-        //     confirmButtonText: 'Yes, approve it!',
-        //     cancelButtonText: 'Cancel',
-        // }).then((result) => {
-        //     if (result.isConfirmed) {
-        //         saveApprovalRequest(data, stat);
-        //     }
-        // });   
+         Swal.fire({
+            title: "Are you sure",
+            text: 'You want to Approve this '+ data.type +' Request?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, approve it!',
+            cancelButtonText: 'Cancel',
+        }).then((result) => {
+            if (result.isConfirmed) {
+                saveApprovalRequest(selectedApprovals, stat);
+            }
+        });   
     }
     
     if(stat == 2){
-        dissapproveRequest.value.data = data;
+        dissapproveRequest.value.data = selectedApprovals;
         dissapproveRequest.value.stat = stat;
-        
+                
         $('#modalDissapprove').modal('show');
     }
 }
 
-const saveApprovalRequest = async (data, stat) => {    
-    data.approvers.map(item => {
-        if (item.approver === data.idacct || (Array.isArray(item.sub_approver) && item.sub_approver[0] === data.idacct)) {
-            item.status = stat;
-            item.date_approve = new Date().toISOString();
-        }
+const saveApprovalRequest = async (data, stat) => {
+    
+    let approvals = [];
+    approvals = Array.isArray(data) ? data : [data];
+    
+    approvals.forEach(item => {
+        item.approvers.forEach(approver => {
+            const isMainApprover = approver.approver === item.idacct;
+            const isSubApprover = Array.isArray(approver.sub_approver) && approver.sub_approver[0] === item.idacct;
+            if (isMainApprover || isSubApprover) {
+                approver.status = stat;
+                approver.date_approve = new Date().toISOString();
+            }
+        });
     });
     
     const params = {
-        id: data.id,
-        data: data.approvers,
-        alias: data.alias,
-        count: data.count,
+        data: approvals,
         status: stat,
     }
     
@@ -306,10 +331,12 @@ const saveApprovalRequest = async (data, stat) => {
             if (stat === 2) {
                 $('#modalDissapprove').modal('hide');
             }
+            selectAll.value = false;
+            countChecked.value = 0;
             toast.add({
                 severity: 'success',
                 summary: 'Success',
-                detail: data.type+' Request approved successfully!',
+                detail: 'File Request approved successfully!',
                 life: 3000
             });
         })

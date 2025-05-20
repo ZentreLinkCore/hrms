@@ -22,6 +22,10 @@ class ApprovalRequestController extends Controller
         $req = $request->all();
         $cutoff_period = PayPeriod::current_payperiod($req);
         
+        if (!$cutoff_period) {
+            return response()->json(['message' => 'No cutoff period found'], 404);
+        }
+        
         $period = array(
             'id' => $cutoff_period->id,
             'period_start' => $cutoff_period->period_start,
@@ -29,10 +33,6 @@ class ApprovalRequestController extends Controller
         );
         
         if (!empty($req['period'])) {
-            // if (isset($req['period']['id'])) {
-            //     $period['id'] = $req['period']['id'];
-            // }
-            
             if (isset($req['period'][0])) {
                 $period['period_start'] = \Carbon\Carbon::parse($req['period'][0])->addDay()->toDateString();
             }
@@ -59,13 +59,14 @@ class ApprovalRequestController extends Controller
         ], 200);
     }
     
-    public function store(Request $request){
+    public function store(Request $request)
+    {
         $data = $request->all();
-        
-        if (!$data) {
+
+        if (empty($data['data']) || !is_array($data['data'])) {
             return response()->json(['message' => 'No data provided'], 400);
         }
-        
+
         $aliases = [
             'cs' => AppChangeShift::class,
             'ot' => AppOvertime::class,
@@ -74,32 +75,60 @@ class ApprovalRequestController extends Controller
             'aa' => AppAdjustment::class,
         ];
 
-        if (is_array($data['data'] ?? null) && !empty($data['data']) && isset($data['alias'], $aliases[$data['alias']])) {
-            $modelClass = $aliases[$data['alias']];
-            $record = $modelClass::find($data['id'] ?? null);
+        $responses = [];
 
-            if (!$record) {
-                return response()->json(['message' => ucfirst($data['alias']) . ' request not found'], 404);
+        foreach ($data['data'] as $item) {
+            $alias = $item['alias'] ?? null;
+            $modelClass = $aliases[$alias] ?? null;
+            $id = $item['id'] ?? null;
+            $count = $item['count'] ?? 0;
+            $status = $data['status'] ?? null;
+
+            if (!$modelClass || !$id) {
+                $responses[] = [
+                    'id' => $id,
+                    'alias' => $alias,
+                    'status' => 'error',
+                    'message' => 'Invalid alias or ID'
+                ];
+                continue;
             }
 
-            if (($data['count'] ?? 0) === 1) {
+            $record = $modelClass::find($id);
+
+            if (!$record) {
+                $responses[] = [
+                    'id' => $id,
+                    'alias' => $alias,
+                    'status' => 'error',
+                    'message' => ucfirst($alias) . ' request not found'
+                ];
+                continue;
+            }
+
+            if ($count === 1) {
                 $record->status = 1;
                 $record->date_approve = now();
             }
-            
-            if ($data['status'] == 2) {
+
+            if ($status == 2) {
                 $record->cancelby = Auth::id();
                 $record->cancel_at = now();
                 $record->cancel_reason = $data['cancel_reason'] ?? '';
                 $record->status = 2;
             }
 
-            $record->approvers = json_encode($data['data']);
+            $record->approvers = json_encode($item['approvers'] ?? []);
             $record->save();
 
-            return response()->json([
-                'message' => ucfirst($data['alias']) . ' request updated successfully'
-            ], 200);
+            $responses[] = [
+                'id' => $id,
+                'alias' => $alias,
+                'status' => 'success',
+                'message' => ucfirst($alias) . ' request updated successfully'
+            ];
         }
+
+        return response()->json(['results' => $responses], 200);
     }
 }
