@@ -10,74 +10,50 @@ use Carbon\Carbon;
 
 class DailyTemperatureController extends Controller
 {
-    public function index(Request $request){
-        $id = $request->input('id');
-        $position = $request->input('position');
-        $unit = $request->input('units');
-        $datefrom = $request->input('datefrom');
-        $dateto = $request->input('dateto');
-        $entries = $request->input('entries', 10);
+    public function index(Request $request) {
+        $sort = $request->input('sort') ?? 'asc';
+        $search = $request->input('search');
+        $entries = $request->input('entries') ?? 10;
 
-        $query = DB::table('timesheet as ts')
-                ->leftJoin('vw_accounts_details as u', 'ts.idacct', '=', 'u.id')
-                ->select('u.empid', 'u.fullname', 'u.unit_id', 'ts.date', 'ts.temp', 'u.pos_id')
-                ->where('u.id', '!=', 1)
-                ->orderBy('fullname', 'asc');
+        $dateFrom = $request->input('datefrom');
+        $dateTo = $request->input('dateto');
 
-        if (isset($datefrom) && isset($dateto)) {
-            // gamit para filtering
-            $query->whereBetween('ts.date', [$datefrom, $dateto]);
+        $query = DB::table('timesheet')
+            ->leftJoin('vw_accounts_details', 'timesheet.idacct', '=', 'vw_accounts_details.id')
+            ->leftJoin('units', 'vw_accounts_details.unit_id', '=', 'units.id')
+            ->where('vw_accounts_details.id', '!=', 1)
+            ->select('vw_accounts_details.empid', 'vw_accounts_details.fullname', 'units.name as unit', 'timesheet.date',
+                'timesheet.temp')
+            ->orderBy('vw_accounts_details.fullname', $sort);
+
+        if ($dateFrom && $dateTo) {
+            $query->whereBetween('timesheet.date', [$dateFrom, $dateTo]);
         } else {
-            // default
-            $query->where('ts.date', '=', Carbon::today()->toDateString());
+            $query->where('timesheet.date', '=', Carbon::today()->toDateString());
         }
-        
-        if (isset($id)) {
-            $query->where('u.id', $id);
-        }
-        if (isset($position)) {
-            $query->where('u.pos_id', $position);
-        }
-        if (isset($unit)) {
-            $query->where('u.unit_id', $unit);
-        }
-        if (isset($datefrom) && isset($dateto)) {
-            $query->whereBetween('ts.date', [$datefrom, $dateto]);
+
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('vw_accounts_details.empid', 'like', "%{$search}%")
+                ->orWhere('vw_accounts_details.fullname', 'like', "%{$search}%")
+                ->orWhere('units.name', 'like', "%{$search}%")
+                ->orWhere('timesheet.date', 'like', "%{$search}%")
+                ->orWhere('timesheet.temp', 'like', "%{$search}%");
+            });
         }
 
         $dailytemp = $query->paginate($entries);
 
-        $columnNames = ['empid', 'fullname', 'unit_id', 'date', 'temp', 'pos_id'];
+        $filter = [
+            'employees' => GlobalController::getFilterEmployees(),
+            'joblvl' => GlobalController::getFilterJoblvl(),
+            'positions' => GlobalController::getFilterPosition(),
+            'units' => GlobalController::getFilterUnits(),
+        ];
 
-        $joblvl = GlobalController::getFilterJoblvl();
-        $filter['units'] = GlobalController::getFilterUnits();
-        $filter['positions'] = GlobalController::getFilterPosition();
-        $filter['employees'] = GlobalController::getFilterEmployees();
-
-        foreach ($dailytemp as $temp) {
-            if (isset($temp->idlvl)) {
-                $values = array_column($joblvl, 'id');
-                $index = array_search($temp->idlvl, $values);
-                $temp->joblvl = $joblvl[$index]['text'];
-            }
-            if (isset($temp->unit_id)) {
-                $values = array_column($filter['units'], 'id');
-                $index = array_search($temp->unit_id, $values);
-                $temp->unit = $filter['units'][$index]['text'];
-
-            }
-            if (isset($temp->pos_id)) {
-                $values = array_column($filter['positions'], 'id');
-                $index = array_search($temp->pos_id, $values);
-                $temp->position = $filter['positions'][$index]['text'];
-            }
-        }
-        
         return response()->json([
-            'list' => $dailytemp->total(),
             'dailytemp' => $dailytemp,
             'filter' => $filter,
-            'column' => count($columnNames),
-        ], 200);
+        ]);
     }
 }

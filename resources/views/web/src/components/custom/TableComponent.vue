@@ -87,7 +87,7 @@
                                     <div v-html="col.custom(row)"></div>
                                 </template>
                                 <template v-else>
-                                    <span v-html="typeof col === 'string' ? row[col] : ''"></span>
+                                    <span v-html="typeof col === 'string' ? highlightText(row[col]) : ''"></span>
                                 </template>
                             </td>
                         </tr>
@@ -137,7 +137,11 @@ const props = defineProps({
     data: { type: [Object, Array], default: () => ([]) },
     formatType: { type: Object, default: () => ({}) },
     pagination: { type: Object, default: () => ({}) },
-    isLoading: { type: Boolean, default: false }
+    isLoading: { type: Boolean, default: false },
+    highlight: {
+        type: String,
+        default: ''
+    }
 });
 
 const emit = defineEmits(['search', 'showAction', 'page_changed']);
@@ -169,4 +173,10 @@ const handleAction = (action, row) => {
         action(row);
     }
 };
+
+function highlightText(text) {
+    if (!props.highlight) return text;
+    const regex = new RegExp(`(${props.highlight})`, 'gi');
+    return text?.toString().replace(regex, '<mark>$1</mark>') || '';
+}
 </script>

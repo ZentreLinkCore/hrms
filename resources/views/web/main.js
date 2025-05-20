@@ -13,17 +13,20 @@ import Aura from '@primeuix/themes/aura';
 import DatePicker from 'vue-datepicker-next';
 import makeDraggable from '@/src/utils/draggable.js';
 import { printContent } from '@/src/utils/print-content.js';
+import { exportTable } from '@/src/components/js/exportExcel.js';
 import ToastService from 'primevue/toastservice';
 
 const app = createApp(App);
 
 app.config.globalProperties.$makeDraggable = makeDraggable;
+app.config.globalProperties.$exportTable = exportTable;
 
 app.provide('printContent', printContent);
 app.component('CSelect', CSelect);
 app.component('Pagination', Pagination);
 app.component('Spinner', Spinner);
 app.component('Loading', Loading);
+app.component('TableComponent', TableComponent);
 app.component('VDatePicker', DatePicker);
 
 app.use(PrimeVue, {
