@@ -10,7 +10,6 @@ import CSelect from '@/src/components/select/CSelect.vue';
 import Pagination from '@/src/components/Pagination.vue';
 import Spinner from "@/src/components/Preloader/Spinner.vue";
 import Loading from "@/src/components/Preloader/Loading.vue";
-import TableComponent from '@/src/components/custom/TableComponent.vue';
 // import validate from '@/src/directives/validate.js';
 import PrimeVue from 'primevue/config';
 import Aura from '@primeuix/themes/aura';
@@ -32,7 +31,6 @@ app.component('CSelect', CSelect);
 app.component('Pagination', Pagination);
 app.component('Spinner', Spinner);
 app.component('Loading', Loading);
-app.component('TableComponent', TableComponent);
 app.component('VDatePicker', DatePicker);
 
 // app.directive('validate', validate);

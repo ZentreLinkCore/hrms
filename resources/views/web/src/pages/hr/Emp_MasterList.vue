@@ -149,6 +149,7 @@
 
 <script setup>
 import { onMounted, ref, inject, getCurrentInstance } from "vue";
+import TableComponent from '@/src/components/custom/TableComponent.vue';
 
 const isLoading = ref(false);
 const masterlist = ref({data:[]});

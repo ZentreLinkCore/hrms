@@ -101,18 +101,12 @@
                                 <table :class="['table widget-26', type]">
                                     <tbody>
                                         <tr>
-                                            <td style="padding: 3px; font-weight: 900; text-align: center;">ORGANIZATION</td>
-                                            <td style="padding: 3px; font-weight: 900; text-align: center;">EXAM</td>
-                                            <td style="padding: 3px; font-weight: 900; text-align: center;">LOCATION</td>
-                                            <td style="padding: 3px; font-weight: 900; text-align: center;">DATE</td>
-                                            <td style="padding: 3px; font-weight: 900; text-align: center;">FACILITATOR</td>
+                                            <td style="padding: 3px; font-weight: 900; text-align: center;">LICENCES TYPE</td>
+                                            <td style="padding: 3px; font-weight: 900; text-align: center;">LICENCES NUMBER</td>
                                         </tr>
                                         <tr v-for="li in emp.lisensya" :key="li.number">
-                                            <td style="padding: 3px; text-align: left;" v-html="highlightMatch(li.issueorg)"></td>
-                                            <td style="padding: 3px; text-align: left;" v-html="highlightMatch(li.description)"></td>
-                                            <td style="padding: 3px; text-align: left;" v-html="highlightMatch(li.location)"></td>
-                                            <td style="padding: 3px; text-align: left;" v-html="highlightMatch(li.date)"></td>
-                                            <td style="padding: 3px; text-align: left;" v-html="highlightMatch(li.facilitator)"></td>
+                                            <td style="padding: 3px; text-align: left;" v-html="highlightMatch(li.type)"></td>
+                                            <td style="padding: 3px; text-align: left;" v-html="highlightMatch(li.number)"></td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -170,7 +164,7 @@
                     Mandaue City Cebu
                 </p><br>
                 <p style="font-weight: 600; font-size: 16px;">
-                    Examinations Taken Report
+                    Licences Report
                 </p>
             </div><br>
             <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
@@ -178,30 +172,24 @@
                     <tr>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 50px;">EmpID</th>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Employee Name</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 100px;" colspan="5">Employment History</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 100px;" colspan="2">License</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="et in licences.data" :key="et.id">
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ et.empid }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ et.fullname }}</td>
+                    <tr v-for="li in licences.data" :key="li.id">
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ li.empid }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ li.fullname }}</td>
                         <td style="padding: 3px; text-align: center;border: 1px solid black;">
                             <div>
                                 <table style="width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11px;">
                                     <tbody>
                                         <tr>
-                                            <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">Organization</td>
-                                            <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">Exam</td>
-                                            <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">Location</td>
-                                            <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">Date</td>
-                                            <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">Facilitator</td>
+                                            <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">License Type</td>
+                                            <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">License Number</td>
                                         </tr>
-                                        <tr v-for="lic in et.lisensya" :key="lic.number" style="padding-bottom: 10px;">
-                                            <td style="padding: 3px; text-align: left;">{{ lic.issueorg }}</td>
-                                            <td style="padding: 3px; text-align: left;">{{ lic.description }}</td>
-                                            <td style="padding: 3px; text-align: left;">{{ lic.location }}</td>
-                                            <td style="padding: 3px; text-align: center;">{{ lic.date }}</td>
-                                            <td style="padding: 3px; text-align: center;">{{ lic.facilitator }}</td>
+                                        <tr v-for="lic in li.lisensya" :key="lic.number" style="padding-bottom: 10px;">
+                                            <td style="padding: 3px; text-align: left;">{{ lic.type }}</td>
+                                            <td style="padding: 3px; text-align: left;">{{ lic.number }}</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -217,6 +205,7 @@
 <script setup>
 import { onMounted, ref, inject, getCurrentInstance } from "vue";
 import { useRouter } from "vue-router";
+import TableComponent from '@/src/components/custom/TableComponent.vue';
 
 const router = useRouter();
 

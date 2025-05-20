@@ -113,6 +113,7 @@
 <script setup>
 import { onMounted, ref, inject, getCurrentInstance } from "vue";
 import { useRouter } from "vue-router";
+import TableComponent from '@/src/components/custom/TableComponent.vue';
 
 const router = useRouter();
 

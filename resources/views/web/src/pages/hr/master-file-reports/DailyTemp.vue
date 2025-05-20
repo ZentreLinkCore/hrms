@@ -141,6 +141,7 @@
 import { onMounted, ref, inject, getCurrentInstance } from "vue";
 import VDatePicker from 'vue-datepicker-next';
 import { useRouter } from "vue-router";
+import TableComponent from '@/src/components/custom/TableComponent.vue';
 
 const router = useRouter();
 

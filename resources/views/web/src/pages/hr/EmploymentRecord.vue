@@ -24,8 +24,8 @@
                                 <div class="text-center mt-2">
                                     <p class="font-size-16">{{ ca.name }}</p>
                                 </div>
-                                <div class="d-grid gap-2 pt-4">
-                                    <router-link class="btn btn-primary btn-sm" :to="ca.path">View Report</router-link>
+                                <div class="pt-4 text-center">
+                                    <router-link class="btn btn-primary btn-sm w-auto" :to="ca.path">View Report</router-link>
                                 </div>
                             </div>
                         </div>

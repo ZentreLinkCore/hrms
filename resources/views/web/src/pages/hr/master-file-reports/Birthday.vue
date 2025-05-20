@@ -113,14 +113,12 @@
 <script setup>
 import { onMounted, ref, inject, getCurrentInstance } from "vue";
 import { useRouter } from "vue-router";
+import TableComponent from '@/src/components/custom/TableComponent.vue';
 
 const router = useRouter();
 
 const isLoading = ref(false);
 const birthdate = ref({data:[]});
-const options = ref({
-    units : []
-});
 
 const goBack = () => {
     router.back();
@@ -136,7 +134,6 @@ async function getBirthDate(params = {}) {
     
     await axios.get("api/hr/masterFileReports/birthDate", { params }).then((res) => {
         birthdate.value = res.data.birthdate;
-        options.value = res.data.filter;
         isLoading.value = false;
     })
 }

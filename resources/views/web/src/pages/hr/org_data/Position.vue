@@ -335,6 +335,7 @@
 <script setup>
 import { onMounted, reactive, ref, inject, getCurrentInstance } from "vue";
 import { useToast } from "primevue/usetoast";
+import TableComponent from '@/src/components/custom/TableComponent.vue';
 const toast = useToast();
 import 'dropify';
 import 'dropify/dist/css/dropify.css';
