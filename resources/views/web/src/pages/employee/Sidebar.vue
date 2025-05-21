@@ -84,6 +84,31 @@
                             </div>
                         </router-link>
                     </li>
+                    <li class="nav-item mb-3" v-if="user?.approver && user.approver === true">
+                        <div class="row navbar-vertical-label-wrapper">
+                            <div class="col-auto navbar-vertical-label">Approvals List</div>
+                        </div>
+                        <a class="nav-link dropdown-indicator" href="#appmenu" role="button" data-bs-toggle="collapse" :aria-expanded="$route.path.startsWith('/approvers-menu')" aria-controls="appmenu">
+                            <div class="d-flex align-items-center"><span class="nav-link-icon"><span class="fas fa-check-circle"></span></span><span class="nav-link-text ps-1">Approvers Menu</span></div>
+                        </a>
+                        <ul class="nav collapse" :class="{ 'show': $route.path.startsWith('/approvers-menu') }" id="appmenu">
+                            <li class="nav-item">
+                                <router-link class="nav-link" active-class="active" to="/approvers-menu/applications-request">
+                                    <div class="d-flex align-items-center">
+                                        <span class="nav-link-text ps-1">Applications Request</span>
+                                    </div>
+                                </router-link>
+                            </li>
+                            <li class="nav-item">
+                                <router-link class="nav-link" active-class="active" to="/approvers-menu/appcancellation">
+                                    <div class="d-flex align-items-center">
+                                        <span class="nav-link-text ps-1">Cancellation</span>
+                                    </div>
+                                </router-link>
+                            </li>
+                        </ul>
+                    </li>
+                    
                     <li class="nav-item mb-3">
                         <div class="row navbar-vertical-label-wrapper">
                             <div class="col-auto navbar-vertical-label">Timekeeping Records</div>
@@ -205,6 +230,10 @@
 
 <script setup>
 import { ref, onMounted } from 'vue';
+
+const props = defineProps({
+    user: Object
+});
 
 const isNav = ref('vertical');
 

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Account;
+use App\Models\ApproverList;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -72,6 +73,13 @@ class AccountController extends Controller
                     ]);
                 }
             }
+            
+            $checkApproverAccess = ApproverList::checkApproverAccess();
+            
+            if(isset($checkApproverAccess) && $checkApproverAccess == true){
+                $account->approver = $checkApproverAccess;
+            }
+            
         }
 
         return response()->json($account);

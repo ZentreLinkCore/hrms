@@ -148,6 +148,16 @@ const router = createRouter({
               component: () => import('@/src/pages/hr/Employees.vue'),
             },
             {
+              path: 'hr/approvers-menu/applications-request',
+              name: 'hr_apprequests',
+              component: () => import('@/src/pages/approval/approvers_menu/ApplicationRequest.vue'),
+            },
+            {
+              path: 'hr/approvers-menu/appcancellation',
+              name: 'hr_appcancellation',
+              component: () => import('@/src/pages/approval/approvers_menu/AppCancellation.vue'),
+            },
+            {
               path: 'hr/reports/masterlist',
               name: 'hr_masterlist',
               component: () => import('@/src/pages/hr/Emp_MasterList.vue'),
@@ -302,17 +312,17 @@ const router = createRouter({
             {
               path: 'manager/approvers-menu/logsheet',
               name: 'manager_logsheet',
-              component: () => import('@/src/pages/manager/approvers_menu/Logsheet.vue'),
+              component: () => import('@/src/pages/approval/approvers_menu/Logsheet.vue'),
             },
             {
               path: 'manager/approvers-menu/applications-request',
               name: 'manager_apprequests',
-              component: () => import('@/src/pages/manager/approvers_menu/ApplicationRequest.vue'),
+              component: () => import('@/src/pages/approval/approvers_menu/ApplicationRequest.vue'),
             },
             {
               path: 'manager/approvers-menu/appcancellation',
               name: 'manager_appcancellation',
-              component: () => import('@/src/pages/manager/approvers_menu/AppCancellation.vue'),
+              component: () => import('@/src/pages/approval/approvers_menu/AppCancellation.vue'),
             }
           ],
         },
@@ -460,6 +470,23 @@ const router = createRouter({
             },
           ],
         },
+        {
+          path: '/',
+          meta: { access: 0 },
+          children: [
+            {
+              path: 'approvers-menu/applications-request',
+              name: 'approver_apprequests',
+              component: () => import('@/src/pages/approval/approvers_menu/ApplicationRequest.vue'),
+            },
+            {
+              path: 'approvers-menu/appcancellation',
+              name: 'approver_appcancellation',
+              component: () => import('@/src/pages/approval/approvers_menu/AppCancellation.vue'),
+            },
+          ]
+          
+        },
       ],
     },
     {
@@ -485,11 +512,13 @@ router.beforeEach(async (to, from, next) => {
   const userRole = store.getters.role;
 
   if (to.matched.some((record) => record.meta.requiresAuth)) {
-    if(!isAuthenticated){
+    if (!isAuthenticated) {
       return next({ name: "login" });
     }
+    
+    console.log("User Role: ", to.meta.access);
 
-    if(!to.meta.roles.includes(userRole)){
+    if ((Array.isArray(to.meta.roles) && !to.meta.roles.includes(userRole)) && to.meta.access !== 0) {
       const portalAccessKey = "portalAccess";
       let portalAccess = getFromCache(portalAccessKey);
 
@@ -498,16 +527,16 @@ router.beforeEach(async (to, from, next) => {
         saveToCache(portalAccessKey, portalAccess);
       }
 
-      if(!userRole || (typeof userRole === 'string') || (portalAccess.last_access_id < userRole)){
-        return next({ name: '500' })
+      if (!userRole || (typeof userRole === 'string') || (portalAccess.last_access_id < userRole)) {
+        return next({ name: '500' });
       }
-      if(portalAccess[to.meta.portal] !== 1){
+      if (portalAccess[to.meta.portal] !== 1) {
         return next({ name: "401" });
       }
     }
-    
   } else if (to.matched.some(record => record.meta.isGuest) && isAuthenticated) {
     const dashboardRoutes = {
+      0: 'approver_apprequests',
       1: 'admin_dashboard',
       2: 'manager_dashboard',
       3: 'employee_dashboard',
@@ -523,7 +552,12 @@ router.beforeEach(async (to, from, next) => {
     }
   }
 
-  return next()
+  // If userRole is 0 and trying to access root, redirect to approver_apprequests
+  if (isAuthenticated && to.path === '/') {
+    return next({ name: 'approver_apprequests' });
+  }
+
+  return next();
 });
 
 export default router;

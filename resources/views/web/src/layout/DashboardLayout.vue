@@ -2,7 +2,7 @@
     <loader-component :show="isLoader"></loader-component>
     <main class="main" id="top">
         <div class="container-fluid" data-layout="container">
-            <component :is="access" />
+            <component :is="access" :user="user" />
             <div class="page-wrapper">
                 <navbar-layout :user="user"></navbar-layout>
                 <router-view></router-view>
@@ -31,24 +31,35 @@ import router from '@/app/routes'
 const user = ref({})
 const isLoader = ref(true);
 
+const sidebarMap = [
+    { prefix: '/approvers-menu', component: EmpSidebar },
+    { prefix: '/manager', component: ManagerSidebar, dashboard: '/manager/dashboard' },
+    { prefix: '/employee', component: EmpSidebar, dashboard: '/employee/dashboard' },
+    { prefix: '/hr', component: HRSidebar, dashboard: '/hr/dashboard' },
+    { prefix: '/timekeeping', component: TkSidebar, dashboard: '/timekeeping/dashboard' },
+    { prefix: '/payroll', component: PayrollSidebar, dashboard: '/payroll/dashboard' },
+    { prefix: '/admin', component: AdminSidebar, dashboard: '/admin/dashboard' }
+];
+
 const access = computed(() => {
     const routePath = router.currentRoute.value.path;
+
+    const approverSidebar = sidebarMap.find(item => item.dashboard &&
+        routePath.startsWith(`/approvers-menu/`) && (!user.value.approver || user.value.approver === null)
+    );
     
-    if(routePath.startsWith('/manager')){
-        return ManagerSidebar;
-    }else if(routePath.startsWith('/employee')){
-        return EmpSidebar;
-    }else if(routePath.startsWith('/hr')){
-        return HRSidebar;
-    }else if(routePath.startsWith('/timekeeping')){
-        return TkSidebar;
-    }else if(routePath.startsWith('/payroll')){
-        return PayrollSidebar;
-    }else if(routePath.startsWith('/admin')){
-        return AdminSidebar;
-    }else {
-        router.push({ name: '404' });
+    if (approverSidebar) {
+        router.push({ path: approverSidebar.dashboard });
+        return approverSidebar.component;
     }
+
+    const sidebar = sidebarMap.find(item => routePath.startsWith(item.prefix));
+    if (sidebar) {
+        return sidebar.component;
+    }
+
+    router.push({ name: '404' });
+    return null;
 });
 
 onMounted(async () => {
