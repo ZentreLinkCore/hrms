@@ -11,7 +11,7 @@
                             <span class="ms-1">Back</span>
                         </button>
                     </div>
-                    <div class="col-lg-auto d-flex align-items-center"><img class="img-fluid" src="/public/assets/images/illustrations/hr_employment_history.png" alt="" />
+                    <div class="col-lg-auto d-flex align-items-center"><img class="img-fluid" src="/public/assets/images/illustrations/hr_employment_history.webp" alt="" />
                         <div class="ms-x1">
                             <h4 class="mb-0 text-primary fw-bold">Employment <span class="text-info fw-medium">History</span></h4>
                             <h6 class="mb-1 text-primary">A record of an individual's previous jobs, including job titles, companies, <br> dates of employment, and key responsibilities. It helps potential employers <br> assess a candidate's work experience and skills. A well-structured <br> employment history enhances a resume or CV.</h6>

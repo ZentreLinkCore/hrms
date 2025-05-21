@@ -16,17 +16,20 @@
             </div>
             <div class="card-body bg-body-tertiary">
                 <div class="row">
-                    <div v-for="(ca, index) in categories" :key="index" class="col-xl-4 col-sm-6 mb-4">
-                        <div class="card">
-                            <div class="card-body">
-                                <div class="text-center">
-                                    <span :class="ca.icon" style="font-size: 50px; margin-right: 8px;"></span>
-                                </div>
-                                <div class="text-center mt-2">
-                                    <p class="font-size-16">{{ ca.name }}</p>
-                                </div>
-                                <div class="d-grid gap-2 pt-4">
-                                    <router-link class="btn btn-primary btn-sm" :to="ca.path">View Report</router-link>
+                    <div v-for="(ca, index) in categories" :key="index" class="col-xl-3 col-sm-6 mb-4">
+                        <div class="card border border-secondary">
+                            <div class="card-body text-center">
+                                <template v-if="ca.icon.includes('/assets')">
+                                    <img :src="ca.icon" alt="Icon" style="height: 70px; margin-bottom: 10px;" />
+                                </template>
+                                <template v-else>
+                                    <span :class="ca.icon" style="font-size: 50px;"></span>
+                                </template>
+
+                                <p class="font-size-16 mt-3">{{ ca.name }}</p>
+
+                                <div class="pt-3">
+                                    <router-link class="btn btn-primary btn-sm w-auto" :to="ca.path">View Report</router-link>
                                 </div>
                             </div>
                         </div>
@@ -43,12 +46,12 @@
     const isLoading = ref(false);
 
     const categories = [
-        { name: "Hired Dates", icon: "mdi mdi-calendar-clock", path: "master-file-reports/hiredate" },
-        { name: "Birthday", icon: "mdi mdi-calendar-account", path: "master-file-reports/birthday" },
-        { name: "Contacts", icon: "mdi mdi-card-account-phone", path: "master-file-reports/contacts" },
-        { name: "Classifications", icon: "mdi mdi-account-tie", path: "master-file-reports/classification" },
-        { name: "Compensation & Benefits", icon: "mdi mdi-account-cash-outline", path: "master-file-reports/compensation-benefits" },
-        { name: "Resigned Employees", icon: "mdi mdi-account-box-minus-outline", path: "master-file-reports/resignee" },
-        { name: "Daily Temperature", icon: "mdi mdi-thermometer-check", path: "master-file-reports/daily-temperature" }
+        { name: "Hired Dates", icon: "/assets/images/illustrations/hiredate.png", path: "master-file-reports/hiredate" },
+        { name: "Birthday", icon: "/assets/images/illustrations/birthday.png", path: "master-file-reports/birthday" },
+        { name: "Contacts", icon: "/assets/images/illustrations/hr_contacts.png", path: "master-file-reports/contacts" },
+        { name: "Classifications", icon: "/assets/images/illustrations/hr_classification.png", path: "master-file-reports/classification" },
+        { name: "Compensation & Benefits", icon: "/assets/images/illustrations/hr_comp_benefits.png", path: "master-file-reports/compensation-benefits" },
+        { name: "Resigned Employees", icon: "/assets/images/illustrations/hr_resigned_emp.png", path: "master-file-reports/resignee" },
+        { name: "Daily Temperature", icon: "/assets/images/illustrations/hr_daily_temp.png", path: "master-file-reports/daily-temperature" }
     ];
 </script>

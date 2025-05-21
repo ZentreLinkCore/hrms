@@ -11,7 +11,7 @@
                             <span class="ms-1">Back</span>
                         </button>
                     </div>
-                    <div class="col-lg-auto d-flex align-items-center"><img class="img-fluid" src="/public/assets/images/illustrations/hr_educ_attain.png" alt="" />
+                    <div class="col-lg-auto d-flex align-items-center"><img class="img-fluid" src="/public/assets/images/illustrations/hr_educ_attain.webp" alt="" />
                         <div class="ms-x1">
                             <h4 class="mb-0 text-primary fw-bold">Educational <span class="text-info fw-medium">Attainment</span></h4>
                             <h6 class="mb-1 text-primary">Summarizes your academic qualifications, including degrees, institutions, <br> and relevant coursework or certifications.</h6>

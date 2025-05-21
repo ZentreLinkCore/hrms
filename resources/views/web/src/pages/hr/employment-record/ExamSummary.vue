@@ -11,7 +11,7 @@
                             <span class="ms-1">Back</span>
                         </button>
                     </div>
-                    <div class="col-lg-auto d-flex align-items-center"><img class="img-fluid" src="/public/assets/images/illustrations/hr_exams_taken.png" alt="" />
+                    <div class="col-lg-auto d-flex align-items-center"><img class="img-fluid" src="/public/assets/images/illustrations/hr_exams_taken.webp" alt="" />
                         <div class="ms-x1">
                             <h4 class="mb-0 text-primary fw-bold">Examinations <span class="text-info fw-medium">Taken</span></h4>
                             <h6 class="mb-1 text-primary">A list of standardized tests completed by an individual, <br> including test names, dates, and scores, highlighting <br> relevant academic achievements and qualifications.</h6>
