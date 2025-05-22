@@ -107,7 +107,7 @@
                                             <td style="padding: 3px; font-weight: 900; text-align: center;">FROM</td>
                                             <td style="padding: 3px; font-weight: 900; text-align: center;">TO</td>
                                         </tr>
-                                        <tr v-for="we in emp.workexperience" :key="we.school">
+                                        <tr v-for="we in emp.workexperience" :key="we.company">
                                             <td style="padding: 3px; text-align: left;" v-html="highlightMatch(we.position)"></td>
                                             <td style="padding: 3px; text-align: left;" v-html="highlightMatch(we.company)"></td>
                                             <td style="padding: 3px; text-align: left;" v-html="highlightMatch(we.address)"></td>
@@ -245,9 +245,6 @@ const props = defineProps({
 
 const isLoading = ref(false);
 const workexp = ref({data:[]});
-const options = ref({
-    units : []
-});
 
 const filter = ref({
     entries: 10,
@@ -269,7 +266,6 @@ async function getWorkExperience(params = {}) {
     
     await axios.get("api/hr/employmentHistory", { params }).then((res) => {
         workexp.value = res.data.workexperience;
-        options.value = res.data.filter;
         isLoading.value = false;
     })
 }

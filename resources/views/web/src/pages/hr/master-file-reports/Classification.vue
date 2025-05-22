@@ -11,7 +11,7 @@
                             <span class="ms-1">Back</span>
                         </button>
                     </div>
-                    <div class="col-lg-auto d-flex align-items-center"><img class="img-fluid" src="/public/assets/images/illustrations/hr_classification.png" alt="" />
+                    <div class="col-lg-auto d-flex align-items-center"><img class="img-fluid" src="/public/assets/images/illustrations/hr_classification.webp" alt="" />
                         <div class="ms-x1">
                             <h4 class="mb-0 text-primary fw-bold">Employee <span class="text-info fw-medium">Classification</span></h4>
                             <h6 class="mb-1 text-primary">Refer to the divisions within an organization that group employees or activities <br> based on specific functions, products, or services. These units help streamline operations, <br> enhance management, and improve accountability.</h6>

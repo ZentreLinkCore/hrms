@@ -107,7 +107,7 @@
                                             <td style="padding: 3px; font-weight: 900; text-align: center;">DATE</td>
                                             <td style="padding: 3px; font-weight: 900; text-align: center;">FACILITATOR</td>
                                         </tr>
-                                        <tr v-for="we in emp.exams" :key="we.school">
+                                        <tr v-for="we in emp.exams" :key="we.description">
                                             <td style="padding: 3px; text-align: left;" v-html="highlightMatch(we.issueorg)"></td>
                                             <td style="padding: 3px; text-align: left;" v-html="highlightMatch(we.description)"></td>
                                             <td style="padding: 3px; text-align: left;" v-html="highlightMatch(we.location)"></td>
@@ -196,7 +196,7 @@
                     <tr>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 50px;">EmpID</th>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Employee Name</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 100px;" colspan="5">Employment History</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 100px;" colspan="5">Exams</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -245,9 +245,6 @@ const props = defineProps({
 
 const isLoading = ref(false);
 const examtaken = ref({data:[]});
-const options = ref({
-    units : []
-});
 
 const filter = ref({
     entries: 10,
@@ -269,7 +266,6 @@ async function getExamsTaken(params = {}) {
     
     await axios.get("api/hr/examstaken", { params }).then((res) => {
         examtaken.value = res.data.examinationtaken;
-        options.value = res.data.filter;
         isLoading.value = false;
     })
 }

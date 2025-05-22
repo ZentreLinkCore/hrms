@@ -49,11 +49,11 @@
     const categories = [
         { name: "Educational Attainment", icon: "/assets/images/illustrations/hr_educ_attain.webp", path: "employment-record/educational-attainment" },
         { name: "Employment History", icon: "/assets/images/illustrations/hr_employment_history.webp", path: "employment-record/employment-history" },
-        { name: "Employee Movement", icon: "mdi mdi-account-arrow-right-outline", path: "employment-record/emp-movement" },
+        { name: "Employee Movement", icon: "/assets/images/illustrations/hr_employee_movement.webp", path: "employment-record/emp-movement" },
         { name: "Examinations Taken", icon: "/assets/images/illustrations/hr_exams_taken.webp", path: "employment-record/examinations-summary" },
         { name: "Licences", icon: "/assets/images/illustrations/hr_licences.webp", path: "employment-record/licences" },
-        { name: "Trainings Taken", icon: "mdi mdi-account-supervisor-circle-outline", path: "employment-record/training" },
-        { name: "Disciplinary Action", icon: "mdi mdi-account-question", path: "employment-record/disciplinary-action" },
-        { name: "Employee Awards", icon: "mdi mdi-trophy-award", path: "employment-record/awards" }
+        { name: "Trainings Taken", icon: "/assets/images/illustrations/hr_trainings_taken.webp", path: "employment-record/training" },
+        { name: "Disciplinary Action", icon: "/assets/images/illustrations/hr_disciplinary_action.webp", path: "employment-record/disciplinary-action" },
+        { name: "Employee Awards", icon: "/assets/images/illustrations/hr_awards.webp", path: "employment-record/awards" }
     ];
 </script>

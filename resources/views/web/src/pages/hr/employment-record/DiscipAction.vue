@@ -1,304 +1,171 @@
-<style scoped>
-@import '/public/assets/css/hr/employment_record.css';
-</style>
-
 <template>
     <div class="page-content">
-        <!-- Render Spinner while loading -->
-        <Spinner :isVisible="isLoading"/>
-        <div class="row align-items-center">
-            <div class="col-md-6">
-                <nav class="page-breadcrumb">
-                    <ol class="breadcrumb">
-                        <li class="breadcrumb-item"><a href="#">HR ACCESS</a></li>
-                        <li class="breadcrumb-item"><a href="#">Reports</a></li>
-                        <li class="breadcrumb-item"><a href="#">Employment Record</a></li>
-                        <li class="breadcrumb-item active" aria-current="page">Disciplinary Action</li>
-                    </ol>
-                </nav>
-            </div>
-            <div class="col-md-6">
-                <div class="d-flex flex-wrap align-items-center justify-content-end gap-2 mb-3">
-                    <button type="button" class="btn btn-outline-primary btn-icon-text" @click="goBack">
-                        <i class="icon-lg mdi mdi-arrow-left-bold-circle"></i>
-                        Back
-                    </button>
-                    <button type="button" class="btn btn-outline-primary btn-icon-text" @click="isGridViewVisible = !isGridViewVisible">
-                        <i class="icon-lg" :class="isGridViewVisible ? 'mdi mdi-view-list' : 'mdi mdi-view-grid'"></i>
-                    </button>
+        <Toast />
+        <div class="card shadow-none border mb-3">
+            <div class="bg-holder bg-card d-none d-md-block"></div>
+            <div class="card-header z-1">
+                <div class="row flex-between-center gx-0">
+                    <div class="d-flex align-items-center justify-content-between justify-content-lg-end">
+                        <button class="btn btn-falcon-default btn-sm ms-1" type="button" @click="goBack">
+                            <span class="fa fa-arrow-left" data-fa-transform="shrink-3"></span>
+                            <span class="ms-1">Back</span>
+                        </button>
+                    </div>
+                    <div class="col-lg-auto d-flex align-items-center"><img class="img-fluid" src="/public/assets/images/illustrations/hr_disciplinary_action.webp" alt="" />
+                        <div class="ms-x1">
+                            <h4 class="mb-0 text-primary fw-bold">Disciplinary <span class="text-info fw-medium">Action</span></h4>
+                            <h6 class="mb-1 text-primary">Refers to measures taken to address violations of rules or policies <br> within an organization, which may include warnings, suspensions, <br> or terminations.</h6>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
-        <div class="row">
-            <div class="col-lg-12 grid-margin stretch-card">
-                <transition name="transition-fade">
-                    <div v-if="!isGridViewVisible" class="card list-view transition-fade">
-                        <div class="card-body">
-                            <div class="d-flex justify-content-between align-items-baseline mb-3">
-                                <h6 class="card-title mb-0">Disciplinary Action</h6>
-                                <div class="dropdown">
-                                    <button class="btn btn-link p-0" type="button" id="dropdownMenuButton3" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                        <i class="icon-lg text-muted pb-3px mdi mdi-dots-horizontal"></i>
-                                    </button>
-                                    <div class="dropdown-menu" aria-labelledby="dropdownMenuButton3">
-                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printContent('printTable')"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
-                                        <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTable"><span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel</a>
-                                        <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#searchFilter">
-                                            <span class="mdi mdi-magnify"></span> &nbsp; Search
-                                        </a>
-                                    </div>
+        <div class="card fs-10">
+            <div :class="`card-header ${!isGridViewVisible ? 'bg-body-tertiary' : ''}`">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center">
+                        <span class="me-2">Show</span>
+                        <select v-model="entriesPerPage" @change="filterEmpDiscpAction(entriesPerPage, 'entries')" class="form-select form-select-sm">
+                            <option value="10">10</option>
+                            <option value="20">20</option>
+                            <option value="30">30</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                            <option value="500">500</option>
+                        </select>
+                        <span class="ms-2">Entries</span>
+                    </div>
+                    <div class="d-flex align-items-center justify-content-between justify-content-lg-end">
+                        <button class="btn btn-falcon-default btn-sm ms-4" type="button" @click="toggleGridView">
+                            <span :class="isGridViewVisible ? 'mdi mdi-view-grid' : 'mdi mdi-view-list'" data-fa-transform="shrink-3 down-1"></span>
+                        </button>
+                        <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click="printContent('printTable')">
+                            <span class="fas fa-print" data-fa-transform="shrink-3"></span>
+                            <span class="ms-1">Print</span>
+                        </button>
+                        <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click="exportDiscipAction">
+                            <span class="fas fa-file-excel" data-fa-transform="shrink-3"></span>
+                            <span class="ms-1">Export</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div v-if="!isGridViewVisible" class="card-header bg-body-tertiary">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <form class="row gx-2">
+                            <div class="col-auto">
+                                <span class="me-2">Sort By:</span>
+                            </div>
+                            <div class="col-auto">
+                                <select class="form-select form-select-sm" v-model="filter.sort" @change="filterEmpDiscpAction(filter.sort, 'sort')">
+                                    <option value="">Relevance</option>
+                                    <option value="ASC">Names (A-Z)</option>
+                                    <option value="DESC">Names (Z-A)</option>
+                                </select>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="d-flex align-items-center justify-content-between justify-content-lg-end">
+                        <form @submit.prevent="filterEmpDiscpAction(filter.search, 'search')" class="d-flex align-items-center justify-content-between justify-content-lg-end">
+                            <div class="input-group input-search-width">
+                                <input class="form-control form-control-sm shadow-none search" v-model="filter.search" type="search" placeholder="Search..." aria-label="search" />
+                                <button type="submit" class="btn btn-sm btn-outline-secondary border-300 hover-border-secondary">
+                                    <span class="fa fa-search fs-10"></span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-body bg-body-tertiary" v-if="!isGridViewVisible">
+                <div class="row">
+                    <div class="col-lg-4 col-xl-4 mb-3" v-for="emp in discipaction.data" :key="emp.id"> 
+                        <div class="bg-body-card border rounded-2 h-100 p-3">
+                            <div class="text-center">
+                                <div class="avatar avatar-4xl text-center">                                                
+                                    <img class="img-thumbnail img-fluid rounded-circle mb-3 shadow-sm" :src="emp.profile ? `/assets/images/profile/${emp.profile}` : '/assets/images/profile/default.webp'" alt="Profile" />
                                 </div>
                             </div>
-                            <div class="d-flex">
-                                <div class="d-flex align-items-center">
-                                    <select v-model="entriesPerPage" @change="updateEntries(entriesPerPage)" class="form-select form-select-sm">
-                                        <option value="10">10</option>
-                                        <option value="20">20</option>
-                                        <option value="30">30</option>
-                                        <option value="50">50</option>
-                                        <option value="100">100</option>
-                                        <option value="500">500</option>
-                                    </select>
-                                    <label class="ms-2">entries</label>
-                                </div>
+                            <div class="text-center mt-2">
+                                <h5 class="mb-1 text-800 fs-9" v-html="highlightMatch(emp.empid)"></h5>
+                                <h5 class="mb-1 text-800 fs-9" v-html="highlightMatch(emp.fullname)"></h5>
                             </div>
-                            <div class="table-responsive">
-                                <table class="table table-hover">
-                                    <thead>
-                                        <tr>
-                                            <th class="custom-th sticky-column" style="text-align: center;">EmpID</th>
-                                            <th class="custom-th sticky-column" style="text-align: center;">Employee Name</th>
-                                            <th class="custom-th">Disciplinary Action Type</th>
-                                            <th class="custom-th">Penalty</th>
-                                            <th class="custom-th">Start Date</th>
-                                            <th class="custom-th">End Date</th>
-                                        </tr>
-                                    </thead>
+                            <div class="text-center mt-1">
+                                <span class="badge rounded-pill" :class="getStatusClass(emp.status)">
+                                    {{ getStatusLabel(emp.status) }}
+                                </span>
+                            </div>
+                            <div class="text-center mt-2" style="padding: 30px;">
+                                <table :class="['table widget-26', type]">
                                     <tbody>
-                                        <tr v-if="isLoading">
-                                            <td style="text-align: center"></td>
+                                        <tr>
+                                            <td style="padding: 3px; font-weight: 900; text-align: center;">TYPE</td>
+                                            <td style="padding: 3px; font-weight: 900; text-align: center;">PENALTY</td>
+                                            <td style="padding: 3px; font-weight: 900; text-align: center;">START DATE</td>
+                                            <td style="padding: 3px; font-weight: 900; text-align: center;">END DATE</td>
                                         </tr>
-                                        <tr v-else-if="totalItems === 0">
-                                            <td :colspan="columnCount + 4" style="text-align: center">"No Records Found."</td>
-                                        </tr>
-                                        <tr v-else v-for="da in data.data" :key="da.id">
-                                            <td class="sticky-column">{{ da.empid }}</td>
-                                            <td class="sticky-column">{{ da.fullname }}</td>
-                                            <td>
-                                                <div v-for="ac in da.action" :key="ac.discip_action">
-                                                    {{ ac.discip_action }}
-                                                </div>
-                                            </td>
-                                            <td>
-                                                <div v-for="ac in da.action" :key="ac.discip_action">
-                                                    {{ ac.penalty }}
-                                                </div>
-                                            </td>
-                                            <td>
-                                                <div v-for="ac in da.action" :key="ac.discip_action">
-                                                    {{ ac.sdate }}
-                                                </div>
-                                            </td>
-                                            <td>
-                                                <div v-for="ac in da.action" :key="ac.discip_action">
-                                                    {{ ac.edate }}
-                                                </div>
-                                            </td>
+                                        <tr v-for="dpa in emp.discipaction" :key="dpa.number">
+                                            <td style="padding: 3px; text-align: left;" v-html="highlightMatch(dpa.discip_action)"></td>
+                                            <td style="padding: 3px; text-align: left;" v-html="highlightMatch(dpa.penalty)"></td>
+                                            <td style="padding: 3px; text-align: left;" v-html="highlightMatch(dpa.sdate)"></td>
+                                            <td style="padding: 3px; text-align: left;" v-html="highlightMatch(dpa.edate)"></td>
                                         </tr>
                                     </tbody>
                                 </table>
                             </div>
                         </div>
                     </div>
-                </transition>
-                <transition name="transition-fade">
-                    <div v-if="isGridViewVisible" class="card grid-view transition-fade">
-                        <div class="card-body">
-                            <div class="d-flex justify-content-between align-items-baseline mb-3">
-                                <h6 class="card-title mb-0">Disciplinary Action</h6>
-                            </div>
-                            <div class="row position-relative">
-                                <div class="col-lg-4 chat-aside border-end-lg">
-                                    <div class="aside-content">
-                                        <div class="aside-header">
-                                            <div class="d-flex justify-content-between align-items-center pb-2 mb-2">
-                                                <div class="d-flex">
-                                                    <div class="d-flex align-items-center">
-                                                        <select v-model="entriesPerPage" @change="updateEntries(entriesPerPage)" class="form-select form-select-sm">
-                                                            <option value="10">10</option>
-                                                            <option value="20">20</option>
-                                                            <option value="30">30</option>
-                                                            <option value="50">50</option>
-                                                            <option value="100">100</option>
-                                                            <option value="500">500</option>
-                                                        </select>
-                                                        <label class="ms-2">entries</label>
-                                                    </div>
-                                                </div>
-                                                <div>
-                                                    <button class="btn btn-link p-0" type="button" aria-haspopup="true" aria-expanded="false" title="Search" data-bs-toggle="modal" data-bs-target="#searchFilter">
-                                                        <i class="icon-lg text-muted pb-3px mdi mdi-magnify"></i>
-                                                    </button>
-                                                </div>
-                                            </div>
-                                            <div class="table-responsive">
-                                                <table class="table table-hover">
-                                                    <thead>
-                                                        <tr>
-                                                            <th class="custom-th" style="text-align: center; vertical-align: middle">EmpID</th>
-                                                            <th class="custom-th" style="text-align: center; vertical-align: middle">Employee Name</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody class="table-group-divider">
-                                                        <tr v-if="isLoading">
-                                                            <td style="text-align: center"></td>
-                                                        </tr>
-                                                        <tr v-else-if="totalItems == 0">
-                                                            <td :colspan="columnCount" style="text-align: center">"No Records Found."</td>
-                                                        </tr>
-                                                        <tr v-else v-for="da in data.data" :key="da.id" @click="viewEmployee(da)">
-                                                            <td :class="{ 'highlighted-row': da.id === selectedEmployeeId }">
-                                                                <div>{{ da.empid }}</div>
-                                                                <div style="font-size: 10px;">
-                                                                    <span class="status-circle" 
-                                                                        :style="{ backgroundColor: getStatusColor(da.status) }">
-                                                                    </span>{{ da.status }}
-                                                                </div>
-                                                            </td>
-                                                            <td :class="{ 'highlighted-row': da.id === selectedEmployeeId }">
-                                                                <div>{{ da.fullname }}</div>
-                                                                <div style="font-size: 10px;">{{ da.unitsname }} - {{ da.positionname }}</div>
-                                                            </td>
-                                                        </tr>
-                                                    </tbody>
-                                                </table>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-lg-8 chat-content">
-                                    <div class="chat-header border-bottom pb-2">
-                                        <div class="d-flex justify-content-between">
-                                            <div class="d-flex align-items-center">
-                                                <i data-feather="corner-up-left" id="backToChatList" class="icon-lg me-2 ms-n2 text-secondary d-lg-none"></i>
-                                                <div>
-                                                    <span style="font-size: 34px;" class="mdi mdi-account-question"></span>
-                                                    <span style="font-size: 24px; padding-left: 10px;">Actions</span>
-                                                </div>
-                                            </div>
-                                            <div class="d-flex align-items-center me-n1">
-                                                <a class="me-3" type="button" data-bs-toggle="tooltip" data-bs-title="Print Action" @click="printContent('printDiscAction')">
-                                                    <span style="font-size: 34px;" class="mdi mdi-printer-outline"></span>
-                                                </a>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="chat-body">
-                                        <div class="table-responsive">
-                                            <table class="table table-bordered">
-                                                <thead>
-                                                    <tr>
-                                                        <th class="custom-th">Action Type</th>
-                                                        <th class="custom-th">Penalty</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody class="table-group-divider">
-                                                    <tr v-if="isLoading">
-                                                        <td style="text-align: center"></td>
-                                                    </tr>
-                                                    <tr v-else-if="totalItems == 0">
-                                                        <td :colspan="columnCount" style="text-align: center">"No Records Found."</td>
-                                                    </tr>
-                                                    <tr v-else v-for="dc in selectedEmployee?.action || []" :key="dc.discip_action">
-                                                        <td>
-                                                            <div>{{ dc.discip_action }}</div>
-                                                        </td>
-                                                        <td>
-                                                            <div>{{ dc.penalty }}</div>
-                                                            <ul style="list-style-type: disc; padding-left: 20px; margin: 0;">
-                                                                <li><span style="font-weight: 700; text-decoration: underline;">Date:</span> {{ dc.sdate }}</li>
-                                                            </ul>
-                                                        </td>
-                                                    </tr>
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </transition>
+                </div>
+                <Pagination :data="{ from: discipaction.from, to: discipaction.to, total: discipaction.total }"
+                :currentPage="discipaction.current_page || 1" :totalPages="discipaction.last_page || 1" :limit="3"
+                :isLoading="isLoading" @page-changed="changePage" />
             </div>
-        </div>
-        
-        <!-- Pagination -->
-        <Pagination
-            :data="{ from: data.from, to: data.to, total: data.total }"
-            :currentPage="data.current_page || 1"
-            :totalPages="data.last_page || 1"
-            :limit="3"
-            :isLoading="isLoading"
-            @page-changed="changePage"
-        />
-
-        <!-- Search Modal -->
-        <div class="modal fade" id="searchFilter" tabindex="-1" aria-labelledby="searchFilterLabel" aria-hidden="true">
-            <div class="modal-dialog draggable-header">
-                <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="searchFilterLabel">Search</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
-                </div>
-                <div class="modal-body">
-                    <form>
-                        <div class="row">
-                            <div class="col-sm-12">
-                                <div class="mb-3">
-                                    <CSelect :options="filterOptions.employees" v-model="filter.employee" :placeholder="'Select Employee'" />
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="mb-3">
-                                    <CSelect :options="filterOptions.positions" v-model="filter.position" :placeholder="'Select Position'" />
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="mb-3">
-                                    <CSelect :options="filterOptions.units" v-model="filter.units" :placeholder="'Select Classification'" />
-                                </div>
-                            </div>
-                            <div class="col-sm-12" v-if="!isGridViewVisible">
-                                <div class="mb-3"> 
-                                    <CSelect
-                                    :options="['Suspension', 'Verbal Warnings', 'Terminations', 'Written Warnings']" 
-                                    v-model="filter.type" :placeholder="'Select Disciplinary Action Type'" />
-                                </div>
-                            </div>
-                            <div class="col-sm-6" v-if="!isGridViewVisible">
-                                <div class="mb-3">
-                                    <flat-pickr type="text" v-model="filter.from" class="form-control inline-bottom" :placeholder="'Enter Start Date'" />
-                                </div>
-                            </div>
-                            <div class="col-sm-6" v-if="!isGridViewVisible">
-                                <div class="mb-3">
-                                    <flat-pickr type="text" v-model="filter.to" class="form-control inline-bottom" :placeholder="'Enter End Date'" />
-                                </div>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-primary btn-icon-text btn-danger" @click="handleReset">
-                        <i class="btn-icon-prepend" data-feather="refresh-ccw"></i>
-                        Reset
-                    </button>
-                    <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="handleSearch">
-                        <i class="btn-icon-prepend" data-feather="search"></i>
-                        Search
-                    </button>
-                </div>
-                </div>
+            <div v-else class="card-body">
+                <table-component
+                    :title="'Disciplinary Action'"
+                    :type="'table-bordered'"
+                    :header="{ column: ['EmpID', 'Employee Name', 'Disciplinary Action Type', 'Penalty', 'Start Date', 'End Date'
+                            ] }"
+                    :body="
+                    {
+                        addClass: { button:'text-center' },
+                        column:
+                        [
+                            'empid', 'fullname',
+                            {
+                                type: 'custom',
+                                custom: function(row) {
+                                    return row.discipaction.map(e => e.discip_action).join('<br>');
+                                }
+                            },
+                            {
+                                type: 'custom',
+                                custom: function(row) {
+                                    return row.discipaction.map(e => e.penalty).join('<br>');
+                                }
+                            },
+                            {
+                                type: 'custom',
+                                custom: function(row) {
+                                    return row.discipaction.map(e => e.sdate).join('<br>');
+                                }
+                            },
+                            {
+                                type: 'custom',
+                                custom: function(row) {
+                                    return row.discipaction.map(e => e.edate).join('<br>');
+                                }
+                            }
+                        ]
+                    }"
+                    :data="discipaction"
+                    :highlight="filterDiscipAction.search"
+                    :forms="{'sort': true, 'search': true}"
+                    @page_changed="(page) => changePage(page)"
+                    @search="(filter, type) => filterEmpDiscpAction(filter, type)">
+                </table-component>
             </div>
         </div>
 
@@ -313,7 +180,7 @@
                     Mandaue City Cebu
                 </p><br>
                 <p style="font-weight: 600; font-size: 16px;">
-                    Disciplinary Action
+                    Disciplinary Action Report
                 </p>
             </div><br>
             <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
@@ -321,28 +188,28 @@
                     <tr>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 50px;">EmpID</th>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Employee Name</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 100px;" colspan="4">Disciplinary Action </th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 100px;" colspan="2">Disciplinary Actions</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="da in data.data" :key="da.id">
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ da.empid }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ da.fullname }}</td>
+                    <tr v-for="dpa in discipaction.data" :key="dpa.id">
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ dpa.empid }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ dpa.fullname }}</td>
                         <td style="padding: 3px; text-align: center;border: 1px solid black;">
                             <div>
                                 <table style="width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11px;">
                                     <tbody>
                                         <tr>
-                                            <td style="padding: 3px; font-weight: 900; text-decoration: underline;">Type</td>
-                                            <td style="padding: 3px; font-weight: 900; text-decoration: underline;">Penalty</td>
+                                            <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">Disciplinary Action Type</td>
+                                            <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">Penalty</td>
                                             <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">Start Date</td>
                                             <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">End Date</td>
                                         </tr>
-                                        <tr v-for="ac in da.action" :key="ac.discip_action" style="padding-bottom: 10px;">
-                                            <td style="padding: 3px; text-align: left;">{{ ac.discip_action }}</td>
-                                            <td style="padding: 3px; text-align: left;">{{ ac.penalty }}</td>
-                                            <td style="padding: 3px; text-align: center;">{{ ac.sdate }}</td>
-                                            <td style="padding: 3px; text-align: center;">{{ ac.edate }}</td>
+                                        <tr v-for="da in dpa.discipaction" :key="da.number" style="padding-bottom: 10px;">
+                                            <td style="padding: 3px; text-align: left;">{{ da.discip_action }}</td>
+                                            <td style="padding: 3px; text-align: left;">{{ da.penalty }}</td>
+                                            <td style="padding: 3px; text-align: left;">{{ da.sdate }}</td>
+                                            <td style="padding: 3px; text-align: left;">{{ da.edate }}</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -352,168 +219,95 @@
                 </tbody>
             </table>
         </div>
-
-        <!-- For Print Per Employee -->
-        <div id="printDiscAction" class="print-only" v-if="selectedEmployee">
-            <div style="font-family: Verdana, Geneva, Tahoma, sans-serif; border-bottom: 2px solid black;">
-                <p style="text-align: center; font-size: 20px; text-decoration: underline; font-weight: 600;">
-                    Start Up Builder Software Solutions Inc.
-                    <span style="font-size: 11px; font-weight: bold; text-align: left; text-decoration: none;"></span><br>
-                </p>
-                <p style="text-align: center; font-size: 16px;  margin-top: -21px;">
-                    Mandaue City Cebu
-                </p>
-                <p style="text-align: center; font-weight: 600; font-size: 16px;">
-                    Disciplinary Action Report
-                </p><br>
-                <p style="font-weight: 600; font-size: 16px;">
-                    {{ selectedEmployee.empid }} - {{ selectedEmployee.fullname }}
-                </p>
-            </div><br>
-            <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 12px;">
-                <thead>
-                    <tr>
-                        <th style="padding: 15px; text-align: center;border: 1px solid black; width: 500px;">Action Type</th>
-                        <th style="padding: 15px; text-align: center;border: 1px solid black; width: 500px;">Penalty</th>
-                    </tr>
-                    <tr v-for="dc in selectedEmployee?.action || []" :key="dc.discip_action">
-                        <td style="border: 1px solid black; padding: 15px;">{{ dc.discip_action }}</td>
-                        <td style="border: 1px solid black; padding: 15px;">
-                            <div>{{ dc.penalty }}</div>
-                            <div style="display: flex; justify-content: right;">{{ dc.sdate }}</div>
-                        </td>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
     </div>
 </template>
-
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/boxicons/2.1.0/css/boxicons.min.css" integrity="sha512-pVCM5+SN2+qwj36KonHToF2p1oIvoU3bsqxphdOIWMYmgr4ZqD3t5DjKvvetKhXGc/ZG5REYTT6ltKfExEei/Q==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
 <script setup>
 import { onMounted, ref, inject, getCurrentInstance } from "vue";
 import { useRouter } from "vue-router";
+import TableComponent from '@/src/components/custom/TableComponent.vue';
 
 const router = useRouter();
 
-const data = ref([]);
-const selectedEmployee = ref(null);
-const selectedEmployeeId = ref(null);
+const props = defineProps({
+    type: { type: String, default: null }
+});
+
 const isLoading = ref(false);
-const entriesPerPage = ref('10');
-
-const totalItems = ref([]);
-const columnCount = ref([]);
-const isGridViewVisible = ref(true);
-
-const printContent = inject('printContent');
+const discipaction = ref({data:[]});
 
 const filter = ref({
-    type : '',
-    from : '',
-    to : ''
-});
-const filterOptions = ref({
-    employees : [],
-    positions : [],
-    units : [],
-});
+    entries: 10,
+    sort: "",
+    search: "",
+})
 
 const goBack = () => {
     router.back();
 };
 
-const viewEmployee = (employee) => {
-    selectedEmployee.value = employee;
-    selectedEmployeeId.value = employee.id;
-};
+const printContent = inject('printContent');
+
+const { proxy } = getCurrentInstance();
+const exportDiscipAction = () => proxy.$exportTable("printTable", "Employee Disciplinary Action.xlsx", "actions");
 
 async function getDiscipAction(params = {}) {
     isLoading.value = true;
-
+    
     await axios.get("api/hr/disciplinaryAction", { params }).then((res) => {
-        data.value = res.data.d_action;
-        console.log(data.value);
-        filterOptions.value = res.data.filter;
-        totalItems.value = res.data.list;
-        columnCount.value = res.data.column;
-        $("#searchFilter").modal("hide");
+        discipaction.value = res.data.disciplinary;
         isLoading.value = false;
     })
+}
+
+const entriesPerPage = ref('10');
+const filterDiscipAction = ref({});
+
+async function changePage(page) {
+    let filterValue = filterDiscipAction.value;
+    await getDiscipAction({ page, ...filterValue });
+}
+
+const filterEmpDiscpAction = async (filter, type) => {
+    filterDiscipAction.value[type] = filter;
+    let filterValue = filterDiscipAction.value;
+
+    await getDiscipAction({ ...filterValue });
+}
+
+const isGridViewVisible = ref(true);
+
+function toggleGridView() {
+    isGridViewVisible.value = !isGridViewVisible.value;
+    localStorage.setItem('isGridView', isGridViewVisible.value);
+}
+
+function highlightMatch(text) {
+    const search = filter.value.search;
+    if (!search) return text;
+
+    const escapedSearch = search.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
+    const pattern = new RegExp(`(${escapedSearch})`, 'gi');
+    return text.replace(pattern, '<mark>$1</mark>');
+}
+
+function getStatusLabel(status) {
+    if (status === 1) return 'Active';
+    if (status === 3) return 'Resigned';
+    return 'Inactive';
+}
+function getStatusClass(status) {
+    if (status === 1) return 'border border-success text-success';
+    if (status === 3) return 'border border-danger text-danger';
+    return 'border border-secondary text-secondary';
 }
 
 onMounted(async () => {
     getDiscipAction();
 
-    const instance = getCurrentInstance();
-    const makeDraggable = instance.appContext.config.globalProperties.$makeDraggable;
-
-    const searchModal = document.getElementById('searchFilter');
-
-    if (searchModal) {
-        makeDraggable(searchModal);
+    const isGridView = localStorage.getItem('isGridView');
+    if (isGridView) {
+        isGridViewVisible.value = isGridView === 'true';
     }
 });
-
-function getStatusColor(status) {
-    if (status === "Active") {
-        return "green";
-    } else if (status === "Inactive") {
-        return "yellow";
-    } else {
-        return "red";
-    }
-}
-
-const exportTable = () => {
-    const table = document.getElementById("printTable");
-
-    if (table) {
-        const workbook = XLSX.utils.table_to_book(table, { sheet: "licenses" });
-        
-        XLSX.writeFile(workbook, "licensesreport.xlsx");
-    } else {
-        console.error("Table element not found!");
-    }
-};
-
-async function handleSearch() {
-    const urlData = {
-        id: filter.value.employee,
-        position: filter.value.position,
-        units: filter.value.units,
-        type: filter.value.type,
-        from: filter.value.from,
-        to: filter.value.to,
-    };
-    await getDiscipAction(urlData);
-}
-
-async function handleReset() {
-    filter.value.employee = '';
-    filter.value.position = '';
-    filter.value.units = '';
-    filter.value.type = '';
-    filter.value.from = '';
-    filter.value.to = '';
-    await getDiscipAction();
-};
-
-async function changePage(page) {
-    let filterValue = filter.value;
-    const urlData = { page, entries : entriesPerPage.value , ...filterValue };
-    await getDiscipAction(urlData);
-}
-
-async function updateEntries(entries) {
-    let filterValue = filter.value;
-    const urlData = { entries , ...filterValue };
-    await getDiscipAction(urlData);
-}
-
 </script>

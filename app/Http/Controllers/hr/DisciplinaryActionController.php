@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\hr;
 
 use App\Http\Controllers\Controller;
-use App\Http\Controllers\global\GlobalController;
 use App\Models\DisciplinaryActionModel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -11,82 +10,43 @@ use Illuminate\Support\Facades\DB;
 class DisciplinaryActionController extends Controller
 {
     public function index(Request $request) {
-        $id = $request->input('id');
-        $position = $request->input('position');
-        $unit = $request->input('units');
-        $type = $request->input('type');
-        $from = $request->input('from');
-        $to = $request->input('to');
-        $entries = $request->input('entries', 10);
+        $sort = $request->input('sort') ?? 'asc';
+        $search = $request->input('search');
+        $entries = $request->input('entries') ?? 10;
 
-        $selectedColumns = ['a.id', 'a.empid', 'a.fullname', 'a.status', 'a.idlvl', 'a.unit_id', 'a.pos_id'];
+        $query = DB::table('vw_accounts_details')
+                ->leftJoin('accountdiscipaction', 'vw_accounts_details.id', '=', 'accountdiscipaction.idacct')
+                ->select('vw_accounts_details.id', 'vw_accounts_details.empid', 'vw_accounts_details.fullname', 'vw_accounts_details.status','vw_accounts_details.profile')
+                ->where('vw_accounts_details.id', '!=', 1)
+                ->where('accountdiscipaction.id', '!=', null)
+                ->groupBy('vw_accounts_details.id')
+                ->orderBy('vw_accounts_details.fullname', $sort);
 
-        $query = DB::table('vw_accounts_details AS a')
-                ->select($selectedColumns)
-                ->leftJoin('accountdiscipaction AS b', 'a.id', '=', 'b.idacct')
-                ->where('a.id', '!=', 1)
-                ->whereNotNull('discip_action')
-                ->groupBy('a.id', 'a.idlvl', 'a.unit_id', 'a.pos_id')
-                ->orderBy('fullname', 'asc');
-
-        if (isset($id)) {
-            $query->where('a.id', $id);
+        if(!$search) {
+            $query->where('vw_accounts_details.status', 1);
         }
-        if (isset($position)) {
-            $query->where('a.pos_id', $position);
+
+        if($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('vw_accounts_details.empid', 'like', "%{$search}%")
+                ->orWhere('vw_accounts_details.fullname', 'like', "%{$search}%")
+                ->orWhere('accountdiscipaction.discip_action', 'like', "%{$search}%")
+                ->orWhere('accountdiscipaction.penalty', 'like', "%{$search}%")
+                ->orWhere('accountdiscipaction.sdate', 'like', "%{$search}%")
+                ->orWhere('accountdiscipaction.edate', 'like', "%{$search}%");
+            });
         }
-        if (isset($unit)) {
-            $query->where('a.unit_id', $unit);
-        }
-        if (!empty($type)) {
-            $query->where('b.discip_action', 'like',  '%'.$type.'%');
-        };
-        if (!empty($from) && isset($to)) {
-            $query->whereBetween('b.sdate', [$from, $to]);
-        };
 
-        $discaction = $query->paginate($entries);
-        
-        $joblvl = GlobalController::getFilterJoblvl();
-        $filter['employees'] = GlobalController::getFilterEmployees();
-        $filter['positions'] = GlobalController::getFilterPosition();
-        $filter['units'] = GlobalController::getFilterUnits();
+        $disciplinary = $query->paginate($entries);
 
-        foreach($discaction as $list) {
-            if (isset($list->id)) {
-                $list->action = DisciplinaryActionModel::discipaction($list->id);
-            }
-
-            if ($list->status == 1) {
-                $list->status = 'Active';
-            } else if ($list->status == 2) {
-                $list->status = 'Inactive';
-            } else {
-                $list->status = 'Resigned';
-            }
-
-            if (isset($list->idlvl)) {
-                $values = array_column($joblvl, 'id');
-                $index = array_search($list->idlvl, $values);
-                $list->joblvl = $joblvl[$index]['text'];
-            }
-            if (isset($list->unit_id)) {
-                $values = array_column($filter['units'], 'id');
-                $index = array_search($list->unit_id, $values);
-                $list->unitsname = $filter['units'][$index]['text'];
-            }
-            if (isset($list->pos_id)) {
-                $values = array_column($filter['positions'], 'id');
-                $index = array_search($list->pos_id, $values);
-                $list->positionname = $filter['positions'][$index]['text'];
+        foreach($disciplinary as $dcpact) {
+            if (isset($dcpact->id)) {
+                $dcpact->discipaction = DisciplinaryActionModel::getDiscipAction($dcpact->id);
             }
         }
 
         return response()->json([
-            'list' => $discaction->total(),
-            'd_action' => $discaction,
-            'filter' => $filter,
-            'column' => count($selectedColumns)
+            'disciplinary' => $disciplinary
         ]);
     }
 }

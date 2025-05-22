@@ -123,13 +123,12 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
         Route::get('/dailyTemperature', [DailyTemperatureController::class, 'index']);
 
+        // Employment Record Report
         Route::get('/educAttainment', [EducAttainController::class, 'index']);
         Route::get('/employmentHistory', [EmpHistoryController::class, 'index']);
         Route::get('/examstaken', [ExamsTakenController::class, 'index']);
         Route::get('/licenses', [LicensesController::class, 'index']);
-
         Route::get('/trainings', [TrainingsController::class, 'index']);
-
         Route::get('/disciplinaryAction', [DisciplinaryActionController::class, 'index']);
         Route::get('/awards', [AwardsController::class, 'index']);
 

@@ -5,13 +5,7 @@
             <div class="bg-holder bg-card d-none d-md-block"></div><!--/.bg-holder-->
             <div class="card-header z-1">
                 <div class="row flex-between-center gx-0">
-                    <div class="d-flex align-items-center justify-content-between justify-content-lg-end">
-                        <button class="btn btn-falcon-default btn-sm ms-1" type="button" @click="goBack">
-                            <span class="fa fa-arrow-left" data-fa-transform="shrink-3"></span>
-                            <span class="ms-1">Back</span>
-                        </button>
-                    </div>
-                    <div class="col-lg-auto d-flex align-items-center"><img class="img-fluid" src="/public/assets/images/illustrations/hr_daily_temp.png" alt="" />
+                    <div class="col-lg-auto d-flex align-items-center"><img class="img-fluid" src="/public/assets/images/illustrations/hr_daily_temp.webp" alt="" />
                         <div class="ms-x1">
                             <h4 class="mb-0 text-primary fw-bold">Daily <span class="text-info fw-medium">Temperature</span></h4>
                             <h6 class="mb-1 text-primary">Informs employees of the current temperature, expected highs and lows, <br> and significant weather events, helping them plan their attire and activities for the day.</h6>
@@ -140,17 +134,10 @@
 <script setup>
 import { onMounted, ref, inject, getCurrentInstance } from "vue";
 import VDatePicker from 'vue-datepicker-next';
-import { useRouter } from "vue-router";
 import TableComponent from '@/src/components/custom/TableComponent.vue';
-
-const router = useRouter();
 
 const isLoading = ref(false);
 const dailytemp = ref({data:[]});
-
-const goBack = () => {
-    router.back();
-};
 
 const printContent = inject('printContent');
 

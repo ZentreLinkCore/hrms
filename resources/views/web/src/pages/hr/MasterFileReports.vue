@@ -46,12 +46,11 @@
     const isLoading = ref(false);
 
     const categories = [
-        { name: "Hired Dates", icon: "/assets/images/illustrations/hiredate.png", path: "master-file-reports/hiredate" },
-        { name: "Birthday", icon: "/assets/images/illustrations/birthday.png", path: "master-file-reports/birthday" },
-        { name: "Contacts", icon: "/assets/images/illustrations/hr_contacts.png", path: "master-file-reports/contacts" },
-        { name: "Classifications", icon: "/assets/images/illustrations/hr_classification.png", path: "master-file-reports/classification" },
-        { name: "Compensation & Benefits", icon: "/assets/images/illustrations/hr_comp_benefits.png", path: "master-file-reports/compensation-benefits" },
-        { name: "Resigned Employees", icon: "/assets/images/illustrations/hr_resigned_emp.png", path: "master-file-reports/resignee" },
-        { name: "Daily Temperature", icon: "/assets/images/illustrations/hr_daily_temp.png", path: "master-file-reports/daily-temperature" }
+        { name: "Hired Dates", icon: "/assets/images/illustrations/hiredate.webp", path: "master-file-reports/hiredate" },
+        { name: "Birthday", icon: "/assets/images/illustrations/birthday.webp", path: "master-file-reports/birthday" },
+        { name: "Contacts", icon: "/assets/images/illustrations/hr_contacts.webp", path: "master-file-reports/contacts" },
+        { name: "Classifications", icon: "/assets/images/illustrations/hr_classification.webp", path: "master-file-reports/classification" },
+        { name: "Compensation & Benefits", icon: "/assets/images/illustrations/hr_comp_benefits.webp", path: "master-file-reports/compensation-benefits" },
+        { name: "Resigned Employees", icon: "/assets/images/illustrations/hr_resigned_emp.webp", path: "master-file-reports/resignee" }
     ];
 </script>

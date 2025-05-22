@@ -11,7 +11,7 @@
                             <span class="ms-1">Back</span>
                         </button>
                     </div>
-                    <div class="col-lg-auto d-flex align-items-center"><img class="img-fluid" src="/public/assets/images/illustrations/hr_comp_benefits.png" alt="" />
+                    <div class="col-lg-auto d-flex align-items-center"><img class="img-fluid" src="/public/assets/images/illustrations/hr_comp_benefits.webp" alt="" />
                         <div class="ms-x1">
                             <h4 class="mb-0 text-primary fw-bold">Compensation & <span class="text-info fw-medium">Benefits</span></h4>
                             <h6 class="mb-1 text-primary">Refer to the total rewards provided to employees for their work, including salary, <br> bonuses, health insurance, retirement plans, and other perks. These elements are essential for <br> attracting, retaining, and motivating talent within an organization.</h6>

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\hr;
 
 use App\Http\Controllers\Controller;
-use App\Http\Controllers\global\GlobalController;
 use App\Models\Awards;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -11,83 +10,41 @@ use Illuminate\Support\Facades\DB;
 class AwardsController extends Controller
 {
     public function index(Request $request) {
-        $id = $request->input('id');
-        $position = $request->input('position');
-        $unit = $request->input('units');
-        $title = $request->input('title');
-        $from = $request->input('from');
-        $to = $request->input('to');
-        $entries = $request->input('entries', 10);
+        $sort = $request->input('sort') ?? 'asc';
+        $search = $request->input('search');
+        $entries = $request->input('entries') ?? 10;
 
-        $selectedColumns = ['a.id', 'a.empid', 'a.fullname', 'a.status', 'a.idlvl', 'a.unit_id', 'a.pos_id'];
+        $query = DB::table('vw_accounts_details')
+                ->leftJoin('accountawards', 'vw_accounts_details.id', '=', 'accountawards.idacct')
+                ->select('vw_accounts_details.id', 'vw_accounts_details.empid', 'vw_accounts_details.fullname', 'vw_accounts_details.status','vw_accounts_details.profile')
+                ->where('vw_accounts_details.id', '!=', 1)
+                ->where('accountawards.id', '!=', null)
+                ->groupBy('vw_accounts_details.id')
+                ->orderBy('vw_accounts_details.fullname', $sort);
 
-        $query = DB::table('vw_accounts_details as a')
-                ->select($selectedColumns)
-                ->leftJoin('accountawards as b', 'a.id', '=', 'b.idacct')
-                ->where('a.id', '!=', 1)
-                ->whereNotNull('title')
-                ->groupBy('a.id', 'a.idlvl', 'a.unit_id', 'a.pos_id')
-                ->orderBy('fullname', 'asc');
+        if(!$search) {
+            $query->where('vw_accounts_details.status', 1);
+        }
 
-        if (isset($id)) {
-            $query->where('a.id', $id);
+        if($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('vw_accounts_details.empid', 'like', "%{$search}%")
+                ->orWhere('vw_accounts_details.fullname', 'like', "%{$search}%")
+                ->orWhere('accountawards.title', 'like', "%{$search}%")
+                ->orWhere('accountawards.date', 'like', "%{$search}%");
+            });
         }
-        if (isset($position)) {
-            $query->where('a.pos_id', $position);
-        }
-        if (isset($unit)) {
-            $query->where('a.unit_id', $unit);
-        }
-        if (!empty($title)) {
-            $query->where('b.title', 'like',  '%'.$title.'%');
-        };
-        if (!empty($from) && isset($to)) {
-            $query->whereBetween('b.date', [$from, $to]);
-        };
 
         $award = $query->paginate($entries);
 
-        $joblvl = GlobalController::getFilterJoblvl();
-        $filter['employees'] = GlobalController::getFilterEmployees();
-        $filter['positions'] = GlobalController::getFilterPosition();
-        $filter['units'] = GlobalController::getFilterUnits();
-
         foreach($award as $awards) {
             if (isset($awards->id)) {
-                $awards->title = Awards::awards($awards->id);
-            }
-
-            if ($awards->status == 1) {
-                $awards->status = 'Active';
-            } else if ($awards->status == 2) {
-                $awards->status = 'Inactive';
-            } else {
-                $awards->status = 'Resigned';
-            }
-
-            if (isset($awards->idlvl)) {
-                $values = array_column($joblvl, 'id');
-                $index = array_search($awards->idlvl, $values);
-                $awards->joblvl = $joblvl[$index]['text'];
-            }
-            if (isset($awards->unit_id)) {
-                $values = array_column($filter['units'], 'id');
-                $index = array_search($awards->unit_id, $values);
-                $awards->unitsname = $filter['units'][$index]['text'];
-            }
-            if (isset($awards->pos_id)) {
-                $values = array_column($filter['positions'], 'id');
-                $index = array_search($awards->pos_id, $values);
-                $awards->positionname = $filter['positions'][$index]['text'];
+                $awards->emp_awards = Awards::getAwards($awards->id);
             }
         }
 
         return response()->json([
-            'list' => $award->total(),
-            'award' => $award,
-            'filter' => $filter,
-            'column' => count($selectedColumns)
+            'award' => $award
         ]);
-
     }
 }

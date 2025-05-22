@@ -215,9 +215,6 @@ const props = defineProps({
 
 const isLoading = ref(false);
 const licences = ref({data:[]});
-const options = ref({
-    units : []
-});
 
 const filter = ref({
     entries: 10,
@@ -232,15 +229,13 @@ const goBack = () => {
 const printContent = inject('printContent');
 
 const { proxy } = getCurrentInstance();
-const exportLicences = () => proxy.$exportTable("printTable", "Employee Exams Taken.xlsx", "exam_taken");
+const exportLicences = () => proxy.$exportTable("printTable", "Employee Licences.xlsx", "licences");
 
-async function getExamsTaken(params = {}) {
+async function getLicences(params = {}) {
     isLoading.value = true;
     
     await axios.get("api/hr/licenses", { params }).then((res) => {
         licences.value = res.data.licences;
-        console.log(licences.value);
-        options.value = res.data.filter;
         isLoading.value = false;
     })
 }
@@ -250,14 +245,14 @@ const filterLicences = ref({});
 
 async function changePage(page) {
     let filterValue = filterLicences.value;
-    await getExamsTaken({ page, ...filterValue });
+    await getLicences({ page, ...filterValue });
 }
 
 const filterEmpLicences = async (filter, type) => {
     filterLicences.value[type] = filter;
     let filterValue = filterLicences.value;
 
-    await getExamsTaken({ ...filterValue });
+    await getLicences({ ...filterValue });
 }
 
 const isGridViewVisible = ref(true);
@@ -288,7 +283,7 @@ function getStatusClass(status) {
 }
 
 onMounted(async () => {
-    getExamsTaken();
+    getLicences();
 
     const isGridView = localStorage.getItem('isGridView');
     if (isGridView) {

@@ -235,9 +235,6 @@ const props = defineProps({
 
 const isLoading = ref(false);
 const educattain = ref({data:[]});
-const options = ref({
-    units : []
-});
 
 const filter = ref({
     entries: 10,
@@ -260,7 +257,6 @@ async function getEducAttain(params = {}) {
     await axios.get("api/hr/educAttainment", { params }).then((res) => {
         educattain.value = res.data.educattain;
         console.log(educattain.value);
-        options.value = res.data.filter;
         isLoading.value = false;
     })
 }

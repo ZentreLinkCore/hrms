@@ -11,7 +11,7 @@
                             <span class="ms-1">Back</span>
                         </button>
                     </div>
-                    <div class="col-lg-auto d-flex align-items-center"><img class="img-fluid" src="/public/assets/images/illustrations/birthday.png" alt="" />
+                    <div class="col-lg-auto d-flex align-items-center"><img class="img-fluid" src="/public/assets/images/illustrations/birthday.webp" alt="" />
                         <div class="ms-x1">
                             <h4 class="mb-0 text-primary fw-bold">Birth <span class="text-info fw-medium">Date</span></h4>
                             <h6 class="mb-1 text-primary">A birthday celebrates the anniversary of a person's birth, often marked by gatherings, <br> cake, gifts, and traditions. It’s a time for reflection and joy with loved ones.</h6>

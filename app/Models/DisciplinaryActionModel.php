@@ -34,4 +34,13 @@ class DisciplinaryActionModel extends Model
         }
         return $data;
     }
+
+    public static function getDiscipAction($id) {
+        $disciplinary = self::where('idacct', $id)
+            ->select('discip_action', 'penalty', 'sdate', 'edate')
+            ->orderBy('sdate', 'desc')
+            ->get();
+
+        return $disciplinary;
+    }
 }

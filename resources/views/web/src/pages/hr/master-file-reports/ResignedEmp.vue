@@ -11,7 +11,7 @@
                             <span class="ms-1">Back</span>
                         </button>
                     </div>
-                    <div class="col-lg-auto d-flex align-items-center"><img class="img-fluid" src="/public/assets/images/illustrations/hr_resigned_emp.png" alt="" />
+                    <div class="col-lg-auto d-flex align-items-center"><img class="img-fluid" src="/public/assets/images/illustrations/hr_resigned_emp.webp" alt="" />
                         <div class="ms-x1">
                             <h4 class="mb-0 text-primary fw-bold">Resigned & <span class="text-info fw-medium">Employees</span></h4>
                             <h6 class="mb-1 text-primary">Individuals who have voluntarily left their positions within a company, <br> often to pursue new opportunities or personal goals.</h6>

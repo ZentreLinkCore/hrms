@@ -120,6 +120,14 @@
                                 <span class="nav-link-text ps-1">Employment Record</span>
                             </div>
                         </router-link>
+                        <router-link class="nav-link" active-class="active" to="/hr/reports/daily-temperature" role="button">
+                            <div class="d-flex align-items-center">
+                                <span class="nav-link-icon">
+                                    <span class="fa fa-thermometer-empty"></span>
+                                </span>
+                                <span class="nav-link-text ps-1">Daily Temperature</span>
+                            </div>
+                        </router-link>
                     </li>
                     <li class="nav-item mb-3">
                         <div class="row navbar-vertical-label-wrapper">
