@@ -32,12 +32,12 @@ const user = ref({});
 const isLoader = ref(true);
 
 const sidebarMap = [
-    { prefix: '/manager', component: ManagerSidebar, dashboard: '/manager/dashboard' },
-    { prefix: '/employee', component: EmpSidebar, dashboard: '/employee/dashboard' },
-    { prefix: '/hr', component: HRSidebar, dashboard: '/hr/dashboard' },
-    { prefix: '/timekeeping', component: TkSidebar, dashboard: '/timekeeping/dashboard' },
-    { prefix: '/payroll', component: PayrollSidebar, dashboard: '/payroll/dashboard' },
-    { prefix: '/admin', component: AdminSidebar, dashboard: '/admin/dashboard' }
+    { prefix: '/manager', component: ManagerSidebar, dashboard: '/manager/dashboard', role_id: 2 },
+    { prefix: '/employee', component: EmpSidebar, dashboard: '/employee/dashboard', role_id: 3 },
+    { prefix: '/hr', component: HRSidebar, dashboard: '/hr/dashboard', role_id: 4 },
+    { prefix: '/timekeeping', component: TkSidebar, dashboard: '/timekeeping/dashboard', role_id: 5 },
+    { prefix: '/payroll', component: PayrollSidebar, dashboard: '/payroll/dashboard', role_id: 6 },
+    { prefix: '/admin', component: AdminSidebar, dashboard: '/admin/dashboard', role_id: 7 }
 ];
 
 const routePath = computed(() => router.currentRoute.value.path);
@@ -56,7 +56,10 @@ const redirectIfNeeded = () => {
         router.replace({ name: '404' });
         return true;
     }
-    if (routePath.value.startsWith(`${sidebar.value.prefix}/approvers-menu/`) && !user.value.approver) {
+    
+    if (routePath.value.startsWith(`${sidebar.value.prefix}/approvers-menu/`) && 
+        !user.value.approver || (user.value.access_type_id !== sidebar.value.role_id)) 
+    {
         router.replace(sidebar.value.dashboard);
     }
     if (store.getters.role !== user.value.access_type_id) {

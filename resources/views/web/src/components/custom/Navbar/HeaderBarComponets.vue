@@ -120,7 +120,7 @@
                 </div>
             </div>
         </li>
-        <li class="nav-item dropdown px-1">
+        <li class="nav-item dropdown px-1" v-if="Array.isArray(user.portal_access) && user.portal_access.length > 1">
             <a class="nav-link fa-icon-wait nine-dots p-1" id="navbarDropdownMenu" role="button"
                 data-hide-on-body-scroll="data-hide-on-body-scroll" data-bs-toggle="dropdown" aria-haspopup="true"
                 aria-expanded="false">
