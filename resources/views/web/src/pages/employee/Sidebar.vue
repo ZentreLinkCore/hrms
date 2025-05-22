@@ -84,7 +84,7 @@
                             </div>
                         </router-link>
                     </li>
-                    <li class="nav-item mb-3" v-if="user?.approver && user.approver === true">
+                    <li class="nav-item mb-3" v-if="user?.approver && user.approver === true && user.access_type_id == 3">
                         <div class="row navbar-vertical-label-wrapper">
                             <div class="col-auto navbar-vertical-label">Approvals List</div>
                         </div>
