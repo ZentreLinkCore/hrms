@@ -88,19 +88,19 @@
                         <div class="row navbar-vertical-label-wrapper">
                             <div class="col-auto navbar-vertical-label">Approvals List</div>
                         </div>
-                        <a class="nav-link dropdown-indicator" href="#appmenu" role="button" data-bs-toggle="collapse" :aria-expanded="$route.path.startsWith('/approvers-menu')" aria-controls="appmenu">
+                        <a class="nav-link dropdown-indicator" href="#appmenu" role="button" data-bs-toggle="collapse" :aria-expanded="$route.path.startsWith('/employee/approvers-menu')" aria-controls="appmenu">
                             <div class="d-flex align-items-center"><span class="nav-link-icon"><span class="fas fa-check-circle"></span></span><span class="nav-link-text ps-1">Approvers Menu</span></div>
                         </a>
-                        <ul class="nav collapse" :class="{ 'show': $route.path.startsWith('/approvers-menu') }" id="appmenu">
+                        <ul class="nav collapse" :class="{ 'show': $route.path.startsWith('/employee/approvers-menu') }" id="appmenu">
                             <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/approvers-menu/applications-request">
+                                <router-link class="nav-link" active-class="active" to="/employee/approvers-menu/applications-request">
                                     <div class="d-flex align-items-center">
                                         <span class="nav-link-text ps-1">Applications Request</span>
                                     </div>
                                 </router-link>
                             </li>
                             <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/approvers-menu/appcancellation">
+                                <router-link class="nav-link" active-class="active" to="/employee/approvers-menu/appcancellation">
                                     <div class="d-flex align-items-center">
                                         <span class="nav-link-text ps-1">Cancellation</span>
                                     </div>

@@ -51,6 +51,16 @@ const router = createRouter({
               component: () => import('@/src/pages/employee/Dashboard.vue'),
             },
             {
+              path: 'employee/approvers-menu/applications-request',
+              name: 'employee_apprequests',
+              component: () => import('@/src/pages/approval/approvers_menu/ApplicationRequest.vue'),
+            },
+            {
+              path: 'employee/approvers-menu/appcancellation',
+              name: 'employee_appcancellation',
+              component: () => import('@/src/pages/approval/approvers_menu/AppCancellation.vue'),
+            },
+            {
               path: 'employee/pages/tk-record/calendar',
               name: 'emp_calendar',
               component: () => import('@/src/pages/employee/tk_records/Calendar.vue'),
@@ -337,6 +347,16 @@ const router = createRouter({
               component: () => import('@/src/pages/timekeeping/Dashboard.vue'),
             },
             {
+              path: 'timekeeping/approvers-menu/applications-request',
+              name: 'timekeeping_apprequests',
+              component: () => import('@/src/pages/approval/approvers_menu/ApplicationRequest.vue'),
+            },
+            {
+              path: 'timekeeping/approvers-menu/appcancellation',
+              name: 'timekeeping_appcancellation',
+              component: () => import('@/src/pages/approval/approvers_menu/AppCancellation.vue'),
+            },
+            {
               path: 'timekeeping/applications/app',
               name: 'timekeeping_applications_app',
               component: () => import('@/src/pages/timekeeping/applications/TKApplications.vue'),
@@ -377,6 +397,16 @@ const router = createRouter({
               path: 'payroll/dashboard',
               name: 'payroll_dashboard',
               component: () => import('@/src/pages/payroll/Dashboard.vue'),
+            },
+            {
+              path: 'payroll/approvers-menu/applications-request',
+              name: 'payroll_apprequests',
+              component: () => import('@/src/pages/approval/approvers_menu/ApplicationRequest.vue'),
+            },
+            {
+              path: 'payroll/approvers-menu/appcancellation',
+              name: 'payroll_appcancellation',
+              component: () => import('@/src/pages/approval/approvers_menu/AppCancellation.vue'),
             },
             {
               path: 'payroll/pay-entries/entries',
@@ -470,23 +500,6 @@ const router = createRouter({
             },
           ],
         },
-        {
-          path: '/',
-          meta: { access: 0 },
-          children: [
-            {
-              path: 'approvers-menu/applications-request',
-              name: 'approver_apprequests',
-              component: () => import('@/src/pages/approval/approvers_menu/ApplicationRequest.vue'),
-            },
-            {
-              path: 'approvers-menu/appcancellation',
-              name: 'approver_appcancellation',
-              component: () => import('@/src/pages/approval/approvers_menu/AppCancellation.vue'),
-            },
-          ]
-          
-        },
       ],
     },
     {
@@ -515,10 +528,8 @@ router.beforeEach(async (to, from, next) => {
     if (!isAuthenticated) {
       return next({ name: "login" });
     }
-    
-    console.log("User Role: ", to.meta.access);
 
-    if ((Array.isArray(to.meta.roles) && !to.meta.roles.includes(userRole)) && to.meta.access !== 0) {
+    if ((Array.isArray(to.meta.roles) && !to.meta.roles.includes(userRole))) {
       const portalAccessKey = "portalAccess";
       let portalAccess = getFromCache(portalAccessKey);
 
@@ -536,7 +547,6 @@ router.beforeEach(async (to, from, next) => {
     }
   } else if (to.matched.some(record => record.meta.isGuest) && isAuthenticated) {
     const dashboardRoutes = {
-      0: 'approver_apprequests',
       1: 'admin_dashboard',
       2: 'manager_dashboard',
       3: 'employee_dashboard',
@@ -550,11 +560,6 @@ router.beforeEach(async (to, from, next) => {
     if (redirectTo) {
       return next({ name: redirectTo });
     }
-  }
-
-  // If userRole is 0 and trying to access root, redirect to approver_apprequests
-  if (isAuthenticated && to.path === '/') {
-    return next({ name: 'approver_apprequests' });
   }
 
   return next();

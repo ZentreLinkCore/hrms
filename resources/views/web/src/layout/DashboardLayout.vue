@@ -1,21 +1,21 @@
 <template>
-    <loader-component :show="isLoader"></loader-component>
+    <loader-component :show="isLoader" />
     <main class="main" id="top">
         <div class="container-fluid" data-layout="container">
-            <component :is="access" :user="user" />
+            <component v-if="sidebarComponent" :is="sidebarComponent" :user="user" />
             <div class="page-wrapper">
-                <navbar-layout :user="user"></navbar-layout>
-                <router-view></router-view>
-                <footer-layout></footer-layout>
+                <navbar-layout :user="user" />
+                <router-view />
+                <footer-layout />
             </div>
         </div>
     </main>
-    <settings-offcanvas></settings-offcanvas>
+    <settings-offcanvas />
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from "vue"
-import store from '@/app/store'
+import { ref, computed, onMounted } from "vue";
+import store from '@/app/store';
 import LoaderComponent from '@/src/components/custom/LoaderComponent.vue';
 import EmpSidebar from '@/src/pages/employee/Sidebar.vue';
 import HRSidebar from '@/src/pages/hr/Sidebar.vue';
@@ -26,13 +26,12 @@ import TkSidebar from '@/src/pages/timekeeping/Sidebar.vue';
 import NavbarLayout from '@/src/layout/NavbarLayout.vue';
 import FooterLayout from '@/src/layout/FooterLayout.vue';
 import SettingsOffcanvas from '@/src/components/custom/SettingsOffcanvas.vue';
-import router from '@/app/routes'
+import router from '@/app/routes';
 
-const user = ref({})
+const user = ref({});
 const isLoader = ref(true);
 
 const sidebarMap = [
-    { prefix: '/approvers-menu', component: EmpSidebar },
     { prefix: '/manager', component: ManagerSidebar, dashboard: '/manager/dashboard' },
     { prefix: '/employee', component: EmpSidebar, dashboard: '/employee/dashboard' },
     { prefix: '/hr', component: HRSidebar, dashboard: '/hr/dashboard' },
@@ -41,35 +40,38 @@ const sidebarMap = [
     { prefix: '/admin', component: AdminSidebar, dashboard: '/admin/dashboard' }
 ];
 
-const access = computed(() => {
-    const routePath = router.currentRoute.value.path;
+const routePath = computed(() => router.currentRoute.value.path);
 
-    const approverSidebar = sidebarMap.find(item => item.dashboard &&
-        routePath.startsWith(`/approvers-menu/`) && (!user.value.approver || user.value.approver === null)
-    );
-    
-    if (approverSidebar) {
-        router.push({ path: approverSidebar.dashboard });
-        return approverSidebar.component;
-    }
+const sidebar = computed(() =>
+    sidebarMap.find(item => routePath.value.startsWith(item.prefix))
+);
 
-    const sidebar = sidebarMap.find(item => routePath.startsWith(item.prefix));
-    if (sidebar) {
-        return sidebar.component;
-    }
-
-    router.push({ name: '404' });
+const sidebarComponent = computed(() => {
+    if (sidebar.value) return sidebar.value.component;
     return null;
 });
 
-onMounted(async () => {
-    const res = await store.dispatch("user");
-    user.value = res;
-    if (store.getters.role !== res.access_type_id) {
-        router.push({ name: '500' });
+const redirectIfNeeded = () => {
+    if (!sidebar.value) {
+        router.replace({ name: '404' });
+        return true;
     }
-    setTimeout(() => {
-        isLoader.value = false
-    }, 300)
+    if (routePath.value.startsWith(`${sidebar.value.prefix}/approvers-menu/`) && !user.value.approver) {
+        router.replace(sidebar.value.dashboard);
+    }
+    if (store.getters.role !== user.value.access_type_id) {
+        router.replace({ name: '500' });
+        return true;
+    }
+    return false;
+};
+
+onMounted(async () => {
+    user.value = await store.dispatch("user");
+    if (!redirectIfNeeded()) {
+        setTimeout(() => {
+            isLoader.value = false;
+        }, 300);
+    }
 });
 </script>
