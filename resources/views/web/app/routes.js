@@ -51,6 +51,16 @@ const router = createRouter({
               component: () => import('@/src/pages/employee/Dashboard.vue'),
             },
             {
+              path: 'employee/approvers-menu/applications-request',
+              name: 'employee_apprequests',
+              component: () => import('@/src/pages/approval/approvers_menu/ApplicationRequest.vue'),
+            },
+            {
+              path: 'employee/approvers-menu/appcancellation',
+              name: 'employee_appcancellation',
+              component: () => import('@/src/pages/approval/approvers_menu/AppCancellation.vue'),
+            },
+            {
               path: 'employee/pages/tk-record/calendar',
               name: 'emp_calendar',
               component: () => import('@/src/pages/employee/tk_records/Calendar.vue'),
@@ -146,6 +156,16 @@ const router = createRouter({
               path: 'hr/employees',
               name: 'hr_employees',
               component: () => import('@/src/pages/hr/Employees.vue'),
+            },
+            {
+              path: 'hr/approvers-menu/applications-request',
+              name: 'hr_apprequests',
+              component: () => import('@/src/pages/approval/approvers_menu/ApplicationRequest.vue'),
+            },
+            {
+              path: 'hr/approvers-menu/appcancellation',
+              name: 'hr_appcancellation',
+              component: () => import('@/src/pages/approval/approvers_menu/AppCancellation.vue'),
             },
             {
               path: 'hr/reports/masterlist',
@@ -302,17 +322,17 @@ const router = createRouter({
             {
               path: 'manager/approvers-menu/logsheet',
               name: 'manager_logsheet',
-              component: () => import('@/src/pages/manager/approvers_menu/Logsheet.vue'),
+              component: () => import('@/src/pages/approval/approvers_menu/Logsheet.vue'),
             },
             {
               path: 'manager/approvers-menu/applications-request',
               name: 'manager_apprequests',
-              component: () => import('@/src/pages/manager/approvers_menu/ApplicationRequest.vue'),
+              component: () => import('@/src/pages/approval/approvers_menu/ApplicationRequest.vue'),
             },
             {
               path: 'manager/approvers-menu/appcancellation',
               name: 'manager_appcancellation',
-              component: () => import('@/src/pages/manager/approvers_menu/AppCancellation.vue'),
+              component: () => import('@/src/pages/approval/approvers_menu/AppCancellation.vue'),
             }
           ],
         },
@@ -325,6 +345,16 @@ const router = createRouter({
               path: 'timekeeping/dashboard',
               name: 'timekeeping_dashboard',
               component: () => import('@/src/pages/timekeeping/Dashboard.vue'),
+            },
+            {
+              path: 'timekeeping/approvers-menu/applications-request',
+              name: 'timekeeping_apprequests',
+              component: () => import('@/src/pages/approval/approvers_menu/ApplicationRequest.vue'),
+            },
+            {
+              path: 'timekeeping/approvers-menu/appcancellation',
+              name: 'timekeeping_appcancellation',
+              component: () => import('@/src/pages/approval/approvers_menu/AppCancellation.vue'),
             },
             {
               path: 'timekeeping/applications/app',
@@ -367,6 +397,16 @@ const router = createRouter({
               path: 'payroll/dashboard',
               name: 'payroll_dashboard',
               component: () => import('@/src/pages/payroll/Dashboard.vue'),
+            },
+            {
+              path: 'payroll/approvers-menu/applications-request',
+              name: 'payroll_apprequests',
+              component: () => import('@/src/pages/approval/approvers_menu/ApplicationRequest.vue'),
+            },
+            {
+              path: 'payroll/approvers-menu/appcancellation',
+              name: 'payroll_appcancellation',
+              component: () => import('@/src/pages/approval/approvers_menu/AppCancellation.vue'),
             },
             {
               path: 'payroll/pay-entries/entries',
@@ -485,11 +525,11 @@ router.beforeEach(async (to, from, next) => {
   const userRole = store.getters.role;
 
   if (to.matched.some((record) => record.meta.requiresAuth)) {
-    if(!isAuthenticated){
+    if (!isAuthenticated) {
       return next({ name: "login" });
     }
 
-    if(!to.meta.roles.includes(userRole)){
+    if ((Array.isArray(to.meta.roles) && !to.meta.roles.includes(userRole))) {
       const portalAccessKey = "portalAccess";
       let portalAccess = getFromCache(portalAccessKey);
 
@@ -498,14 +538,13 @@ router.beforeEach(async (to, from, next) => {
         saveToCache(portalAccessKey, portalAccess);
       }
 
-      if(!userRole || (typeof userRole === 'string') || (portalAccess.last_access_id < userRole)){
-        return next({ name: '500' })
+      if (!userRole || (typeof userRole === 'string') || (portalAccess.last_access_id < userRole)) {
+        return next({ name: '500' });
       }
-      if(portalAccess[to.meta.portal] !== 1){
+      if (portalAccess[to.meta.portal] !== 1) {
         return next({ name: "401" });
       }
     }
-    
   } else if (to.matched.some(record => record.meta.isGuest) && isAuthenticated) {
     const dashboardRoutes = {
       1: 'admin_dashboard',
@@ -523,7 +562,7 @@ router.beforeEach(async (to, from, next) => {
     }
   }
 
-  return next()
+  return next();
 });
 
 export default router;

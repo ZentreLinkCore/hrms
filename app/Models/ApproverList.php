@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Database\Eloquent\Model;
 
 class ApproverList extends Model
@@ -33,5 +34,20 @@ class ApproverList extends Model
                 'accounts.pic')
             ->leftJoin('accountjob', 'accounts.id', '=', 'accountjob.idacct')
             ->leftJoin('positions', 'accountjob.posid', '=', 'positions.id');
+    }
+    
+    public static function checkApproverAccess(){
+        $user_id = Auth::id();
+        
+        $checkapprover = self::where(function ($query) use ($user_id) {
+            $query->where('approver_list.idacct', $user_id)
+              ->orWhere('approver_sub.idacct', $user_id);
+        })->leftjoin('approver_sub', 'approver_list.id', '=', 'approver_sub.approver_list_id')->count();
+        
+        if ($checkapprover > 0) {
+            return true;
+        } else {
+            return false;
+        }
     }
 }
