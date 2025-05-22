@@ -30,4 +30,13 @@ class Awards extends Model
         }
         return $data;
     }
+
+    public static function getAwards($id) {
+        $awards = self::where('idacct', $id)
+            ->select('title', 'date')
+            ->orderBy('date', 'desc')
+            ->get();
+
+        return $awards;
+    }
 }

@@ -5,13 +5,7 @@
             <div class="bg-holder bg-card d-none d-md-block"></div><!--/.bg-holder-->
             <div class="card-header z-1">
                 <div class="row flex-between-center gx-0">
-                    <div class="d-flex align-items-center justify-content-between justify-content-lg-end">
-                        <button class="btn btn-falcon-default btn-sm ms-1" type="button" @click="goBack">
-                            <span class="fa fa-arrow-left" data-fa-transform="shrink-3"></span>
-                            <span class="ms-1">Back</span>
-                        </button>
-                    </div>
-                    <div class="col-lg-auto d-flex align-items-center"><img class="img-fluid" src="/public/assets/images/illustrations/hr_daily_temp.png" alt="" />
+                    <div class="col-lg-auto d-flex align-items-center"><img class="img-fluid" src="/public/assets/images/illustrations/hr_daily_temp.webp" alt="" />
                         <div class="ms-x1">
                             <h4 class="mb-0 text-primary fw-bold">Daily <span class="text-info fw-medium">Temperature</span></h4>
                             <h6 class="mb-1 text-primary">Informs employees of the current temperature, expected highs and lows, <br> and significant weather events, helping them plan their attire and activities for the day.</h6>
@@ -25,7 +19,7 @@
                 <div class="d-flex align-items-center justify-content-between">
                     <div class="d-flex align-items-center">
                         <span class="me-2">Show</span>
-                        <select v-model="entriesPerPage" @change="updateEntries(entriesPerPage)" class="form-select form-select-sm">
+                        <select v-model="entriesPerPage" @change="filterDailyTemperature(entriesPerPage, 'entries')" class="form-select form-select-sm">
                             <option value="10">10</option>
                             <option value="20">20</option>
                             <option value="30">30</option>
@@ -91,6 +85,7 @@
                     }"
                     :data="dailytemp"
                     :highlight="filterDailyTemp.search"
+                    :forms="{'sort': true, 'search': true}"
                     @page_changed="(page) => changePage(page)"
                     @search="(filter, type) => filterDailyTemperature(filter, type)">
                 </table-component>
@@ -139,21 +134,10 @@
 <script setup>
 import { onMounted, ref, inject, getCurrentInstance } from "vue";
 import VDatePicker from 'vue-datepicker-next';
-import { useRouter } from "vue-router";
-
-const router = useRouter();
+import TableComponent from '@/src/components/custom/TableComponent.vue';
 
 const isLoading = ref(false);
 const dailytemp = ref({data:[]});
-const options = ref({
-    units : []
-});
-
-const goBack = () => {
-    router.back();
-};
-
-const searchKeyword = ref('');
 
 const printContent = inject('printContent');
 
@@ -165,7 +149,6 @@ async function getDailyTemperature(params = {}) {
     
     await axios.get("api/hr/dailyTemperature", { params }).then((res) => {
         dailytemp.value = res.data.dailytemp;
-        options.value = res.data.filter;
         isLoading.value = false;
     })
 }
@@ -173,25 +156,15 @@ async function getDailyTemperature(params = {}) {
 const entriesPerPage = ref('10');
 const filterDailyTemp = ref({});
 
-async function updateEntries(entries) {
-    let filterValue = filterDailyTemp.value;
-    const urlData = { entries , ...filterValue };
-    await getDailyTemperature(urlData);
-}
-
 async function changePage(page) {
     let filterValue = filterDailyTemp.value;
-    await getDailyTemperature({ page, entries : entriesPerPage.value, ...filterValue });
+    await getDailyTemperature({ page, ...filterValue });
 }
 
 const filterDailyTemperature = async (filter, type) => {
-    
     filterDailyTemp.value[type] = filter;
-    searchKeyword.value = filter;
-    const params = {};
-    params[type] = filterDailyTemp.value[type];
-    
-    await getDailyTemperature(params);
+    let filterValue = filterDailyTemp.value;
+    await getDailyTemperature({ ...filterValue });
 }
 
 const today = new Date().toISOString().slice(0, 10);

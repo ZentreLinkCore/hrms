@@ -84,7 +84,7 @@
                                     </button>
                                 </template>
                                 <template v-else-if="col.type === 'custom'">                                    
-                                    <div v-html="col.custom(row)"></div>
+                                    <div v-html="highlightText(col.custom(row))"></div>
                                 </template>
                                 <template v-else>
                                     <span v-html="typeof col === 'string' ? highlightText(row[col]) : ''"></span>

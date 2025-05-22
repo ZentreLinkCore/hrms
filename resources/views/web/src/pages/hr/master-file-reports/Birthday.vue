@@ -11,7 +11,7 @@
                             <span class="ms-1">Back</span>
                         </button>
                     </div>
-                    <div class="col-lg-auto d-flex align-items-center"><img class="img-fluid" src="/public/assets/images/illustrations/birthday.png" alt="" />
+                    <div class="col-lg-auto d-flex align-items-center"><img class="img-fluid" src="/public/assets/images/illustrations/birthday.webp" alt="" />
                         <div class="ms-x1">
                             <h4 class="mb-0 text-primary fw-bold">Birth <span class="text-info fw-medium">Date</span></h4>
                             <h6 class="mb-1 text-primary">A birthday celebrates the anniversary of a person's birth, often marked by gatherings, <br> cake, gifts, and traditions. It’s a time for reflection and joy with loved ones.</h6>
@@ -25,7 +25,7 @@
                 <div class="d-flex align-items-center justify-content-between">
                     <div class="d-flex align-items-center">
                         <span class="me-2">Show</span>
-                        <select v-model="entriesPerPage" @change="updateEntries(entriesPerPage)" class="form-select form-select-sm">
+                        <select v-model="entriesPerPage" @change="filterEmpBirthDate(entriesPerPage, 'entries')" class="form-select form-select-sm">
                             <option value="10">10</option>
                             <option value="20">20</option>
                             <option value="30">30</option>
@@ -63,6 +63,7 @@
                     }"
                     :data="birthdate"
                     :highlight="filterBirthdate.search"
+                    :forms="{'sort': true, 'search': true}"
                     @page_changed="(page) => changePage(page)"
                     @search="(filter, type) => filterEmpBirthDate(filter, type)">
                 </table-component>
@@ -112,14 +113,12 @@
 <script setup>
 import { onMounted, ref, inject, getCurrentInstance } from "vue";
 import { useRouter } from "vue-router";
+import TableComponent from '@/src/components/custom/TableComponent.vue';
 
 const router = useRouter();
 
 const isLoading = ref(false);
 const birthdate = ref({data:[]});
-const options = ref({
-    units : []
-});
 
 const goBack = () => {
     router.back();
@@ -133,9 +132,8 @@ const exportBirthDate = () => proxy.$exportTable("printTable", "Employee Birthda
 async function getBirthDate(params = {}) {
     isLoading.value = true;
     
-    await axios.get("api/hr/employeeMasterlist", { params }).then((res) => {
-        birthdate.value = res.data.empmasterlists;
-        options.value = res.data.filter;
+    await axios.get("api/hr/masterFileReports/birthDate", { params }).then((res) => {
+        birthdate.value = res.data.birthdate;
         isLoading.value = false;
     })
 }
@@ -143,24 +141,15 @@ async function getBirthDate(params = {}) {
 const entriesPerPage = ref('10');
 const filterBirthdate = ref({});
 
-async function updateEntries(entries) {
-    let filterValue = filterBirthdate.value;
-    const urlData = { entries , ...filterValue };
-    await getBirthDate(urlData);
-}
-
 async function changePage(page) {
     let filterValue = filterBirthdate.value;
-    await getBirthDate({ page, entries : entriesPerPage.value, ...filterValue });
+    await getBirthDate({ page, ...filterValue });
 }
 
 const filterEmpBirthDate = async (filter, type) => {
-    
     filterBirthdate.value[type] = filter;
-    const params = {};
-    params[type] = filterBirthdate.value[type];
-    
-    await getBirthDate(params);
+    let filterValue = filterBirthdate.value;
+    await getBirthDate({ ...filterValue });
 }
 
 onMounted(async () => {

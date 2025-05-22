@@ -19,7 +19,7 @@
                 <div class="d-flex align-items-center justify-content-between">
                     <div class="d-flex align-items-center">
                         <span class="me-2">Show</span>
-                        <select v-model="entriesPerPage" @change="updateEntries(entriesPerPage)" class="form-select form-select-sm">
+                        <select v-model="entriesPerPage" @change="filterEmpMasterlist(entriesPerPage, 'entries')" class="form-select form-select-sm">
                             <option value="10">10</option>
                             <option value="20">20</option>
                             <option value="30">30</option>
@@ -70,6 +70,7 @@
                     }"
                     :data="masterlist"
                     :highlight="filterMasterlist.search"
+                    :forms="{'sort': true, 'search': true}"
                     @page_changed="(page) => changePage(page)"
                     @search="(filter, type) => filterEmpMasterlist(filter, type)">
                 </table-component>
@@ -147,13 +148,11 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, ref, inject, getCurrentInstance } from "vue";
+import { onMounted, ref, inject, getCurrentInstance } from "vue";
+import TableComponent from '@/src/components/custom/TableComponent.vue';
 
 const isLoading = ref(false);
 const masterlist = ref({data:[]});
-const options = ref({
-    units : []
-});
 
 const printContent = inject('printContent');
 
@@ -165,7 +164,6 @@ async function fetchEmployeeMasterlist(params = {}) {
     
     await axios.get("api/hr/employeeMasterlist", { params }).then((res) => {
         masterlist.value = res.data.empmasterlists;
-        options.value = res.data.filter;
         isLoading.value = false;
     })
 }
@@ -173,24 +171,15 @@ async function fetchEmployeeMasterlist(params = {}) {
 const entriesPerPage = ref('10');
 const filterMasterlist = ref({});
 
-async function updateEntries(entries) {
-    let filterValue = filterMasterlist.value;
-    const urlData = { entries , ...filterValue };
-    await fetchEmployeeMasterlist(urlData);
-}
-
 async function changePage(page) {
     let filterValue = filterMasterlist.value;
-    await fetchEmployeeMasterlist({ page, entries : entriesPerPage.value, ...filterValue });
+    await fetchEmployeeMasterlist({ page, ...filterValue });
 }
 
 const filterEmpMasterlist = async (filter, type) => {
-    
     filterMasterlist.value[type] = filter;
-    const params = {};
-    params[type] = filterMasterlist.value[type];
-    
-    await fetchEmployeeMasterlist(params);
+    let filterValue = filterMasterlist.value;
+    await fetchEmployeeMasterlist({ ...filterValue });
 }
 
 onMounted(async () => {

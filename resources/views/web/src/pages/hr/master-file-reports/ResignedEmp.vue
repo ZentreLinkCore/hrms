@@ -11,7 +11,7 @@
                             <span class="ms-1">Back</span>
                         </button>
                     </div>
-                    <div class="col-lg-auto d-flex align-items-center"><img class="img-fluid" src="/public/assets/images/illustrations/hr_resigned_emp.png" alt="" />
+                    <div class="col-lg-auto d-flex align-items-center"><img class="img-fluid" src="/public/assets/images/illustrations/hr_resigned_emp.webp" alt="" />
                         <div class="ms-x1">
                             <h4 class="mb-0 text-primary fw-bold">Resigned & <span class="text-info fw-medium">Employees</span></h4>
                             <h6 class="mb-1 text-primary">Individuals who have voluntarily left their positions within a company, <br> often to pursue new opportunities or personal goals.</h6>
@@ -25,7 +25,7 @@
                 <div class="d-flex align-items-center justify-content-between">
                     <div class="d-flex align-items-center">
                         <span class="me-2">Show</span>
-                        <select v-model="entriesPerPage" @change="updateEntries(entriesPerPage)" class="form-select form-select-sm">
+                        <select v-model="entriesPerPage" @change="filterEmpResigned(entriesPerPage, 'entries')" class="form-select form-select-sm">
                             <option value="10">10</option>
                             <option value="20">20</option>
                             <option value="30">30</option>
@@ -63,6 +63,7 @@
                     }"
                     :data="resigned"
                     :highlight="filterResigned.search"
+                    :forms="{'sort': true, 'search': true}"
                     @page_changed="(page) => changePage(page)"
                     @search="(filter, type) => filterEmpResigned(filter, type)">
                 </table-component>
@@ -115,20 +116,16 @@
 <script setup>
 import { onMounted, ref, inject, getCurrentInstance } from "vue";
 import { useRouter } from "vue-router";
+import TableComponent from '@/src/components/custom/TableComponent.vue';
 
 const router = useRouter();
 
 const isLoading = ref(false);
 const resigned = ref({data:[]});
-const options = ref({
-    units : []
-});
 
 const goBack = () => {
     router.back();
 };
-
-const searchKeyword = ref('');
 
 const printContent = inject('printContent');
 
@@ -138,9 +135,8 @@ const exportResignedEmp = () => proxy.$exportTable("printTable", "Resigned Emplo
 async function getResigned(params = {}) {
     isLoading.value = true;
     
-    await axios.get("api/hr/resignee", { params }).then((res) => {
+    await axios.get("api/hr/masterFileReports/resignee", { params }).then((res) => {
         resigned.value = res.data.resigned;
-        options.value = res.data.filter;
         isLoading.value = false;
     })
 }
@@ -148,25 +144,15 @@ async function getResigned(params = {}) {
 const entriesPerPage = ref('10');
 const filterResigned = ref({});
 
-async function updateEntries(entries) {
-    let filterValue = filterResigned.value;
-    const urlData = { entries , ...filterValue };
-    await getResigned(urlData);
-}
-
 async function changePage(page) {
     let filterValue = filterResigned.value;
-    await getResigned({ page, entries : entriesPerPage.value, ...filterValue });
+    await getResigned({ page, ...filterValue });
 }
 
 const filterEmpResigned = async (filter, type) => {
-    
     filterResigned.value[type] = filter;
-    searchKeyword.value = filter;
-    const params = {};
-    params[type] = filterResigned.value[type];
-    
-    await getResigned(params);
+    let filterValue = filterResigned.value;
+    await getResigned({ ...filterValue });
 }
 
 onMounted(async () => {

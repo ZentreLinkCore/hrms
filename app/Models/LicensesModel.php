@@ -30,4 +30,12 @@ class LicensesModel extends Model
         }
         return $data;
     }
+
+    public static function getLicences($id) {
+        $exams = self::where('idacct', $id)
+            ->select('type', 'number')
+            ->get();
+
+        return $exams;
+    }
 }

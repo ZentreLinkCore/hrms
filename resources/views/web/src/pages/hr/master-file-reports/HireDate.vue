@@ -11,7 +11,7 @@
                             <span class="ms-1">Back</span>
                         </button>
                     </div>
-                    <div class="col-lg-auto d-flex align-items-center"><img class="img-fluid" src="/public/assets/images/illustrations/hiredate.png" alt="" />
+                    <div class="col-lg-auto d-flex align-items-center"><img class="img-fluid" src="/public/assets/images/illustrations/hiredate.webp" alt="" />
                         <div class="ms-x1">
                             <h4 class="mb-0 text-primary fw-bold">Hire <span class="text-info fw-medium">Date</span></h4>
                             <h6 class="mb-1 text-primary">The date an employee officially began their employment with the company.</h6>
@@ -25,7 +25,7 @@
                 <div class="d-flex align-items-center justify-content-between">
                     <div class="d-flex align-items-center">
                         <span class="me-2">Show</span>
-                        <select v-model="entriesPerPage" @change="updateEntries(entriesPerPage)" class="form-select form-select-sm">
+                        <select v-model="entriesPerPage" @change="filterEmpHireDate(entriesPerPage, 'entries')" class="form-select form-select-sm">
                             <option value="10">10</option>
                             <option value="20">20</option>
                             <option value="30">30</option>
@@ -63,6 +63,7 @@
                     }"
                     :data="hiredate"
                     :highlight="filterHireDate.search"
+                    :forms="{'sort': true, 'search': true}"
                     @page_changed="(page) => changePage(page)"
                     @search="(filter, type) => filterEmpHireDate(filter, type)">
                 </table-component>
@@ -112,15 +113,12 @@
 <script setup>
 import { onMounted, ref, inject, getCurrentInstance } from "vue";
 import { useRouter } from "vue-router";
+import TableComponent from '@/src/components/custom/TableComponent.vue';
 
 const router = useRouter();
 
 const isLoading = ref(false);
 const hiredate = ref({data:[]});
-const options = ref({
-    units : []
-});
-
 const goBack = () => {
     router.back();
 };
@@ -133,9 +131,8 @@ const exportHireDate = () => proxy.$exportTable("printTable", "Employee Hire Dat
 async function getHireDate(params = {}) {
     isLoading.value = true;
     
-    await axios.get("api/hr/employeeMasterlist", { params }).then((res) => {
-        hiredate.value = res.data.empmasterlists;
-        options.value = res.data.filter;
+    await axios.get("api/hr/masterFileReports/hireDate", { params }).then((res) => {
+        hiredate.value = res.data.hiredate;
         isLoading.value = false;
     })
 }
@@ -143,24 +140,15 @@ async function getHireDate(params = {}) {
 const entriesPerPage = ref('10');
 const filterHireDate = ref({});
 
-async function updateEntries(entries) {
-    let filterValue = filterHireDate.value;
-    const urlData = { entries , ...filterValue };
-    await getHireDate(urlData);
-}
-
 async function changePage(page) {
     let filterValue = filterHireDate.value;
-    await getHireDate({ page, entries : entriesPerPage.value, ...filterValue });
+    await getHireDate({ page, ...filterValue });
 }
 
 const filterEmpHireDate = async (filter, type) => {
-    
     filterHireDate.value[type] = filter;
-    const params = {};
-    params[type] = filterHireDate.value[type];
-    
-    await getHireDate(params);
+    let filterValue = filterHireDate.value;
+    await getHireDate({ ...filterValue });
 }
 
 onMounted(async () => {

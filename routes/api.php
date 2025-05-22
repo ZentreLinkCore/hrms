@@ -6,6 +6,7 @@ use App\Http\Controllers\global\TransactionLogsController;
 use App\Http\Controllers\hr\EmployeeController;
 use App\Http\Controllers\hr\EmpMasterlistController;
 use App\Http\Controllers\hr\ExamsTakenController;
+use App\Http\Controllers\hr\MasterFileReportController;
 use App\Http\Controllers\hr\ResignedController;
 use App\Http\Controllers\hr\DailyTemperatureController;
 use App\Http\Controllers\hr\EducAttainController;
@@ -117,20 +118,24 @@ Route::middleware(['auth:sanctum'])->group(function () {
             Route::delete('/deleteAttachment/{id}', [EmployeeController::class, 'deleteAttachment']);
         });
 
-        Route::get('/resignee', [ResignedController::class, 'index']);
+        // Masterfile Reports
+        Route::prefix('masterFileReports')->group(function() {
+            Route::get('/hireDate', [MasterFileReportController::class, 'hireDate']);
+            Route::get('/birthDate', [MasterFileReportController::class, 'birthDate']);
+            Route::get('/contacts', [MasterFileReportController::class, 'empContacts']);
+            Route::get('/bUnits', [MasterFileReportController::class, 'empClassifications']);
+            Route::get('/compBenefits', [MasterFileReportController::class, 'empCompBen']);
+            Route::get('/resignee', [MasterFileReportController::class, 'resignedEmp']);
+        });
 
         Route::get('/dailyTemperature', [DailyTemperatureController::class, 'index']);
 
+        // Employment Record Report
         Route::get('/educAttainment', [EducAttainController::class, 'index']);
-
         Route::get('/employmentHistory', [EmpHistoryController::class, 'index']);
-
         Route::get('/examstaken', [ExamsTakenController::class, 'index']);
-
         Route::get('/licenses', [LicensesController::class, 'index']);
-
         Route::get('/trainings', [TrainingsController::class, 'index']);
-
         Route::get('/disciplinaryAction', [DisciplinaryActionController::class, 'index']);
         Route::get('/awards', [AwardsController::class, 'index']);
 

@@ -11,7 +11,7 @@
                             <span class="ms-1">Back</span>
                         </button>
                     </div>
-                    <div class="col-lg-auto d-flex align-items-center"><img class="img-fluid" src="/public/assets/images/illustrations/hr_classification.png" alt="" />
+                    <div class="col-lg-auto d-flex align-items-center"><img class="img-fluid" src="/public/assets/images/illustrations/hr_classification.webp" alt="" />
                         <div class="ms-x1">
                             <h4 class="mb-0 text-primary fw-bold">Employee <span class="text-info fw-medium">Classification</span></h4>
                             <h6 class="mb-1 text-primary">Refer to the divisions within an organization that group employees or activities <br> based on specific functions, products, or services. These units help streamline operations, <br> enhance management, and improve accountability.</h6>
@@ -25,7 +25,7 @@
                 <div class="d-flex align-items-center justify-content-between">
                     <div class="d-flex align-items-center">
                         <span class="me-2">Show</span>
-                        <select v-model="entriesPerPage" @change="updateEntries(entriesPerPage)" class="form-select form-select-sm">
+                        <select v-model="entriesPerPage" @change="filterEmpClassification(entriesPerPage, 'entries')" class="form-select form-select-sm">
                             <option value="10">10</option>
                             <option value="20">20</option>
                             <option value="30">30</option>
@@ -63,6 +63,7 @@
                     }"
                     :data="bunits"
                     :highlight="filterClassification.search"
+                    :forms="{'sort': true, 'search': true}"
                     @page_changed="(page) => changePage(page)"
                     @search="(filter, type) => filterEmpClassification(filter, type)">
                 </table-component>
@@ -112,20 +113,16 @@
 <script setup>
 import { onMounted, ref, inject, getCurrentInstance } from "vue";
 import { useRouter } from "vue-router";
+import TableComponent from '@/src/components/custom/TableComponent.vue';
 
 const router = useRouter();
 
 const isLoading = ref(false);
 const bunits = ref({data:[]});
-const options = ref({
-    units : []
-});
 
 const goBack = () => {
     router.back();
 };
-
-const searchKeyword = ref('');
 
 const printContent = inject('printContent');
 
@@ -135,9 +132,8 @@ const exportClassification = () => proxy.$exportTable("printTable", "Employee Cl
 async function getClassification(params = {}) {
     isLoading.value = true;
     
-    await axios.get("api/hr/employeeMasterlist", { params }).then((res) => {
-        bunits.value = res.data.empmasterlists;
-        options.value = res.data.filter;
+    await axios.get("api/hr/masterFileReports/bUnits", { params }).then((res) => {
+        bunits.value = res.data.bunits;
         isLoading.value = false;
     })
 }
@@ -145,25 +141,15 @@ async function getClassification(params = {}) {
 const entriesPerPage = ref('10');
 const filterClassification = ref({});
 
-async function updateEntries(entries) {
-    let filterValue = filterClassification.value;
-    const urlData = { entries , ...filterValue };
-    await getClassification(urlData);
-}
-
 async function changePage(page) {
     let filterValue = filterClassification.value;
-    await getClassification({ page, entries : entriesPerPage.value, ...filterValue });
+    await getClassification({ page, ...filterValue });
 }
 
 const filterEmpClassification = async (filter, type) => {
-    
     filterClassification.value[type] = filter;
-    searchKeyword.value = filter;
-    const params = {};
-    params[type] = filterClassification.value[type];
-    
-    await getClassification(params);
+    let filterValue = filterClassification.value;
+    await getClassification({ ...filterValue });
 }
 
 onMounted(async () => {

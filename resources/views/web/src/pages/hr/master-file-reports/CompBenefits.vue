@@ -11,7 +11,7 @@
                             <span class="ms-1">Back</span>
                         </button>
                     </div>
-                    <div class="col-lg-auto d-flex align-items-center"><img class="img-fluid" src="/public/assets/images/illustrations/hr_comp_benefits.png" alt="" />
+                    <div class="col-lg-auto d-flex align-items-center"><img class="img-fluid" src="/public/assets/images/illustrations/hr_comp_benefits.webp" alt="" />
                         <div class="ms-x1">
                             <h4 class="mb-0 text-primary fw-bold">Compensation & <span class="text-info fw-medium">Benefits</span></h4>
                             <h6 class="mb-1 text-primary">Refer to the total rewards provided to employees for their work, including salary, <br> bonuses, health insurance, retirement plans, and other perks. These elements are essential for <br> attracting, retaining, and motivating talent within an organization.</h6>
@@ -25,7 +25,7 @@
                 <div class="d-flex align-items-center justify-content-between">
                     <div class="d-flex align-items-center">
                         <span class="me-2">Show</span>
-                        <select v-model="entriesPerPage" @change="updateEntries(entriesPerPage)" class="form-select form-select-sm">
+                        <select v-model="entriesPerPage" @change="filterEmpCompBen(entriesPerPage, 'entries')" class="form-select form-select-sm">
                             <option value="10">10</option>
                             <option value="20">20</option>
                             <option value="30">30</option>
@@ -65,6 +65,7 @@
                     :data="compben"
                     :formatType="{ amount: 'salary' }"
                     :highlight="filterCompBen.search"
+                    :forms="{'sort': true, 'search': true}"
                     @page_changed="(page) => changePage(page)"
                     @search="(filter, type) => filterEmpCompBen(filter, type)">
                 </table-component>
@@ -125,20 +126,16 @@
 <script setup>
 import { onMounted, ref, inject, getCurrentInstance } from "vue";
 import { useRouter } from "vue-router";
+import TableComponent from '@/src/components/custom/TableComponent.vue';
 
 const router = useRouter();
 
 const isLoading = ref(false);
 const compben = ref({data:[]});
-const options = ref({
-    units : []
-});
 
 const goBack = () => {
     router.back();
 };
-
-const searchKeyword = ref('');
 
 const printContent = inject('printContent');
 
@@ -148,9 +145,8 @@ const exportCompBen = () => proxy.$exportTable("printTable", "Employee Compensat
 async function getCompBen(params = {}) {
     isLoading.value = true;
     
-    await axios.get("api/hr/employeeMasterlist", { params }).then((res) => {
-        compben.value = res.data.empmasterlists;
-        options.value = res.data.filter;
+    await axios.get("api/hr/masterFileReports/compBenefits", { params }).then((res) => {
+        compben.value = res.data.compben;
         isLoading.value = false;
     })
 }
@@ -158,25 +154,15 @@ async function getCompBen(params = {}) {
 const entriesPerPage = ref('10');
 const filterCompBen = ref({});
 
-async function updateEntries(entries) {
-    let filterValue = filterCompBen.value;
-    const urlData = { entries , ...filterValue };
-    await getCompBen(urlData);
-}
-
 async function changePage(page) {
     let filterValue = filterCompBen.value;
-    await getCompBen({ page, entries : entriesPerPage.value, ...filterValue });
+    await getCompBen({ page, ...filterValue });
 }
 
 const filterEmpCompBen = async (filter, type) => {
-    
     filterCompBen.value[type] = filter;
-    searchKeyword.value = filter;
-    const params = {};
-    params[type] = filterCompBen.value[type];
-    
-    await getCompBen(params);
+    let filterValue = filterCompBen.value;
+    await getCompBen({ ...filterValue });
 }
 
 onMounted(async () => {
