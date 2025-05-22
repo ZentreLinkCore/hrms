@@ -29,15 +29,9 @@
                         </select>
                         <span class="ms-2">Entries</span>
                     </div>
-                    <div class="d-flex align-items-center justify-content-between justify-content-lg-end">
-                        <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click="printContent('printTable')">
-                            <span class="fas fa-print" data-fa-transform="shrink-3"></span>
-                            <span class="ms-1">Print</span>
-                        </button>
-                        <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click="exportEmployeeMasterlist">
-                            <span class="fas fa-file-excel" data-fa-transform="shrink-3"></span>
-                            <span class="ms-1">Export</span>
-                        </button>
+                    <div class="d-flex flex-wrap align-items-center justify-content-between justify-content-lg-end gap-2">
+                        <Tooltip tooltip="Print" label="Print" iconClass="fas fa-print" :onClick="() => printContent('printTable')"/>
+                        <Tooltip tooltip="Export" label="Export" iconClass="fas fa-file-excel" :onClick="exportEmployeeMasterlist" />
                     </div>
                 </div>
             </div>
@@ -150,6 +144,7 @@
 <script setup>
 import { onMounted, ref, inject, getCurrentInstance } from "vue";
 import TableComponent from '@/src/components/custom/TableComponent.vue';
+import Tooltip from '@/src/components/custom/TooltipButtonComponent.vue';
 
 const isLoading = ref(false);
 const masterlist = ref({data:[]});
