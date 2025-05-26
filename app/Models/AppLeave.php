@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Database\Eloquent\Model;
+use App\Http\Controllers\global\GlobalController;
 
 class AppLeave extends Model
 {
@@ -51,6 +52,7 @@ class AppLeave extends Model
             'app_leave.hrs',
             'app_leave.days',
             'app_leave.remarks',
+            'app_leave.approvers',
             'app_leave.file',
             'app_leave.date_approve',
             'app_leave.created_at',
@@ -63,7 +65,11 @@ class AppLeave extends Model
             ->leftJoin('leaves', 'app_leave.idleave', '=', 'leaves.id')
             ->leftJoin('accounts', 'app_leave.idacct', '=', 'accounts.id')
             ->paginate(3);
-
+            
+        foreach ($leave as $item) {
+            $item->approver = GlobalController::getApproverName($item->approvers);
+            unset($item->approvers);
+        }
 
         return [
             'data' => $leave,
@@ -84,6 +90,7 @@ class AppLeave extends Model
             'app_leave.hrs',
             'app_leave.days',
             'app_leave.remarks',
+            'app_leave.approvers',
             'app_leave.file',
             'app_leave.date_approve',
             'app_leave.created_at',
@@ -95,6 +102,12 @@ class AppLeave extends Model
             ->leftJoin('leaves', 'app_leave.idleave', '=', 'leaves.id')
             ->leftJoin('accounts', 'app_leave.idacct', '=', 'accounts.id')
             ->first();
+            
+        if ($leave_details) {
+            $leave_details->approver = GlobalController::getApproverName($leave_details->approvers);
+        }
+
+        unset($leave_details->approvers);
 
         return $leave_details;
     }

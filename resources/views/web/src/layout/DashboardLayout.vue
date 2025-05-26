@@ -57,8 +57,8 @@ const redirectIfNeeded = () => {
         return true;
     }
     
-    if (routePath.value.startsWith(`${sidebar.value.prefix}/approvers-menu/`) && 
-        !user.value.approver || (user.value.access_type_id !== sidebar.value.role_id)) 
+    if (routePath.value.startsWith(`${sidebar.value.prefix}/approvers-menu`) && 
+        (!user.value.approver || user.value.access_type_id != sidebar.value.role_id)) 
     {
         router.replace(sidebar.value.dashboard);
     }
