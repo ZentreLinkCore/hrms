@@ -27,7 +27,7 @@ class AccType extends Seeder
             ],
             [
                 'type' => 'Manager',
-                'employees_portal_access' => 0,
+                'employees_portal_access' => 1,
                 'manager_portal_access' => 1,
                 'hr_portal_access' => 0,
                 'tk_portal_access' => 0,
@@ -49,7 +49,7 @@ class AccType extends Seeder
             ],
             [
                 'type' => 'HR',
-                'employees_portal_access' => 0,
+                'employees_portal_access' => 1,
                 'manager_portal_access' => 0,
                 'hr_portal_access' => 1,
                 'tk_portal_access' => 0,
@@ -60,7 +60,7 @@ class AccType extends Seeder
             ],
             [
                 'type' => 'Timekeeping',
-                'employees_portal_access' => 0,
+                'employees_portal_access' => 1,
                 'manager_portal_access' => 0,
                 'hr_portal_access' => 0,
                 'tk_portal_access' => 1,
@@ -71,7 +71,7 @@ class AccType extends Seeder
             ],
             [
                 'type' => 'Payroll',
-                'employees_portal_access' => 0,
+                'employees_portal_access' => 1,
                 'manager_portal_access' => 0,
                 'hr_portal_access' => 0,
                 'tk_portal_access' => 0,
@@ -82,7 +82,7 @@ class AccType extends Seeder
             ],
             [
                 'type' => 'Admin',
-                'employees_portal_access' => 0,
+                'employees_portal_access' => 1,
                 'manager_portal_access' => 0,
                 'hr_portal_access' => 0,
                 'tk_portal_access' => 0,
