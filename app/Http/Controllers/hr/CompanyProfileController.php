@@ -4,10 +4,13 @@ namespace App\Http\Controllers\hr;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\global\GlobalController;
+use App\Models\TransLog;
 use App\Models\Company;
 use App\Models\CompanyAttachment;
+use App\Models\EmployeeHandbook;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -232,17 +235,17 @@ class CompanyProfileController extends Controller
 
         $newattachment = CompanyAttachment::where('id', $attachementID)->first();
 
-        DB::table('translog')->insert([
-            'date' => Carbon::now()->toDateString(),
-            'time' => Carbon::now()->toTimeString(),
-            'module' => 'HR Access',
-            'action' => 'New statement added for Company\'s Profile, Employee\'s Handbook',
-            'oldvalue' => '',
-            'newvalue' => 'Document Type : ' . $request->input('doctype'),
-            'createdby' => $createdBy,
-            'ip_address' => $ipAddress,
-            'mac_address' => null,
-        ]);
+        // DB::table('translog')->insert([
+        //     'date' => Carbon::now()->toDateString(),
+        //     'time' => Carbon::now()->toTimeString(),
+        //     'module' => 'HR Access',
+        //     'action' => 'New statement added for Company\'s Profile, Employee\'s Handbook',
+        //     'oldvalue' => '',
+        //     'newvalue' => 'Document Type : ' . $request->input('doctype'),
+        //     'createdby' => $createdBy,
+        //     'ip_address' => $ipAddress,
+        //     'mac_address' => null,
+        // ]);
 
         return response()->json([
             'success' => true,
@@ -251,35 +254,21 @@ class CompanyProfileController extends Controller
         ], 201);
     }
 
-    public function deleteAttachment(Request $request) {
-        $createdBy = auth()->id();
-        $ipAddress = $request->ip();
+    public function deleteAttachment(Request $request, $id) {
+        DB::transaction(function () use ($request, $id) {
+            $emphandbook = EmployeeHandbook::findOrFail($id);
 
-        $deleted = DB::table('employee_handbook')->where('id', $request->id)->delete();
+            $deletedName = EmployeeHandbook::empHandbookByID($id);
+            $emphandbook->delete();
 
-        DB::table('translog')->insert([
-            'date' => now()->toDateString(),
-            'time' => now()->toTimeString(),
-            'module' => 'HR Access',
-            'action' => 'Company Employee Handbook Attachment "' . $request->input('attachment') . '" Deleted.',
-            'oldvalue' => '',
-            'newvalue' => '',
-            'createdby' => $createdBy,
-            'ip_address' => $ipAddress,
-            'mac_address' => '',
-        ]);
+            $user = Auth::user();
+            $userName = $user ? $user->fname . ' ' . $user->lname : 'Unknown User';
 
-        if ($deleted) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Employee handbook attachment deleted successfully.',
-            ]);
-        }
-
-        return response()->json([
-            'success' => false,
-            'message' => 'Employee handbook attachment not found or could not be deleted.',
-        ], 404);
+            $handbookLabel = $deletedName['doctype'];
+            $description = "$userName deleted handbook → $handbookLabel";
+            
+            TransLog::logAction($description, '', '', 'HR Access', $request, 2);
+        });
     }
 
     public function uploadAttachment(Request $request){

@@ -1,5 +1,6 @@
 <template>
   <button
+    ref="buttonRef"
     :class="['btn', btnColor, 'btn-sm']"
     :title="tooltip"
     data-bs-toggle="tooltip"
@@ -14,7 +15,7 @@
 </template>
 
 <script setup>
-import { onMounted } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 import { Tooltip } from 'bootstrap'
 
 const props = defineProps({
@@ -33,15 +34,26 @@ const props = defineProps({
 })
 
 const btnColor = props.color
+const buttonRef = ref(null)
+let tooltipInstance = null
 
 onMounted(() => {
-    const tooltipTriggerList = Array.from(
-        document.querySelectorAll('[data-bs-toggle="tooltip"]')
-    )
-    tooltipTriggerList.forEach(el => {
-        new Tooltip(el, {
-            trigger: 'hover'
-        })
+    if (buttonRef.value) {
+    tooltipInstance = new Tooltip(buttonRef.value, {
+      trigger: 'hover',
     })
+  }
+})
+
+watch(() => props.tooltip, (newVal) => {
+  if (tooltipInstance) {
+    tooltipInstance.dispose()
+  }
+  if (buttonRef.value) {
+    buttonRef.value.setAttribute('title', newVal)
+    tooltipInstance = new Tooltip(buttonRef.value, {
+      trigger: 'hover',
+    })
+  }
 })
 </script>
