@@ -24,6 +24,14 @@
                     <div class="col-xl-3 pe-xl-0">
                         <div class="card grid-view">
                             <div class="card-body">
+                                <div class="d-flex align-items-baseline mb-3">
+                                    <div class="d-flex align-items-center ms-auto">
+                                        <button class="btn btn-falcon-default btn-sm ms-1" type="button" @click="toggleEdit1">
+                                            <span class="far fa-edit" data-fa-transform="shrink-3"></span>
+                                            <span class="ms-1">Edit</span>
+                                        </button>
+                                    </div>
+                                </div>
                                 <div class="row position-relative">
                                     <form id="signupForm" @submit.prevent="handleSubmit">
                                         <div class="form-center">
@@ -38,13 +46,13 @@
                                             </div>
                                             <div class="mb-3">
                                             <label for="name" class="form-label">Name</label>
-                                            <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit">{{ data.companyname }}</p>
+                                            <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit1">{{ data.companyname }}</p>
                                             <input v-else id="name" class="form-control inline-bottom" name="name" v-model="edit.companyname" placeholder="Enter Company Name" />
                                             <span v-if="errors.companyname" class="text-danger">{{ errors.companyname }}</span>
                                         </div>
                                         <div class="mb-3">
                                             <label for="industry" class="form-label">Industry</label>
-                                            <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit">{{ data.indname || 'N/A' }}</p>
+                                            <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit1">{{ data.indname || 'N/A' }}</p>
                                             <c-select v-else
                                                 v-model="edit.idind"
                                                 :options="options.industry" 
@@ -55,7 +63,7 @@
                                         </div>
                                         <div class="mb-3">
                                             <label for="type" class="form-label">Type</label>
-                                            <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit">{{ data.unittype_desc || 'N/A' }}</p>
+                                            <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit1">{{ data.unittype_desc || 'N/A' }}</p>
                                             <c-select v-else 
                                                 v-model="edit.unittype"
                                                 :options="[
@@ -70,7 +78,7 @@
                                         </div>
                                         <div class="mb-3">
                                             <label for="size" class="form-label">Size</label>
-                                            <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit">{{ data.size || 'N/A' }}</p>
+                                            <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit1">{{ data.size || 'N/A' }}</p>
                                             <c-select v-else 
                                                 v-model="edit.idsize"
                                                 :options="[
@@ -87,6 +95,10 @@
                                             <span v-if="errors.idsize" class="text-danger">{{ errors.idsize }}</span>
                                         </div>
                                     </form>
+                                </div>
+                                <div class="d-flex flex-wrap justify-content-end gap-2 mt-3 modal-footer">
+                                    <button @click="cancelEdit1" v-if="canEdit1" class="btn btn-danger">Cancel</button>
+                                    <button v-if="canEdit1" class="btn btn-primary" @click="handleSubmit">Save</button>
                                 </div>
                             </div>
                         </div>
@@ -309,12 +321,8 @@
                                         <div class="chat-header border-bottom pb-2" v-if="currentTab === 'emp_handbook'">
                                             <div class="d-flex justify-content-between align-items-center mb-3">
                                                 <div class="col-md-6">
-                                                    <!-- You can add other content here if needed -->
                                                 </div>
                                                 <div>
-                                                    <!-- <button type="button" class="btn btn-outline-primary btn-icon-text" style="border: none;border-radius: 50%" data-bs-toggle="modal" data-bs-target="#addCompanyAttachment">
-                                                        <i class="icon-lg mdi mdi-plus-circle"></i>
-                                                    </button> -->
                                                     <button class="btn btn-outline-primary btn-icon-text" type="button" @click="showModal('addCompanyAttachment')">
                                                         <span class="fas fa-plus" data-fa-transform="shrink-3"></span>
                                                         <span class="ms-1">Add</span>
@@ -418,6 +426,7 @@ const isUploading = ref(false);
 
 const selectedFile = ref(null);
 const canEdit = ref(false);
+const canEdit1 = ref(false);
 const isEditingProfile = ref(false);
 const editingAttachmentId = ref(null);
 const isSpinner = ref(true);
@@ -736,16 +745,27 @@ const changeTab = (tab) => {
 }
 
 function toggleEdit() {
-    console.log();
     if (!canEdit.value) {
         edit.value = { ...data.value };
     }
     canEdit.value = !canEdit.value;
 }
 
+function toggleEdit1() {
+    if (!canEdit1.value) {
+        edit.value = { ...data.value };
+    }
+    canEdit1.value = !canEdit1.value;
+}
+
 function cancelEdit() {
     edit.value = { ...originalData.value };
     canEdit.value = false;
+}
+
+function cancelEdit1() {
+    edit.value = { ...originalData.value };
+    canEdit1.value = false;
 }
 
 async function saveData() {
@@ -754,6 +774,7 @@ async function saveData() {
         data.value = { ...edit.value };
         originalData.value = { ...edit.value };
         canEdit.value = false;
+        canEdit1.value = false;
         showAlert('success', 'Success', res.data.message);
     } else {
         console.error("Update failed:", res.data.message);
@@ -761,8 +782,8 @@ async function saveData() {
     }
 }
 
-// const updateUnit = async () => {
-//     axios.put(`api/hr/updateCompanyProfile/${edit.value.posid}`, edit.value)
+// const saveData = async () => {
+//     axios.put(`api/hr/updateCompanyProfile/${edit.value.id}`, edit.value)
 //         .then(() => {
 //             let filterValue = filterPos.value;
 //             return getPosition({ ...filterValue });
