@@ -98,7 +98,17 @@ class TKApplicationController extends Controller
             }
         }
         
-        // $application = $data->paginate(3);
+        $data['account_details'] = DB::table('vw_accounts_details')
+                  ->select('profile', 'empid', 'fullname', 'email', 'pos_id', 'contact_number', 'gender', 'status')
+                  ->where('id', Auth::id())->first();
+                  
+        $positions = GlobalController::getFilterPosition();
+        if (isset($data['account_details']->pos_id) && $data['account_details']->pos_id) {
+            $values = array_column($positions, 'id');
+            $index = array_search($data['account_details']->pos_id, $values);
+            $data['account_details']->position = $positions[$index]['text'];
+            unset($data['account_details']->pos_id);
+        }
         
         return response()->json($data);
     }

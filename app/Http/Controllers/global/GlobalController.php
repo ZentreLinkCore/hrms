@@ -457,4 +457,52 @@ class GlobalController extends Controller
             'mac_address' => null,
         ]);
     }
+    
+    public static function getApproverName($arr_approvers) {
+        $firstPendingApprover = null;
+        $firstRejectedApprover = null;
+        $lastApprovedApprover = null;
+        $approverName = null;
+
+        if (!empty($arr_approvers)) {
+            $approvers = json_decode($arr_approvers, true);
+            if (is_array($approvers)) {
+                foreach ($approvers as $approver) {
+                    if (isset($approver['status']) && $approver['status'] == 2) {
+                        $firstRejectedApprover = $approver;
+                        break;
+                    }
+                }
+                
+                if ($firstRejectedApprover === null) {
+                    foreach ($approvers as $approver) {
+                        if (isset($approver['status']) && $approver['status'] == 0) {
+                            $firstPendingApprover = $approver;
+                            break;
+                        }
+                    }
+                }
+                if ($firstRejectedApprover === null && $firstPendingApprover === null) {
+                    foreach (array_reverse($approvers) as $approver) {
+                        if (isset($approver['status']) && $approver['status'] == 1) {
+                            $lastApprovedApprover = $approver;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        $selectedApprover = $firstRejectedApprover ?? $firstPendingApprover ?? $lastApprovedApprover;
+        if ($selectedApprover && isset($selectedApprover['approver'])) {
+            $approverAccount = Account::select('fname', 'lname', 'mname')
+            ->where('id', $selectedApprover['approver'])
+            ->first();
+            if ($approverAccount) {
+                $approverName = trim($approverAccount->fname . ' ' . ($approverAccount->mname ? $approverAccount->mname . ' ' : '') . $approverAccount->lname);
+            }
+        }
+        
+        return $approverName;
+    }
 }

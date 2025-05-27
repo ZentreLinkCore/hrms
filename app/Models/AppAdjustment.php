@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Database\Eloquent\Model;
+use App\Http\Controllers\global\GlobalController;
 
 class AppAdjustment extends Model
 {
@@ -42,6 +43,7 @@ class AppAdjustment extends Model
             'app_adjustment.etime',
             'app_adjustment.hrs',
             'app_adjustment.remarks',
+            'app_adjustment.approvers',
             'app_adjustment.file',
             'app_adjustment.date_approve',
             'app_adjustment.status',
@@ -51,6 +53,11 @@ class AppAdjustment extends Model
         ->whereBetween('app_adjustment.date', [$cutoff['period_start'], $cutoff['period_end']])
         ->leftJoin('accounts', 'app_adjustment.idacct', '=', 'accounts.id')
         ->paginate(3);
+        
+        foreach ($adjustment as $item) {
+            $item->approver = GlobalController::getApproverName($item->approvers);
+            unset($item->approvers);
+        }
         
         return [
             'data' => $adjustment,
@@ -69,6 +76,7 @@ class AppAdjustment extends Model
                 'app_adjustment.etime',
                 'app_adjustment.hrs',
                 'app_adjustment.remarks',
+                'app_adjustment.approvers',
                 'app_adjustment.file',
                 'app_adjustment.date_approve',
                 'app_adjustment.status',
@@ -77,6 +85,12 @@ class AppAdjustment extends Model
              )->where('app_adjustment.id', $id)
              ->leftJoin('accounts', 'app_adjustment.idacct', '=', 'accounts.id')
              ->first();
+             
+        if ($app_adjustment_details) {
+            $app_adjustment_details->approver = GlobalController::getApproverName($app_adjustment_details->approvers);
+        }
+
+        unset($app_adjustment_details->approvers);
              
         return $app_adjustment_details;
     }

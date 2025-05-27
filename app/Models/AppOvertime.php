@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Database\Eloquent\Model;
+use App\Http\Controllers\global\GlobalController;
 
 class AppOvertime extends Model
 {
@@ -41,6 +42,7 @@ class AppOvertime extends Model
                 'app_overtime.planhrs',
                 'app_overtime.hrs',
                 'app_overtime.remarks',
+                'app_overtime.approvers',
                 'app_overtime.date_approve',
                 'app_overtime.created_at',
                 'app_overtime.updated_at',
@@ -51,6 +53,11 @@ class AppOvertime extends Model
             ->whereBetween('app_overtime.date', [$cutoff['period_start'], $cutoff['period_end']])
             ->leftJoin('accounts', 'app_overtime.idacct', '=', 'accounts.id')
             ->paginate(3);
+            
+            foreach ($overtime as $item) {
+                $item->approver = GlobalController::getApproverName($item->approvers);
+                unset($item->approvers);
+            }
             
             
         return [
@@ -73,6 +80,7 @@ class AppOvertime extends Model
                 'app_overtime.planhrs',
                 'app_overtime.hrs',
                 'app_overtime.remarks',
+                'app_overtime.approvers',
                 'app_overtime.date_approve',
                 'app_overtime.created_at',
                 'app_overtime.updated_at',
@@ -82,6 +90,12 @@ class AppOvertime extends Model
              ->where('app_overtime.id', $id)
              ->leftJoin('accounts', 'app_overtime.idacct', '=', 'accounts.id')
              ->first();
+             
+        if ($overtime_details) {
+            $overtime_details->approver = GlobalController::getApproverName($overtime_details->approvers);
+        }
+
+        unset($overtime_details->approvers);
              
         return $overtime_details;
     }

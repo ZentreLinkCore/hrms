@@ -226,14 +226,14 @@
                                         <div class="nav nav-tabs border-0 flex-column" role="tablist" aria-orientation="vertical">
                                             <div class="d-flex p-3 border-bottom">
                                                 <div class="avatar avatar-xl status-online">
-                                                    <img class="rounded-circle" src="/public/assets/images/team/2.jpg" alt="" />
+                                                    <img class="rounded-circle" :src="`${ acc_details.profile && acc_details.profile !== undefined ? '/assets/images/profile/'+acc_details.profile : '/assets/images/profile/default.webp' }`" alt="" />
                                                 </div>
                                                 <div class="flex-1 chat-contact-body ms-2 d-md-none d-lg-block">
                                                     <div class="d-flex justify-content-between">
-                                                        <h6 class="mb-0 chat-contact-title">John Lloyd Batican</h6>
+                                                        <h6 class="mb-0 chat-contact-title">{{ acc_details.fullname }}</h6>
                                                     </div>
                                                     <div class="min-w-0">
-                                                        <div class="chat-contact-content pe-3">Software Developer</div>
+                                                        <div class="chat-contact-content pe-3">{{ acc_details.position }}</div>
                                                         <div class="position-absolute bottom-0 end-0 hover-hide"></div>
                                                     </div>
                                                 </div>
@@ -327,7 +327,7 @@
                                                                 <a type="button" class="app-list-detail">
                                                                     <div class="app-content">
                                                                         <span class="from text-1000">{{ cs.status == 1 ? 'Approved' : cs.status == 2 ? 'Dissapprove' : 'Pending' }}</span>
-                                                                        <p class="msg">Approver: John Lloyd Batican</p>
+                                                                        <p class="msg">{{ cs.status == 2 ? 'Dissapproved By' : cs.status == 1 ? 'Approved By' : 'Approver' }}: {{ cs.approver }}</p>
                                                                     </div>
                                                                     <span class="date">{{ format(cs.date, "d MMM") }}</span>
                                                                 </a>
@@ -398,8 +398,8 @@
                                                                 </div>
                                                                 <div class="col-md-4">
                                                                     <div class="mb-3">
-                                                                        <h6 class="false false">Approver</h6>
-                                                                        <p class="mb-0 text-700 fs-10">John Lloyd Batican</p>
+                                                                        <h6 class="false false">{{ eventDetails.status == 2 ? 'Dissapproved By' : eventDetails.status == 1 ? 'Approved By' : 'Approver' }}</h6>
+                                                                        <p class="mb-0 text-700 fs-10">{{ eventDetails.approver }}</p>
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -501,7 +501,7 @@
                                                                 <a type="button" class="app-list-detail">
                                                                     <div class="app-content">
                                                                         <span class="from text-1000">{{ aa.status == 1 ? 'Approved' : aa.status == 2 ? 'Dissapprove' : 'Pending' }}</span>
-                                                                        <p class="msg">Approver: John Lloyd Batican</p>
+                                                                        <p class="msg">{{ aa.status == 2 ? 'Dissapproved By' : aa.status == 1 ? 'Approved By' : 'Approver' }}: {{ aa.approver }}</p>
                                                                     </div>
                                                                     <span class="date">{{ format(aa.date, "d MMM") }}</span>
                                                                 </a>
@@ -578,8 +578,8 @@
                                                                 </div>
                                                                 <div class="col-md-4">
                                                                     <div class="mb-3">
-                                                                        <h6 class="false false">Approver</h6>
-                                                                        <p class="mb-0 text-700 fs-10">John Lloyd Batican</p>
+                                                                        <h6 class="false false">{{ eventDetails.status == 2 ? 'Dissapproved By' : eventDetails.status == 1 ? 'Approved By' : 'Approver' }}</h6>
+                                                                        <p class="mb-0 text-700 fs-10">{{ eventDetails.approver }}</p>
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -696,7 +696,7 @@
                                                                 <a type="button" class="app-list-detail">
                                                                     <div class="app-content">
                                                                         <span class="from text-1000">{{ ot.status == 1 ? 'Approved' : ot.status == 2 ? 'Dissapprove' : 'Pending' }}</span>
-                                                                        <p class="msg">Approver: John Lloyd Batican</p>
+                                                                        <p class="msg">{{ ot.status == 2 ? 'Dissapproved By' : ot.status == 1 ? 'Approved By' : 'Approver' }}: {{ ot.approver }}</p>
                                                                     </div>
                                                                     <span class="date">{{ format(ot.date, "d MMM") }}</span>
                                                                 </a>
@@ -773,8 +773,8 @@
                                                                 </div>
                                                                 <div class="col-md-4">
                                                                     <div class="mb-3">
-                                                                        <h6 class="false false">Approver</h6>
-                                                                        <p class="mb-0 text-700 fs-10">John Lloyd Batican</p>
+                                                                        <h6 class="false false">{{ eventDetails.status == 2 ? 'Dissapproved By' : eventDetails.status == 1 ? 'Approved By' : 'Approver' }}</h6>
+                                                                        <p class="mb-0 text-700 fs-10">{{ eventDetails.approver }}</p>
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -875,7 +875,7 @@
                                                                 <a type="button" class="app-list-detail">
                                                                     <div class="app-content">
                                                                         <span class="from text-1000">{{ obt.status == 1 ? 'Approved' : obt.status == 2 ? 'Dissapprove' : 'Pending' }}</span>
-                                                                        <p class="msg">Approver: John Lloyd Batican</p>
+                                                                        <p class="msg">{{ obt.status == 2 ? 'Dissapproved By' : obt.status == 1 ? 'Approved By' : 'Approver' }}: {{ obt.approver }}</p>
                                                                     </div>
                                                                     <span class="date">{{ format(obt.date, "d MMM") }}</span>
                                                                 </a>
@@ -946,8 +946,8 @@
                                                                 </div>
                                                                 <div class="col-md-4">
                                                                     <div class="mb-3">
-                                                                        <h6 class="false false">Approver</h6>
-                                                                        <p class="mb-0 text-700 fs-10">John Lloyd Batican</p>
+                                                                        <h6 class="false false">{{ eventDetails.status == 2 ? 'Dissapproved By' : eventDetails.status == 1 ? 'Approved By' : 'Approver' }}</h6>
+                                                                        <p class="mb-0 text-700 fs-10">{{ eventDetails.approver }}</p>
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -1068,7 +1068,7 @@
                                                                 <a type="button" class="app-list-detail">
                                                                     <div class="app-content">
                                                                         <span class="from text-1000">{{ leave.status == 1 ? 'Approved' : leave.status == 2 ? 'Dissapprove' : 'Pending' }}</span>
-                                                                        <p class="msg">Approver: John Lloyd Batican</p>
+                                                                        <p class="msg">{{ leave.status == 2 ? 'Dissapproved By' : leave.status == 1 ? 'Approved By' : 'Approver' }}: {{ leave.approver }}</p>
                                                                     </div>
                                                                     <span class="date">{{ format(leave.date, "d MMM") }}</span>
                                                                 </a>
@@ -1152,8 +1152,8 @@
                                                                 </div>
                                                                 <div class="col-md-4">
                                                                     <div class="mb-3">
-                                                                        <h6 class="false false">Approver</h6>
-                                                                        <p class="mb-0 text-700 fs-10">John Lloyd Batican</p>
+                                                                        <h6 class="false false">{{ eventDetails.status == 2 ? 'Dissapproved By' : eventDetails.status == 1 ? 'Approved By' : 'Approver' }}</h6>
+                                                                        <p class="mb-0 text-700 fs-10">{{ eventDetails.approver }}</p>
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -1352,6 +1352,7 @@ const handleClickOutside = (event) => {
 
 const calendarEvents = ref({});
 const appview = ref([]);
+const acc_details = ref({});
 const applicationEvents = ref([]);
 const option = ref([]);
 const cutoff_period = ref({});
@@ -1569,6 +1570,7 @@ const viewApplication = (info, page = 1, event) => {
 
     axios.post("api/employee/view_application", params).then((res) => {
         appview.value = res.data.data;
+        acc_details.value = res.data.account_details;
 
         if(appview.value.from === null && appview.value.to === null){
             appview.value.from = 0;
@@ -1588,6 +1590,7 @@ const viewApplication = (info, page = 1, event) => {
                 'date': app_details.date,
                 'remarks': app_details.remarks,
                 'status': app_details.status,
+                'approver': app_details.approver,
             };
             
             if(info.extendedProps.type === 'cs'){
@@ -1985,6 +1988,7 @@ const showAppDetails = (data, type) => {
         'date': data.date,
         'remarks': data.remarks,
         'status': data.status,
+        'approver': data.approver,
     }
     
     if(type === 'cs'){

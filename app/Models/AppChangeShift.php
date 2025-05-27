@@ -2,10 +2,11 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Console\DumpCommand;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Console\DumpCommand;
+use App\Http\Controllers\global\GlobalController;
 
 class AppChangeShift extends Model
 {
@@ -41,6 +42,7 @@ class AppChangeShift extends Model
                 'app_shift.oldshiftid',
                 'app_shift.newshiftid',
                 'app_shift.remarks',
+                'app_shift.approvers',
                 'app_shift.date_approve',
                 'app_shift.created_at',
                 'app_shift.updated_at',
@@ -53,8 +55,13 @@ class AppChangeShift extends Model
             ->where('app_shift.idacct', $idacct)
             ->whereBetween('app_shift.date', [$cutoff['period_start'], $cutoff['period_end']])
             ->leftJoin('accounts', 'app_shift.idacct', '=', 'accounts.id')
-            ->paginate(10);
+            ->paginate(3);
             
+            
+        foreach ($shift as $item) {
+            $item->approver = GlobalController::getApproverName($item->approvers);
+            unset($item->approvers);
+        }
             
         return [
             'data' => $shift,
@@ -72,6 +79,7 @@ class AppChangeShift extends Model
                  'app_shift.oldshiftid',
                  'app_shift.newshiftid',
                  'app_shift.remarks',
+                 'app_shift.approvers',
                  'app_shift.date_approve',
                  'app_shift.created_at',
                  'app_shift.updated_at',
@@ -84,7 +92,13 @@ class AppChangeShift extends Model
              ->where('app_shift.id', $id)
              ->leftJoin('accounts', 'app_shift.idacct', '=', 'accounts.id')
              ->first();
-             
+
+        if ($shift_details) {
+            $shift_details->approver = GlobalController::getApproverName($shift_details->approvers);
+        }
+
+        unset($shift_details->approvers);
+
         return $shift_details;
     }
     

@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Database\Eloquent\Model;
+use App\Http\Controllers\global\GlobalController;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class AppOfficialBusinessTrip extends Model
@@ -41,6 +42,7 @@ class AppOfficialBusinessTrip extends Model
             'app_obt.obt_type',
             'app_obt.hrs',
             'app_obt.remarks',
+            'app_obt.approvers',
             'app_obt.file',
             'app_obt.date_approve',
             'app_obt.created_at',
@@ -52,7 +54,11 @@ class AppOfficialBusinessTrip extends Model
             ->whereBetween('app_obt.date', [$cutoff['period_start'], $cutoff['period_end']])
             ->leftJoin('accounts', 'app_obt.idacct', '=', 'accounts.id')
             ->paginate(3);
-
+            
+        foreach ($obt as $item) {
+            $item->approver = GlobalController::getApproverName($item->approvers);
+            unset($item->approvers);
+        }
 
         return [
             'data' => $obt,
@@ -73,6 +79,7 @@ class AppOfficialBusinessTrip extends Model
             'app_obt.obt_type',
             'app_obt.hrs',
             'app_obt.remarks',
+            'app_obt.approvers',
             'app_obt.file',
             'app_obt.date_approve',
             'app_obt.created_at',
@@ -83,6 +90,12 @@ class AppOfficialBusinessTrip extends Model
             ->where('app_obt.id', $id)
             ->leftJoin('accounts', 'app_obt.idacct', '=', 'accounts.id')
             ->first();
+            
+        if ($obt_details) {
+            $obt_details->approver = GlobalController::getApproverName($obt_details->approvers);
+        }
+
+        unset($obt_details->approvers);
 
         return $obt_details;
     }
