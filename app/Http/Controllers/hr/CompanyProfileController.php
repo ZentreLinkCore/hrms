@@ -27,10 +27,10 @@ class CompanyProfileController extends Controller
 
         if ($query) {
             if (isset($query->idind)) {
-                $values = array_column($filter['industry'], 'value');
+                $values = array_column($filter['industry'], 'id');
                 $index = array_search($query->idind, $values);
                 if ($index !== false) {
-                    $query->indname = $filter['industry'][$index]['label'];
+                    $query->indname = $filter['industry'][$index]['text'];
                 }
             }
 
@@ -180,8 +180,8 @@ class CompanyProfileController extends Controller
         $oldDescriptiveValues = $oldValues;
 
         if (isset($oldDescriptiveValues['idind'])) {
-            $index = array_search($oldDescriptiveValues['idind'], array_column($industryMap, 'value'));
-            $oldDescriptiveValues['idind'] = $index !== false ? $industryMap[$index]['label'] : 'Unknown';
+            $index = array_search($oldDescriptiveValues['idind'], array_column($industryMap, 'id'));
+            $oldDescriptiveValues['idind'] = $index !== false ? $industryMap[$index]['text'] : 'Unknown';
         }
         $oldDescriptiveValues['idsize'] = $sizeMap[$oldValues['idsize']] ?? 'Unknown';
         $oldDescriptiveValues['unittype'] = $unitTypeMap[$oldValues['unittype']] ?? 'Unknown';
@@ -191,9 +191,9 @@ class CompanyProfileController extends Controller
                 $newValue = $company->{$key};
 
                 if ($key == 'idind') {
-                    $newValueLabel = array_column($industryMap, 'value');
+                    $newValueLabel = array_column($industryMap, 'id');
                     $index = array_search($newValue, $newValueLabel);
-                    $newValue = $index !== false ? $industryMap[$index]['label'] : 'Unknown';
+                    $newValue = $index !== false ? $industryMap[$index]['text'] : 'Unknown';
                 } elseif ($key == 'idsize') {
                     $newValue = $sizeMap[$newValue] ?? 'Unknown';
                 } elseif ($key == 'unittype') {

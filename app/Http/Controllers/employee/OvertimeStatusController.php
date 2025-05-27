@@ -50,10 +50,10 @@ class OvertimeStatusController extends Controller
                 $approverNameKey = "approver{$i}_name";
                 
                 if (isset($overtime->$approverKey)) {
-                    $values = array_column($empname, 'value');
+                    $values = array_column($empname, 'id');
                     $index = array_search($overtime->$approverKey, $values);
                     if ($index !== false) {
-                        $overtime->$approverNameKey = $empname[$index]['label'];
+                        $overtime->$approverNameKey = $empname[$index]['text'];
                     }
                 }
             }

@@ -13,7 +13,7 @@ export default defineConfig({
     plugins: [
         laravel({
             input: ['resources/css/app.css', 'resources/views/web/main.js'],
-            refresh: true,
+            refresh: false,
         }),
         vue(),
         Components({
@@ -27,5 +27,12 @@ export default defineConfig({
             '@': fileURLToPath(new URL('./resources/views/web', import.meta.url)),
             vue: 'vue/dist/vue.esm-bundler.js',
         }
-    }
+    },
+    css: {
+        preprocessorOptions: {
+            scss: {
+                silenceDeprecations: ["legacy-js-api"],
+            },
+        },
+    },
 })

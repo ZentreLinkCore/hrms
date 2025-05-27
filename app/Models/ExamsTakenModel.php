@@ -33,4 +33,14 @@ class ExamsTakenModel extends Model
         }
         return $data;
     }
+
+    public static function getExamsTaken($id) {
+        $exams = self::where('idacct', $id)
+            ->where('type', '=', 'exam')
+            ->select('date', 'issueorg', 'description', 'location', 'facilitator')
+            ->orderBy('date', 'desc')
+            ->get();
+
+        return $exams;
+    }
 }

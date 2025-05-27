@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\hr;
 
 use App\Http\Controllers\Controller;
-use App\Http\Controllers\global\GlobalController;
 use App\Models\ExamsTakenModel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -11,74 +10,45 @@ use Illuminate\Support\Facades\DB;
 class ExamsTakenController extends Controller
 {
     public function index(Request $request) {
-        $id = $request->input('id');
-        $position = $request->input('position');
-        $unit = $request->input('units');
-        $description = $request->input('description');
-        $entries = $request->input('entries', 10);
-
-        $seletedColumns = ['id', 'empid', 'fullname', 'idlvl', 'status', 'unit_id', 'pos_id'];
+        $sort = $request->input('sort') ?? 'asc';
+        $search = $request->input('search');
+        $entries = $request->input('entries') ?? 10;
 
         $query = DB::table('vw_accounts_details')
-                ->select($seletedColumns)
-                ->where('id', '!=', 1)
-                ->orderBy('fullname', 'asc')
-                ->whereExists(function ($subquery) use ($description) {
-                    $subquery->select(DB::raw(1))
-                             ->from('trainings_or_exam')
-                             ->where('type', 'exam')
-                             ->whereColumn('trainings_or_exam.idacct', 'vw_accounts_details.id');
-                                if (isset($description)) {
-                                    $subquery->where('trainings_or_exam.description', 'like', "%{$description}%");
-                                };
-                });
-        
-        if (isset($id)) {
-            $query->where('id', $id);
-        }
-        if (isset($position)) {
-            $query->where('pos_id', $position);
-        }
-        if (isset($unit)) {
-            $query->where('unit_id', $unit);
-        }
-        
-        $exam = $query->paginate($entries);
+                ->leftJoin('trainings_or_exam', 'vw_accounts_details.id', '=', 'trainings_or_exam.idacct')
+                ->select('vw_accounts_details.id', 'vw_accounts_details.empid', 'vw_accounts_details.fullname', 'vw_accounts_details.status','vw_accounts_details.profile')
+                ->where('vw_accounts_details.id', '!=', 1)
+                ->where('trainings_or_exam.id', '!=', null)
+                ->where('trainings_or_exam.type', '=', 'exam')
+                ->groupBy('vw_accounts_details.id')
+                ->orderBy('vw_accounts_details.fullname', $sort);
 
-        $filter['employees'] = GlobalController::getFilterEmployees();
-        $filter['positions'] = GlobalController::getFilterPosition();
-        $filter['units'] = GlobalController::getFilterUnits();
+        if(!$search) {
+            $query->where('vw_accounts_details.status', 1);
+        }
 
-        foreach($exam as $examtaken) {
+        if($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('vw_accounts_details.empid', 'like', "%{$search}%")
+                ->orWhere('vw_accounts_details.fullname', 'like', "%{$search}%")
+                ->orWhere('trainings_or_exam.date', 'like', "%{$search}%")
+                ->orWhere('trainings_or_exam.issueorg', 'like', "%{$search}%")
+                ->orWhere('trainings_or_exam.description', 'like', "%{$search}%")
+                ->orWhere('trainings_or_exam.location', 'like', "%{$search}%")
+                ->orWhere('trainings_or_exam.facilitator', 'like', "%{$search}%");
+            });
+        }
+
+        $examinationtaken = $query->paginate($entries);
+
+        foreach($examinationtaken as $examtaken) {
             if (isset($examtaken->id)) {
-                $examtaken->exam = ExamsTakenModel::examtaken($examtaken->id);
-            }
-
-            if ($examtaken->status == 1) {
-                $examtaken->status = 'Active';
-            } else if ($examtaken->status == 2) {
-                $examtaken->status = 'Inactive';
-            } else {
-                $examtaken->status = 'Resigned';
-            }
-
-            if (isset($examtaken->unit_id)) {
-                $values = array_column($filter['units'], 'value');
-                $index = array_search($examtaken->unit_id, $values);
-                $examtaken->unitsname = $filter['units'][$index]['label'];
-            }
-            if (isset($examtaken->pos_id)) {
-                $values = array_column($filter['positions'], 'value');
-                $index = array_search($examtaken->pos_id, $values);
-                $examtaken->positionname = $filter['positions'][$index]['label'];
+                $examtaken->exams = ExamsTakenModel::getExamsTaken($examtaken->id);
             }
         }
 
         return response()->json([
-            'list' => $exam->total(),
-            'exams_taken' => $exam,
-            'filter' => $filter,
-            'column' => count($seletedColumns)
+            'examinationtaken' => $examinationtaken
         ]);
     }
 }

@@ -18,4 +18,6 @@ class TransactionClass extends Model
         'transtype',
         'status'
     ];
+
+    public $timestamps = true;
 }

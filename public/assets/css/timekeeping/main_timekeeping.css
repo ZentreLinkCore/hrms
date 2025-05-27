@@ -1,0 +1,183 @@
+.status-indicator {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 15px;
+  color: white;
+  font-weight: bold;
+}
+
+.status-active {
+  background-color: green;
+}
+
+.status-disabled {
+  background-color: red;
+}
+
+.modal-content {
+  margin-top: 150px;
+}
+
+.table-responsive {
+  height: 740px;
+}
+
+.action-button {
+width: 40px;
+height: 40px;
+border-radius: 50%;
+background-color: transparent;
+border: none;
+font-weight: 600;
+display: flex;
+align-items: center;
+justify-content: center;
+box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.164);
+cursor: pointer;
+transition: 0.3s;
+overflow: hidden;
+position: relative;
+text-decoration: none !important;
+}
+
+.action-button:hover {
+width: 90px;
+border-radius: 50px;
+}
+
+.action-button::before {
+display: none;
+color: white;
+transition: 0.3s;
+font-size: 2px;
+}
+
+.action-button:hover::before {
+display: block;
+padding-right: 10px;
+font-size: 13px;
+opacity: 1;
+transform: translateY(0);
+}
+
+.save {
+  color: rgb(234, 241, 234);
+background-color: rgb(48, 198, 48);
+}
+.save::before {
+content: "Save";
+}
+
+.cancel {
+  color: rgb(234, 241, 234);
+background-color: rgb(232, 97, 63);
+}
+.cancel::before {
+content: "Cancel";
+}
+
+.edit:hover {
+background-color: rgb(74, 120, 218);
+}
+.edit::before {
+content: "Edit";
+}
+
+.delete {
+  color: rgb(232, 97, 63);
+}
+
+.delete:hover {
+background-color: rgb(232, 97, 63);
+}
+
+.delete::before {
+content: "Delete";
+}
+
+.action-buttons a.edit:hover i {
+  color: rgb(234, 241, 234);
+}
+.action-buttons a.delete:hover i {
+  color: rgb(234, 241, 234);
+}
+.action-buttons a.save:hover i {
+  color: rgb(234, 241, 234);
+}
+.action-buttons a.cancel:hover i {
+  color: rgb(234, 241, 234);
+}
+
+.upload-status {
+  margin-top: 10px;
+  font-weight: bold;
+}
+
+.success-message {
+  color: green;
+}
+
+.error-message {
+  color: red;
+}
+
+.info-message {
+  color: blue;
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal {
+  padding: 20px;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.modaldup {
+  display: none; /* Hidden by default */
+  position: fixed; 
+  z-index: 1; 
+  left: 0;
+  top: 0;
+  width: 100%; 
+  height: 100%; 
+  overflow: auto; 
+  background-color: rgb(0,0,0); 
+  background-color: rgba(0,0,0,0.4); 
+}
+
+.modaldup-content {
+  background-color: #fefefe;
+  margin: 15% auto; 
+  padding: 20px;
+  border: 1px solid #888;
+  width: 80%; 
+}
+
+.close-buttondup {
+  color: #aaa;
+  float: right;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.close-buttondup:hover,
+.close-buttondup:focus {
+  color: black;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.custom-modal-width {
+  max-width: 65vw;
+}

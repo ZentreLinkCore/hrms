@@ -44,10 +44,10 @@ class LogsheetStatusController extends Controller
                 $approverNameKey = "approver{$i}_name";
                 
                 if (isset($logsheets->$approverKey)) {
-                    $values = array_column($filter['empname'], 'value');
+                    $values = array_column($filter['empname'], 'id');
                     $index = array_search($logsheets->$approverKey, $values);
                     if ($index !== false) {
-                        $logsheets->$approverNameKey = $filter['empname'][$index]['label'];
+                        $logsheets->$approverNameKey = $filter['empname'][$index]['text'];
                     }
                 }
             }

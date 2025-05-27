@@ -8,23 +8,25 @@ use DatePeriod;
 use DateInterval;
 use App\Models\Shift;
 use App\Models\Holiday;
+use App\Models\AppLeave;
 use App\Models\PayPeriod;
+use App\Models\Timesheet;
 use App\Models\AccountJob;
 use App\Models\AppOvertime;
 use App\Models\AccountLeave;
 use Illuminate\Http\Request;
 use App\Models\AppAdjustment;
 use App\Models\AppChangeShift;
+use App\Models\ApproverMatrix;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\App;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use App\Models\AppOfficialBusinessTrip;
 use Illuminate\Support\Facades\Validator;
 use Barryvdh\Debugbar\Twig\Extension\Dump;
 use App\Http\Controllers\global\GlobalController;
-use App\Models\AppLeave;
-use App\Models\Timesheet;
-use Illuminate\Support\Facades\App;
 
 class TKApplicationController extends Controller
 {
@@ -44,7 +46,8 @@ class TKApplicationController extends Controller
             'application' => $this->getApplication(),
             'options' => $options,
             'app_stat' => $this->appStatus(),
-            'leaves' => AccountLeave::getLeaves(Auth::id(), 1),
+            'leaves' => AccountLeave::getLeaves(Auth::id()),
+            'holidays' => Holiday::getHolidaysOfTheMonth(),
             'cutoff_period' => PayPeriod::current_payperiod(),
         );
 
@@ -95,7 +98,17 @@ class TKApplicationController extends Controller
             }
         }
         
-        // $application = $data->paginate(3);
+        $data['account_details'] = DB::table('vw_accounts_details')
+                  ->select('profile', 'empid', 'fullname', 'email', 'pos_id', 'contact_number', 'gender', 'status')
+                  ->where('id', Auth::id())->first();
+                  
+        $positions = GlobalController::getFilterPosition();
+        if (isset($data['account_details']->pos_id) && $data['account_details']->pos_id) {
+            $values = array_column($positions, 'id');
+            $index = array_search($data['account_details']->pos_id, $values);
+            $data['account_details']->position = $positions[$index]['text'];
+            unset($data['account_details']->pos_id);
+        }
         
         return response()->json($data);
     }
@@ -138,7 +151,22 @@ class TKApplicationController extends Controller
     public function submit_application(Request $request){
         $items = $request->data;
         $additional = $request->additional;
+        $userdetails = DB::table('vw_accounts_details')->where('id', Auth::id())->first();
+        
+        $getApprovers = ApproverMatrix::getApprovers($userdetails);        
+        if (empty($getApprovers) || empty($getApprovers->approverList)) {
+            return response()->json([
+            'message' => 'Approval process cannot proceed. No approvers have been configured for your account',
+            ], 400);
+        }
 
+        $approverList = $getApprovers->approverList->map(function ($item) {
+            if (isset($item['sub_approver']) && $item['sub_approver'] instanceof Collection) {
+                $item['sub_approver'] = $item['sub_approver']->values()->all();
+            }
+            return $item;
+        })->toArray();
+        
         if($additional['type'] == 'cs' && isset($additional['type'])){
             foreach ($items as $item) {
                 $exists = AppChangeShift::where('idacct', Auth::id())
@@ -153,7 +181,7 @@ class TKApplicationController extends Controller
                 }
             }
             
-            DB::transaction(function () use ($additional, $items) {
+            DB::transaction(function () use ($additional, $items, $approverList) {
                 $ctr=1;
                 foreach($items as $item){
                     $docnumber = "CS".Auth::id().strtotime(now()).$ctr;
@@ -179,6 +207,7 @@ class TKApplicationController extends Controller
                             'date' => $item['start'] ?? null,
                             'remarks' => $additional['remarks'] ?? null,
                             'idpayperiod' => $item['idpayperiod'] ?? 0,
+                            'approvers' => json_encode($approverList),
                         ]);
                     }
                 }
@@ -203,7 +232,7 @@ class TKApplicationController extends Controller
                 }
             }
             
-            DB::transaction(function () use ($request, $additional, $items) {
+            DB::transaction(function () use ($request, $additional, $items, $approverList) {
                 $ctr = 1;
         
                 foreach ($items as $index => $item) {
@@ -223,6 +252,7 @@ class TKApplicationController extends Controller
                         'hrs' => $item['hrs'] ?? 0.00,
                         'remarks' => $additional['remarks'] ?? null,
                         'idpayperiod' => $item['idpayperiod'] ?? 0,
+                        'approvers' => json_encode($approverList),
                     ]);
                     
                     if(isset($adjustment) && $adjustment){
@@ -251,7 +281,7 @@ class TKApplicationController extends Controller
                 ], 409);
             }
             
-            DB::transaction(function () use ($additional, $items) {
+            DB::transaction(function () use ($additional, $items, $approverList) {
                 $docnumber = "OT" . Auth::id() . strtotime(now());
     
                 AppOvertime::create([
@@ -267,6 +297,7 @@ class TKApplicationController extends Controller
                     'hrs' => $items['reghrs'] ?? 0.00,
                     'remarks' => $additional['remarks'] ?? null,
                     'idpayperiod' => $items['idpayperiod'] ?? 0,
+                    'approvers' => json_encode($approverList),
                 ]);
             });
 
@@ -288,7 +319,7 @@ class TKApplicationController extends Controller
                     ], 409);
                 }
             }
-            DB::transaction(function () use ($additional, $items) {
+            DB::transaction(function () use ($additional, $items, $approverList) {
                 $ctr = 1;
         
                 foreach ($items as $index => $item) {
@@ -306,6 +337,7 @@ class TKApplicationController extends Controller
                         'hrs' => $item['reghrs'] ?? 0,
                         'remarks' => $additional['remarks'] ?? null,
                         'idpayperiod' => $item['idpayperiod'] ?? 0,
+                        'approvers' => json_encode($approverList),
                     ]);
                 }
             });
@@ -328,7 +360,7 @@ class TKApplicationController extends Controller
                     ], 409);
                 }
             }
-            DB::transaction(function () use ($request, $additional, $items) {
+            DB::transaction(function () use ($request, $additional, $items, $approverList) {
                 $ctr = 1;
         
                 foreach ($items as $index => $item) {
@@ -348,6 +380,7 @@ class TKApplicationController extends Controller
                         'days' => $item['days'] ?? 0,
                         'remarks' => $additional['remarks'] ?? null,
                         'idpayperiod' => $item['idpayperiod'] ?? 0,
+                        'approvers' => json_encode($approverList),
                     ]);
 
                     if(isset($leave) && $leave){
@@ -544,7 +577,8 @@ class TKApplicationController extends Controller
             $holidayName = $holidays[$formattedDate]['name'] ?? null;
             $holidayFlag = $holidays[$formattedDate]['flag'] ?? 0;
             $isRestday = $sched[$dayOfWeek]['type'] === 'Restday';
-            $bgColor = $holidayFlag == 1 ? '#f10075' : ($isRestday ? '#008080' : '#ea6f4e');
+            $bgColor = $holidayFlag == 1 ? '#e63757' : ($isRestday ? '#008080' : '#ea6f4e');
+            $className = $holidayFlag == 1 ? 'bg-danger-subtle' : ($isRestday ? 'bg-success-subtle' : 'bg-warning-subtle');
 
             return [
                 'idshift' => $sched[$dayOfWeek]['id'] ?? 0,
@@ -554,6 +588,7 @@ class TKApplicationController extends Controller
                 'description' => $holidayName,
                 'h_flag' => $holidayFlag,
                 'backgroundColor' => $bgColor,
+                'className' => $className,
             ];
         }, $dateArray);
 
@@ -851,39 +886,46 @@ class TKApplicationController extends Controller
     private function appStatus(){
         $cshift = AppChangeShift::where('idacct', Auth::id())
             ->selectRaw('
-                SUM(IF(status = 0, 1, 0)) AS pending, 
-                SUM(IF(status = 1, 1, 0)) AS approved, 
-                SUM(IF(status = 2, 1, 0)) AS declined,
-                COUNT(id) as total')
+                IFNULL(SUM(IF(status = 0, 1, 0)), 0) AS pending, 
+                IFNULL(SUM(IF(status = 1, 1, 0)), 0) AS approved, 
+                IFNULL(SUM(IF(status = 2, 1, 0)), 0) AS declined,
+                IFNULL(COUNT(id), 0) as total')
             ->first();
         $adjustment = AppAdjustment::where('idacct', Auth::id())
             ->selectRaw('
-                SUM(IF(status = 0, 1, 0)) AS pending, 
-                SUM(IF(status = 1, 1, 0)) AS approved, 
-                SUM(IF(status = 2, 1, 0)) AS declined,
-                COUNT(id) as total')
+                IFNULL(SUM(IF(status = 0, 1, 0)), 0) AS pending, 
+                IFNULL(SUM(IF(status = 1, 1, 0)), 0) AS approved, 
+                IFNULL(SUM(IF(status = 2, 1, 0)), 0) AS declined,
+                IFNULL(COUNT(id), 0) as total')
             ->first();
         $overtime = AppOvertime::where('idacct', Auth::id())
             ->selectRaw('
-                SUM(IF(status = 0, 1, 0)) AS pending, 
-                SUM(IF(status = 1, 1, 0)) AS approved, 
-                SUM(IF(status = 2, 1, 0)) AS declined,
-                COUNT(id) as total')
+                IFNULL(SUM(IF(status = 0, 1, 0)), 0) AS pending, 
+                IFNULL(SUM(IF(status = 1, 1, 0)), 0) AS approved, 
+                IFNULL(SUM(IF(status = 2, 1, 0)), 0) AS declined,
+                IFNULL(COUNT(id), 0) as total')
             ->first();
         $obtrip = AppOfficialBusinessTrip::where('idacct', Auth::id())
             ->selectRaw('
-                SUM(IF(status = 0, 1, 0)) AS pending, 
-                SUM(IF(status = 1, 1, 0)) AS approved, 
-                SUM(IF(status = 2, 1, 0)) AS declined,
-                COUNT(id) as total')
+                IFNULL(SUM(IF(status = 0, 1, 0)), 0) AS pending, 
+                IFNULL(SUM(IF(status = 1, 1, 0)), 0) AS approved, 
+                IFNULL(SUM(IF(status = 2, 1, 0)), 0) AS declined,
+                IFNULL(COUNT(id), 0) as total')
             ->first();
+
+        $summary = [
+            array_merge(['text' => 'Change Shift'], $cshift->only(['pending', 'approved', 'declined', 'total'])),
+            array_merge(['text' => 'Attendance Adjustment'], $adjustment->only(['pending', 'approved', 'declined', 'total'])),
+            array_merge(['text' => 'Overtime'], $overtime->only(['pending', 'approved', 'declined', 'total'])),
+            array_merge(['text' => 'Official Business Trip'], $obtrip->only(['pending', 'approved', 'declined', 'total'])),
+        ];
             
-        return array(
-            'cshift' => $cshift,
-            'adjustment' => $adjustment,
-            'overtime' => $overtime,
-            'obtrip' => $obtrip,
-        );
+        return $summary;
+    }
+
+    public function leavesCredit(){
+        $leave_credit = AccountLeave::getLeaves(Auth::id(), true);
+        return response()->json($leave_credit, 200);
     }
 
 }

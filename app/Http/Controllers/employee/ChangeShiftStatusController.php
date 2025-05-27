@@ -53,24 +53,24 @@ class ChangeShiftStatusController extends Controller
                 $approverNameKey = "approver{$i}_name";
                 
                 if (isset($changeshift->$approverKey)) {
-                    $values = array_column($empname, 'value');
+                    $values = array_column($empname, 'id');
                     $index = array_search($changeshift->$approverKey, $values);
                     if ($index !== false) {
-                        $changeshift->$approverNameKey = $empname[$index]['label'];
+                        $changeshift->$approverNameKey = $empname[$index]['text'];
                     }
                 }
             }
 
             if (isset($changeshift->oldshiftid)) {
-                $values = array_column($filter['shift'], 'value');
+                $values = array_column($filter['shift'], 'id');
                 $index = array_search($changeshift->oldshiftid, $values);
-                $changeshift->oldshiftname = $filter['shift'][$index]['label'];
+                $changeshift->oldshiftname = $filter['shift'][$index]['text'];
             }
 
             if (isset($changeshift->newshiftid)) {
-                $values = array_column($filter['shift'], 'value');
+                $values = array_column($filter['shift'], 'id');
                 $index = array_search($changeshift->newshiftid, $values);
-                $changeshift->newshiftname = $filter['shift'][$index]['label'];
+                $changeshift->newshiftname = $filter['shift'][$index]['text'];
             }
 
             if ($changeshift->status == 1) {

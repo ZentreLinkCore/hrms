@@ -2,231 +2,175 @@
 
 namespace App\Http\Controllers\hr;
 
+use App\Models\Position;
+use App\Models\Unit;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StorePositionRequest;
 use App\Http\Controllers\global\GlobalController;
+use App\Imports\GenericImport;
+use App\Models\TransLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
+use Maatwebsite\Excel\Facades\Excel;
 
 class PositionController extends Controller
 {
     public function index(Request $request) {
-        $position = $request->input('position');
-        $status = $request->input('status');
-        $entries = $request->input('entries', 10);
-
-        $selectedColumns = ['id', 'unitid', 'name', 'status'];
-
-        $query = DB::table('positions')->orderBy('id', 'asc');
-
-        if (isset($status)) {
-            // gamit para filtering
-            $query->where('status', '=', $status);
-        } else {
-            // default
-            $query->where('status', '=', 1);
-        }
-
-        // filtering
-        if (isset($position)) {
-            $query->where('id', '=', $position);
-        }
-
-        $position = $query->paginate($entries);
-
-        $filter['position'] = GlobalController::getFilterPosition();
         $filter['units'] = GlobalController::getFilterUnits();
-
-        foreach ($position as $pos_item) {
-            if (isset($pos_item->unitid)) {
-                $values = array_column($filter['units'], 'value');
-                $index = array_search($pos_item->unitid, $values);
-                $pos_item->unitname = $filter['units'][$index]['label'];
-            }
-
-            if ($pos_item->status == 1) {
-                $pos_item->statusname = 'Active';
-            }else{
-                $pos_item->statusname = 'Disable';
-            }
-        }
-
-        return response()->json([
-            'list' => $position->total(),
-            'position' => $position,
-            'filter' => $filter,
-            'column' => count($selectedColumns)
-        ]);
-    }
-
-    public function store(Request $request) {
-        $validator = Validator::make($request->all(), [
-            'position' => 'required|string|max:255',
-            'units' => 'required|integer',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'message' => $validator->errors()
-            ], 422);
-        }
-
-        $createdBy = auth()->id;
-        $ipAddress = $request->ip();
-
-        $positionID = DB::table('positions')->insertGetId([
-            'name' => $request->input('position'),
-            'unitid' => $request->input('units'),
-            'status' => 1,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-
-        $newposition = DB::table('positions')->where('id', $positionID)->first();
-
-        DB::table('translog')->insert([
-            'date' => now()->toDateString(),
-            'time' => now()->toTimeString(),
-            'module' => 'HR Access',
-            'action' => 'Position Added.',
-            'oldvalue' => '',
-            'newvalue' => 'Name : ' . $request->input('position'),
-            'createdby' => $createdBy,
-            'ip_address' => $ipAddress,
-            'mac_address' => null,
-        ]);
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Position added successfully.',
-            'position' => $newposition,
-        ], 201);
-    }
-
-    public function update(Request $request) {
-        $rules = [
-            'id' => 'required|exists:positions,id',
-            'position' => 'required|string|max:255',
-            'units' => 'nullable|numeric',
-            'status' => 'required|numeric'
-        ];
+        $filter['position'] = GlobalController::getFilterPosition();
         
-        $validator = Validator::make($request->all(), $rules);
+        $positions = Position::getPosition($request);
+        
+        return response()->json([
+            'positions' => $positions,
+            'filter' => $filter
+        ],200);
+    }
 
-        if ($validator->fails()) {
+    public function store(StorePositionRequest $request) {
+        $validated = $request->validated();
+
+        if ($validated) {
+            DB::transaction(function () use ($validated, $request) {
+                $position = Position::create([
+                    'name' => $validated['position'],
+                    'unitid' => $validated['units'],
+                    'status' => 1,
+                ]);
+                
+                $posName = Unit::find($validated['units'])?->name;
+                $newValue = "Position: ".$validated['position'].", Business Unit: ".$posName."" ;
+
+                if ($position) {
+                    $userName = optional(Auth::user())->fname . ' ' . optional(Auth::user())->lname ?? 'Unknown User';
+                    $description = "$userName created Position: " . $position->name;
+                    TransLog::logAction($description,'-', $newValue, 'HR Access', $request, 0);
+                }
+            });
             return response()->json([
-                'success' => false,
-                'message' => 'Validation failed',
-                'errors' => $validator->errors()
-            ], 422);
-        }
-
-        $createdBy = auth()->id;
-        $ipAddress = $request->ip();
-
-        $currentData = DB::table('positions')->where('id', $request->id)->first();
-
-        $translogEntries = [];
-
-        $fieldsToCheck = [
-            'position' => [
-                'current' => $currentData->name,
-                'new' => $request->position,
-                'action' => 'Position Name "' . $request->position . '" Updated.'
-            ],
-            'units' => [
-                'current' => DB::table('units')->where('id', $currentData->unitid)->value('name') ?? 'Unknown Business Unit',
-                'new' => DB::table('units')->where('id', $request->units)->value('name') ?? 'Unknown Business Unit',
-                'action' => 'Business Unit for Position Name "' . $request->position . '" Updated.'
-            ],
-            'status' => [
-                'current' => $currentData->status == 1 ? 'Active' : 'Disable',
-                'new' => $request->status == 1 ? 'Active' : 'Disable',
-                'action' => 'Status for Position Name "' . $request->position . '" Updated.'
-            ]
-        ];
-
-        foreach ($fieldsToCheck as $field => $details) {
-            if ($request->has($field) && $details['new'] !== $details['current']) {
-                $translogEntries[] = [
-                    'date' => now()->toDateString(),
-                    'time' => now()->toTimeString(),
-                    'module' => 'HR Access',
-                    'action' => $details['action'],
-                    'oldvalue' => $details['current'],
-                    'newvalue' => $details['new'],
-                    'createdby' => $createdBy,
-                    'ip_address' => $ipAddress,
-                    'mac_address' => null,
-                ];
-            }
-        }
-
-        $updated = DB::table('positions')
-            ->where('id', $request->id)
-            ->update([
-                'name' => $request->position,
-                'unitid' => $request->units,
-                'status' => $request->status,
-                'updated_at' => now()
+                'success' => true,
+                'message' => 'Position created successfully.'
             ]);
+        }
+    }
 
-        if ($updated) {
-            DB::table('translog')->insert($translogEntries);
+    public function update(StorePositionRequest $request, $id){
+        $validated = $request->validated();
+
+        if ($validated) {
+            DB::transaction(function () use ($validated, $request, $id) {
+                $position = Position::findOrFail($id);
+                $oldValues = Position::findOrFail($id);
+
+                $position->update([
+                    'unitid' => $validated['units'],
+                    'name' => $validated['position'],
+                    'status' => $request['status'],
+                ]);
+
+                if ($position->wasChanged()) {
+                    $newUnit = Unit::find($validated['units'])?->name ?? 'Unknown';
+                    $oldUnit = Unit::find($oldValues->unitid)?->name ?? 'Unknown';
+    
+                    $changes = [
+                        'Position Name "'.$validated['position'].'" Updated.' => [$oldValues->name, $validated['position']],
+                        'Business unit for position name "'.$validated['position'].'" updated.' => [$oldUnit, $newUnit],
+                        'Status for position name "'.$validated['position'].'" Updated.' => [
+                            $oldValues->status == 1 ? 'Active' : 'Inactive',
+                            $request['status'] == 1 ? 'Active' : 'Inactive'
+                        ]
+                    ];
+    
+                    foreach ($changes as $action => [$oldVal, $newVal]) {
+                        if ((string) $oldVal !== (string) $newVal) {
+                            TransLog::logAction($action, $oldVal, $newVal, 'HR Access', $request, 1);
+                        }
+                    }
+                }
+    
+            });
 
             return response()->json([
                 'success' => true,
                 'message' => 'Position updated successfully.'
             ]);
-        } else {
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to update Position updated. Please try again.'
-            ], 500);
         }
     }
 
-    public function delete(Request $request) {
-        $validator = Validator::make($request->all(), [
-            'id' => 'required|integer|exists:positions,id',
-            'position' => 'required|string',
-        ]);
+    public function destroy(Request $request, $id) {
+        DB::transaction(function () use ($request, $id) {
+            $position = Position::findOrFail($id);
 
-        if ($validator->fails()) {
+            $oldValues = Position::positionByID($id);
+            $position->delete();
+
+            $user = Auth::user();
+            $userName = $user ? $user->fname . ' ' . $user->lname : 'Unknown User';
+
+            $posLabel = $oldValues['name'];
+            $description = "$userName deleted position → $posLabel";
+            
+            TransLog::logAction($description, '', '', 'HR Access', $request, 2);
+        });
+    }
+
+    public function uploadPosition(Request $request) {
+        $existingPosition = Position::pluck('name')->toArray();
+
+        $import = new GenericImport(function ($rows, $importInstance) use ($existingPosition) {
+            $incoming = [];
+
+            foreach ($rows as $index => $row) {
+                $rowNumber = $index + 2;
+                $position = data_get($row, 'position');
+                if (empty($position)) continue;
+
+                foreach ($incoming as $existingRow) {
+                    if ($existingRow['name'] === $position) {
+                        $importInstance->addDuplicate($rowNumber, $row->toArray(), "Duplicate in uploaded file");
+                        continue 2;
+                    }
+                }
+
+                if (in_array($position, $existingPosition)) {
+                    $importInstance->addDuplicate($rowNumber, $row->toArray(), "Duplicate position found");
+                    continue;
+                }
+
+                $incoming[] = ['name' => $position];
+
+                $importInstance->addValidRow([
+                    'unitid' => data_get($row, 'business_unit'),
+                    'name' => $position,
+                    'status' => 1,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+
+            }
+        });
+
+        Excel::import($import, $request->file('file'));
+
+        if ($import->hasDuplicates()) {
             return response()->json([
                 'success' => false,
-                'message' => $validator->errors()->first(),
-            ], 422);
-        }
-
-        $createdBy = auth()->id;
-        $ipAddress = $request->ip();
-
-        $deleted = DB::table('positions')->where('id', $request->id)->delete();
-
-        DB::table('translog')->insert([
-            'date' => now()->toDateString(),
-            'time' => now()->toTimeString(),
-            'module' => 'HR Access',
-            'action' => 'Position Name "' . $request->input('position') . '" Deleted.',
-            'oldvalue' => '',
-            'newvalue' => '',
-            'createdby' => $createdBy,
-            'ip_address' => $ipAddress,
-            'mac_address' => '',
-        ]);
-
-        if ($deleted) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Position deleted successfully.',
+                'duplicates' => $import->getDuplicateEntries(),
             ]);
         }
 
+        Position::insert($import->getValidRows());
+
+        foreach ($import->getValidRows() as $pos) {
+            TransLog::logAction('The Position with Description of "' . $pos['name'] . '" was imported using file uploader.', 
+            '', 'Position: "'.$pos['name'].'"', 'HR Access', $request, 4);
+        }
+
         return response()->json([
-            'success' => false,
-            'message' => 'Position not found or could not be deleted.',
-        ], 404);
+            'success' => true,
+            'message' => 'Position successfully imported.']
+        );
     }
 }

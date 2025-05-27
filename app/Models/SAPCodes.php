@@ -17,4 +17,6 @@ class SAPCodes extends Model
         'coaid',
         'status'
     ];
+
+    public $timestamps = true;
 }

@@ -55,10 +55,10 @@ class LeaveStatusController extends Controller
                 $approverNameKey = "approver{$i}_name";
                 
                 if (isset($leaves->$approverKey)) {
-                    $values = array_column($empname, 'value');
+                    $values = array_column($empname, 'id');
                     $index = array_search($leaves->$approverKey, $values);
                     if ($index !== false) {
-                        $leaves->$approverNameKey = $empname[$index]['label'];
+                        $leaves->$approverNameKey = $empname[$index]['text'];
                     }
                 }
             }
@@ -73,9 +73,9 @@ class LeaveStatusController extends Controller
             }
 
             if (isset($leaves->idleave)) {
-                $values = array_column($filter['lvapps'], 'value');
+                $values = array_column($filter['lvapps'], 'id');
                 $index = array_search($leaves->idleave, $values);
-                $leaves->leavename = $filter['lvapps'][$index]['label'];
+                $leaves->leavename = $filter['lvapps'][$index]['text'];
             }
 
             if ($leaves->idtimeleavetype == 1) {

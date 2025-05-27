@@ -1,5 +1,5 @@
 import { createStore } from 'vuex'
-import router from '@/app/route'
+import router from '@/app/routes'
 
 const getAccess = JSON.parse(localStorage.getItem("access"));
 

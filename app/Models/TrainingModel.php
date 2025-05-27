@@ -35,4 +35,14 @@ class TrainingModel extends Model
         }
         return $data;
     }
+
+    public static function getTrainingsTaken($id) {
+        $training = self::where('idacct', $id)
+            ->where('type', '=', 'training')
+            ->select('date', 'issueorg', 'description', 'location', 'facilitator')
+            ->orderBy('date', 'desc')
+            ->get();
+
+        return $training;
+    }
 }

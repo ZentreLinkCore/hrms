@@ -9,6 +9,7 @@ use App\Models\Allowance;
 use App\Models\PayPeriod;
 use App\Models\YtdDetail;
 use App\Models\AccountJob;
+use App\Models\Attachment;
 use App\Models\AccountLeave;
 use Illuminate\Http\Request;
 use App\Models\SalaryHistory;
@@ -19,10 +20,10 @@ use App\Models\SchoolBackground;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Spatie\Backup\Events\DumpingDatabase;
 use App\Http\Controllers\global\GlobalController;
-use App\Models\Attachment;
 
 class EmployeeController extends Controller
 {
@@ -30,6 +31,7 @@ class EmployeeController extends Controller
         $id = $request->input('id');
         $position = $request->input('position');
         $unit = $request->input('unit');
+        $sort = $request['sort'];
 
         $accesstype = !empty($request->input('accesstype')) ? $request->input('accesstype') : 1;
 
@@ -47,8 +49,11 @@ class EmployeeController extends Controller
         if (isset($unit)) {
             $query->where('unit_id', $unit);
         }
+        if(!is_null($sort)){
+            $query->orderBy('lname', $sort);
+        }
 
-        $employees = $query->paginate(20);
+        $employees = $query->paginate(9);
         
         $filter['employees'] = GlobalController::getFilterEmployees();
         $filter['positions'] = GlobalController::getFilterPosition();
@@ -56,17 +61,17 @@ class EmployeeController extends Controller
 
         foreach ($employees as $employee) {
             if (isset($employee->pos_id)) {
-                $values = array_column($filter['positions'], 'value');
+                $values = array_column($filter['positions'], 'id');
                 $index = array_search($employee->pos_id, $values);
-                $employee->position = $filter['positions'][$index]['label'];
+                $employee->position = $filter['positions'][$index]['text'];
             }
 
             if ($employee->status === 1) {
-                $employee->status = 'active';
+                $employee->status_str = 'active';
             } elseif ($employee->status === 2) {
-                $employee->status = 'inactive';
+                $employee->status_str = 'inactive';
             } else {
-                $employee->status = 'resign';
+                $employee->status_str = 'resign';
             }
         }
                 
@@ -97,8 +102,11 @@ class EmployeeController extends Controller
         }
 
         if(isset($employee->id)){
-            $background['experience'] = WorkExperience::experience($employee->id);
-            $background['education'] = SchoolBackground::education($employee->id);
+            $education = new Request(['type' => 'educational_background', 'idacct' => $employee->id]);
+            $experience = new Request(['type' => 'employment_history', 'idacct' => $employee->id]);
+            
+            $background['education'] = $this->fetchTableData($education)->original['dataTable'];
+            $background['experience'] = $this->fetchTableData($experience)->original['dataTable'];
         }
 
         // Filter
@@ -131,99 +139,99 @@ class EmployeeController extends Controller
         }
 
         if (isset($employee->pos_id)) {
-            $values = array_column($positions, 'value');
+            $values = array_column($positions, 'id');
             $index = array_search($employee->pos_id, $values);
-            $employee->position = $positions[$index]['label'];
+            $employee->position = $positions[$index]['text'];
         }
 
         if (isset($employee->unit_id)) {
-            $values = array_column($classifications, 'value');
+            $values = array_column($classifications, 'id');
             $index = array_search($employee->unit_id, $values);
-            $employee->unit = $classifications[$index]['label'];
+            $employee->unit = $classifications[$index]['text'];
         }
 
         if (isset($employee->emptype_id)) {
-            $values = array_column($empstatus, 'value');
+            $values = array_column($empstatus, 'id');
             $index = array_search($employee->emptype_id, $values);
-            $employee->emptype = $empstatus[$index]['label'];
+            $employee->emptype = $empstatus[$index]['text'];
         }
 
         if (isset($employee->idlvl)) {
-            $values = array_column($joblvl, 'value');
+            $values = array_column($joblvl, 'id');
             $index = array_search($employee->idlvl, $values);
-            $employee->joblvltype = $joblvl[$index]['label'];
+            $employee->joblvltype = $joblvl[$index]['text'];
         }
 
         if (isset($employee->laborid)) {
-            $values = array_column($laborTypes, 'value');
+            $values = array_column($laborTypes, 'id');
             $index = array_search($employee->laborid, $values);
-            $employee->labortype = $laborTypes[$index]['label'];
+            $employee->labortype = $laborTypes[$index]['text'];
         }
 
         if (isset($employee->bankid)) {
-            $values = array_column($bankTypes, 'value');
+            $values = array_column($bankTypes, 'id');
             $index = array_search($employee->bankid, $values);
-            $employee->banktype = $bankTypes[$index]['label'];
+            $employee->banktype = $bankTypes[$index]['text'];
         }
 
         if ($employee->wshifttype_id) {
-            $values = array_column($shiftTypes, 'value');
+            $values = array_column($shiftTypes, 'id');
             $index = array_search($employee->wshifttype_id, $values);
-            $employee->wshifttype = $shiftTypes[$index]['label'];
+            $employee->wshifttype = $shiftTypes[$index]['text'];
         }
 
         if (isset($employee->nationality)) {
-            $values = array_column($nationality, 'value');
+            $values = array_column($nationality, 'id');
             $index = array_search($employee->nationality, $values);
-            $employee->nationality_name = $nationality[$index]['label'];
+            $employee->nationality_name = $nationality[$index]['text'];
         }
 
         if (isset($employee->idpaygrp)) {
-            $values = array_column($paygrp, 'value');
+            $values = array_column($paygrp, 'id');
             $index = array_search($employee->idpaygrp, $values);
-            $employee->paygrp = $paygrp[$index]['label'];
+            $employee->paygrp = $paygrp[$index]['text'];
         }
         
         if (isset($employee->idbasicpay)) {
-            $values = array_column($paytypes, 'value');
+            $values = array_column($paytypes, 'id');
             $index = array_search($employee->idbasicpay, $values);
-            $employee->basicpay = $paytypes[$index]['label'];
+            $employee->basicpay = $paytypes[$index]['text'];
         }
         
         if (isset($employee->idabsences)) {
-            $values = array_column($paytypes, 'value');
+            $values = array_column($paytypes, 'id');
             $index = array_search($employee->idabsences, $values);
-            $employee->absences = $paytypes[$index]['label'];
+            $employee->absences = $paytypes[$index]['text'];
         }
         
         if (isset($employee->idlates)) {
-            $values = array_column($paytypes, 'value');
+            $values = array_column($paytypes, 'id');
             $index = array_search($employee->idlates, $values);
-            $employee->lates = $paytypes[$index]['label'];
+            $employee->lates = $paytypes[$index]['text'];
         }
         
         if (isset($employee->idundertime)) {
-            $values = array_column($paytypes, 'value');
+            $values = array_column($paytypes, 'id');
             $index = array_search($employee->idundertime, $values);
-            $employee->undertime = $paytypes[$index]['label'];
+            $employee->undertime = $paytypes[$index]['text'];
         }
         
         if (isset($employee->sss_type_id)) {
-            $values = array_column($govtypes, 'value');
+            $values = array_column($govtypes, 'id');
             $index = array_search($employee->sss_type_id, $values);
-            $employee->sss_type = $govtypes[$index]['label'];
+            $employee->sss_type = $govtypes[$index]['text'];
         }
         
         if (isset($employee->ibig_type_id)) {
-            $values = array_column($govtypes, 'value');
+            $values = array_column($govtypes, 'id');
             $index = array_search($employee->ibig_type_id, $values);
-            $employee->ibig_type = $govtypes[$index]['label'];
+            $employee->ibig_type = $govtypes[$index]['text'];
         }
         
         if (isset($employee->philhealth_type_id)) {
-            $values = array_column($govtypes, 'value');
+            $values = array_column($govtypes, 'id');
             $index = array_search($employee->philhealth_type_id, $values);
-            $employee->philhealth_type = $govtypes[$index]['label'];
+            $employee->philhealth_type = $govtypes[$index]['text'];
         }
         
         $employee->sss_type_arr = isset($employee->sss_period_type) ? json_decode($employee->sss_period_type) : [];
@@ -279,44 +287,6 @@ class EmployeeController extends Controller
         }
         
         $employee->remaining_period = PayPeriod::whereRaw("status = 0 AND year_end = '2024'")->count();
-
-        $getallowances = Allowance::select('allowances.id', 'allowances_type.type', 'allowances.idmethod', 'allowances.amount', 'allowances.period')
-            ->leftJoin('allowances_type', 'allowances.idtype', '=', 'allowances_type.id')
-            ->where('allowances.idacct', $employee->id)->get();
-
-        $benefits = [];
-        if(!empty($getallowances)){
-            foreach($getallowances as $allowance){
-
-                if (isset($allowance->idmethod)) {
-                    $values = array_column($allowance_method, 'value');
-                    $index = array_search($allowance->idmethod, $values);
-                    $allowance->method = $allowance_method[$index]['label'];
-                }
-
-                $allowance->period_arr = isset($allowance->period) ? json_decode($allowance->period) : [];
-                if(!empty($allowance->period_arr) && is_array($allowance->period_arr)){
-                    $period = [];
-                    if (in_array(1, $allowance->period_arr)) {
-                        $period[] = '1st half';
-                    }
-                    if (in_array(2, $allowance->period_arr)) {
-                        $period[] = '2nd half';
-                    }
-
-                    $allowance->period = implode(' and ', $period);
-                }
-
-                $benefits[] = array(
-                    'id'            => $allowance->id ?? 0,
-                    'type'          => $allowance->type ?? '',
-                    'method'        => $allowance->method ?? '',
-                    'amount'        => $allowance->amount ?? 0.00,
-                    'period'        => $allowance->period,
-                    'period_arr'    => $allowance->period_arr,
-                );
-            }
-        }
         
         $options = array(
             'position' => $positions,
@@ -337,98 +307,46 @@ class EmployeeController extends Controller
             'allowance_method' => $allowance_method,
             'leaves' => $leaves,
         );
-        
-        $attachments = Attachment::getAttachments($employee->id, $request->pages['page'] ?? 1);
+
+        $getallowances = Allowance::getAllowances($employee->id, $allowance_method);
+        $attachments = Attachment::getAttachments(array('idacct' => $employee->id, 'page' => 1));
 
         return response()->json([
             'employee' => $employee,
             'options' => $options ?? [], 
             'background' => $background,
-            'allowances' => $benefits,
-            'leaves' => AccountLeave::getLeaves($employee->id),
+            'allowances' => $getallowances,
+            'leaves' => AccountLeave::getLeaves($employee->id, 'leaves_entitlement'),
             'attachments' => $attachments,
         ]);
     }
 
-    public function getEmployeeMasterlist(Request $request) {
-        $id = $request->input('id');
-        $position = $request->input('position');
-        $unit = $request->input('unit');
-        $joblvl = $request->input('joblvl');
-        $empstat = $request->input('empstat');
-        $emptype = $request->input('emptype');
-        $entries = $request->input('entries', 10);
-
-        $query = DB::table('vw_accounts_details')
-                ->select('empid', 'lname', 'fname', 'mname', 'contact_number', 'status', 'idlvl', 'gender', 'pos_id', 'hire_date', 'regular_date',
-                        'separation_date', 'unit_id', 'years_of_service', 'tin_no', 'sss_no', 'philhealth_no', 'hdmf_no', 'bank_acc_no', 'emptype_id', 'status')
-                ->where('id', '!=', 1)
-                ->orderBy('fullname', 'asc');
-
-        if (isset($id)) {
-            $query->where('id', $id);
-        }
-        if (isset($position)) {
-            $query->where('pos_id', $position);
-        }
-        if (isset($unit)) {
-            $query->where('unit_id', $unit);
-        }
-        if (isset($joblvl)) {
-            $query->where('idlvl', $joblvl);
-        }
-        if (isset($empstat)) {
-            $query->where('status', $empstat);
-        }
-        if (isset($emptype)) {
-            $query->where('emptype_id', $emptype);
+    public function fetchTableData(Request $request){
+        $dataTable = [];
+        switch ($request->type) {
+            case 'allowances':
+                $dataTable = Allowance::getAllowances($request->idacct, config('const.allowance_method'), $request);
+                break;
+            case 'leaves_entitlement':
+                $dataTable = AccountLeave::getLeaves($request->idacct, $request->type, $request);
+                break;
+            case 'attachments':
+                $dataTable = Attachment::getAttachments($request);
+                break;
+            case 'educational_background':
+                $dataTable = SchoolBackground::education($request);
+                break;
+            case 'employment_history':
+                $dataTable = WorkExperience::experience($request);
+                break;
+            case 'salhis':
+                $dataTable = $this->showSalary($request)->original;
+                break;
+            default:
+                return response()->json(['error' => 'Invalid request type'], 400);
         }
 
-        $empmasterlists = $query->paginate($entries);
-
-        $filter['employees'] = GlobalController::getFilterEmployees();
-        $filter['joblvl'] = GlobalController::getFilterJoblvl();
-        $filter['positions'] = GlobalController::getFilterPosition();
-        $filter['units'] = GlobalController::getFilterUnits();
-        $filter['emptype'] = GlobalController::getFilterEmployeeStatus();
-
-        foreach ($empmasterlists as $masterlists) {
-            if (isset($masterlists->idlvl)) {
-                $values = array_column($filter['joblvl'], 'value');
-                $index = array_search($masterlists->idlvl, $values);
-                $masterlists->joblvl = $filter['joblvl'][$index]['label'];
-            }
-            if (isset($masterlists->pos_id)) {
-                $values = array_column($filter['positions'], 'value');
-                $index = array_search($masterlists->pos_id, $values);
-                $masterlists->position = $filter['positions'][$index]['label'];
-
-            }
-            if (isset($masterlists->unit_id)) {
-                $values = array_column($filter['units'], 'value');
-                $index = array_search($masterlists->unit_id, $values);
-                $masterlists->unit = $filter['units'][$index]['label'];
-            }
-            if (isset($masterlists->emptype_id)) {
-                $values = array_column($filter['emptype'], 'value');
-                $index = array_search($masterlists->emptype_id, $values);
-                $masterlists->emp_stat = $filter['emptype'][$index]['label'];
-            }
-
-            if ($masterlists->status == 1) {
-                $masterlists->acct_stat = 'Active';
-            } elseif ($masterlists->status == 2) {
-                $masterlists->acct_stat = 'Inactive';
-            } else {
-                $masterlists->acct_stat = 'Resigned';
-            }
-        }
-    
-        return response()->json([
-            'list' => $empmasterlists->total(),
-            'empmasterlists' => $empmasterlists,
-            'filter' => $filter,
-        ], 200);
+        return response()->json(['dataTable' => $dataTable]);
     }
 
     public function getHead(Request $request){
@@ -740,7 +658,7 @@ class EmployeeController extends Controller
     }
 
     public function showSalary(Request $request){
-        $account = AccountJob::select('salary')->where('idacct', $request->idacct)->first();
+        $account = AccountJob::select('salary', 'hdate')->where('idacct', $request->idacct)->first();
 
         if (empty($account->salary)) {
             return response()->json([
@@ -750,33 +668,22 @@ class EmployeeController extends Controller
         }
 
         $hashedSalary = Hash::make('admin123');
-        if(isset($account->salary) && !Hash::check($request->password, $hashedSalary)) {
+        if(isset($account->salary) && !Hash::check($request->password, $hashedSalary) && empty($request->type)){
             $response = response()->json([
                 'message' => 'Unauthorized Access',
             ], 422);
         }else{
-            $salary_history = SalaryHistory::where('idacct', $request->idacct)->get();
-
-            $statusMap = [
-                0 => 'Old',
-                1 => 'Current',
-                2 => 'Pending',
-            ];
-
-            $data = [];
-            foreach($salary_history as $salhis){
-                $salhis->status = $statusMap[$salhis->status] ?? 'Unknown';
-
-                $data[] = array(
-                    'amount' => $salhis->amount,
-                    'effective_date' => $salhis->effective_date,
-                    'status' => $salhis->status,
-                );
+            $getSalaryHistory = SalaryHistory::getSalaryHistory($request);
+            foreach ($getSalaryHistory['data'] as $value) {
+                if( $value['status'] == 1){
+                    $effectiveDate = $value['effective_date'];
+                };
             }
-            
+
             $response = response()->json([
-                'salary_history' => $data,
-                'salary' => $account->salary,
+                'salary_history' => $getSalaryHistory,
+                'salary' => number_format((float)$account->salary, 2, '.', ','),
+                'effective_date' => date("F j, Y", strtotime($effectiveDate ?? $account->hdate)),
                 'message' => 'Access granted.',
             ], 200);
         }
@@ -799,116 +706,172 @@ class EmployeeController extends Controller
         return response()->json($prevEmployer);
     }
 
-    public function deleteBackground(Request $request){
+    public function addTableRow(Request $request){
+                
         $response = response()->json([
             'status' => 422,
             'message' => 'Item not found',
         ], 422);
 
-        if(!empty($request->type) && isset($request->ids)){
-            if($request->type == 'education'){
-                SchoolBackground::where('id', $request->ids)->delete();
-            }
-            if($request->type == 'experience'){
-                WorkExperience::where('id', $request->ids)->delete();
-            }
+        if(!empty($request['data']) && is_array($request['data']) && isset($request['idacct']) && isset($request['type'])){
+            if($request['type'] == 'allowance'){                
+                $existingAllowance = Allowance::where('idacct', $request['idacct'])
+                    ->where('idtype', $request['data']['idtype'] ?? 0)
+                    ->where('idmethod', $request['data']['idmethod'] ?? 0)
+                    ->first();
 
+                if ($existingAllowance) {
+                    return response()->json([
+                        'status' => 409,
+                        'message' => 'Duplicate allowance exists.',
+                    ], 409);
+                }
 
-            $response = response()->json([
-                'status' => 200,
-                'message' => 'Deleted Successfully',
-            ], 200);
-
-        }
-
-        return $response;
-    }
-
-    public function addBenefitsAndLeaves(Request $request){
-
-        $response = response()->json([
-            'status' => 422,
-            'message' => 'Item not found',
-        ], 422);
-
-        if(isset($request->type) && $request->type == 'allowance'){
-            $existingAllowance = Allowance::where('idacct', $request->data['idacct'])
-                ->where('idtype', $request->data['allowances'] ?? 0)
-                ->where('idmethod', $request->data['method'] ?? 0)
-                ->first();
-
-            if ($existingAllowance) {
-                return response()->json([
-                    'status' => 409,
-                    'message' => 'Duplicate allowance exists.',
-                ], 409);
-            }
-
-            DB::transaction(function () use ($request) {
-                Allowance::create([
-                    'idacct' => $request->data['idacct'],
-                    'idtype' => $request->data['idtype'] ?? 0,
-                    'idmethod' => $request->data['idmethod'] ?? 0,
-                    'amount' => $request->data['amount'] ?? 0.00,
-                    'period' => isset($request->data['period']) && is_array($request->data['period'])
-                        ? json_encode($request->data['period'])
-                        : null,
-                ]);
-            });
-
-            $response = response()->json([
-                'status' => 200,
-                'message' => 'Allowance Submitted Successfully',
-            ]);
-        }
-        
-        if(isset($request->type) && $request->type == 'leaves'){            
-            $existingLeaves = AccountLeave::where('idacct', $request->data['idacct'])
-                ->where('idleave', $request->data['idleave'] ?? 0)
-                ->first();
-
-            if ($existingLeaves) {
-                return response()->json([
-                    'status' => 409,
-                    'message' => 'Duplicate Leaves Entry.',
-                ], 409);
-            }
-
-            DB::transaction(function () use ($request) {
-                AccountLeave::create([
-                    'idacct' => $request->data['idacct'],
-                    'idleave' => $request->data['idleave'] ?? 0,
-                    'entitle' => $request->data['entitle'] ?? 0,
-                ]);
-            });
-
-            $response = response()->json([
-                'status' => 200,
-                'message' => 'Leaves Submitted Successfully',
-            ]);
-        }
-
-        return $response;
-    }
-
-    public function deleteBenefitsAndLeaves(Request $request){
-        $response = response()->json([
-            'status' => 422,
-            'message' => 'Item not found',
-        ], 422);
-
-        if(!empty($request->type) && isset($request->id)){
-            if($request->type == 'allowance'){
-                Allowance::where('id', $request->id)->delete();
+                DB::transaction(function () use ($request) {
+                    Allowance::create([
+                        'idacct' => $request['idacct'],
+                        'idtype' => $request['data']['idtype'] ?? 0,
+                        'idmethod' => $request['data']['idmethod'] ?? 0,
+                        'amount' => $request['data']['amount'] ?? 0.00,
+                        'period' => isset($request['data']['period_arr']) && is_array($request['data']['period_arr'])
+                            ? json_encode($request['data']['period_arr'])
+                            : null,
+                    ]);
+                });
             }
             
-            if($request->type == 'leaves'){
-                AccountLeave::where('id', $request->id)->delete();
+            if($request['type'] == 'leave'){
+                $existingLeaves = AccountLeave::where('idacct', $request['idacct'])
+                    ->where('idleave', $request['data']['idleave'] ?? 0)
+                    ->first();
+
+                if ($existingLeaves) {
+                    return response()->json([
+                        'status' => 409,
+                        'message' => 'Duplicate Leave Entry.',
+                    ], 409);
+                }
+
+                DB::transaction(function () use ($request) {
+                    AccountLeave::create([
+                        'idacct' => $request['idacct'],
+                        'idleave' => $request['data']['idleave'] ?? 0,
+                        'entitle' => $request['data']['entitle'] ?? 0,
+                    ]);
+                });
+            }
+            
+            if($request['type'] == 'education'){
+                DB::transaction(function () use ($request) {
+                    SchoolBackground::create([
+                        'idacct'=>$request['idacct'],
+                        'from'=>$request['data']['from'],
+                        'to'=>$request['data']['to'],
+                        'lvl'=>$request['data']['lvl'],
+                        'school'=>$request['data']['school']
+                    ]);
+                });
+                
+                $request['type'] = 'Educational Background';
+            }
+
+            if($request['type'] == 'experience'){
+                DB::transaction(function () use ($request) {
+                    WorkExperience::create([
+                        'idacct'=>$request['idacct'],
+                        'from'=>$request['data']['from'],
+                        'to'=>$request['data']['to'],
+                        'company'=>$request['data']['company'],
+                        'address' => $request['data']['address'],
+                        'position' => $request['data']['position'],
+                    ]);
+                });
+                $request['type'] = 'Employment History';
             }
 
             $response = response()->json([
                 'status' => 200,
-                'message' => 'Deleted Successfully',
+                'message' => ucfirst($request['type']).' Submitted Successfully',
+            ], 200);
+        }
+        
+        if(isset($request['type']) && $request['type'] && (binary)($request['file'])){
+            if($request['type'] == 'attachment'){
+                
+                $request->validate([
+                    'doctype' => 'required|string',
+                    'file' => 'required|file|max:2048',
+                ]);
+        
+                if ($request->hasFile('file')) {
+                    
+                    $file = $request->file('file');                    
+                    $empid = $request['empid'];
+                    
+                    $formattedDoctype = strtolower(str_replace(' ', '_', $request['doctype']));
+                    $path = 'attachments/';
+        
+                    $filename = $formattedDoctype . '_' . $empid . '.' . $file->getClientOriginalExtension();
+                    
+                    $file->storeAs($path, $filename, 'public');
+                    
+                    $attachment = Attachment::create([
+                        'idacct' => $request['id'],
+                        'doc_type' => $request['doctype'],
+                        'filename' => $filename,
+                    ]);
+        
+                    $response = response()->json([
+                        'success' => true,
+                        'message' => 'File uploaded successfully',
+                        'attachment' => $attachment,
+                    ]);
+                }else{
+                    $response = response()->json(['success' => false, 'message' => 'No file uploaded'], 400);   
+                }
+            }
+        }
+
+        return $response;
+    }
+
+    public function deleteRow(Request $request){
+        $response = response()->json([
+            'status' => 422,
+            'message' => 'Item not found',
+        ], 422);
+
+        if(!empty($request['type']) && isset($request['id'])){
+            if($request['type'] == 'allowance'){
+                Allowance::where('id', $request['id'])->delete();
+            }
+            
+            if($request['type'] == 'leave'){
+                AccountLeave::where('id', $request['id'])->delete();
+            }
+
+            if($request['type'] == 'attachment'){
+                $attachment = Attachment::find($request['id']);
+
+                if ($attachment) {
+                    Storage::disk('public')->delete('attachments/' . $attachment['filename']);
+                    $attachment->delete();
+                }
+            }
+
+            if($request['type'] == 'education'){
+                SchoolBackground::where('id', $request['id'])->delete();
+                $request['type'] = 'Educational Background';
+            } 
+
+            if($request['type'] == 'experience'){
+                WorkExperience::where('id', $request['id'])->delete();
+                $request['type'] = 'Employment History';
+            }
+
+            $response = response()->json([
+                'status' => 200,
+                'message' => ucfirst($request['type']).' Deleted Successfully',
             ], 200);
         }
 
@@ -937,35 +900,58 @@ class EmployeeController extends Controller
         ], 200);
     }
 
-    public function updateBenefitsAndLeaves(Request $request){
+    public function updateTableRowData(Request $request){
 
         $response = response()->json([
             'status' => 422,
             'message' => 'Item not found',
         ], 422);
 
-        if(!empty($request->data)){
-            if($request->type == 'allowance'){
-                Allowance::where('id', $request->data['id'])->update([
-                    'idtype'    => $request->data['idtype'] ?? 0 ,
-                    'idmethod'  => $request->data['idmethod'] ?? 0 ,
-                    'amount'    => $request->data['amount'] ?? 0.00 ,
-                    'period'    => isset($request->data['period']) && is_array($request->data['period']) 
-                                   ? json_encode($request->data['period']) 
+        if(!empty($request['data']) && is_array($request['data'])){
+            if($request['type'] == 'allowance'){
+                Allowance::where('id', $request['data']['id'])->update([
+                    'idtype'    => $request['data']['idtype'] ?? 0 ,
+                    'idmethod'  => $request['data']['idmethod'] ?? 0 ,
+                    'amount'    => $request['data']['amount'] ?? 0.00 ,
+                    'period'    => isset($request['data']['period_arr']) && is_array($request['data']['period_arr']) 
+                                   ? json_encode($request['data']['period_arr']) 
                                    : null,
                 ]);
             }
 
-            if($request->type == 'leaves'){
-                AccountLeave::where('id', $request->data['id'])->update([
-                    'idleave'    => $request->data['idleave'] ?? 0,
-                    'entitle'    => $request->data['entitle'] ?? 0,
+            if($request['type'] == 'leave'){
+                AccountLeave::where('id', $request['data']['id'])->update([
+                    'idleave'    => $request['data']['idleave'] ?? 0,
+                    'entitle'    => $request['data']['entitle'] ?? 0,
                 ]);
+            }
+
+            if($request['type'] == 'education'){
+                SchoolBackground::where('id', $request['data']['id'])->update([
+                    'from'      => $request['data']['from'],
+                    'to'        => $request['data']['to'],
+                    'lvl'       => $request['data']['lvl'],
+                    'school'    => $request['data']['school'],
+                ]);
+
+                $request['type'] = 'Educational Background';
+            }
+
+            if($request['type'] == 'experience'){
+                WorkExperience::where('id', $request['data']['id'])->update([
+                    'from'      => $request['data']['from'],
+                    'to'        => $request['data']['to'],
+                    'company'   => $request['data']['company'],
+                    'address'   => $request['data']['address'],
+                    'position'  => $request['data']['position'],
+                ]);
+
+                $request['type'] = 'Employment History';
             }
 
             $response = response()->json([
                 'status' => 200,
-                'message' => 'Updated Successfully',
+                'message' => ucfirst($request['type']).' Updated Successfully',
             ], 200);
         }
 
@@ -978,64 +964,19 @@ class EmployeeController extends Controller
             'message'=> 'Request data is empty',
         ], 422);
 
-        if(is_array($request->data)){
-            foreach ($request->data as $item) {
-                if (isset($item['id'])) {      
-                    SchoolBackground::where('id', $item['id'])->update([
-                        'from' => $item['from'],
-                        'to' => $item['to'],
-                        'lvl' => $item['lvl'],
-                        'school' => $item['school']
-                    ]);
-                } else {
-                    SchoolBackground::create([
-                        'idacct'=>$request->idacct,
-                        'from'=>$item['from'],
-                        'to'=>$item['to'],
-                        'lvl'=>$item['lvl'],
-                        'school'=>$item['school']
-                    ]);
-                }
-            }   
+        if(is_array($request->data)){            
+            DB::transaction(function () use ($request) {
+                
+                SchoolBackground::create([
+                    'idacct'=>$request['idacct'],
+                    'from'=>$request['data']['from'],
+                    'to'=>$request['data']['to'],
+                    'lvl'=>$request['data']['lvl'],
+                    'school'=>$request['data']['school']
+                ]);
+            });
             
-             $response = response()->json([
-                'message'=> 'Your data has been saved successfully',
-            ], 200);
-        }
-
-        
-        return $response;
-    }
-
-    public function submitExperience(Request $request){
-        
-        $response = response()->json([
-            'message'=> 'Request data is empty',
-        ], 422);
-
-        if(is_array($request->data)){
-            foreach ($request->data as $item) {
-                if (isset($item['id'])) {      
-                    WorkExperience::where('id', $item['id'])->update([
-                        'from' => $item['from'],
-                        'to' => $item['to'],
-                        'company' => $item['company'],
-                        'address' => $item['address'],
-                        'position' => $item['position'],
-                    ]);
-                } else {
-                    WorkExperience::create([
-                        'idacct'=>$request->idacct,
-                        'from'=>$item['from'],
-                        'to'=>$item['to'],
-                        'company'=>$item['company'],
-                        'address' => $item['address'],
-                        'position' => $item['position'],
-                    ]);
-                }
-            }   
-            
-             $response = response()->json([
+            $response = response()->json([
                 'message'=> 'Your data has been saved successfully',
             ], 200);
         }
