@@ -26,10 +26,7 @@
                             <div class="card-body">
                                 <div class="d-flex align-items-baseline mb-3">
                                     <div class="d-flex align-items-center ms-auto">
-                                        <button class="btn btn-falcon-default btn-sm ms-1" type="button" @click="toggleEdit1">
-                                            <span class="far fa-edit" data-fa-transform="shrink-3"></span>
-                                            <span class="ms-1">Edit</span>
-                                        </button>
+                                        <TooltipBtn tooltip="Edit Info" label="Edit" iconClass="fas fa-edit" :onClick="toggleEdit1"/>
                                     </div>
                                 </div>
                                 <div class="row position-relative">
@@ -66,11 +63,7 @@
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit1">{{ data.unittype_desc || 'N/A' }}</p>
                                             <c-select v-else 
                                                 v-model="edit.unittype"
-                                                :options="[
-                                                            {id: 1, text: 'Public'}, 
-                                                            {id: 2, text: 'Private'}, 
-                                                            {id: 3, text: 'Non-Profit'}
-                                                        ]"
+                                                :options="options.unit_type"
                                                 :placeholder="'Select Company Type'"
                                                 searchable
                                             />
@@ -80,15 +73,8 @@
                                             <label for="size" class="form-label">Size</label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit1">{{ data.size || 'N/A' }}</p>
                                             <c-select v-else 
-                                                v-model="edit.idsize"
-                                                :options="[
-                                                            {id: 1, text: '1-49'}, 
-                                                            {id: 2, text: '50-99'}, 
-                                                            {id: 3, text: '100-299'}, 
-                                                            {id: 4, text: '200-399'}, 
-                                                            {id: 5, text: '400-499'}, 
-                                                            {id: 6, text: '500-599'}
-                                                        ]"
+                                                v-model="edit.idsize"company_size
+                                                :options="options.company_size"
                                                 :placeholder="'Select Company Size'"
                                                 searchable
                                             />
@@ -97,8 +83,14 @@
                                     </form>
                                 </div>
                                 <div class="d-flex flex-wrap justify-content-end gap-2 mt-3 modal-footer">
-                                    <button @click="cancelEdit1" v-if="canEdit1" class="btn btn-danger">Cancel</button>
-                                    <button v-if="canEdit1" class="btn btn-primary" @click="handleSubmit">Save</button>
+                                    <button class="btn btn-danger btn-sm ms-1" type="button" v-if="canEdit1" @click="cancelEdit1">
+                                        <span class="fa fa-ban" data-fa-transform="shrink-3"></span>
+                                        <span class="ms-1">Cancel</span>
+                                    </button>
+                                    <button class="btn btn-primary btn-sm ms-1" type="button" v-if="canEdit1" @click="handleSubmit">
+                                        <span class="fa fa-save" data-fa-transform="shrink-3"></span>
+                                        <span class="ms-1">Save</span>
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -108,10 +100,7 @@
                             <div class="card-body">
                                 <div class="d-flex align-items-baseline mb-3">
                                     <div class="d-flex align-items-center ms-auto">
-                                        <button class="btn btn-falcon-default btn-sm ms-1" type="button" @click="toggleEdit">
-                                            <span class="far fa-edit" data-fa-transform="shrink-3"></span>
-                                            <span class="ms-1">Edit</span>
-                                        </button>
+                                        <TooltipBtn tooltip="Edit Info" label="Edit" iconClass="fas fa-edit" :onClick="toggleEdit"/>
                                     </div>
                                 </div>
                                 <div class="row position-relative">
@@ -323,10 +312,7 @@
                                                 <div class="col-md-6">
                                                 </div>
                                                 <div>
-                                                    <button class="btn btn-outline-primary btn-icon-text" type="button" @click="showModal('addCompanyAttachment')">
-                                                        <span class="fas fa-plus" data-fa-transform="shrink-3"></span>
-                                                        <span class="ms-1">Add</span>
-                                                    </button>
+                                                    <TooltipBtn tooltip="Add Handbook" label="Add" iconClass="fas fa-plus" @click="showModal('addCompanyAttachment')"/>
                                                 </div>
                                             </div>
                                             <div class="row">
@@ -365,8 +351,14 @@
                                         </div>
                                     </div>
                                     <div class="d-flex flex-wrap justify-content-end gap-2 mt-3 modal-footer">
-                                        <button @click="cancelEdit" v-if="canEdit" class="btn btn-danger">Cancel</button>
-                                        <button v-if="canEdit" class="btn btn-primary" @click="handleSubmit">Save</button>
+                                        <button class="btn btn-danger btn-sm ms-1" type="button" v-if="canEdit" @click="cancelEdit">
+                                            <span class="fa fa-ban" data-fa-transform="shrink-3"></span>
+                                            <span class="ms-1">Cancel</span>
+                                        </button>
+                                        <button class="btn btn-primary btn-sm ms-1" type="button" v-if="canEdit" @click="handleSubmit">
+                                            <span class="fa fa-save" data-fa-transform="shrink-3"></span>
+                                            <span class="ms-1">Save</span>
+                                        </button>
                                     </div>
                                 </div>
                             </div>
@@ -401,13 +393,13 @@
                 </form>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-primary btn-icon-text btn-danger" data-bs-dismiss="modal">
-                    <i class="mdi mdi-cancel"></i>
-                    Cancel
+                <button class="btn btn-primary btn-icon-text btn-danger" type="button" data-bs-dismiss="modal">
+                    <span class="fa fa-ban" data-fa-transform="shrink-3"></span>
+                    <span class="ms-1">Cancel</span>
                 </button>
-                <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="handleAttachment">
-                    <i class="mdi mdi-plus-thick"></i>
-                    Add
+                <button class="btn btn-primary btn-icon-text btn-success" type="button" @click="handleAttachment">
+                    <span class="fa fa-plus" data-fa-transform="shrink-3"></span>
+                    <span class="ms-1">Add</span>
                 </button>
             </div>
             </div>
@@ -417,6 +409,7 @@
 
 <script setup>
 import { onMounted, ref, computed, getCurrentInstance } from "vue";
+import TooltipBtn from '@/src/components/custom/TooltipButtonComponent.vue';
 
 const data = ref([]);
 const fileInput = ref(null);
@@ -488,6 +481,8 @@ const isDisabled = ref({
 
 const options = ref({
     industry : [],
+    unit_type : [],
+    company_size : []
 });
 
 const edit = ref({});
@@ -513,6 +508,7 @@ async function fetchCompany(params = {}) {
         attachment.value = res.data.attachment;
         edit.value = { ...data.value };
         options.value = res.data.filter;
+        console.log(options.value);
         originalData.value = { ...data.value };
         isLoading.value = false;
     })
@@ -781,27 +777,6 @@ async function saveData() {
         showAlert('error', 'Error', res.data.message);
     }
 }
-
-// const saveData = async () => {
-//     axios.put(`api/hr/updateCompanyProfile/${edit.value.id}`, edit.value)
-//         .then(() => {
-//             let filterValue = filterPos.value;
-//             return getPosition({ ...filterValue });
-//         })
-//         .then(() => {
-//             // $("#editPosition").modal("hide");
-//             toast.add({ 
-//                 severity: 'success', 
-//                 summary: 'Success', 
-//                 detail: 'Company profile updated successfully', 
-//                 life: 3000 
-//             });
-//         })
-//         .catch((error) => {
-//             const errorMsg = error.original.response.data.message;
-//             showAlert('warning', 'Warning!', errorMsg);
-//         });
-// };
 
 const showAlert = (icon, title, text) => {
     Swal.fire({
