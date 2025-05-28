@@ -33,5 +33,18 @@ return [
         ['id' => 4, 'text' => 'Calendar Month'],
         ['id' => 5, 'text' => 'Salary(%)'],
         ['id' => 6, 'text' => 'Earnings(%)'],
+    ],
+    'company_size' => [
+        ['id' => 1, 'text' => '1-49'],
+        ['id' => 2, 'text' => '50-99'],
+        ['id' => 3, 'text' => '100-299'],
+        ['id' => 4, 'text' => '300-399'],
+        ['id' => 5, 'text' => '400-499'],
+        ['id' => 6, 'text' => '500-599'],
+    ],
+    'unit_type' => [
+        ['id' => 1, 'text' => 'Public'],
+        ['id' => 2, 'text' => 'Private'],
+        ['id' => 3, 'text' => 'Non-Profit'],
     ]
 ];

@@ -1,174 +1,117 @@
-<style scoped>
-@import '/public/assets/css/hr/action_button.css';
-
-.modal-content {
-    margin-top: 150px;
-}
-
-.upload-form {
-      display: flex;
-      justify-content: center;
-      text-align: center;
-  }
-
-  .form-group {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-  }
-
-  @media (min-width: 768px) {
-      .upload-form {
-          justify-content: flex-end;
-      }
-  }
-
-  .form-center {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    margin: 20px auto;
-}
-
-.file-input-small {
-    width: 170px;
-    padding: 5px;
-    font-size: 10px;
-    margin-top: 10px;
-}
-
-.profile-image {
-    width: 115px;
-    height: 115px;
-    object-fit: cover;
-    border-radius: 50%;
-    margin-bottom: 10px;
-}
-
-.custom-disabled:disabled {
-    background-color: transparent;
-    opacity: 1;
-    cursor: not-allowed;
-}
-
-.active-row {
-  background-color: #16024957;
-  font-weight: bold;
-}
-
-.bottom-border {
-    border-bottom: 1px solid #ccc;
-    padding: 5px;
-}
-
-.hover-text {
-    transition: color 0.3s ease, transform 0.3s ease;
-}
-
-
-.hover-text:hover {
-    color: #474f59d7;
-    transform: scale(1.2);
-    cursor: pointer;
-}
+<style lang="scss">
+@use '/public/assets/scss/hr/company_profile.scss';
 </style>
 
 <template>
     <div class="page-content">
-        <!-- Render Spinner while loading -->
-        <Spinner :isVisible="isLoading"/>
-        <nav class="page-breadcrumb">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="#">HR ACCESS</a></li>
-                <li class="breadcrumb-item"><a href="#">Organizational Data</a></li>
-                <li class="breadcrumb-item active" aria-current="page">Company</li>
-            </ol>
-        </nav>
+        <Toast />
+        <div class="card shadow-none border mb-3">
+            <div class="bg-holder bg-card d-none d-md-block"></div>
+            <div class="card-header z-1">
+                <div class="row flex-between-center gx-0">
+                    <div class="col-lg-auto d-flex align-items-center"><img class="img-fluid" src="/public/assets/images/illustrations/company_profile_1.webp" alt="" />
+                        <div class="ms-x1">
+                            <h4 class="mb-0 text-primary fw-bold">Company <span class="text-info fw-medium">Profile</span></h4>
+                            <h6 class="mb-1 text-primary">Provides an overview of an organization's history, mission, values, <br> products/services, and goals, showcasing its identity and purpose.</h6>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
         <div class="row">
             <div class="col-lg-12 grid-margin">
                 <div class="row">
-                    <div class="col-lg-12 grid-margin stretch-card">
+                    <div class="col-xl-3 pe-xl-0">
                         <div class="card grid-view">
                             <div class="card-body">
-                                <div class="d-flex justify-content-between align-items-baseline mb-3">
-                                    <h6 class="card-title mb-0">Company Profile</h6>
-                                    <div class="dropdown">
-                                        <button class="btn btn-link p-0" type="button" id="dropdownMenuButton3" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                            <i class="icon-lg text-muted pb-3px mdi mdi-dots-horizontal"></i>
-                                        </button>
-                                        <div class="dropdown-menu" aria-labelledby="dropdownMenuButton3">
-                                            <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="toggleEdit"><span class="mdi mdi-pencil"></span> &nbsp; Edit</a>
-                                        </div>
+                                <div class="d-flex align-items-baseline mb-3">
+                                    <div class="d-flex align-items-center ms-auto">
+                                        <TooltipBtn tooltip="Edit Info" label="Edit" iconClass="fas fa-edit" :onClick="toggleEdit1"/>
                                     </div>
                                 </div>
                                 <div class="row position-relative">
-                                    <div class="col-lg-4 chat-aside border-end-lg">
-                                        <div class="aside-content">
-                                            <div class="aside-header">
-                                                <div class="table-responsive">
-                                                    <h6 class="card-title mb-0">Information</h6>
-                                                    <form id="signupForm" @submit.prevent="handleSubmit">
-                                                        <div class="form-center">
-                                                            <img :src="profileImage" alt="User" class="profile-image">
-                                                                <div v-if="isUploading" class="spinner-border text-primary mt-2" role="status">
-                                                                    <span class="visually-hidden">Loading...</span>
-                                                                </div>
-                                                                <input class="form-control file-input-small" type="file" id="formFile"  @change="handleFileChange" :disabled="isUploading">
-                                                                <div class="mt-3" v-if="isEditingProfile && !isSavedAttachement">
-                                                                    <button type="submit" class="btn btn-outline-primary" :disabled="isUploading" @click="saveProfile">Save</button>
-                                                                </div>
-                                                            </div>
-                                                            <div class="mb-3">
-                                                            <label for="name" class="form-label">Name</label>
-                                                            <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit">{{ data.companyname }}</p>
-                                                            <input v-else id="name" class="form-control inline-bottom" name="name" v-model="edit.companyname" placeholder="Enter Company Name" />
-                                                            <span v-if="errors.companyname" class="text-danger">{{ errors.companyname }}</span>
-                                                        </div>
-                                                        <div class="mb-3">
-                                                            <label for="industry" class="form-label">Industry</label>
-                                                            <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit">{{ data.indname || 'N/A' }}</p>
-                                                            <CSelect v-else
-                                                                v-model="edit.idind"
-                                                                :options="filterOptions.industry" 
-                                                                placeholder="Select Industry"
-                                                            />
-                                                            <span v-if="errors.idind" class="text-danger">{{ errors.idind }}</span>
-                                                        </div>
-                                                        <div class="mb-3">
-                                                            <label for="type" class="form-label">Type</label>
-                                                            <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit">{{ data.unittype_desc || 'N/A' }}</p>
-                                                            <CSelect v-else 
-                                                                v-model="edit.unittype"
-                                                                :options="[{value:1, label:'Public'},{value:2, label:'Private'},{value:3, label:'Non-Profit'}]"
-                                                                :placeholder="'Select Company Type'"
-                                                            />
-                                                            <span v-if="errors.unittype" class="text-danger">{{ errors.unittype }}</span>
-                                                        </div>
-                                                        <div class="mb-3">
-                                                            <label for="size" class="form-label">Size</label>
-                                                            <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit">{{ data.size || 'N/A' }}</p>
-                                                            <CSelect v-else 
-                                                                v-model="edit.idsize"
-                                                                :options="[{value:1, label:'1-49'},{value:2, label:'50-99'},{value:3, label:'100-299'},{value:4, label:'200-399'},{value:5, label:'400-499'},{value:6, label:'500-599'}]"
-                                                                :placeholder="'Select Company Size'"
-                                                            />
-                                                            <span v-if="errors.idsize" class="text-danger">{{ errors.idsize }}</span>
-                                                        </div>
-                                                    </form>
+                                    <form id="signupForm" @submit.prevent="handleSubmit">
+                                        <div class="form-center">
+                                            <img :src="profileImage" alt="User" class="profile-image">
+                                                <div v-if="isUploading" class="spinner-border text-primary mt-2" role="status">
+                                                    <span class="visually-hidden">Loading...</span>
+                                                </div>
+                                                <input class="form-control" type="file" id="formFile"  @change="handleFileChange" :disabled="isUploading">
+                                                <div class="mt-3" v-if="isEditingProfile && !isSavedAttachement">
+                                                    <button type="submit" class="btn btn-outline-primary" :disabled="isUploading" @click="saveProfile">Save</button>
                                                 </div>
                                             </div>
+                                            <div class="mb-3">
+                                            <label for="name" class="form-label">Name</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit1">{{ data.companyname }}</p>
+                                            <input v-else id="name" class="form-control inline-bottom" name="name" v-model="edit.companyname" placeholder="Enter Company Name" />
+                                            <span v-if="errors.companyname" class="text-danger">{{ errors.companyname }}</span>
                                         </div>
+                                        <div class="mb-3">
+                                            <label for="industry" class="form-label">Industry</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit1">{{ data.indname || 'N/A' }}</p>
+                                            <c-select v-else
+                                                v-model="edit.idind"
+                                                :options="options.industry" 
+                                                placeholder="Select Industry"
+                                                searchable
+                                            />
+                                            <span v-if="errors.idind" class="text-danger">{{ errors.idind }}</span>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="type" class="form-label">Type</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit1">{{ data.unittype_desc || 'N/A' }}</p>
+                                            <c-select v-else 
+                                                v-model="edit.unittype"
+                                                :options="options.unit_type"
+                                                :placeholder="'Select Company Type'"
+                                                searchable
+                                            />
+                                            <span v-if="errors.unittype" class="text-danger">{{ errors.unittype }}</span>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="size" class="form-label">Size</label>
+                                            <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit1">{{ data.size || 'N/A' }}</p>
+                                            <c-select v-else 
+                                                v-model="edit.idsize"company_size
+                                                :options="options.company_size"
+                                                :placeholder="'Select Company Size'"
+                                                searchable
+                                            />
+                                            <span v-if="errors.idsize" class="text-danger">{{ errors.idsize }}</span>
+                                        </div>
+                                    </form>
+                                </div>
+                                <div class="d-flex flex-wrap justify-content-end gap-2 mt-3 modal-footer">
+                                    <button class="btn btn-danger btn-sm ms-1" type="button" v-if="canEdit1" @click="cancelEdit1">
+                                        <span class="fa fa-ban" data-fa-transform="shrink-3"></span>
+                                        <span class="ms-1">Cancel</span>
+                                    </button>
+                                    <button class="btn btn-primary btn-sm ms-1" type="button" v-if="canEdit1" @click="handleSubmit">
+                                        <span class="fa fa-save" data-fa-transform="shrink-3"></span>
+                                        <span class="ms-1">Save</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-9 pe-xl-0">
+                        <div class="card grid-view">
+                            <div class="card-body">
+                                <div class="d-flex align-items-baseline mb-3">
+                                    <div class="d-flex align-items-center ms-auto">
+                                        <TooltipBtn tooltip="Edit Info" label="Edit" iconClass="fas fa-edit" :onClick="toggleEdit"/>
                                     </div>
-                                    <div class="col-lg-8 chat-content">
+                                </div>
+                                <div class="row position-relative">
+                                    <div class="col-lg-12 chat-content">
                                         <div class="d-flex justify-content-center p-3 rounded-bottom">
                                             <ul class="d-flex align-items-center m-0 p-0">
                                                 <li class="d-flex align-items-center" @click="changeTab('contact_gov')">
                                                     <i class="me-1 icon-md mdi mdi-information-slab-box-outline"
                                                     :class="{ 'text-primary': currentTab === 'contact_gov' }">
                                                     </i>
-                                                    <a class="pt-1px d-none d-md-block nav-link" 
+                                                    <a class="pt-1px d-none d-md-block nav-link"
                                                     :class="{ 'text-primary': currentTab === 'contact_gov' }" href="#">Contact and Government Details</a>
                                                 </li>
                                                 <li class="ms-3 ps-3 border-start d-flex align-items-center"  @click="changeTab('address')">
@@ -367,12 +310,9 @@
                                         <div class="chat-header border-bottom pb-2" v-if="currentTab === 'emp_handbook'">
                                             <div class="d-flex justify-content-between align-items-center mb-3">
                                                 <div class="col-md-6">
-                                                    <!-- You can add other content here if needed -->
                                                 </div>
                                                 <div>
-                                                    <button type="button" class="btn btn-outline-primary btn-icon-text" style="border: none;border-radius: 50%" data-bs-toggle="modal" data-bs-target="#addCompanyAttachment">
-                                                        <i class="icon-lg mdi mdi-plus-circle"></i>
-                                                    </button>
+                                                    <TooltipBtn tooltip="Add Handbook" label="Add" iconClass="fas fa-plus" @click="showModal('addCompanyAttachment')"/>
                                                 </div>
                                             </div>
                                             <div class="row">
@@ -386,7 +326,7 @@
                                                                 <a class="action-button pdf" :href="getAttachmentPath(at.attachment)" target="_blank" rel="noopener noreferrer" title="View PDF" v-if="at.attachment">
                                                                     <i class="mdi mdi-file-pdf-box"></i>
                                                                 </a>
-                                                                <a class="action-button delete" href="javascript:;" title="Delete" @click="deleteAttachment(at)">
+                                                                <a class="action-button delete" href="javascript:;" title="Delete" @click="deleteAttachment(at.id)">
                                                                     <i class="mdi mdi-delete"></i>
                                                                 </a>
                                                                 <a class="action-button upload" href="javascript:;" title="Edit" @click="editAttachment(at)">
@@ -411,8 +351,14 @@
                                         </div>
                                     </div>
                                     <div class="d-flex flex-wrap justify-content-end gap-2 mt-3 modal-footer">
-                                        <button @click="cancelEdit" v-if="canEdit" class="btn btn-danger">Cancel</button>
-                                        <button v-if="canEdit" class="btn btn-primary" @click="handleSubmit">Save</button>
+                                        <button class="btn btn-danger btn-sm ms-1" type="button" v-if="canEdit" @click="cancelEdit">
+                                            <span class="fa fa-ban" data-fa-transform="shrink-3"></span>
+                                            <span class="ms-1">Cancel</span>
+                                        </button>
+                                        <button class="btn btn-primary btn-sm ms-1" type="button" v-if="canEdit" @click="handleSubmit">
+                                            <span class="fa fa-save" data-fa-transform="shrink-3"></span>
+                                            <span class="ms-1">Save</span>
+                                        </button>
                                     </div>
                                 </div>
                             </div>
@@ -447,13 +393,13 @@
                 </form>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-primary btn-icon-text btn-danger" data-bs-dismiss="modal">
-                    <i class="mdi mdi-cancel"></i>
-                    Cancel
+                <button class="btn btn-primary btn-icon-text btn-danger" type="button" data-bs-dismiss="modal">
+                    <span class="fa fa-ban" data-fa-transform="shrink-3"></span>
+                    <span class="ms-1">Cancel</span>
                 </button>
-                <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="handleAttachment">
-                    <i class="mdi mdi-plus-thick"></i>
-                    Add
+                <button class="btn btn-primary btn-icon-text btn-success" type="button" @click="handleAttachment">
+                    <span class="fa fa-plus" data-fa-transform="shrink-3"></span>
+                    <span class="ms-1">Add</span>
                 </button>
             </div>
             </div>
@@ -461,10 +407,9 @@
     </div>
 </template>
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/boxicons/2.1.0/css/boxicons.min.css" integrity="sha512-pVCM5+SN2+qwj36KonHToF2p1oIvoU3bsqxphdOIWMYmgr4ZqD3t5DjKvvetKhXGc/ZG5REYTT6ltKfExEei/Q==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-
 <script setup>
 import { onMounted, ref, computed, getCurrentInstance } from "vue";
+import TooltipBtn from '@/src/components/custom/TooltipButtonComponent.vue';
 
 const data = ref([]);
 const fileInput = ref(null);
@@ -474,6 +419,7 @@ const isUploading = ref(false);
 
 const selectedFile = ref(null);
 const canEdit = ref(false);
+const canEdit1 = ref(false);
 const isEditingProfile = ref(false);
 const editingAttachmentId = ref(null);
 const isSpinner = ref(true);
@@ -533,8 +479,10 @@ const isDisabled = ref({
     'emp_handbook': true,
 })
 
-const filterOptions = ref({
+const options = ref({
     industry : [],
+    unit_type : [],
+    company_size : []
 });
 
 const edit = ref({});
@@ -554,17 +502,21 @@ const highlightRow = (index) => {
 
 async function fetchCompany(params = {}) {
     isLoading.value = true;
-    try {
-        const res = await axios.get("api/hr/companyProfile", { params });
+    
+    await axios.get("api/hr/companyProfile", { params }).then((res) => {
         data.value = res.data.company;
         attachment.value = res.data.attachment;
         edit.value = { ...data.value };
+        options.value = res.data.filter;
+        console.log(options.value);
         originalData.value = { ...data.value };
-        filterOptions.value = res.data.filter;
-    } catch (err) {
-        console.error("Error fetching company profile:", err);
-    } finally {
         isLoading.value = false;
+    })
+}
+
+const showModal = (type, col) => {
+    if(type === 'addCompanyAttachment'){
+        $("#addCompanyAttachment").modal("show");
     }
 }
 
@@ -573,11 +525,13 @@ onMounted(async () => {
     
     const instance = getCurrentInstance();
     const makeDraggable = instance.appContext.config.globalProperties.$makeDraggable;
-    const addModal = document.getElementById('addCompanyAttachment');
+
+    const modalIds = ['addCompanyAttachment'];
     
-    if (addModal) {
-        makeDraggable(addModal);
-    }
+    modalIds.forEach(id => {
+        const modal = document.getElementById(id);
+        if (modal) makeDraggable(modal);
+    });
 });
 
 const formatTIN = (tin) => {
@@ -745,10 +699,11 @@ const profileImage = computed(() =>
 );
 
 const handleFileChange = (event) => {
-  const file = event.target.files[0];
-  if (file) {
-    selectedFile.value = file;
+  if (event.target.files.length > 0) {
+    selectedFile.value = event.target.files[0];
     isEditingProfile.value = true;
+  } else {
+    selectedFile.value = null;
   }
 };
 
@@ -792,10 +747,21 @@ function toggleEdit() {
     canEdit.value = !canEdit.value;
 }
 
+function toggleEdit1() {
+    if (!canEdit1.value) {
+        edit.value = { ...data.value };
+    }
+    canEdit1.value = !canEdit1.value;
+}
 
 function cancelEdit() {
     edit.value = { ...originalData.value };
     canEdit.value = false;
+}
+
+function cancelEdit1() {
+    edit.value = { ...originalData.value };
+    canEdit1.value = false;
 }
 
 async function saveData() {
@@ -804,6 +770,7 @@ async function saveData() {
         data.value = { ...edit.value };
         originalData.value = { ...edit.value };
         canEdit.value = false;
+        canEdit1.value = false;
         showAlert('success', 'Success', res.data.message);
     } else {
         console.error("Update failed:", res.data.message);
@@ -864,34 +831,24 @@ const handleAttachment = async () => {
     }
 };
 
-const deleteAttachment = async (attachment) => {
-    const confirmDelete = await Swal.fire({
-        title: 'Are you sure?',
-        text: `You want to delete the attachment for company employee's handbook?`,
+const deleteAttachment = async (id) => {
+    Swal.fire({
+        title: "Are you sure",
+        text: 'You want to delete the attachment for company employee`s handbook?',
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#3085d6',
         cancelButtonColor: '#d33',
-        confirmButtonText: 'Yes, delete it!'
-    });
-
-    if (confirmDelete.isConfirmed) {
-        try {
-            const response = await axios.post('/api/hr/deleteAttachment', {
-                id: attachment.id,
-                attachment: attachment.doctype
+        confirmButtonText: 'Yes, delete it!',
+        cancelButtonText: 'Cancel',
+    }).then((result) => {
+        if (result.isConfirmed) {
+            axios.delete(`api/hr/deleteAttachment/${id}`).then((res) => {
+                fetchCompany().then(() => {
+                    showAlert('success', 'Deleted!', 'Attachment Deleted Successfully');
+                })
             });
-
-            if (response.data.success) {
-                await fetchCompany();
-                showAlert('success', 'Deleted!', response.data.message);
-            } else {
-                showAlert('error', 'Error!', response.data.message);
-            }
-        } catch (error) {
-            console.error('Error deleting position:', error);
-            showAlert('error', 'Error', 'An error occurred while deleting the attachment.');
         }
-    }
-};
+    });
+}
 </script>

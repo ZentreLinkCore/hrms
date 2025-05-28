@@ -3,7 +3,6 @@
 </style>
 
 <template>
-    <Spinner :isVisible="isLoading"/>
     <div class="page-content">
         <div class="card">
             <div class="card-header">
