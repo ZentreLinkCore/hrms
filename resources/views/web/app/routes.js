@@ -37,7 +37,12 @@ const router = createRouter({
               path: 'admin/dashboard',
               name: 'admin_dashboard',
               component: () => import('@/src/pages/admin/Dashboard.vue'),
-            }
+            },
+            {
+              path: 'admin/preference',
+              name: 'admin_preference',
+              component: () => import('@/src/pages/admin/Preference.vue'),
+            },
           ],
         },
         {

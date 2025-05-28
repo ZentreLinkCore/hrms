@@ -223,27 +223,6 @@
                                 <span class="nav-link-text ps-1">Sick Leave Monitoring</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="/hr/health-safety/incident-reporting" role="button">
-                            <div class="d-flex align-items-center">
-                                <span class="nav-link-icon">
-                                    <span class="fas fa-exclamation-triangle"></span>
-                                </span>
-                                <span class="nav-link-text ps-1">Incident Report</span>
-                            </div>
-                        </router-link>
-                    </li>
-                    <li class="nav-item mb-3">
-                        <div class="row navbar-vertical-label-wrapper">
-                            <div class="col-auto navbar-vertical-label">Settings</div>
-                        </div>
-                        <router-link class="nav-link" active-class="active" to="/hr/preference" role="button">
-                            <div class="d-flex align-items-center">
-                                <span class="nav-link-icon">
-                                    <span class="fas fa-cogs"></span>
-                                </span>
-                                <span class="nav-link-text ps-1">Preference</span>
-                            </div>
-                        </router-link>
                     </li>
                 </ul>
             </div>
