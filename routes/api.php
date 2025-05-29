@@ -15,7 +15,6 @@ use App\Http\Controllers\hr\LicensesController;
 use App\Http\Controllers\hr\TrainingsController;
 use App\Http\Controllers\hr\DisciplinaryActionController;
 use App\Http\Controllers\hr\AwardsController;
-use App\Http\Controllers\hr\PreferencesController;
 use App\Http\Controllers\hr\CompanyProfileController;
 use App\Http\Controllers\hr\BusinessUnitController;
 use App\Http\Controllers\hr\PositionController;
@@ -29,6 +28,7 @@ use App\Http\Controllers\employee\OBTripStatusController;
 use App\Http\Controllers\employee\LeaveStatusController;
 use App\Http\Controllers\hr\ApproverMatrixController;
 use App\Http\Controllers\manager\ApprovalRequestController;
+
 use App\Http\Controllers\payroll\ChartofAccountController;
 use App\Http\Controllers\payroll\SAPCodeController;
 use App\Http\Controllers\payroll\TransactionClassController;
@@ -38,6 +38,8 @@ use App\Http\Controllers\payroll\BankSetupController;
 use App\Http\Controllers\payroll\PayGroupController;
 use App\Http\Controllers\payroll\PayPeriodController;
 use App\Http\Controllers\payroll\OvertimeRateController;
+
+use App\Http\Controllers\admin\PreferencesController;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -148,7 +150,6 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/uploadAttachment', [CompanyProfileController::class, 'uploadAttachment']);
 
         // preferences
-        Route::get('/preferences', [PreferencesController::class, 'index']);
         Route::post('/addPreferences', [PreferencesController::class, 'store']);
         Route::post('/updatePreferences', [PreferencesController::class, 'update']);
         Route::post('/deletePreferences', [PreferencesController::class, 'delete']);
@@ -212,5 +213,13 @@ Route::middleware(['auth:sanctum'])->group(function () {
         // overtime rates
         Route::apiResource('overtimeRate', OvertimeRateController::class);
         Route::post('/uploadOvertimeRate', [OvertimeRateController::class, 'uploadOvertimeRate']); // Uploader
+    });
+
+    // Admin Controllers
+    Route::prefix('admin')->group(function() {
+        // preference
+        Route::apiResource('preference', PreferencesController::class)->only([
+            'index', 'store', 'update', 'destroy'
+        ]);
     });
 });
