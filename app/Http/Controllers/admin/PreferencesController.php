@@ -2,13 +2,16 @@
 
 namespace App\Http\Controllers\admin;
 
-use App\Models\Position;
 use App\Models\Preferences;
+use App\Models\PreferenceMeasure;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StorePreferenceRequest;
 use App\Http\Controllers\global\GlobalController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
+use App\Models\TransLog;
 
 class PreferencesController extends Controller
 {
@@ -23,223 +26,100 @@ class PreferencesController extends Controller
         ],200);
     }
 
-    public function store(Request $request) {
-        $validator = Validator::make($request->all(), [
-            'code' => 'required|string|max:255',
-            'name' => 'required|string|max:255',
-            'remarks' => 'nullable|string',
-            'measure' => 'required|integer|exists:prefmeasure,id',
-            'value' => 'required|string|max:255',
-        ]);
-    
-        if ($validator->fails()) {
+    public function store(StorePreferenceRequest $request) {
+        $validated = $request->validated();
+
+        if ($validated) {
+            DB::transaction(function () use ($validated, $request) {
+                $preference = Preferences::create([
+                    'alias' => $validated['code'],
+                    'prefname' => $validated['description'],
+                    'remarks' => $validated['remarks'],
+                    'idmeasure' => $validated['measure'],
+                    'value' => $validated['value'],
+                    'createdby' => Auth::id(),
+                    'flags' => 1,
+                ]);
+                
+                $newValue = "Preference: ".$validated['description'].", Code: ".$validated['code']."" ;
+
+                if ($preference) {
+                    $userName = optional(Auth::user())->fname . ' ' . optional(Auth::user())->lname ?? 'Unknown User';
+                    $description = "$userName created preference: " . $preference->prefname;
+                    TransLog::logAction($description,'-', $newValue, 'Admin Access', $request, 0);
+                }
+            });
             return response()->json([
-                'success' => false,
-                'message' => $validator->errors()
-            ], 422);
+                'success' => true,
+                'message' => 'Preference created successfully.'
+            ]);
         }
-
-        $createdBy = auth()->id;
-        $ipAddress = $request->ip();
-
-        $measure = DB::table('prefmeasure')->where('id', $request->input('measure'))->first();
-    
-        $preferenceId = DB::table('preferences')->insertGetId([
-            'alias' => $request->input('code'),
-            'prefname' => $request->input('name'),
-            'remarks' => $request->input('remarks'),
-            'idmeasure' => $request->input('measure'),
-            'value' => $request->input('id'),
-            'flags' => 1,
-            'createdby' => $createdBy,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-    
-        $newPreference = DB::table('preferences')->where('id', $preferenceId)->first();
-
-        $measureName = $measure ? $measure->measure : 'Unknown Measure';
-            
-        $actionString = 'Preference w/ Code : ' . $request->input('code') . 
-                        ', Name : ' . $request->input('name') . 
-                        ', Measure : ' . $measureName. ' Added.';
-
-        DB::table('translog')->insert([
-            'date' => now()->toDateString(),
-            'time' => now()->toTimeString(),
-            'module' => 'Admin Access',
-            'action' => $actionString,
-            'oldvalue' => '',
-            'newvalue' => 'Code : ' . $request->input('code'),
-            'createdby' => $createdBy,
-            'ip_address' => $ipAddress,
-            'mac_address' => null,
-        ]); 
-    
-        return response()->json([
-            'success' => true,
-            'message' => 'Preference added successfully.',
-            'preference' => $newPreference,
-        ], 201);
     }
 
-    public function update(Request $request) {
-        $rules = [
-            'id' => 'required|exists:preferences,id',
-            'code' => 'required|string|max:255',
-            'name' => 'required|string|max:255',
-            'remarks' => 'nullable|string|max:255',
-            'measure' => 'nullable|string|max:255',
-            'value' => 'nullable|numeric',
-            'status' => 'required|numeric'
-        ];
+    public function update(StorePreferenceRequest $request, $id){
+        $validated = $request->validated();
 
-        $validator = Validator::make($request->all(), $rules);
+        if ($validated) {
+            DB::transaction(function () use ($validated, $request, $id) {
+                $preference = Preferences::findOrFail($id);
+                $oldValues = Preferences::findOrFail($id);
 
-        if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Validation failed',
-                'errors' => $validator->errors()
-            ], 422);
-        }
+                $preference->update([
+                    'alias' => $validated['code'],
+                    'prefname' => $validated['description'],
+                    'remarks' => $validated['remarks'],
+                    'idmeasure' => $validated['measure'],
+                    'value' => $validated['value'],
+                    'createdby' => Auth::id(),
+                    'flags' => $request['status'],
+                ]);
 
-        $createdBy = auth()->id;
-        $ipAddress = $request->ip();
+                if ($preference->wasChanged()) {
+                    $newMeasure = PreferenceMeasure::find($validated['measure'])?->measure ?? 'Unknown';
+                    $oldMeasure = PreferenceMeasure::find($oldValues->idmeasure)?->measure ?? 'Unknown';
 
-        // Retrieve the current values before update
-        $currentData = DB::table('preferences')
-            ->where('id', $request->id)
-            ->first();
-
-        $currentMeasureName = DB::table('prefmeasure')->where('id', $currentData->idmeasure)->value('measure') ?? 'Unknown Measure';
-        
-        $newMeasureName = DB::table('prefmeasure')->where('id', $request->input('measure'))->value('measure') ?? 'Unknown Measure';
-
-        $actionString = '';
-        $oldValue = '';
-        $newValue = '';
-
-        if ($request->code !== $currentData->alias) {
-            $actionString .= 'Update Preference Code for ' . $request->input('name') . ';';
-            $oldValue .= "{$currentData->alias}";
-            $newValue .= "{$request->code}";
-        }
-        if ($request->name !== $currentData->prefname) {
-            $actionString .= 'Update Preference Name for ' . $request->input('name') . ';';
-            $oldValue .= "{$currentData->prefname}";
-            $newValue .= "{$request->name}";
-        }
-        if ($request->remarks !== $currentData->remarks) {
-            $actionString .= 'Update Preference Remarks for ' . $request->input('name') . ';';
-            $oldValue .= "{$currentData->remarks}";
-            $newValue .= "{$request->remarks}";
-        }
-        if ($request->filled('measure') && $request->measure != $currentData->idmeasure) {
-            $actionString .= 'Update Preference Measure for ' . $request->input('name') . ';';
-            $oldValue .= "{$currentMeasureName}";
-            $newValue .= "{$newMeasureName}";
-        }
-        if ($request->value !== $currentData->value) {
-            $actionString .= 'Update Preference Value for ' . $request->input('name') . ';';
-            $oldValue .= "{$currentData->value}";
-            $newValue .= "{$request->value}";
-        }
-        if ($request->status !== $currentData->flags) {
-            if($request->status == 1){
-                $newstat = 'Active';
-            }else{
-                $newstat = 'Disable';
-            }
-
-            if($currentData->flags == 1){
-                $old_stat = 'Active';
-            }else{
-                $old_stat = 'Disable';
-            }
-
-            $actionString .= 'Update Preference Status for ' . $request->input('name') . ';';
-            $oldValue .= "{$old_stat}";
-            $newValue .= "{$newstat}";
-        }
-
-        $updated = DB::table('preferences')
-            ->where('id', $request->id)
-            ->update([
-                'alias' => $request->code,
-                'prefname' => $request->name,
-                'remarks' => $request->remarks,
-                'idmeasure' => $request->measure,
-                'value' => $request->value,
-                'flags' => $request->status,
-                'updated_at' => now()
-            ]);
-
-        if ($updated) {
-            DB::table('translog')->insert([
-                'date' => now()->toDateString(),
-                'time' => now()->toTimeString(),
-                'module' => 'Admin Access',
-                'action' => $actionString,
-                'oldvalue' => $oldValue,
-                'newvalue' => $newValue,
-                'createdby' => $createdBy,
-                'ip_address' => $ipAddress,
-                'mac_address' => null,
-            ]);
+                    $newStatus = $request['status'] == 1 ? 'Active' : 'Inactive';
+                    $oldStatus = $oldValues->flags == 1 ? 'Active' : 'Inactive';
+    
+                    $changes = [
+                        'Preference Code for "'.$validated['code'].'" Updated.' => [$oldValues->alias, $validated['code']],
+                        'Preference Description for "'.$validated['description'].'" Updated.' => [$oldValues->prefname, $validated['description']],
+                        'Preference Remarks for "'.$validated['remarks'].'" Updated.' => [$oldValues->remarks, $validated['remarks']],
+                        'Measure from preference name "'.$oldValues->prefname.'" updated.' => [$oldMeasure, $newMeasure],
+                        'Preference Value for "'.$validated['value'].'" Updated.' => [$oldValues->value, $validated['value']],
+                        'Status for preference name "'.$oldValues->prefname.'" Updated.' => [$oldStatus, $newStatus]
+                    ];
+    
+                    foreach ($changes as $action => [$oldVal, $newVal]) {
+                        if ((string) $oldVal !== (string) $newVal) {
+                            TransLog::logAction($action, $oldVal, $newVal, 'Admin Access', $request, 1);
+                        }
+                    }
+                }
+    
+            });
 
             return response()->json([
                 'success' => true,
                 'message' => 'Preference updated successfully.'
             ]);
-        } else {
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to update preference. Please try again.'
-            ], 500);
         }
     }
 
-    public function delete(Request $request) {
-        $validator = Validator::make($request->all(), [
-            'id' => 'required|integer|exists:preferences,id',
-            'name' => 'required|string',
-        ]);
+    public function destroy(Request $request, $id) {
+        DB::transaction(function () use ($request, $id) {
+            $position = Preferences::findOrFail($id);
 
-        if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'message' => $validator->errors()->first(),
-            ], 422);
-        }
+            $oldValues = Preferences::preferenceByID($id);
+            $position->delete();
 
-        $createdBy = auth()->id;
-        $ipAddress = $request->ip();
+            $user = Auth::user();
+            $userName = $user ? $user->fname . ' ' . $user->lname : 'Unknown User';
 
-        $deleted = DB::table('preferences')->where('id', $request->id)->delete();
-
-        DB::table('translog')->insert([
-            'date' => now()->toDateString(),
-            'time' => now()->toTimeString(),
-            'module' => 'Admin Access',
-            'action' => 'Preference Name "' . $request->input('name') . '" Deleted.',
-            'oldvalue' => '',
-            'newvalue' => '',
-            'createdby' => $createdBy,
-            'ip_address' => $ipAddress,
-            'mac_address' => '',
-        ]);
-
-        if ($deleted) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Preference deleted successfully.',
-            ]);
-        }
-
-        return response()->json([
-            'success' => false,
-            'message' => 'Preference not found or could not be deleted.',
-        ], 404);
+            $prefLabel = $oldValues['prefname'];
+            $description = "$userName deleted preference → $prefLabel";
+            
+            TransLog::logAction($description, '', '', 'Admin Access', $request, 2);
+        });
     }
 }

@@ -28,10 +28,14 @@ class Preferences extends Model
         $entries = $req['entries'] ?? 10;
 
         $query = self::leftJoin('prefmeasure', 'preferences.idmeasure', '=', 'prefmeasure.id')
-            ->select('preferences.id', 'preferences.alias', 'preferences.remarks', 'preferences.prefname', 'prefmeasure.measure', 'preferences.idmeasure',
-                'preferences.value');
+            ->select('preferences.id as prefid', 'preferences.alias', 'preferences.remarks', 'preferences.prefname', 'prefmeasure.measure', 'preferences.idmeasure',
+                'preferences.value', 'preferences.flags as status', DB::raw("if(preferences.flags = 1, 'Active', 'Inactive') as status_str"));
 
         $query->orderBy('preferences.prefname', $sort ?? 'asc');
+
+        if (!$search || stripos($search, 'inactive') === false) {
+            $query->where('preferences.flags', 1);
+        }
 
         if ($search) {
             $query->where(function ($q) use ($search) {
@@ -39,12 +43,24 @@ class Preferences extends Model
                     ->orWhere('preferences.prefname', 'like', "%{$search}%")
                     ->orWhere('preferences.remarks', 'like', "%{$search}%")
                     ->orWhere('prefmeasure.measure', 'like', "%{$search}%")
-                    ->orWhere('prefmeasure.value', 'like', "%{$search}%");
+                    ->orWhere('preferences.value', 'like', "%{$search}%")
+                    ->orWhere(DB::raw("if(preferences.flags = 1, 'Active', 'Inactive')"), 'like', "%{$search}%");
             });
         }
 
         $preferences = $query->paginate($entries);
 
         return $preferences;
+    }
+
+    public static function preferenceByID($id) {
+        $preference = self::select(['preferences.prefname', 'prefmeasure.measure',
+                         DB::raw("if(preferences.flags = 1, 'Active', 'Inactive') as status")
+                    ])
+                    ->leftJoin('prefmeasure', 'preferences.idmeasure', '=', 'prefmeasure.id')
+                    ->where('preferences.id', $id)
+                    ->first();
+
+        return $preference;
     }
 }

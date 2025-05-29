@@ -40,7 +40,7 @@
                 <table-component
                     :title="'Preference'"
                     :type="'table-bordered'"
-                    :header="{ column: ['Code', 'Description', 'Remarks', 'Measure', 'Value', 'Actions']}"
+                    :header="{ column: ['Code', 'Description', 'Remarks', 'Measure', 'Value', 'Status', 'Actions']}"
                     :body="
                     {
                         addClass: { button:'text-center' },
@@ -51,6 +51,14 @@
                             'remarks',
                             'measure',
                             'value',
+                            { 
+                                type: 'custom',
+                                custom: function(row) {
+                                    let color = row.status == 1 ? 'badge-subtle-success' : 'badge-subtle-danger';
+                                    let text = row.status == 1 ? 'Active' : 'Inactive';
+                                    return `<span class='badge fs-10 w-100 ${color}'>${text}</span>`;
+                                }
+                            },
                             {   
                                 type: 'button', 
                                 buttons: [
@@ -64,7 +72,7 @@
                                         label: 'Delete', 
                                         icon: 'fas fa-trash-alt', 
                                         class: 'btn-danger', 
-                                        action: (row) => deleteRowType(row.posid)
+                                        action: (row) => deleteRowType(row.prefid)
                                     }
                                 ]
                             }
@@ -84,26 +92,44 @@
             <div class="modal-dialog fs-10 draggable-header">
                 <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Create Position</h5>
+                    <h5 class="modal-title">Create Preference</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
                 </div>
                 <div class="modal-body">
                     <div class="row">
                         <div class="col-sm-6">
                             <div class="mb-2">
-                                <label>Position</label>
-                                <input id="position" type="text" class="form-control fs-10" placeholder="Enter Position Name" v-model="add.position" />
+                                <label>Code</label>
+                                <input id="code" type="text" class="form-control fs-10" placeholder="Enter Code" v-model="add.code" />
                             </div>
                         </div>
                         <div class="col-sm-6">
                             <div class="mb-2">
-                                <label>Business Units</label>
+                                <label>Description</label>
+                                <input id="description" type="text" class="form-control fs-10" placeholder="Enter Description" v-model="add.description" />
+                            </div>
+                        </div>
+                        <div class="col-sm-12">
+                            <div class="mb-2">
+                                <label>Remarks</label>
+                                <input id="remarks" type="text" class="form-control fs-10" placeholder="Enter Remarks" v-model="add.remarks" />
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="mb-2">
+                                <label>Measure</label>
                                 <c-select
-                                    v-model="add.units"
-                                    :options="options.units" 
-                                    :placeholder="'Select Business Unit'"
+                                    v-model="add.measure"
+                                    :options="options.measure" 
+                                    :placeholder="'Select Measure'"
                                     searchable 
                                 />
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="mb-2">
+                                <label>Value</label>
+                                <input id="value" type="text" class="form-control fs-10" placeholder="Enter Value" v-model="add.value" />
                             </div>
                         </div>
                     </div>
@@ -125,26 +151,44 @@
             <div class="modal-dialog">
                 <div class="modal-content">
                 <div class="modal-header draggable-header">
-                    <h5 class="modal-title" id="editPreferenceLabel">Update Position</h5>
+                    <h5 class="modal-title" id="editPreferenceLabel">Update Preference</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
                 </div>
                 <div class="modal-body">
                     <div class="row">
-                        <div class="col-sm-12">
+                        <div class="col-sm-6">
                             <div class="mb-2">
-                                <label for="position">Position Name</label>
-                                <input id="position" type="text" class="form-control fs-10" v-model="edit.position" />
+                                <label for="code">Code</label>
+                                <input id="code" type="text" class="form-control fs-10" placeholder="Enter Code" v-model="edit.code" />
                             </div>
                         </div>
                         <div class="col-sm-6">
                             <div class="mb-2">
-                                <label for="bunit">Business Unit</label>
+                                <label for="description">Description</label>
+                                <input id="description" type="text" class="form-control fs-10" placeholder="Enter Description" v-model="edit.description" />
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="mb-2">
+                                <label for="remarks">Remarks</label>
+                                <input id="remarks" type="text" class="form-control fs-10" placeholder="Enter Remarks" v-model="edit.remarks" />
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="mb-2">
+                                <label for="measure">Measure</label>
                                 <c-select
-                                    v-model="edit.units"
-                                    :options="options.units" 
-                                    :placeholder="'Select Business Unit'" 
+                                    v-model="edit.measure"
+                                    :options="options.measure" 
+                                    :placeholder="'Select Measure'" 
                                     searchable
                                 />
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="mb-2">
+                                <label for="value">Value</label>
+                                <input id="value" type="text" class="form-control fs-10" placeholder="Enter Value" v-model="edit.value" />
                             </div>
                         </div>
                         <div class="col-sm-6">
@@ -165,7 +209,7 @@
                     <button class="btn btn-secondary me-1 mb-1" type="button" data-bs-dismiss="modal" @click="handleReset">
                         <span class="fas fa-cancel me-1" data-fa-transform="shrink-3"></span>Cancel
                     </button>
-                    <button class="btn btn-success me-1 mb-1" type="button" @click="updateUnit">
+                    <button class="btn btn-success me-1 mb-1" type="button" @click="updatePreference">
                         <span class="fas fa-save me-1" data-fa-transform="shrink-3"></span>Update
                     </button>
                 </div>
@@ -190,14 +234,20 @@
             <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
                 <thead>
                     <tr>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px">Position</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">Unit</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px">Code</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">Description</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">Remarks</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">Measure</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">Value</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="p in preference.data" :key="p.id">
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ p.position }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ p.unitname }}</td>
+                    <tr v-for="pr in preference.data" :key="pr.id">
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ pr.alias }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ pr.prefname }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ pr.remarks }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ pr.measure }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ pr.value }}</td>
                     </tr>
                 </tbody>
             </table>
@@ -215,7 +265,7 @@ const toast = useToast();
 const isLoading = ref(false);
 const preference = ref({data:[]});
 const options = ref({
-    units : []
+    measure : []
 });
 
 const printContent = inject('printContent');
@@ -228,7 +278,6 @@ async function getPreference(params = {}) {
     
     await axios.get("api/admin/preference", { params }).then((res) => {
         preference.value = res.data.preference;
-        console.log(preference.value);
         options.value = res.data.filter;
         isLoading.value = false;
     })
@@ -262,10 +311,13 @@ const add = ref({});
 const showModal = (type, col) => {
     if(type === 'updatePreference'){
         edit.value = {
-            position: col.position,
-            units: col.unitid,
+            code: col.alias,
+            description: col.prefname,
+            remarks: col.remarks,
+            measure: col.idmeasure,
+            value: col.value,
             status: col.status,
-            posid: col.posid
+            prefid: col.prefid
         }
         $("#editPreference").modal("show");
     }
@@ -277,23 +329,27 @@ const showModal = (type, col) => {
 
 const handleReset = () => {
     add.value = {
-        position: '',
-        units: null
+        code: '',
+        description: '',
+        remarks: '',
+        measure: null,
+        value: ''
     };
 };
 
 const addPreference = async () => {
-    await axios.post('api/hr/position', add.value)
+    await axios.post('api/admin/preference', add.value)
         .then((res) => {
             if (res.data.success) {
                 $("#addPreference").modal("hide");
                 toast.add({
                     severity: 'success', 
                     summary: 'Success', 
-                    detail: 'Position Created Successfully', 
+                    detail: 'Preference Created Successfully', 
                     life: 3000
                 });
                 getPreference();
+                handleReset();
             }
         })
         .catch((error) => {
@@ -302,8 +358,8 @@ const addPreference = async () => {
         });
 }
 
-const updateUnit = async () => {
-    axios.put(`api/hr/position/${edit.value.posid}`, edit.value)
+const updatePreference = async () => {
+    axios.put(`api/admin/preference/${edit.value.prefid}`, edit.value)
         .then(() => {
             let filterValue = filterPref.value;
             return getPreference({ ...filterValue });
@@ -313,7 +369,7 @@ const updateUnit = async () => {
             toast.add({ 
                 severity: 'success', 
                 summary: 'Success', 
-                detail: 'Position Updated Successfully', 
+                detail: 'Preference Updated Successfully', 
                 life: 3000 
             });
         })
@@ -326,7 +382,7 @@ const updateUnit = async () => {
 const deleteRowType = async (id) => {
     Swal.fire({
         title: "Are you sure",
-        text: 'You want to delete this Position?',
+        text: 'You want to delete this Preference?',
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#3085d6',
@@ -335,9 +391,9 @@ const deleteRowType = async (id) => {
         cancelButtonText: 'Cancel',
     }).then((result) => {
         if (result.isConfirmed) {
-            axios.delete(`api/hr/position/${id}`).then((res) => {
+            axios.delete(`api/admin/preference/${id}`).then((res) => {
                 getPreference().then(() => {
-                    showAlert('success', 'Deleted!', 'Position Deleted Successfully');
+                    showAlert('success', 'Deleted!', 'Preference Deleted Successfully');
                 })
             });
         }
