@@ -402,6 +402,12 @@
                                                                         <p class="mb-0 text-700 fs-10">{{ eventDetails.approver }}</p>
                                                                     </div>
                                                                 </div>
+                                                                <div class="col-md-4" v-if="eventDetails.status != 0">
+                                                                    <div class="mb-3">
+                                                                        <h6 class="false false">Date {{ eventDetails.status == 1 ? 'Approved' : 'Dissapprove' }}</h6>
+                                                                        <p class="mb-0 text-700 fs-10">{{ eventDetails.status == 1 ? eventDetails.date_approve : eventDetails.cancel_at }}</p>
+                                                                    </div>
+                                                                </div>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -580,6 +586,12 @@
                                                                     <div class="mb-3">
                                                                         <h6 class="false false">{{ eventDetails.status == 2 ? 'Dissapproved By' : eventDetails.status == 1 ? 'Approved By' : 'Approver' }}</h6>
                                                                         <p class="mb-0 text-700 fs-10">{{ eventDetails.approver }}</p>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-md-4" v-if="eventDetails.status != 0">
+                                                                    <div class="mb-3">
+                                                                        <h6 class="false false">Date {{ eventDetails.status == 1 ? 'Approved' : 'Dissapprove' }}</h6>
+                                                                        <p class="mb-0 text-700 fs-10">{{ eventDetails.cancel_at }}</p>
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -777,6 +789,12 @@
                                                                         <p class="mb-0 text-700 fs-10">{{ eventDetails.approver }}</p>
                                                                     </div>
                                                                 </div>
+                                                                <div class="col-md-4" v-if="eventDetails.status != 0">
+                                                                    <div class="mb-3">
+                                                                        <h6 class="false false">Date {{ eventDetails.status == 1 ? 'Approved' : 'Dissapprove' }}</h6>
+                                                                        <p class="mb-0 text-700 fs-10">{{ eventDetails.cancel_at }}</p>
+                                                                    </div>
+                                                                </div>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -948,6 +966,12 @@
                                                                     <div class="mb-3">
                                                                         <h6 class="false false">{{ eventDetails.status == 2 ? 'Dissapproved By' : eventDetails.status == 1 ? 'Approved By' : 'Approver' }}</h6>
                                                                         <p class="mb-0 text-700 fs-10">{{ eventDetails.approver }}</p>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-md-4" v-if="eventDetails.status != 0">
+                                                                    <div class="mb-3">
+                                                                        <h6 class="false false">Date {{ eventDetails.status == 1 ? 'Approved' : 'Dissapprove' }}</h6>
+                                                                        <p class="mb-0 text-700 fs-10">{{ eventDetails.cancel_at }}</p>
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -1156,6 +1180,12 @@
                                                                         <p class="mb-0 text-700 fs-10">{{ eventDetails.approver }}</p>
                                                                     </div>
                                                                 </div>
+                                                                <div class="col-md-4" v-if="eventDetails.status != 0">
+                                                                    <div class="mb-3">
+                                                                        <h6 class="false false">Date {{ eventDetails.status == 1 ? 'Approved' : 'Dissapprove' }}</h6>
+                                                                        <p class="mb-0 text-700 fs-10">{{ eventDetails.cancel_at }}</p>
+                                                                    </div>
+                                                                </div>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -1307,7 +1337,7 @@ import interactionPlugin from "@fullcalendar/interaction";
 import simplebar from 'simplebar-vue';
 import SmallSpinner from "@/src/components/Preloader/SmallSpinner.vue";
 import { useToast } from "primevue/usetoast";
-import { format, parseISO } from 'date-fns';
+import { format, parse, parseISO } from 'date-fns';
 
 const toast = useToast();
 const isLoading = ref(false);
@@ -1587,10 +1617,12 @@ const viewApplication = (info, page = 1, event) => {
             eventDetails.value = {
                 'id': app_details.id,
                 'docnumber': app_details.docnumber,
-                'date': app_details.date,
+                'date': app_details.date ? format(new Date(app_details.date), "MMMM d, yyyy") : null,
                 'remarks': app_details.remarks,
                 'status': app_details.status,
                 'approver': app_details.approver,
+                'cancel_at': app_details.cancel_at ? format(new Date(app_details.cancel_at), "MMMM d, yyyy hh:mm a") : null,
+                'date_approve': app_details.date_approve ? format(new Date(app_details.date_approve), "MMMM d, yyyy hh:mm a") : null,
             };
             
             if(info.extendedProps.type === 'cs'){
@@ -1600,15 +1632,15 @@ const viewApplication = (info, page = 1, event) => {
             }
             
             if(info.extendedProps.type === 'aa'){     
-                eventDetails.value['timein'] = app_details.stime;
-                eventDetails.value['timeout'] = app_details.etime;
+                eventDetails.value['timein'] = app_details.stime ? format(parse(app_details.stime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
+                eventDetails.value['timeout'] = app_details.etime ? format(parse(app_details.etime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
                 eventDetails.value['hrs'] = app_details.hrs;
                 currentText.value = 'Missed Logs';
             }   
 
             if(info.extendedProps.type === 'ot'){    
-                eventDetails.value['stime'] = app_details.stime;
-                eventDetails.value['etime'] = app_details.etime;
+                eventDetails.value['stime'] = app_details.stime ? format(parse(app_details.stime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
+                eventDetails.value['etime'] = app_details.etime ? format(parse(app_details.etime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
                 eventDetails.value['planhrs'] = app_details.planhrs;
                 currentText.value = 'Overtime';
             }
@@ -1621,8 +1653,8 @@ const viewApplication = (info, page = 1, event) => {
 
             if(info.extendedProps.type === 'leave'){    
                 eventDetails.value['shift'] = app_details.shift_str;
-                eventDetails.value['stime'] = app_details.stime;
-                eventDetails.value['etime'] = app_details.etime;
+                eventDetails.value['stime'] = app_details.stime ? format(parse(app_details.stime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
+                eventDetails.value['etime'] = app_details.etime ? format(parse(app_details.etime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
                 eventDetails.value['hrs'] = app_details.hrs;
                 eventDetails.value['type'] = app_details.type;
                 currentText.value = 'Leave Application';
