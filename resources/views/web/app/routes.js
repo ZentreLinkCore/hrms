@@ -357,6 +357,11 @@ const router = createRouter({
               component: () => import('@/src/pages/approval/approvers_menu/AppCancellation.vue'),
             },
             {
+              path: 'timekeeping/timesheet-details',
+              name: 'timesheet_details',
+              component: () => import('@/src/pages/timekeeping/manage/TimesheetDetails.vue'),
+            },
+            {
               path: 'timekeeping/applications/app',
               name: 'timekeeping_applications_app',
               component: () => import('@/src/pages/timekeeping/applications/TKApplications.vue'),

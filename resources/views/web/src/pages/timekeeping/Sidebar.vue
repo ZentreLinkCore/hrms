@@ -176,6 +176,19 @@
                     </li>
                     <li class="nav-item mb-3">
                         <div class="row navbar-vertical-label-wrapper">
+                            <div class="col-auto navbar-vertical-label">Manage</div>
+                        </div>
+                        <router-link class="nav-link" active-class="active" to="timesheet-details" role="button">
+                            <div class="d-flex align-items-center">
+                                <span class="nav-link-icon">
+                                    <span class="fas fa-list-alt"></span>
+                                </span>
+                                <span class="nav-link-text ps-1">Timesheet Details</span>
+                            </div>
+                        </router-link>
+                    </li>
+                    <li class="nav-item mb-3">
+                        <div class="row navbar-vertical-label-wrapper">
                             <div class="col-auto navbar-vertical-label">Reports</div>
                         </div>
                         <router-link class="nav-link" active-class="active" to="/timekeeping/reports/tsreports" role="button">
