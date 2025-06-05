@@ -105,11 +105,25 @@ class LogsheetStatusController extends Controller
         $userId = Auth::id();
 
         $query = DB::table('app_adjustment')
-                ->leftJoin('vw_accounts_details', 'app_adjustment.idacct', '=', 'vw_accounts_details.id')
-                ->where('app_adjustment.idacct', '=', $userId)
-                ->select('app_adjustment.date', 'app_adjustment');
-        
-        $query->orderBy('vw_accounts_details.lname', $sort ?? 'asc');
+                ->where('idacct', '=', $userId)
+                ->select('date', 'date_approve',
+                        DB::raw("IF(status = 1, 'Approved', IF(status = 3, 'Pending', IF(status = 2, 'Disapproved', 'Canceled'))) as status_name"),
+                        DB::raw("CONCAT(DATE_FORMAT(stime, '%l:%i %p'), ' - ', DATE_FORMAT(etime, '%l:%i %p')) as actuallogs"))
+                ->orderBy('date', $sort);
 
+        if($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('date', 'like', "%{$search}%")
+                ->orWhere('date_approve', 'like', "%{$search}%")
+                ->orWhere(DB::raw("IF(status = 1, 'Approved', IF(status = 0, 'Pending', IF(status = 2, 'Disapproved', 'Canceled')))"), 'like', "%{$search}%")
+                ->orWhere(DB::raw("CONCAT(DATE_FORMAT(stime, '%l:%i %p'), ' - ', DATE_FORMAT(etime, '%l:%i %p'))"), 'like', "%{$search}%");
+            });
+        }
+
+        $logsheetstat = $query->paginate($entries);
+
+        return response()->json([
+            'logsheetstat' => $logsheetstat
+        ]);
     }
 }

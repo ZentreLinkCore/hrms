@@ -52,7 +52,7 @@
                         addClass: { button:'text-center' },
                         column:
                         [
-                            'empid', 'fullname', 'joblvl', 'unit', 'position'
+                            'date', 'actuallogs', 'date_approve', 'status_name', 'position'
                         ]
                     }"
                     :data="appadjust"
@@ -127,8 +127,8 @@ const exportAppAdjustment = () => proxy.$exportTable("printTable", "Employee Log
 async function getLogsheet(params = {}) {
     isLoading.value = true;
     
-    await axios.get("api/hr/masterFileReports/birthDate", { params }).then((res) => {
-        appadjust.value = res.data.birthdate;
+    await axios.get("api/employee/logSheet", { params }).then((res) => {
+        appadjust.value = res.data.logsheetstat;
         isLoading.value = false;
     })
 }
