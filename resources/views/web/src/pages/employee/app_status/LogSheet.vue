@@ -45,14 +45,33 @@
                 <table-component
                     :title="'Log Sheet'"
                     :type="'table-bordered'"
-                    :header="{ column: ['Date Applied', 'Actual Time Logs', 'Date Approve', 'Status', 'Details'
+                    :header="{ column: ['Date Applied', 'Actual Time Logs', 'Reason', 'Status', 'Details'
                             ] }"
                     :body="
                     {
                         addClass: { button:'text-center' },
                         column:
                         [
-                            'date', 'actuallogs', 'date_approve', 'status_name', 'position'
+                            'date_formatted', 'actuallogs', 'remarks',
+                            { 
+                                type: 'custom',
+                                custom: function(row) {
+                                    let color = row.status == 0 ? 'badge-subtle-warning' : (row.status == 2 ? 'badge-subtle-danger' : 'badge-subtle-success');
+                                    let text = row.status === 0 ? 'Pending' : (row.status == 2 ? 'Disapproved' : (row.status == 1 ? 'Approved' : 'Canceled'));
+                                    return `<span class='badge fs-10 w-100 ${color}'>${text}</span>`;
+                                }
+                            },
+                            {   
+                                type: 'button', 
+                                buttons: [
+                                    { 
+                                        label: 'View Details',
+                                        icon: 'fas fa-eye',
+                                        class: 'btn-primary', 
+                                        action: (col) => showModal('detail', col)
+                                    },
+                                ]
+                            }
                         ]
                     }"
                     :data="appadjust"
@@ -61,6 +80,82 @@
                     @page_changed="(page) => changePage(page)"
                     @search="(filter, type) => filterAppAdjustment(filter, type)">
                 </table-component>
+            </div>
+        </div>
+
+        <div class="modal fade" id="modalDetails" tabindex="-1" data-bs-focus="false" aria-hidden="true">
+            <div class="modal-dialog fs-10">
+                <div class="modal-content">
+                <div class="modal-header draggable-header">
+                    <h5 class="modal-title">Logsheet Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                </div>
+                <div class="modal-body">
+                    <h5>Document No.</h5>
+                    <p class="fs-10">{{ view.docnumber }}</p>
+
+                    <div class="row mt-3">
+                        <div class="col-md-12">
+                            <p class="fw-bold m-0">Reason:</p>
+                            <p class="m-0" v-html="view.remarks || 'N/A'"></p>
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <p class="fw-bold m-0">Created At:</p>
+                            <ul class="list-unstyled m-0">
+                                <li class="d-flex align-items-center">
+                                    <span>{{ view.created_at ? format(new Date(view.created_at), 'MMMM d, yyyy h:mm a') : 'N/A' }}</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="fw-bold m-0">Status:</p>
+                            <p class="m-0">
+                                <span :class="{
+                                    'badge-subtle-warning': view.status === 0,
+                                    'badge-subtle-success': view.status === 1,
+                                    'badge-subtle-danger': view.status === 2
+                                }" class="badge fs-10">
+                                    {{ view.status_name || 'N/A' }}
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <p class="fw-bold m-0">Date Applied:</p>
+                            <p class="m-0">{{ view.date_formatted || 'N/A' }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="fw-bold m-0">Actual Timelogs:</p>
+                            <p class="m-0">{{ view.actuallogs }}</p>
+                        </div>
+                    </div>
+
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <p class="fw-bold m-0">Schedule:</p>
+                            <p class="m-0">{{ view.shiftname || 'N/A' }}</p>
+                        </div>
+                        <div class="col-md-3">
+                            <p class="fw-bold m-0">Hours Rendered:</p>
+                            <p class="m-0">{{ view.hrs }}</p>
+                        </div>
+                        <div class="col-md-3">
+                            <p class="fw-bold m-0">File:</p>
+                            <p class="m-0">{{ view.file }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary me-1 mb-1" type="button" data-bs-dismiss="modal" @click="handleReset">
+                        Close
+                    </button>
+                </div>
+                </div>
             </div>
         </div>
 
@@ -109,6 +204,7 @@ import { onMounted, ref, inject, getCurrentInstance } from "vue";
 import { useRouter } from "vue-router";
 import TableComponent from '@/src/components/custom/TableComponent.vue';
 import TooltipBtn from '@/src/components/custom/TooltipButtonComponent.vue';
+import { format } from 'date-fns';
 
 const router = useRouter();
 
@@ -147,7 +243,27 @@ const filterAppAdjustment = async (filter, type) => {
     await getLogsheet({ ...filterValue });
 }
 
+const view = ref({});
+const showModal = (type, data) => {
+    console.log('type :', type);
+    console.log('data :', data);
+    if (type === 'detail') {
+        $("#modalDetails").modal("show");
+        view.value = data;
+    }
+};
+
 onMounted(async () => {
     getLogsheet();
+
+    const instance = getCurrentInstance();
+    const makeDraggable = instance.appContext.config.globalProperties.$makeDraggable;
+
+    const modalIds = ['modalDetails'];
+
+    modalIds.forEach(id => {
+        const modal = document.getElementById(id);
+        if (modal) makeDraggable(modal);
+    });
 });
 </script>
