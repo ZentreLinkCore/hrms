@@ -47,7 +47,7 @@
 
     const categories = [
         { name: "Log Sheet", icon: "/assets/images/illustrations/emp_logsheet.webp", path: "application-status/logsheet" },
-        { name: "Change Shift", icon: "mdi mdi-account-sync", path: "application-status/change-shift" },
+        { name: "Change Shift", icon: "/assets/images/illustrations/emp_change-shift.webp", path: "application-status/change-shift" },
         { name: "Overtime", icon: "mdi mdi-clock-plus", path: "application-status/overtime" },
         { name: "Official Business Trip", icon: "mdi mdi-airplane-clock", path: "application-status/obtrip" },
         { name: "Leaves", icon: "mdi mdi-layers-plus", path: "application-status/leaves" }

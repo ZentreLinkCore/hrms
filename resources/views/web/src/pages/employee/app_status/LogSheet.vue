@@ -14,7 +14,11 @@
                     <div class="col-lg-auto d-flex align-items-center"><img class="img-fluid" src="/public/assets/images/illustrations/emp_logsheet.webp" alt="" />
                         <div class="ms-x1">
                             <h4 class="mb-0 text-primary fw-bold">Log <span class="text-info fw-medium">Sheet</span></h4>
-                            <h6 class="mb-1 text-primary">This form is a document used to report and rectify <br> incomplete or missing entries in a logsheet.</h6>
+                            <h6 class="mb-1 text-primary">Tracks the completion and accuracy of log entries, including 
+                                <br>details such as entry date, task description, current status
+                                <br>(e.g., completed, pending), and any necessary comments.
+                                <br>This form ensures proper record-keeping and accountability 
+                                <br>for ongoing activities.</h6>
                         </div>
                     </div>
                 </div>
@@ -57,7 +61,7 @@
                                 type: 'custom',
                                 custom: function(row) {
                                     let color = row.status == 0 ? 'badge-subtle-warning' : (row.status == 2 ? 'badge-subtle-danger' : 'badge-subtle-success');
-                                    let text = row.status === 0 ? 'Pending' : (row.status == 2 ? 'Disapproved' : (row.status == 1 ? 'Approved' : 'Canceled'));
+                                    let text = row.status == 0 ? 'Pending' : (row.status == 2 ? 'Disapproved' : (row.status == 1 ? 'Approved' : 'Canceled'));
                                     return `<span class='badge fs-10 w-100 ${color}'>${text}</span>`;
                                 }
                             },
@@ -172,6 +176,23 @@
                             </ul>
                         </div>
                     </div>
+
+                    <div class="row mt-3" v-if="view.cancelby">
+                        <div class="col-md-6">
+                            <p class="fw-bold m-0">Cancel By:</p>
+                            <p class="m-0">{{ view.canceledbyname}}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="fw-bold m-0">Date and Time Canceled:</p>
+                            <p class="m-0">{{ view.canceled_date_formatted }}</p>
+                        </div>
+                    </div>
+                    <div class="row mt-3" v-if="view.cancelby">
+                        <div class="col-md-12">
+                            <p class="fw-bold m-0">Cancel Reason:</p>
+                            <p class="m-0">{{ view.cancel_reason || 'N/A' }}</p>
+                        </div>
+                    </div>
                 </div>
                 <div class="modal-footer">
                     <button class="btn btn-primary me-1 mb-1" type="button" data-bs-dismiss="modal" @click="printContent('printDetails')">
@@ -204,7 +225,7 @@
             <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
                 <thead>
                     <tr>
-                        <td style="text-align: start; padding: 5px; font-size: 16px;">{{ accountname }}</td>
+                        <td colspan="5" style="text-align: start; padding: 5px; font-size: 16px;">{{ accountname }}</td>
                     </tr>
                     <tr><td>&nbsp;</td></tr>
                     <tr>
@@ -229,33 +250,64 @@
 
         <!-- Print Details -->
         <div id="printDetails" class="print-only">
-            <div style="font-family: Verdana, Geneva, Tahoma, sans-serif;">
-                <p style="text-align: center; font-size: 20px; font-weight: 600;">
-                    Logsheet Application Details
-                    <span style="font-size: 11px; font-weight: bold; text-align: left; text-decoration: none;"></span>
-                </p>
-            </div><br>
-            <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
+            <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 10px;">
                 <thead>
                     <tr>
-                        <td colspan="5" style="text-align: start; padding: 5px; font-size: 16px; font-weight: bold;">{{ accountname }}</td>
+                        <th colspan="2" style="text-align: center; font-size: 16px;">LOGSHEET APPLICATION DETAILS</th>
                     </tr>
-                    <tr><td>&nbsp;</td></tr>
+                    <tr><td colspan="2" style="height: 30px;">&nbsp;</td></tr>
                     <tr>
-                        <th style="text-align: center;border: 1px solid black; padding: 5px; width: 300px;">Date Applied</th>
-                        <th style="text-align: center;border: 1px solid black; padding: 5px; width: 300px;">Actual Time Logs</th>
-                        <th style="text-align: center;border: 1px solid black; padding: 5px; width: 300px;">Reason</th>
-                        <th style="text-align: center;border: 1px solid black; padding: 5px; width: 300px;">Status</th>
-                        <th style="text-align: center;border: 1px solid black; padding: 5px; width: 300px;">Date Approved</th>
+                        <td colspan="2" style="text-align: start; padding: 5px; font-size: 16px; font-weight: bold;">{{ accountname }}</td>
                     </tr>
+                    <tr><td colspan="2" style="height: 20px;"></td></tr>
                 </thead>
                 <tbody>
-                    <tr v-for="lgstat in appadjust.data" :key="lgstat.id">
-                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ lgstat.date_formatted }}</td>
-                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ lgstat.actuallogs }}</td>
-                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ lgstat.remarks }}</td>
-                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ lgstat.status_name }}</td>
-                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ lgstat.date_approve_formatted }}</td>
+                    <tr>
+                        <td colspan="2" style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Document Number :</td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" style="padding: 5px; text-align: left;">{{ view.docnumber }}</td>
+                    </tr>
+                    <tr>
+                        <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Reason :</td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" style="padding: 5px; text-align: left;">{{ view.remarks }}</td>
+                    </tr>
+                    <tr>
+                        <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Created At :</td>
+                        <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Application Status :</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 5px; text-align: left;">{{ view.created_at ? format(new Date(view.created_at), 'MMMM d, yyyy h:mm a') : 'N/A' }}</td>
+                        <td style="padding: 5px; text-align: left;">{{ view.status_name }}</td>
+                    </tr>
+                    <tr>
+                        <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Date Applied :</td>
+                        <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Actual Logs :</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 5px; text-align: left;">{{ view.date_formatted }}</td>
+                        <td style="padding: 5px; text-align: left;">{{ view.actuallogs }}</td>
+                    </tr>
+                    <tr>
+                        <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Shift :</td>
+                        <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Hours Rendered :</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 5px; text-align: left;">{{ view.shiftname }}</td>
+                        <td style="padding: 5px; text-align: left;">{{ view.hrs }}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Approvers :</td>
+                    </tr>
+                    <tr v-for="(approver, index) in view.approvers" :key="index">
+                        <td colspan="2" style="padding: 5px; text-align: left;">
+                            {{ approver.order }}. {{ approver.approver_name }} - {{ approver.status }}
+                                <span v-if="approver.date_approve" class="text-muted ms-2">
+                                    (Date approve - {{ approver.date_approve ? format(new Date(approver.date_approve), 'MMMM d, yyyy') : 'N/A' }})
+                                </span>
+                        </td>
                     </tr>
                 </tbody>
             </table>
@@ -293,7 +345,6 @@ async function getLogsheet(params = {}) {
         appadjust.value = res.data.logsheetstat;
         companyinfo.value = res.data.company;
         accountname.value = res.data.accountname;
-        console.log(companyinfo.value);
         isLoading.value = false;
     })
 }
@@ -314,8 +365,6 @@ const filterAppAdjustment = async (filter, type) => {
 
 const view = ref({});
 const showModal = (type, data) => {
-    console.log('type :', type);
-    console.log('data :', data);
     if (type === 'detail') {
         $("#modalDetails").modal("show");
         view.value = data;
