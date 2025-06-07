@@ -98,14 +98,14 @@ class CompanyProfileController extends Controller
             'companyname', 'email', 'cnumber', 'fnumber', 'website', 'idind', 
             'idsize', 'unittype', 'idbir', 'idsss', 'idhealth', 'idibig', 
             'addr_bldg', 'addr_street', 'addr_brgy', 'addr_city', 'addr_prov', 
-            'addr_code', 'mission', 'vision'
+            'addr_code', 'rdo', 'mission', 'vision'
         ]);
     
         $company->update($request->only([
             'companyname', 'email', 'cnumber', 'fnumber', 'website', 'idind', 
             'idsize', 'unittype', 'idbir', 'idsss', 'idhealth', 'idibig', 
             'addr_bldg', 'addr_street', 'addr_brgy', 'addr_city', 'addr_prov', 
-            'addr_code', 'mission', 'vision'
+            'addr_code', 'rdo', 'mission', 'vision'
         ]));
     
         $fieldLogMap = [
@@ -127,6 +127,7 @@ class CompanyProfileController extends Controller
             'addr_city' => 'Company City Address Updated.',
             'addr_prov' => 'Company Province Address Updated.',
             'addr_code' => 'Company Address Code Updated.',
+            'rdo' => 'RDO Code Updated.',
             'mission' => 'Company Mission Updated.',
             'vision' => 'Company Vision Updated.',
         ];

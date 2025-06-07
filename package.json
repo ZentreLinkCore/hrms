@@ -41,6 +41,7 @@
         "feather-icons": "^4.29.2",
         "flatpickr": "^4.6.13",
         "html2canvas": "^1.4.1",
+        "html2pdf.js": "^0.10.3",
         "jquery": "^3.7.1",
         "jquery-ui": "^1.14.0",
         "jquery-ui-dist": "^1.13.3",

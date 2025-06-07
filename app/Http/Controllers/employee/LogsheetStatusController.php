@@ -3,11 +3,12 @@
 namespace App\Http\Controllers\employee;
 
 use App\Http\Controllers\Controller;
-use App\Http\Controllers\global\GlobalController;
 use App\Models\Shift;
+use App\Models\Company;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
 
 class LogsheetStatusController extends Controller
 {
@@ -39,37 +40,36 @@ class LogsheetStatusController extends Controller
         $logsheetstat = $query->paginate($entries);
 
         foreach($logsheetstat as $logsheet) {
-            if (isset($logsheet->idshift)) {
-                $logsheet->shiftname = Shift::getShiftName($logsheet->idshift);
-            }
+            $logsheet->shiftname = $logsheet->idshift ? Shift::getShiftName($logsheet->idshift) : null;
 
-            if (!empty($logsheet->approvers)) {
-                $logsheet->approvers = collect(json_decode($logsheet->approvers))->map(function ($approver) {
-                    $account = DB::table('vw_accounts_details')
-                                ->where('id', $approver->approver)
-                                ->first();
+            $logsheet->approvers = collect(json_decode($logsheet->approvers ?? '[]'))->map(function ($approver) {
+                $account = DB::table('vw_accounts_details')->find($approver->approver);
 
-                    return [
-                        'id'            => $approver->id,
-                        'order'         => $approver->order,
-                        'status'        => match ($approver->status) {
-                            1 => 'Approved',
-                            2 => 'Disapproved',
-                            3 => 'Canceled',
-                            default => 'Pending'
-                        },
-                        'approver_id'   => $approver->approver,
-                        'approver_name' => $account?->empname ?? 'Unknown'
-                    ];
-                });
-            } else {
-                $logsheet->approvers = [];
-            }
+                return [
+                    'id'            => $approver->id,
+                    'order'         => $approver->order,
+                    'status'        => match ($approver->status) {
+                        0 => 'Pending',
+                        1 => 'Approved',
+                        2 => 'Disapproved',
+                        3 => 'Canceled'
+                    },
+                    'approver_id'   => $approver->approver,
+                    'approver_name' => $account->fullname ?? 'Unknown',
+                    'date_approve'  => !empty($approver->date_approve)
+                                        ? Carbon::parse($approver->date_approve)->format('Y-m-d')
+                                        : null,
+                ];
+            });
         }
 
+        $company = Company::getCompanyInfoPrint()->first();
+        $accountname = DB::table('vw_accounts_details')->find($userId);
 
         return response()->json([
-            'logsheetstat' => $logsheetstat
+            'logsheetstat' => $logsheetstat,
+            'company' => $company,
+            'accountname' => $accountname?->fullname ?? 'Unknown',
         ]);
     }
 }

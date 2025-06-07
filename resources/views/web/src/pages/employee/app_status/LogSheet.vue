@@ -149,10 +149,38 @@
                             <p class="m-0">{{ view.file }}</p>
                         </div>
                     </div>
+
+                    <div class="row mt-3">
+                        <div class="col-md-12">
+                            <p class="fw-bold m-0">Approvers:</p>
+                            <ul class="list-unstyled m-0">
+                                <li v-for="(approver, index) in view.approvers" :key="index">
+                                    <span class="fw-semibold">{{ approver.order }}.</span>
+                                    {{ approver.approver_name }} - 
+                                    <span :class="{
+                                    'text-success': approver.status === 'Approved',
+                                    'text-danger': approver.status === 'Disapproved',
+                                    'text-secondary': approver.status === 'Canceled',
+                                    'text-warning': approver.status === 'Pending'
+                                    }">
+                                    {{ approver.status }}
+                                    </span>
+                                    <span v-if="approver.date_approve" class="text-muted ms-2">
+                                        (Date approve - {{ approver.date_approve ? format(new Date(approver.date_approve), 'MMMM d, yyyy') : 'N/A' }})
+                                    </span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
                 </div>
                 <div class="modal-footer">
-                    <button class="btn btn-secondary me-1 mb-1" type="button" data-bs-dismiss="modal" @click="handleReset">
-                        Close
+                    <button class="btn btn-primary me-1 mb-1" type="button" data-bs-dismiss="modal" @click="printContent('printDetails')">
+                        <span class="fa fa-print" data-fa-transform="shrink-3"></span>
+                        <span class="ms-1">Print Details</span>
+                    </button>
+                    <button class="btn btn-danger me-1 mb-1" type="button" data-bs-dismiss="modal" @click="handleReset">
+                        <span class="fa fa-cancel" data-fa-transform="shrink-3"></span>
+                        <span class="ms-1">Close</span>
                     </button>
                 </div>
                 </div>
@@ -163,11 +191,11 @@
         <div id="printTable" class="print-only">
             <div style="font-family: Verdana, Geneva, Tahoma, sans-serif; border-bottom: 2px solid black;">
                 <p style="text-align: center; font-size: 20px; text-decoration: underline; font-weight: 600;">
-                    Start Up Builder Software Solutions Inc.
+                    {{ companyinfo.companyname }}
                     <span style="font-size: 11px; font-weight: bold; text-align: left; text-decoration: none;"></span><br>
                 </p>
                 <p style="text-align: center; font-size: 16px;  margin-top: -21px;">
-                    Mandaue City Cebu
+                    {{ companyinfo.address }}
                 </p><br>
                 <p style="font-weight: 600; font-size: 16px;">
                    Log Sheet
@@ -176,22 +204,58 @@
             <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
                 <thead>
                     <tr>
-                        <th style="text-align: center;border: 1px solid black; padding: 5px;">EmpID</th>
-                        <th style="text-align: center;border: 1px solid black; padding: 5px;">Employee Name</th>
-                        <th style="text-align: center;border: 1px solid black; padding: 5px;">Job Level</th>
-                        <th style="text-align: center;border: 1px solid black; padding: 5px;">Classification</th>
-                        <th style="text-align: center;border: 1px solid black; padding: 5px;">Position</th>
-                        <th style="text-align: center;border: 1px solid black; padding: 5px;">Hired Date</th>
+                        <td style="text-align: start; padding: 5px; font-size: 16px;">{{ accountname }}</td>
+                    </tr>
+                    <tr><td>&nbsp;</td></tr>
+                    <tr>
+                        <th style="text-align: center;border: 1px solid black; padding: 5px; width: 300px;">Date Applied</th>
+                        <th style="text-align: center;border: 1px solid black; padding: 5px; width: 300px;">Actual Time Logs</th>
+                        <th style="text-align: center;border: 1px solid black; padding: 5px; width: 300px;">Reason</th>
+                        <th style="text-align: center;border: 1px solid black; padding: 5px; width: 300px;">Status</th>
+                        <th style="text-align: center;border: 1px solid black; padding: 5px; width: 300px;">Date Approved</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="emp in appadjust.data" :key="emp.id">
-                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ emp.empid }}</td>
-                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ emp.fullname }}</td>
-                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ emp.joblvl }}</td>
-                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ emp.unit }}</td>
-                        <td style="padding: 5px; text-align: center;border: 1px solid black;">{{ emp.position }}</td>
-                        <td style="padding: 5px; text-align: center;border: 1px solid black;">{{ emp.bdate }}</td>
+                    <tr v-for="lgstat in appadjust.data" :key="lgstat.id">
+                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ lgstat.date_formatted }}</td>
+                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ lgstat.actuallogs }}</td>
+                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ lgstat.remarks }}</td>
+                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ lgstat.status_name }}</td>
+                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ lgstat.date_approve_formatted }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Print Details -->
+        <div id="printDetails" class="print-only">
+            <div style="font-family: Verdana, Geneva, Tahoma, sans-serif;">
+                <p style="text-align: center; font-size: 20px; font-weight: 600;">
+                    Logsheet Application Details
+                    <span style="font-size: 11px; font-weight: bold; text-align: left; text-decoration: none;"></span>
+                </p>
+            </div><br>
+            <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
+                <thead>
+                    <tr>
+                        <td colspan="5" style="text-align: start; padding: 5px; font-size: 16px; font-weight: bold;">{{ accountname }}</td>
+                    </tr>
+                    <tr><td>&nbsp;</td></tr>
+                    <tr>
+                        <th style="text-align: center;border: 1px solid black; padding: 5px; width: 300px;">Date Applied</th>
+                        <th style="text-align: center;border: 1px solid black; padding: 5px; width: 300px;">Actual Time Logs</th>
+                        <th style="text-align: center;border: 1px solid black; padding: 5px; width: 300px;">Reason</th>
+                        <th style="text-align: center;border: 1px solid black; padding: 5px; width: 300px;">Status</th>
+                        <th style="text-align: center;border: 1px solid black; padding: 5px; width: 300px;">Date Approved</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="lgstat in appadjust.data" :key="lgstat.id">
+                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ lgstat.date_formatted }}</td>
+                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ lgstat.actuallogs }}</td>
+                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ lgstat.remarks }}</td>
+                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ lgstat.status_name }}</td>
+                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ lgstat.date_approve_formatted }}</td>
                     </tr>
                 </tbody>
             </table>
@@ -210,6 +274,8 @@ const router = useRouter();
 
 const isLoading = ref(false);
 const appadjust = ref({data:[]});
+const companyinfo = ref({data:[]});
+const accountname = ref({data:[]});
 
 const goBack = () => {
     router.back();
@@ -225,6 +291,9 @@ async function getLogsheet(params = {}) {
     
     await axios.get("api/employee/logSheet", { params }).then((res) => {
         appadjust.value = res.data.logsheetstat;
+        companyinfo.value = res.data.company;
+        accountname.value = res.data.accountname;
+        console.log(companyinfo.value);
         isLoading.value = false;
     })
 }
