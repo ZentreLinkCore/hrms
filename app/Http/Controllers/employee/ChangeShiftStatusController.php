@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\employee;
 
 use App\Http\Controllers\Controller;
-use App\Models\Shift;
 use App\Models\Company;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;

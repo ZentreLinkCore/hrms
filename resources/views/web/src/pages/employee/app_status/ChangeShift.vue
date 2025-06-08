@@ -13,7 +13,7 @@
                     </div>
                     <div class="col-lg-auto d-flex align-items-center"><img class="img-fluid" src="/public/assets/images/illustrations/emp_change-shift.webp" alt="" />
                         <div class="ms-x1">
-                            <h4 class="mb-0 text-primary fw-bold">Change <span class="text-info fw-medium">Shift</span></h4>
+                            <h4 class="mb-0 text-primary fw-bold">Change <span class="text-info fw-medium">Shift Status</span></h4>
                             <h6 class="mb-1 text-primary">Tracks the approval and processing of shift change requests, 
                                 <br>including employee details, requested changes, current status 
                                 <br>(e.g., pending, approved, denied), and supervisor comments, 
@@ -46,7 +46,7 @@
             </div>
             <div class="card-body">
                 <table-component
-                    :title="'Change Shift'"
+                    :title="'Change Shift Status'"
                     :type="'table-bordered'"
                     :header="{ column: ['Date Applied', 'Existing Shift', 'New Shift', 'Reason', 'Status', 'Details'
                             ] }"
@@ -214,7 +214,7 @@
                     {{ companyinfo.address }}
                 </p><br>
                 <p style="font-weight: 600; font-size: 16px;">
-                   Log Sheet
+                   Change Shift Application Status
                 </p>
             </div><br>
             <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
@@ -225,19 +225,21 @@
                     <tr><td>&nbsp;</td></tr>
                     <tr>
                         <th style="text-align: center;border: 1px solid black; padding: 5px; width: 300px;">Date Applied</th>
-                        <th style="text-align: center;border: 1px solid black; padding: 5px; width: 300px;">Actual Time Logs</th>
+                        <th style="text-align: center;border: 1px solid black; padding: 5px; width: 300px;">Old Shift</th>
+                        <th style="text-align: center;border: 1px solid black; padding: 5px; width: 300px;">New Shift</th>
                         <th style="text-align: center;border: 1px solid black; padding: 5px; width: 300px;">Reason</th>
                         <th style="text-align: center;border: 1px solid black; padding: 5px; width: 300px;">Status</th>
                         <th style="text-align: center;border: 1px solid black; padding: 5px; width: 300px;">Date Approved</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="lgstat in appcs.data" :key="lgstat.id">
-                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ lgstat.date_formatted }}</td>
-                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ lgstat.actuallogs }}</td>
-                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ lgstat.remarks }}</td>
-                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ lgstat.status_name }}</td>
-                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ lgstat.date_approve_formatted }}</td>
+                    <tr v-for="csstat in appcs.data" :key="csstat.id">
+                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ csstat.date_formatted }}</td>
+                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ csstat.old_shift }}</td>
+                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ csstat.new_shift }}</td>
+                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ csstat.remarks }}</td>
+                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ csstat.status_name }}</td>
+                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ csstat.date_approve_formatted }}</td>
                     </tr>
                 </tbody>
             </table>
@@ -271,27 +273,27 @@
                     </tr>
                     <tr>
                         <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Created At :</td>
-                        <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Application Status :</td>
+                        <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Date Applied :</td>
                     </tr>
                     <tr>
                         <td style="padding: 5px; text-align: left;">{{ view.created_at ? format(new Date(view.created_at), 'MMMM d, yyyy h:mm a') : 'N/A' }}</td>
-                        <td style="padding: 5px; text-align: left;">{{ view.status_name }}</td>
-                    </tr>
-                    <tr>
-                        <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Date Applied :</td>
-                        <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Actual Logs :</td>
-                    </tr>
-                    <tr>
                         <td style="padding: 5px; text-align: left;">{{ view.date_formatted }}</td>
-                        <td style="padding: 5px; text-align: left;">{{ view.actuallogs }}</td>
                     </tr>
                     <tr>
-                        <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Shift :</td>
-                        <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Hours Rendered :</td>
+                        <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Old Shift :</td>
+                        <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">New Shift :</td>
                     </tr>
                     <tr>
-                        <td style="padding: 5px; text-align: left;">{{ view.shiftname }}</td>
-                        <td style="padding: 5px; text-align: left;">{{ view.hrs }}</td>
+                        <td style="padding: 5px; text-align: left;">{{ view.old_shift }}</td>
+                        <td style="padding: 5px; text-align: left;">{{ view.new_shift }}</td>
+                    </tr>
+                    <tr>
+                        <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">&nbsp;</td>
+                        <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Application Status :</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 5px; text-align: left;">&nbsp;</td>
+                        <td style="padding: 5px; text-align: left;">{{ view.status_name }}</td>
                     </tr>
                     <tr>
                         <td colspan="2" style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Approvers :</td>
@@ -333,7 +335,7 @@ const printContent = inject('printContent');
 const { proxy } = getCurrentInstance();
 const exportAppChangeShift = () => proxy.$exportTable("printTable", "Employee Change Shift.xlsx", "change_shift");
 
-async function getChangeShift(params = {}) {
+async function getCSStatus(params = {}) {
     isLoading.value = true;
     
     await axios.get("api/employee/changeshift", { params }).then((res) => {
@@ -349,13 +351,13 @@ const filterChangeShift = ref({});
 
 async function changePage(page) {
     let filterValue = filterChangeShift.value;
-    await getChangeShift({ page, ...filterValue });
+    await getCSStatus({ page, ...filterValue });
 }
 
 const filterAppChangeShift = async (filter, type) => {
     filterChangeShift.value[type] = filter;
     let filterValue = filterChangeShift.value;
-    await getChangeShift({ ...filterValue });
+    await getCSStatus({ ...filterValue });
 }
 
 const view = ref({});
@@ -367,7 +369,7 @@ const showModal = (type, data) => {
 };
 
 onMounted(async () => {
-    getChangeShift();
+    getCSStatus();
 
     const instance = getCurrentInstance();
     const makeDraggable = instance.appContext.config.globalProperties.$makeDraggable;

@@ -13,7 +13,7 @@
                         <li class="breadcrumb-item"><a href="#">EMPLOYEE ACCESS</a></li>
                         <li class="breadcrumb-item"><a href="#">Status</a></li>
                         <li class="breadcrumb-item"><a href="#">Application Status</a></li>
-                        <li class="breadcrumb-item active" aria-current="page">Change Shift</li>
+                        <li class="breadcrumb-item active" aria-current="page">Overtime</li>
                     </ol>
                 </nav>
             </div>
@@ -31,7 +31,7 @@
                 <div class="card">
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-baseline mb-3">
-                            <h6 class="card-title mb-0">Change Shift</h6>
+                            <h6 class="card-title mb-0">Overtime</h6>
                             <div class="dropdown">
                                 <button class="btn btn-link p-0" type="button" id="dropdownMenuButton3" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                     <i class="icon-lg text-muted pb-3px mdi mdi-dots-horizontal"></i>
@@ -63,9 +63,10 @@
                                 <thead>
                                     <tr>
                                         <th class="custom-th sticky-column">Date Applied</th>
-                                        <th class="custom-th">Old Shift</th>
-                                        <th class="custom-th">New Shift</th>
+                                        <th class="custom-th">Application</th>
+                                        <th class="custom-th">Actual Units</th>
                                         <th class="custom-th">Reason</th>
+                                        <th class="custom-th">Type</th>
                                         <th class="custom-th">Approvers</th>
                                         <th class="custom-th">Date Approve<br>(Last Approver)</th>
                                         <th class="custom-th" style="text-align: center;">Status</th>
@@ -78,113 +79,114 @@
                                     <tr v-else-if="totalItems == 0">
                                         <td :colspan="columnCount" style="text-align: center">"No Records Found."</td>
                                     </tr>
-                                    <tr v-else v-for="cs in data.data" :key="cs.id">
-                                        <td class="sticky-column">{{ cs.date }}</td>
-                                        <td>{{ cs.oldshiftname }}</td>
-                                        <td>{{ cs.newshiftname }}</td>
-                                        <td>{{ cs.remarks }}</td>
+                                    <tr v-else v-for="ot in data.data" :key="ot.id">
+                                        <td class="sticky-column">{{ ot.date_from }}</td>
+                                        <td>{{ ot.stime }} - {{ ot.etime }}</td>
+                                        <td>{{ parseFloat(ot.hrs).toFixed(2) }}</td>
+                                        <td>{{ ot.remarks }}</td>
+                                        <td>{{ ot.eto_statname }}</td>
                                         <td>
-                                            <div class="approver-container" v-if="cs.approver1_name != null">
+                                            <div class="approver-container" v-if="ot.approver1_name != null">
                                                 <span class="approver-label">Approver 1 : </span>
                                                 <div class="approver-status">
                                                     <span
                                                     class="status-circle"
                                                     :style="{
-                                                        backgroundColor: cs.approver1_stat === 1
+                                                        backgroundColor: ot.approver1_stat === 1
                                                         ? 'green'
-                                                        : cs.approver1_stat === 2
+                                                        : ot.approver1_stat === 2
                                                         ? 'red'
-                                                        : cs.approver1_stat === 3
+                                                        : ot.approver1_stat === 3
                                                         ? '#FBBC06'
                                                         : 'transparent',
                                                     }"
                                                     ></span>
                                                 </div>
-                                                <span class="approver-name">{{ cs.approver1_name }}</span>
+                                                <span class="approver-name">{{ ot.approver1_name }}</span>
                                             </div>
-                                            <div class="approver-container" v-if="cs.approver2_name != null">
+                                            <div class="approver-container" v-if="ot.approver2_name != null">
                                                 <span class="approver-label">Approver 2 : </span>
                                                 <div class="approver-status">
                                                     <span
                                                     class="status-circle"
                                                     :style="{
-                                                        backgroundColor: cs.approver2_stat === 1
+                                                        backgroundColor: ot.approver2_stat === 1
                                                         ? 'green'
-                                                        : cs.approver2_stat === 2
+                                                        : ot.approver2_stat === 2
                                                         ? 'red'
-                                                        : cs.approver2_stat === 3
+                                                        : ot.approver2_stat === 3
                                                         ? '#FBBC06'
                                                         : 'transparent',
                                                     }"
                                                     ></span>
                                                 </div>
-                                                <span class="approver-name">{{ cs.approver2_name }}</span>
+                                                <span class="approver-name">{{ ot.approver2_name }}</span>
                                             </div>
-                                            <div class="approver-container" v-if="cs.approver3_name != null">
+                                            <div class="approver-container" v-if="ot.approver3_name != null">
                                                 <span class="approver-label">Approver 3 : </span>
                                                 <div class="approver-status">
                                                     <span
                                                     class="status-circle"
                                                     :style="{
-                                                        backgroundColor: cs.approver3_stat === 1
+                                                        backgroundColor: ot.approver3_stat === 1
                                                         ? 'green'
-                                                        : cs.approver3_stat === 2
+                                                        : ot.approver3_stat === 2
                                                         ? 'red'
-                                                        : cs.approver3_stat === 3
+                                                        : ot.approver3_stat === 3
                                                         ? '#FBBC06'
                                                         : 'transparent',
                                                     }"
                                                     ></span>
                                                 </div>
-                                                <span class="approver-name">{{ cs.approver3_name }}</span>
+                                                <span class="approver-name">{{ ot.approver3_name }}</span>
                                             </div>
-                                            <div class="approver-container" v-if="cs.approver4_name != null">
+                                            <div class="approver-container" v-if="ot.approver4_name != null">
                                                 <span class="approver-label">Approver 4 : </span>
                                                 <div class="approver-status">
                                                     <span
                                                     class="status-circle"
                                                     :style="{
-                                                        backgroundColor: cs.approver4_stat === 1
+                                                        backgroundColor: ot.approver4_stat === 1
                                                         ? 'green'
-                                                        : cs.approver4_stat === 2
+                                                        : ot.approver4_stat === 2
                                                         ? 'red'
-                                                        : cs.approver4_stat === 3
+                                                        : ot.approver4_stat === 3
                                                         ? '#FBBC06'
                                                         : 'transparent',
                                                     }"
                                                     ></span>
                                                 </div>
-                                                <span class="approver-name">{{ cs.approver4_name }}</span>
+                                                <span class="approver-name">{{ ot.approver4_name }}</span>
                                             </div>
-                                            <div class="approver-container" v-if="cs.approver5_name != null">
+                                            <div class="approver-container" v-if="ot.approver5_name != null">
                                                 <span class="approver-label">Approver 5 : </span>
                                                 <div class="approver-status">
                                                     <span
                                                     class="status-circle"
                                                     :style="{
-                                                        backgroundColor: cs.approver5_stat === 1
+                                                        backgroundColor: ot.approver5_stat === 1
                                                         ? 'green'
-                                                        : cs.approver5_stat === 2
+                                                        : ot.approver5_stat === 2
                                                         ? 'red'
-                                                        : cs.approver5_stat === 3
+                                                        : ot.approver5_stat === 3
                                                         ? '#FBBC06'
                                                         : 'transparent',
                                                     }"
                                                     ></span>
                                                 </div>
-                                                <span class="approver-name">{{ cs.approver5_name }}</span>
+                                                <span class="approver-name">{{ ot.approver5_name }}</span>
                                             </div>
                                         </td>
-                                        <td>{{ cs.date_approve }}</td>
+                                        <td>{{ ot.date_approve }}</td>
                                         <td style="text-align: center;">
                                             <div>
                                                 <span class="status-indicator"
                                                         :class="{
-                                                            'status-approved': cs.statname === 'Approved',
-                                                            'status-disapproved': cs.statname === 'Disapproved',
-                                                            'status-pending': cs.statname.includes('Pending')
+                                                            'status-approved': ot.statname === 'Approved',
+                                                            'status-disapproved': ot.statname === 'Disapproved',
+                                                            'status-pending': ot.statname.includes('Pending')
                                                         }">
-                                                        {{ cs.statname }}
+                                                        {{ ot.statname }}
                                                 </span>
                                             </div>
                                         </td>
@@ -218,7 +220,7 @@
                 <div class="modal-body">
                     <form>
                         <div class="row">
-                            <div class="col-sm-12">
+                            <div class="col-sm-6">
                                 <div class="mb-3">
                                     <CSelect 
                                         v-model="filter.status"
@@ -232,12 +234,13 @@
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
-                                    <CSelect :options="filterOptions.shift" v-model="filter.oldshift" :placeholder="'Select Old Shift'" />
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="mb-3">
-                                    <CSelect :options="filterOptions.shift" v-model="filter.newshift" :placeholder="'Select New Shift'" />
+                                    <CSelect 
+                                        v-model="filter.ottype"
+                                        :options="[
+                                            {value: 0, label: 'Overtime Premium'}, 
+                                            {value: 1, label: 'Extra Rest Day'}]" 
+                                        :placeholder="'Select Overtime Type'" 
+                                    />
                                 </div>
                             </div>
                             <div class="col-sm-6">
@@ -281,51 +284,53 @@
                     {{ employee }}
                 </p><br>
                 <p style="font-weight: 600; font-size: 16px;">
-                    Change Shift Status
+                    Overtime Status
                 </p>
             </div><br>
             <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
                 <thead>
                     <tr>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 80px;">Date Applied</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Old Shift</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">New Shift</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Application</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Actual Units</th>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Reason</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Approver 1</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Type</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Approvers</th>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Date Approve<br>(Last Approver)</th>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Status</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="cs in data.data" :key="cs.id">
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ cs.date }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ cs.oldshiftname }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ cs.newshiftname }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ cs.remarks }}</td>
+                    <tr v-for="ot in data.data" :key="ot.id">
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ ot.date_from }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ ot.stime }} - {{ ot.etime }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ parseFloat(ot.hrs).toFixed(2) }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ ot.remarks }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ ot.eto_statname }}</td>
                         <td style="padding: 3px; border: 1px solid black;">
-                            <div class="approver-container" v-if="cs.approver1_name != null">
+                            <div class="approver-container" v-if="ot.approver1_name != null">
                                 <span class="approver-label">Approver 1 : </span><br>
-                                <span class="approver-name" style="font-weight: 800;">{{ cs.approver1_name }}</span>
+                                <span class="approver-name" style="font-weight: 800;">{{ ot.approver1_name }}</span>
                             </div>
-                            <div class="approver-container" v-if="cs.approver2_name != null">
+                            <div class="approver-container" v-if="ot.approver2_name != null">
                                 <span class="approver-label">Approver 2 : </span><br>
-                                <span class="approver-name" style="font-weight: 800;">{{ cs.approver2_name }}</span>
+                                <span class="approver-name" style="font-weight: 800;">{{ ot.approver2_name }}</span>
                             </div>
-                            <div class="approver-container" v-if="cs.approver3_name != null">
+                            <div class="approver-container" v-if="ot.approver3_name != null">
                                 <span class="approver-label">Approver 3 : </span><br>
-                                <span class="approver-name" style="font-weight: 800;">{{ cs.approver3_name }}</span>
+                                <span class="approver-name" style="font-weight: 800;">{{ ot.approver3_name }}</span>
                             </div>
-                            <div class="approver-container" v-if="cs.approver4_name != null">
+                            <div class="approver-container" v-if="ot.approver4_name != null">
                                 <span class="approver-label">Approver 4 : </span><br>
-                                <span class="approver-name" style="font-weight: 800;">{{ cs.approver4_name }}</span>
+                                <span class="approver-name" style="font-weight: 800;">{{ ot.approver4_name }}</span>
                             </div>
-                            <div class="approver-container" v-if="cs.approver5_name != null">
+                            <div class="approver-container" v-if="ot.approver5_name != null">
                                 <span class="approver-label">Approver 5 : </span><br>
-                                <span class="approver-name" style="font-weight: 800;">{{ cs.approver5_name }}</span>
+                                <span class="approver-name" style="font-weight: 800;">{{ ot.approver5_name }}</span>
                             </div>
                         </td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ cs.date_approve }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ cs.statname }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ ot.date_approve }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ ot.statname }}</td>
                     </tr>
                 </tbody>
             </table>
@@ -350,23 +355,21 @@ const columnCount = ref([]);
 const printContent = inject('printContent');
 
 const filter = ref({
+    status : '',
+    ottype : '',
     datefilefrom : '',
     datefileto : ''
-});
-const filterOptions = ref({
-    shift : [],
 });
 
 const goBack = () => {
     router.back();
 };
 
-async function getChangeShift(params = {}) {
+async function getOvertime(params = {}) {
     isLoading.value = true;
 
-    await axios.get("api/employee/changeshift", { params }).then((res) => {
-        data.value = res.data.cs;
-        filterOptions.value = res.data.filter;
+    await axios.get("api/employee/overtime", { params }).then((res) => {
+        data.value = res.data.ot;
         employee.value = res.data.empname;
         totalItems.value = res.data.list;
         columnCount.value = res.data.column;
@@ -377,7 +380,7 @@ async function getChangeShift(params = {}) {
 }
 
 onMounted(async () => {
-    getChangeShift();
+    getOvertime();
 
     const instance = getCurrentInstance();
     const makeDraggable = instance.appContext.config.globalProperties.$makeDraggable;
@@ -393,9 +396,9 @@ const exportTable = () => {
     const table = document.getElementById("printTable");
 
     if (table) {
-        const workbook = XLSX.utils.table_to_book(table, { sheet: "logsheet" });
+        const workbook = XLSX.utils.table_to_book(table, { sheet: "ot" });
         
-        XLSX.writeFile(workbook, "logsheet.xlsx");
+        XLSX.writeFile(workbook, "overtime.xlsx");
     } else {
         console.error("Table element not found!");
     }
@@ -404,32 +407,30 @@ const exportTable = () => {
 async function handleSearch() {
     const urlData = {
         status: filter.value.status,
+        ottype: filter.value.ottype,
         datefilefrom: filter.value.datefilefrom,
-        datefileto: filter.value.datefileto,
-        newshift: filter.value.newshift,
-        oldshift: filter.value.oldshift,
+        datefileto: filter.value.datefileto
     };
-    await getChangeShift(urlData);
+    await getOvertime(urlData);
 }
 
 async function handleReset() {
     filter.value.status = '';
+    filter.value.ottype = '';
     filter.value.datefilefrom = '';
     filter.value.datefileto = '';
-    filter.value.newshift = '';
-    filter.value.oldshift = '';
-    await getChangeShift();
+    await getOvertime();
 };
 
 async function changePage(page) {
     let filterValue = filter.value;
     const urlData = { page, entries : entriesPerPage.value , ...filterValue };
-    await getChangeShift(urlData);
+    await getOvertime(urlData);
 }
 
 async function updateEntries(entries) {
     let filterValue = filter.value;
     const urlData = { entries , ...filterValue };
-    await getChangeShift(urlData);
+    await getOvertime(urlData);
 }
 </script>

@@ -13,7 +13,7 @@
                     </div>
                     <div class="col-lg-auto d-flex align-items-center"><img class="img-fluid" src="/public/assets/images/illustrations/emp_logsheet.webp" alt="" />
                         <div class="ms-x1">
-                            <h4 class="mb-0 text-primary fw-bold">Log <span class="text-info fw-medium">Sheet</span></h4>
+                            <h4 class="mb-0 text-primary fw-bold">Log <span class="text-info fw-medium">Sheet Status</span></h4>
                             <h6 class="mb-1 text-primary">Tracks the completion and accuracy of log entries, including 
                                 <br>details such as entry date, task description, current status
                                 <br>(e.g., completed, pending), and any necessary comments.
@@ -47,7 +47,7 @@
             </div>
             <div class="card-body">
                 <table-component
-                    :title="'Log Sheet'"
+                    :title="'Log Sheet Status'"
                     :type="'table-bordered'"
                     :header="{ column: ['Date Applied', 'Actual Time Logs', 'Reason', 'Status', 'Details'
                             ] }"
@@ -338,7 +338,7 @@ const printContent = inject('printContent');
 const { proxy } = getCurrentInstance();
 const exportAppAdjustment = () => proxy.$exportTable("printTable", "Employee Logsheet.xlsx", "logsheet");
 
-async function getLogsheet(params = {}) {
+async function getLogsheetStatus(params = {}) {
     isLoading.value = true;
     
     await axios.get("api/employee/logSheet", { params }).then((res) => {
@@ -354,13 +354,13 @@ const filterAdjustment = ref({});
 
 async function changePage(page) {
     let filterValue = filterAdjustment.value;
-    await getLogsheet({ page, ...filterValue });
+    await getLogsheetStatus({ page, ...filterValue });
 }
 
 const filterAppAdjustment = async (filter, type) => {
     filterAdjustment.value[type] = filter;
     let filterValue = filterAdjustment.value;
-    await getLogsheet({ ...filterValue });
+    await getLogsheetStatus({ ...filterValue });
 }
 
 const view = ref({});
@@ -372,7 +372,7 @@ const showModal = (type, data) => {
 };
 
 onMounted(async () => {
-    getLogsheet();
+    getLogsheetStatus();
 
     const instance = getCurrentInstance();
     const makeDraggable = instance.appContext.config.globalProperties.$makeDraggable;
