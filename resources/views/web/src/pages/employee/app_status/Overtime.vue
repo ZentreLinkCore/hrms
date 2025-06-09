@@ -53,7 +53,7 @@
                         addClass: { button:'text-center' },
                         column:
                         [
-                            'date_formatted', 'old_shift', 'new_shift', 'remarks',
+                            'date_formatted', 'ot_logs', 'hrs', 'remarks', 'ot_type',
                             { 
                                 type: 'custom',
                                 custom: function(row) {
@@ -88,7 +88,7 @@
             <div class="modal-dialog fs-10">
                 <div class="modal-content">
                 <div class="modal-header draggable-header">
-                    <h5 class="modal-title">Change Shift Details</h5>
+                    <h5 class="modal-title">Overtime Details</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
                 </div>
                 <div class="modal-body">
@@ -119,12 +119,34 @@
 
                     <div class="row mt-3">
                         <div class="col-md-6">
-                            <p class="fw-bold m-0">Old Shift:</p>
-                            <p class="m-0">{{ view.old_shift }}</p>
+                            <p class="fw-bold m-0">Start:</p>
+                            <p class="m-0">{{ view.otstart }}</p>
                         </div>
                         <div class="col-md-6">
-                            <p class="fw-bold m-0">New Shift:</p>
-                            <p class="m-0">{{ view.new_shift }}</p>
+                            <p class="fw-bold m-0">End:</p>
+                            <p class="m-0">{{ view.otend }}</p>
+                        </div>
+                    </div>
+
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <p class="fw-bold m-0">Plan Hours Applied:</p>
+                            <p class="m-0">{{ view.planhrs }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="fw-bold m-0">Hours Rendered:</p>
+                            <p class="m-0">{{ view.hrs }}</p>
+                        </div>
+                    </div>
+
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <p class="fw-bold m-0">Shift:</p>
+                            <p class="m-0">{{ view.shiftname }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="fw-bold m-0">Overtime Type:</p>
+                            <p class="m-0">{{ view.ot_type }}</p>
                         </div>
                     </div>
 
@@ -212,7 +234,7 @@
                     {{ companyinfo.address }}
                 </p><br>
                 <p style="font-weight: 600; font-size: 16px;">
-                   Change Shift Application Status
+                   Overtime Application Status
                 </p>
             </div><br>
             <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
@@ -223,9 +245,10 @@
                     <tr><td>&nbsp;</td></tr>
                     <tr>
                         <th style="text-align: center;border: 1px solid black; padding: 5px; width: 300px;">Date Applied</th>
-                        <th style="text-align: center;border: 1px solid black; padding: 5px; width: 300px;">Old Shift</th>
-                        <th style="text-align: center;border: 1px solid black; padding: 5px; width: 300px;">New Shift</th>
+                        <th style="text-align: center;border: 1px solid black; padding: 5px; width: 300px;">Overtime Logs</th>
+                        <th style="text-align: center;border: 1px solid black; padding: 5px; width: 300px;">Overtime Hours</th>
                         <th style="text-align: center;border: 1px solid black; padding: 5px; width: 300px;">Reason</th>
+                        <th style="text-align: center;border: 1px solid black; padding: 5px; width: 300px;">Overtime Type</th>
                         <th style="text-align: center;border: 1px solid black; padding: 5px; width: 300px;">Status</th>
                         <th style="text-align: center;border: 1px solid black; padding: 5px; width: 300px;">Date Approved</th>
                     </tr>
@@ -233,9 +256,10 @@
                 <tbody>
                     <tr v-for="otstat in appot.data" :key="otstat.id">
                         <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ otstat.date_formatted }}</td>
-                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ otstat.old_shift }}</td>
-                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ otstat.new_shift }}</td>
+                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ otstat.ot_logs }}</td>
+                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ otstat.hrs }}</td>
                         <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ otstat.remarks }}</td>
+                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ otstat.ot_type }}</td>
                         <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ otstat.status_name }}</td>
                         <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ otstat.date_approve_formatted }}</td>
                     </tr>
@@ -248,7 +272,7 @@
             <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 10px;">
                 <thead>
                     <tr>
-                        <th colspan="2" style="text-align: center; font-size: 16px;">CHANGE SHIFT APPLICATION DETAILS</th>
+                        <th colspan="2" style="text-align: center; font-size: 16px;">OVERTIME APPLICATION DETAILS</th>
                     </tr>
                     <tr><td colspan="2" style="height: 30px;">&nbsp;</td></tr>
                     <tr>
@@ -278,12 +302,28 @@
                         <td style="padding: 5px; text-align: left;">{{ view.date_formatted }}</td>
                     </tr>
                     <tr>
-                        <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Old Shift :</td>
-                        <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">New Shift :</td>
+                        <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Start :</td>
+                        <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">End :</td>
                     </tr>
                     <tr>
-                        <td style="padding: 5px; text-align: left;">{{ view.old_shift }}</td>
-                        <td style="padding: 5px; text-align: left;">{{ view.new_shift }}</td>
+                        <td style="padding: 5px; text-align: left;">{{ view.otstart }}</td>
+                        <td style="padding: 5px; text-align: left;">{{ view.otend }}</td>
+                    </tr>
+                    <tr>
+                        <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Plan Hours Applied :</td>
+                        <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Hours Rendered :</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 5px; text-align: left;">{{ view.planhrs }}</td>
+                        <td style="padding: 5px; text-align: left;">{{ view.hrs }}</td>
+                    </tr>
+                    <tr>
+                        <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Shift :</td>
+                        <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Overtime Type :</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 5px; text-align: left;">{{ view.planhrs }}</td>
+                        <td style="padding: 5px; text-align: left;">{{ view.hrs }}</td>
                     </tr>
                     <tr>
                         <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">&nbsp;</td>
@@ -303,6 +343,24 @@
                                     (Date approve - {{ approver.date_approve ? format(new Date(approver.date_approve), 'MMMM d, yyyy') : 'N/A' }})
                                 </span>
                         </td>
+                    </tr>
+                    <tr v-if="view.cancelby">
+                        <td colspan="2" style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Cancel By :</td>
+                    </tr>
+                    <tr v-if="view.cancelby">
+                        <td colspan="2" style="padding: 5px; text-align: left;">{{ view.canceledbyname }}</td>
+                    </tr>
+                    <tr v-if="view.cancelby">
+                        <td colspan="2" style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Date and Time Canceled :</td>
+                    </tr>
+                    <tr v-if="view.cancelby">
+                        <td colspan="2" style="padding: 5px; text-align: left;">{{ view.canceled_date_formatted }}</td>
+                    </tr>
+                    <tr v-if="view.cancelby">
+                        <td colspan="2" style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Cancel Reason :</td>
+                    </tr>
+                    <tr v-if="view.cancelby">
+                        <td colspan="2" style="padding: 5px; text-align: left;">{{ view.cancel_reason }}</td>
                     </tr>
                 </tbody>
             </table>
@@ -331,7 +389,7 @@ const goBack = () => {
 const printContent = inject('printContent');
 
 const { proxy } = getCurrentInstance();
-const exportAppOvertime = () => proxy.$exportTable("printTable", "Employee Change Shift.xlsx", "change_shift");
+const exportAppOvertime = () => proxy.$exportTable("printTable", "Employee Overtime.xlsx", "ot");
 
 async function getOTStatus(params = {}) {
     isLoading.value = true;

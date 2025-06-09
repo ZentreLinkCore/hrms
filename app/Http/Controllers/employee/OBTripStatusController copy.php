@@ -8,77 +8,71 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
-class OvertimeStatusController extends Controller
+class OBTripStatusController extends Controller
 {
     public function index(Request $request) {
         $status = $request->input('status');
-        $ottype = $request->input('ottype');
+        $obttype = $request->input('obttype');
         $datefilefrom = $request->input('datefilefrom');
         $datefileto = $request->input('datefileto');
         $userId = Auth::id();
         $entries = $request->input('entries', 10);
 
-        $selectedColumns = ['idacct', 'date_from', 'stime', 'etime', 'planhrs', 'hrs', 'remarks', 'eto_stat', 'approver1',
+        $selectedColumns = ['idacct', 'date', 'stime', 'etime', 'hrs', 'remarks', 'obt_type', 'approver1',
                             'approver1_at', 'approver1_stat', 'approver2', 'approver2_at', 'approver2_stat', 'approver3',
                             'approver3_at', 'approver3_stat', 'approver4', 'approver4_at', 'approver4_stat', 'approver5',
                             'approver5_at', 'approver5_stat', 'date_approve', 'status'];
-        $query = DB::table('app_overtime')
+        $query = DB::table('app_obt')
                 ->select($selectedColumns)
                 ->whereNull('cancelby')
                 ->where('idacct', '=', $userId)
-                ->orderBy('date_from','desc');
+                ->orderBy('date','desc');
         if (isset($status)) {
             $query->where('status', $status);
         }
-        if (isset($ottype)) {
-            $query->where('eto_stat', $ottype);
+        if (isset($obttype)) {
+            $query->where('obt_type', $obttype);
         }
         if (isset($datefilefrom) && isset($datefileto)) {
-            $query->whereBetween('date_from', [$datefilefrom, $datefileto]);
+            $query->whereBetween('date', [$datefilefrom, $datefileto]);
         }
         if (isset($datefilefrom) && isset($datefileto)) {
-            $query->whereBetween('date_from', [$datefilefrom, $datefileto]);
+            $query->whereBetween('date', [$datefilefrom, $datefileto]);
         }
         
-        $ot = $query->paginate($entries);
+        $obt = $query->paginate($entries);
 
         $empname = GlobalController::getFilterEmpname();
 
-        foreach ($ot as $overtime) {
+        foreach ($obt as $obtrip) {
             for ($i = 1; $i <= 5; $i++) {
                 $approverKey = "approver{$i}";
                 $approverNameKey = "approver{$i}_name";
                 
-                if (isset($overtime->$approverKey)) {
+                if (isset($obtrip->$approverKey)) {
                     $values = array_column($empname, 'id');
-                    $index = array_search($overtime->$approverKey, $values);
+                    $index = array_search($obtrip->$approverKey, $values);
                     if ($index !== false) {
-                        $overtime->$approverNameKey = $empname[$index]['text'];
+                        $obtrip->$approverNameKey = $empname[$index]['text'];
                     }
                 }
             }
 
-            if (isset($overtime->stime)) {
-                $stime = \Carbon\Carbon::createFromFormat('H:i:s', $overtime->stime)->format('g:i A');
-                $overtime->stime = $stime;
+            if (isset($obtrip->stime)) {
+                $stime = \Carbon\Carbon::createFromFormat('H:i:s', $obtrip->stime)->format('g:i A');
+                $obtrip->stime = $stime;
             }
-            if (isset($overtime->etime)) {
-                $etime = \Carbon\Carbon::createFromFormat('H:i:s', $overtime->etime)->format('g:i A');
-                $overtime->etime = $etime;
-            }
-
-            if ($overtime->eto_stat == 1) {
-                $overtime->eto_statname = 'Extra Rest Day';
-            }else{
-                $overtime->eto_statname = 'Overtime Premium';
+            if (isset($obtrip->etime)) {
+                $etime = \Carbon\Carbon::createFromFormat('H:i:s', $obtrip->etime)->format('g:i A');
+                $obtrip->etime = $etime;
             }
 
-            if ($overtime->status == 1) {
-                $overtime->statname = 'Approved';
-            } elseif ($overtime->status == 2) {
-                $overtime->statname = 'Disapproved';
+            if ($obtrip->status == 1) {
+                $obtrip->statname = 'Approved';
+            } elseif ($obtrip->status == 2) {
+                $obtrip->statname = 'Disapproved';
             } else {
-                $overtime->statname = $this->getPendingApproverStatus($overtime);
+                $obtrip->statname = $this->getPendingApproverStatus($obtrip);
             }
         }
 
@@ -89,19 +83,19 @@ class OvertimeStatusController extends Controller
         $currentUser = isset($empnameMap[$userId]) ? $empnameMap[$userId] : null;
 
         return response()->json([
-            'list' => $ot->total(),
-            'ot' => $ot,
+            'list' => $obt->total(),
+            'obt' => $obt,
             'column' => count($selectedColumns),
             'empname' => $currentUser
         ]);
     }
 
-    private function getPendingApproverStatus($overtime){
+    private function getPendingApproverStatus($obtrip){
         for ($i = 1; $i <= 5; $i++) {
             $approverKey = "approver{$i}";
             $approverStatKey = "approver{$i}_stat";
             
-            if (isset($overtime->$approverKey) && isset($overtime->$approverStatKey) && $overtime->$approverStatKey == 3) {
+            if (isset($obtrip->$approverKey) && isset($obtrip->$approverStatKey) && $obtrip->$approverStatKey == 3) {
                 return "Pending Approver {$i}";
             }
         }

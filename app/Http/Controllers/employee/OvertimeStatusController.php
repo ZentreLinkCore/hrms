@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\employee;
 
 use App\Http\Controllers\Controller;
+use App\Models\Shift;
 use App\Models\Company;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
@@ -18,38 +19,42 @@ class OvertimeStatusController extends Controller
         
         $userId = Auth::id();
 
-        $query = DB::table('app_shift')
-                ->leftJoin('shift as ol_sh', 'app_shift.oldshiftid', '=', 'ol_sh.id')
-                ->leftJoin('shift as nw_sh', 'app_shift.newshiftid', '=', 'nw_sh.id')
-                ->where('app_shift.idacct', '=', $userId)
-                ->select('app_shift.docnumber', 'app_shift.oldshiftid', 'app_shift.newshiftid', 'app_shift.date',
-                        'app_shift.remarks', 'app_shift.file', 'app_shift.approvers', 'app_shift.status', 'app_shift.date_approve',
-                        'ol_sh.type as old_shift', 'nw_sh.type as new_shift', 'app_shift.created_at', 'app_shift.cancelby', 'app_shift.cancel_reason',
-                        'app_shift.cancel_at',
-                        DB::raw("DATE_FORMAT(app_shift.date, '%M %e, %Y') as date_formatted"),
-                        DB::raw("DATE_FORMAT(app_shift.date_approve, '%M %e, %Y') as date_approve_formatted"),
-                        DB::raw("IF(app_shift.status = 1, 'Approved', IF(app_shift.status = 0, 'Pending', IF(app_shift.status = 2, 'Disapproved', 'Canceled'))) as status_name"))
+        $query = DB::table('app_overtime')
+                ->where('idacct', '=', $userId)
+                ->select('docnumber', 'date', 'remarks', 'file', 'approvers', 'status', 'date_approve', 'created_at', 'cancelby', 'cancel_reason', 'cancel_at',
+                        'idshift', 'hrs', 'planhrs', 'eto_stat', 'date_from', 'date_to', 'stime', 'etime',
+                        DB::raw("CONCAT(DATE_FORMAT(stime, '%h:%i %p'), ' - ', DATE_FORMAT(etime, '%h:%i %p')) as ot_logs"),
+                        DB::raw("IF(eto_stat = 0, 'OT Premium', 'Extra Off') as ot_type"),
+                        DB::raw("DATE_FORMAT(date, '%M %e, %Y') as date_formatted"),
+                        DB::raw("DATE_FORMAT(date_approve, '%M %e, %Y') as date_approve_formatted"),
+                        DB::raw("IF(status = 1, 'Approved', IF(status = 0, 'Pending', IF(status = 2, 'Disapproved', 'Canceled'))) as status_name"))
                 ->orderBy('date', $sort);
 
         if($search) {
             $query->where(function ($q) use ($search) {
-                $q->where(DB::raw("DATE_FORMAT(app_shift.date, '%M %e, %Y')"), 'like', "%{$search}%")
-                ->orWhere('ol_sh.type', 'like', "%{$search}%")
-                ->orWhere('nw_sh.type', 'like', "%{$search}%")
-                ->orWhere('app_shift.remarks', 'like', "%{$search}%")
-                ->orWhere(DB::raw("DATE_FORMAT(app_shift.date_approve, '%M %e, %Y')"), 'like', "%{$search}%")
-                ->orWhere(DB::raw("IF(app_shift.status = 1, 'Approved', IF(app_shift.status = 0, 'Pending', IF(app_shift.status = 2, 'Disapproved', 'Canceled')))"), 'like', "%{$search}%");
+                $q->where(DB::raw("DATE_FORMAT(date, '%M %e, %Y')"), 'like', "%{$search}%")
+                ->orWhere(DB::raw("CONCAT(DATE_FORMAT(stime, '%h:%i %p'), ' - ', DATE_FORMAT(etime, '%h:%i %p'))"), 'like', "%{$search}%")
+                ->orWhere('hrs', 'like', "%{$search}%")
+                ->orWhere('remarks', 'like', "%{$search}%")
+                ->orWhere(DB::raw("IF(eto_stat = 0, 'OT Premium', 'Extra Off')"), 'like', "%{$search}%")
+                ->orWhere(DB::raw("IF(status = 1, 'Approved', IF(status = 0, 'Pending', IF(status = 2, 'Disapproved', 'Canceled')))"), 'like', "%{$search}%");
             });
         }
 
         $otstat = $query->paginate($entries);
 
-        foreach($otstat as $csappstat) {
-            $csappstat->canceledbyname = $csappstat->cancelby
-                ? DB::table('vw_accounts_details')->where('id', $csappstat->cancelby)->first()?->fullname ?? 'Unknown'
+        foreach($otstat as $otappstat) {
+            $otappstat->otstart = Carbon::parse("{$otappstat->date_from} {$otappstat->stime}")
+                ->format('F j, Y h:i A');
+            $otappstat->otend = Carbon::parse("{$otappstat->date_to} {$otappstat->etime}")
+                ->format('F j, Y h:i A');
+
+            $otappstat->shiftname = $otappstat->idshift ? Shift::getShiftName($otappstat->idshift) : null;
+            $otappstat->canceledbyname = $otappstat->cancelby
+                ? DB::table('vw_accounts_details')->where('id', $otappstat->cancelby)->first()?->fullname ?? 'Unknown'
                 : null;
 
-            $csappstat->approvers = collect(json_decode($csappstat->approvers ?? '[]'))->map(function ($approver) {
+            $otappstat->approvers = collect(json_decode($otappstat->approvers ?? '[]'))->map(function ($approver) {
                 $account = DB::table('vw_accounts_details')->find($approver->approver);
 
                 return [

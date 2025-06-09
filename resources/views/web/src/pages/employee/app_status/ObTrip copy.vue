@@ -13,7 +13,7 @@
                         <li class="breadcrumb-item"><a href="#">EMPLOYEE ACCESS</a></li>
                         <li class="breadcrumb-item"><a href="#">Status</a></li>
                         <li class="breadcrumb-item"><a href="#">Application Status</a></li>
-                        <li class="breadcrumb-item active" aria-current="page">Overtime</li>
+                        <li class="breadcrumb-item active" aria-current="page">Official Business Trip</li>
                     </ol>
                 </nav>
             </div>
@@ -31,7 +31,7 @@
                 <div class="card">
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-baseline mb-3">
-                            <h6 class="card-title mb-0">Overtime</h6>
+                            <h6 class="card-title mb-0">Official Business Trip</h6>
                             <div class="dropdown">
                                 <button class="btn btn-link p-0" type="button" id="dropdownMenuButton3" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                     <i class="icon-lg text-muted pb-3px mdi mdi-dots-horizontal"></i>
@@ -79,114 +79,114 @@
                                     <tr v-else-if="totalItems == 0">
                                         <td :colspan="columnCount" style="text-align: center">"No Records Found."</td>
                                     </tr>
-                                    <tr v-else v-for="ot in data.data" :key="ot.id">
-                                        <td class="sticky-column">{{ ot.date_from }}</td>
-                                        <td>{{ ot.stime }} - {{ ot.etime }}</td>
-                                        <td>{{ parseFloat(ot.hrs).toFixed(2) }}</td>
-                                        <td>{{ ot.remarks }}</td>
-                                        <td>{{ ot.eto_statname }}</td>
+                                    <tr v-else v-for="obt in data.data" :key="obt.id">
+                                        <td class="sticky-column">{{ obt.date }}</td>
+                                        <td>{{ obt.stime }} - {{ obt.etime }}</td>
+                                        <td>{{ parseFloat(obt.hrs).toFixed(2) }}</td>
+                                        <td>{{ obt.remarks }}</td>
+                                        <td>{{ obt.obt_type }}</td>
                                         <td>
-                                            <div class="approver-container" v-if="ot.approver1_name != null">
+                                            <div class="approver-container" v-if="obt.approver1_name != null">
                                                 <span class="approver-label">Approver 1 : </span>
                                                 <div class="approver-status">
                                                     <span
                                                     class="status-circle"
                                                     :style="{
-                                                        backgroundColor: ot.approver1_stat === 1
+                                                        backgroundColor: obt.approver1_stat === 1
                                                         ? 'green'
-                                                        : ot.approver1_stat === 2
+                                                        : obt.approver1_stat === 2
                                                         ? 'red'
-                                                        : ot.approver1_stat === 3
+                                                        : obt.approver1_stat === 3
                                                         ? '#FBBC06'
                                                         : 'transparent',
                                                     }"
                                                     ></span>
                                                 </div>
-                                                <span class="approver-name">{{ ot.approver1_name }}</span>
+                                                <span class="approver-name">{{ obt.approver1_name }}</span>
                                             </div>
-                                            <div class="approver-container" v-if="ot.approver2_name != null">
+                                            <div class="approver-container" v-if="obt.approver2_name != null">
                                                 <span class="approver-label">Approver 2 : </span>
                                                 <div class="approver-status">
                                                     <span
                                                     class="status-circle"
                                                     :style="{
-                                                        backgroundColor: ot.approver2_stat === 1
+                                                        backgroundColor: obt.approver2_stat === 1
                                                         ? 'green'
-                                                        : ot.approver2_stat === 2
+                                                        : obt.approver2_stat === 2
                                                         ? 'red'
-                                                        : ot.approver2_stat === 3
+                                                        : obt.approver2_stat === 3
                                                         ? '#FBBC06'
                                                         : 'transparent',
                                                     }"
                                                     ></span>
                                                 </div>
-                                                <span class="approver-name">{{ ot.approver2_name }}</span>
+                                                <span class="approver-name">{{ obt.approver2_name }}</span>
                                             </div>
-                                            <div class="approver-container" v-if="ot.approver3_name != null">
+                                            <div class="approver-container" v-if="obt.approver3_name != null">
                                                 <span class="approver-label">Approver 3 : </span>
                                                 <div class="approver-status">
                                                     <span
                                                     class="status-circle"
                                                     :style="{
-                                                        backgroundColor: ot.approver3_stat === 1
+                                                        backgroundColor: obt.approver3_stat === 1
                                                         ? 'green'
-                                                        : ot.approver3_stat === 2
+                                                        : obt.approver3_stat === 2
                                                         ? 'red'
-                                                        : ot.approver3_stat === 3
+                                                        : obt.approver3_stat === 3
                                                         ? '#FBBC06'
                                                         : 'transparent',
                                                     }"
                                                     ></span>
                                                 </div>
-                                                <span class="approver-name">{{ ot.approver3_name }}</span>
+                                                <span class="approver-name">{{ obt.approver3_name }}</span>
                                             </div>
-                                            <div class="approver-container" v-if="ot.approver4_name != null">
+                                            <div class="approver-container" v-if="obt.approver4_name != null">
                                                 <span class="approver-label">Approver 4 : </span>
                                                 <div class="approver-status">
                                                     <span
                                                     class="status-circle"
                                                     :style="{
-                                                        backgroundColor: ot.approver4_stat === 1
+                                                        backgroundColor: obt.approver4_stat === 1
                                                         ? 'green'
-                                                        : ot.approver4_stat === 2
+                                                        : obt.approver4_stat === 2
                                                         ? 'red'
-                                                        : ot.approver4_stat === 3
+                                                        : obt.approver4_stat === 3
                                                         ? '#FBBC06'
                                                         : 'transparent',
                                                     }"
                                                     ></span>
                                                 </div>
-                                                <span class="approver-name">{{ ot.approver4_name }}</span>
+                                                <span class="approver-name">{{ obt.approver4_name }}</span>
                                             </div>
-                                            <div class="approver-container" v-if="ot.approver5_name != null">
+                                            <div class="approver-container" v-if="obt.approver5_name != null">
                                                 <span class="approver-label">Approver 5 : </span>
                                                 <div class="approver-status">
                                                     <span
                                                     class="status-circle"
                                                     :style="{
-                                                        backgroundColor: ot.approver5_stat === 1
+                                                        backgroundColor: obt.approver5_stat === 1
                                                         ? 'green'
-                                                        : ot.approver5_stat === 2
+                                                        : obt.approver5_stat === 2
                                                         ? 'red'
-                                                        : ot.approver5_stat === 3
+                                                        : obt.approver5_stat === 3
                                                         ? '#FBBC06'
                                                         : 'transparent',
                                                     }"
                                                     ></span>
                                                 </div>
-                                                <span class="approver-name">{{ ot.approver5_name }}</span>
+                                                <span class="approver-name">{{ obt.approver5_name }}</span>
                                             </div>
                                         </td>
-                                        <td>{{ ot.date_approve }}</td>
+                                        <td>{{ obt.date_approve }}</td>
                                         <td style="text-align: center;">
                                             <div>
                                                 <span class="status-indicator"
                                                         :class="{
-                                                            'status-approved': ot.statname === 'Approved',
-                                                            'status-disapproved': ot.statname === 'Disapproved',
-                                                            'status-pending': ot.statname.includes('Pending')
+                                                            'status-approved': obt.statname === 'Approved',
+                                                            'status-disapproved': obt.statname === 'Disapproved',
+                                                            'status-pending': obt.statname.includes('Pending')
                                                         }">
-                                                        {{ ot.statname }}
+                                                        {{ obt.statname }}
                                                 </span>
                                             </div>
                                         </td>
@@ -235,11 +235,9 @@
                             <div class="col-sm-6">
                                 <div class="mb-3">
                                     <CSelect 
-                                        v-model="filter.ottype"
-                                        :options="[
-                                            {value: 0, label: 'Overtime Premium'}, 
-                                            {value: 1, label: 'Extra Rest Day'}]" 
-                                        :placeholder="'Select Overtime Type'" 
+                                        v-model="filter.obttype"
+                                        :options="['Convension','Exhibitions','Meeting','Out of Town','Out of Country','Product Expo','Seminar','Training','Others']" 
+                                        :placeholder="'Select OBTrip Type'" 
                                     />
                                 </div>
                             </div>
@@ -284,7 +282,7 @@
                     {{ employee }}
                 </p><br>
                 <p style="font-weight: 600; font-size: 16px;">
-                    Overtime Status
+                    Official Business Trip Status
                 </p>
             </div><br>
             <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
@@ -301,36 +299,36 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="ot in data.data" :key="ot.id">
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ ot.date_from }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ ot.stime }} - {{ ot.etime }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ parseFloat(ot.hrs).toFixed(2) }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ ot.remarks }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ ot.eto_statname }}</td>
+                    <tr v-for="obt in data.data" :key="obt.id">
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ obt.date }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ obt.stime }} - {{ obt.etime }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ parseFloat(obt.hrs).toFixed(2) }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ obt.remarks }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ obt.obt_type }}</td>
                         <td style="padding: 3px; border: 1px solid black;">
-                            <div class="approver-container" v-if="ot.approver1_name != null">
+                            <div class="approver-container" v-if="obt.approver1_name != null">
                                 <span class="approver-label">Approver 1 : </span><br>
-                                <span class="approver-name" style="font-weight: 800;">{{ ot.approver1_name }}</span>
+                                <span class="approver-name" style="font-weight: 800;">{{ obt.approver1_name }}</span>
                             </div>
-                            <div class="approver-container" v-if="ot.approver2_name != null">
+                            <div class="approver-container" v-if="obt.approver2_name != null">
                                 <span class="approver-label">Approver 2 : </span><br>
-                                <span class="approver-name" style="font-weight: 800;">{{ ot.approver2_name }}</span>
+                                <span class="approver-name" style="font-weight: 800;">{{ obt.approver2_name }}</span>
                             </div>
-                            <div class="approver-container" v-if="ot.approver3_name != null">
+                            <div class="approver-container" v-if="obt.approver3_name != null">
                                 <span class="approver-label">Approver 3 : </span><br>
-                                <span class="approver-name" style="font-weight: 800;">{{ ot.approver3_name }}</span>
+                                <span class="approver-name" style="font-weight: 800;">{{ obt.approver3_name }}</span>
                             </div>
-                            <div class="approver-container" v-if="ot.approver4_name != null">
+                            <div class="approver-container" v-if="obt.approver4_name != null">
                                 <span class="approver-label">Approver 4 : </span><br>
-                                <span class="approver-name" style="font-weight: 800;">{{ ot.approver4_name }}</span>
+                                <span class="approver-name" style="font-weight: 800;">{{ obt.approver4_name }}</span>
                             </div>
-                            <div class="approver-container" v-if="ot.approver5_name != null">
+                            <div class="approver-container" v-if="obt.approver5_name != null">
                                 <span class="approver-label">Approver 5 : </span><br>
-                                <span class="approver-name" style="font-weight: 800;">{{ ot.approver5_name }}</span>
+                                <span class="approver-name" style="font-weight: 800;">{{ obt.approver5_name }}</span>
                             </div>
                         </td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ ot.date_approve }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ ot.statname }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ obt.date_approve }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ obt.statname }}</td>
                     </tr>
                 </tbody>
             </table>
@@ -356,7 +354,7 @@ const printContent = inject('printContent');
 
 const filter = ref({
     status : '',
-    ottype : '',
+    obttype : '',
     datefilefrom : '',
     datefileto : ''
 });
@@ -365,11 +363,11 @@ const goBack = () => {
     router.back();
 };
 
-async function getOvertime(params = {}) {
+async function getOBTrip(params = {}) {
     isLoading.value = true;
 
-    await axios.get("api/employee/overtime", { params }).then((res) => {
-        data.value = res.data.ot;
+    await axios.get("api/employee/obtrip", { params }).then((res) => {
+        data.value = res.data.obt;
         employee.value = res.data.empname;
         totalItems.value = res.data.list;
         columnCount.value = res.data.column;
@@ -380,7 +378,7 @@ async function getOvertime(params = {}) {
 }
 
 onMounted(async () => {
-    getOvertime();
+    getOBTrip();
 
     const instance = getCurrentInstance();
     const makeDraggable = instance.appContext.config.globalProperties.$makeDraggable;
@@ -396,9 +394,9 @@ const exportTable = () => {
     const table = document.getElementById("printTable");
 
     if (table) {
-        const workbook = XLSX.utils.table_to_book(table, { sheet: "ot" });
+        const workbook = XLSX.utils.table_to_book(table, { sheet: "obt" });
         
-        XLSX.writeFile(workbook, "overtime.xlsx");
+        XLSX.writeFile(workbook, "obtrip.xlsx");
     } else {
         console.error("Table element not found!");
     }
@@ -407,30 +405,30 @@ const exportTable = () => {
 async function handleSearch() {
     const urlData = {
         status: filter.value.status,
-        ottype: filter.value.ottype,
+        obttype: filter.value.obttype,
         datefilefrom: filter.value.datefilefrom,
         datefileto: filter.value.datefileto
     };
-    await getOvertime(urlData);
+    await getOBTrip(urlData);
 }
 
 async function handleReset() {
     filter.value.status = '';
-    filter.value.ottype = '';
+    filter.value.obttype = '';
     filter.value.datefilefrom = '';
     filter.value.datefileto = '';
-    await getOvertime();
+    await getOBTrip();
 };
 
 async function changePage(page) {
     let filterValue = filter.value;
     const urlData = { page, entries : entriesPerPage.value , ...filterValue };
-    await getOvertime(urlData);
+    await getOBTrip(urlData);
 }
 
 async function updateEntries(entries) {
     let filterValue = filter.value;
     const urlData = { entries , ...filterValue };
-    await getOvertime(urlData);
+    await getOBTrip(urlData);
 }
 </script>

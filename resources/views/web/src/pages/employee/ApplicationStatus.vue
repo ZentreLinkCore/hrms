@@ -49,7 +49,7 @@
         { name: "Log Sheet", icon: "/assets/images/illustrations/emp_logsheet.webp", path: "application-status/logsheet" },
         { name: "Change Shift", icon: "/assets/images/illustrations/emp_change-shift.webp", path: "application-status/change-shift" },
         { name: "Overtime", icon: "/assets/images/illustrations/emp_ot-stat.webp", path: "application-status/overtime" },
-        { name: "Official Business Trip", icon: "mdi mdi-airplane-clock", path: "application-status/obtrip" },
+        { name: "Official Business Trip", icon: "/assets/images/illustrations/emp_obt.webp", path: "application-status/obtrip" },
         { name: "Leaves", icon: "mdi mdi-layers-plus", path: "application-status/leaves" }
     ];
 </script>

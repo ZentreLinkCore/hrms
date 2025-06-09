@@ -306,6 +306,24 @@
                                 </span>
                         </td>
                     </tr>
+                    <tr v-if="view.cancelby">
+                        <td colspan="2" style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Cancel By :</td>
+                    </tr>
+                    <tr v-if="view.cancelby">
+                        <td colspan="2" style="padding: 5px; text-align: left;">{{ view.canceledbyname }}</td>
+                    </tr>
+                    <tr v-if="view.cancelby">
+                        <td colspan="2" style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Date and Time Canceled :</td>
+                    </tr>
+                    <tr v-if="view.cancelby">
+                        <td colspan="2" style="padding: 5px; text-align: left;">{{ view.canceled_date_formatted }}</td>
+                    </tr>
+                    <tr v-if="view.cancelby">
+                        <td colspan="2" style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Cancel Reason :</td>
+                    </tr>
+                    <tr v-if="view.cancelby">
+                        <td colspan="2" style="padding: 5px; text-align: left;">{{ view.cancel_reason }}</td>
+                    </tr>
                 </tbody>
             </table>
         </div>
