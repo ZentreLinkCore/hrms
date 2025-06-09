@@ -1,234 +1,120 @@
-<style>
-.hiddenRow {
-    padding: 0 !important;
-}</style>
-
 <template>
     <div class="page-content">
         <Toast />
+
+        <!-- Header Card -->
         <div class="card shadow-none border mb-3">
-            <div class="bg-holder bg-card d-none d-md-block"></div><!--/.bg-holder-->
+            <div class="bg-holder bg-card d-none d-md-block"></div>
             <div class="card-header z-1">
                 <div class="row flex-between-center gx-0">
-                    <div class="col-lg-auto d-flex align-items-center"><img class="img-fluid"
-                            src="/public/assets/images/illustrations/reports-greeting.png" alt="" />
+                    <div class="col-lg-auto d-flex align-items-center">
+                        <img class="img-fluid" src="/public/assets/images/illustrations/reports-greeting.png" alt="" />
                         <div class="ms-x1">
-                            <h4 class="mb-0 text-primary fw-bold">Timesheet <span
-                                    class="text-info fw-medium">Details</span></h4>
-                            <h6 class="mb-1 text-primary">View and manage detailed records of employee working hours,
-                                attendance, and time entries.</h6>
+                            <h4 class="mb-0 text-primary fw-bold">
+                                Timesheet <span class="text-info fw-medium">Details</span>
+                            </h4>
+                            <h6 class="mb-1 text-primary">
+                                View and manage detailed records of employee working hours, attendance, and time
+                                entries.
+                            </h6>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
 
+        <!-- Timesheet Card -->
         <div class="card fs-10">
             <div class="card-header bg-body-tertiary">
                 <div class="d-flex align-items-center justify-content-between">
                     <div class="d-flex align-items-center">
-                        <span class="me-3" id="followers">Employees <span
-                                class="d-none d-sm-inline-block">(100)</span></span>
+                        <span class="me-3">Employees <span class="d-none d-sm-inline-block">(100)</span></span>
                         <span class="me-2">Status <span
                                 class="badge rounded-pill badge-subtle-success">Active</span></span>
                     </div>
                     <div class="d-flex align-items-center justify-content-between justify-content-lg-end">
                         <period-component
                             :data="{ period: pendingApprovals.period, selectedCutoffPeriod: selectedCutoffPeriod }"
-                            @periodChanged="getApprovalRequest"></period-component>
+                            @periodChanged="getApprovalRequest" />
                     </div>
                 </div>
             </div>
+
+            <!-- Table Body -->
             <div class="card-body">
-                <div class="container">
-                    <div class="col-md-12">
-                        <div class="panel panel-default">
-                            <div class="panel-heading">
-                                Employee
-                            </div>
-                            <div class="panel-body">
-                                <table class="table table-condensed table-striped">
-                                    <thead>
-                                        <tr>
-                                            <th></th>
-                                            <th>Fist Name</th>
-                                            <th>Last Name</th>
-                                            <th>City</th>
-                                            <th>State</th>
-                                            <th>Status</th>
-                                        </tr>
-                                    </thead>
+                <table class="table table-bordered align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Member</th>
+                            <th>Mon</th>
+                            <th>Tue</th>
+                            <th>Wed</th>
+                            <th>Thu</th>
+                            <th>Fri</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Main Row -->
+                        <tr @click="toggleExpand('steve')" class="employee-row" style="cursor: pointer;">
+                            <td>
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <div class="d-flex align-items-center">
+                                        <span class="me-2">
+                                            <i
+                                                :class="expandedRows.includes('steve') ? 'fas fa-chevron-up' : 'fas fa-chevron-down'"
+                                                style="font-size: 1rem;"
+                                            ></i>
+                                        </span>
+                                        <div class="profile d-flex align-items-center">
+                                            <img src="/public/assets/images/default.webp" class="rounded-circle me-2" style="width: 30px; height: 30px;" />
+                                            <div>
+                                                <strong>Steve Thomas</strong><br />
+                                                <small>Senior Developer</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <span class="badge bg-warning text-dark ms-3">Partial</span>
+                                </div>
+                            </td>
+                            <td>7h 05m</td>
+                            <td>8h 21m</td>
+                            <td>7h 43m</td>
+                            <td>3h 20m</td>
+                            <td>7h 38m</td>
+                            <td><strong>34h 47m</strong></td>
+                        </tr>
 
-                                    <tbody>
-                                        <tr data-toggle="collapse" data-target="#demo1" class="accordion-toggle">
-                                            <td><button class="btn btn-default btn-xs"><span
-                                                        class="glyphicon glyphicon-eye-open"></span></button></td>
-                                            <td>Carlos</td>
-                                            <td>Mathias</td>
-                                            <td>Leme</td>
-                                            <td>SP</td>
-                                            <td>new</td>
-                                        </tr>
-
-                                        <tr>
-                                            <td colspan="12" class="hiddenRow">
-                                                <div class="accordian-body collapse" id="demo1">
-                                                    <table class="table table-striped">
-                                                        <thead>
-                                                            <tr class="info">
-                                                                <th>Job</th>
-                                                                <th>Company</th>
-                                                                <th>Salary</th>
-                                                                <th>Date On</th>
-                                                                <th>Date off</th>
-                                                                <th>Action</th>
-                                                            </tr>
-                                                        </thead>
-
-                                                        <tbody>
-
-                                                            <tr data-toggle="collapse" class="accordion-toggle"
-                                                                data-target="#demo10">
-                                                                <td> <a href="#">Enginner Software</a></td>
-                                                                <td>Google</td>
-                                                                <td>U$8.00000 </td>
-                                                                <td> 2016/09/27</td>
-                                                                <td> 2017/09/27</td>
-                                                                <td>
-                                                                    <a href="#" class="btn btn-default btn-sm">
-                                                                        <i class="glyphicon glyphicon-cog"></i>
-                                                                    </a>
-                                                                </td>
-                                                            </tr>
-
-                                                            <tr>
-                                                                <td colspan="12" class="hiddenRow">
-                                                                    <div class="accordian-body collapse" id="demo10">
-                                                                        <table class="table table-striped">
-                                                                            <thead>
-                                                                                <tr>
-                                                                                    <td><a href="#"> XPTO 1</a></td>
-                                                                                    <td>XPTO 2</td>
-                                                                                    <td>Obs</td>
-                                                                                </tr>
-                                                                                <tr>
-                                                                                    <th>item 1</th>
-                                                                                    <th>item 2</th>
-                                                                                    <th>item 3 </th>
-                                                                                    <th>item 4</th>
-                                                                                    <th>item 5</th>
-                                                                                    <th>Actions</th>
-                                                                                </tr>
-                                                                            </thead>
-                                                                            <tbody>
-                                                                                <tr>
-                                                                                    <td>item 1</td>
-                                                                                    <td>item 2</td>
-                                                                                    <td>item 3</td>
-                                                                                    <td>item 4</td>
-                                                                                    <td>item 5</td>
-                                                                                    <td>
-                                                                                        <a href="#"
-                                                                                            class="btn btn-default btn-sm">
-                                                                                            <i
-                                                                                                class="glyphicon glyphicon-cog"></i>
-                                                                                        </a>
-                                                                                    </td>
-                                                                                </tr>
-                                                                            </tbody>
-                                                                        </table>
-
-                                                                    </div>
-                                                                </td>
-                                                            </tr>
-
-                                                            <tr>
-                                                                <td>Scrum Master</td>
-                                                                <td>Google</td>
-                                                                <td>U$8.00000 </td>
-                                                                <td> 2016/09/27</td>
-                                                                <td> 2017/09/27</td>
-                                                                <td> <a href="#" class="btn btn-default btn-sm">
-                                                                        <i class="glyphicon glyphicon-cog"></i>
-                                                                    </a>
-                                                                </td>
-                                                            </tr>
-
-
-                                                            <tr>
-                                                                <td>Back-end</td>
-                                                                <td>Google</td>
-                                                                <td>U$8.00000 </td>
-                                                                <td> 2016/09/27</td>
-                                                                <td> 2017/09/27</td>
-                                                                <td> <a href="#" class="btn btn-default btn-sm">
-                                                                        <i class="glyphicon glyphicon-cog"></i>
-                                                                    </a>
-                                                                </td>
-                                                            </tr>
-
-
-                                                            <tr>
-                                                                <td>Front-end</td>
-                                                                <td>Google</td>
-                                                                <td>U$8.00000 </td>
-                                                                <td> 2016/09/27</td>
-                                                                <td> 2017/09/27</td>
-                                                                <td> <a href="#" class="btn btn-default btn-sm">
-                                                                        <i class="glyphicon glyphicon-cog"></i>
-                                                                    </a>
-                                                                </td>
-                                                            </tr>
-
-
-                                                        </tbody>
-                                                    </table>
-
-                                                </div>
-                                            </td>
-                                        </tr>
-
-
-
-                                        <tr data-toggle="collapse" data-target="#demo2" class="accordion-toggle">
-                                            <td><button class="btn btn-default btn-xs"><span
-                                                        class="glyphicon glyphicon-eye-open"></span></button></td>
-                                            <td>Silvio</td>
-                                            <td>Santos</td>
-                                            <td>São Paulo</td>
-                                            <td>SP</td>
-                                            <td> new</td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="6" class="hiddenRow">
-                                                <div id="demo2" class="accordian-body collapse">Demo2</div>
-                                            </td>
-                                        </tr>
-                                        <tr data-toggle="collapse" data-target="#demo3" class="accordion-toggle">
-                                            <td><button class="btn btn-default btn-xs"><span
-                                                        class="glyphicon glyphicon-eye-open"></span></button></td>
-                                            <td>John</td>
-                                            <td>Doe</td>
-                                            <td>Dracena</td>
-                                            <td>SP</td>
-                                            <td> New</td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="6" class="hiddenRow">
-                                                <div id="demo3" class="accordian-body collapse">Demo3 sadasdasdasdasdas
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-
-                        </div>
-
-                    </div>
-                </div>
-
-
+                        <!-- Expanded Rows -->
+                        <tr v-show="expandedRows.includes('steve')">
+                            <td>App Setup - Alpha Project</td>
+                            <td>7h 25m</td>
+                            <td>9h 21m</td>
+                            <td>24h 43m</td>
+                            <td>3h 20m</td>
+                            <td>7h 38m</td>
+                            <td><strong>34h 47m</strong></td>
+                        </tr>
+                        <tr v-show="expandedRows.includes('steve')">
+                            <td>App Setup - Alpha Project 1</td>
+                            <td>7h 05m</td>
+                            <td>8h 21m</td>
+                            <td>7h 43m</td>
+                            <td>3h 20m</td>
+                            <td>7h 38m</td>
+                            <td><strong>34h 47m</strong></td>
+                        </tr>
+                        <tr v-show="expandedRows.includes('steve')">
+                            <td>App Setup - Alpha Project 2</td>
+                            <td>7h 05m</td>
+                            <td>8h 21m</td>
+                            <td>7h 43m</td>
+                            <td>3h 20m</td>
+                            <td>7h 38m</td>
+                            <td><strong>34h 47m</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
@@ -237,10 +123,20 @@
 <script setup>
 import { ref } from "vue";
 import { useToast } from "primevue/usetoast";
-const toast = useToast();
 import PeriodComponent from '@/src/components/custom/PeriodComponent.vue';
 
+const toast = useToast();
 const entriesPerPage = ref('10');
 const pendingApprovals = ref([]);
 const selectedCutoffPeriod = ref([]);
+const expandedRows = ref([]);
+
+function toggleExpand(rowId) {
+    const index = expandedRows.value.indexOf(rowId);
+    if (index > -1) {
+        expandedRows.value.splice(index, 1);
+    } else {
+        expandedRows.value.push(rowId);
+    }
+}
 </script>
