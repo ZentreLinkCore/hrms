@@ -50,6 +50,6 @@
         { name: "Change Shift", icon: "/assets/images/illustrations/emp_change-shift.webp", path: "application-status/change-shift" },
         { name: "Overtime", icon: "/assets/images/illustrations/emp_ot-stat.webp", path: "application-status/overtime" },
         { name: "Official Business Trip", icon: "/assets/images/illustrations/emp_obt.webp", path: "application-status/obtrip" },
-        { name: "Leaves", icon: "mdi mdi-layers-plus", path: "application-status/leaves" }
+        { name: "Leaves", icon: "/assets/images/illustrations/emp_leave.webp", path: "application-status/leaves" }
     ];
 </script>

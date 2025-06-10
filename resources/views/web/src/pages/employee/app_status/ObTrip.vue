@@ -14,7 +14,7 @@
                     <div class="col-lg-auto d-flex align-items-center"><img class="img-fluid" src="/public/assets/images/illustrations/emp_obt.webp" alt="" />
                         <div class="ms-x1">
                             <h4 class="mb-0 text-primary fw-bold">Official <span class="text-info fw-medium">Business Trip Status</span></h4>
-                            <h6 class="mb-1 text-primary">reflects the current state of the request, indicating whether it is pending,
+                            <h6 class="mb-1 text-primary">Reflects the current state of the request, indicating whether it is pending,
                                 <br>approved, or disapproved, thereby facilitating efficient travel planning
                                 <br>and adherence to organizational procedures.</h6>
                         </div>

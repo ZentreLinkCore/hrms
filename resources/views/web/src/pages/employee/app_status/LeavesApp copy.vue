@@ -13,7 +13,7 @@
                         <li class="breadcrumb-item"><a href="#">EMPLOYEE ACCESS</a></li>
                         <li class="breadcrumb-item"><a href="#">Status</a></li>
                         <li class="breadcrumb-item"><a href="#">Application Status</a></li>
-                        <li class="breadcrumb-item active" aria-current="page">Official Business Trip</li>
+                        <li class="breadcrumb-item active" aria-current="page">Leaves Application</li>
                     </ol>
                 </nav>
             </div>
@@ -31,7 +31,7 @@
                 <div class="card">
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-baseline mb-3">
-                            <h6 class="card-title mb-0">Official Business Trip</h6>
+                            <h6 class="card-title mb-0">Leaves Application</h6>
                             <div class="dropdown">
                                 <button class="btn btn-link p-0" type="button" id="dropdownMenuButton3" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                     <i class="icon-lg text-muted pb-3px mdi mdi-dots-horizontal"></i>
@@ -64,7 +64,7 @@
                                     <tr>
                                         <th class="custom-th sticky-column">Date Applied</th>
                                         <th class="custom-th">Application</th>
-                                        <th class="custom-th">Actual Units</th>
+                                        <th class="custom-th">Actual Days</th>
                                         <th class="custom-th">Reason</th>
                                         <th class="custom-th">Type</th>
                                         <th class="custom-th">Approvers</th>
@@ -79,114 +79,114 @@
                                     <tr v-else-if="totalItems == 0">
                                         <td :colspan="columnCount" style="text-align: center">"No Records Found."</td>
                                     </tr>
-                                    <tr v-else v-for="obt in data.data" :key="obt.id">
-                                        <td class="sticky-column">{{ obt.date }}</td>
-                                        <td>{{ obt.stime }} - {{ obt.etime }}</td>
-                                        <td>{{ parseFloat(obt.hrs).toFixed(2) }}</td>
-                                        <td>{{ obt.remarks }}</td>
-                                        <td>{{ obt.obt_type }}</td>
+                                    <tr v-else v-for="lv in data.data" :key="lv.id">
+                                        <td class="sticky-column">{{ lv.date }}</td>
+                                        <td>{{ lv.leavename }}</td>
+                                        <td>{{ parseFloat(lv.days).toFixed(2) }}</td>
+                                        <td>{{ lv.remarks }}</td>
+                                        <td>{{ lv.lv_type }}</td>
                                         <td>
-                                            <div class="approver-container" v-if="obt.approver1_name != null">
+                                            <div class="approver-container" v-if="lv.approver1_name != null">
                                                 <span class="approver-label">Approver 1 : </span>
                                                 <div class="approver-status">
                                                     <span
                                                     class="status-circle"
                                                     :style="{
-                                                        backgroundColor: obt.approver1_stat === 1
+                                                        backgroundColor: lv.approver1_stat === 1
                                                         ? 'green'
-                                                        : obt.approver1_stat === 2
+                                                        : lv.approver1_stat === 2
                                                         ? 'red'
-                                                        : obt.approver1_stat === 3
+                                                        : lv.approver1_stat === 3
                                                         ? '#FBBC06'
                                                         : 'transparent',
                                                     }"
                                                     ></span>
                                                 </div>
-                                                <span class="approver-name">{{ obt.approver1_name }}</span>
+                                                <span class="approver-name">{{ lv.approver1_name }}</span>
                                             </div>
-                                            <div class="approver-container" v-if="obt.approver2_name != null">
+                                            <div class="approver-container" v-if="lv.approver2_name != null">
                                                 <span class="approver-label">Approver 2 : </span>
                                                 <div class="approver-status">
                                                     <span
                                                     class="status-circle"
                                                     :style="{
-                                                        backgroundColor: obt.approver2_stat === 1
+                                                        backgroundColor: lv.approver2_stat === 1
                                                         ? 'green'
-                                                        : obt.approver2_stat === 2
+                                                        : lv.approver2_stat === 2
                                                         ? 'red'
-                                                        : obt.approver2_stat === 3
+                                                        : lv.approver2_stat === 3
                                                         ? '#FBBC06'
                                                         : 'transparent',
                                                     }"
                                                     ></span>
                                                 </div>
-                                                <span class="approver-name">{{ obt.approver2_name }}</span>
+                                                <span class="approver-name">{{ lv.approver2_name }}</span>
                                             </div>
-                                            <div class="approver-container" v-if="obt.approver3_name != null">
+                                            <div class="approver-container" v-if="lv.approver3_name != null">
                                                 <span class="approver-label">Approver 3 : </span>
                                                 <div class="approver-status">
                                                     <span
                                                     class="status-circle"
                                                     :style="{
-                                                        backgroundColor: obt.approver3_stat === 1
+                                                        backgroundColor: lv.approver3_stat === 1
                                                         ? 'green'
-                                                        : obt.approver3_stat === 2
+                                                        : lv.approver3_stat === 2
                                                         ? 'red'
-                                                        : obt.approver3_stat === 3
+                                                        : lv.approver3_stat === 3
                                                         ? '#FBBC06'
                                                         : 'transparent',
                                                     }"
                                                     ></span>
                                                 </div>
-                                                <span class="approver-name">{{ obt.approver3_name }}</span>
+                                                <span class="approver-name">{{ lv.approver3_name }}</span>
                                             </div>
-                                            <div class="approver-container" v-if="obt.approver4_name != null">
+                                            <div class="approver-container" v-if="lv.approver4_name != null">
                                                 <span class="approver-label">Approver 4 : </span>
                                                 <div class="approver-status">
                                                     <span
                                                     class="status-circle"
                                                     :style="{
-                                                        backgroundColor: obt.approver4_stat === 1
+                                                        backgroundColor: lv.approver4_stat === 1
                                                         ? 'green'
-                                                        : obt.approver4_stat === 2
+                                                        : lv.approver4_stat === 2
                                                         ? 'red'
-                                                        : obt.approver4_stat === 3
+                                                        : lv.approver4_stat === 3
                                                         ? '#FBBC06'
                                                         : 'transparent',
                                                     }"
                                                     ></span>
                                                 </div>
-                                                <span class="approver-name">{{ obt.approver4_name }}</span>
+                                                <span class="approver-name">{{ lv.approver4_name }}</span>
                                             </div>
-                                            <div class="approver-container" v-if="obt.approver5_name != null">
+                                            <div class="approver-container" v-if="lv.approver5_name != null">
                                                 <span class="approver-label">Approver 5 : </span>
                                                 <div class="approver-status">
                                                     <span
                                                     class="status-circle"
                                                     :style="{
-                                                        backgroundColor: obt.approver5_stat === 1
+                                                        backgroundColor: lv.approver5_stat === 1
                                                         ? 'green'
-                                                        : obt.approver5_stat === 2
+                                                        : lv.approver5_stat === 2
                                                         ? 'red'
-                                                        : obt.approver5_stat === 3
+                                                        : lv.approver5_stat === 3
                                                         ? '#FBBC06'
                                                         : 'transparent',
                                                     }"
                                                     ></span>
                                                 </div>
-                                                <span class="approver-name">{{ obt.approver5_name }}</span>
+                                                <span class="approver-name">{{ lv.approver5_name }}</span>
                                             </div>
                                         </td>
-                                        <td>{{ obt.date_approve }}</td>
+                                        <td>{{ lv.date_approve }}</td>
                                         <td style="text-align: center;">
                                             <div>
                                                 <span class="status-indicator"
                                                         :class="{
-                                                            'status-approved': obt.statname === 'Approved',
-                                                            'status-disapproved': obt.statname === 'Disapproved',
-                                                            'status-pending': obt.statname.includes('Pending')
+                                                            'status-approved': lv.statname === 'Approved',
+                                                            'status-disapproved': lv.statname === 'Disapproved',
+                                                            'status-pending': lv.statname.includes('Pending')
                                                         }">
-                                                        {{ obt.statname }}
+                                                        {{ lv.statname }}
                                                 </span>
                                             </div>
                                         </td>
@@ -220,6 +220,15 @@
                 <div class="modal-body">
                     <form>
                         <div class="row">
+                            <div class="col-sm-12">
+                                <div class="mb-3">
+                                    <CSelect 
+                                        v-model="filter.lvapps"
+                                        :options="filterOptions.lvapps" 
+                                        :placeholder="'Select Leave Application'" 
+                                    />
+                                </div>
+                            </div>
                             <div class="col-sm-6">
                                 <div class="mb-3">
                                     <CSelect 
@@ -235,9 +244,12 @@
                             <div class="col-sm-6">
                                 <div class="mb-3">
                                     <CSelect 
-                                        v-model="filter.obttype"
-                                        :options="['Convension','Exhibitions','Meeting','Out of Town','Out of Country','Product Expo','Seminar','Training','Others']" 
-                                        :placeholder="'Select OBTrip Type'" 
+                                        v-model="filter.lvtype"
+                                        :options="[
+                                            {value: 1, label: 'Whole Day'}, 
+                                            {value: 2, label: '1st Half'}, 
+                                            {value: 0, label: 'Second Half'}]" 
+                                        :placeholder="'Select Leave Type'" 
                                     />
                                 </div>
                             </div>
@@ -282,7 +294,7 @@
                     {{ employee }}
                 </p><br>
                 <p style="font-weight: 600; font-size: 16px;">
-                    Official Business Trip Status
+                    Leaves Application Status
                 </p>
             </div><br>
             <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
@@ -290,7 +302,7 @@
                     <tr>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 80px;">Date Applied</th>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Application</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Actual Units</th>
+                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Actual Days</th>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Reason</th>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Type</th>
                         <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Approvers</th>
@@ -299,36 +311,36 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="obt in data.data" :key="obt.id">
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ obt.date }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ obt.stime }} - {{ obt.etime }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ parseFloat(obt.hrs).toFixed(2) }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ obt.remarks }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ obt.obt_type }}</td>
+                    <tr v-for="lv in data.data" :key="lv.id">
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ lv.date }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ lv.leavename }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ parseFloat(lv.days).toFixed(2) }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ lv.remarks }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ lv.lv_type }}</td>
                         <td style="padding: 3px; border: 1px solid black;">
-                            <div class="approver-container" v-if="obt.approver1_name != null">
+                            <div class="approver-container" v-if="lv.approver1_name != null">
                                 <span class="approver-label">Approver 1 : </span><br>
-                                <span class="approver-name" style="font-weight: 800;">{{ obt.approver1_name }}</span>
+                                <span class="approver-name" style="font-weight: 800;">{{ lv.approver1_name }}</span>
                             </div>
-                            <div class="approver-container" v-if="obt.approver2_name != null">
+                            <div class="approver-container" v-if="lv.approver2_name != null">
                                 <span class="approver-label">Approver 2 : </span><br>
-                                <span class="approver-name" style="font-weight: 800;">{{ obt.approver2_name }}</span>
+                                <span class="approver-name" style="font-weight: 800;">{{ lv.approver2_name }}</span>
                             </div>
-                            <div class="approver-container" v-if="obt.approver3_name != null">
+                            <div class="approver-container" v-if="lv.approver3_name != null">
                                 <span class="approver-label">Approver 3 : </span><br>
-                                <span class="approver-name" style="font-weight: 800;">{{ obt.approver3_name }}</span>
+                                <span class="approver-name" style="font-weight: 800;">{{ lv.approver3_name }}</span>
                             </div>
-                            <div class="approver-container" v-if="obt.approver4_name != null">
+                            <div class="approver-container" v-if="lv.approver4_name != null">
                                 <span class="approver-label">Approver 4 : </span><br>
-                                <span class="approver-name" style="font-weight: 800;">{{ obt.approver4_name }}</span>
+                                <span class="approver-name" style="font-weight: 800;">{{ lv.approver4_name }}</span>
                             </div>
-                            <div class="approver-container" v-if="obt.approver5_name != null">
+                            <div class="approver-container" v-if="lv.approver5_name != null">
                                 <span class="approver-label">Approver 5 : </span><br>
-                                <span class="approver-name" style="font-weight: 800;">{{ obt.approver5_name }}</span>
+                                <span class="approver-name" style="font-weight: 800;">{{ lv.approver5_name }}</span>
                             </div>
                         </td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ obt.date_approve }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ obt.statname }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ lv.date_approve }}</td>
+                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ lv.statname }}</td>
                     </tr>
                 </tbody>
             </table>
@@ -353,21 +365,28 @@ const columnCount = ref([]);
 const printContent = inject('printContent');
 
 const filter = ref({
+    lvapps : '',
     status : '',
-    obttype : '',
+    lvtype : '',
     datefilefrom : '',
     datefileto : ''
+});
+
+const filterOptions = ref({
+    lvapps : [],
 });
 
 const goBack = () => {
     router.back();
 };
 
-async function getOBTrip(params = {}) {
+async function getLeaves(params = {}) {
     isLoading.value = true;
 
-    await axios.get("api/employee/obtrip", { params }).then((res) => {
-        data.value = res.data.obt;
+    await axios.get("api/employee/leaves", { params }).then((res) => {
+        data.value = res.data.leave;
+        console.log(data.value);
+        filterOptions.value = res.data.filter;
         employee.value = res.data.empname;
         totalItems.value = res.data.list;
         columnCount.value = res.data.column;
@@ -378,7 +397,7 @@ async function getOBTrip(params = {}) {
 }
 
 onMounted(async () => {
-    getOBTrip();
+    getLeaves();
 
     const instance = getCurrentInstance();
     const makeDraggable = instance.appContext.config.globalProperties.$makeDraggable;
@@ -394,9 +413,9 @@ const exportTable = () => {
     const table = document.getElementById("printTable");
 
     if (table) {
-        const workbook = XLSX.utils.table_to_book(table, { sheet: "obt" });
+        const workbook = XLSX.utils.table_to_book(table, { sheet: "lv" });
         
-        XLSX.writeFile(workbook, "obtrip.xlsx");
+        XLSX.writeFile(workbook, "lvrip.xlsx");
     } else {
         console.error("Table element not found!");
     }
@@ -404,31 +423,33 @@ const exportTable = () => {
 
 async function handleSearch() {
     const urlData = {
+        lvapps: filter.value.lvapps,
         status: filter.value.status,
-        obttype: filter.value.obttype,
+        lvtype: filter.value.lvtype,
         datefilefrom: filter.value.datefilefrom,
         datefileto: filter.value.datefileto
     };
-    await getOBTrip(urlData);
+    await getLeaves(urlData);
 }
 
 async function handleReset() {
+    filter.value.lvapps = '';
     filter.value.status = '';
-    filter.value.obttype = '';
+    filter.value.lvtype = '';
     filter.value.datefilefrom = '';
     filter.value.datefileto = '';
-    await getOBTrip();
+    await getLeaves();
 };
 
 async function changePage(page) {
     let filterValue = filter.value;
     const urlData = { page, entries : entriesPerPage.value , ...filterValue };
-    await getOBTrip(urlData);
+    await getLeaves(urlData);
 }
 
 async function updateEntries(entries) {
     let filterValue = filter.value;
     const urlData = { entries , ...filterValue };
-    await getOBTrip(urlData);
+    await getLeaves(urlData);
 }
 </script>
