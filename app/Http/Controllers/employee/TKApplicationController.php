@@ -510,67 +510,17 @@ class TKApplicationController extends Controller
     }
 
     private function calendarEvents($calendarDates) {
-        $shiftSched = AccountJob::where('idacct', Auth::id())
-            ->select('shift.*')
-            ->leftJoin('shift', 'accountjob.wshift', '=', 'shift.id')
-            ->first();
-
-        $defaultSchedule = array_fill_keys(
-            ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], 
-            'Restday'
-        );
-
-        $sched = $shiftSched ? array_merge($defaultSchedule, [
-            'Monday' => [
-                'type' => $shiftSched->shiftmon != 1 ? $shiftSched->type : 'Restday',
-                'id' => $shiftSched->shiftmon,
-            ],
-            'Tuesday' => [
-                'type' => $shiftSched->shifttue != 1 ? $shiftSched->type : 'Restday',
-                'id' => $shiftSched->shifttue,
-            ],
-            'Wednesday' => [
-                'type' => $shiftSched->shiftwed != 1 ? $shiftSched->type : 'Restday',
-                'id' => $shiftSched->shiftwed,
-            ],
-            'Thursday' => [
-                'type' => $shiftSched->shiftthu != 1 ? $shiftSched->type : 'Restday',
-                'id' => $shiftSched->shiftthu,
-            ],
-            'Friday' => [
-                'type' => $shiftSched->shiftfri != 1 ? $shiftSched->type : 'Restday',
-                'id' => $shiftSched->shiftfri,
-            ],
-            'Saturday' => [
-                'type' => $shiftSched->shiftsat != 1 ? $shiftSched->type : 'Restday',
-                'id' => $shiftSched->shiftsat,
-            ],
-            'Sunday' => [
-                'type' => $shiftSched->shiftsun != 1 ? $shiftSched->type : 'Restday',
-                'id' => $shiftSched->shiftsun,
-            ],
-        ]) : $defaultSchedule;
+        
+        $sched = Shift::shiftSchedule(Auth::id());
 
         $startDate = new DateTime($calendarDates['startDate']);
         $endDate = new DateTime($calendarDates['endDate']);
         $endDate->modify('+1 day');
         $dateArray = iterator_to_array(new DatePeriod($startDate, new DateInterval('P1D'), $endDate));
 
-        $holidays = Holiday::whereBetween('holidays.date', [$calendarDates['startDate'], $calendarDates['endDate']])
-            ->leftJoin('holiday_type', 'holidays.idtype', '=', 'holiday_type.id')
-            ->select('holidays.date', 'holiday_type.type', 'holidays.name')
-            ->get()
-            ->mapWithKeys(function ($holiday) {
-                return [
-                    $holiday->date => [
-                        'type' => $holiday->type,
-                        'name' => $holiday->name,
-                        'flag' => 1,
-                    ]
-                ];
-            });
+        $holidays = Holiday::getHolidays($calendarDates);
 
-        $calendar = array_map(function ($date) use ($sched, $holidays, $shiftSched) {
+        $calendar = array_map(function ($date) use ($sched, $holidays) {
             $formattedDate = $date->format('Y-m-d');
             $dayOfWeek = $date->format('l');
             $holidayType = $holidays[$formattedDate]['type'] ?? null;
@@ -688,7 +638,7 @@ class TKApplicationController extends Controller
                 $etime = $checkAAFileApprove['etime']; 
             }
         }else{
-            $checkTimeLogs = Timesheet::checkTimeLogs($request['date'], Auth::id(), 'ot');
+            $checkTimeLogs = Timesheet::checkTimeLogs($request['date']['startDate'], Auth::id(), 'ot');
             if(($shiftIds[0] != 1)){
                 if($account['joblvlid'] < 8 && $calendar[0]['h_flag'] == 1){
                     $stime = $checkTimeLogs['timelogs']['stime'];
@@ -781,7 +731,7 @@ class TKApplicationController extends Controller
     
     public function checkExistingLogs(Request $request){
         $checkAAFileApprove = AppAdjustment::checkApproved($request['date'], Auth::id());
-        $checkTimelogs = Timesheet::checkTimeLogs($request['date'], Auth::id(), $request['type']);
+        $checkTimelogs = Timesheet::checkTimeLogs($request['date']['startDate'], Auth::id(), $request['type']);
         
         if(isset($checkAAFileApprove) && $checkAAFileApprove ){
             if($request['type'] == 'ot'){

@@ -32,8 +32,8 @@ class Timesheet extends Model
         return $today;
     }
     
-    public static function checkTimeLogs($date, $idacct, $type)
-    {   
+    public static function checkTimeLogs($date, $idacct, $type = null)
+    {           
         $timelogs = self::select(
                 'timesheet.idacct',
                 'timesheet.day',
@@ -48,7 +48,7 @@ class Timesheet extends Model
                 'shift.reghrs'
             )
             ->leftJoin('shift', 'timesheet.idshift', '=', 'shift.id')
-            ->where('timesheet.idacct', $idacct)->where('timesheet.date', $date['startDate'])
+            ->where('timesheet.idacct', $idacct)->where('timesheet.date', $date)
             ->first();
         
         if($timelogs){
@@ -77,7 +77,7 @@ class Timesheet extends Model
             }
             
             $logsdata = array(
-                'logs' =>  $logs,
+                'logs' =>  $logs ?? [],
                 'timelogs' => $timelogs
             );
         }
