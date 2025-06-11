@@ -114,17 +114,13 @@
                                 </li>
                             </ul>
                         </div>
-                        <div class="col-md-6">
-                            <p class="fw-bold m-0">Status:</p>
-                            <p class="m-0">
-                                <span :class="{
-                                    'badge-subtle-warning': view.status === 0,
-                                    'badge-subtle-success': view.status === 1,
-                                    'badge-subtle-danger': view.status === 2
-                                }" class="badge fs-10">
-                                    {{ view.status_name || 'N/A' }}
-                                </span>
-                            </p>
+                        <div class="col-md-3">
+                            <p class="fw-bold m-0">Hours Rendered:</p>
+                            <p class="m-0">{{ view.hrs }}</p>
+                        </div>
+                        <div class="col-md-3">
+                            <p class="fw-bold m-0">File:</p>
+                            <p class="m-0">{{ view.file }}</p>
                         </div>
                     </div>
 
@@ -144,13 +140,17 @@
                             <p class="fw-bold m-0">Schedule:</p>
                             <p class="m-0">{{ view.shiftname || 'N/A' }}</p>
                         </div>
-                        <div class="col-md-3">
-                            <p class="fw-bold m-0">Hours Rendered:</p>
-                            <p class="m-0">{{ view.hrs }}</p>
-                        </div>
-                        <div class="col-md-3">
-                            <p class="fw-bold m-0">File:</p>
-                            <p class="m-0">{{ view.file }}</p>
+                        <div class="col-md-6">
+                            <p class="fw-bold m-0">Status:</p>
+                            <p class="m-0">
+                                <span :class="{
+                                    'badge-subtle-warning': view.status === 0,
+                                    'badge-subtle-success': view.status === 1,
+                                    'badge-subtle-danger': view.status === 2
+                                }" class="badge fs-10">
+                                    {{ view.status_name || 'N/A' }}
+                                </span>
+                            </p>
                         </div>
                     </div>
 
@@ -195,7 +195,7 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button class="btn btn-primary me-1 mb-1" type="button" data-bs-dismiss="modal" @click="printContent('printDetails')">
+                    <button class="btn btn-primary me-1 mb-1" type="button" @click="printContent('printDetails')">
                         <span class="fa fa-print" data-fa-transform="shrink-3"></span>
                         <span class="ms-1">Print Details</span>
                     </button>
@@ -276,11 +276,11 @@
                     </tr>
                     <tr>
                         <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Created At :</td>
-                        <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Application Status :</td>
+                        <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Hours Rendered :</td>
                     </tr>
                     <tr>
                         <td style="padding: 5px; text-align: left;">{{ view.created_at ? format(new Date(view.created_at), 'MMMM d, yyyy h:mm a') : 'N/A' }}</td>
-                        <td style="padding: 5px; text-align: left;">{{ view.status_name }}</td>
+                        <td style="padding: 5px; text-align: left;">{{ view.hrs }}</td>
                     </tr>
                     <tr>
                         <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Date Applied :</td>
@@ -292,11 +292,11 @@
                     </tr>
                     <tr>
                         <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Shift :</td>
-                        <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Hours Rendered :</td>
+                        <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Application Status :</td>
                     </tr>
                     <tr>
                         <td style="padding: 5px; text-align: left;">{{ view.shiftname }}</td>
-                        <td style="padding: 5px; text-align: left;">{{ view.hrs }}</td>
+                        <td style="padding: 5px; text-align: left;">{{ view.status_name }}</td>
                     </tr>
                     <tr>
                         <td colspan="2" style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Approvers :</td>

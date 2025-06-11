@@ -200,7 +200,7 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button class="btn btn-primary me-1 mb-1" type="button" data-bs-dismiss="modal" @click="printContent('printDetails')">
+                    <button class="btn btn-primary me-1 mb-1" type="button" @click="printContent('printDetails')">
                         <span class="fa fa-print" data-fa-transform="shrink-3"></span>
                         <span class="ms-1">Print Details</span>
                     </button>
@@ -290,12 +290,20 @@
                         <td style="padding: 5px; text-align: left;">{{ view.date_formatted }}</td>
                     </tr>
                     <tr>
-                        <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Old Shift :</td>
-                        <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">New Shift :</td>
+                        <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Start :</td>
+                        <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">End :</td>
                     </tr>
                     <tr>
-                        <td style="padding: 5px; text-align: left;">{{ view.old_shift }}</td>
-                        <td style="padding: 5px; text-align: left;">{{ view.new_shift }}</td>
+                        <td style="padding: 5px; text-align: left;">{{ view.obtstart }}</td>
+                        <td style="padding: 5px; text-align: left;">{{ view.obtend }}</td>
+                    </tr>
+                    <tr>
+                        <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Activity :</td>
+                        <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Hours Rendered :</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 5px; text-align: left;">{{ view.obt_type }}</td>
+                        <td style="padding: 5px; text-align: left;">{{ view.hrs }}</td>
                     </tr>
                     <tr>
                         <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">&nbsp;</td>
@@ -361,7 +369,7 @@ const goBack = () => {
 const printContent = inject('printContent');
 
 const { proxy } = getCurrentInstance();
-const exportAppOBT = () => proxy.$exportTable("printTable", "Employee Overtime.xlsx", "ot");
+const exportAppOBT = () => proxy.$exportTable("printTable", "Employee OBTip.xlsx", "obt");
 
 async function getOBTStatus(params = {}) {
     isLoading.value = true;

@@ -52,7 +52,7 @@
                         addClass: { button:'text-center' },
                         column:
                         [
-                            'date_formatted', 'obt_logs', 'obt_type', 'remarks',
+                            'date_formatted', 'lvname', 'dy_type', 'remarks',
                             { 
                                 type: 'custom',
                                 custom: function(row) {
@@ -74,8 +74,8 @@
                             }
                         ]
                     }"
-                    :data="appobt"
-                    :highlight="filterOBT.search"
+                    :data="applv"
+                    :highlight="filterLeave.search"
                     :forms="{'sort': true, 'search': true}"
                     @page_changed="(page) => changePage(page)"
                     @search="(filter, type) => filterAppLeave(filter, type)">
@@ -83,11 +83,12 @@
             </div>
         </div>
 
+        <!-- Details Modal -->
         <div class="modal fade" id="modalDetails" tabindex="-1" data-bs-focus="false" aria-hidden="true">
             <div class="modal-dialog fs-10">
                 <div class="modal-content">
                 <div class="modal-header draggable-header">
-                    <h5 class="modal-title">Official Business Trip Details</h5>
+                    <h5 class="modal-title">Leave Details</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
                 </div>
                 <div class="modal-body">
@@ -118,12 +119,23 @@
 
                     <div class="row mt-3">
                         <div class="col-md-6">
+                            <p class="fw-bold m-0">Leave Type:</p>
+                            <p class="m-0">{{ view.lvname }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="fw-bold m-0">Day Type:</p>
+                            <p class="m-0">{{ view.dy_type }}</p>
+                        </div>
+                    </div>
+
+                    <div class="row mt-3">
+                        <div class="col-md-6">
                             <p class="fw-bold m-0">Start:</p>
-                            <p class="m-0">{{ view.obtstart }}</p>
+                            <p class="m-0">{{ view.lvstart }}</p>
                         </div>
                         <div class="col-md-6">
                             <p class="fw-bold m-0">End:</p>
-                            <p class="m-0">{{ view.obtend }}</p>
+                            <p class="m-0">{{ view.lvend }}</p>
                         </div>
                     </div>
 
@@ -133,8 +145,8 @@
                             <p class="m-0">{{ view.obt_type }}</p>
                         </div>
                         <div class="col-md-6">
-                            <p class="fw-bold m-0">Hours Rendered:</p>
-                            <p class="m-0">{{ view.hrs }}</p>
+                            <p class="fw-bold m-0">Day:</p>
+                            <p class="m-0">{{ view.days }}</p>
                         </div>
                     </div>
 
@@ -198,7 +210,7 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button class="btn btn-primary me-1 mb-1" type="button" data-bs-dismiss="modal" @click="printContent('printDetails')">
+                    <button class="btn btn-primary me-1 mb-1" type="button" @click="printContent('printDetails')">
                         <span class="fa fa-print" data-fa-transform="shrink-3"></span>
                         <span class="ms-1">Print Details</span>
                     </button>
@@ -222,7 +234,7 @@
                     {{ companyinfo.address }}
                 </p><br>
                 <p style="font-weight: 600; font-size: 16px;">
-                   Official Business Trip Application Status
+                   Leave Application Status
                 </p>
             </div><br>
             <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
@@ -233,21 +245,21 @@
                     <tr><td>&nbsp;</td></tr>
                     <tr>
                         <th style="text-align: center;border: 1px solid black; padding: 5px; width: 300px;">Date Applied</th>
-                        <th style="text-align: center;border: 1px solid black; padding: 5px; width: 300px;">Time Start/End</th>
-                        <th style="text-align: center;border: 1px solid black; padding: 5px; width: 300px;">Activity</th>
+                        <th style="text-align: center;border: 1px solid black; padding: 5px; width: 300px;">Leave Type</th>
+                        <th style="text-align: center;border: 1px solid black; padding: 5px; width: 300px;">Day Type</th>
                         <th style="text-align: center;border: 1px solid black; padding: 5px; width: 300px;">Reason</th>
                         <th style="text-align: center;border: 1px solid black; padding: 5px; width: 300px;">Status</th>
                         <th style="text-align: center;border: 1px solid black; padding: 5px; width: 300px;">Date Approved</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="obtstat in appobt.data" :key="obtstat.id">
-                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ obtstat.date_formatted }}</td>
-                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ obtstat.obt_logs }}</td>
-                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ obtstat.obt_type }}</td>
-                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ obtstat.remarks }}</td>
-                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ obtstat.status_name }}</td>
-                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ obtstat.date_approve_formatted }}</td>
+                    <tr v-for="lvstat in applv.data" :key="lvstat.id">
+                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ lvstat.date_formatted }}</td>
+                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ lvstat.lvname }}</td>
+                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ lvstat.dy_type }}</td>
+                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ lvstat.remarks }}</td>
+                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ lvstat.status_name }}</td>
+                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ lvstat.date_approve_formatted }}</td>
                     </tr>
                 </tbody>
             </table>
@@ -258,7 +270,7 @@
             <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 10px;">
                 <thead>
                     <tr>
-                        <th colspan="2" style="text-align: center; font-size: 16px;">OFFICIAL BUS. TRIP APPLICATION DETAILS</th>
+                        <th colspan="2" style="text-align: center; font-size: 16px;">LEAVE APPLICATION DETAILS</th>
                     </tr>
                     <tr><td colspan="2" style="height: 30px;">&nbsp;</td></tr>
                     <tr>
@@ -288,12 +300,20 @@
                         <td style="padding: 5px; text-align: left;">{{ view.date_formatted }}</td>
                     </tr>
                     <tr>
-                        <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Old Shift :</td>
-                        <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">New Shift :</td>
+                        <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Leave Type :</td>
+                        <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Day Type :</td>
                     </tr>
                     <tr>
-                        <td style="padding: 5px; text-align: left;">{{ view.old_shift }}</td>
-                        <td style="padding: 5px; text-align: left;">{{ view.new_shift }}</td>
+                        <td style="padding: 5px; text-align: left;">{{ view.lvname }}</td>
+                        <td style="padding: 5px; text-align: left;">{{ view.dy_type }}</td>
+                    </tr>
+                    <tr>
+                        <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">Start :</td>
+                        <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">End :</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 5px; text-align: left;">{{ view.lvstart }}</td>
+                        <td style="padding: 5px; text-align: left;">{{ view.lvend }}</td>
                     </tr>
                     <tr>
                         <td style="text-align: start; font-size: 12px; padding: 5px; width: auto; font-weight: 900;">&nbsp;</td>
@@ -348,7 +368,7 @@ import { format } from 'date-fns';
 const router = useRouter();
 
 const isLoading = ref(false);
-const appobt = ref({data:[]});
+const applv = ref({data:[]});
 const companyinfo = ref({data:[]});
 const accountname = ref({data:[]});
 
@@ -359,13 +379,13 @@ const goBack = () => {
 const printContent = inject('printContent');
 
 const { proxy } = getCurrentInstance();
-const exportAppLeave = () => proxy.$exportTable("printTable", "Employee Overtime.xlsx", "ot");
+const exportAppLeave = () => proxy.$exportTable("printTable", "Employee Leaves.xlsx", "leave");
 
-async function getOBTStatus(params = {}) {
+async function getLeaveStatus(params = {}) {
     isLoading.value = true;
     
-    await axios.get("api/employee/obtrip", { params }).then((res) => {
-        appobt.value = res.data.obtstat;
+    await axios.get("api/employee/leaves", { params }).then((res) => {
+        applv.value = res.data.lvstat;
         companyinfo.value = res.data.company;
         accountname.value = res.data.accountname;
         isLoading.value = false;
@@ -373,17 +393,17 @@ async function getOBTStatus(params = {}) {
 }
 
 const entriesPerPage = ref('10');
-const filterOBT = ref({});
+const filterLeave = ref({});
 
 async function changePage(page) {
-    let filterValue = filterOBT.value;
-    await getOBTStatus({ page, ...filterValue });
+    let filterValue = filterLeave.value;
+    await getLeaveStatus({ page, ...filterValue });
 }
 
 const filterAppLeave = async (filter, type) => {
-    filterOBT.value[type] = filter;
-    let filterValue = filterOBT.value;
-    await getOBTStatus({ ...filterValue });
+    filterLeave.value[type] = filter;
+    let filterValue = filterLeave.value;
+    await getLeaveStatus({ ...filterValue });
 }
 
 const view = ref({});
@@ -395,7 +415,7 @@ const showModal = (type, data) => {
 };
 
 onMounted(async () => {
-    getOBTStatus();
+    getLeaveStatus();
 
     const instance = getCurrentInstance();
     const makeDraggable = instance.appContext.config.globalProperties.$makeDraggable;

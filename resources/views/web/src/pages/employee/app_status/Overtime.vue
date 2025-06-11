@@ -210,7 +210,7 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button class="btn btn-primary me-1 mb-1" type="button" data-bs-dismiss="modal" @click="printContent('printDetails')">
+                    <button class="btn btn-primary me-1 mb-1" type="button" @click="printContent('printDetails')">
                         <span class="fa fa-print" data-fa-transform="shrink-3"></span>
                         <span class="ms-1">Print Details</span>
                     </button>
