@@ -21,36 +21,31 @@ class Shift extends Model
             'Restday'
         );
 
-        $sched = $shiftSched ? array_merge($defaultSchedule, [
-            'Monday' => [
-                'type' => $shiftSched->shiftmon != 1 ? $shiftSched->type : 'Restday',
-                'id' => $shiftSched->shiftmon,
-            ],
-            'Tuesday' => [
-                'type' => $shiftSched->shifttue != 1 ? $shiftSched->type : 'Restday',
-                'id' => $shiftSched->shifttue,
-            ],
-            'Wednesday' => [
-                'type' => $shiftSched->shiftwed != 1 ? $shiftSched->type : 'Restday',
-                'id' => $shiftSched->shiftwed,
-            ],
-            'Thursday' => [
-                'type' => $shiftSched->shiftthu != 1 ? $shiftSched->type : 'Restday',
-                'id' => $shiftSched->shiftthu,
-            ],
-            'Friday' => [
-                'type' => $shiftSched->shiftfri != 1 ? $shiftSched->type : 'Restday',
-                'id' => $shiftSched->shiftfri,
-            ],
-            'Saturday' => [
-                'type' => $shiftSched->shiftsat != 1 ? $shiftSched->type : 'Restday',
-                'id' => $shiftSched->shiftsat,
-            ],
-            'Sunday' => [
-                'type' => $shiftSched->shiftsun != 1 ? $shiftSched->type : 'Restday',
-                'id' => $shiftSched->shiftsun,
-            ],
-        ]) : $defaultSchedule;
+        if (!$shiftSched) {
+            $sched = $defaultSchedule;
+        } else {
+            $days = [
+                'Monday'    => 'shiftmon',
+                'Tuesday'   => 'shifttue',
+                'Wednesday' => 'shiftwed',
+                'Thursday'  => 'shiftthu',
+                'Friday'    => 'shiftfri',
+                'Saturday'  => 'shiftsat',
+                'Sunday'    => 'shiftsun',
+            ];
+
+            $sched = [];
+            foreach ($days as $day => $shiftField) {
+            $isRestday = ($shiftSched->$shiftField == 1);
+            $sched[$day] = [
+                'type'   => $isRestday ? 'Restday' : $shiftSched->type,
+                'id'     => $shiftSched->$shiftField,
+                'reghrs' => $isRestday ? '0.00' : number_format($shiftSched->reghrs, 2),
+                'stime'  => $isRestday ? '00:00:00' : $shiftSched->stime,
+                'ftime'  => $isRestday ? '00:00:00' : $shiftSched->ftime,
+            ];
+            }
+        }
         
         return $sched;
     }
