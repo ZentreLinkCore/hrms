@@ -4,6 +4,10 @@ namespace App\Http\Controllers\hr;
 
 use App\Models\ActivityorEvents;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreActivityEventRequest;
+use App\Models\TransLog;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 
 class ActivityorEventController extends Controller
@@ -17,34 +21,78 @@ class ActivityorEventController extends Controller
         ],200);
     }
 
-    public function update(Request $request, $id)
-    {
-        $event = ActivityorEvents::find($id);
+    public function store(StoreActivityEventRequest $request) {
+        $validated = $request->validated();
 
-        if (!$event) {
+        if ($validated) {
+            DB::transaction(function () use ($validated, $request) {
+                $activityEvent = ActivityorEvents::create([
+                    'title' => $validated['title'],
+                    'description' => $validated['description'],
+                    'start_date' => $validated['start_date'],
+                    'end_date' => $validated['end_date'],
+                    'file' => $request['file'],
+                    'location' => $validated['location'],
+                    'organizer' => $validated['organizer'],
+                    'time_start' => $validated['time_start'],
+                ]);
+
+                if ($activityEvent) {
+                    $userName = optional(Auth::user())->fname . ' ' . optional(Auth::user())->lname ?? 'Unknown User';
+                    $description = "$userName created Activity/Event: " . $activityEvent->title;
+                    TransLog::logAction($description, '-', $activityEvent->toJson(), 'HR Access', $request, 0);
+                }
+            });
             return response()->json([
-                'success' => false,
-                'message' => 'Event not found.'
-            ], 404);
+                'success' => true,
+                'message' => 'Activity/Event created successfully.'
+            ]);
         }
+    }
 
-        $data = $request->validate([
-            'title' => 'sometimes|string|max:255',
-            'description' => 'nullable|string',
-            'start_date' => 'nullable|date',
-            'end_date' => 'nullable|date|after_or_equal:start_date',
-            'file' => 'nullable|string|max:255',
-            'location' => 'nullable|string|max:255',
-            'organizer' => 'nullable|string|max:255',
-            'time_start' => 'nullable|date_format:H:i:s',
-        ]);
+    public function update(StoreActivityEventRequest $request, $id) {
+        $validated = $request->validated();
 
-        $event->update($data);
+        if($validated) {
+            DB::transaction(function() use ($validated, $request, $id){
+                $actevents = ActivityorEvents::findOrFail($id);
+                $oldValues = ActivityorEvents::findOrFail($id);
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Event updated successfully.',
-            'event' => $event
-        ], 200);
+                $actevents->update([
+                    'title' => $validated['title'],
+                    'description' => $validated['description'],
+                    'start_date' => $validated['start_date'],
+                    'end_date' => $validated['end_date'],
+                    'file' => $request['file'],
+                    'location' => $validated['location'],
+                    'organizer' => $validated['organizer'],
+                    'time_start' => $validated['time_start'],
+                ]);
+
+                if($actevents->wasChanged()) {
+                    $changes = [
+                        'Title for the Event "'.$validated['title'].'" Updated.' => [$oldValues->title, $validated['title']],
+                        'Description for the Event "'.$validated['title'].'" Updated.' => [$oldValues->description, $validated['description']],
+                        'Start Date for the Event "'.$validated['title'].'" Updated.' => [$oldValues->start_date, $validated['start_date']],
+                        'End Date for the Event "'.$validated['title'].'" Updated.' => [$oldValues->end_date, $validated['end_date']],
+                        'File for the Event "'.$validated['title'].'" Updated.' => [$oldValues->file, $validated['file']],
+                        'Location for the Event "'.$validated['title'].'" Updated.' => [$oldValues->location, $validated['location']],
+                        'Organizer for the Event "'.$validated['title'].'" Updated.' => [$oldValues->organizer, $validated['organizer']],
+                        'Time Start for the Event "'.$validated['title'].'" Updated.' => [$oldValues->time_start, $validated['time_start']],
+                    ];
+
+                    foreach ($changes as $action => [$oldVal, $newVal]) {
+                        if ((string) $oldVal !== (string) $newVal) {
+                            TransLog::logAction($action, $oldVal, $newVal, 'HR Access', $request, 1);
+                        }
+                    }
+                }
+            });
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Activity updated successfully.'
+            ]);
+        }
     }
 }

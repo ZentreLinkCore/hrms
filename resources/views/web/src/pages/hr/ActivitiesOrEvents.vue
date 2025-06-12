@@ -36,7 +36,7 @@
                         <span class="ms-2">Entries</span>
                     </div>
                     <div class="d-flex align-items-center justify-content-between justify-content-lg-end gap-2">
-                        <TooltipBtn tooltip="Create New Position" label="Add" iconClass="fas fa-plus" @click="showModal('addPosition')"/>
+                        <TooltipBtn tooltip="Create New Position" label="Add" iconClass="fas fa-plus" @click="showModal('addActorEvents')"/>
                     </div>
                 </div>
             </div>
@@ -74,82 +74,86 @@
         </div>
         
         <!-- Add Modal -->
-        <!-- <div class="modal fade" id="addPosition" tabindex="-1" data-bs-focus="false" aria-hidden="true">
+        <div class="modal fade" id="addActorEvents" tabindex="-1" data-bs-focus="false" aria-hidden="true">
             <div class="modal-dialog fs-10 draggable-header">
                 <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Create Position</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="row">
-                        <div class="col-sm-6">
-                            <div class="mb-2">
-                                <label>Position</label>
-                                <input id="position" type="text" class="form-control fs-10" placeholder="Enter Position Name" v-model="add.position" />
-                            </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="mb-2">
-                                <label>Business Units</label>
-                                <c-select
-                                    v-model="add.units"
-                                    :options="options.units" 
-                                    :placeholder="'Select Business Unit'"
-                                    searchable 
-                                />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button class="btn btn-secondary me-1 mb-1" type="button" data-bs-dismiss="modal" @click="handleReset">
-                        <span class="fas fa-cancel me-1" data-fa-transform="shrink-3"></span>Cancel
-                    </button>
-                    <button class="btn btn-success me-1 mb-1" type="button" @click="addPosition">
-                        <span class="fas fa-save me-1" data-fa-transform="shrink-3"></span>Save
-                    </button>
-                </div>
-                </div>
-            </div>
-        </div> -->
-        
-        <!-- Update Modal -->
-        <!-- <div class="modal fade" id="editPosition" tabindex="-1" data-bs-focus="false">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                <div class="modal-header draggable-header">
-                    <h5 class="modal-title" id="editPositionLabel">Update Position</h5>
+                    <h5 class="modal-title">Create Activity/Events</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
                 </div>
                 <div class="modal-body">
                     <div class="row">
                         <div class="col-sm-12">
                             <div class="mb-2">
-                                <label for="position">Position Name</label>
-                                <input id="position" type="text" class="form-control fs-10" v-model="edit.position" />
+                                <label>Title</label>
+                                <input id="title" type="text" class="form-control fs-10" placeholder="Enter Title" v-model="add.title" />
+                            </div>
+                        </div>
+                        <div class="col-sm-12">
+                            <div class="mb-2">
+                                <label>Description</label>
+                                <textarea id="description" type="text" class="form-control fs-10" placeholder="Enter Description" v-model="add.description" />
                             </div>
                         </div>
                         <div class="col-sm-6">
                             <div class="mb-2">
-                                <label for="bunit">Business Unit</label>
-                                <c-select
-                                    v-model="edit.units"
-                                    :options="options.units" 
-                                    :placeholder="'Select Business Unit'" 
-                                    searchable
-                                />
+                                <label>Start Date</label>
+                                <v-date-picker
+                                    v-model:value="add.start_date"
+                                    valueType="format"
+                                    format="YYYY-MM-DD"
+                                    inputClass="inline-bottom"
+                                    :placeholder="'Select Start Date'"
+                                ></v-date-picker>
                             </div>
                         </div>
                         <div class="col-sm-6">
                             <div class="mb-2">
-                                <label for="status">Status</label>
-                                <c-select 
-                                    v-model="edit.status"
-                                    :options="[
-                                        {id: 1, text: 'Active'}, 
-                                        {id: 2, text: 'Inactive'}]" 
-                                    :placeholder="'Select Status'" 
+                                <label>End Date</label>
+                                <v-date-picker
+                                    v-model:value="add.end_date"
+                                    valueType="format"
+                                    format="YYYY-MM-DD"
+                                    inputClass="inline-bottom"
+                                    :placeholder="'Select End Date'"
+                                ></v-date-picker>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="mb-2">
+                                <label>Time Start</label>
+                                <v-date-picker
+                                    v-model:value="add.time_start"
+                                    format="hh:mm a"
+                                    value-type="format"
+                                    type="time"
+                                    inputClass="inline-bottom"
+                                    :placeholder="'Select Start Time'"
+                                ></v-date-picker>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="mb-2">
+                                <label>Organizer</label>
+                                <input id="organizer" type="text" class="form-control fs-10" placeholder="Enter Organizer" v-model="add.organizer" />
+                            </div>
+                        </div>
+                        <div class="col-sm-12">
+                            <div class="mb-2">
+                                <label>Location</label>
+                                <input id="location" type="text" class="form-control fs-10" placeholder="Enter Location" v-model="add.location" />
+                            </div>
+                        </div>
+                        <div class="col-sm-12">
+                            <div class="mb-2">
+                                <label>File</label>
+                                <input
+                                    id="file"
+                                    type="file"
+                                    class="form-control fs-10 dropify"
+                                    placeholder="Enter File"
+                                    @change="handleFileChange"
+                                    ref="fileInput"
                                 />
                             </div>
                         </div>
@@ -159,14 +163,13 @@
                     <button class="btn btn-secondary me-1 mb-1" type="button" data-bs-dismiss="modal" @click="handleReset">
                         <span class="fas fa-cancel me-1" data-fa-transform="shrink-3"></span>Cancel
                     </button>
-                    <button class="btn btn-success me-1 mb-1" type="button" @click="updateUnit">
-                        <span class="fas fa-save me-1" data-fa-transform="shrink-3"></span>Update
+                    <button class="btn btn-success me-1 mb-1" type="button" @click="addActorEvents">
+                        <span class="fas fa-save me-1" data-fa-transform="shrink-3"></span>Save
                     </button>
                 </div>
                 </div>
             </div>
-        </div> -->
-
+        </div>
         <div class="modal fade" id="modalDetails" tabindex="-1" data-bs-focus="false" aria-hidden="true">
             <div class="modal-dialog fs-10">
                 <div class="modal-content">
@@ -202,7 +205,7 @@
                                 <p class="m-0" v-html="view.formatted_time_start || 'N/A'"></p>
                             </div>
                             <div v-else>
-                                <input type="text" class="form-control" v-model="editView.formatted_time_start" />
+                                <input type="text" class="form-control" v-model="editView.time_start" />
                             </div>
                         </div>
                         <div class="col-md-6">
@@ -211,8 +214,18 @@
                                 <p class="m-0">{{ view.start_date ? format(new Date(view.start_date), 'MMMM d, yyyy') : 'N/A' }} to {{ view.end_date ? format(new Date(view.end_date), 'MMMM d, yyyy') : 'N/A' }}</p>
                             </div>
                             <div v-else>
-                                <input type="date" class="form-control mb-1" v-model="editView.start_date" />
-                                <input type="date" class="form-control" v-model="editView.end_date" />
+                                <v-date-picker
+                                    v-model:value="editView.start_date"
+                                    valueType="format"
+                                    format="YYYY-MM-DD"
+                                    inputClass="inline-bottom"
+                                ></v-date-picker>
+                                <v-date-picker
+                                    v-model:value="editView.end_date"
+                                    valueType="format"
+                                    format="YYYY-MM-DD"
+                                    inputClass="inline-bottom"
+                                ></v-date-picker>
                             </div>
                         </div>
                     </div>
@@ -285,11 +298,13 @@
 </template>
 
 <script setup>
-import { onMounted, ref, getCurrentInstance, computed } from "vue";
+import { onMounted, ref, getCurrentInstance, computed, nextTick } from "vue";
 import { useToast } from "primevue/usetoast";
 import TooltipBtn from '@/src/components/custom/TooltipButtonComponent.vue';
 const toast = useToast();
 import { format } from 'date-fns';
+import 'dropify/dist/css/dropify.min.css';
+import Dropify from 'dropify/dist/js/dropify.min.js';
 
 const isLoading = ref(false);
 const data = ref({data:[]});
@@ -322,7 +337,7 @@ async function changePage(page) {
     await getActivityorEvents({ page, entries : entriesPerPage.value, ...filterValue });
 }
 
-const filterActEventsition = async (filter, type) => {
+const filterActorEvents = async (filter, type) => {
     
     filterActEvents.value[type] = filter;
     const params = {};
@@ -331,26 +346,21 @@ const filterActEventsition = async (filter, type) => {
     await getActivityorEvents(params);
 }
 
-const edit = ref({});
-const add = ref({});
 const view = ref({});
 
 const isEditMode = ref(false);
 const editView = ref({});
 
+const fileInput = ref(null);
+
 const showModal = (type, col) => {
-    // if(type === 'updateUnits'){
-    //     edit.value = {
-    //         position: col.position,
-    //         units: col.unitid,
-    //         status: col.status,
-    //         posid: col.posid
-    //     }
-    //     $("#editPosition").modal("show");
-    // }
-    
-    if(type === 'addPosition'){
-        $("#addPosition").modal("show");
+    if(type === 'addActorEvents'){
+        $("#addActorEvents").modal("show");
+        nextTick(() => {
+            if (fileInput.value) {
+                $(fileInput.value).dropify();
+            }
+        });
     }
 
     if (type === 'details') {
@@ -367,7 +377,7 @@ const handleUpdateClick = () => {
 
 const handleCancelEdit = () => {
     isEditMode.value = false;
-    editView.value = { ...view.value }; // reset to original
+    editView.value = { ...view.value };
 };
 
 const handleReset = () => {
@@ -377,24 +387,38 @@ const handleReset = () => {
     };
 };
 
-const addPosition = async () => {
-    await axios.post('api/hr/position', add.value)
-        .then((res) => {
-            if (res.data.success) {
-                $("#addPosition").modal("hide");
-                toast.add({
-                    severity: 'success', 
-                    summary: 'Success', 
-                    detail: 'Position Created Successfully', 
-                    life: 3000
-                });
-                getActivityorEvents();
-            }
-        })
-        .catch((error) => {
-            const errorMsg = error.original.response.data.message;
-            showAlert('warning', 'Warning!', errorMsg);
-        });
+const add = ref({});
+
+const handleFileChange = (event) => {
+    const file = event.target.files[0];
+    add.value.file = file;
+};
+
+const addActorEvents = async () => {
+    const formData = new FormData();
+    for (const key in add.value) {
+        formData.append(key, add.value[key]);
+    }
+
+    await axios.post('api/hr/activityorEvent', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+    })
+    .then((res) => {
+        if (res.data.success) {
+            $("#addActorEvents").modal("hide");
+            toast.add({
+                severity: 'success', 
+                summary: 'Success', 
+                detail: 'Activity/Events Created Successfully', 
+                life: 3000
+            });
+            getActivityorEvents();
+        }
+    })
+    .catch((error) => {
+        const errorMsg = error.original.response.data.message;
+        showAlert('warning', 'Warning!', errorMsg);
+    });
 }
 
 const handleSaveEdit = async () => {
@@ -412,7 +436,8 @@ const handleSaveEdit = async () => {
             getActivityorEvents();
         })
         .catch(error => {
-            showAlert('warning', 'Warning!', error.response?.data?.message || 'Update failed');
+            const errorMsg = error.original.response.data.message;
+            showAlert('warning', 'Warning!', errorMsg || 'Update failed');
         });
 };
 
@@ -443,7 +468,7 @@ onMounted(async () => {
     const instance = getCurrentInstance();
     const makeDraggable = instance.appContext.config.globalProperties.$makeDraggable;
 
-    const modalIds = ['addPosition', 'editPosition', 'modalDetails'];
+    const modalIds = ['addActorEvents', 'modalDetails'];
 
     modalIds.forEach(id => {
         const modal = document.getElementById(id);
