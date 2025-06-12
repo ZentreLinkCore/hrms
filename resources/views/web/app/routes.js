@@ -291,6 +291,11 @@ const router = createRouter({
               path: 'hr/org_data/position',
               name: 'hr_position',
               component: () => import('@/src/pages/hr/org_data/Position.vue'),
+            },
+            {
+              path: 'hr/activity_events',
+              name: 'hr_activity_event',
+              component: () => import('@/src/pages/hr/ActivitiesOrEvents.vue'),
             }
           ],
         },

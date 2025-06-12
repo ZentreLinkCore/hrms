@@ -7,7 +7,6 @@ use App\Http\Controllers\hr\EmployeeController;
 use App\Http\Controllers\hr\EmpMasterlistController;
 use App\Http\Controllers\hr\ExamsTakenController;
 use App\Http\Controllers\hr\MasterFileReportController;
-use App\Http\Controllers\hr\ResignedController;
 use App\Http\Controllers\hr\DailyTemperatureController;
 use App\Http\Controllers\hr\EducAttainController;
 use App\Http\Controllers\hr\EmpHistoryController;
@@ -18,6 +17,7 @@ use App\Http\Controllers\hr\AwardsController;
 use App\Http\Controllers\hr\CompanyProfileController;
 use App\Http\Controllers\hr\BusinessUnitController;
 use App\Http\Controllers\hr\PositionController;
+use App\Http\Controllers\hr\ActivityorEventController;
 use App\Http\Controllers\AccountController;
 
 use App\Http\Controllers\employee\TKApplicationController;
@@ -171,6 +171,11 @@ Route::middleware(['auth:sanctum'])->group(function () {
             'index', 'store', 'update', 'destroy'
         ]);
         Route::post('/uploadPosition', [PositionController::class, 'uploadPosition']); // Uploader
+
+        // Activity or Event
+        Route::apiResource('activityorEvent', ActivityorEventController::class)->only([
+            'index', 'store', 'update', 'destroy'
+        ]);
     });
 
     // Payroll Controllers
