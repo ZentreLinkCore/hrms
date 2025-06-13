@@ -27,8 +27,9 @@ class ActivityorEvents extends Model
     ];
 
     public static function getActorEvents($req = array()) {
-        $sort = $req['sort'] ?? null;
         $search = $req['search'] ?? null;
+        $start_date = $req['start_date'] ?? null;
+        $end_date = $req['end_date'] ?? null;
         $entries = $req['entries'] ?? 10;
 
         $query = self::leftJoin('vw_accounts_details', 'activity_event.created_by', '=', 'vw_accounts_details.id')
@@ -36,8 +37,14 @@ class ActivityorEvents extends Model
                         'activity_event.file', 'activity_event.created_by', 'activity_event.seened_by', 'vw_accounts_details.fullname as prepared_by',
                         'activity_event.location', 'activity_event.organizer', 'activity_event.time_start',
                         DB::raw("DATE_FORMAT(activity_event.time_start, '%l:%i %p') as formatted_time_start"))
-                ->whereYear('activity_event.start_date', '=', Carbon::now()->year)
+                
                 ->orderBy('activity_event.start_date', 'desc');
+
+        if (!$start_date && !$end_date) {
+            $query->whereYear('activity_event.start_date', '=', Carbon::now()->year);
+        }else{
+            $query->whereBetween('activity_event.start_date', [$start_date, $end_date]);
+        }
 
         if($search) {
             $query->where(function ($q) use ($search) {

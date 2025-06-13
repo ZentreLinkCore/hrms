@@ -37,6 +37,7 @@
                     </div>
                     <div class="d-flex align-items-center justify-content-between justify-content-lg-end gap-2">
                         <TooltipBtn tooltip="Create New Position" label="Add" iconClass="fas fa-plus" @click="showModal('addActorEvents')"/>
+                        <TooltipBtn tooltip="Filter" label="Add" iconClass="fas fa-search" @click="showModal('filterActorEvents')"/>
                     </div>
                 </div>
             </div>
@@ -54,12 +55,12 @@
                             </div>
 
                             <div class="flex-grow-2">
-                                <h6 class="fw-bold text-primary mb-1 event-title" @click="showModal('details', ae)">{{ ae.title }}</h6>
+                                <h6 class="fw-bold text-primary mb-1 event-title" @click="showModal('details', ae)">{{ truncateFilename(ae.title) }}</h6>
                                 <p class="text-muted mb-1 small event-organized" v-if="ae.organizer">Organized by {{ ae.organizer }}</p>
                                 <p class="mb-1 small event-organized event-info" v-if="ae.start_date || ae.end_date">
                                     <strong>Duration:</strong> {{ ae.start_date ? format(new Date(ae.start_date), 'MMMM d, yyyy') : 'N/A' }} to {{ ae.end_date ? format(new Date(ae.end_date), 'MMMM d, yyyy') : 'N/A' }}
                                 </p>
-                                <p class="mb-1 small event-organized event-info" v-if="ae.location"><strong>Location:</strong> {{ ae.location }}</p>
+                                <p class="mb-1 small event-organized event-info" v-if="ae.location"><strong>Location:</strong> {{ (ae.location) }}</p>
 
                                 <a
                                     v-if="ae.file"
@@ -70,7 +71,7 @@
                                     :download="ae.file"
                                     title="Download File"
                                     >
-                                    {{ ae.file }}
+                                    {{ truncateFilename(ae.file) }}
                                 </a>
                             </div>
                         </div>
@@ -182,6 +183,8 @@
                 </div>
             </div>
         </div>
+
+        <!-- Modal Details -->
         <div class="modal fade" id="modalDetails" tabindex="-1" data-bs-focus="false" aria-hidden="true">
             <div class="modal-dialog fs-10">
                 <div class="modal-content">
@@ -254,11 +257,8 @@
                         </div>
                         <div class="col-md-6">
                             <p class="fw-bold m-0">Prepared By:</p>
-                            <div v-if="!isEditMode">
+                            <div>
                                 <p class="m-0">{{ view.prepared_by }}</p>
-                            </div>
-                            <div v-else>
-                                <input class="form-control" v-model="editView.prepared_by" />
                             </div>
                         </div>
                     </div>
@@ -274,6 +274,33 @@
                             </div>
                         </div>
                     </div>
+
+                    <div class="row mt-3">
+                        <div class="col-md-12">
+                            <p class="fw-bold m-0">File:</p>
+                            <div v-if="!isEditMode">
+                                <a
+                                    class="badge text-white mt-1 event-info"
+                                    :href="getFilePath(view.file)"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    :download="view.file"
+                                    title="Download File"
+                                    >
+                                    {{ view.file }}
+                                </a>
+                            </div>
+                            <div v-else>
+                                <input
+                                        id="file"
+                                        type="file"
+                                        class="form-control fs-10 dropify"
+                                        @change="handleEditFileChange"
+                                        ref="fileInput"
+                                    />
+                            </div>
+                        </div>
+                    </div>
                 </div>
                     <div class="modal-footer d-flex justify-content-between">
                         <button class="btn btn-secondary me-1 mb-1" type="button" data-bs-dismiss="modal" @click="handleReset">
@@ -286,7 +313,7 @@
                                     <span class="fa fa-edit" data-fa-transform="shrink-3"></span>
                                     <span class="ms-1">Update</span>
                                 </button>
-                                <button class="btn btn-danger mb-1" type="button" data-bs-dismiss="modal" @click="handleReset">
+                                <button class="btn btn-danger mb-1" type="button" data-bs-dismiss="modal" @click="deleteRowType(view.id)">
                                     <span class="fa fa-trash-alt" data-fa-transform="shrink-3"></span>
                                     <span class="ms-1">Delete</span>
                                 </button>
@@ -306,11 +333,62 @@
                 </div>
             </div>
         </div>
+
+        <!-- Search Modal -->
+        <div class="modal fade" id="filterActorEvents" tabindex="-1" data-bs-focus="false" aria-hidden="true">
+            <div class="modal-dialog fs-10 draggable-header">
+                <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Filter Activity/Events</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="mb-2">
+                                <input id="keyword" type="text" class="form-control fs-10" placeholder="Enter Keyword" v-model="filter.search" />
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="mb-2">
+                                <v-date-picker
+                                    v-model:value="filter.start_date"
+                                    valueType="format"
+                                    format="YYYY-MM-DD"
+                                    inputClass="inline-bottom"
+                                    :placeholder="'Select Start Date'"
+                                ></v-date-picker>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="mb-2">
+                                <v-date-picker
+                                    v-model:value="filter.end_date"
+                                    valueType="format"
+                                    format="YYYY-MM-DD"
+                                    inputClass="inline-bottom"
+                                    :placeholder="'Select End Date'"
+                                ></v-date-picker>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary me-1 mb-1" type="button" @click="handleReset">
+                        <span class="fas fa-refresh me-1" data-fa-transform="shrink-3"></span>Reset
+                    </button>
+                    <button class="btn btn-primary me-1 mb-1" type="button" data-bs-dismiss="modal" @click="filterActorEvents">
+                        <span class="fas fa-search me-1" data-fa-transform="shrink-3"></span>Search
+                    </button>
+                </div>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
 <script setup>
-import { onMounted, ref, getCurrentInstance, computed, nextTick } from "vue";
+import { onMounted, ref, getCurrentInstance, computed, watch, nextTick } from "vue";
 import { useToast } from "primevue/usetoast";
 import TooltipBtn from '@/src/components/custom/TooltipButtonComponent.vue';
 const toast = useToast();
@@ -339,24 +417,34 @@ const entriesPerPage = ref('10');
 const filterActEvents = ref({});
 
 async function updateEntries(entries) {
-    let filterValue = filterActEvents.value;
-    const urlData = { entries , ...filterValue };
-    await getActivityorEvents(urlData);
+  await getActivityorEvents({
+    ...filter.value,
+    entries,
+    page: 1,
+  });
 }
 
 async function changePage(page) {
-    let filterValue = filterActEvents.value;
-    await getActivityorEvents({ page, entries : entriesPerPage.value, ...filterValue });
+  await getActivityorEvents({
+    ...filter.value,
+    entries: entriesPerPage.value,
+    page,
+  });
 }
 
-const filterActorEvents = async (filter, type) => {
-    
-    filterActEvents.value[type] = filter;
-    const params = {};
-    params[type] = filterActEvents.value[type];
-    
-    await getActivityorEvents(params);
-}
+const filter = ref({
+  search: '',
+  start_date: '',
+  end_date: ''
+});
+
+const filterActorEvents = async () => {
+  await getActivityorEvents({
+    ...filter.value,
+    entries: entriesPerPage.value,
+    page: 1,
+  });
+};
 
 const view = ref({});
 
@@ -381,7 +469,31 @@ const showModal = (type, col) => {
         editView.value = { ...col };
         isEditMode.value = false;
     }
+
+    if(type === 'filterActorEvents'){
+        $("#filterActorEvents").modal("show");
+    }
 }
+
+watch(isEditMode, async (val) => {
+    if (val) {
+        await nextTick();
+        if (fileInput.value) {
+            if ($(fileInput.value).data('dropify')) {
+                $(fileInput.value).dropify('destroy');
+            }
+            $(fileInput.value).dropify();
+        }
+    }
+});
+
+const editFile = ref(null);
+
+const handleEditFileChange = (event) => {
+    const file = event.target.files[0];
+    editFile.value = file;
+    editView.value.file = file;
+};
 
 const handleUpdateClick = () => {
     isEditMode.value = true;
@@ -402,6 +514,9 @@ const handleReset = () => {
         organizer: '',
         location: ''
     };
+
+    filter.value = { search: '', start_date: '', end_date: '' };
+    getActivityorEvents({ entries: entriesPerPage.value, page: 1 })
 };
 
 const add = ref({});
@@ -434,6 +549,8 @@ const addActorEvents = async () => {
                 detail: 'Activity/Events Created Successfully', 
                 life: 3000
             });
+            handleReset();
+
             getActivityorEvents();
         }
     })
@@ -444,10 +561,19 @@ const addActorEvents = async () => {
 }
 
 const handleSaveEdit = async () => {
-    await axios.put(`api/hr/activityorEvent/${editView.value.id}`, editView.value)
+    const formData = new FormData();
+    for (const key in editView.value) {
+        if (key === 'file' && !editFile.value) continue;
+        formData.append(key, editView.value[key]);
+    }
+    if (editFile.value) {
+        formData.append('file', editFile.value);
+    }
+    await axios.post(`api/hr/activityorEvent/${editView.value.id}?_method=PUT`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+    })
         .then(res => {
             view.value = { ...editView.value };
-            console.log(view.value);
             isEditMode.value = false;
             toast.add({
                 severity: 'success',
@@ -458,15 +584,15 @@ const handleSaveEdit = async () => {
             getActivityorEvents();
         })
         .catch(error => {
-            const errorMsg = error.original.response.data.message;
-            showAlert('warning', 'Warning!', errorMsg || 'Update failed');
+            const errorMsg = error.response?.data?.message ?? 'Update failed';
+            showAlert('warning', 'Warning!', errorMsg);
         });
 };
 
 const deleteRowType = async (id) => {
     Swal.fire({
         title: "Are you sure",
-        text: 'You want to delete this Position?',
+        text: 'You want to delete this Activity/Event?',
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#3085d6',
@@ -475,9 +601,9 @@ const deleteRowType = async (id) => {
         cancelButtonText: 'Cancel',
     }).then((result) => {
         if (result.isConfirmed) {
-            axios.delete(`api/hr/position/${id}`).then((res) => {
+            axios.delete(`api/hr/activityorEvent/${id}`).then((res) => {
                 getActivityorEvents().then(() => {
-                    showAlert('success', 'Deleted!', 'Position Deleted Successfully');
+                    showAlert('success', 'Deleted!', 'Activity/Event Deleted Successfully');
                 })
             });
         }
@@ -494,7 +620,7 @@ onMounted(async () => {
     const instance = getCurrentInstance();
     const makeDraggable = instance.appContext.config.globalProperties.$makeDraggable;
 
-    const modalIds = ['addActorEvents', 'modalDetails'];
+    const modalIds = ['addActorEvents', 'modalDetails', 'filterActorEvents'];
 
     modalIds.forEach(id => {
         const modal = document.getElementById(id);
@@ -528,6 +654,18 @@ function formatMonth(dateStr) {
 function formatDay(dateStr) {
   const date = new Date(dateStr)
   return date.getDate()
+}
+
+function truncateFilename(filename, maxLength = 25) {
+  const dotIndex = filename.lastIndexOf('.');
+  if (dotIndex === -1) return filename;
+
+  const name = filename.substring(0, dotIndex);
+  const ext = filename.substring(dotIndex);
+
+  return name.length > maxLength
+    ? name.substring(0, maxLength) + '...' + ext
+    : filename;
 }
 
 </script>

@@ -55,6 +55,7 @@ class ActivityorEventController extends Controller
                     'location' => $validated['location'],
                     'organizer' => $validated['organizer'],
                     'time_start' => $formattedTimeStart,
+                    'created_by' => Auth::id(),
                 ]);
 
                 $newValue = "Activity/Event: ".$validated['title'].", Duration: ".$validated['start_date']." - ".$validated['end_date']."" ;
@@ -78,17 +79,31 @@ class ActivityorEventController extends Controller
         if($validated) {
             DB::transaction(function() use ($validated, $request, $id){
                 $actevents = ActivityorEvents::findOrFail($id);
-                $oldValues = ActivityorEvents::findOrFail($id);
+                $oldValues = clone $actevents;
+
+                $fileName = $actevents->file;
+                if ($request->hasFile('file')) {
+                    $file = $request->file('file');
+                    $originalFilename = $file->getClientOriginalName();
+                    $path = public_path('assets/documents/activity_events');
+
+                    if (!file_exists($path)) {
+                        mkdir($path, 0777, true);
+                    }
+
+                    $file->move($path, $originalFilename);
+                    $fileName = $originalFilename;
+                }
 
                 $actevents->update([
                     'title' => $validated['title'],
                     'description' => $validated['description'],
                     'start_date' => $validated['start_date'],
                     'end_date' => $validated['end_date'],
-                    'file' => $request['file'],
+                    'file' => $fileName,
                     'location' => $validated['location'],
                     'organizer' => $validated['organizer'],
-                    'request' => $request['time_start'],
+                    'time_start' => $request['time_start'],
                 ]);
 
                 if($actevents->wasChanged()) {
@@ -97,10 +112,10 @@ class ActivityorEventController extends Controller
                         'Description for the Event "'.$validated['title'].'" Updated.' => [$oldValues->description, $validated['description']],
                         'Start Date for the Event "'.$validated['title'].'" Updated.' => [$oldValues->start_date, $validated['start_date']],
                         'End Date for the Event "'.$validated['title'].'" Updated.' => [$oldValues->end_date, $validated['end_date']],
-                        'File for the Event "'.$validated['title'].'" Updated.' => [$oldValues->file, $validated['file']],
+                        'File for the Event "'.$validated['title'].'" Updated.' => [$oldValues->file, $fileName],
                         'Location for the Event "'.$validated['title'].'" Updated.' => [$oldValues->location, $validated['location']],
                         'Organizer for the Event "'.$validated['title'].'" Updated.' => [$oldValues->organizer, $validated['organizer']],
-                        'Time Start for the Event "'.$validated['title'].'" Updated.' => [$oldValues->time_start, $validated['time_start']],
+                        'Time Start for the Event "'.$validated['title'].'" Updated.' => [$oldValues->time_start, $request['time_start']],
                     ];
 
                     foreach ($changes as $action => [$oldVal, $newVal]) {
@@ -116,5 +131,21 @@ class ActivityorEventController extends Controller
                 'message' => 'Activity updated successfully.'
             ]);
         }
+    }
+
+    public function destroy(Request $request, $id) {
+        DB::transaction(function () use ($request, $id) {
+            $activityEvent = ActivityorEvents::findOrFail($id);
+
+            $activityEvent->delete();
+
+            $user = Auth::user();
+            $userName = $user ? $user->fname . ' ' . $user->lname : 'Unknown User';
+
+            $actEventLabel = $activityEvent->title;
+            $description = "$userName deleted position → $actEventLabel";
+            
+            TransLog::logAction($description, '', '', 'HR Access', $request, 2);
+        });
     }
 }
