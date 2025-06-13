@@ -9,6 +9,7 @@ use App\Models\TransLog;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
+use Carbon\Carbon;
 
 class ActivityorEventController extends Controller
 {
@@ -26,21 +27,42 @@ class ActivityorEventController extends Controller
 
         if ($validated) {
             DB::transaction(function () use ($validated, $request) {
+                $formattedTimeStart = null;
+                if (!empty($request['time_start'])) {
+                    $formattedTimeStart = Carbon::parse($request['time_start'])->format('H:i:s');
+                }
+
+                $fileName = null;
+                if ($request->hasFile('file')) {
+                    $file = $request->file('file');
+                    $originalFilename = $file->getClientOriginalName();
+                    $path = public_path('assets/documents/activity_events');
+
+                    if (!file_exists($path)) {
+                        mkdir($path, 0777, true);
+                    }
+
+                    $file->move($path, $originalFilename);
+                    $fileName = $originalFilename;
+                }
+
                 $activityEvent = ActivityorEvents::create([
                     'title' => $validated['title'],
                     'description' => $validated['description'],
                     'start_date' => $validated['start_date'],
                     'end_date' => $validated['end_date'],
-                    'file' => $request['file'],
+                    'file' => $fileName,
                     'location' => $validated['location'],
                     'organizer' => $validated['organizer'],
-                    'time_start' => $validated['time_start'],
+                    'time_start' => $formattedTimeStart,
                 ]);
+
+                $newValue = "Activity/Event: ".$validated['title'].", Duration: ".$validated['start_date']." - ".$validated['end_date']."" ;
 
                 if ($activityEvent) {
                     $userName = optional(Auth::user())->fname . ' ' . optional(Auth::user())->lname ?? 'Unknown User';
                     $description = "$userName created Activity/Event: " . $activityEvent->title;
-                    TransLog::logAction($description, '-', $activityEvent->toJson(), 'HR Access', $request, 0);
+                    TransLog::logAction($description,'-', $newValue, 'HR Access', $request, 0);
                 }
             });
             return response()->json([
@@ -66,7 +88,7 @@ class ActivityorEventController extends Controller
                     'file' => $request['file'],
                     'location' => $validated['location'],
                     'organizer' => $validated['organizer'],
-                    'time_start' => $validated['time_start'],
+                    'request' => $request['time_start'],
                 ]);
 
                 if($actevents->wasChanged()) {

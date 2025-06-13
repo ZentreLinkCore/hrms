@@ -61,7 +61,17 @@
                                 </p>
                                 <p class="mb-1 small event-organized event-info" v-if="ae.location"><strong>Location:</strong> {{ ae.location }}</p>
 
-                                <span v-if="ae.file" class="badge bg-success text-white mt-1">{{ ae.file }}</span>
+                                <a
+                                    v-if="ae.file"
+                                    class="badge bg-success text-white mt-1 event-info"
+                                    :href="getFilePath(ae.file)"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    :download="ae.file"
+                                    title="Download File"
+                                    >
+                                    {{ ae.file }}
+                                </a>
                             </div>
                         </div>
                     </div>
@@ -82,82 +92,84 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="row">
-                        <div class="col-sm-12">
-                            <div class="mb-2">
-                                <label>Title</label>
-                                <input id="title" type="text" class="form-control fs-10" placeholder="Enter Title" v-model="add.title" />
+                    <form @submit.prevent="addActorEvents" enctype="multipart/form-data">
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <div class="mb-2">
+                                    <label>Title</label>
+                                    <input id="title" type="text" class="form-control fs-10" placeholder="Enter Title" v-model="add.title" />
+                                </div>
+                            </div>
+                            <div class="col-sm-12">
+                                <div class="mb-2">
+                                    <label>Description</label>
+                                    <textarea id="description" type="text" class="form-control fs-10" placeholder="Enter Description" v-model="add.description" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-2">
+                                    <label>Start Date</label>
+                                    <v-date-picker
+                                        v-model:value="add.start_date"
+                                        valueType="format"
+                                        format="YYYY-MM-DD"
+                                        inputClass="inline-bottom"
+                                        :placeholder="'Select Start Date'"
+                                    ></v-date-picker>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-2">
+                                    <label>End Date</label>
+                                    <v-date-picker
+                                        v-model:value="add.end_date"
+                                        valueType="format"
+                                        format="YYYY-MM-DD"
+                                        inputClass="inline-bottom"
+                                        :placeholder="'Select End Date'"
+                                    ></v-date-picker>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-2">
+                                    <label>Time Start</label>
+                                    <v-date-picker
+                                        v-model:value="add.time_start"
+                                        format="hh:mm a"
+                                        value-type="format"
+                                        type="time"
+                                        inputClass="inline-bottom"
+                                        :placeholder="'Select Start Time'"
+                                    ></v-date-picker>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-2">
+                                    <label>Organizer</label>
+                                    <input id="organizer" type="text" class="form-control fs-10" placeholder="Enter Organizer" v-model="add.organizer" />
+                                </div>
+                            </div>
+                            <div class="col-sm-12">
+                                <div class="mb-2">
+                                    <label>Location</label>
+                                    <input id="location" type="text" class="form-control fs-10" placeholder="Enter Location" v-model="add.location" />
+                                </div>
+                            </div>
+                            <div class="col-sm-12">
+                                <div class="mb-2">
+                                    <label>File</label>
+                                    <input
+                                        id="file"
+                                        type="file"
+                                        class="form-control fs-10 dropify"
+                                        placeholder="Enter File"
+                                        @change="handleFileChange"
+                                        ref="fileInput"
+                                    />
+                                </div>
                             </div>
                         </div>
-                        <div class="col-sm-12">
-                            <div class="mb-2">
-                                <label>Description</label>
-                                <textarea id="description" type="text" class="form-control fs-10" placeholder="Enter Description" v-model="add.description" />
-                            </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="mb-2">
-                                <label>Start Date</label>
-                                <v-date-picker
-                                    v-model:value="add.start_date"
-                                    valueType="format"
-                                    format="YYYY-MM-DD"
-                                    inputClass="inline-bottom"
-                                    :placeholder="'Select Start Date'"
-                                ></v-date-picker>
-                            </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="mb-2">
-                                <label>End Date</label>
-                                <v-date-picker
-                                    v-model:value="add.end_date"
-                                    valueType="format"
-                                    format="YYYY-MM-DD"
-                                    inputClass="inline-bottom"
-                                    :placeholder="'Select End Date'"
-                                ></v-date-picker>
-                            </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="mb-2">
-                                <label>Time Start</label>
-                                <v-date-picker
-                                    v-model:value="add.time_start"
-                                    format="hh:mm a"
-                                    value-type="format"
-                                    type="time"
-                                    inputClass="inline-bottom"
-                                    :placeholder="'Select Start Time'"
-                                ></v-date-picker>
-                            </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="mb-2">
-                                <label>Organizer</label>
-                                <input id="organizer" type="text" class="form-control fs-10" placeholder="Enter Organizer" v-model="add.organizer" />
-                            </div>
-                        </div>
-                        <div class="col-sm-12">
-                            <div class="mb-2">
-                                <label>Location</label>
-                                <input id="location" type="text" class="form-control fs-10" placeholder="Enter Location" v-model="add.location" />
-                            </div>
-                        </div>
-                        <div class="col-sm-12">
-                            <div class="mb-2">
-                                <label>File</label>
-                                <input
-                                    id="file"
-                                    type="file"
-                                    class="form-control fs-10 dropify"
-                                    placeholder="Enter File"
-                                    @change="handleFileChange"
-                                    ref="fileInput"
-                                />
-                            </div>
-                        </div>
-                    </div>
+                    </form>
                 </div>
                 <div class="modal-footer">
                     <button class="btn btn-secondary me-1 mb-1" type="button" data-bs-dismiss="modal" @click="handleReset">
@@ -382,8 +394,13 @@ const handleCancelEdit = () => {
 
 const handleReset = () => {
     add.value = {
-        position: '',
-        // units: null
+        title: '',
+        description: '',
+        start_date: '',
+        end_date: '',
+        time_start: '',
+        organizer: '',
+        location: ''
     };
 };
 
@@ -396,8 +413,13 @@ const handleFileChange = (event) => {
 
 const addActorEvents = async () => {
     const formData = new FormData();
+    
     for (const key in add.value) {
         formData.append(key, add.value[key]);
+    }
+
+    if (file.value) {
+        formData.append('file', file.value);
     }
 
     await axios.post('api/hr/activityorEvent', formData, {
@@ -461,6 +483,10 @@ const deleteRowType = async (id) => {
         }
     });
 }
+
+const getFilePath = (filename) => {
+  return `/assets/documents/activity_events/${filename}`
+};
 
 onMounted(async () => {
     getActivityorEvents();

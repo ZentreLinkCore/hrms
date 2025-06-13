@@ -28,7 +28,7 @@ class StoreActivityEventRequest extends FormRequest
             'end_date' => 'nullable|date|after_or_equal:start_date',
             'location' => 'nullable|string|max:255',
             'organizer' => 'nullable|string|max:255',
-            'time_start' => 'nullable|date_format:H:i:s',
+            'file' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:2048',
         ];
 
         return $rules;

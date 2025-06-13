@@ -20,7 +20,7 @@ return new class extends Migration
             $table->time('time_start')->nullable();
             $table->string('location', 250)->nullable();
             $table->string('organizer', 150)->nullable();
-            $table->string('file')->nullable();
+            $table->text('file')->nullable();
             $table->integer('created_by')->nullable()->index('idx_activity_event_created_by');
             $table->json('seened_by')->nullable();
             $table->timestamps();
