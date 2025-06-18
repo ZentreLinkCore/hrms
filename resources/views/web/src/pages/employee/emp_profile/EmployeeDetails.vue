@@ -1,111 +1,137 @@
 <style scoped>
-.avatar-md {
-    height: 5rem;
-    width: 5rem;
+.camera-hover-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.4);
+    border-radius: 50%;
+    z-index: 2;
+    transition: background 0.2s;
 }
-
-.img-thumbnail {
-    padding: 0.25rem;
-    background-color: #f1f3f7;
-    border: 1px solid #eff0f2;
-    border-radius: 0.75rem;
-}
-
-.avatar-title {
-    align-items: center;
-    background-color: #3b76e1;
+.camera-icon {
+    font-size: 2rem;
     color: #fff;
-    display: flex;
-    font-weight: 500;
-    height: 100%;
-    justify-content: center;
-    width: 100%;
+    text-shadow: 0 0 6px rgba(0,0,0,0.8);
 }
-
-.active-dot {
-  color: green;
+.fade-enter-active, .fade-leave-active {
+    transition: opacity 0.2s;
 }
-
-.inactive-dot {
-  color: grey;
-}
-
-.resign-dot {
-  color: red;
-}
-
-@media print {
-    body * {
-        visibility: hidden;
-    }
-    #deviceListTable, #deviceListTable * {
-        visibility: visible;
-    }
-    #deviceListTable {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-    }
+.fade-enter-from, .fade-leave-to {
+    opacity: 0;
 }
 </style>
-
 <template>
     <div class="page-content">
-        <nav class="page-breadcrumb">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="#">Pages</a></li>
-                <li class="breadcrumb-item"><a href="#">Employee Profile</a></li>
-                <li class="breadcrumb-item active" aria-current="page">Employee Details</li>
-            </ol>
-        </nav>
+        <div class="mb-3 card">
+            <div class="position-relative min-vh-25 mb-7 card-header">
+                <div class="bg-holder rounded-3 rounded-bottom-0 bg-holder-blue"></div>
+                <div class="avatar avatar-5xl avatar-profile position-relative"
+                    @mouseenter="isHover = true"
+                    @mouseleave="isHover = false"
+                    @click="showProfileModal = true"
+                    style="cursor:pointer">
+                    <img
+                        class="rounded-circle img-thumbnail shadow-sm"
+                        :src="profileImage"
+                        alt="Profile"
+                    >
+                    <transition name="fade">
+                        <div
+                            v-if="isHover"
+                            class="camera-hover-overlay d-flex justify-content-center align-items-center"
+                            style="cursor:pointer"
+                        >
+                            <i class="fa fa-camera camera-icon"></i>
+                        </div>
+                    </transition>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-lg-8">
+                        <h4 class="mb-1">{{ data.fullname }}</h4>
+                        <h5 class="fs-9 fw-normal">{{ data.position }}</h5>
+                        <p class="text-500">{{ data.address }}</p>
+                        <button type="button" class="px-3 btn btn-falcon-primary btn-sm">Update Information</button>
+                        <div class="border-dashed border-bottom my-4 d-lg-none"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Image Modal -->
+        <div v-if="showProfileModal" class="modal fade show d-block" tabindex="-1" style="background:rgba(0,0,0,0.5);" @click.self="showProfileModal = false">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Profile Image Options</h5>
+                        <button type="button" class="btn-close" @click="showProfileModal = false"></button>
+                    </div>
+                    <div class="modal-body text-center">
+                        <img :src="profileImage" class="img-thumbnail mb-3" style="max-width:120px">
+                        <div>
+                            <input type="file" ref="fileInput" accept="image/*" class="d-none" @change="onProfileImageChange" />
+                            <button class="btn btn-primary me-2" @click="triggerFileInput">Update Profile Image</button>
+                            <button class="btn btn-danger" @click="removeProfileImage">Remove Profile Image</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- End Modal -->
     </div>
 </template>
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/boxicons/2.1.0/css/boxicons.min.css" integrity="sha512-pVCM5+SN2+qwj36KonHToF2p1oIvoU3bsqxphdOIWMYmgr4ZqD3t5DjKvvetKhXGc/ZG5REYTT6ltKfExEei/Q==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-
 <script setup>
-import { ref } from "vue";
-import * as XLSX from "xlsx";
-import jsPDF from "jspdf";  // Import jsPDF
-import html2canvas from "html2canvas";  // Import html2canvas to capture HTML
+import { onMounted, ref, computed } from "vue";
+import { format } from 'date-fns';
 
-const entriesPerPage = ref('10');
+const data = ref([]);
+const isLoading = ref(false);
+const selectedFile = ref(null);
+const edit = ref({});
+const showProfileModal = ref(false);
+const isHover = ref(false);
 
-const printTable = () => {
-    window.print();
-};
-
-const exportTable = () => {
-    const table = document.getElementById("deviceListTable");
-
-    if (table) {
-        const workbook = XLSX.utils.table_to_book(table, { sheet: "Calendar" });
-        
-        XLSX.writeFile(workbook, "device_list.xlsx");
-    } else {
-        console.error("Table element not found!");
-    }
-};
-
-const exportToPDF = () => {
-    const table = document.getElementById("deviceListTable");
-
-    // Capture the table as an image using html2canvas
-    html2canvas(table).then(canvas => {
-        const imgData = canvas.toDataURL("image/png");
-
-        const pdf = new jsPDF('p', 'pt', 'a4');
-        const pageWidth = pdf.internal.pageSize.getWidth();
-        const pageHeight = pdf.internal.pageSize.getHeight();
-
-        // Calculate dimensions to fit the image within PDF page
-        const imgWidth = pageWidth;
-        const imgHeight = (canvas.height * pageWidth) / canvas.width;
-
-        pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
-        pdf.save("device_list.pdf");
+async function getEmployeeProfile(params = {}) {
+    isLoading.value = true;
+    await axios.get("api/employee/profileDetails", { params }).then((res) => {
+        data.value = res.data.user;
+        edit.value = res.data.user;
+        isLoading.value = false;
     });
-};
+}
 
+const profileImage = computed(() => 
+  selectedFile.value 
+    ? URL.createObjectURL(selectedFile.value)
+    : edit.value.profile 
+      ? `/assets/images/profile/${edit.value.profile}`
+      : '/assets/images/profile/default.webp'
+);
+
+function triggerFileInput() {
+    fileInput.value.click();
+}
+const fileInput = ref(null);
+
+function onProfileImageChange(event) {
+    const file = event.target.files && event.target.files[0];
+    if (file) {
+        selectedFile.value = file;
+        // TODO: Upload logic here (emit or call API)
+        // After upload, you may want to refresh profile or close modal
+        showProfileModal.value = false;
+    }
+}
+
+function removeProfileImage() {
+    selectedFile.value = null;
+    edit.value.profile = null;
+    // TODO: Call API to remove profile image on backend if needed
+    showProfileModal.value = false;
+}
+
+onMounted(() => {
+    getEmployeeProfile();
+});
 </script>

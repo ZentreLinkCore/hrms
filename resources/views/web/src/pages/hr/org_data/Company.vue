@@ -508,7 +508,6 @@ async function fetchCompany(params = {}) {
         attachment.value = res.data.attachment;
         edit.value = { ...data.value };
         options.value = res.data.filter;
-        console.log(options.value);
         originalData.value = { ...data.value };
         isLoading.value = false;
     })

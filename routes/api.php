@@ -26,6 +26,7 @@ use App\Http\Controllers\employee\ChangeShiftStatusController;
 use App\Http\Controllers\employee\OvertimeStatusController;
 use App\Http\Controllers\employee\OBTripStatusController;
 use App\Http\Controllers\employee\LeaveStatusController;
+use App\Http\Controllers\employee\ProfileController;
 use App\Http\Controllers\hr\ApproverMatrixController;
 use App\Http\Controllers\manager\ApprovalRequestController;
 
@@ -75,6 +76,8 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/cancel_application', [TKApplicationController::class, 'cancel_application']);
 
         Route::post('/getLeavesCredit', [TKApplicationController::class, 'leavesCredit']);
+
+        Route::get('/profileDetails', [ProfileController::class, 'index']);
     });
     
     //Manager Controllers

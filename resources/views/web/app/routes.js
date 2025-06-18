@@ -140,11 +140,6 @@ const router = createRouter({
               name: 'emp_employeedetails',
               component: () => import('@/src/pages/employee/emp_profile/EmployeeDetails.vue'),
             },
-            {
-              path: 'employee/pages/employee-profile/change-request',
-              name: 'emp_change_request',
-              component: () => import('@/src/pages/employee/emp_profile/ChangeRequest.vue'),
-            },
           ],
         },
         {
