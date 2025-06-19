@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\global\GlobalController;
+use Carbon\Carbon;
 
 class ProfileController extends Controller
 {
@@ -14,11 +15,15 @@ class ProfileController extends Controller
         $userId = Auth::id();
 
         $user = DB::table('vw_accounts_details')
-                ->select('fullname', 'pos_id', 'idlvl', 'unit_id', 'emptype_id', 'address', )
+                ->select('empid', 'lname', 'fname', 'mname', 'fullname', 'salutation', 'nickname', 'gender', 'birth_place', 'bdate',
+                    'civil_status', 'dependents', 'profile',
+                    'pos_id', 'idlvl', 'unit_id', 'emptype_id', 'address', )
                 ->where('id', $userId)
                 ->first();
 
         if ($user) {
+            $user->age = Carbon::parse($user->bdate)->age;
+
             $positions = GlobalController::getFilterPosition();
             $values = array_column($positions, 'id');
             $index = array_search($user->pos_id, $values);
