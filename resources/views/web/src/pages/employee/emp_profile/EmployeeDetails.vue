@@ -1,49 +1,10 @@
-<style scoped>
-.camera-hover-overlay {
-    position: absolute;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(0,0,0,0.4);
-    border-radius: 50%;
-    z-index: 2;
-    transition: background 0.2s;
-}
-.camera-icon {
-    font-size: 2rem;
-    color: #fff;
-    text-shadow: 0 0 6px rgba(0,0,0,0.8);
-}
-.fade-enter-active, .fade-leave-active {
-    transition: opacity 0.2s;
-}
-.fade-enter-from, .fade-leave-to {
-    opacity: 0;
-}
-
-.update-info-btn {
-    position: absolute;
-    bottom: 16px;
-    right: 24px;
-    z-index: 3;
-    animation: fadeInBtn 0.5s;
-}
-
-@keyframes fadeInBtn {
-  from { opacity: 0; transform: translateY(18px);}
-  to   { opacity: 1; transform: translateY(0);}
-}
-
-.profile-modal-img {
-    display: block;
-    margin-left: auto;
-    margin-right: auto;
-    border-radius: 50% !important;
-    width: 250px;
-    height: 250px;
-    object-fit: cover;
-}
+<style lang="scss">
+@use '/public/assets/scss/employee/profile.scss';
 </style>
+
 <template>
     <div class="page-content">
+        <Toast />
         <div class="mb-3 card">
             <div class="position-relative min-vh-25 mb-5 card-header">
                 <div class="bg-holder rounded-3 rounded-bottom-0 bg-holder-blue"></div>
@@ -85,8 +46,8 @@
                 </button>
             </div>
         </div>
-        <div class="g-3 mb-3 row">
-            <div class="col-12 col-lg-8">
+        <div class="row g-3 mb-3">
+            <div class="col-xl-9">
                 <div class="form-group">
                     <div class="card overflow-hidden mb-3">
                         <div class="card-header border-bottom">
@@ -101,146 +62,101 @@
                                         <div class="col-12">
                                             <h4 class="fs-8 fw-bold mb-2">Personal Details</h4>
                                             <div class="row">
-                                                <div class="col-3 mb-3">
-                                                    <div class="fw-medium text-muted">
-                                                        <i class="fa fa-address-card me-2"></i>
-                                                        <span>Empid:</span>
-                                                        <div class="text-secondary me-1">{{ data.empid }}</div>
+                                                <div v-for="f in personalFields" :key="f.key" class="col-3 mb-3">
+                                                <div class="fw-medium text-muted">
+                                                    <i :class="f.icon + ' me-2'" v-if="f.icon"></i>
+                                                    <span>{{ f.label }}</span>
+                                                    <div class="text-secondary me-1">
+                                                    <template v-if="f.format">
+                                                        {{ f.format(data[f.key]) }}
+                                                    </template>
+                                                    <template v-else>
+                                                        {{ data[f.key] }}
+                                                    </template>
                                                     </div>
                                                 </div>
-                                                <div class="col-3 mb-3">
-                                                    <div class="fw-medium text-muted">
-                                                        <i class="fa fa-user me-2"></i>
-                                                        <span>Last Name:</span>
-                                                        <div class="text-secondary me-1">{{ data.lname }}</div>
-                                                    </div>
-                                                </div>
-                                                <div class="col-3 mb-3">
-                                                    <div class="fw-medium text-muted">
-                                                        <i class="fa fa-user me-2"></i>
-                                                        <span>First Name:</span>
-                                                        <div class="text-secondary me-1">{{ data.fname }}</div>
-                                                    </div>
-                                                </div>
-                                                <div class="col-3 mb-3">
-                                                    <div class="fw-medium text-muted">
-                                                        <i class="fa fa-user me-2"></i>
-                                                        <span>Middle Name:</span>
-                                                        <div class="text-secondary me-1">{{ data.mname }}</div>
-                                                    </div>
-                                                </div>
-                                                <div class="col-3 mb-3">
-                                                    <div class="fw-medium text-muted">
-                                                        <i class="fa fa-user-circle me-2"></i>
-                                                        <span>Salutation:</span>
-                                                        <div class="text-secondary me-1">{{ data.salutation }}</div>
-                                                    </div>
-                                                </div>
-                                                <div class="col-3 mb-3">
-                                                    <div class="fw-medium text-muted">
-                                                        <i class="fa fa-user-circle me-2"></i>
-                                                        <span>Nickname:</span>
-                                                        <div class="text-secondary me-1">{{ data.nickname }}</div>
-                                                    </div>
-                                                </div>
-                                                <div class="col-3 mb-3">
-                                                    <div class="fw-medium text-muted">
-                                                        <i class="fa fa-venus me-2"></i>
-                                                        <span>Gender:</span>
-                                                        <div class="text-secondary me-1">{{ data.gender }}</div>
-                                                    </div>
-                                                </div>
-                                                <div class="col-3 mb-3">
-                                                    <div class="fw-medium text-muted">
-                                                        <i class="fa fa-map-marker me-2"></i>
-                                                        <span>Birth Place:</span>
-                                                        <div class="text-secondary me-1">{{ data.birth_place }}</div>
-                                                    </div>
-                                                </div>
-                                                <div class="col-3 mb-3">
-                                                    <div class="fw-medium text-muted">
-                                                        <i class="fa fa-birthday-cake me-2"></i>
-                                                        <span>Birthday:</span>
-                                                        <div class="text-secondary me-1">{{ data.bdate }}</div>
-                                                    </div>
-                                                </div>
-                                                <div class="col-3 mb-3">
-                                                    <div class="fw-medium text-muted">
-                                                        <i class="fa fa-user-plus me-2"></i>
-                                                        <span>Age:</span>
-                                                        <div class="text-secondary me-1">{{ data.age }}</div>
-                                                    </div>
-                                                </div>
-                                                <div class="col-3 mb-3">
-                                                    <div class="fw-medium text-muted">
-                                                        <i class="fa fa-life-ring me-2"></i>
-                                                        <span>Marital Status:</span>
-                                                        <div class="text-secondary me-1">{{ data.civil_status }}</div>
-                                                    </div>
-                                                </div>
-                                                <div class="col-3 mb-3">
-                                                    <div class="fw-medium text-muted">
-                                                        <i class="fa fa-users me-2"></i>
-                                                        <span>Dependents:</span>
-                                                        <div class="text-secondary me-1">{{ data.dependents }}</div>
-                                                    </div>
-                                                </div>
-                                                <div class="col-3 mb-3">
-                                                    <div class="fw-medium text-muted">
-                                                        <i class="fa fa-female me-2"></i>
-                                                        <span>Spouse:</span>
-                                                        <div class="text-secondary me-1">{{ data.dependents }}</div>
-                                                    </div>
-                                                </div>
-                                                <div class="col-3 mb-3">
-                                                    <div class="fw-medium text-muted">
-                                                        <i class="fa fa-flag me-2"></i>
-                                                        <span>Nationality:</span>
-                                                        <div class="text-secondary me-1">{{ data.dependents }}</div>
-                                                    </div>
-                                                </div>
-                                                <div class="col-3 mb-3">
-                                                    <div class="fw-medium text-muted">
-                                                        <i class="fa fa-building-o me-2"></i>
-                                                        <span>Religion:</span>
-                                                        <div class="text-secondary me-1">{{ data.dependents }}</div>
-                                                    </div>
-                                                </div>
-                                                <div class="col-3 mb-3">
-                                                    <div class="fw-medium text-muted">
-                                                        <i class="fa fa-plus me-2"></i>
-                                                        <span>Bloodtype:</span>
-                                                        <div class="text-secondary me-1">{{ data.dependents }}</div>
-                                                    </div>
-                                                </div>
-                                                <div class="col-3 mb-3">
-                                                    <div class="fw-medium text-muted">
-                                                        <i class="fa fa-arrows-v me-2"></i>
-                                                        <span>Height:</span>
-                                                        <div class="text-secondary me-1">{{ data.dependents }}</div>
-                                                    </div>
-                                                </div>
-                                                <div class="col-3 mb-3">
-                                                    <div class="fw-medium text-muted">
-                                                        <i class="fa fa-balance-scale me-2"></i>
-                                                        <span>Weight:</span>
-                                                        <div class="text-secondary me-1">{{ data.dependents }}</div>
-                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="col-12">
-                                            <h4 class="fs-8 fw-bold mb-2">Contact Information</h4>
+                                        <h4 class="fs-8 fw-bold mb-2">Contact Information</h4>
+                                        <div class="row">
+                                            <div v-for="f in contactFields" :key="f.key" :class="f.col || 'col-6 mb-3'">
+                                            <div class="fw-medium text-muted">
+                                                <i :class="f.icon + ' me-2'" v-if="f.icon"></i>
+                                                <span>{{ f.label }}</span>
+                                                <div class="text-secondary me-1">{{ data[f.key] }}</div>
+                                            </div>
+                                            </div>
+                                        </div>
+                                        <div class="fs-9 fw-bold mb-2">ID Numbers</div>
+                                            <div class="row">
+                                                <div v-for="f in idFields" :key="f.key" class="col-6 mb-3">
+                                                <div class="fw-medium text-muted">
+                                                    <i :class="f.icon + ' me-2'" v-if="f.icon"></i>
+                                                    <span>{{ f.label }}</span>
+                                                    <span class="text-secondary me-1">{{ data[f.key] }}</span>
+                                                </div>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
-                                    <!-- You can continue with more responsive rows below -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="card overflow-hidden mb-3">
+                        <div class="card-header border-bottom">
+                            <div class="d-flex flex-wrap align-items-center justify-content-between">
+                                <h5 class="mb-0">Background</h5>
+                            </div>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="tab-content">
+                                <div class="tab-pane active">
+                                    <div class="row g-3 mx-0 border-bottom p-3">
+                                        <div class="col-12">
+                                            <h4 class="fs-8 fw-bold mb-2">Educational Background</h4>
+                                            <table-component
+                                                :title="'Educational Background'"
+                                                :type="'table-bordered'"
+                                                :header="{
+                                                    column: ['#', 'Educational<br>Attainment', 'School', 'School Year<br>(From - To)']  
+                                                }"
+                                                :body="
+                                                {
+                                                    addClass: { index:'text-center', custom:'text-center', button:'text-center' },
+                                                    column:
+                                                    ['index', 'lvl', 'school',
+                                                        { 
+                                                            type: 'custom',
+                                                            custom: function(row) {
+                                                                return row.from + '-' + row.to;
+                                                            }
+                                                        }
+                                                    ]
+                                                }"
+                                                :addClass="{ 
+                                                    header : {thead: 'table-bg-200', th: 'border'},
+                                                    body : {td: 'border-start border-end border-bottom'}
+                                                }"
+                                                :data="background.education"
+                                                :forms="{'sort': true, 'search': true}"
+                                                @page_changed="(page) => changePage(page, 'educational_background')"
+                                                @search="(filter, type) => filterDataTable(filter, type, 'educational_background')"
+                                                :isLoading="isLoading.education">
+                                            </table-component>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="col-12 col-lg-4">
+            <div class="col-xl-3 pe-xl-0">
                 <div class="sticky-top sticky-sidebar" style="top: 1rem;">
                     <div class="card overflow-hidden mb-3">
                         <div class="card-header border-bottom">
@@ -255,72 +171,39 @@
                                         <div class="col-12">
                                             <h4 class="fs-8 fw-bold mb-2">Job Information</h4>
                                             <div class="row">
-                                                <div class="col-12 mb-3">
+                                                <div v-for="f in jobFields" :key="f.key" class="col-12 mb-3">
                                                     <div class="fw-medium text-muted">
-                                                        <i class="fa fa-address-card me-2"></i>
-                                                        <span>Employment Status:</span>
-                                                        <div class="text-secondary me-1">{{ data.empid }}</div>
+                                                        <i :class="f.icon + ' me-2'" v-if="f.icon"></i>
+                                                        <span>{{ f.label }}</span>
+                                                        <div class="text-secondary me-1">
+                                                        <template v-if="f.format">
+                                                            {{ f.format(data[f.key]) }}
+                                                        </template>
+                                                        <template v-else>
+                                                            {{ data[f.key] }}
+                                                        </template>
+                                                        </div>
                                                     </div>
                                                 </div>
-                                                <div class="col-12 mb-3">
+                                            </div>
+                                        </div>
+                                        <div class="col-12">
+                                            <h4 class="fs-8 fw-bold mb-2">Company Location</h4>
+                                            <div class="row">
+                                                <div v-for="f in comLocFields" :key="f.key" class="col-12 mb-3">
                                                     <div class="fw-medium text-muted">
-                                                        <i class="fa fa-address-card me-2"></i>
-                                                        <span>Classification:</span>
-                                                        <div class="text-secondary me-1">{{ data.empid }}</div>
+                                                        <i :class="f.icon + ' me-2'" v-if="f.icon"></i>
+                                                        <span>{{ f.label }}</span>
+                                                        <div class="text-secondary me-1">
+                                                            <template v-if="f.format">
+                                                                {{ f.format(getFieldValue(data, f.key)) }}
+                                                            </template>
+                                                            <template v-else>
+                                                                {{ getFieldValue(data, f.key) }}
+                                                            </template>
+                                                        </div>
                                                     </div>
                                                 </div>
-                                                <div class="col-12 mb-3">
-                                                    <div class="fw-medium text-muted">
-                                                        <i class="fa fa-address-card me-2"></i>
-                                                        <span>Position:</span>
-                                                        <div class="text-secondary me-1">{{ data.empid }}</div>
-                                                    </div>
-                                                </div>
-                                                <div class="col-12 mb-3">
-                                                    <div class="fw-medium text-muted">
-                                                        <i class="fa fa-address-card me-2"></i>
-                                                        <span>Job Level:</span>
-                                                        <div class="text-secondary me-1">{{ data.empid }}</div>
-                                                    </div>
-                                                </div>
-                                                <div class="col-12 mb-3">
-                                                    <div class="fw-medium text-muted">
-                                                        <i class="fa fa-address-card me-2"></i>
-                                                        <span>Reporting To:</span>
-                                                        <div class="text-secondary me-1">{{ data.empid }}</div>
-                                                    </div>
-                                                </div>
-                                                <div class="col-12 mb-3">
-                                                    <div class="fw-medium text-muted">
-                                                        <i class="fa fa-address-card me-2"></i>
-                                                        <span>Work Shift:</span>
-                                                        <div class="text-secondary me-1">{{ data.empid }}</div>
-                                                    </div>
-                                                </div>
-                                                <div class="col-12 mb-3">
-                                                    <div class="fw-medium text-muted">
-                                                        <i class="fa fa-address-card me-2"></i>
-                                                        <span>Labor Type:</span>
-                                                        <div class="text-secondary me-1">{{ data.empid }}</div>
-                                                    </div>
-                                                </div>
-                                                <div class="col-12 mb-3">
-                                                    <div class="fw-medium text-muted">
-                                                        <i class="fa fa-address-card me-2"></i>
-                                                        <span>Shift Type:</span>
-                                                        <div class="text-secondary me-1">{{ data.empid }}</div>
-                                                    </div>
-                                                </div>
-                                                <div class="col-12 mb-3">
-                                                    <div class="fw-medium text-muted">
-                                                        <i class="fa fa-address-card me-2"></i>
-                                                        <span>Date Hired:</span>
-                                                        <div class="text-secondary me-1">{{ data.empid }}</div>
-                                                    </div>
-                                                </div>
-                                            </div>  
-                                            <div class="col-12">
-                                                <h4 class="fs-8 fw-bold mb-2">Company Location</h4>
                                             </div>
                                         </div>
                                     </div>
@@ -374,7 +257,10 @@
 
 <script setup>
 import { onMounted, ref, computed, getCurrentInstance } from "vue";
+import { useToast } from "primevue/usetoast";
+import TableComponent from '@/src/components/custom/TableComponent.vue';
 import { format } from 'date-fns';
+const toast = useToast();
 
 const data = ref([]);
 const isLoading = ref(false);
@@ -384,14 +270,117 @@ const showProfileModal = ref(false);
 const isHover = ref(false);
 const fileError = ref("");
 
+const background = ref({});
+
+function getFieldValue(obj, key) {
+    if (!obj || !key) return '';
+    if (key.includes('.')) {
+        return key.split('.').reduce((o, i) => (o && o[i] !== undefined ? o[i] : ''), obj);
+    }
+    return obj[key] !== undefined ? obj[key] : '';
+}
+
 async function getEmployeeProfile(params = {}) {
     isLoading.value = true;
     await axios.get("api/employee/profileDetails", { params }).then((res) => {
         data.value = res.data.user;
+        background.value = res.data.background;
         edit.value = { ...data.value };
-        console.log(edit.value);
         isLoading.value = false;
     });
+}
+
+const personalFields = [
+    { key: 'empid', icon: 'bx bx-id-card', label: 'Empid:' },
+    { key: 'lname', icon: 'bx bx-user', label: 'Last Name:' },
+    { key: 'fname', icon: 'bx bx-user', label: 'First Name:' },
+    { key: 'mname', icon: 'bx bx-user', label: 'Middle Name:' },
+    { key: 'salutation', icon: 'bx bx-user-circle', label: 'Salutation:' },
+    { key: 'nickname', icon: 'bx bx-user-circle', label: 'Nickname:' },
+    { key: 'gender', icon: 'bx bx-male-sign', label: 'Gender:' },
+    { key: 'birth_place', icon: 'bx bx-street-view', label: 'Birth Place:' },
+    { key: 'bdate', icon: 'bx bx-calendar', label: 'Birthday:', format: v => v ? format(new Date(v), 'MMMM d, yyyy') : 'N/A' },
+    { key: 'age', icon: 'bx bx-user-plus', label: 'Age:' },
+    { key: 'civil_status', icon: 'bx bx-check', label: 'Marital Status:' },
+    { key: 'dependents', icon: 'bx bx-group', label: 'Dependents:' },
+    { key: 'spouse', icon: 'bx bx-male', label: 'Spouse:' },
+    { key: 'nationalityname', icon: 'bx bx-flag', label: 'Nationality:' },
+    { key: 'religion', icon: 'bx bx-group', label: 'Religion:' },
+    { key: 'bloodtype', icon: 'bx bx-plus', label: 'Bloodtype:' },
+    { key: 'height_ft', icon: 'bx bx-move-vertical', label: 'Height (ft):' },
+    { key: 'weight', icon: 'mdi mdi-weight', label: 'Weight:' }
+];
+
+const contactFields = [
+    { key: 'address', icon: 'mdi mdi-map-marker-outline', label: 'Current Address:', col: 'col-12 mb-3' },
+    { key: 'email', icon: 'bx bx-envelope', label: 'Email:' },
+    { key: 'contact_number', icon: 'bx bx-phone', label: 'Contact #:' },
+    { key: 'emergency_name', icon: 'mdi mdi-card-account-phone', label: 'Contact Person:' },
+    { key: 'emergency_number', icon: 'mdi mdi-card-account-phone-outline', label: 'Emergency Contact #:' },
+];
+
+const idFields = [
+    { key: 'tin_no', icon: 'mdi mdi-id-card', label: 'TIN #: ' },
+    { key: 'bank_acc_no', icon: 'mdi mdi-card-account-details-outline', label: 'Bank Account: ' },
+    { key: 'sss_no', icon: 'mdi mdi-id-card', label: 'SSS #: ' },
+    { key: 'prc_license', icon: 'mdi mdi-card-account-details-outline', label: 'PRC License: ' },
+    { key: 'hdmf_no', icon: 'mdi mdi-id-card', label: 'PAG-IBIG #: ' },
+    { key: 'driver_licence', icon: 'mdi mdi-card-account-details-outline', label: "Driver's License: " },
+    { key: 'philhealth_no', icon: 'mdi mdi-id-card', label: 'PhilHealth #: ' },
+    { key: 'passport', icon: 'mdi mdi-card-account-details-outline', label: 'Passport #: ' },
+];
+
+const jobFields = [
+    { key: 'employee_type', icon: 'bx bx-info-circle', label: 'Employment Status:' },
+    { key: 'classification', icon: 'bx bx-building', label: 'Classification:' },
+    { key: 'position', icon: 'bx bx-user', label: 'Position:' },
+    { key: 'joblevel', icon: 'bx bx-user', label: 'Job Level:' },
+    { key: 'head', icon: 'bx bx-user-circle', label: 'Reporting To:' },
+    { key: 'wshift', icon: 'bx bx-refresh', label: 'Work Shift:' },
+    { key: 'laborname', icon: 'bx bx-group', label: 'Labor Type:' },
+    { key: 'shifttypename', icon: 'bx bx-group', label: 'Shift Type:' },
+    { key: 'hire_date', icon: 'bx bx-calendar', label: 'Date Hired:', format: v => v ? format(new Date(v), 'MMMM d, yyyy') : 'N/A' }
+];
+
+const comLocFields = [
+    { key: 'site_info.name', icon: 'mdi mdi-office-building', label: 'Company:' },
+    { key: 'site_info.regDesc', icon: 'mdi mdi-map-marker-outline', label: 'Region:' },
+    { key: 'site_info.provDesc', icon: 'mdi mdi-map-marker-outline', label: 'Province:' },
+    { key: 'site_info.citymunDesc', icon: 'mdi mdi-map-marker-outline', label: 'City/Musnisipality:' }
+];
+
+async function changePage(page, type) {
+    const idacct = edit.value.id;
+    await fetchTableData({ page, idacct, type });
+}
+
+async function filterDataTable(filter, filterType, type) {
+    const idacct = edit.value.id;
+    const params = { idacct };
+    params[filterType] = filter;
+    params['type'] = type;
+        
+    await fetchTableData(params);
+}
+
+const fetchTableData = async (params = {}) => {
+    await axios.post("api/hr/employeeDetails/fetchTableData", params).then((res) => {
+        if(params.type === 'allowances'){
+            allowances.value = res.data.dataTable;
+        }
+        
+        if(params.type === 'leaves_entitlement'){
+            leaves.value = res.data.dataTable;
+        }
+        
+        if(params.type === 'educational_background'){            
+            background.value.education = res.data.dataTable;
+        }
+        
+        if(params.type === 'employment_history'){            
+            background.value.experience = res.data.dataTable;
+        }
+    })
 }
 
 const showModal = (type, col) => {
