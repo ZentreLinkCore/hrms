@@ -9,6 +9,9 @@ use App\Models\Allowance;
 use App\Models\AccountLeave;
 use App\Models\SchoolBackground;
 use App\Models\WorkExperience;
+use App\Models\TrainingModel;
+use App\Models\ExamsTakenModel;
+use App\Models\Awards;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -57,15 +60,24 @@ class ProfileController extends Controller
             $user->shifttypename = $this->getTextById(config('const.bank_type'), $user->wshifttype_id);
         }
 
-        $education = new Request(['type' => 'educational_background', 'idacct' => $userId]);
-        $experience = new Request(['type' => 'employment_history', 'idacct' => $userId]);
+        $types = [
+            'education' => 'educational_background',
+            'experience' => 'employment_history',
+            'training' => 'trainings_taken',
+            'exams' => 'exams_taken',
+            'award' => 'awards',
+        ];
 
-        $background['education'] = $this->fetchTableData($education)->original['dataTable'];
-        $background['experience'] = $this->fetchTableData($experience)->original['dataTable'];
-
+        $background = [];
+        foreach ($types as $key => $type) {
+            $req = new Request(['type' => $type, 'idacct' => $userId]);
+            $background[$key] = $this->fetchTableData($req)->original['dataTable'];
+        }
+        
         return response()->json([
             'user' => $user,
             'background' => $background,
+            'leave' =>  AccountLeave::getLeaves($userId, 'leaves_entitlement'),
         ], 200);
         
     }
@@ -73,17 +85,20 @@ class ProfileController extends Controller
     public function fetchTableData(Request $request){
         $dataTable = [];
         switch ($request->type) {
-            case 'allowances':
-                $dataTable = Allowance::getAllowances($request->idacct, config('const.allowance_method'), $request);
-                break;
-            case 'leaves_entitlement':
-                $dataTable = AccountLeave::getLeaves($request->idacct, $request->type, $request);
-                break;
             case 'educational_background':
                 $dataTable = SchoolBackground::education($request);
                 break;
             case 'employment_history':
                 $dataTable = WorkExperience::experience($request);
+                break;
+            case 'trainings_taken':
+                $dataTable = TrainingModel::trainingsTaken($request);
+                break;
+            case 'exams_taken':
+                $dataTable = ExamsTakenModel::exams($request);
+                break;
+            case 'awards':
+                $dataTable = Awards::empAward($request);
                 break;
             default:
                 return response()->json(['error' => 'Invalid request type'], 400);

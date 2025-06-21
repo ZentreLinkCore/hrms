@@ -149,6 +149,110 @@
                                                 :isLoading="isLoading.education">
                                             </table-component>
                                         </div>
+                                        <div class="col-12">
+                                            <h4 class="fs-8 fw-bold mb-2">Employment History</h4>
+                                            <table-component
+                                                :title="'Employment History'"
+                                                :type="'table-bordered'"
+                                                :header="{
+                                                    column: ['#', 'Company', 'Position', 'Year<br>(From - To)']  
+                                                }"
+                                                :body="
+                                                {
+                                                    addClass: { index:'text-center', custom:'text-center', button:'text-center' },
+                                                    column:
+                                                    ['index', 'company', 'position', 'from_to'
+                                                    ]
+                                                }"
+                                                :addClass="{ 
+                                                    header : {thead: 'table-bg-200', th: 'border'},
+                                                    body : {td: 'border-start border-end border-bottom'}
+                                                }"
+                                                :data="background.experience"
+                                                :forms="{'sort': true, 'search': true}"
+                                                @page_changed="(page) => changePage(page, 'employment_history')"
+                                                @search="(filter, type) => filterDataTable(filter, type, 'employment_history')"
+                                                :isLoading="isLoading.experience">
+                                            </table-component>
+                                        </div>
+                                        <div class="col-12">
+                                            <h4 class="fs-8 fw-bold mb-2">Trainings Taken</h4>
+                                            <table-component
+                                                :title="'Trainings Taken'"
+                                                :type="'table-bordered'"
+                                                :header="{
+                                                    column: ['#', 'Date', 'Organization', 'Description', 'Location', 'Facilitator']  
+                                                }"
+                                                :body="
+                                                {
+                                                    addClass: { index:'text-center', custom:'text-center', button:'text-center' },
+                                                    column:
+                                                    ['index', 'date', 'issueorg', 'description', 'location', 'facilitator'
+                                                    ]
+                                                }"
+                                                :addClass="{ 
+                                                    header : {thead: 'table-bg-200', th: 'border'},
+                                                    body : {td: 'border-start border-end border-bottom'}
+                                                }"
+                                                :data="background.training"
+                                                :forms="{'sort': true, 'search': true}"
+                                                @page_changed="(page) => changePage(page, 'trainings_taken')"
+                                                @search="(filter, type) => filterDataTable(filter, type, 'trainings_taken')"
+                                                :isLoading="isLoading.training">
+                                            </table-component>
+                                        </div>
+                                        <div class="col-12">
+                                            <h4 class="fs-8 fw-bold mb-2">Exams Taken</h4>
+                                            <table-component
+                                                :title="'Exams Taken'"
+                                                :type="'table-bordered'"
+                                                :header="{
+                                                    column: ['#', 'Date', 'Organization', 'Description', 'Location', 'Facilitator']  
+                                                }"
+                                                :body="
+                                                {
+                                                    addClass: { index:'text-center', custom:'text-center', button:'text-center' },
+                                                    column:
+                                                    ['index', 'date', 'issueorg', 'description', 'location', 'facilitator'
+                                                    ]
+                                                }"
+                                                :addClass="{ 
+                                                    header : {thead: 'table-bg-200', th: 'border'},
+                                                    body : {td: 'border-start border-end border-bottom'}
+                                                }"
+                                                :data="background.exams"
+                                                :forms="{'sort': true, 'search': true}"
+                                                @page_changed="(page) => changePage(page, 'exams_taken')"
+                                                @search="(filter, type) => filterDataTable(filter, type, 'exams_taken')"
+                                                :isLoading="isLoading.exams">
+                                            </table-component>
+                                        </div>
+                                        <div class="col-12">
+                                            <h4 class="fs-8 fw-bold mb-2">Awards</h4>
+                                            <table-component
+                                                :title="'Awards'"
+                                                :type="'table-bordered'"
+                                                :header="{
+                                                    column: ['#', 'Title', 'Date']  
+                                                }"
+                                                :body="
+                                                {
+                                                    addClass: { index:'text-center', custom:'text-center', button:'text-center' },
+                                                    column:
+                                                    ['index', 'title', 'date'
+                                                    ]
+                                                }"
+                                                :addClass="{ 
+                                                    header : {thead: 'table-bg-200', th: 'border'},
+                                                    body : {td: 'border-start border-end border-bottom'}
+                                                }"
+                                                :data="background.award"
+                                                :forms="{'sort': true, 'search': true}"
+                                                @page_changed="(page) => changePage(page, 'award')"
+                                                @search="(filter, type) => filterDataTable(filter, type, 'award')"
+                                                :isLoading="isLoading.award">
+                                            </table-component>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -200,6 +304,37 @@
                                                             </template>
                                                             <template v-else>
                                                                 {{ getFieldValue(data, f.key) }}
+                                                            </template>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card overflow-hidden mb-3">
+                        <div class="card-header border-bottom">
+                            <div class="d-flex flex-wrap align-items-center justify-content-between">
+                                <h5 class="mb-0">Compensation and Benefits</h5>
+                            </div>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="tab-content">
+                                <div class="tab-pane active">
+                                    <div class="row g-3 mx-0 border-bottom p-3">
+                                        <div class="col-12">
+                                            <h4 class="fs-8 fw-bold mb-2">Leaves Entitlement</h4>
+                                            <div class="row">
+                                                <div v-if="leave.length === 0" class="text-secondary">No leave entitlements assigned.</div>
+                                                <div v-else v-for="lv in leave.data" :key="lv.leavetype" class="col-12 mb-3">
+                                                    <div class="fw-medium text-muted">
+                                                        <span>{{ lv.leavetype }}</span>
+                                                        <div class="text-secondary me-1">
+                                                            <template>
+                                                                {{ lv.entitle }}
                                                             </template>
                                                         </div>
                                                     </div>
@@ -271,6 +406,7 @@ const isHover = ref(false);
 const fileError = ref("");
 
 const background = ref({});
+const leave = ref({});
 
 function getFieldValue(obj, key) {
     if (!obj || !key) return '';
@@ -285,6 +421,8 @@ async function getEmployeeProfile(params = {}) {
     await axios.get("api/employee/profileDetails", { params }).then((res) => {
         data.value = res.data.user;
         background.value = res.data.background;
+        leave.value = res.data.leave;
+        console.log(leave.value);
         edit.value = { ...data.value };
         isLoading.value = false;
     });
@@ -364,21 +502,29 @@ async function filterDataTable(filter, filterType, type) {
 }
 
 const fetchTableData = async (params = {}) => {
-    await axios.post("api/hr/employeeDetails/fetchTableData", params).then((res) => {
-        if(params.type === 'allowances'){
-            allowances.value = res.data.dataTable;
-        }
-        
-        if(params.type === 'leaves_entitlement'){
-            leaves.value = res.data.dataTable;
-        }
-        
+    await axios.post("api/employee/empOtherDetails", params).then((res) => {
         if(params.type === 'educational_background'){            
             background.value.education = res.data.dataTable;
         }
         
         if(params.type === 'employment_history'){            
             background.value.experience = res.data.dataTable;
+        }
+
+        if(params.type === 'trainings_taken'){            
+            background.value.training = res.data.dataTable;
+        }
+
+        if(params.type === 'exams_taken'){            
+            background.value.exams = res.data.dataTable;
+        }
+
+        if(params.type === 'awards'){            
+            background.value.award = res.data.dataTable;
+        }
+
+        if(params.type === 'leaves_entitlement'){
+            leave.value = res.data.dataTable;
         }
     })
 }
