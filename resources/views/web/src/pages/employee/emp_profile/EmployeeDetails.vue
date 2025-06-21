@@ -325,20 +325,70 @@
                             <div class="tab-content">
                                 <div class="tab-pane active">
                                     <div class="row g-3 mx-0 border-bottom p-3">
-                                        <div class="col-12">
-                                            <h4 class="fs-8 fw-bold mb-2">Leaves Entitlement</h4>
-                                            <div class="row">
-                                                <div v-if="leave.length === 0" class="text-secondary">No leave entitlements assigned.</div>
-                                                <div v-else v-for="lv in leave.data" :key="lv.leavetype" class="col-12 mb-3">
-                                                    <div class="fw-medium text-muted">
-                                                        <span>{{ lv.leavetype }}</span>
-                                                        <div class="text-secondary me-1">
-                                                            <template>
-                                                                {{ lv.entitle }}
-                                                            </template>
+                                    <div class="form-group mb-2">
+                                        <h6>Leaves Entitlement</h6>
+
+                                        <div v-if="leave.length === 0" class="text-secondary">
+                                            No leave entitlements assigned.
+                                        </div>
+                                        <div v-else class="accordion border rounded overflow-hidden" id="accordionLeaveEntitlement">
+                                            <div
+                                                class="card shadow-none rounded-bottom-0 border-bottom"
+                                                v-for="(lv, index) in leave.data"
+                                                :key="lv.leavetype"
+                                            >
+                                                <div class="accordion-item border-0">
+                                                <!-- Header -->
+                                                <div class="card-header p-0" :id="`LeaveEntitlementHeading${index}`">
+                                                    <button
+                                                    class="accordion-button btn btn-link text-decoration-none d-block w-100 py-2 px-3 collapsed border-0 text-start rounded-0 shadow-none border-bottom"
+                                                    data-bs-toggle="collapse"
+                                                    :data-bs-target="`#collapseEntitlement${index}`"
+                                                    aria-expanded="false"
+                                                    :aria-controls="`collapseEntitlement${index}`"
+                                                    >
+                                                    <span class="fas fa-caret-right accordion-icon me-3" data-fa-transform="shrink-2"></span>
+                                                    <span class="fw-medium font-sans-serif text-900">{{ lv.leavetype }}</span>
+                                                    </button>
+                                                </div>
+
+                                                <!-- Collapsible Body -->
+                                                <div
+                                                    :id="`collapseEntitlement${index}`"
+                                                    class="accordion-collapse collapse"
+                                                    :aria-labelledby="`LeaveEntitlementHeading${index}`"
+                                                    data-bs-parent="#accordionLeaveEntitlement"
+                                                >
+                                                    <div class="accordion-body p-0">
+                                                    <div class="card-body pt-2">
+                                                        <div class="leave_item d-flex justify-content-between align-items-center py-2">
+                                                        <span>Entitlements</span>
+                                                        <span class="badge bg-secondary fw-bolder">{{ lv.entitle }}</span>
+                                                        </div>
+                                                        <div class="leave_item d-flex justify-content-between align-items-center py-2">
+                                                        <span>Used</span>
+                                                        <span class="badge bg-warning fw-bolder">{{ lv.used }}</span>
+                                                        </div>
+                                                        <div class="leave_item d-flex justify-content-between align-items-center py-2">
+                                                        <span>Balance</span>
+                                                        <span
+                                                            class="badge fw-bolder"
+                                                            :class="lv.balance > 0 ? 'bg-success' : 'bg-danger'"
+                                                        >
+                                                            {{ lv.balance }}
+                                                        </span>
                                                         </div>
                                                     </div>
+                                                    </div>
                                                 </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                            <div class="text-end mt-3">
+                                                <button type="button" class="btn btn-falcon-default btn-sm">
+                                                    <span class="fas fa-eye" data-fa-transform="shrink-3"></span>
+                                                    <span class="ms-1">View Compensation and Other Benefits</span>
+                                                </button>
                                             </div>
                                         </div>
                                     </div>
@@ -391,7 +441,7 @@
 </template>
 
 <script setup>
-import { onMounted, ref, computed, getCurrentInstance } from "vue";
+import { onMounted, ref, computed, getCurrentInstance, reactive } from "vue";
 import { useToast } from "primevue/usetoast";
 import TableComponent from '@/src/components/custom/TableComponent.vue';
 import { format } from 'date-fns';
@@ -542,6 +592,20 @@ const profileImage = computed(() =>
       ? `/assets/images/profile/${edit.value.profile}`
       : '/assets/images/profile/default.webp'
 );
+
+const expandedLeaveTypes = reactive(new Set())
+
+function toggle(leavetype) {
+  if (expandedLeaveTypes.has(leavetype)) {
+    expandedLeaveTypes.delete(leavetype)
+  } else {
+    expandedLeaveTypes.add(leavetype)
+  }
+}
+
+function isExpanded(leavetype) {
+  return expandedLeaveTypes.has(leavetype)
+}
 
 const uploadProfileImage = async () => {
   if (!selectedFile.value) return;
