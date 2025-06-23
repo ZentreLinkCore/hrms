@@ -11,7 +11,7 @@
                 <div class="avatar avatar-5xl avatar-profile position-relative"
                     @mouseenter="isHover = true"
                     @mouseleave="isHover = false"
-                     @click="showModal('profileImageModal')"
+                    @click="showModal('profileImageModal')"
                     style="cursor:pointer">
                     <img
                         class="rounded-circle img-thumbnail shadow-sm"
@@ -63,7 +63,12 @@
                                             <h4 class="fs-8 fw-bold mb-2">Personal Details</h4>
                                             <div class="row">
                                                 <div v-for="f in personalFields" :key="f.key" class="col-3 mb-3">
-                                                <div class="fw-medium text-muted">
+                                                <div
+                                                    class="fw-medium text-muted"
+                                                    :class="{'clickable': f.key === 'dependents'}"
+                                                    @click="f.key === 'dependents' && showModal('dependentsModal')"
+                                                    style="user-select: none"
+                                                >
                                                     <i :class="f.icon + ' me-2'" v-if="f.icon"></i>
                                                     <span>{{ f.label }}</span>
                                                     <div class="text-secondary me-1">
@@ -327,7 +332,6 @@
                                     <div class="row g-3 mx-0 border-bottom p-3">
                                     <div class="form-group mb-2">
                                         <h6>Leaves Entitlement</h6>
-
                                         <div v-if="leave.length === 0" class="text-secondary">
                                             No leave entitlements assigned.
                                         </div>
@@ -496,7 +500,7 @@
                         <div class="col-md-12 mb-3">
                             <p class="fw-bold m-0">Benefits:</p>
                             <div class="d-flex flex-wrap gap-2">
-                            <div v-for="(allw, index) in allowance.data" :key="allw.idtype" class="border rounded p-3" style="min-width: 220px;">
+                            <div v-for="allw in allowance.data" :key="allw.idtype" class="border rounded p-3" style="min-width: 220px;">
                                 <div class="fw-bold">{{ allw.type }}</div>
                                 <div class="mt-1 text-muted medium">
                                 <div><strong>Method:</strong> {{ allw.method }}</div>
@@ -555,9 +559,35 @@
                                             <label for="mstatus">Marital Status</label>
                                             <input id="mstatus" type="text" class="form-control fs-10" v-model="changereq.mstatus" />
                                         </div>
-                                        <div class="col-sm-12 mb-2">
-                                            <label for="dependent">Dependent</label>
-                                            <input id="dependent" type="text" class="form-control fs-10" v-model="changereq.dependent" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-12">
+                                <div class="border rounded p-3 mb-2">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <h5 class="fw-bold mb-0">Dependents</h5>
+                                        <button class="btn btn-sm btn-outline-primary" @click="addDependent" title="Add Child">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </div>
+                                    <div v-for="(child, index) in changereq.children" :key="index" class="row align-items-end mb-2">
+                                        <div class="col-sm-4">
+                                            <label>Child's Name</label>
+                                            <input type="text" class="form-control fs-10" v-model="child.name" />
+                                        </div>
+                                        <div class="col-sm-4">
+                                            <label>Child's Birth Date</label>
+                                            <input type="date" class="form-control fs-10" v-model="child.birthdate" @change="updateAge(child)" />
+                                        </div>
+                                        <div class="col-sm-3">
+                                            <label>Child's Age</label>
+                                            <input type="number" class="form-control fs-10" v-model="child.age" readonly />
+                                        </div>
+                                        <div class="col-sm-1 text-end">
+                                            <button class="btn btn-sm btn-danger" @click="removeDependent(index)" title="Remove">
+                                            <i class="fas fa-trash-alt"></i>
+                                            </button>
                                         </div>
                                     </div>
                                 </div>
@@ -614,7 +644,7 @@
                                     <div class="border rounded p-3 mb-2">
                                         <h5 class="fw-bold mb-3">Attachment</h5>
                                         <div class="row">
-                                            <div class="col-sm-12 mb-2">
+                                            <div class="col-sm-6 mb-2">
                                                 <label for="street">File</label>
                                                 <input
                                                     id="file"
@@ -624,6 +654,10 @@
                                                     @change="handleFileChange"
                                                     ref="fileInput"
                                                 />
+                                            </div>
+                                            <div class="col-sm-6 mb-2">
+                                                <label for="remarks">Remarks</label>
+                                                <input id="remarks" type="text" class="form-control fs-10" v-model="changereq.remarks" />
                                             </div>
                                         </div>
                                     </div>
@@ -635,10 +669,51 @@
                         <button class="btn btn-secondary me-1 mb-1" type="button" data-bs-dismiss="modal" @click="handleReset">
                             <span class="fas fa-cancel me-1" data-fa-transform="shrink-3"></span>Cancel
                         </button>
-                        <button class="btn btn-primary me-1 mb-1" type="button">
+                        <button class="btn btn-primary me-1 mb-1" type="button" @click="applyChangeRequest">
                             <span class="fas fa-edit me-1" data-fa-transform="shrink-3"></span>Apply
                         </button>
                     </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dependents Modal -->
+        <div class="modal fade" id="dependentsModal" tabindex="-1" data-bs-focus="false" aria-hidden="true">
+            <div class="modal-dialog fs-10">
+                <div class="modal-content">
+                <div class="modal-header draggable-header">
+                    <h5 class="modal-title">Dependents</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row mt-3">
+                        <div class="col-md-12 mb-3">
+                            <div class="d-flex flex-wrap gap-2">
+                                <div
+                                    v-for="dep in dependents"
+                                    :key="dep.name"
+                                    class="border rounded p-3"
+                                    style="min-width: 220px;"
+                                >
+                                    <div class="fw-bold">{{ dep.name }}</div>
+                                    <div class="mt-1 text-muted medium">
+                                    <div><strong>Birthdate:</strong> {{ dep.birthdate ? format(new Date(dep.birthdate), 'MMMM d, yyyy') : 'N/A' }}</div>
+                                    <div><strong>Age:</strong> {{ dep.age }}</div>
+                                    </div>
+                                </div>
+                                <div v-if="!dependents || dependents.length === 0" class="text-secondary">
+                                    No dependents found.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-danger me-1 mb-1" type="button" data-bs-dismiss="modal">
+                        <span class="fa fa-cancel" data-fa-transform="shrink-3"></span>
+                        <span class="ms-1">Close</span>
+                    </button>
+                </div>
                 </div>
             </div>
         </div>
@@ -656,7 +731,9 @@ const data = ref([]);
 const isLoading = ref(false);
 const selectedFile = ref(null);
 const edit = ref({});
-const changereq = ref({});
+const changereq = reactive({
+  children: []
+});
 const showProfileModal = ref(false);
 const isHover = ref(false);
 const fileError = ref("");
@@ -664,6 +741,7 @@ const fileError = ref("");
 const background = ref({});
 const leave = ref({});
 const allowance = ref({});
+const dependents = ref({});
 
 function getFieldValue(obj, key) {
     if (!obj || !key) return '';
@@ -685,6 +763,9 @@ async function getEmployeeProfile(params = {}) {
         background.value = res.data.background;
         leave.value = res.data.leave;
         allowance.value = res.data.allowance;
+        dependents.value = res.data.dependents;
+        console.log(dependents.value);
+        console.log(allowance.value);
         edit.value = { ...data.value };
         isLoading.value = false;
     });
@@ -798,6 +879,10 @@ const showModal = (type, col) => {
     if (type === 'changeReqModal') {
         $("#changeReqModal").modal("show");
     }
+
+    if (type === 'dependentsModal') {
+        $("#dependentsModal").modal("show");
+    }
 }
 
 const profileImage = computed(() => 
@@ -876,8 +961,93 @@ const editFile = ref(null);
 const editView = ref({});
 
 const handleFileChange = (event) => {
-    const file = event.target.files[0];
-    add.value.file = file;
+    changereq.file = event.target.files[0];
+};
+
+function addDependent() {
+    changereq.children.push({
+        name: '',
+        birthdate: '',
+        age: ''
+    })
+}
+
+function removeDependent(index) {
+    changereq.children.splice(index, 1)
+}
+
+function updateAge(child) {
+    if (child.birthdate) {
+        const birth = new Date(child.birthdate)
+        const today = new Date()
+        let age = today.getFullYear() - birth.getFullYear()
+        const m = today.getMonth() - birth.getMonth()
+        if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) {
+        age--
+        }
+        child.age = age
+    }
+}
+
+const buildChangePayload = () => {
+    const changes = [];
+
+    const fields = [
+        "fname", "lname", "mname", "suffix", "nickname", "mstatus",
+        "street", "area", "city", "province", "code",
+        "contact_number", "emer_cont_name", "emer_cont_num"
+    ];
+
+    fields.forEach(field => {
+        if (changereq[field] && changereq[field] !== data.value[field]) {
+        changes.push({
+            field: field,
+            change_request: changereq[field]
+        });
+        }
+    });
+
+    if (changereq.children && changereq.children.length > 0) {
+        changes.push({
+            field: 'dependents',
+            change_request: JSON.stringify(changereq.children)
+        });
+    }
+
+    return changes;
+};
+
+const applyChangeRequest = async () => {
+    const changes = buildChangePayload();
+
+    const formData = new FormData();
+    formData.append('changes', JSON.stringify(changes));
+    formData.append('remarks', changereq.remarks || '');
+    if (changereq.file) {
+        formData.append('file', changereq.file);
+    }
+
+    formData.append('date_approve', new Date().toISOString().slice(0, 10));
+
+    await axios.post('api/employee/profileDetails', formData, {
+        headers: {"Content-Type": "multipart/form-data"}
+    })
+    .then((res) => {
+        if (res.data.success) {
+            $("#changeReqModal").modal("hide");
+            toast.add({
+                severity: 'success', 
+                summary: 'Success', 
+                detail: 'Change Request Submitted Successfully', 
+                life: 3000
+            });
+            getEmployeeProfile();
+        }
+    })
+    .catch((error) => {
+        const errorMsg = error.response?.data?.message || "Error submitting change request";
+        showAlert('warning', 'Warning!', errorMsg);
+    });
 };
 
 onMounted(() => {
@@ -893,4 +1063,21 @@ onMounted(() => {
         if (modal) makeDraggable(modal);
     });
 });
+
+const showAlert = (icon, title, text) => {
+    Swal.fire({
+        icon,
+        title,
+        text,
+        width: '250px',
+        timer: 3000,
+        didOpen: () => Object.assign(Swal.getPopup().style, {
+            position: 'fixed',
+            top: '175px',
+            borderRadius: '8px',
+            fontSize: '12px',
+            zIndex: '9999'
+        })
+    });
+};
 </script>

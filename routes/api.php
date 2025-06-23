@@ -77,8 +77,10 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
         Route::post('/getLeavesCredit', [TKApplicationController::class, 'leavesCredit']);
 
-        Route::get('/profileDetails', [ProfileController::class, 'index']);
         Route::post('/empOtherDetails', [ProfileController::class, 'fetchTableData']);
+        Route::apiResource('profileDetails', ProfileController::class)->only([
+            'index', 'store'
+        ]);
     });
     
     //Manager Controllers

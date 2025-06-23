@@ -12,9 +12,13 @@ use App\Models\WorkExperience;
 use App\Models\TrainingModel;
 use App\Models\ExamsTakenModel;
 use App\Models\Awards;
+use App\Models\AccountDependent;
+use App\Models\ChangeRequest;
+use App\Http\Requests\StoreChangeRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Arr;
 use App\Http\Controllers\global\GlobalController;
 use Carbon\Carbon;
 
@@ -82,9 +86,96 @@ class ProfileController extends Controller
             'user' => $user,
             'background' => $background,
             'leave' =>  AccountLeave::getLeaves($userId, 'leaves_entitlement'),
-            'allowance' => Allowance::getAllowances($userId,$allowance_method)
+            'allowance' => Allowance::getAllowances($userId,$allowance_method),
+            'dependents' => AccountDependent::getDependents($userId),
         ], 200);
         
+    }
+
+    public function store(StoreChangeRequest $request){
+        $validated = $request->all();
+        $changes = json_decode($request->input('changes'), true);
+
+        DB::transaction(function () use ($validated, $changes) {
+            $latest = ChangeRequest::orderBy('id', 'desc')->first();
+            $nextNumber = 1;
+            if ($latest && preg_match('/CR(\d+)/', $latest->docnumber, $matches)) {
+                $nextNumber = intval($matches[1]) + 1;
+            }
+            $docnumber = 'CR' . str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
+
+            $userId = Auth::id();
+
+            $user = DB::table('vw_accounts_details')
+                ->where('id', $userId)
+                ->first();
+
+            $old_data = [];
+            $new_data = [];
+            $index = 1;
+            foreach ($changes as $change) {
+                $field = $change['field'];
+                $newValue = $change['change_request'];
+
+                // Special handling for 'dependents' (children)
+                if ($field === 'dependents') {
+                    // $newValue is a JSON string of dependents array
+                    $decodedNewDependents = json_decode($newValue, true);
+                    // Get old dependents from $user if available, or set as empty array
+                    $decodedOldDependents = isset($user->dependents) ? json_decode($user->dependents, true) : [];
+
+                    $old_data[] = [
+                        'index' => $index,
+                        'field' => $field,
+                        'change_request' => $decodedOldDependents, // array of old dependents
+                    ];
+                    $new_data[] = [
+                        'index' => $index,
+                        'field' => $field,
+                        'change_request' => $decodedNewDependents, // array of new dependents
+                    ];
+                } else {
+                    // Default handling for all other fields
+                    $oldValue = $user->$field ?? null;
+                    $old_data[] = [
+                        'index' => $index,
+                        'field' => $field,
+                        'change_request' => $oldValue
+                    ];
+                    $new_data[] = [
+                        'index' => $index,
+                        'field' => $field,
+                        'change_request' => $newValue
+                    ];
+                }
+                $index++;
+            }
+
+            $approverIds = DB::table('vw_accounts_details')
+            ->where('access_type_id', 4)
+            ->pluck('id')
+            ->values()
+            ->toArray();
+            
+            $approversString = implode(',', $approverIds);
+
+            ChangeRequest::create([
+                'docnumber'    => $docnumber,
+                'created_by'   => $userId,
+                'old_data'     => json_encode($old_data),
+                'new_data'     => json_encode($new_data),
+                'approvers'    => $approversString,
+                'status'       => 0,
+                'date_approve' => $validated['date_approve'],
+                'remarks'      => $validated['remarks'] ?? '',
+                'file'         => $validated['file'] ?? null,
+            ]);
+        });
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Change request created successfully.'
+        ]);
     }
 
     public function fetchTableData(Request $request){
