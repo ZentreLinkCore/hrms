@@ -40,7 +40,7 @@
                 </div>
             </div>
             <div class="update-info-btn">
-                <button type="button" class="btn btn-falcon-default btn-sm">
+                <button type="button" class="btn btn-falcon-default btn-sm" @click="showModal('changeReqModal')">
                     <span class="fas fa-pencil" data-fa-transform="shrink-3"></span>
                     <span class="ms-1">Apply Change Request</span>
                 </button>
@@ -362,15 +362,19 @@
                                                     <div class="accordion-body p-0">
                                                     <div class="card-body pt-2">
                                                         <div class="leave_item d-flex justify-content-between align-items-center py-2">
-                                                        <span>Entitlements</span>
-                                                        <span class="badge bg-secondary fw-bolder">{{ lv.entitle }}</span>
+                                                            <span>Entitlements</span>
+                                                            <span class="badge bg-secondary fw-bolder">{{ lv.entitle }}</span>
                                                         </div>
                                                         <div class="leave_item d-flex justify-content-between align-items-center py-2">
-                                                        <span>Used</span>
-                                                        <span class="badge bg-warning fw-bolder">{{ lv.used }}</span>
+                                                            <span>Used</span>
+                                                            <span class="badge bg-warning fw-bolder">{{ lv.used }}</span>
                                                         </div>
                                                         <div class="leave_item d-flex justify-content-between align-items-center py-2">
-                                                        <span>Balance</span>
+                                                            <span>Pending</span>
+                                                            <span class="badge bg-primary fw-bolder">{{ lv.pending }}</span>
+                                                        </div>
+                                                        <div class="leave_item d-flex justify-content-between align-items-center py-2">
+                                                            <span>Balance</span>
                                                         <span
                                                             class="badge fw-bolder"
                                                             :class="lv.balance > 0 ? 'bg-success' : 'bg-danger'"
@@ -385,7 +389,7 @@
                                             </div>
                                         </div>
                                             <div class="text-end mt-3">
-                                                <button type="button" class="btn btn-falcon-default btn-sm">
+                                                <button type="button" class="btn btn-falcon-default btn-sm" @click="showModal('modalDetails')">
                                                     <span class="fas fa-eye" data-fa-transform="shrink-3"></span>
                                                     <span class="ms-1">View Compensation and Other Benefits</span>
                                                 </button>
@@ -437,6 +441,207 @@
                 </div>
             </div>
         </div>
+
+        <!-- Modal for View Compensation and Other Benefits -->
+        <div class="modal fade" id="modalDetails" tabindex="-1" data-bs-focus="false" aria-hidden="true">
+            <div class="modal-dialog fs-10">
+                <div class="modal-content">
+                <div class="modal-header draggable-header">
+                    <h5 class="modal-title">Compensation and Other Benefits</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                </div>
+                <div class="modal-body">
+                    <h5>Compensation</h5>
+
+                    <div class="row mt-3">
+                        <div class="col-md-6 mb-3">
+                            <p class="fw-bold m-0">Salary:</p>
+                            <ul class="list-unstyled m-0">
+                                <li class="d-flex align-items-center">
+                                    <span>₱{{ formatToDecimal(data.salary) }}</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <p class="fw-bold m-0">Bank Account #:</p>
+                            <ul class="list-unstyled m-0">
+                                <li class="d-flex align-items-center">
+                                    <span>{{ data.bank_acc_no }}</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="row mt-3">
+                        <div class="col-md-6 mb-3">
+                            <p class="fw-bold m-0">Paygroup:</p>
+                            <ul class="list-unstyled m-0">
+                                <li class="d-flex align-items-center">
+                                    <span>{{ data.paygroupname }}</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <p class="fw-bold m-0">Days in a Month:</p>
+                            <ul class="list-unstyled m-0">
+                                <li class="d-flex align-items-center">
+                                    <span>{{ data.daysmonth }}</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <h5>Other Benefits</h5>
+                    <div class="row mt-3">
+                        <div class="col-md-12 mb-3">
+                            <p class="fw-bold m-0">Benefits:</p>
+                            <div class="d-flex flex-wrap gap-2">
+                            <div v-for="(allw, index) in allowance.data" :key="allw.idtype" class="border rounded p-3" style="min-width: 220px;">
+                                <div class="fw-bold">{{ allw.type }}</div>
+                                <div class="mt-1 text-muted medium">
+                                <div><strong>Method:</strong> {{ allw.method }}</div>
+                                <div><strong>Amount:</strong> ₱{{ formatToDecimal(allw.amount) }}</div>
+                                </div>
+                            </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-danger me-1 mb-1" type="button" data-bs-dismiss="modal">
+                        <span class="fa fa-cancel" data-fa-transform="shrink-3"></span>
+                        <span class="ms-1">Close</span>
+                    </button>
+                </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Change Request Modal -->
+        <div class="modal fade" id="changeReqModal" tabindex="-1" data-bs-focus="false">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header draggable-header">
+                        <h5 class="modal-title" id="changeReqModalLabel">Change Request</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <div class="border rounded p-3 mb-2">
+                                    <h5 class="fw-bold mb-3">Personal Details</h5>
+                                    <div class="row">
+                                        <div class="col-sm-4 mb-2">
+                                            <label for="fname">First Name</label>
+                                            <input id="fname" type="text" class="form-control fs-10" v-model="changereq.fname" />
+                                        </div>
+                                        <div class="col-sm-4 mb-2">
+                                            <label for="lname">Last Name</label>
+                                            <input id="lname" type="text" class="form-control fs-10" v-model="changereq.lname" />
+                                        </div>
+                                        <div class="col-sm-4 mb-2">
+                                            <label for="mname">Middle Name</label>
+                                            <input id="mname" type="text" class="form-control fs-10" v-model="changereq.mname" />
+                                        </div>
+                                        <div class="col-sm-4 mb-2">
+                                            <label for="suffix">Suffix</label>
+                                            <input id="suffix" type="text" class="form-control fs-10" v-model="changereq.suffix" />
+                                        </div>
+                                        <div class="col-sm-4 mb-2">
+                                            <label for="nickname">Nickname</label>
+                                            <input id="nickname" type="text" class="form-control fs-10" v-model="changereq.nickname" />
+                                        </div>
+                                        <div class="col-sm-4 mb-2">
+                                            <label for="mstatus">Marital Status</label>
+                                            <input id="mstatus" type="text" class="form-control fs-10" v-model="changereq.mstatus" />
+                                        </div>
+                                        <div class="col-sm-12 mb-2">
+                                            <label for="dependent">Dependent</label>
+                                            <input id="dependent" type="text" class="form-control fs-10" v-model="changereq.dependent" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-12">
+                                <div class="border rounded p-3 mb-2">
+                                    <h5 class="fw-bold mb-3">Address</h5>
+                                    <div class="row">
+                                        <div class="col-sm-12 mb-2">
+                                            <label for="street">Street</label>
+                                            <input id="street" type="text" class="form-control fs-10" v-model="changereq.street" />
+                                        </div>
+                                        <div class="col-sm-8 mb-2">
+                                            <label for="area">Area</label>
+                                            <input id="area" type="text" class="form-control fs-10" v-model="changereq.area" />
+                                        </div>
+                                        <div class="col-sm-4 mb-2">
+                                            <label for="city">City</label>
+                                            <input id="city" type="text" class="form-control fs-10" v-model="changereq.city" />
+                                        </div>
+                                        <div class="col-sm-9 mb-2">
+                                            <label for="province">Province</label>
+                                            <input id="province" type="text" class="form-control fs-10" v-model="changereq.province" />
+                                        </div>
+                                        <div class="col-sm-3 mb-2">
+                                            <label for="code">Code</label>
+                                            <input id="code" type="text" class="form-control fs-10" v-model="changereq.code" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-12">
+                                <div class="border rounded p-3">
+                                    <h5 class="fw-bold mb-3">Contact</h5>
+                                    <div class="row">
+                                        <div class="col-sm-3 mb-2">
+                                            <label for="contact_number">Contact Number</label>
+                                            <input id="contact_number" type="text" class="form-control fs-10" v-model="changereq.contact_number" />
+                                        </div>
+                                        <div class="col-sm-5 mb-2">
+                                            <label for="emer_cont_name">Emergency Contact Name</label>
+                                            <input id="emer_cont_name" type="text" class="form-control fs-10" v-model="changereq.emer_cont_name" />
+                                        </div>
+                                        <div class="col-sm-4 mb-2">
+                                            <label for="emer_cont_num">Emergency Contact Number</label>
+                                            <input id="emer_cont_num" type="text" class="form-control fs-10" v-model="changereq.emer_cont_num" />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-12">
+                                    <div class="border rounded p-3 mb-2">
+                                        <h5 class="fw-bold mb-3">Attachment</h5>
+                                        <div class="row">
+                                            <div class="col-sm-12 mb-2">
+                                                <label for="street">File</label>
+                                                <input
+                                                    id="file"
+                                                    type="file"
+                                                    class="form-control fs-10"
+                                                    placeholder="Enter File"
+                                                    @change="handleFileChange"
+                                                    ref="fileInput"
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary me-1 mb-1" type="button" data-bs-dismiss="modal" @click="handleReset">
+                            <span class="fas fa-cancel me-1" data-fa-transform="shrink-3"></span>Cancel
+                        </button>
+                        <button class="btn btn-primary me-1 mb-1" type="button">
+                            <span class="fas fa-edit me-1" data-fa-transform="shrink-3"></span>Apply
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
@@ -451,12 +656,14 @@ const data = ref([]);
 const isLoading = ref(false);
 const selectedFile = ref(null);
 const edit = ref({});
+const changereq = ref({});
 const showProfileModal = ref(false);
 const isHover = ref(false);
 const fileError = ref("");
 
 const background = ref({});
 const leave = ref({});
+const allowance = ref({});
 
 function getFieldValue(obj, key) {
     if (!obj || !key) return '';
@@ -466,13 +673,18 @@ function getFieldValue(obj, key) {
     return obj[key] !== undefined ? obj[key] : '';
 }
 
+function formatToDecimal(value, decimals = 2) {
+  const number = Number(value)
+  return isNaN(number) ? '0.00' : number.toFixed(decimals)
+}
+
 async function getEmployeeProfile(params = {}) {
     isLoading.value = true;
     await axios.get("api/employee/profileDetails", { params }).then((res) => {
         data.value = res.data.user;
         background.value = res.data.background;
         leave.value = res.data.leave;
-        console.log(leave.value);
+        allowance.value = res.data.allowance;
         edit.value = { ...data.value };
         isLoading.value = false;
     });
@@ -509,13 +721,12 @@ const contactFields = [
 
 const idFields = [
     { key: 'tin_no', icon: 'mdi mdi-id-card', label: 'TIN #: ' },
-    { key: 'bank_acc_no', icon: 'mdi mdi-card-account-details-outline', label: 'Bank Account: ' },
+    { key: 'passport', icon: 'mdi mdi-card-account-details-outline', label: 'Passport #: ' },
     { key: 'sss_no', icon: 'mdi mdi-id-card', label: 'SSS #: ' },
     { key: 'prc_license', icon: 'mdi mdi-card-account-details-outline', label: 'PRC License: ' },
     { key: 'hdmf_no', icon: 'mdi mdi-id-card', label: 'PAG-IBIG #: ' },
     { key: 'driver_licence', icon: 'mdi mdi-card-account-details-outline', label: "Driver's License: " },
     { key: 'philhealth_no', icon: 'mdi mdi-id-card', label: 'PhilHealth #: ' },
-    { key: 'passport', icon: 'mdi mdi-card-account-details-outline', label: 'Passport #: ' },
 ];
 
 const jobFields = [
@@ -572,16 +783,20 @@ const fetchTableData = async (params = {}) => {
         if(params.type === 'awards'){            
             background.value.award = res.data.dataTable;
         }
-
-        if(params.type === 'leaves_entitlement'){
-            leave.value = res.data.dataTable;
-        }
     })
 }
 
 const showModal = (type, col) => {
     if(type === 'profileImageModal'){
         $("#profileImageModal").modal("show");
+    }
+
+    if (type === 'modalDetails') {
+        $("#modalDetails").modal("show");
+    }
+
+    if (type === 'changeReqModal') {
+        $("#changeReqModal").modal("show");
     }
 }
 
@@ -657,13 +872,21 @@ function removeProfileImage() {
     showProfileModal.value = false;
 }
 
+const editFile = ref(null);
+const editView = ref({});
+
+const handleFileChange = (event) => {
+    const file = event.target.files[0];
+    add.value.file = file;
+};
+
 onMounted(() => {
     getEmployeeProfile();
 
     const instance = getCurrentInstance();
     const makeDraggable = instance.appContext.config.globalProperties.$makeDraggable;
 
-    const modalIds = ['profileImageModal'];
+    const modalIds = ['profileImageModal', 'modalDetails', 'changeReqModal'];
 
     modalIds.forEach(id => {
         const modal = document.getElementById(id);

@@ -35,11 +35,14 @@ class ProfileController extends Controller
                     'civil_status', 'dependents', 'profile', 'spouse', 'nationality', 'religion', 'bloodtype', 'height_ft', 'weight',
                     'wshift', 'laborid', 'wshifttype_id', 'hire_date', 'email', 'contact_number', 'emergency_name', 'emergency_number',
                     'tin_no', 'bank_acc_no', 'sss_no', 'prc_licence', 'hdmf_no', 'driver_licence', 'philhealth_no', 'passport', 'site',
+                    'salary', 'idpaygrp', 'daysmonth',
                     'pos_id', 'idlvl', 'unit_id', 'emptype_id', 'address', 'status', 'id')
                 ->where('id', $userId)
                 ->first();
 
         $unit = Unit::head($user->unit_id);
+        
+        $allowance_method = config('const.allowance_method');
 
         if ($user) {
             $user->age = Carbon::parse($user->bdate)->age;
@@ -56,6 +59,7 @@ class ProfileController extends Controller
             $user->classification = $this->getTextById(GlobalController::getFilterUnits(), $user->unit_id);
             $user->employee_type = $this->getTextById(GlobalController::getFilterEmployeeStatus(), $user->emptype_id);
             $user->nationalityname = $this->getTextById(GlobalController::getFilterNationality(), $user->nationality);
+            $user->paygroupname = $this->getTextById(GlobalController::getFilterPayGroup(), $user->idpaygrp);
             $user->laborname = $this->getTextById(config('const.labor_type'), $user->laborid);
             $user->shifttypename = $this->getTextById(config('const.bank_type'), $user->wshifttype_id);
         }
@@ -78,6 +82,7 @@ class ProfileController extends Controller
             'user' => $user,
             'background' => $background,
             'leave' =>  AccountLeave::getLeaves($userId, 'leaves_entitlement'),
+            'allowance' => Allowance::getAllowances($userId,$allowance_method)
         ], 200);
         
     }
