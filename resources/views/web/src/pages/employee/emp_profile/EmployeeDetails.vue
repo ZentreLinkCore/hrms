@@ -645,7 +645,7 @@
                                         <h5 class="fw-bold mb-3">Attachment</h5>
                                         <div class="row">
                                             <div class="col-sm-6 mb-2">
-                                                <label for="street">File</label>
+                                                <label for="street">File <span class="text-danger">*</span></label>
                                                 <input
                                                     id="file"
                                                     type="file"
@@ -660,8 +660,12 @@
                                                 </div>
                                             </div>
                                             <div class="col-sm-6 mb-2">
-                                                <label for="remarks">Remarks</label>
-                                                <input id="remarks" type="text" class="form-control fs-10" v-model="changereq.remarks" />
+                                                <label for="remarks">Remarks <span class="text-danger">*</span></label>
+                                                <input id="remarks" type="text" class="form-control fs-10" v-model="changereq.remarks"
+                                                    :class="{ 'is-invalid': remarksRequiredError }" />
+                                                <div v-if="remarksRequiredError" class="invalid-feedback" style="display:block">
+                                                    Remarks is required!
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -743,6 +747,7 @@ const showProfileModal = ref(false);
 const isHover = ref(false);
 const fileError = ref("");
 const fileRequiredError = ref(false);
+const remarksRequiredError = ref(false);
 const isEditingProfile = ref(false);
 const isUploading = ref(false);
 const isSaved = ref(false);
@@ -774,8 +779,6 @@ async function getEmployeeProfile(params = {}) {
         leave.value = res.data.leave;
         allowance.value = res.data.allowance;
         dependents.value = res.data.dependents;
-        console.log(dependents.value);
-        console.log(allowance.value);
         edit.value = { ...data.value };
         isLoading.value = false;
     });
@@ -931,18 +934,8 @@ function onProfileImageChange(event) {
     }
 }
 
-function removeProfileImage() {
-    selectedFile.value = null;
-    edit.value.profile = null;
-    showProfileModal.value = false;
-}
-
-const editFile = ref(null);
-const editView = ref({});
-
 const handleFileChange = (event) => {
     changereq.file = event.target.files[0];
-    console.log('File selected:', changereq.file);
     if (changereq.file) {
         fileRequiredError.value = false;
     }
@@ -1002,6 +995,13 @@ const buildChangePayload = () => {
 };
 
 const applyChangeRequest = async () => {
+    remarksRequiredError.value = false;
+    if (!changereq.remarks || !changereq.remarks.trim()) {
+        remarksRequiredError.value = true;
+        document.getElementById('remarks').focus();
+        return;
+    }
+
     if (!changereq.file) {
         fileRequiredError.value = true;
         fileInput.value && fileInput.value.focus();
@@ -1031,8 +1031,11 @@ const applyChangeRequest = async () => {
                 detail: 'Change Request Submitted Successfully', 
                 life: 3000
             });
+
             handleReset();
             getEmployeeProfile();
+            
+            $("#changeReqModal").modal("hide");
         }
     })
     .catch((error) => {
@@ -1054,8 +1057,6 @@ const uploadProfileImage = async () => {
         getEmployeeProfile();
         isEditingProfile.value = false;
         selectedFile.value = null;
-
-        $("#profileImageModal").modal("hide");
     })
 };
 
@@ -1064,10 +1065,30 @@ const saveProfile = () => {
 
   uploadProfileImage();
 
+  $("#profileImageModal").modal("hide");
+
   setTimeout(() => {
     isUploading.value = false;
     isSaved.value = true;
   }, 2000);
+};
+
+const removeProfileImage = async () => {
+    isUploading.value = true;
+
+    // Use POST to update the profile image, sending a JSON payload indicating removal
+    await axios.post("api/employee/uploadProfileImage", { remove: true });
+
+    // Update local state/UI
+    selectedFile.value = null;
+    if (edit.value && edit.value.profile !== undefined) {
+        edit.value.profile = "";
+    }
+    showAlert('success', 'Image Removed', 'Profile image has been removed.');
+    getEmployeeProfile();
+    $("#profileImageModal").modal("hide");
+
+    isUploading.value = false;
 };
 
 onMounted(() => {

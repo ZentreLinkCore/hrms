@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\employee;
 
 use App\Http\Controllers\Controller;
+use App\Models\Account;
 use App\Models\Unit;
 use App\Models\Allowance;
 use App\Models\AccountLeave;
@@ -13,6 +14,7 @@ use App\Models\ExamsTakenModel;
 use App\Models\Awards;
 use App\Models\AccountDependent;
 use App\Models\ChangeRequest;
+use App\Models\TransLog;
 use App\Http\Requests\StoreChangeRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -179,6 +181,10 @@ class ProfileController extends Controller
                 'remarks'      => $validated['remarks'] ?? '',
                 'file'         => $fileName,
             ]);
+
+            $user = Account::find(Auth::id());
+            $mname = $user->mname ? strtoupper(substr($user->mname, 0, 1)) . '.' : '';
+            TransLog::logAction($user->lname . ', ' . $user->fname . ' ' . $mname . ' submitted a change request.', '', 'Remarks: ' . $validated['remarks'], 'Employee Access', $request, 0);
         });
 
         return response()->json([
@@ -216,31 +222,62 @@ class ProfileController extends Controller
         $validated = $request->validated();
 
         if ($validated) {
+            if ($request->has('remove') && $request->boolean('remove')) {
+                $user = Account::find(Auth::id());
+                if ($user) {
+                    $oldProfileImage = $user->pic;
+
+                    $user->pic = null;
+                    $user->save();
+
+                    $mname = $user->mname ? strtoupper(substr($user->mname, 0, 1)) . '.' : '';
+
+                    TransLog::logAction(
+                        'Profile image for ' . $user->lname . ', ' . $user->fname . ' ' . $mname . ' removed.',
+                        $oldProfileImage,
+                        '',
+                        'Employee Access',
+                        $request,
+                        1
+                    );
+
+                    return response()->json(['success' => true, 'message' => 'Profile image removed.'], 200);
+                } else {
+                    return response()->json(['success' => false, 'message' => 'User not found'], 404);
+                }
+            }
+
             if ($request->hasFile('pic')) {
                 $file = $request->file('pic');
-        
                 $originalFilename = $file->getClientOriginalName();
-        
                 $path = 'assets/images/profile/';
-        
                 $file->move(public_path($path), $originalFilename);
-                
-                $user = auth()->user();
+
+                $user = Account::find(Auth::id());
                 if ($user) {
                     $oldProfileImage = $user->pic;
 
                     $user->pic = $originalFilename;
                     $user->save();
 
-                    // TransLog::logAction('Company profile image updated.', $oldProfileImage, $originalFilename, 'HR Access', $request, 1);
-        
+                    $mname = $user->mname ? strtoupper(substr($user->mname, 0, 1)) . '.' : '';
+
+                    TransLog::logAction(
+                        'Profile image for ' . $user->lname . ', ' . $user->fname . ' ' . $mname . ' updated.',
+                        $oldProfileImage,
+                        $originalFilename,
+                        'Employee Access',
+                        $request,
+                        1
+                    );
+
                     return response()->json(['success' => true, 'filename' => $originalFilename], 200);
                 } else {
                     return response()->json(['success' => false, 'message' => 'User not found'], 404);
                 }
             }
-        
-            return response()->json(['success' => false, 'message' => 'No file uploaded'], 400);
+
+            return response()->json(['success' => false, 'message' => 'No file uploaded or invalid request'], 400);
         }
     }
 }

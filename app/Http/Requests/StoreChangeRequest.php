@@ -19,14 +19,22 @@ class StoreChangeRequest extends FormRequest
      *
      * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
      */
-    public function rules(): array
-    {
+    public function rules(): array {
         $rules = [
-            'changes' => [
-                'required_without:pic',
+            'remarks' => 'nullable|string|max:500',
+        ];
+
+         if ($this->has('remove') && $this->boolean('remove')) {
+            $rules['remove'] = 'required|boolean';
+            return $rules;
+        }
+
+        if ($this->hasFile('pic')) {
+            $rules['pic'] = 'required|image|mimes:jpeg,png,jpg,gif,webp|max:2048';
+        } else {
+            $rules['changes'] = [
+                'required',
                 function ($attribute, $value, $fail) {
-                    // Your existing validation
-                    if ($this->has('pic')) return; // Skip validation if pic is present
                     $data = is_array($value) ? $value : json_decode($value, true);
                     if (!is_array($data) || count($data) < 1) {
                         $fail('The changes field must be a non-empty array.');
@@ -43,11 +51,9 @@ class StoreChangeRequest extends FormRequest
                         }
                     }
                 }
-            ],
-            'changes.*.change_request' => 'required|string|max:255',
-            'remarks' => 'nullable|string|max:500',
-            'pic' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
-        ];
+            ];
+            $rules['changes.*.change_request'] = 'required|string|max:255';
+        }
 
         return $rules;
     }
