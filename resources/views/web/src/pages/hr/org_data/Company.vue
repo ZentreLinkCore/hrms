@@ -73,7 +73,7 @@
                                             <label for="size" class="form-label">Size</label>
                                             <p class="text-muted fw-medium mb-2 bottom-border" v-if="!canEdit1">{{ data.size || 'N/A' }}</p>
                                             <c-select v-else 
-                                                v-model="edit.idsize"company_size
+                                                v-model="edit.idsize"
                                                 :options="options.company_size"
                                                 :placeholder="'Select Company Size'"
                                                 searchable
@@ -508,7 +508,6 @@ async function fetchCompany(params = {}) {
         attachment.value = res.data.attachment;
         edit.value = { ...data.value };
         options.value = res.data.filter;
-        console.log(options.value);
         originalData.value = { ...data.value };
         isLoading.value = false;
     })
