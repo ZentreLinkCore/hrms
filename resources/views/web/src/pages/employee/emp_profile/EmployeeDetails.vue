@@ -438,7 +438,7 @@
                         <button type="button" class="btn btn-danger me-1 mb-1" @click="removeProfileImage">
                             <span class="fas fa-trash me-1" data-fa-transform="shrink-3"></span>Remove
                         </button>
-                        <button type="button" class="btn btn-primary me-1 mb-1" @click="triggerFileInput">
+                        <button type="button" class="btn btn-primary me-1 mb-1" @click="saveProfile">
                             <span class="fas fa-pencil me-1" data-fa-transform="shrink-3"></span>Change
                         </button>
                     </div>
@@ -650,10 +650,14 @@
                                                     id="file"
                                                     type="file"
                                                     class="form-control fs-10"
+                                                    :class="{ 'is-invalid': fileRequiredError }"
                                                     placeholder="Enter File"
                                                     @change="handleFileChange"
-                                                    ref="fileInput"
+                                                    ref="changeReqFileInput"
                                                 />
+                                                <div v-if="fileRequiredError" class="invalid-feedback" style="display:block">
+                                                    File is required!
+                                                </div>
                                             </div>
                                             <div class="col-sm-6 mb-2">
                                                 <label for="remarks">Remarks</label>
@@ -670,7 +674,7 @@
                             <span class="fas fa-cancel me-1" data-fa-transform="shrink-3"></span>Cancel
                         </button>
                         <button class="btn btn-primary me-1 mb-1" type="button" @click="applyChangeRequest">
-                            <span class="fas fa-edit me-1" data-fa-transform="shrink-3"></span>Apply
+                            <span class="fas fa-paper-plane" data-fa-transform="shrink-3"></span>Submit
                         </button>
                     </div>
                 </div>
@@ -732,11 +736,17 @@ const isLoading = ref(false);
 const selectedFile = ref(null);
 const edit = ref({});
 const changereq = reactive({
-  children: []
+  children: [],
+  file: null,
 });
 const showProfileModal = ref(false);
 const isHover = ref(false);
 const fileError = ref("");
+const fileRequiredError = ref(false);
+const isEditingProfile = ref(false);
+const isUploading = ref(false);
+const isSaved = ref(false);
+const changeReqFileInput = ref(null);
 
 const background = ref({});
 const leave = ref({});
@@ -893,36 +903,6 @@ const profileImage = computed(() =>
       : '/assets/images/profile/default.webp'
 );
 
-const expandedLeaveTypes = reactive(new Set())
-
-function toggle(leavetype) {
-  if (expandedLeaveTypes.has(leavetype)) {
-    expandedLeaveTypes.delete(leavetype)
-  } else {
-    expandedLeaveTypes.add(leavetype)
-  }
-}
-
-function isExpanded(leavetype) {
-  return expandedLeaveTypes.has(leavetype)
-}
-
-const uploadProfileImage = async () => {
-  if (!selectedFile.value) return;
-  const formData = new FormData();
-  
-  formData.append('profile_image', selectedFile.value);
-
-  await axios.post("api/hr/uploadProfileImage", formData).then((res) => {
-    showAlert('success', 'Update Image Successful', 'Company profile image updated!');
-    
-        isSpinner.value = true;
-        fetchCompany();
-        isEditingProfile.value = false;
-        selectedFile.value = null;
-    })
-};
-
 const fileInput = ref(null);
 
 function triggerFileInput() {
@@ -962,6 +942,10 @@ const editView = ref({});
 
 const handleFileChange = (event) => {
     changereq.file = event.target.files[0];
+    console.log('File selected:', changereq.file);
+    if (changereq.file) {
+        fileRequiredError.value = false;
+    }
 };
 
 function addDependent() {
@@ -1018,6 +1002,12 @@ const buildChangePayload = () => {
 };
 
 const applyChangeRequest = async () => {
+    if (!changereq.file) {
+        fileRequiredError.value = true;
+        fileInput.value && fileInput.value.focus();
+        return;
+    }
+
     const changes = buildChangePayload();
 
     const formData = new FormData();
@@ -1041,13 +1031,43 @@ const applyChangeRequest = async () => {
                 detail: 'Change Request Submitted Successfully', 
                 life: 3000
             });
+            handleReset();
             getEmployeeProfile();
         }
     })
     .catch((error) => {
-        const errorMsg = error.response?.data?.message || "Error submitting change request";
+        const errorMsg = error.original.response.data.message || "Error submitting change request";
         showAlert('warning', 'Warning!', errorMsg);
     });
+};
+
+const uploadProfileImage = async () => {
+  if (!selectedFile.value) return;
+  const formData = new FormData();
+  
+  formData.append('pic', selectedFile.value);
+
+  await axios.post("api/employee/uploadProfileImage", formData).then((res) => {
+    showAlert('success', 'Update Image Successful', 'Account profile image updated!');
+    
+        isSpinner.value = true;
+        getEmployeeProfile();
+        isEditingProfile.value = false;
+        selectedFile.value = null;
+
+        $("#profileImageModal").modal("hide");
+    })
+};
+
+const saveProfile = () => {
+  isUploading.value = true;
+
+  uploadProfileImage();
+
+  setTimeout(() => {
+    isUploading.value = false;
+    isSaved.value = true;
+  }, 2000);
 };
 
 onMounted(() => {

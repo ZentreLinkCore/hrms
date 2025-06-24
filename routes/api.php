@@ -81,6 +81,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::apiResource('profileDetails', ProfileController::class)->only([
             'index', 'store'
         ]);
+        Route::post('/uploadProfileImage', [ProfileController::class, 'updateProfileImage']);
     });
     
     //Manager Controllers

@@ -23,9 +23,10 @@ class StoreChangeRequest extends FormRequest
     {
         $rules = [
             'changes' => [
-                'required',
+                'required_without:pic',
                 function ($attribute, $value, $fail) {
-                    // Accept JSON string or array
+                    // Your existing validation
+                    if ($this->has('pic')) return; // Skip validation if pic is present
                     $data = is_array($value) ? $value : json_decode($value, true);
                     if (!is_array($data) || count($data) < 1) {
                         $fail('The changes field must be a non-empty array.');
@@ -45,7 +46,7 @@ class StoreChangeRequest extends FormRequest
             ],
             'changes.*.change_request' => 'required|string|max:255',
             'remarks' => 'nullable|string|max:500',
-            'file' => 'nullable|file|mimes:pdf,docx,xlsx,csv,xls,jpg,jpeg,png|max:2048',
+            'pic' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
         ];
 
         return $rules;
@@ -62,11 +63,7 @@ class StoreChangeRequest extends FormRequest
         return [
             'changes.required' => 'At least one change is required.',
             'remarks.max' => 'Remarks must not exceed 500 characters.',
-            'file.mimes' => 'The file must be a file of type: pdf, docx, xlsx, csv, xls, jpg, jpeg, png.',
-            'file.max' => 'The file may not be greater than 2MB.',
-            'approvers.required' => 'Approvers field is required.',
-            'date_approve.required' => 'Date approve field is required.',
-            'date_approve.date' => 'Date approve must be a valid date.',
+            'pic.mimes' => 'Image should be jpeg, png, jpg, gif, webp.'
         ];
     }
 }

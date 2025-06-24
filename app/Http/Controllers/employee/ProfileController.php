@@ -4,7 +4,6 @@ namespace App\Http\Controllers\employee;
 
 use App\Http\Controllers\Controller;
 use App\Models\Unit;
-use App\Models\PayPeriod;
 use App\Models\Allowance;
 use App\Models\AccountLeave;
 use App\Models\SchoolBackground;
@@ -24,8 +23,7 @@ use Carbon\Carbon;
 
 class ProfileController extends Controller
 {
-    private function getTextById($list, $id)
-    {
+    private function getTextById($list, $id){
         $values = array_column($list, 'id');
         $index = array_search($id, $values);
         return $index !== false ? $list[$index]['text'] : null;
@@ -96,12 +94,27 @@ class ProfileController extends Controller
         $validated = $request->all();
         $changes = json_decode($request->input('changes'), true);
 
-        DB::transaction(function () use ($validated, $changes) {
+        DB::transaction(function () use ($validated, $changes, $request) {
             $latest = ChangeRequest::orderBy('id', 'desc')->first();
             $nextNumber = 1;
             if ($latest && preg_match('/CR(\d+)/', $latest->docnumber, $matches)) {
                 $nextNumber = intval($matches[1]) + 1;
             }
+
+            $fileName = null;
+            if ($request->hasFile('file')) {
+                $file = $request->file('file');
+                $originalFilename = $file->getClientOriginalName();
+                $path = public_path('assets/documents/activity_events');
+
+                if (!file_exists($path)) {
+                    mkdir($path, 0777, true);
+                }
+
+                $file->move($path, $originalFilename);
+                $fileName = $originalFilename;
+            }
+
             $docnumber = 'CR' . str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
 
             $userId = Auth::id();
@@ -117,25 +130,21 @@ class ProfileController extends Controller
                 $field = $change['field'];
                 $newValue = $change['change_request'];
 
-                // Special handling for 'dependents' (children)
                 if ($field === 'dependents') {
-                    // $newValue is a JSON string of dependents array
                     $decodedNewDependents = json_decode($newValue, true);
-                    // Get old dependents from $user if available, or set as empty array
                     $decodedOldDependents = isset($user->dependents) ? json_decode($user->dependents, true) : [];
 
                     $old_data[] = [
                         'index' => $index,
                         'field' => $field,
-                        'change_request' => $decodedOldDependents, // array of old dependents
+                        'change_request' => $decodedOldDependents,
                     ];
                     $new_data[] = [
                         'index' => $index,
                         'field' => $field,
-                        'change_request' => $decodedNewDependents, // array of new dependents
+                        'change_request' => $decodedNewDependents,
                     ];
                 } else {
-                    // Default handling for all other fields
                     $oldValue = $user->$field ?? null;
                     $old_data[] = [
                         'index' => $index,
@@ -152,10 +161,10 @@ class ProfileController extends Controller
             }
 
             $approverIds = DB::table('vw_accounts_details')
-            ->where('access_type_id', 4)
-            ->pluck('id')
-            ->values()
-            ->toArray();
+                            ->where('access_type_id', 4)
+                            ->pluck('id')
+                            ->values()
+                            ->toArray();
             
             $approversString = implode(',', $approverIds);
 
@@ -166,9 +175,9 @@ class ProfileController extends Controller
                 'new_data'     => json_encode($new_data),
                 'approvers'    => $approversString,
                 'status'       => 0,
-                'date_approve' => $validated['date_approve'],
+                'date_approve' => null,
                 'remarks'      => $validated['remarks'] ?? '',
-                'file'         => $validated['file'] ?? null,
+                'file'         => $fileName,
             ]);
         });
 
@@ -201,5 +210,37 @@ class ProfileController extends Controller
         }
 
         return response()->json(['dataTable' => $dataTable]);
+    }
+
+    public function updateProfileImage(StoreChangeRequest $request) {
+        $validated = $request->validated();
+
+        if ($validated) {
+            if ($request->hasFile('pic')) {
+                $file = $request->file('pic');
+        
+                $originalFilename = $file->getClientOriginalName();
+        
+                $path = 'assets/images/profile/';
+        
+                $file->move(public_path($path), $originalFilename);
+                
+                $user = auth()->user();
+                if ($user) {
+                    $oldProfileImage = $user->pic;
+
+                    $user->pic = $originalFilename;
+                    $user->save();
+
+                    // TransLog::logAction('Company profile image updated.', $oldProfileImage, $originalFilename, 'HR Access', $request, 1);
+        
+                    return response()->json(['success' => true, 'filename' => $originalFilename], 200);
+                } else {
+                    return response()->json(['success' => false, 'message' => 'User not found'], 404);
+                }
+            }
+        
+            return response()->json(['success' => false, 'message' => 'No file uploaded'], 400);
+        }
     }
 }
