@@ -74,6 +74,7 @@ class ProfileController extends Controller
             'training' => 'trainings_taken',
             'exams' => 'exams_taken',
             'award' => 'awards',
+            'change_req' => 'change_req'
         ];
 
         $background = [];
@@ -93,6 +94,16 @@ class ProfileController extends Controller
     }
 
     public function store(StoreChangeRequest $request){
+        $userId = Auth::id();
+
+        $hasPending = ChangeRequest::where('created_by', $userId)->where('status', 0)->exists();
+        if ($hasPending) {
+            return response()->json([
+                'success' => false,
+                'message' => 'You already have a pending change request. Please wait for it to be processed before filing a new one.'
+            ], 422);
+        }
+
         $validated = $request->all();
         $changes = json_decode($request->input('changes'), true);
 
@@ -119,10 +130,8 @@ class ProfileController extends Controller
 
             $docnumber = 'CR' . str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
 
-            $userId = Auth::id();
-
             $user = DB::table('vw_accounts_details')
-                ->where('id', $userId)
+                ->where('id', Auth::id())
                 ->first();
 
             $old_data = [];
@@ -172,7 +181,7 @@ class ProfileController extends Controller
 
             ChangeRequest::create([
                 'docnumber'    => $docnumber,
-                'created_by'   => $userId,
+                'created_by'   => Auth::id(),
                 'old_data'     => json_encode($old_data),
                 'new_data'     => json_encode($new_data),
                 'approvers'    => $approversString,
@@ -210,6 +219,9 @@ class ProfileController extends Controller
                 break;
             case 'awards':
                 $dataTable = Awards::empAward($request);
+                break;
+            case 'change_req':
+                $dataTable = ChangeRequest::getChangeRequest($request);
                 break;
             default:
                 return response()->json(['error' => 'Invalid request type'], 400);
