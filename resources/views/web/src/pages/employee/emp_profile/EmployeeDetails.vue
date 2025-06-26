@@ -700,24 +700,39 @@
                     <div class="modal-body">
                         <div class="row">
                             <div class="col-sm-12">
-                                <div class="border rounded p-3 mb-2">
+                                <div class="border rounded p-3 mb-2" style="max-height: 500px; overflow: auto;">
                                     <table-component
                                         :title="'Change Request'"
                                         :type="'table-bordered'"
                                         :header="{
-                                            column: ['#', 'Document Number', 'Request', 'Remarks', 'Status', 'Approved By', 'Date Approve', 'File']  
+                                            column: ['#', 'Document Number', 'Created On', 'Request', 'Remarks', 'Status', 'Approved By', 'Date Approve', 'File']  
                                         }"
                                         :body="
                                         {
-                                            addClass: { index:'text-center', custom:'text-center', button:'text-center' },
+                                            addClass: { index:'text-center',
+                                                        custom: {
+                                                            0: 'text-left',
+                                                            1: 'text-center'
+                                                        },
+                                                        button:'text-center'
+                                                      },
                                             column:
-                                            ['index', 'docnumber',
+                                            ['index', 'docnumber', 'created_at_formatted',
                                                 { 
                                                     type: 'custom',
                                                     custom: function(row) {
-                                                        let color = row.status == 0 ? 'badge-subtle-warning' : (row.status == 2 ? 'badge-subtle-danger' : 'badge-subtle-success');
-                                                        let text = row.status === 0 ? 'Pending' : (row.status == 2 ? 'Rejected' : (row.status == 1 ? 'Approved' : 'Canceled'));
-                                                        return `<span class='badge fs-10 w-100 ${color}'>${text}</span>`;
+                                                        return row.new_data.map(e => {
+                                                            if (e.field === 'Dependents' && Array.isArray(e.change_request)) {
+                                                                return `<strong>${e.field}</strong>:<br>` +
+                                                                    e.change_request.map((d, i) => {
+                                                                        return Object.entries(d)
+                                                                            .map(([key, value]) => `&nbsp;&nbsp;&bull; <strong>${key}</strong>: ${value}`)
+                                                                            .join('<br>');
+                                                                    }).join('<br><br>');
+                                                            } else {
+                                                                return `<strong>${e.field}</strong>: ${e.change_request}`;
+                                                            }
+                                                        }).join('<br><br>');
                                                     }
                                                 },
                                                 'remarks',

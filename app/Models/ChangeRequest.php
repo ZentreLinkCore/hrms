@@ -30,7 +30,8 @@ class ChangeRequest extends Model
                     ->where('created_by', $req['idacct'])
                     ->select('change_request.docnumber', 'change_request.new_data', 'change_request.status', 'change_request.date_approve',
                         'change_request.approved_by', 'change_request.remarks', 'change_request.file', 'vw_accounts_details.fullname as approver_name',
-                        DB::raw("DATE_FORMAT(change_request.date_approve, '%M %e, %Y') as date_app_formatted")
+                        DB::raw("DATE_FORMAT(change_request.date_approve, '%M %e, %Y') as date_app_formatted"),
+                        DB::raw("DATE_FORMAT(created_at, '%M %e, %Y, %h:%i %p') as created_at_formatted")
                     );
         
         if(!is_null($search)){
@@ -44,7 +45,7 @@ class ChangeRequest extends Model
         }
         
         if (!is_null($sort)){
-            $query->orderBy('docnumber', $sort);
+            $query->orderBy('created_at', $sort);
         }
         
         $changereq = $query->paginate(5);
