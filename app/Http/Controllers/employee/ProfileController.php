@@ -74,6 +74,7 @@ class ProfileController extends Controller
             'training' => 'trainings_taken',
             'exams' => 'exams_taken',
             'award' => 'awards',
+            'change_req' => 'change_req'
         ];
 
         $background = [];
@@ -93,6 +94,16 @@ class ProfileController extends Controller
     }
 
     public function store(StoreChangeRequest $request){
+        $userId = Auth::id();
+
+        $hasPending = ChangeRequest::where('created_by', $userId)->where('status', 0)->exists();
+        if ($hasPending) {
+            return response()->json([
+                'success' => false,
+                'message' => 'You already have a pending change request. Please wait for it to be processed before filing a new one.'
+            ], 422);
+        }
+
         $validated = $request->all();
         $changes = json_decode($request->input('changes'), true);
 
@@ -117,12 +128,36 @@ class ProfileController extends Controller
                 $fileName = $originalFilename;
             }
 
+            $fieldLabels = [
+                'fname'            => 'First Name',
+                'lname'            => 'Last Name',
+                'mname'            => 'Middle Name',
+                'suffix'           => 'Suffix',
+                'nickname'         => 'Nickname',
+                'mstatus'          => 'Marital Status',
+                'dependents'       => 'Dependents',
+                'street'           => 'Street',
+                'area'             => 'Area',
+                'city'             => 'City',
+                'province'         => 'Province',
+                'code'             => 'Code',
+                'contact_number'   => 'Contact Number',
+                'emer_cont_name'   => 'Emergency Contact Name',
+                'emer_cont_num'    => 'Emergency Contact Number',
+                'remarks'          => 'Remarks',
+                'file'             => 'File',
+            ];
+
+            $dependentLabels = [
+                'name'      => "Child's Name",
+                'birthdate' => "Child's Birth Date",
+                'age'       => "Child's Age",
+            ];
+
             $docnumber = 'CR' . str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
 
-            $userId = Auth::id();
-
             $user = DB::table('vw_accounts_details')
-                ->where('id', $userId)
+                ->where('id', Auth::id())
                 ->first();
 
             $old_data = [];
@@ -131,31 +166,49 @@ class ProfileController extends Controller
             foreach ($changes as $change) {
                 $field = $change['field'];
                 $newValue = $change['change_request'];
+                $label = $fieldLabels[$field] ?? ucfirst(str_replace('_', ' ', $field));
 
                 if ($field === 'dependents') {
                     $decodedNewDependents = json_decode($newValue, true);
                     $decodedOldDependents = isset($user->dependents) ? json_decode($user->dependents, true) : [];
 
+                    $mapDependents = function($dependents) use ($dependentLabels) {
+                        if (!is_array($dependents)) {
+                            return [];
+                        }
+                        return array_map(function($dep) use ($dependentLabels) {
+                            if (!is_array($dep)) {
+                                return [];
+                            }
+                            $labeledDep = [];
+                            foreach ($dep as $k => $v) {
+                                $depLabel = $dependentLabels[$k] ?? ucfirst(str_replace('_', ' ', $k));
+                                $labeledDep[$depLabel] = $v;
+                            }
+                            return $labeledDep;
+                        }, $dependents);
+                    };
+
                     $old_data[] = [
                         'index' => $index,
-                        'field' => $field,
-                        'change_request' => $decodedOldDependents,
+                        'field' => $label,
+                        'change_request' => $mapDependents($decodedOldDependents),
                     ];
                     $new_data[] = [
                         'index' => $index,
-                        'field' => $field,
-                        'change_request' => $decodedNewDependents,
+                        'field' => $label,
+                        'change_request' => $mapDependents($decodedNewDependents),
                     ];
                 } else {
                     $oldValue = $user->$field ?? null;
                     $old_data[] = [
                         'index' => $index,
-                        'field' => $field,
+                        'field' => $label,
                         'change_request' => $oldValue
                     ];
                     $new_data[] = [
                         'index' => $index,
-                        'field' => $field,
+                        'field' => $label,
                         'change_request' => $newValue
                     ];
                 }
@@ -172,7 +225,7 @@ class ProfileController extends Controller
 
             ChangeRequest::create([
                 'docnumber'    => $docnumber,
-                'created_by'   => $userId,
+                'created_by'   => Auth::id(),
                 'old_data'     => json_encode($old_data),
                 'new_data'     => json_encode($new_data),
                 'approvers'    => $approversString,
@@ -184,7 +237,14 @@ class ProfileController extends Controller
 
             $user = Account::find(Auth::id());
             $mname = $user->mname ? strtoupper(substr($user->mname, 0, 1)) . '.' : '';
-            TransLog::logAction($user->lname . ', ' . $user->fname . ' ' . $mname . ' submitted a change request.', '', 'Remarks: ' . $validated['remarks'], 'Employee Access', $request, 0);
+            TransLog::logAction(
+                $user->lname . ', ' . $user->fname . ' ' . $mname . ' submitted a change request.',
+                '',
+                'Remarks: ' . $validated['remarks'],
+                'Employee Access',
+                $request,
+                0
+            );
         });
 
         return response()->json([
@@ -210,6 +270,9 @@ class ProfileController extends Controller
                 break;
             case 'awards':
                 $dataTable = Awards::empAward($request);
+                break;
+            case 'change_req':
+                $dataTable = ChangeRequest::getChangeRequest($request);
                 break;
             default:
                 return response()->json(['error' => 'Invalid request type'], 400);

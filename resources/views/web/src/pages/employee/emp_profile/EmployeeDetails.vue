@@ -39,10 +39,14 @@
                     </div>
                 </div>
             </div>
-            <div class="update-info-btn">
+            <div class="update-info-btn d-grid gap-2">
                 <button type="button" class="btn btn-falcon-default btn-sm" @click="showModal('changeReqModal')">
                     <span class="fas fa-pencil" data-fa-transform="shrink-3"></span>
                     <span class="ms-1">Apply Change Request</span>
+                </button>
+                <button type="button" class="btn btn-falcon-default btn-sm" @click="showModal('changeReqHistModal')">
+                    <span class="fas fa-history" data-fa-transform="shrink-3"></span>
+                    <span class="ms-1">Show Change Request History</span>
                 </button>
             </div>
         </div>
@@ -685,6 +689,87 @@
             </div>
         </div>
 
+        <!-- Change Request History Modal -->
+        <div class="modal fade" id="changeReqHistModal" tabindex="-1" data-bs-focus="false">
+            <div class="modal-dialog modal-xl">
+                <div class="modal-content">
+                    <div class="modal-header draggable-header">
+                        <h5 class="modal-title" id="changeReqHistModalLabel">Change Request History</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <div class="border rounded p-3 mb-2" style="max-height: 500px; overflow: auto;">
+                                    <table-component
+                                        :title="'Change Request'"
+                                        :type="'table-bordered'"
+                                        :header="{
+                                            column: ['#', 'Document Number', 'Created On', 'Request', 'Remarks', 'Status', 'Approved By', 'Date Approve', 'File']  
+                                        }"
+                                        :body="
+                                        {
+                                            addClass: { index:'text-center',
+                                                        custom: {
+                                                            0: 'text-left',
+                                                            1: 'text-center'
+                                                        },
+                                                        button:'text-center'
+                                                      },
+                                            column:
+                                            ['index', 'docnumber', 'created_at_formatted',
+                                                { 
+                                                    type: 'custom',
+                                                    custom: function(row) {
+                                                        return row.new_data.map(e => {
+                                                            if (e.field === 'Dependents' && Array.isArray(e.change_request)) {
+                                                                return `<strong>${e.field}</strong>:<br>` +
+                                                                    e.change_request.map((d, i) => {
+                                                                        return Object.entries(d)
+                                                                            .map(([key, value]) => `&nbsp;&nbsp;&bull; <strong>${key}</strong>: ${value}`)
+                                                                            .join('<br>');
+                                                                    }).join('<br><br>');
+                                                            } else {
+                                                                return `<strong>${e.field}</strong>: ${e.change_request}`;
+                                                            }
+                                                        }).join('<br><br>');
+                                                    }
+                                                },
+                                                'remarks',
+                                                { 
+                                                    type: 'custom',
+                                                    custom: function(row) {
+                                                        let color = row.status == 0 ? 'badge-subtle-warning' : (row.status == 2 ? 'badge-subtle-danger' : 'badge-subtle-success');
+                                                        let text = row.status === 0 ? 'Pending' : (row.status == 2 ? 'Rejected' : (row.status == 1 ? 'Approved' : 'Canceled'));
+                                                        return `<span class='badge fs-10 w-100 ${color}'>${text}</span>`;
+                                                    }
+                                                },
+                                                'approver_name', 'date_app_formatted'
+                                            ]
+                                        }"
+                                        :addClass="{ 
+                                            header : {thead: 'table-bg-200', th: 'border'},
+                                            body : {td: 'border-start border-end border-bottom'}
+                                        }"
+                                        :data="background.change_req"
+                                        :forms="{'sort': true, 'search': true}"
+                                        @page_changed="(page) => changePage(page, 'change_req')"
+                                        @search="(filter, type) => filterDataTable(filter, type, 'change_req')"
+                                        :isLoading="isLoading.change_req">
+                                    </table-component>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-danger me-1 mb-1" type="button" data-bs-dismiss="modal">
+                            <span class="fas fa-cancel me-1" data-fa-transform="shrink-3"></span>close
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Dependents Modal -->
         <div class="modal fade" id="dependentsModal" tabindex="-1" data-bs-focus="false" aria-hidden="true">
             <div class="modal-dialog fs-10">
@@ -776,6 +861,7 @@ async function getEmployeeProfile(params = {}) {
     await axios.get("api/employee/profileDetails", { params }).then((res) => {
         data.value = res.data.user;
         background.value = res.data.background;
+        console.log(background.value);
         leave.value = res.data.leave;
         allowance.value = res.data.allowance;
         dependents.value = res.data.dependents;
@@ -877,6 +963,10 @@ const fetchTableData = async (params = {}) => {
         if(params.type === 'awards'){            
             background.value.award = res.data.dataTable;
         }
+
+        if(params.type === 'change_req'){            
+            background.value.change_req = res.data.dataTable;
+        }
     })
 }
 
@@ -891,6 +981,10 @@ const showModal = (type, col) => {
 
     if (type === 'changeReqModal') {
         $("#changeReqModal").modal("show");
+    }
+
+    if (type === 'changeReqHistModal') {
+        $("#changeReqHistModal").modal("show");
     }
 
     if (type === 'dependentsModal') {
@@ -1076,10 +1170,8 @@ const saveProfile = () => {
 const removeProfileImage = async () => {
     isUploading.value = true;
 
-    // Use POST to update the profile image, sending a JSON payload indicating removal
     await axios.post("api/employee/uploadProfileImage", { remove: true });
 
-    // Update local state/UI
     selectedFile.value = null;
     if (edit.value && edit.value.profile !== undefined) {
         edit.value.profile = "";
@@ -1097,7 +1189,7 @@ onMounted(() => {
     const instance = getCurrentInstance();
     const makeDraggable = instance.appContext.config.globalProperties.$makeDraggable;
 
-    const modalIds = ['profileImageModal', 'modalDetails', 'changeReqModal'];
+    const modalIds = ['profileImageModal', 'modalDetails', 'changeReqModal', 'changeReqHistModal'];
 
     modalIds.forEach(id => {
         const modal = document.getElementById(id);
