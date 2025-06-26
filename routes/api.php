@@ -18,6 +18,7 @@ use App\Http\Controllers\hr\CompanyProfileController;
 use App\Http\Controllers\hr\BusinessUnitController;
 use App\Http\Controllers\hr\PositionController;
 use App\Http\Controllers\hr\ActivityorEventController;
+use App\Http\Controllers\hr\ChangeReqApprvController;
 use App\Http\Controllers\AccountController;
 
 use App\Http\Controllers\employee\TKApplicationController;
@@ -135,6 +136,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
         });
 
         Route::get('/dailyTemperature', [DailyTemperatureController::class, 'index']);
+        Route::get('/changeReqApproval', [ChangeReqApprvController::class, 'index']);
 
         // Employment Record Report
         Route::get('/educAttainment', [EducAttainController::class, 'index']);
@@ -152,11 +154,6 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/addCompanyAttachment', [CompanyProfileController::class, 'addCompanyAttachment']);
         Route::delete('/deleteAttachment/{id}', [CompanyProfileController::class, 'deleteAttachment']);
         Route::post('/uploadAttachment', [CompanyProfileController::class, 'uploadAttachment']);
-
-        // preferences
-        Route::post('/addPreferences', [PreferencesController::class, 'store']);
-        Route::post('/updatePreferences', [PreferencesController::class, 'update']);
-        Route::post('/deletePreferences', [PreferencesController::class, 'delete']);
 
         // business unit
         Route::apiResource('businessunit', BusinessUnitController::class)->only([
