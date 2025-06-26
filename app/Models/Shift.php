@@ -40,7 +40,7 @@ class Shift extends Model
             $sched[$day] = [
                 'type'   => $isRestday ? 'Restday' : $shiftSched->type,
                 'id'     => $shiftSched->$shiftField,
-                'reghrs' => $isRestday ? '0.00' : number_format($shiftSched->reghrs, 2),
+                'reghrs' => $isRestday ? 0 : $shiftSched->reghrs,
                 'stime'  => $isRestday ? '00:00:00' : $shiftSched->stime,
                 'ftime'  => $isRestday ? '00:00:00' : $shiftSched->ftime,
             ];
