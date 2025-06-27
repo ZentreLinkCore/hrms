@@ -123,15 +123,15 @@ class Timesheet extends Model
 
             // Default values
             $reghrs = $schedule['reghrs'] ?? '-';
-            $acthrs = '-';
-            $excess = '-';
-            $whrs = '-';
-            $late = '-';
-            $ut = '-';
+            $acthrs  = $excess = $whrs = $late = $ut = '-';
             $absent = 1;
 
             // Determine status
-            if (!empty($timelog->date_in) && !empty($timelog->date_out) && ($schedule['type'] ?? '') !== 'Restday') {
+            if ( 
+                !empty($timelog->date_in) && 
+                !empty($timelog->date_out) && 
+                ($schedule['type'] ?? '') !== 'Restday'
+            ) {
                 $status = 'W';
             } elseif ($isHoliday) {
                 $status = 'H';
@@ -147,33 +147,33 @@ class Timesheet extends Model
                 $acthrs = self::calculateHrs($effectiveTimeIn, $timelog->timeout);
                 $excess = self::calculateHrs($schedule['ftime'], $timelog->timeout);
                 $whrs = self::calculateHrs($effectiveTimeIn, $schedule['ftime']);
-                if (strtotime($schedule['stime']) <= strtotime($timelog->timein)) {
+                if (strtotime($schedule['stime']) < strtotime($timelog->timein)) {
                     $late = self::calculateHrs($schedule['stime'], $timelog->timein);
                 }
                 
-                if (strtotime($timelog->timeout) <= strtotime($schedule['ftime'])) {
+                if (strtotime($timelog->timeout) < strtotime($schedule['ftime'])) {
                     $ut = self::calculateHrs($schedule['ftime'], $timelog->timeout);
+                    $whrs = self::calculateHrs($effectiveTimeIn, $timelog->timeout);
                 }
                 
-                if ( $reghrs !== '-' ) {
+                if ($reghrs !== '-') {
                     $halfRegHrs = $reghrs / 2;
-                    $getHrs = self::convertDecimalToHrs($halfRegHrs);
-                    
-                    Log::debug('Half Regular Hours: ' . $ut);
-                    
-                    if (strtotime($whrs['hhmm']) >= strtotime($getHrs)) {
+                    $halfRegHrsStr = self::convertDecimalToHrs($halfRegHrs);
+
+                    $lateHrs = is_array($late) ? $late['hhmm'] : null;
+                    $utHrs = is_array($ut) ? $ut['hhmm'] : null;
+                    $whrsHrs = is_array($whrs) ? $whrs['hhmm'] : null;
+
+                    $isHalfAbsent = function($hrs) use ($halfRegHrsStr) {
+                        return $hrs && strtotime($hrs) >= strtotime('02:00') && strtotime($hrs) <= strtotime($halfRegHrsStr);
+                    };
+
+                    if ($isHalfAbsent($lateHrs) || $isHalfAbsent($utHrs)) {
+                        $absent = 0.5;
+                    } elseif ($whrsHrs && strtotime($whrsHrs) >= strtotime($halfRegHrsStr)) {
                         $absent = 0;
                     } else {
                         $absent = 1;
-                    }
-                    
-                    if (
-                        (isset($late) && strtotime($late['hhmm']) >= strtotime('02:00') && $late !== '-') ||
-                        (isset($ut) && strtotime($ut['hhmm']) >= strtotime('02:00') && $ut !== '-')
-                    ) {
-                        $absent = 0.5;
-                    } else {
-                        $absent = 0;
                     }
                 }
             }
