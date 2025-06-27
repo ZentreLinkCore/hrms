@@ -79,7 +79,7 @@
                             }
                         ]
                     }"
-                    :data="positions"
+                    :data="changereq"
                     :highlight="filterPos.search"
                     :forms="{'sort': true, 'search': true}"
                     @page_changed="(page) => changePage(page)"
@@ -89,7 +89,7 @@
         </div>
         
          <!-- Update Modal -->
-        <div class="modal fade" id="editPosition" tabindex="-1" data-bs-focus="false">
+        <!-- <div class="modal fade" id="editPosition" tabindex="-1" data-bs-focus="false">
             <div class="modal-dialog">
                 <div class="modal-content">
                 <div class="modal-header draggable-header">
@@ -139,7 +139,7 @@
                 </div>
                 </div>
             </div>
-        </div>
+        </div> -->
         
         <!-- For Print / Export / PDF -->
         <div id="printTable" class="print-only">
@@ -163,7 +163,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="p in positions.data" :key="p.id">
+                    <tr v-for="p in changereq.data" :key="p.id">
                         <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ p.position }}</td>
                         <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ p.unitname }}</td>
                     </tr>
@@ -181,10 +181,7 @@ import TooltipBtn from '@/src/components/custom/TooltipButtonComponent.vue';
 const toast = useToast();
 
 const isLoading = ref(false);
-const positions = ref({data:[]});
-const options = ref({
-    units : []
-});
+const changereq = ref({data:[]});
 
 const printContent = inject('printContent');
 
@@ -195,8 +192,7 @@ async function getChangeReqforApproval(params = {}) {
     isLoading.value = true;
     
     await axios.get("api/hr/changeReqApproval", { params }).then((res) => {
-        positions.value = res.data.positions;
-        options.value = res.data.filter;
+        changereq.value = res.data.changereq;
         isLoading.value = false;
     })
 }
