@@ -272,7 +272,7 @@ class ProfileController extends Controller
                 $dataTable = Awards::empAward($request);
                 break;
             case 'change_req':
-                $dataTable = ChangeRequest::getChangeRequest($request);
+                $dataTable = ChangeRequest::changeRequest($request);
                 break;
             default:
                 return response()->json(['error' => 'Invalid request type'], 400);

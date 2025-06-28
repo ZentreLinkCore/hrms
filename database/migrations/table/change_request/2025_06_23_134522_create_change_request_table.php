@@ -21,6 +21,9 @@ return new class extends Migration
             $table->tinyInteger('status')->default(0)->comment('0: pending, 1: approved, 2: rejected');
             $table->integer('approved_by')->nullable()->index('idx_change_request_approved_by');
             $table->dateTime('date_approve')->nullable();
+            $table->integer('cancelby')->nullable()->index('idx_change_request_cancelby');
+            $table->string('cancel_reason')->nullable();
+            $table->dateTime('cancel_date')->nullable();
             $table->string('remarks')->nullable();
             $table->string('file')->nullable();
             $table->timestamps();

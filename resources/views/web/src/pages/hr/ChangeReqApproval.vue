@@ -40,106 +40,104 @@
                     </div>
                 </div>
             </div>
-            <div class="card-body">
-                <table-component
-                    :title="'Change Request'"
-                    :type="'table-bordered'"
-                    :header="{ column: ['Position', 'Unit', 'Status', 'Actions'] }"
-                    :body="
-                    {
-                        addClass: { button:'text-center' },
-                        column:
-                        [
-                            'position', 
-                            'unitname', 
-                            { 
-                                type: 'custom',
-                                custom: function(row) {
-                                    let color = row.status === 1 ? 'badge-subtle-success' : 'badge-subtle-danger';
-                                    let text = row.status === 1 ? 'Active' : 'Inactive';
-                                    return `<span class='badge fs-10 w-100 ${color}'>${text}</span>`;
-                                }
-                            },
-                            {   
-                                type: 'button', 
-                                // buttons: [
-                                //     { 
-                                //         label: 'Edit', 
-                                //         icon: 'far fa-edit', 
-                                //         class: 'btn-primary', 
-                                //         action: (col) => showModal('updateUnits', col)
-                                //     },
-                                //     { 
-                                //         label: 'Delete', 
-                                //         icon: 'fas fa-trash-alt', 
-                                //         class: 'btn-danger', 
-                                //         action: (row) => deleteRowType(row.posid)
-                                //     }
-                                // ]
-                            }
-                        ]
-                    }"
-                    :data="changereq"
-                    :highlight="filterPos.search"
-                    :forms="{'sort': true, 'search': true}"
-                    @page_changed="(page) => changePage(page)"
-                    @search="(filter, type) => filterPosition(filter, type)">
-                </table-component>
-            </div>
-        </div>
-        
-         <!-- Update Modal -->
-        <!-- <div class="modal fade" id="editPosition" tabindex="-1" data-bs-focus="false">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                <div class="modal-header draggable-header">
-                    <h5 class="modal-title" id="editPositionLabel">Update Position</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+            <div class="card-header">
+                <div class="row align-items-center">
+                    <div v-if="countChecked > 0" class="col-auto">
+                        <button class="btn btn-success btn-sm me-2" @click.prevent="approveRequest(pendingApprovals, 1, 'multiple')">
+                            Approve
+                        </button>
+                        <button class="btn btn-danger btn-sm" @click.prevent="approveRequest(pendingApprovals, 2, 'multiple')">
+                            Dissapprove
+                        </button>
+                    </div>
                 </div>
-                <div class="modal-body">
-                    <div class="row">
-                        <div class="col-sm-12">
-                            <div class="mb-2">
-                                <label for="position">Position Name</label>
-                                <input id="position" type="text" class="form-control fs-10" v-model="edit.position" />
+            </div>
+            <div class="card-body fs-10 border-top border-200 p-0">
+                <h5 class="fs-9 px-3 pt-3 pb-2 mb-0 border-bottom border-200">Pending Change Request</h5>
+                <div v-if="changereq.data.length === 0" class="d-flex flex-column align-items-center justify-content-center py-5 text-muted">
+                    <img src="/public/assets/images/illustrations/empty.png" alt="No Data" style="width: 120px; opacity: 0.7;" class="mb-3" />
+                    <h5 class="mb-1">No Pending for Approvals</h5>
+                    <p class="mb-0">There are currently no Application requests awaiting your approval.</p>
+                </div>
+                <div v-else>
+                    <div v-for="(item, index) in changereq.data" :key="index" class="row border-bottom border-200 hover-actions-trigger hover-shadow py-2 px-3 mx-0 bg-white dark__bg-dark"
+                        data-href="email-detail.html">
+                        <div class="col-auto d-none d-sm-block">
+                            <div class="d-flex bg-white dark__bg-dark">
+                                <div class="form-check mb-0 fs-9">
+                                    <template>
+                                        <input v-if="item.status === 0" class="form-check-input" type="checkbox" id="checkbox-2" v-model="item.selected" @change="checkIfAllSelected" />
+                                        <input v-else class="form-check-input" type="checkbox" id="checkbox-2" disabled />
+                                    </template>
+                                </div>
                             </div>
                         </div>
-                        <div class="col-sm-6">
-                            <div class="mb-2">
-                                <label for="bunit">Business Unit</label>
-                                <c-select
-                                    v-model="edit.units"
-                                    :options="options.units" 
-                                    :placeholder="'Select Business Unit'" 
-                                    searchable
-                                />
+                        <div class="col col-md-8 col-xxl-9">
+                            <div class="row">
+                                <div class="col-md-5 col-xl-4 col-xxl-3 ps-md-0 mb-3 mb-md-0">
+                                    <div class="d-flex position-relative">
+                                        <div class="avatar avatar-s">
+                                            <img class="rounded-soft" :src="`${ item.pic && item.pic !== undefined ? '/assets/images/profile/'+item.pic : '/assets/images/profile/default.webp' }`" alt="" />
+                                        </div>
+                                        <div class="d-flex flex-column ms-2">
+                                            <span class="fw-bold stretched-link inbox-link" href="#">{{ item.name }}</span>
+                                            <span class="fw-bold" href="#">{{ item.docnumber }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <a class="d-block inbox-link" href="#">
+                                        <span>
+                                            <ul class="list-unstyled m-0" v-html="item.content"></ul>
+                                        </span>
+                                    </a>
+                                    <a class="d-block inbox-link" href="#">
+                                        <span class="fw-bold">Reason</span>
+                                        <span class="mx-1">&ndash;</span>
+                                        <span>{{ item.remarks }}</span>
+                                    </a>
+                                </div>
                             </div>
                         </div>
-                        <div class="col-sm-6">
-                            <div class="mb-2">
-                                <label for="status">Status</label>
-                                <c-select 
-                                    v-model="edit.status"
-                                    :options="[
-                                        {id: 1, text: 'Active'}, 
-                                        {id: 2, text: 'Inactive'}]" 
-                                    :placeholder="'Select Status'" 
-                                />
+                        <div class="col-auto ms-auto d-flex flex-column align-items-end">
+                            <span class="fw-bold text-warning">{{ item.type }}</span>
+                            <span class="text-muted small">{{ formatDate(item.date) }}</span>
+                        </div>
+                        <div class="border-bottom mt-2 mb-2"></div>
+                        <div v-if="item.pay_period_status === 1" class="d-flex justify-content-end">
+                            <button class="btn btn-secondary disabled btn-sm m-1">Locked</button>
+                        </div>
+                        <div v-else>
+                            <div class="d-flex justify-content-end" v-if="item.status === 0">
+                                <button class="btn btn-success btn-sm m-1" @click.prevent="approveRequest(item, 1)">Approve</button>
+                                <button class="btn btn-danger btn-sm m-1" @click.prevent="approveRequest(item, 2)">Disapprove</button>
+                            </div>
+                            <div class="d-flex justify-content-end" v-else>
+                                <button class="btn btn-secondary disabled btn-sm m-1">{{ item.message }}</button>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div class="modal-footer">
-                    <button class="btn btn-secondary me-1 mb-1" type="button" data-bs-dismiss="modal" @click="handleReset">
-                        <span class="fas fa-cancel me-1" data-fa-transform="shrink-3"></span>Cancel
-                    </button>
-                    <button class="btn btn-success me-1 mb-1" type="button" @click="updateUnit">
-                        <span class="fas fa-save me-1" data-fa-transform="shrink-3"></span>Update
-                    </button>
-                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="modalDissapprove" tabindex="-1" data-bs-focus="false">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title fw-bold">Reason for Dissapproval</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body fs-9">
+                       <textarea class="form-control" rows="3" placeholder="Enter Reason for Dissapproval" v-model="dissapproveRequest.data.cancel_reason"></textarea>
+                    </div>
+                    <div class="modal-footer d-flex justify-content-between">
+                        <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-primary px-4">Dissapprove</button>
+                    </div>
                 </div>
             </div>
-        </div> -->
+        </div>
         
         <!-- For Print / Export / PDF -->
         <div id="printTable" class="print-only">
@@ -182,6 +180,26 @@ const toast = useToast();
 
 const isLoading = ref(false);
 const changereq = ref({data:[]});
+const filter = ref('all');
+const selectAll = ref(false);
+const countChecked = ref(0);
+
+const toggleAll = () => {
+    changereq.value.data.forEach(item => {
+        if (item.status === 0) {
+            item.selected = selectAll.value;
+        }
+    });
+    countChecked.value = changereq.value.data.filter(item => item.status === 0 && item.selected).length;
+};
+
+const checkIfAllSelected = () => {
+    countChecked.value = changereq.value.data
+        .filter(item => item.status === 0 && item.selected).length;
+    const totalPending = changereq.value.data
+        .filter(item => item.status === 0).length;
+    selectAll.value = countChecked.value === totalPending && totalPending > 0;
+};
 
 const printContent = inject('printContent');
 
@@ -234,33 +252,50 @@ const showModal = (type, col) => {
     }
 }
 
-const handleReset = () => {
-    add.value = {
-        position: '',
-        units: null
-    };
-};
+function formatDate(dateStr) {
+    if (!dateStr) return '';
+    const date = new Date(dateStr);
+    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
 
-const updateUnit = async () => {
-    axios.put(`api/hr/position/${edit.value.posid}`, edit.value)
-        .then(() => {
-            let filterValue = filterPos.value;
-            return getChangeReqforApproval({ ...filterValue });
-        })
-        .then(() => {
-            $("#editPosition").modal("hide");
-            toast.add({ 
-                severity: 'success', 
-                summary: 'Success', 
-                detail: 'Position Updated Successfully', 
-                life: 3000 
-            });
-        })
-        .catch((error) => {
-            const errorMsg = error.original.response.data.message;
-            showAlert('warning', 'Warning!', errorMsg);
-        });
-};
+const dissapproveRequest = ref({ 
+    data: { cancel_reason: '' }, 
+    stat: 0 
+});
+
+const approveRequest = (data, stat, type = null) => {
+    
+    let selectedApprovals = [];
+    if(type == 'multiple'){
+        selectedApprovals = data.data.filter(item => item.status === 0 && item.selected);
+    } else {
+        selectedApprovals  = [data];
+    }
+    
+    if(stat == 1){
+         Swal.fire({
+            title: "Are you sure",
+            text: 'You want to Approve this '+ data.type +' Request?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, approve it!',
+            cancelButtonText: 'Cancel',
+        }).then((result) => {
+            if (result.isConfirmed) {
+                saveApprovalRequest(selectedApprovals, stat);
+            }
+        });   
+    }
+    
+    if(stat == 2){
+        dissapproveRequest.value.data = selectedApprovals;
+        dissapproveRequest.value.stat = stat;
+                
+        $('#modalDissapprove').modal('show');
+    }
+}
 
 onMounted(async () => {
     getChangeReqforApproval();

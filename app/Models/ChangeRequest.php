@@ -22,7 +22,7 @@ class ChangeRequest extends Model
         'file'
     ];
 
-    public static function getChangeRequest($req) {
+    public static function changeRequest($req) {
         $search = $req['search'] ?? null;
         $sort = $req['sort'] ?? null;
         
@@ -45,7 +45,7 @@ class ChangeRequest extends Model
         }
         
         if (!is_null($sort)){
-            $query->orderBy('created_at', $sort);
+            $query->orderBy('change_request.created_at', $sort);
         }
         
         $changereq = $query->paginate(5);

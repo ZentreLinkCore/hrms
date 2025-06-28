@@ -14,8 +14,23 @@ use Illuminate\Support\Facades\DB;
 class ChangeReqApprvController extends Controller
 {
     public function index(Request $request) {
-        $changereq = ChangeRequest::getChangeRequest($request);
-        
+        $sort = $request->input('sort') ?? 'desc';
+        $search = $request->input('search');
+        $entries = $request->input('entries') ?? 10;
+
+        $query = DB::table('change_request')
+                ->leftJoin('accounts', 'change_request.created_by', '=', 'accounts.id')
+                ->select('change_request.docnumber', 'change_request.created_by as idacct', 'change_request.old_data', 'change_request.new_data', 'change_request.status',
+                    'change_request.approved_by', 'change_request.date_approve', 'accounts.pic',
+                    DB::raw("CONCAT(accounts.empid, ' ', accounts.fname, ' ', accounts.lname) as name"),
+                    'change_request.remarks', 'change_request.file',
+                    DB::raw("DATE_FORMAT(change_request.date_approve, '%M %e, %Y') as date_app_formatted"),
+                    DB::raw("DATE_FORMAT(change_request.created_at, '%M %e, %Y, %h:%i %p') as created_at_formatted"))
+                ->orderBy('change_request.created_at', $sort);
+
+
+        $changereq = $query->paginate($entries);
+
         return response()->json([
             'changereq' => $changereq,
         ],200);

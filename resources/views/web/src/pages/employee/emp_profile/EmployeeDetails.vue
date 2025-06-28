@@ -720,20 +720,7 @@
                                             ['index', 'docnumber', 'created_at_formatted',
                                                 { 
                                                     type: 'custom',
-                                                    custom: function(row) {
-                                                        return row.new_data.map(e => {
-                                                            if (e.field === 'Dependents' && Array.isArray(e.change_request)) {
-                                                                return `<strong>${e.field}</strong>:<br>` +
-                                                                    e.change_request.map((d, i) => {
-                                                                        return Object.entries(d)
-                                                                            .map(([key, value]) => `&nbsp;&nbsp;&bull; <strong>${key}</strong>: ${value}`)
-                                                                            .join('<br>');
-                                                                    }).join('<br><br>');
-                                                            } else {
-                                                                return `<strong>${e.field}</strong>: ${e.change_request}`;
-                                                            }
-                                                        }).join('<br><br>');
-                                                    }
+                                                    custom: renderRequestCell
                                                 },
                                                 'remarks',
                                                 { 
@@ -842,6 +829,30 @@ const background = ref({});
 const leave = ref({});
 const allowance = ref({});
 const dependents = ref({});
+
+function renderRequestCell(row) {
+  const id = 'req_' + (row.docnumber || Math.random().toString(36).substr(2, 9));
+
+  const content = row.new_data.map(e => {
+    if (e.field === 'Dependents' && Array.isArray(e.change_request)) {
+      return `<strong>${e.field}</strong>:<br>` +
+        e.change_request.map(d =>
+          Object.entries(d)
+            .map(([key, value]) => `&nbsp;&nbsp;&bull; <strong>${key}</strong>: ${value}`)
+            .join('<br>')
+        ).join('<br><br>');
+    } else {
+      return `<strong>${e.field}</strong>: ${e.change_request}`;
+    }
+  }).join('<br><br>');
+
+  return `
+    <div id="${id}" class="request-content" style="max-height: 100px; overflow: hidden; position: relative;">
+      ${content}
+    </div>
+    <a href="javascript:void(0)" onclick="toggleRequestContent('${id}', this)">Show More</a>
+  `;
+}
 
 function getFieldValue(obj, key) {
     if (!obj || !key) return '';
@@ -1195,6 +1206,19 @@ onMounted(() => {
         const modal = document.getElementById(id);
         if (modal) makeDraggable(modal);
     });
+
+    window.toggleRequestContent = (id, el) => {
+        const elem = document.getElementById(id);
+        const expanded = elem.classList.toggle('expanded');
+
+        if (expanded) {
+        elem.style.maxHeight = 'none';
+        el.textContent = 'Show Less';
+        } else {
+        elem.style.maxHeight = '100px';
+        el.textContent = 'Show More';
+        }
+    };
 });
 
 const showAlert = (icon, title, text) => {
