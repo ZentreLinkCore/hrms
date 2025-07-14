@@ -120,8 +120,6 @@ class Timesheet extends Model
             $dayOfWeek = $carbonDate->format('l');
             $schedule = $sched[$dayOfWeek] ?? [];
             $isHoliday = $holidays[$formattedDate]['flag'] ?? 0;
-            
-            Log::debug("timelogs", [$timelog]);
 
             // Default values
             $reghrs = $schedule['reghrs'] ?? '-';
@@ -214,27 +212,6 @@ class Timesheet extends Model
         return $days;
     }
     
-    private static function calculateHrs($time1, $time2) {
-        if ($time2->lessThan($time1)) {
-            $time2->addDay();
-        }
-
-        $totalMinutes = $time1->diffInMinutes($time2);
-        $hours = floor($totalMinutes / 60);
-        $minutes = $totalMinutes % 60;
-
-        return [
-            'hhmm'    => sprintf('%02d:%02d', $hours, $minutes),
-            'decimal' => number_format($totalMinutes / 60, 2),
-        ];
-    }
-    
-    private static function convertDecimalToHrs($decimalHours) {
-        $hours = floor($decimalHours);
-        $minutes = round(($decimalHours - $hours) * 60);
-        return sprintf('%02d:%02d', $hours, $minutes);
-    }
-    
     public static function calculateNightPremium(Carbon $stime, Carbon $ftime, Carbon $timein, Carbon $timeout, Carbon $npstime, Carbon $npftime): float {
         
         // Normalize: if end < start, assume next day
@@ -259,7 +236,7 @@ class Timesheet extends Model
         if ($stime->lte($npstime) && $ftime->gte($npftime)) {
             // Case 1: Shift fully covers night premium range
             if ($timein->lte($stime) && $timeout->gte($ftime)) {
-                $hours = $diff($npstime, $npftime);
+                $hours = self::calculateHrs($npstime, $npftime);
             } elseif ($timein->gt($stime) && $timeout->gte($ftime)) {
                 $hours = ($timein->gte($npstime))
                     ? $diff($timein, $npftime)
@@ -279,6 +256,8 @@ class Timesheet extends Model
                     $hours = $diff($npstime, $npftime);
                 }
             }
+            
+            Log::debug('time', [$stime, $ftime, $timein, $timeout, $npstime, $npftime, $hours]); // Debugging log
 
         } elseif ($stime->gt($npstime) && $ftime->gte($npftime)) {
             // Case 2: Shift starts after night premium start
@@ -326,9 +305,28 @@ class Timesheet extends Model
         }
 
         // Return final hours rounded to 2 decimals
-        return round($hours, 2);
+        return (float)$hours;
     }
 
+    private static function calculateHrs($time1, $time2) {
+        if ($time2->lessThan($time1)) {
+            $time2->addDay();
+        }
+
+        $totalMinutes = $time1->diffInMinutes($time2);
+        $hours = floor($totalMinutes / 60);
+        $minutes = $totalMinutes % 60;
+
+        return [
+            'hhmm'    => sprintf('%02d:%02d', $hours, $minutes),
+            'decimal' => number_format($totalMinutes / 60, 2),
+        ];
+    }
     
+    private static function convertDecimalToHrs($decimalHours) {
+        $hours = floor($decimalHours);
+        $minutes = round(($decimalHours - $hours) * 60);
+        return sprintf('%02d:%02d', $hours, $minutes);
+    }
     
 }
