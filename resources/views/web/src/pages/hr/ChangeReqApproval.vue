@@ -82,7 +82,7 @@
                         <div class="col col-md-8 col-xxl-9">
                             <div class="row">
                                 <div class="col-md-5 col-xl-4 col-xxl-3 ps-md-0 mb-3 mb-md-0">
-                                    <div class="d-flex position-relative">
+                                    <div class="d-flex align-items-center position-relative">
                                         <div class="avatar avatar-s">
                                             <img class="rounded-soft" :src="`${ item.pic && item.pic !== undefined ? '/assets/images/profile/'+item.pic : '/assets/images/profile/default.webp' }`" alt="" />
                                         </div>
@@ -108,12 +108,31 @@
                                         <span>{{ item.remarks }}</span>
                                     </div>
                                 </div>
+                                <div class="col">
+                                    <div class="d-flex align-items-center h-100 inbox-link">
+                                        <template v-if="item.file">
+                                            <i v-if="item.file.endsWith('.pdf')" class="fa fa-file-pdf text-danger fa-lg me-2"></i>
+                                            <i v-else-if="item.file.endsWith('.doc') || item.file.endsWith('.docx')" class="fa fa-file-word text-primary fa-lg me-2"></i>
+                                            <i v-else-if="item.file.endsWith('.jpg') || item.file.endsWith('.jpeg') || item.file.endsWith('.png')" class="fa fa-file-image text-info fa-lg me-2"></i>
+                                            <i v-else class="fa fa-paperclip text-secondary fa-lg me-2" ></i>
+
+                                            <a class="text-primary"
+                                                :href="getFilePath(item.file)"
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                :download="item.file"
+                                                :title="`Download ${item.file}`">
+                                                {{ truncateFilename(item.file) }}
+                                            </a>
+                                        </template>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         <div class="col-auto ms-auto d-flex flex-column align-items-end">
                             <span class="fw-bold text-warning">Reference No.: {{ item.docnumber }}</span>
                             <span class="text-muted small">
-                                <button class="btn btn-primary btn-sm m-1">View</button>
+                                <button class="btn btn-primary btn-sm m-1" @click="showModal('details', item)">View</button>
                             </span>
                         </div>
                         <div class="border-bottom mt-2 mb-2"></div>
@@ -144,6 +163,60 @@
                     <div class="modal-footer d-flex justify-content-between">
                         <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Cancel</button>
                         <button type="button" class="btn btn-primary px-4">Dissapprove</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Details -->
+        <div class="modal fade" id="modalDetails" tabindex="-1" data-bs-focus="false" aria-hidden="true">
+            <div class="modal-dialog fs-10">
+                <div class="modal-content">
+                <div class="modal-header draggable-header">
+                    <h5 class="modal-title">Change Request Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
+                </div>
+                <div class="modal-body">
+                    <h5 style="text-align: center;">Title</h5>
+                    <div>
+                        <!-- <p class="fs-10" style="text-align: center;">{{ view.title }}</p> -->
+                    </div>
+
+                    <div class="row mt-3">
+                        <div class="col-md-12">
+                            <p class="fw-bold m-0">Description:</p>
+                            <div>
+                                <!-- <p class="m-0" v-html="view.description || 'N/A'"></p> -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <p class="fw-bold m-0">Time Start:</p>
+                            <div>
+                                <!-- <p class="m-0" v-html="view.formatted_time_start || 'N/A'"></p> -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                    <div class="modal-footer d-flex justify-content-between">
+                        <button class="btn btn-secondary me-1 mb-1" type="button" data-bs-dismiss="modal" @click="handleReset">
+                            <span class="fa fa-cancel" data-fa-transform="shrink-3"></span>
+                            <span class="ms-1">Close</span>
+                        </button>
+                        <div class="d-flex">
+                            <template>
+                                <button class="btn btn-primary me-2 mb-1" type="button" @click="handleUpdateClick">
+                                    <span class="fa fa-edit" data-fa-transform="shrink-3"></span>
+                                    <span class="ms-1">Update</span>
+                                </button>
+                                <button class="btn btn-danger mb-1" type="button" data-bs-dismiss="modal" @click="deleteRowType(view.id)">
+                                    <span class="fa fa-trash-alt" data-fa-transform="shrink-3"></span>
+                                    <span class="ms-1">Delete</span>
+                                </button>
+                            </template>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -184,9 +257,9 @@
 <script setup>
 import { onMounted, reactive, ref, inject, getCurrentInstance } from "vue";
 import { useToast } from "primevue/usetoast";
-import TableComponent from '@/src/components/custom/TableComponent.vue';
 import TooltipBtn from '@/src/components/custom/TooltipButtonComponent.vue';
 const toast = useToast();
+import '@fortawesome/fontawesome-free/css/all.min.css';
 
 const isLoading = ref(false);
 const changereq = ref({data:[]});
@@ -228,7 +301,6 @@ async function getChangeReqforApproval(params = {}) {
                     selected: false
                 }))
             };
-
         isLoading.value = false;
     })
 }
@@ -257,16 +329,13 @@ const filterPosition = async (filter, type) => {
 }
 
 const edit = ref({});
-const add = ref({});
+
+const view = ref({});
+
 const showModal = (type, col) => {
-    if(type === 'updateUnits'){
-        edit.value = {
-            position: col.position,
-            units: col.unitid,
-            status: col.status,
-            posid: col.posid
-        }
-        $("#editPosition").modal("show");
+    if (type === 'details') {
+        $("#modalDetails").modal("show");
+        view.value = col;
     }
 }
 
@@ -282,7 +351,6 @@ const dissapproveRequest = ref({
 });
 
 const approveRequest = (data, stat, type = null) => {
-    
     let selectedApprovals = [];
     if(type == 'multiple'){
         selectedApprovals = data.data.filter(item => item.status === 0 && item.selected);
@@ -313,6 +381,22 @@ const approveRequest = (data, stat, type = null) => {
                 
         $('#modalDissapprove').modal('show');
     }
+}
+
+const getFilePath = (filename) => {
+  return `/assets/documents/activity_events/${filename}`
+};
+
+function truncateFilename(filename, maxLength = 25) {
+  const dotIndex = filename.lastIndexOf('.');
+  if (dotIndex === -1) return filename;
+
+  const name = filename.substring(0, dotIndex);
+  const ext = filename.substring(dotIndex);
+
+  return name.length > maxLength
+    ? name.substring(0, maxLength) + '...' + ext
+    : filename;
 }
 
 onMounted(async () => {
