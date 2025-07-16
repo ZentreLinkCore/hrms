@@ -34,7 +34,7 @@
                         </select>
                         <span class="ms-2">Entries</span>
                     </div>
-                    <div class="d-flex align-items-center justify-content-between justify-content-lg-end gap-2">
+                    <div class="d-flex justify-content-start justify-content-sm-end gap-2">
                         <TooltipBtn tooltip="Print" label="Print" iconClass="fas fa-print" :onClick="() => printContent('printTable')"/>
                         <TooltipBtn tooltip="Export" label="Export" iconClass="fas fa-file-excel" :onClick="exportChangeRequest" />
                     </div>
@@ -42,6 +42,16 @@
             </div>
             <div class="card-header">
                 <div class="row align-items-center">
+                    <div class="col d-flex align-items-center">
+                        <div class="form-check mb-0 d-none d-sm-block">
+                            <input
+                                class="form-check-input checkbox-bulk-select"
+                                type="checkbox"
+                                v-model="selectAll"
+                                @change="toggleAll"
+                            />
+                        </div>
+                    </div>
                     <div v-if="countChecked > 0" class="col-auto">
                         <button class="btn btn-success btn-sm me-2" @click.prevent="approveRequest(pendingApprovals, 1, 'multiple')">
                             Approve
@@ -60,15 +70,12 @@
                     <p class="mb-0">There are currently no Application requests awaiting your approval.</p>
                 </div>
                 <div v-else>
-                    <div v-for="(item, index) in changereq.data" :key="index" class="row border-bottom border-200 hover-actions-trigger hover-shadow py-2 px-3 mx-0 bg-white dark__bg-dark"
-                        data-href="email-detail.html">
+                    <div v-for="(item, index) in changereq.data" :key="index" class="row border-bottom border-200 hover-actions-trigger hover-shadow py-2 px-3 mx-0 bg-white dark__bg-dark">
                         <div class="col-auto d-none d-sm-block">
                             <div class="d-flex bg-white dark__bg-dark">
                                 <div class="form-check mb-0 fs-9">
-                                    <template>
-                                        <input v-if="item.status === 0" class="form-check-input" type="checkbox" id="checkbox-2" v-model="item.selected" @change="checkIfAllSelected" />
-                                        <input v-else class="form-check-input" type="checkbox" id="checkbox-2" disabled />
-                                    </template>
+                                    <input v-if="item.status === 0" class="form-check-input" type="checkbox" id="checkbox-2" v-model="item.selected" @change="checkIfAllSelected" />
+                                    <input v-else class="form-check-input" type="checkbox" id="checkbox-2" disabled />
                                 </div>
                             </div>
                         </div>
@@ -80,34 +87,37 @@
                                             <img class="rounded-soft" :src="`${ item.pic && item.pic !== undefined ? '/assets/images/profile/'+item.pic : '/assets/images/profile/default.webp' }`" alt="" />
                                         </div>
                                         <div class="d-flex flex-column ms-2">
-                                            <span class="fw-bold stretched-link inbox-link" href="#">{{ item.name }}</span>
-                                            <span class="fw-bold" href="#">{{ item.docnumber }}</span>
+                                            <span class="fw-bold stretched-link inbox-link" href="#">Requested By :</span>
+                                            <span class="fw-bold" href="#">{{ item.empid }} {{ item.empname }}</span>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="col">
-                                    <a class="d-block inbox-link" href="#">
+                                    <div class="d-block inbox-link">
                                         <span>
-                                            <ul class="list-unstyled m-0" v-html="item.content"></ul>
+                                            <ul class="list-unstyled m-0">
+                                                <span class="fw-bold">Created at</span>
+                                                <span class="mx-1">&ndash;</span>
+                                                <span>{{ item.created_at_formatted }}</span>
+                                            </ul>
                                         </span>
-                                    </a>
-                                    <a class="d-block inbox-link" href="#">
+                                    </div>
+                                    <div class="d-block inbox-link">
                                         <span class="fw-bold">Reason</span>
                                         <span class="mx-1">&ndash;</span>
                                         <span>{{ item.remarks }}</span>
-                                    </a>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                         <div class="col-auto ms-auto d-flex flex-column align-items-end">
-                            <span class="fw-bold text-warning">{{ item.type }}</span>
-                            <span class="text-muted small">{{ formatDate(item.date) }}</span>
+                            <span class="fw-bold text-warning">Reference No.: {{ item.docnumber }}</span>
+                            <span class="text-muted small">
+                                <button class="btn btn-primary btn-sm m-1">View</button>
+                            </span>
                         </div>
                         <div class="border-bottom mt-2 mb-2"></div>
-                        <div v-if="item.pay_period_status === 1" class="d-flex justify-content-end">
-                            <button class="btn btn-secondary disabled btn-sm m-1">Locked</button>
-                        </div>
-                        <div v-else>
+                        <div>
                             <div class="d-flex justify-content-end" v-if="item.status === 0">
                                 <button class="btn btn-success btn-sm m-1" @click.prevent="approveRequest(item, 1)">Approve</button>
                                 <button class="btn btn-danger btn-sm m-1" @click.prevent="approveRequest(item, 2)">Disapprove</button>
@@ -185,6 +195,7 @@ const selectAll = ref(false);
 const countChecked = ref(0);
 
 const toggleAll = () => {
+    console.log(changereq.value.data);
     changereq.value.data.forEach(item => {
         if (item.status === 0) {
             item.selected = selectAll.value;
@@ -210,7 +221,14 @@ async function getChangeReqforApproval(params = {}) {
     isLoading.value = true;
     
     await axios.get("api/hr/changeReqApproval", { params }).then((res) => {
-        changereq.value = res.data.changereq;
+        changereq.value = {
+                ...res.data.changereq,
+                data: res.data.changereq.data.map(item => ({
+                    ...item,
+                    selected: false
+                }))
+            };
+
         isLoading.value = false;
     })
 }
