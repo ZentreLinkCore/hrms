@@ -16,7 +16,9 @@ class ChangeReqApprvController extends Controller
     public function index(Request $request) {
         $sort = $request->input('sort') ?? 'desc';
         $search = $request->input('search');
-        $entries = $request->input('entries') ?? 10;
+        $entries = $request->input('entries') ?? 5;
+
+        $filter['empname'] = GlobalController::getFilterEmpname();
 
         $query = DB::table('change_request')
                 ->leftJoin('accounts', 'change_request.created_by', '=', 'accounts.id')
@@ -32,51 +34,15 @@ class ChangeReqApprvController extends Controller
 
         $changereq = $query->paginate($entries);
 
+        $changereq->getCollection()->transform(function ($item) {
+            $item->old_data = json_decode($item->old_data, true);
+            $item->new_data = json_decode($item->new_data, true);
+            return $item;
+        });
+
         return response()->json([
             'changereq' => $changereq,
+            'filter' => $filter
         ],200);
     }
-
-    // public function update(StorePositionRequest $request, $id){
-    //     $validated = $request->validated();
-
-    //     if ($validated) {
-    //         DB::transaction(function () use ($validated, $request, $id) {
-    //             $position = Position::findOrFail($id);
-    //             $oldValues = Position::findOrFail($id);
-
-    //             $position->update([
-    //                 'unitid' => $validated['units'],
-    //                 'name' => $validated['position'],
-    //                 'status' => $request['status'],
-    //             ]);
-
-    //             if ($position->wasChanged()) {
-    //                 $newUnit = Unit::find($validated['units'])?->name ?? 'Unknown';
-    //                 $oldUnit = Unit::find($oldValues->unitid)?->name ?? 'Unknown';
-    
-    //                 $changes = [
-    //                     'Position Name "'.$validated['position'].'" Updated.' => [$oldValues->name, $validated['position']],
-    //                     'Business unit for position name "'.$validated['position'].'" updated.' => [$oldUnit, $newUnit],
-    //                     'Status for position name "'.$validated['position'].'" Updated.' => [
-    //                         $oldValues->status == 1 ? 'Active' : 'Inactive',
-    //                         $request['status'] == 1 ? 'Active' : 'Inactive'
-    //                     ]
-    //                 ];
-    
-    //                 foreach ($changes as $action => [$oldVal, $newVal]) {
-    //                     if ((string) $oldVal !== (string) $newVal) {
-    //                         TransLog::logAction($action, $oldVal, $newVal, 'HR Access', $request, 1);
-    //                     }
-    //                 }
-    //             }
-    
-    //         });
-
-    //         return response()->json([
-    //             'success' => true,
-    //             'message' => 'Position updated successfully.'
-    //         ]);
-    //     }
-    // }
 }
