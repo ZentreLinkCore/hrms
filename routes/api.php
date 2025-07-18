@@ -137,6 +137,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
         Route::get('/dailyTemperature', [DailyTemperatureController::class, 'index']);
         Route::get('/changeReqApproval', [ChangeReqApprvController::class, 'index']);
+        Route::post('/approveRequest', [ChangeReqApprvController::class, 'store']);
 
         // Employment Record Report
         Route::get('/educAttainment', [EducAttainController::class, 'index']);

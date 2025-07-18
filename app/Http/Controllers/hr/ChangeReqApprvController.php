@@ -16,7 +16,7 @@ class ChangeReqApprvController extends Controller
     public function index(Request $request) {
         $sort = $request->input('sort') ?? 'desc';
         $search = $request->input('search');
-        $entries = $request->input('entries') ?? 5;
+        $entries = $request->input('entries') ?? 10;
 
         $filter['empname'] = GlobalController::getFilterEmpname();
 
@@ -30,6 +30,15 @@ class ChangeReqApprvController extends Controller
                     DB::raw("DATE_FORMAT(change_request.created_at, '%M %e, %Y, %h:%i %p') as created_at_formatted"),
                     DB::raw("DATE_FORMAT(change_request.created_at, '%M %e, %Y') as date_create"))
                 ->orderBy('change_request.created_at', $sort);
+
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('accounts.empid', 'like', "%{$search}%")
+                  ->orWhere('accounts.fname', 'like', "%{$search}%")
+                  ->orWhere('accounts.lname', 'like', "%{$search}%")
+                  ->orWhere('change_request.docnumber', 'like', "%{$search}%");
+            });
+        }
 
 
         $changereq = $query->paginate($entries);

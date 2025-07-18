@@ -33,213 +33,225 @@
                 </div>
             </div>
         </div>
-        <div class="search-result mb-2">
-            <div class="card fs-10 mb-2">
-                <div class="card-header bg-body-tertiary">
-                    <div class="d-flex align-items-center justify-content-between">
-                        <div class="d-flex align-items-center">
-                            <span class="me-2">Show</span>
-                            <select v-model="entriesPerPage" @change="updateEntries(entriesPerPage)" class="form-select form-select-sm">
-                                <option value="5">5</option>
-                                <option value="10">10</option>
-                                <option value="20">20</option>
-                                <option value="30">30</option>
-                                <option value="50">50</option>
-                                <option value="100">100</option>
-                                <option value="500">500</option>
-                            </select>
-                            <span class="ms-2">Entries</span>
-                        </div>
-                        <div class="d-flex justify-content-start justify-content-sm-end gap-2">
-                            <TooltipBtn tooltip="Print" label="Print" iconClass="fas fa-print" :onClick="() => printContent('printTable')"/>
-                            <TooltipBtn tooltip="Export" label="Export" iconClass="fas fa-file-excel" :onClick="exportChangeRequest" />
-                            <TooltipBtn tooltip="Search" label="Search" iconClass="fas fa-search" :onClick="() => showModal('searchModal')"/>
-                        </div>
+        <div class="card fs-10">
+            <div class="card-header bg-body-tertiary">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center">
+                        <span class="me-2">Show</span>
+                        <select v-model="entriesPerPage" @change="updateEntries(entriesPerPage)" class="form-select form-select-sm">
+                            <option value="10">10</option>
+                            <option value="20">20</option>
+                            <option value="30">30</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                            <option value="500">500</option>
+                        </select>
+                        <span class="ms-2">Entries</span>
                     </div>
-                </div>
-                <div class="card-header">
-                    <div class="row align-items-center">
-                        <div class="col d-flex align-items-center">
-                            <div class="form-check mb-0 d-none d-sm-block">
-                                <input
-                                    class="form-check-input checkbox-bulk-select"
-                                    type="checkbox"
-                                    v-model="selectAll"
-                                    @change="toggleAll"
-                                />
-                            </div>
-                        </div>
-                        <div v-if="countChecked > 0" class="col-auto">
-                            <button class="btn btn-success btn-sm me-2" @click.prevent="approveRequest(pendingApprovals, 1, 'multiple')">
-                                Approve
-                            </button>
-                            <button class="btn btn-danger btn-sm" @click.prevent="approveRequest(pendingApprovals, 2, 'multiple')">
-                                Dissapprove
-                            </button>
-                        </div>
-                    </div>
-                </div>
-                <div class="card-body fs-10 border-top border-200 p-0">
-                    <h5 class="fs-9 px-3 pt-3 pb-2 mb-0 border-bottom border-200">Pending Change Request</h5>
-                    <div v-if="changereq.data.length === 0" class="d-flex flex-column align-items-center justify-content-center py-5 text-muted">
-                        <img src="/public/assets/images/illustrations/empty.png" alt="No Data" style="width: 120px; opacity: 0.7;" class="mb-3" />
-                        <h5 class="mb-1">No Pending for Approvals</h5>
-                        <p class="mb-0">There are currently no Application requests awaiting your approval.</p>
-                    </div>
-                    <div v-else>
-                        <div v-for="(item, index) in changereq.data" :key="index" class="row border-bottom border-200 hover-actions-trigger hover-shadow py-2 px-3 mx-0 bg-white dark__bg-dark">
-                            <div class="col-auto d-none d-sm-block">
-                                <div class="d-flex bg-white dark__bg-dark">
-                                    <div class="form-check mb-0 fs-9">
-                                        <input v-if="item.status === 0" class="form-check-input" type="checkbox" id="checkbox-2" v-model="item.selected" @change="checkIfAllSelected" />
-                                        <input v-else class="form-check-input" type="checkbox" id="checkbox-2" disabled />
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col col-md-8 col-xxl-9">
-                                <div class="row">
-                                    <div class="col-md-5 col-xl-4 col-xxl-3 ps-md-0 mb-3 mb-md-0">
-                                        <div class="d-flex align-items-center position-relative">
-                                            <div class="avatar avatar-xl">
-                                                <img class="rounded-soft" :src="`${ item.pic && item.pic !== undefined ? '/assets/images/profile/'+item.pic : '/assets/images/profile/default.webp' }`" alt="" />
-                                            </div>
-                                            <div class="d-flex flex-column ms-2">
-                                                <span class="fw-bold text-warning" href="#">{{ item.docnumber }}</span>
-                                                <span class="fw-bold" href="#">{{ item.empid }} {{ item.empname }}</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col">
-                                        <div class="d-block inbox-link">
-                                            <span>
-                                                <ul class="list-unstyled m-0">
-                                                    <span class="fw-bold">Created at</span>
-                                                    <span class="mx-1">&ndash;</span>
-                                                    <span>{{ item.created_at_formatted }}</span>
-                                                </ul>
-                                            </span>
-                                        </div>
-                                        <div class="d-block inbox-link">
-                                            <span class="fw-bold">Reason</span>
-                                            <span class="mx-1">&ndash;</span>
-                                            <span>{{ item.remarks }}</span>
-                                        </div>
-                                    </div>
-                                    <div class="col">
-                                        <div class="d-block inbox-link">
-                                            <button class="btn btn-link btn-sm p-0 ms-2" @click="item.expanded = !item.expanded">
-                                            <i :class="item.expanded ? 'fas fa-chevron-up' : 'fas fa-chevron-down'"></i>
-                                            {{ item.expanded ? 'Hide changes' : 'Show changes' }}
-                                            </button>
-                                        </div>
-
-                                        <transition name="fade">
-                                            <div v-if="item.expanded" class="mt-2">
-                                            <div class="row">
-                                                <div class="col">
-                                                    <span class="fw-bold text-secondary">FROM</span>
-                                                    <ul class="list-unstyled m-0">
-                                                        <li v-for="(field, index) in item.old_data" :key="index">
-                                                        <span class="fw-bold text-secondary">{{ field.field }}: </span class="fw-bold">
-                                                        <ul v-if="Array.isArray(field.change_request)" class="mb-0 ps-4">
-                                                            <li v-for="(dep, depIndex) in field.change_request" :key="depIndex">
-                                                            <div v-for="(value, key) in dep" :key="key">
-                                                                <strong>{{ key }}:</strong> {{ value }}
-                                                            </div>
-                                                            </li>
-                                                        </ul>
-                                                        <span v-else>{{ field.change_request ?? 'N/A' }}</span>
-                                                        </li>
-                                                    </ul>
-                                                </div>
-
-                                                <div class="col">
-                                                    <span class="fw-bold text-secondary">TO</span>
-                                                    <ul class="list-unstyled m-0">
-                                                        <li v-for="(field, index) in item.new_data" :key="index">
-                                                        <span class="fw-bold text-secondary">{{ field.field }}: </span>
-                                                        <ul v-if="Array.isArray(field.change_request)" class="mb-0 ps-4">
-                                                            <li v-for="(dep, depIndex) in field.change_request" :key="depIndex">
-                                                            <div v-for="(value, key) in dep" :key="key">
-                                                                <strong>{{ key }}:</strong> {{ value }}
-                                                            </div>
-                                                            </li>
-                                                        </ul>
-                                                        <span v-else>{{ field.change_request ?? 'N/A' }}</span>
-                                                        </li>
-                                                    </ul>
-                                                </div>
-                                            </div>
-                                            </div>
-                                        </transition>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-auto ms-auto d-flex flex-column align-items-end">
-                                <span
-                                    class="badge fs-10 w-80 mb-3"
-                                    :class="{
-                                        'badge-subtle-warning': item.status == 0,
-                                        'badge-subtle-success': item.status == 1,
-                                        'badge-subtle-danger': item.status != 0 && item.status != 1
-                                    }">
-                                    {{ item.status == 0 ? 'Pending' : item.status == 1 ? 'Approved' : 'Disapproved' }}
-                                </span>
-                                <div class="d-flex align-items-center h-100 inbox-link">
-                                    <template v-if="item.file">
-                                        <i v-if="item.file.endsWith('.pdf')" class="fa fa-file-pdf text-danger fa-lg me-2"></i>
-                                        <i v-else-if="item.file.endsWith('.doc') || item.file.endsWith('.docx')" class="fa fa-file-word text-primary fa-lg me-2"></i>
-                                        <i v-else-if="item.file.endsWith('.jpg') || item.file.endsWith('.jpeg') || item.file.endsWith('.png')" class="fa fa-file-image text-info fa-lg me-2"></i>
-                                        <i v-else class="fa fa-paperclip text-secondary fa-lg me-2" ></i>
-
-                                        <a class="text-primary"
-                                            :href="getFilePath(item.file)"
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            :download="item.file"
-                                            :title="`Download ${item.file}`">
-                                            {{ truncateFilename(item.file) }}
-                                        </a>
-                                    </template>
-                                </div>
-                            </div>
-                            <div class="border-bottom mt-2 mb-2"></div>
-                            <div>
-                                <div class="d-flex justify-content-end" v-if="item.status === 0">
-                                    <button class="btn btn-success btn-sm m-1" @click.prevent="approveRequest(item, 1)">Approve</button>
-                                    <button class="btn btn-danger btn-sm m-1" @click.prevent="approveRequest(item, 2)">Disapprove</button>
-                                </div>
-                                <div class="d-flex justify-content-end" v-else>
-                                    <button class="btn btn-secondary disabled btn-sm m-1">{{ item.message }}</button>
-                                </div>
-                            </div>
-                        </div>
+                    <div class="d-flex justify-content-start justify-content-sm-end gap-2">
+                        <TooltipBtn
+                            :tooltip="!isGridViewVisible ? 'Switch to List View' : 'Switch to Card View'"
+                            :iconClass="isGridViewVisible ? 'mdi mdi-view-grid' : 'mdi mdi-view-list'"
+                            :onClick="toggleGridView"
+                            />
+                        <TooltipBtn tooltip="Print" label="Print" iconClass="fas fa-print" :onClick="() => printContent('printTable')"/>
+                        <TooltipBtn tooltip="Export" label="Export" iconClass="fas fa-file-excel" :onClick="exportChangeRequest" />
                     </div>
                 </div>
             </div>
-            <div class="row g-0 align-items-center">
-                <div class="col-sm-6">
-                    <div class="mb-2 mb-sm-0 text-center text-sm-start">
-                        Showing: <b>{{ changereq.from ?? 0 }}-{{ changereq.to ?? 0 }}</b> of <b>{{ changereq.total ?? 0 }}</b> result
+            <div class="card-header bg-body-tertiary">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <form class="row gx-2">
+                            <div class="col-auto">
+                                <span class="me-2">Sort By:</span>
+                            </div>
+                            <div class="col-auto">
+                                <select class="form-select form-select-sm" v-model="filter.sort" @change="searchChangeRequest(filter.sort, 'sort')">
+                                    <option value="">Relevance</option>
+                                    <option value="ASC">Names (A-Z)</option>
+                                    <option value="DESC">Names (Z-A)</option>
+                                </select>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="d-flex align-items-center justify-content-between justify-content-lg-end">
+                        <form @submit.prevent="searchChangeRequest(filter.search, 'search')" class="d-flex align-items-center justify-content-between justify-content-lg-end">
+                            <div class="input-group input-search-width">
+                                <input class="form-control form-control-sm shadow-none search" v-model="filter.search" type="search" placeholder="Search..." aria-label="search" />
+                                <button type="submit" class="btn btn-sm btn-outline-secondary border-300 hover-border-secondary">
+                                    <span class="fa fa-search fs-10"></span>
+                                </button>
+                            </div>
+                        </form>
                     </div>
                 </div>
+            </div>
+            <div class="card-body bg-body-tertiary">
+                <div class="row mb-2">
+                    <div class="col-lg-4 col-xl-12 mb-3">
+                        <div class="row align-items-center">
+                            <div class="col d-flex align-items-center">
+                                <div class="form-check mb-0 d-none d-sm-block">
+                                    <input
+                                        class="form-check-input checkbox-bulk-select"
+                                        type="checkbox"
+                                        v-model="selectAll"
+                                        @change="toggleAll"
+                                    />
+                                </div>
+                            </div>
+                            <div v-if="countChecked > 0" class="col-auto">
+                                <button class="btn btn-success btn-sm me-2" @click.prevent="approveRequest(pendingApprovals, 1, 'multiple')">
+                                    Approve
+                                </button>
+                                <button class="btn btn-danger btn-sm" @click.prevent="approveRequest(pendingApprovals, 2, 'multiple')">
+                                    Dissapprove
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body fs-10 border-top border-200 p-0">
+                        <h5 class="fs-9 px-3 pt-3 pb-2 mb-0 border-bottom border-200">Pending Change Request</h5>
+                        <div v-if="changereq.data.length === 0" class="d-flex flex-column align-items-center justify-content-center py-5 text-muted">
+                            <img src="/public/assets/images/illustrations/empty.png" alt="No Data" style="width: 120px; opacity: 0.7;" class="mb-3" />
+                            <h5 class="mb-1">No Pending for Approvals</h5>
+                            <p class="mb-0">There are currently no Application requests awaiting your approval.</p>
+                        </div>
+                        <div v-else>
+                            <div v-for="(item, index) in changereq.data" :key="index" class="row border-bottom border-200 hover-actions-trigger hover-shadow py-2 px-3 mx-0 bg-white dark__bg-dark">
+                                <div class="col-auto d-none d-sm-block">
+                                    <div class="d-flex bg-white dark__bg-dark">
+                                        <div class="form-check mb-0 fs-9">
+                                            <input v-if="item.status === 0" class="form-check-input" type="checkbox" id="checkbox-2" v-model="item.selected" @change="checkIfAllSelected" />
+                                            <input v-else class="form-check-input" type="checkbox" id="checkbox-2" disabled />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col col-md-8 col-xxl-9">
+                                    <div class="row">
+                                        <div class="col-md-5 col-xl-4 col-xxl-3 ps-md-0 mb-3 mb-md-0">
+                                            <div class="d-flex align-items-center position-relative">
+                                                <div class="avatar avatar-xl">
+                                                    <img class="rounded-soft" :src="`${ item.pic && item.pic !== undefined ? '/assets/images/profile/'+item.pic : '/assets/images/profile/default.webp' }`" alt="" />
+                                                </div>
+                                                <div class="d-flex flex-column ms-2">
+                                                    <span class="fw-bold text-warning" href="#" v-html="highlightMatch(item.docnumber)"></span>
+                                                    <span class="fw-bold" href="#" v-html="highlightMatch(item.empid + ' ' + item.empname)"></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col">
+                                            <div class="d-block inbox-link">
+                                                <span>
+                                                    <ul class="list-unstyled m-0">
+                                                        <span class="fw-bold">Created at</span>
+                                                        <span class="mx-1">&ndash;</span>
+                                                        <span v-html="highlightMatch(item.created_at_formatted)"></span>
+                                                    </ul>
+                                                </span>
+                                            </div>
+                                            <div class="d-block inbox-link">
+                                                <span class="fw-bold">Reason</span>
+                                                <span class="mx-1">&ndash;</span>
+                                                <span v-html="highlightMatch(item.remarks)"></span>
+                                            </div>
+                                        </div>
+                                        <div class="col">
+                                            <div class="d-block inbox-link">
+                                                <button class="btn btn-link btn-sm p-0 ms-2" @click="item.expanded = !item.expanded">
+                                                <i :class="item.expanded ? 'fas fa-chevron-up' : 'fas fa-chevron-down'"></i>
+                                                {{ item.expanded ? 'Hide changes' : 'Show changes' }}
+                                                </button>
+                                            </div>
 
-                <div class="col-sm-6">
-                    <div class="d-flex justify-content-center justify-content-sm-end">
-                        <center-pagination
-                            :data="changereq.data"
-                            :changereq="{ 
-                                from: changereq.from ?? 0, 
-                                to: changereq.to ?? 0, 
-                                total: changereq.total ?? 0
-                            }"
-                            :currentPage="changereq.current_page ?? 0" 
-                            :totalPages="changereq.last_page ?? 0" 
-                            :limit="3"
-                            @page-changed="changePage">
-                        </center-pagination>
+                                            <transition name="fade">
+                                                <div v-if="item.expanded" class="mt-2">
+                                                <div class="row">
+                                                    <div class="col">
+                                                        <span class="fw-bold text-secondary">FROM</span>
+                                                        <ul class="list-unstyled m-0">
+                                                            <li v-for="(field, index) in item.old_data" :key="index">
+                                                            <span class="fw-bold text-secondary">{{ field.field }}: </span>
+                                                            <ul v-if="Array.isArray(field.change_request)" class="mb-0 ps-4">
+                                                                <li v-for="(dep, depIndex) in field.change_request" :key="depIndex">
+                                                                <div v-for="(value, key) in dep" :key="key">
+                                                                    <strong>{{ key }}:</strong> {{ value }}
+                                                                </div>
+                                                                </li>
+                                                            </ul>
+                                                            <span v-else>{{ field.change_request ?? 'N/A' }}</span>
+                                                            </li>
+                                                        </ul>
+                                                    </div>
+
+                                                    <div class="col">
+                                                        <span class="fw-bold text-secondary">TO</span>
+                                                        <ul class="list-unstyled m-0">
+                                                            <li v-for="(field, index) in item.new_data" :key="index">
+                                                            <span class="fw-bold text-secondary">{{ field.field }}: </span>
+                                                            <ul v-if="Array.isArray(field.change_request)" class="mb-0 ps-4">
+                                                                <li v-for="(dep, depIndex) in field.change_request" :key="depIndex">
+                                                                <div v-for="(value, key) in dep" :key="key">
+                                                                    <strong>{{ key }}:</strong> {{ value }}
+                                                                </div>
+                                                                </li>
+                                                            </ul>
+                                                            <span v-else>{{ field.change_request ?? 'N/A' }}</span>
+                                                            </li>
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                                </div>
+                                            </transition>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-auto ms-auto d-flex flex-column align-items-end">
+                                    <span
+                                        class="badge fs-10 w-80 mb-3"
+                                        :class="{
+                                            'badge-subtle-warning': item.status == 0,
+                                            'badge-subtle-success': item.status == 1,
+                                            'badge-subtle-danger': item.status != 0 && item.status != 1
+                                        }">
+                                        {{ item.status == 0 ? 'Pending' : item.status == 1 ? 'Approved' : 'Disapproved' }}
+                                    </span>
+                                    <div class="d-flex align-items-center h-100 inbox-link">
+                                        <template v-if="item.file">
+                                            <i v-if="item.file.endsWith('.pdf')" class="fa fa-file-pdf text-danger fa-lg me-2"></i>
+                                            <i v-else-if="item.file.endsWith('.doc') || item.file.endsWith('.docx')" class="fa fa-file-word text-primary fa-lg me-2"></i>
+                                            <i v-else-if="item.file.endsWith('.jpg') || item.file.endsWith('.jpeg') || item.file.endsWith('.png')" class="fa fa-file-image text-info fa-lg me-2"></i>
+                                            <i v-else class="fa fa-paperclip text-secondary fa-lg me-2" ></i>
+
+                                            <a class="text-primary"
+                                                :href="getFilePath(item.file)"
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                :download="item.file"
+                                                :title="`Download ${item.file}`">
+                                                {{ truncateFilename(item.file) }}
+                                            </a>
+                                        </template>
+                                    </div>
+                                </div>
+                                <div class="border-bottom mt-2 mb-2"></div>
+                                <div>
+                                    <div class="d-flex justify-content-end" v-if="item.status === 0">
+                                        <button class="btn btn-success btn-sm m-1" @click.prevent="approveRequest(item, 1)">Approve</button>
+                                        <button class="btn btn-danger btn-sm m-1" @click.prevent="approveRequest(item, 2)">Disapprove</button>
+                                    </div>
+                                    <div class="d-flex justify-content-end" v-else>
+                                        <button class="btn btn-secondary disabled btn-sm m-1">{{ item.message }}</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
+                <Pagination :data="{ from: changereq.from, to: changereq.to, total: changereq.total }"
+                :currentPage="changereq.current_page || 1" :totalPages="changereq.last_page || 1" :limit="3"
+                :isLoading="isLoading" @page-changed="changePage" />
             </div>
         </div>
 
@@ -258,64 +270,6 @@
                         <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Cancel</button>
                         <button type="button" class="btn btn-primary px-4">Dissapprove</button>
                     </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Search Modal -->
-        <div class="modal fade" id="searchModal" tabindex="-1" data-bs-focus="false">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                <div class="modal-header draggable-header">
-                    <h5 class="modal-title" id="searchModalLabel">Search Change Request</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="row">
-                        <div class="col-sm-12">
-                            <div class="mb-2">
-                                <label for="position">Employee Name</label>
-                                <c-select
-                                    v-model="search.empname"
-                                    :options="options.empname" 
-                                    :placeholder="'Select Employee Name'" 
-                                    searchable
-                                />
-                            </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="mb-2">
-                                <label for="bunit">Business Unit</label>
-                                <!-- <c-select
-                                    v-model="search.units"
-                                    :options="options.units" 
-                                    :placeholder="'Select Business Unit'" 
-                                    searchable
-                                /> -->
-                            </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="mb-2">
-                                <label for="status">Status</label>
-                                <!-- <c-select 
-                                    v-model="edit.status"
-                                    :options="[
-                                        {id: 1, text: 'Active'}, 
-                                        {id: 2, text: 'Inactive'}]" 
-                                    :placeholder="'Select Status'" 
-                                /> -->
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button class="btn btn-secondary me-1 mb-1" type="button" data-bs-dismiss="modal" @click="handleReset">
-                        <span class="fas fa-cancel me-1" data-fa-transform="shrink-3"></span>Cancel
-                    </button>
-                    <button class="btn btn-success me-1 mb-1" type="button" @click="searchChangeRequest">
-                        <span class="fas fa-search me-1" data-fa-transform="shrink-3"></span>Search
-                    </button>
-                </div>
                 </div>
             </div>
         </div>
@@ -356,13 +310,11 @@
 import { onMounted, reactive, ref, inject, getCurrentInstance } from "vue";
 import { useToast } from "primevue/usetoast";
 import TooltipBtn from '@/src/components/custom/TooltipButtonComponent.vue';
-import CenterPagination from "@/src/components/custom/CenterPaginationComponent.vue";
 const toast = useToast();
 import '@fortawesome/fontawesome-free/css/all.min.css';
 
 const isLoading = ref(false);
 const changereq = ref({data:[]});
-const filter = ref('all');
 const selectAll = ref(false);
 const countChecked = ref(0);
 const data = ref([]);
@@ -425,7 +377,7 @@ async function getChangeReqforApproval(params = {}) {
     });
 }
 
-const entriesPerPage = ref('5');
+const entriesPerPage = ref('10');
 const filterData = ref({});
 
 async function updateEntries(entries) {
@@ -483,6 +435,45 @@ const approveRequest = (data, stat, type = null) => {
     }
 }
 
+const saveApprovalRequest = async (data, stat) => {
+    
+    let approvals = [];
+    approvals = Array.isArray(data) ? data : [data];
+    
+    const params = {
+        data: approvals,
+        status: stat,
+    }
+    
+    if (typeof data.cancel_reason !== 'undefined' && data.cancel_reason && stat === 2) {
+        params.cancel_reason = data.cancel_reason;
+    }
+    
+    await axios.post("api/hr/approveRequest", params).then(() => {
+        getChangeReqforApproval().then(() => {
+            if (stat === 2) {
+                $('#modalDissapprove').modal('hide');
+            }
+            selectAll.value = false;
+            countChecked.value = 0;
+            toast.add({
+                severity: 'success',
+                summary: 'Success',
+                detail: 'File Request approved successfully!',
+                life: 3000
+            });
+        })
+    }).catch((error) => {
+        console.error("Error fetching approval requests:", error);
+        toast.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to fetch approval requests.',
+            life: 3000
+        });
+    });
+}
+
 const getFilePath = (filename) => {
   return `/assets/documents/activity_events/${filename}`
 };
@@ -503,21 +494,34 @@ const options = ref({
     empname : []
 });
 
-const search = ref({});
+const filter = ref({
+    entries: 10,
+    sort: "",
+    search: "",
+})
 
-const handleReset = () => {
-    search.value = {
-        empname: []
-    };
-};
+const searchChangeRequest = async (filter, type) => {
+    filterData.value[type] = filter;
+    let filterValue = filterData.value;
 
-const searchChangeRequest = async () => {
-  await getChangeReqforApproval({
-    ...filter.value,
-    entries: entriesPerPage.value,
-    page: 1,
-  });
-};
+    await getChangeReqforApproval({ ...filterValue });
+}
+
+const isGridViewVisible = ref(true);
+
+function toggleGridView() {
+    isGridViewVisible.value = !isGridViewVisible.value;
+    localStorage.setItem('isGridView', isGridViewVisible.value);
+}
+
+function highlightMatch(text) {
+    const search = filter.value.search;
+    if (!search) return text;
+
+    const escapedSearch = search.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
+    const pattern = new RegExp(`(${escapedSearch})`, 'gi');
+    return text.replace(pattern, '<mark>$1</mark>');
+}
 
 onMounted(async () => {
     getChangeReqforApproval();

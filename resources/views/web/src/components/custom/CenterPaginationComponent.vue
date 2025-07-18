@@ -42,10 +42,6 @@ const props = defineProps({
         type: Object,
         required: true,
     },
-    changereq: {
-        type: Object,
-        required: false
-    },
     currentPage: {
         type: Number,
         required: true,
