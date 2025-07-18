@@ -153,15 +153,20 @@ class Timesheet extends Model
                 
                 $effectiveTimeIn = max($stime, $timein);
                 $acthrs = self::calculateHrs($effectiveTimeIn, $timeout);
-                $excess = self::calculateHrs($ftime, $timeout);
                 $whrs = self::calculateHrs($effectiveTimeIn, $ftime);
                 
-                if (strtotime($schedule['stime']) < strtotime($timein)) {
+                if($timeout->gt($ftime)) {
+                    $excess = self::calculateHrs($ftime, $timeout);
+                }
+
+                if ($stime->lt($timein)) {
                     $late = self::calculateHrs($schedule['stime'], $timein);
                 }
                 
-                if (strtotime($timeout) < strtotime($ftime)) {
-                    $ut = self::calculateHrs($ftime, $timeout);
+                if ($timeout->lt($ftime)) {
+                    Log::debug('UT Calculation: Timeout is before Shift End', [$ftime, $timeout]);
+                    
+                    $ut = self::calculateHrs($timeout, $ftime);
                     $whrs = self::calculateHrs($effectiveTimeIn, $timeout);
                 }
                 
@@ -190,6 +195,8 @@ class Timesheet extends Model
                     $npHours = self::calculateNightPremium($stime, $ftime, $timein, $timeout, $npstime, $npftime);
                 }
             }
+            
+            Log::error('test');
 
             $days[] = [
                 'day' => $carbonDate->format('D, M j'),
@@ -288,9 +295,9 @@ class Timesheet extends Model
     }
 
     private static function calculateHrs($time1, $time2) {
-        if ($time2->lessThan($time1)) {
-            $time2->addDay();
-        }
+        // if ($time2->lessThan($time1)) {
+        //     $time2->addDay();
+        // }
 
         $totalMinutes = $time1->diffInMinutes($time2);
         $hours = floor($totalMinutes / 60);

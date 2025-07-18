@@ -1,5 +1,6 @@
 <?php
 
+use App\Logging\CustomLogger;
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
 use Monolog\Handler\SyslogUdpHandler;
@@ -18,7 +19,7 @@ return [
     |
     */
 
-    'default' => env('LOG_CHANNEL', 'stack'),
+    'default' => env('LOG_CHANNEL', 'custom_separate'),
 
     /*
     |--------------------------------------------------------------------------
@@ -125,6 +126,11 @@ return [
 
         'emergency' => [
             'path' => storage_path('logs/laravel.log'),
+        ],
+        
+        'custom_separate' => [
+            'driver' => 'custom',
+            'via' => CustomLogger::class,
         ],
 
     ],
