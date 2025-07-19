@@ -46,6 +46,7 @@
         "jquery-ui": "^1.14.0",
         "jquery-ui-dist": "^1.13.3",
         "jspdf": "^2.5.2",
+        "primeicons": "^7.0.0",
         "primevue": "^4.3.1",
         "select2": "^4.1.0-rc.0",
         "simplebar": "^6.3.1",

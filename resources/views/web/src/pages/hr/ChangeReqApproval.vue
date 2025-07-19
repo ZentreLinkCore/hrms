@@ -1,16 +1,5 @@
-<style scoped>
-.max-height {
-  max-height: 200px;
-}
-
-.fade-enter-active, .fade-leave-active {
-  transition: all 0.3s ease;
-}
-
-.fade-enter-from, .fade-leave-to {
-  opacity: 0;
-  max-height: 0;
-}
+<style lang="scss">
+    @use '/public/assets/scss/employee/change_req.scss';
 </style>
 <template>
     <div class="page-content">
@@ -102,16 +91,153 @@
                                 </div>
                             </div>
                             <div v-if="countChecked > 0" class="col-auto">
-                                <button class="btn btn-success btn-sm me-2" @click.prevent="approveRequest(pendingApprovals, 1, 'multiple')">
+                                <button class="btn btn-success btn-sm me-2" @click.prevent="approveRequest(null, 1, 'multiple')">
                                     Approve
                                 </button>
-                                <button class="btn btn-danger btn-sm" @click.prevent="approveRequest(pendingApprovals, 2, 'multiple')">
+                                <button class="btn btn-danger btn-sm" @click.prevent="approveRequest(null, 2, 'multiple')">
                                     Dissapprove
                                 </button>
                             </div>
                         </div>
                     </div>
-                    <div class="card-body fs-10 border-top border-200 p-0">
+                    <div class="card-body fs-10 border-top border-200 p-0" v-if="!isGridViewVisible">
+                        <div class="row">
+                            <h5 class="fs-9 px-3 pt-3 pb-2 mb-0 border-bottom border-200 mb-2">Pending Change Request</h5>
+                            <div v-if="changereq.data.length === 0" class="d-flex flex-column align-items-center justify-content-center py-5 text-muted">
+                                <img src="/public/assets/images/illustrations/empty.png" alt="No Data" style="width: 120px; opacity: 0.7;" class="mb-3" />
+                                <h5 class="mb-1">No Pending for Approvals</h5>
+                                <p class="mb-0">There are currently no Application requests awaiting your approval.</p>
+                            </div>
+                            <div v-else class="col-lg- col-xl-4 mb-3" v-for="(item, index) in changereq.data" :key="index">
+                                <div :class="['bg-body-card border rounded-4 h-100 p-4 d-flex flex-column', { 'highlight-card': item.selected }]">
+                                    <div class="mt-3 pt-1">
+                                        <div class="d-flex">
+                                            <template v-if="item.status === 0">
+                                                <input v-if="item.status === 0" class="form-check-input" type="checkbox" id="checkbox-2" v-model="item.selected" @change="checkIfAllSelected" />
+                                            </template>
+                                            <template v-else>
+                                                <span v-if="item.status === 1" class="pi pi-check-circle text-success fs-12" title="Approved"></span>
+                                                <span v-else class="pi pi-times-circle text-danger fs-12" title="Approved"></span>
+                                            </template>
+                                        </div>
+                                    </div>
+                                    <div class="text-center">
+                                        <div class="avatar avatar-4xl text-center">                                                
+                                            <img class="img-thumbnail img-fluid rounded-circle mb-3 shadow-sm" :src="item.profile ? `/assets/images/profile/${item.profile}` : '/assets/images/profile/default.webp'" alt="Profile" />
+                                        </div>
+                                    </div>
+                                    <div class="text-center mt-2">
+                                        <h5 class="mb-1 text-800 fs-9" v-html="highlightMatch(item.empid)"></h5>
+                                        <h5 class="mb-1 text-800 fs-9" v-html="highlightMatch(item.empname)"></h5>
+                                    </div>
+                                    <div class="text-center mt-2">
+                                        <span class="fw-bold text-warning" v-html="highlightMatch(item.docnumber)"></span>
+                                    </div>
+                                    <div class="mt-3 pt-1">
+                                        <p class="fs-10 mb-1 d-flex align-items-center"><strong class="fw-bold">Created at:</strong>&nbsp;<span v-html="highlightMatch(item.created_at_formatted)"></span></p>
+                                        <p class="fs-10 mb-1 d-flex align-items-center"><strong class="fw-bold">Reason:</strong>&nbsp;<span v-html="highlightMatch(item.remarks)"></span></p>
+                                        <p>
+                                            <template v-if="item.file">
+                                                <i v-if="item.file.endsWith('.pdf')" class="fa fa-file-pdf text-danger fa-lg me-2"></i>
+                                                <i v-else-if="item.file.endsWith('.doc') || item.file.endsWith('.docx')" class="fa fa-file-word text-primary fa-lg me-2"></i>
+                                                <i v-else-if="item.file.endsWith('.jpg') || item.file.endsWith('.jpeg') || item.file.endsWith('.png')" class="fa fa-file-image text-info fa-lg me-2"></i>
+                                                <i v-else class="fa fa-paperclip text-secondary fa-lg me-2" ></i>
+
+                                                <a class="text-primary"
+                                                    :href="getFilePath(item.file)"
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    :download="item.file"
+                                                    :title="`Download ${item.file}`">
+                                                    {{ truncateFilename(item.file) }}
+                                                </a>
+                                            </template>
+                                        </p>
+                                    </div>
+                                    <div class="mt-3 pt-1">
+                                        <div class="d-block inbox-link">
+                                            <button class="btn btn-link btn-sm p-0 ms-2" @click="item.expanded = !item.expanded">
+                                            <i :class="item.expanded ? 'fas fa-chevron-up' : 'fas fa-chevron-down'"></i>
+                                            {{ item.expanded ? 'Hide changes' : 'Show changes' }}
+                                            </button>
+                                        </div>
+
+                                        <transition name="fade">
+                                            <div v-if="item.expanded" class="mt-2">
+                                            <div class="row">
+                                                <div class="col">
+                                                    <span class="fw-bold text-secondary">FROM</span>
+                                                    <ul class="list-unstyled m-0">
+                                                        <li v-for="(field, index) in item.old_data" :key="index">
+                                                        <span class="fw-bold text-secondary">{{ field.field }}: </span>
+                                                        <ul v-if="Array.isArray(field.change_request)" class="mb-0 ps-4">
+                                                            <li v-for="(dep, depIndex) in field.change_request" :key="depIndex">
+                                                            <div v-for="(value, key) in dep" :key="key">
+                                                                <strong>{{ key }}:</strong> {{ value }}
+                                                            </div>
+                                                            </li>
+                                                        </ul>
+                                                        <span v-else>{{ field.change_request ?? 'N/A' }}</span>
+                                                        </li>
+                                                    </ul>
+                                                </div>
+
+                                                <div class="col">
+                                                    <span class="fw-bold text-secondary">TO</span>
+                                                    <ul class="list-unstyled m-0">
+                                                        <li v-for="(field, index) in item.new_data" :key="index">
+                                                        <span class="fw-bold text-secondary">{{ field.field }}: </span>
+                                                        <ul v-if="Array.isArray(field.change_request)" class="mb-0 ps-4">
+                                                            <li v-for="(dep, depIndex) in field.change_request" :key="depIndex">
+                                                            <div v-for="(value, key) in dep" :key="key">
+                                                                <strong>{{ key }}:</strong> {{ value }}
+                                                            </div>
+                                                            </li>
+                                                        </ul>
+                                                        <span v-else>{{ field.change_request ?? 'N/A' }}</span>
+                                                        </li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                            </div>
+                                        </transition>
+                                    </div>
+                                    <div class="mt-3 pt-1">
+                                        <span v-if="item.status == 0"
+                                            class="badge fs-10 w-80 mb-3 badge-subtle-warning" v-html="highlightMatch('Pending')">
+                                        </span>
+                                        <span v-else-if="item.status == 1"
+                                            class="d-block fs-10 w-80 mb-3 rounded-3 bg-success-subtle text-success-emphasis py-2 px-3 text-start">
+                                            <strong>Approved By: </strong>
+                                            <span v-html="highlightMatch(item.approver_name)"></span><br>
+                                            <strong>Date Approved: </strong>
+                                            <span v-html="highlightMatch(item.date_app_formatted)"></span>
+                                        </span>
+                                        <span v-else
+                                            class="d-block fs-10 w-80 mb-3 rounded-3 bg-danger-subtle text-danger-emphasis py-2 px-3 text-start">
+                                            <strong>Disapproved By: </strong> 
+                                            <span v-html="highlightMatch(item.canceled_name)"></span><br>
+                                            <strong>Date Disapproved: </strong>
+                                            <span v-html="highlightMatch(item.date_canceled_formatted)"></span><br>
+                                            <strong>Reason: </strong> <span v-html="highlightMatch(item.cancel_reason)"></span>
+                                        </span>
+                                    </div>
+                                    <div class="mt-auto pt-3">
+                                        <div>
+                                            <div class="d-flex justify-content-end" v-if="item.status === 0">
+                                                <button class="btn btn-success btn-sm m-1" @click.prevent="approveRequest(item, 1)">Approve</button>
+                                                <button class="btn btn-danger btn-sm m-1" @click.prevent="approveRequest(item, 2)">Disapprove</button>
+                                            </div>
+                                            <div class="d-flex justify-content-end" v-else>
+                                                <button class="btn btn-secondary disabled btn-sm m-1">{{ item.status == 1 ? 'Approved' : 'Disapproved' }}</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body fs-10 border-top border-200 p-0" v-else>
                         <h5 class="fs-9 px-3 pt-3 pb-2 mb-0 border-bottom border-200">Pending Change Request</h5>
                         <div v-if="changereq.data.length === 0" class="d-flex flex-column align-items-center justify-content-center py-5 text-muted">
                             <img src="/public/assets/images/illustrations/empty.png" alt="No Data" style="width: 120px; opacity: 0.7;" class="mb-3" />
@@ -122,10 +248,13 @@
                             <div v-for="(item, index) in changereq.data" :key="index" class="row border-bottom border-200 hover-actions-trigger hover-shadow py-2 px-3 mx-0 bg-white dark__bg-dark">
                                 <div class="col-auto d-none d-sm-block">
                                     <div class="d-flex bg-white dark__bg-dark">
-                                        <div class="form-check mb-0 fs-9">
+                                        <template v-if="item.status === 0">
                                             <input v-if="item.status === 0" class="form-check-input" type="checkbox" id="checkbox-2" v-model="item.selected" @change="checkIfAllSelected" />
-                                            <input v-else class="form-check-input" type="checkbox" id="checkbox-2" disabled />
-                                        </div>
+                                        </template>
+                                        <template v-else>
+                                            <span v-if="item.status === 1" class="pi pi-check-circle text-success fs-12" title="Approved"></span>
+                                            <span v-else class="pi pi-times-circle text-danger fs-12" title="Approved"></span>
+                                        </template>
                                     </div>
                                 </div>
                                 <div class="col col-md-8 col-xxl-9">
@@ -208,14 +337,23 @@
                                     </div>
                                 </div>
                                 <div class="col-auto ms-auto d-flex flex-column align-items-end">
-                                    <span
-                                        class="badge fs-10 w-80 mb-3"
-                                        :class="{
-                                            'badge-subtle-warning': item.status == 0,
-                                            'badge-subtle-success': item.status == 1,
-                                            'badge-subtle-danger': item.status != 0 && item.status != 1
-                                        }">
-                                        {{ item.status == 0 ? 'Pending' : item.status == 1 ? 'Approved' : 'Disapproved' }}
+                                    <span v-if="item.status == 0"
+                                        class="badge fs-10 w-80 mb-3 badge-subtle-warning" v-html="highlightMatch('Pending')">
+                                    </span>
+                                    <span v-else-if="item.status == 1"
+                                        class="d-block fs-10 w-100 mb-2 rounded-2 bg-success-subtle text-success-emphasis py-2 px-3 text-start">
+                                        <strong>Approved By: </strong>
+                                        <span v-html="highlightMatch(item.approver_name)"></span><br>
+                                        <strong>Date Approved: </strong>
+                                        <span v-html="highlightMatch(item.date_app_formatted)"></span>
+                                    </span>
+                                    <span v-else
+                                        class="d-block fs-10 w-100 mb-2 rounded-2 bg-danger-subtle text-danger-emphasis py-2 px-3 text-start">
+                                        <strong>Disapproved By: </strong> 
+                                        <span v-html="highlightMatch(item.canceled_name)"></span><br>
+                                        <strong>Date Disapproved: </strong>
+                                        <span v-html="highlightMatch(item.date_canceled_formatted)"></span><br>
+                                        <strong>Reason: </strong> <span v-html="highlightMatch(item.cancel_reason)"></span>
                                     </span>
                                     <div class="d-flex align-items-center h-100 inbox-link">
                                         <template v-if="item.file">
@@ -242,7 +380,7 @@
                                         <button class="btn btn-danger btn-sm m-1" @click.prevent="approveRequest(item, 2)">Disapprove</button>
                                     </div>
                                     <div class="d-flex justify-content-end" v-else>
-                                        <button class="btn btn-secondary disabled btn-sm m-1">{{ item.message }}</button>
+                                        <button class="btn btn-secondary disabled btn-sm m-1">{{ item.status == 1 ? 'Approved' : 'Disapproved' }}</button>
                                     </div>
                                 </div>
                             </div>
@@ -259,16 +397,16 @@
         <div class="modal fade" id="modalDissapprove" tabindex="-1" data-bs-focus="false">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
-                    <div class="modal-header bg-primary text-white">
-                        <h5 class="modal-title fw-bold">Reason for Dissapproval</h5>
+                    <div class="modal-header draggable-header bg-primary text-white">
+                        <h5 class="modal-title fw-bold">Reason for Disapproval</h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body fs-9">
-                       <textarea class="form-control" rows="3" placeholder="Enter Reason for Dissapproval" v-model="dissapproveRequest.data.cancel_reason"></textarea>
+                       <textarea class="form-control" rows="3" placeholder="Enter Reason for Disapproval" v-model="disapproveRequest.data.cancel_reason"></textarea>
                     </div>
                     <div class="modal-footer d-flex justify-content-between">
                         <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Cancel</button>
-                        <button type="button" class="btn btn-primary px-4">Dissapprove</button>
+                        <button type="button" class="btn btn-primary px-4" @click="saveApprovalRequest(disapproveRequest.data, disapproveRequest.stat)">Disapprove</button>
                     </div>
                 </div>
             </div>
@@ -278,27 +416,91 @@
         <div id="printTable" class="print-only">
             <div style="font-family: Verdana, Geneva, Tahoma, sans-serif; border-bottom: 2px solid black;">
                 <p style="text-align: center; font-size: 20px; text-decoration: underline; font-weight: 600;">
-                    Start Up Builder Software Solutions Inc.
+                    {{ companyinfo.companyname }}
                     <span style="font-size: 11px; font-weight: bold; text-align: left; text-decoration: none;"></span><br>
                 </p>
-                <p style="text-align: center; font-size: 16px;  margin-top: -21px;">
-                    Mandaue City Cebu
+                <p style="text-align: center; font-size: 16px;  margin-top: 21px;">
+                    {{ companyinfo.address }}
                 </p><br>
                 <p style="font-weight: 600; font-size: 16px;">
-                    Positions
+                    Change Request
                 </p>
             </div><br>
             <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
                 <thead>
                     <tr>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px">Position</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 500px;">Unit</th>
+                        <th style="padding: 5px; text-align: center;border: 1px solid black; width: 100px">Reference No.</th>
+                        <th style="padding: 5px; text-align: center;border: 1px solid black; width: 500px;">Employee Name</th>
+                        <th style="padding: 5px; text-align: center;border: 1px solid black; width: 200px;">Created at</th>
+                        <th style="padding: 5px; text-align: center;border: 1px solid black; width: 300px;">Reason</th>
+                        <th style="padding: 5px; text-align: center;border: 1px solid black; width: 500px;">From</th>
+                        <th style="padding: 5px; text-align: center;border: 1px solid black; width: 500px;">To</th>
+                        <th style="padding: 5px; text-align: center;border: 1px solid black; width: 100px;">Status</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="p in changereq.data" :key="p.id">
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ p.position }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ p.unitname }}</td>
+                    <tr v-for="cr in changereq.data" :key="cr.id">
+                        <td style="padding: 5px; text-align: center;border: 1px solid black;">{{ cr.docnumber }}</td>
+                        <td style="padding: 5px; text-align: center;border: 1px solid black;">{{ cr.empid }} {{ cr.empname }}</td>
+                        <td style="padding: 5px; text-align: center;border: 1px solid black;">{{ cr.created_at_formatted }}</td>
+                        <td style="padding: 5px; text-align: center;border: 1px solid black;">{{ cr.remarks }}</td>
+                        <td style="padding: 5px; text-align: center;border: 1px solid black;">
+                            <ul class="list-unstyled m-0" style="text-align: left;">
+                                <li v-for="(field, index) in cr.old_data" :key="index">
+                                    <span class="fw-bold text-secondary"><strong>{{ field.field }}:</strong> </span>
+
+                                    <template v-if="Array.isArray(field.change_request)">
+                                        <ul class="mb-0 ps-4">
+                                        <li v-for="(dep, depIndex) in field.change_request" :key="depIndex">
+                                            <div v-for="(value, key) in dep" :key="key">
+                                            <strong>{{ key }}:</strong> {{ value }}
+                                            </div>
+                                        </li>
+                                        </ul>
+                                    </template>
+
+                                    <template v-else-if="typeof field.change_request === 'object' && field.change_request !== null">
+                                        <div v-for="(value, key) in field.change_request" :key="key">
+                                        <strong>{{ key }}:</strong> {{ value }}
+                                        </div>
+                                    </template>
+
+                                    <template v-else>
+                                        <span>{{ field.change_request ?? 'N/A' }}</span>
+                                    </template>
+                                </li>
+                            </ul>
+                        </td>
+                        <td style="padding: 5px; text-align: center;border: 1px solid black;">
+                            <ul class="list-unstyled m-0" style="text-align: left;">
+                                <li v-for="(field, index) in cr.new_data" :key="index">
+                                    <span class="fw-bold text-secondary"><strong>{{ field.field }}:</strong> </span>
+
+                                    <template v-if="Array.isArray(field.change_request)">
+                                        <ul class="mb-0 ps-4">
+                                        <li v-for="(dep, depIndex) in field.change_request" :key="depIndex">
+                                            <div v-for="(value, key) in dep" :key="key">
+                                            <strong>{{ key }}:</strong> {{ value }}
+                                            </div>
+                                        </li>
+                                        </ul>
+                                    </template>
+
+                                    <template v-else-if="typeof field.change_request === 'object' && field.change_request !== null">
+                                        <div v-for="(value, key) in field.change_request" :key="key">
+                                        <strong>{{ key }}:</strong> {{ value }}
+                                        </div>
+                                    </template>
+
+                                    <template v-else>
+                                        <span>{{ field.change_request ?? 'N/A' }}</span>
+                                    </template>
+                                </li>
+                            </ul>
+                        </td>
+                        <td style="padding: 5px; text-align: center;border: 1px solid black;">
+                            {{ cr.status === 0 ? 'Pending' : (cr.status === 1) ? 'Approved' : 'Disapproved' }}
+                        </td>
                     </tr>
                 </tbody>
             </table>
@@ -312,12 +514,13 @@ import { useToast } from "primevue/usetoast";
 import TooltipBtn from '@/src/components/custom/TooltipButtonComponent.vue';
 const toast = useToast();
 import '@fortawesome/fontawesome-free/css/all.min.css';
+import 'primeicons/primeicons.css';
 
 const isLoading = ref(false);
 const changereq = ref({data:[]});
 const selectAll = ref(false);
 const countChecked = ref(0);
-const data = ref([]);
+const companyinfo = ref({data:[]});
 
 const toggleAll = () => {
     changereq.value.data.forEach(item => {
@@ -373,6 +576,7 @@ async function getChangeReqforApproval(params = {}) {
             })
         };
         options.value = res.data.filter;
+        companyinfo.value = res.data.company;
         isLoading.value = false;
     });
 }
@@ -391,13 +595,7 @@ async function changePage(page) {
     await getChangeReqforApproval({ page, ...filterValue });
 }
 
-const showModal = (type, col) => {
-    if(type === 'searchModal'){
-        $("#searchModal").modal("show");
-    }
-}
-
-const dissapproveRequest = ref({ 
+const disapproveRequest = ref({ 
     data: { cancel_reason: '' }, 
     stat: 0 
 });
@@ -405,7 +603,7 @@ const dissapproveRequest = ref({
 const approveRequest = (data, stat, type = null) => {
     let selectedApprovals = [];
     if(type == 'multiple'){
-        selectedApprovals = data.data.filter(item => item.status === 0 && item.selected);
+        selectedApprovals = changereq.value.data.filter(item => item.status === 0 && item.selected);
     } else {
         selectedApprovals  = [data];
     }
@@ -413,7 +611,7 @@ const approveRequest = (data, stat, type = null) => {
     if(stat == 1){
          Swal.fire({
             title: "Are you sure",
-            text: 'You want to Approve this '+ data.type +' Request?',
+            text: 'You want to Approve this Request?',
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#3085d6',
@@ -423,20 +621,20 @@ const approveRequest = (data, stat, type = null) => {
         }).then((result) => {
             if (result.isConfirmed) {
                 saveApprovalRequest(selectedApprovals, stat);
+                changereq.value.data.forEach(item => item.selected = false);
             }
         });   
     }
     
     if(stat == 2){
-        dissapproveRequest.value.data = selectedApprovals;
-        dissapproveRequest.value.stat = stat;
+        disapproveRequest.value.data = selectedApprovals;
+        disapproveRequest.value.stat = stat;
                 
         $('#modalDissapprove').modal('show');
     }
 }
 
 const saveApprovalRequest = async (data, stat) => {
-    
     let approvals = [];
     approvals = Array.isArray(data) ? data : [data];
     
@@ -529,30 +727,11 @@ onMounted(async () => {
     const instance = getCurrentInstance();
     const makeDraggable = instance.appContext.config.globalProperties.$makeDraggable;
 
-    const modalIds = ['searchModal'];
+    const modalIds = ['modalDissapprove'];
 
     modalIds.forEach(id => {
         const modal = document.getElementById(id);
         if (modal) makeDraggable(modal);
     });
 });
-
-// Alert for add and update
-const showAlert = (icon, title, text) => {
-    Swal.fire({
-        icon,
-        title,
-        text,
-        width: '250px',
-        timer: 3000,
-        didOpen: () => Object.assign(Swal.getPopup().style, {
-            position: 'fixed',
-            top: '175px',
-            borderRadius: '8px',
-            fontSize: '12px',
-            zIndex: '9999'
-        })
-    });
-};
-
 </script>
