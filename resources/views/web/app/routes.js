@@ -168,6 +168,11 @@ const router = createRouter({
               component: () => import('@/src/pages/approval/approvers_menu/AppCancellation.vue'),
             },
             {
+              path: 'hr/change_req_approval',
+              name: 'hr_change_req_approval',
+              component: () => import('@/src/pages/hr/ChangeReqApproval.vue'),
+            },
+            {
               path: 'hr/reports/masterlist',
               name: 'hr_masterlist',
               component: () => import('@/src/pages/hr/Emp_MasterList.vue'),

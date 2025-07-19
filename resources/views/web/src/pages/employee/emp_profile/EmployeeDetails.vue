@@ -561,7 +561,17 @@
                                         </div>
                                         <div class="col-sm-4 mb-2">
                                             <label for="mstatus">Marital Status</label>
-                                            <input id="mstatus" type="text" class="form-control fs-10" v-model="changereq.mstatus" />
+                                            <!-- <input id="mstatus" type="text" class="form-control fs-10" v-model="changereq.mstatus" /> -->
+                                            <c-select 
+                                                v-model="changereq.mstatus"
+                                                :options="[
+                                                    {id: 'Single', text: 'Single'}, 
+                                                    {id: 'Married', text: 'Married'}, 
+                                                    {id: 'Widowed', text: 'Widowed'}, 
+                                                    {id: 'Live In', text: 'Live In'}, 
+                                                    {id: 'Separated', text: 'Separated'}]" 
+                                                :placeholder="'Select Status'" 
+                                            />
                                         </div>
                                     </div>
                                 </div>
@@ -582,7 +592,14 @@
                                         </div>
                                         <div class="col-sm-4">
                                             <label>Child's Birth Date</label>
-                                            <input type="date" class="form-control fs-10" v-model="child.birthdate" @change="updateAge(child)" />
+                                            <VDatePicker
+                                                v-model:value="child.birthdate"
+                                                :value-type="'format'"
+                                                format="YYYY-MM-DD"
+                                                input-class="form-control fs-10"
+                                                @change="updateAge(child)"
+                                                placeholder="Select Date"
+                                            />
                                         </div>
                                         <div class="col-sm-3">
                                             <label>Child's Age</label>
@@ -629,11 +646,23 @@
                                 <div class="border rounded p-3">
                                     <h5 class="fw-bold mb-3">Contact</h5>
                                     <div class="row">
-                                        <div class="col-sm-3 mb-2">
-                                            <label for="contact_number">Contact Number</label>
+                                        <div class="col-sm-4 mb-2">
+                                            <label for="contact_number">Mobile Number</label>
                                             <input id="contact_number" type="text" class="form-control fs-10" v-model="changereq.contact_number" />
                                         </div>
-                                        <div class="col-sm-5 mb-2">
+                                        <div class="col-sm-4 mb-2">
+                                            <label for="phone_number">Phone Number</label>
+                                            <input id="phone_number" type="text" class="form-control fs-10" v-model="changereq.phone_number" />
+                                        </div>
+                                        <div class="col-sm-4 mb-2">
+                                            <label for="fax_number">Fax Number</label>
+                                            <input id="fax_number" type="text" class="form-control fs-10" v-model="changereq.fax_number" />
+                                        </div>
+                                        <div class="col-sm-4 mb-2">
+                                            <label for="email_add">Email Address</label>
+                                            <input id="email_add" type="text" class="form-control fs-10" v-model="changereq.email_add" />
+                                        </div>
+                                        <div class="col-sm-4 mb-2">
                                             <label for="emer_cont_name">Emergency Contact Name</label>
                                             <input id="emer_cont_name" type="text" class="form-control fs-10" v-model="changereq.emer_cont_name" />
                                         </div>
@@ -720,20 +749,7 @@
                                             ['index', 'docnumber', 'created_at_formatted',
                                                 { 
                                                     type: 'custom',
-                                                    custom: function(row) {
-                                                        return row.new_data.map(e => {
-                                                            if (e.field === 'Dependents' && Array.isArray(e.change_request)) {
-                                                                return `<strong>${e.field}</strong>:<br>` +
-                                                                    e.change_request.map((d, i) => {
-                                                                        return Object.entries(d)
-                                                                            .map(([key, value]) => `&nbsp;&nbsp;&bull; <strong>${key}</strong>: ${value}`)
-                                                                            .join('<br>');
-                                                                    }).join('<br><br>');
-                                                            } else {
-                                                                return `<strong>${e.field}</strong>: ${e.change_request}`;
-                                                            }
-                                                        }).join('<br><br>');
-                                                    }
+                                                    custom: renderRequestCell
                                                 },
                                                 'remarks',
                                                 { 
@@ -818,6 +834,7 @@ import { onMounted, ref, computed, getCurrentInstance, reactive } from "vue";
 import { useToast } from "primevue/usetoast";
 import TableComponent from '@/src/components/custom/TableComponent.vue';
 import { format } from 'date-fns';
+import VDatePicker from 'vue-datepicker-next';
 const toast = useToast();
 
 const data = ref([]);
@@ -842,6 +859,30 @@ const background = ref({});
 const leave = ref({});
 const allowance = ref({});
 const dependents = ref({});
+
+function renderRequestCell(row) {
+  const id = 'req_' + (row.docnumber || Math.random().toString(36).substr(2, 9));
+
+  const content = row.new_data.map(e => {
+    if (e.field === 'Dependents' && Array.isArray(e.change_request)) {
+      return `<strong>${e.field}</strong>:<br>` +
+        e.change_request.map(d =>
+          Object.entries(d)
+            .map(([key, value]) => `&nbsp;&nbsp;&bull; <strong>${key}</strong>: ${value}`)
+            .join('<br>')
+        ).join('<br><br>');
+    } else {
+      return `<strong>${e.field}</strong>: ${e.change_request}`;
+    }
+  }).join('<br><br>');
+
+  return `
+    <div id="${id}" class="request-content" style="max-height: 100px; overflow: hidden; position: relative;">
+      ${content}
+    </div>
+    <a href="javascript:void(0)" onclick="toggleRequestContent('${id}', this)">Show More</a>
+  `;
+}
 
 function getFieldValue(obj, key) {
     if (!obj || !key) return '';
@@ -1065,8 +1106,9 @@ const buildChangePayload = () => {
 
     const fields = [
         "fname", "lname", "mname", "suffix", "nickname", "mstatus",
-        "street", "area", "city", "province", "code",
-        "contact_number", "emer_cont_name", "emer_cont_num"
+        "street", "area", "city", "province", "code", "contact_number",
+        "phone_number", "fax_number", "email_add", "emer_cont_name",
+        "emer_cont_num"
     ];
 
     fields.forEach(field => {
@@ -1195,6 +1237,19 @@ onMounted(() => {
         const modal = document.getElementById(id);
         if (modal) makeDraggable(modal);
     });
+
+    window.toggleRequestContent = (id, el) => {
+        const elem = document.getElementById(id);
+        const expanded = elem.classList.toggle('expanded');
+
+        if (expanded) {
+        elem.style.maxHeight = 'none';
+        el.textContent = 'Show Less';
+        } else {
+        elem.style.maxHeight = '100px';
+        el.textContent = 'Show More';
+        }
+    };
 });
 
 const showAlert = (icon, title, text) => {

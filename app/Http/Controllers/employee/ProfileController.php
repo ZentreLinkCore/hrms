@@ -66,6 +66,7 @@ class ProfileController extends Controller
             $user->paygroupname = $this->getTextById(GlobalController::getFilterPayGroup(), $user->idpaygrp);
             $user->laborname = $this->getTextById(config('const.labor_type'), $user->laborid);
             $user->shifttypename = $this->getTextById(config('const.bank_type'), $user->wshifttype_id);
+            $user->dependents = AccountDependent::where('idacct', $user->id)->count();
         }
 
         $types = [
@@ -142,6 +143,9 @@ class ProfileController extends Controller
                 'province'         => 'Province',
                 'code'             => 'Code',
                 'contact_number'   => 'Contact Number',
+                'phone_number'     => 'Phone Number',
+                'fax_number'       => 'Fax Number',
+                'email_add'        => 'Email Address',
                 'emer_cont_name'   => 'Emergency Contact Name',
                 'emer_cont_num'    => 'Emergency Contact Number',
                 'remarks'          => 'Remarks',
@@ -272,7 +276,7 @@ class ProfileController extends Controller
                 $dataTable = Awards::empAward($request);
                 break;
             case 'change_req':
-                $dataTable = ChangeRequest::getChangeRequest($request);
+                $dataTable = ChangeRequest::changeRequest($request);
                 break;
             default:
                 return response()->json(['error' => 'Invalid request type'], 400);

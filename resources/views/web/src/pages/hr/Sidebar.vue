@@ -118,6 +118,19 @@
                     </li>
                     <li class="nav-item mb-3">
                         <div class="row navbar-vertical-label-wrapper">
+                            <div class="col-auto navbar-vertical-label">Change Request</div>
+                        </div>
+                        <router-link class="nav-link" active-class="active" to="/hr/change_req_approval" role="button">
+                            <div class="d-flex align-items-center">
+                                <span class="nav-link-icon">
+                                    <span class="fas fa-thumbs-up"></span>
+                                </span>
+                                <span class="nav-link-text ps-1">Approvals</span>
+                            </div>
+                        </router-link>
+                    </li>
+                    <li class="nav-item mb-3">
+                        <div class="row navbar-vertical-label-wrapper">
                             <div class="col-auto navbar-vertical-label">Reports</div>
                         </div>
                         <router-link class="nav-link" active-class="active" to="/hr/reports/masterlist" role="button">
