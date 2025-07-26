@@ -45,7 +45,7 @@
     const isLoading = ref(false);
 
     const tkapplication = [
-        { name: "Change Shift", icon: "mdi mdi-account-edit-outline", path: "applications/change-shift" },
+        { name: "Change Shift", icon: "mdi mdi-account-edit-outline", path: "change-shift" },
         { name: "Log Sheet", icon: "mdi mdi-clipboard-edit-outline", path: "applications/logsheet" },
         { name: "Overtime", icon: "mdi mdi-clock-edit-outline", path: "applications/overtime" },
         { name: "Official Business Trip", icon: "mdi mdi-airplane-clock", path: "applications/obtrip" },

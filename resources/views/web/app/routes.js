@@ -387,6 +387,11 @@ const router = createRouter({
               component: () => import('@/src/pages/timekeeping/reports/DailyMonitoring.vue'),
             },
             {
+              path: 'timekeeping/applications/change-shift',
+              name: 'tk_app_change_shift',
+              component: () => import('@/src/pages/timekeeping/applications/ChangeShift.vue'),
+            },
+            {
               path: 'timekeeping/reports/transaction-logs',
               name: 'timekeeping_transaction_logs',
               component: () => import('@/src/pages/timekeeping/reports/TransactionLogs.vue'),
