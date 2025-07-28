@@ -205,4 +205,101 @@ class AppOvertime extends Model
 
         return $pendingOvertime;
     }
+
+    public static function application($cutoff_period) {
+        if (empty($cutoff_period)) {
+            return [
+                'message' => 'No cutoff period provided.',
+                'data' => []
+            ];
+        }
+        $userId = Auth::id();
+        
+        $pendingOvertime = self::select([
+            'app_overtime.id',
+            'app_overtime.docnumber',
+            'shift.type as shift',
+            DB::raw("CONCAT(accounts.empid, ' ', accounts.fname, ' ', accounts.lname) as name"),
+            'accounts.pic as pic',
+            'app_overtime.date',
+            'app_overtime.date_from',
+            'app_overtime.date_to',
+            'app_overtime.stime',
+            'app_overtime.etime',
+            'app_overtime.planhrs',
+            'app_overtime.hrs',
+            'app_overtime.remarks',
+            'app_overtime.file',
+            'app_overtime.idpayperiod',
+            'app_overtime.approvers',
+            'app_overtime.eto_stat',
+            'app_overtime.status',
+            ])
+            ->leftJoin('shift', 'app_overtime.idshift', '=', 'shift.id')
+            ->leftJoin('accounts', 'app_overtime.idacct', '=', 'accounts.id')
+            ->join(DB::raw("
+                JSON_TABLE(
+                    app_overtime.approvers,
+                    '$[*]' COLUMNS (
+                        approver INT PATH '$.approver',
+                        status INT PATH '$.status',
+                        sub_approver JSON PATH '$.sub_approver'
+                    )
+                ) as approver_data
+            "), function ($join) {
+                $join->on(DB::raw('1'), '=', DB::raw('1'));
+            })
+            ->whereBetween('app_overtime.date', [$cutoff_period['period_start'], $cutoff_period['period_end']])
+            ->get();
+            
+            if($pendingOvertime->isNotEmpty() && $pendingOvertime) {
+                $pendingOvertime = $pendingOvertime->map(function ($item) use ($userId) {
+                    
+                    $stime = date('g:i A', strtotime($item->stime));
+                    $etime = date('g:i A', strtotime($item->etime));
+                    
+                    $item->idacct = $userId;
+                    $item->approvers = json_decode($item->approvers);
+                    
+                    $firstPendingOrder = null;
+                    $item->pending = 0;
+                    $item->count = 0;
+
+                    foreach ($item->approvers as $approver) {
+                        if ($approver->status === 0) {
+                            $item->count++;
+                            if ($firstPendingOrder === null) {
+                                $firstPendingOrder = $approver->order;
+                            }
+                            if ($approver->order === $firstPendingOrder && $approver->approver == $userId) {
+                                $item->pending = 1;
+                            }
+                            if (!empty($approver->sub_approver) && is_array($approver->sub_approver)) {
+                                foreach ($approver->sub_approver as $subApprover) {
+                                    if ($subApprover == $userId) {
+                                        $item->pending = 1;
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    $item->message = $item->pending === 0 && $firstPendingOrder !== null
+                        ? 'Pending Approver ' . $firstPendingOrder
+                        : null;
+                    
+                    $item->content = 
+                    '<li class="d-flex align-items-center">
+                        <span class="fw-bold">Overtime recorded:</span>
+                        <span class="mx-1 me-2">' . $stime . ' to ' . $etime . ' (' . $item->planhrs . ' hrs) </span>
+                    </li>
+                    ';
+                    $item->type = 'Overtime';
+                    $item->alias = 'ot';
+                    return $item;
+                });
+            }
+
+        return $pendingOvertime;
+    }
 }

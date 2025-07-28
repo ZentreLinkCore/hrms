@@ -165,7 +165,7 @@
                         <div class="row navbar-vertical-label-wrapper">
                             <div class="col-auto navbar-vertical-label">Application</div>
                         </div>
-                        <router-link class="nav-link" active-class="active" to="/timekeeping/applications/app" role="button">
+                        <router-link class="nav-link" active-class="active" to="/timekeeping/application" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-clipboard"></span>

@@ -41,6 +41,8 @@ use App\Http\Controllers\payroll\PayGroupController;
 use App\Http\Controllers\payroll\PayPeriodController;
 use App\Http\Controllers\payroll\OvertimeRateController;
 
+use App\Http\Controllers\timekeeping\ApplicationController;
+
 use App\Http\Controllers\admin\PreferencesController;
 
 use Illuminate\Http\Request;
@@ -220,6 +222,11 @@ Route::middleware(['auth:sanctum'])->group(function () {
         // overtime rates
         Route::apiResource('overtimeRate', OvertimeRateController::class);
         Route::post('/uploadOvertimeRate', [OvertimeRateController::class, 'uploadOvertimeRate']); // Uploader
+    });
+
+    // Timekeeping Controllers
+    Route::prefix('timekeeping')->group(function() {
+        Route::get('/application', [ApplicationController::class, 'index']);
     });
 
     // Admin Controllers

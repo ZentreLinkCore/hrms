@@ -362,11 +362,6 @@ const router = createRouter({
               component: () => import('@/src/pages/approval/approvers_menu/AppCancellation.vue'),
             },
             {
-              path: 'timekeeping/applications/app',
-              name: 'timekeeping_applications_app',
-              component: () => import('@/src/pages/timekeeping/applications/TKApplications.vue'),
-            },
-            {
               path: 'timekeeping/reports/tsreports',
               name: 'timekeeping_tsreports',
               component: () => import('@/src/pages/timekeeping/reports/TimesheetReport.vue'),
@@ -387,9 +382,9 @@ const router = createRouter({
               component: () => import('@/src/pages/timekeeping/reports/DailyMonitoring.vue'),
             },
             {
-              path: 'timekeeping/applications/change-shift',
-              name: 'tk_app_change_shift',
-              component: () => import('@/src/pages/timekeeping/applications/ChangeShift.vue'),
+              path: 'timekeeping/application',
+              name: 'tk_application',
+              component: () => import('@/src/pages/timekeeping/applications/Applications.vue'),
             },
             {
               path: 'timekeeping/reports/transaction-logs',
