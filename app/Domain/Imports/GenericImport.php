@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Imports;
+namespace App\Domain\Imports;
 
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\ToCollection;
