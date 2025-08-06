@@ -4,7 +4,7 @@ namespace App\Domain\Services\Timesheet;
 
 use App\Models\Timesheet;
 
-class TimeLogsService
+class TimesheetLogsService
 {
     public static function getTimeLogs($idacct) {
         $timesheet = Timesheet::where('idacct', $idacct)->get();

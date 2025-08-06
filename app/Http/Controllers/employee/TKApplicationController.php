@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\employee;
 
-use App\Domain\Services\Timesheet\TimeLogsService;
+use App\Domain\Services\Timesheet\TimesheetLogsService;
 use PDO;
 use DateTime;
 use DatePeriod;
@@ -498,7 +498,7 @@ class TKApplicationController extends Controller
             );
         }
 
-        $timesheet = TimeLogsService::getTimeLogs(Auth::id());
+        $timesheet = TimesheetLogsService::getTimeLogs(Auth::id());
         if(isset($timesheet) && $timesheet){
             $timesheet = collect($timesheet);
             $applications = array_merge(
@@ -639,7 +639,7 @@ class TKApplicationController extends Controller
                 $etime = $checkAAFileApprove['etime']; 
             }
         }else{
-            $checkTimeLogs = TimeLogsService::checkTimeLogs($request['date']['startDate'], Auth::id(), 'ot');
+            $checkTimeLogs = TimesheetLogsService::checkTimeLogs($request['date']['startDate'], Auth::id(), 'ot');
             if(($shiftIds[0] != 1)){
                 if($account['joblvlid'] < 8 && $calendar[0]['h_flag'] == 1){
                     $stime = $checkTimeLogs['timelogs']['stime'];
@@ -732,7 +732,7 @@ class TKApplicationController extends Controller
     
     public function checkExistingLogs(Request $request){
         $checkAAFileApprove = AppAdjustment::checkApproved($request['date'], Auth::id());
-        $checkTimelogs = TimeLogsService::checkTimeLogs($request['date']['startDate'], Auth::id(), $request['type']);
+        $checkTimelogs = TimesheetLogsService::checkTimeLogs($request['date']['startDate'], Auth::id(), $request['type']);
 
         if(isset($checkAAFileApprove) && $checkAAFileApprove ){
             if($request['type'] == 'ot'){
