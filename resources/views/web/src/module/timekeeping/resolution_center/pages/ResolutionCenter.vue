@@ -1,0 +1,1 @@
+<template>Resolution Center</template>

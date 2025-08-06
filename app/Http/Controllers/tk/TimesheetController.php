@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\tk;
 
+use App\Domain\Services\Timesheet\TimesheetService;
 use Carbon\Carbon;
 use App\Models\Shift;
 use App\Models\Holiday;
@@ -47,7 +48,7 @@ class TimesheetController extends Controller
             });
         }
         
-        $timesheets = Timesheet::timesheet_details($period, $employees);
+        $timesheets = TimesheetService::timesheet_details($period, $employees);
 
         return response()->json([
             'period' => $period,
