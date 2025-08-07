@@ -2,9 +2,10 @@
 
 namespace App\Domain\Services\Timesheet;
 
+use App\Domain\Services\Service;
 use App\Models\Timesheet;
 
-class TimesheetLogsService
+class TimesheetLogsService extends Service
 {
     public static function getTimeLogs($idacct) {
         $timesheet = Timesheet::where('idacct', $idacct)->get();
