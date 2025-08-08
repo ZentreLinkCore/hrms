@@ -69,15 +69,16 @@ class TimesheetService extends Service
             if (!empty($schedule['stime']) && !empty($schedule['ftime']) && !empty($timelog->timein) && !empty($timelog->timeout)) {
                 // night premium calculation
                 $stime   = Carbon::parse($timelog->date_in . ' ' . $schedule['stime']);
-                $ftime   = Carbon::parse($timelog->date_out . ' ' . $schedule['ftime']);
                 $timein  = Carbon::parse($timelog->date_in . ' ' . $timelog->timein);
                 $timeout = Carbon::parse($timelog->date_out . ' ' . $timelog->timeout);
                 $npstime = Carbon::parse($timelog->date_in. ' ' . '22:00:00');
                 // add 1 day if date_out > date_in
                 if (Carbon::parse($timelog->date_out)->gt(Carbon::parse($timelog->date_in))) {
-                    $npftime = Carbon::parse($timelog->date_out . ' 06:00:00');
+                    $ftime   = Carbon::parse($timelog->date_out . ' ' . $schedule['ftime']);
+                    $npftime = Carbon::parse($timelog->date_out . ' ' . '06:00:00');
                 } else {
-                    $npftime = Carbon::parse($timelog->date_out . ' 06:00:00')->addDay();
+                    $ftime   = Carbon::parse($timelog->date_out . ' ' . $schedule['ftime'])->addDay();
+                    $npftime = Carbon::parse($timelog->date_out . ' ' . '06:00:00')->addDay();
                 }
                 
                 $effectiveTimeIn = max($stime, $timein);
@@ -166,19 +167,26 @@ class TimesheetService extends Service
             Log::debug("condition 2: Shift starts after night premium range");
             // Case 2: Shift starts after night premium range
             if ($timein->lte($stime) && $timeout->gte($ftime)) {
-                $hours = self::calculateHrs($npstime, $npftime);
+                $hours = self::calculateHrs($timein, $npftime);
             } elseif ($timein->gt($stime) && $timeout->lt($ftime)) {
-                $hours = self::calculateHrs($timein, $timeout);
-            } elseif ($timein->gt($stime) && $timein->gt($npstime)) {
+                if ($timein->gte($npstime) && $timeout->gte($npftime)) {
+                    $hours = self::calculateHrs($timein, $npftime);
+                } else {
+                    Log::debug("shift starts after night premium range but timein is before npstime");
+                    $hours = self::calculateHrs($stime, $timeout);
+                }
+            } elseif ($timein->gt($stime) && $timeout->gte($ftime)) {
                 $hours = self::calculateHrs($timein, $npftime);
             } elseif ($timein->lte($stime) && $timeout->lt($ftime)) {
-                $hours = self::calculateHrs($npstime, $timeout);
+                if ($stime->gte($npstime) && $ftime->gte($npftime)) {
+                    $hours = self::calculateHrs($npstime, $npftime);
+                }
             }
         }
         
         return $hours;
     }
-
+    
     private static function calculateHrs($time1, $time2) {
         // if ($time2->lessThan($time1)) {
         //     $time2->addDay();
@@ -190,7 +198,7 @@ class TimesheetService extends Service
 
         return [
             'hhmm'    => sprintf('%02d:%02d', $hours, $minutes),
-            'decimal' => number_format($totalMinutes / 60, 2),
+            'hrs' => number_format($totalMinutes / 60, 2),
         ];
     }
     
