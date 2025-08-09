@@ -9,6 +9,7 @@ use App\Models\AppAdjustment;
 use App\Models\AppChangeShift;
 use App\Models\AppOfficialBusinessTrip;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\global\GlobalController;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -63,6 +64,8 @@ class ApplicationController extends Controller
             ['path' => $request->url(), 'query' => $request->query()]
         );
 
+        $filter['employees'] = GlobalController::getFilterEmployees();
+
         return response()->json([
             'data' => [
                     'data' => $paginated->items(),
@@ -71,7 +74,8 @@ class ApplicationController extends Controller
                     'total' => $paginated->total(),
                     'current_page' => $paginated->currentPage(),
                     'last_page' => $paginated->lastPage(),
-                    'period' => $period
+                    'period' => $period,
+                    'filter' => $filter
                 ]
         ]);
     }

@@ -14,3 +14,22 @@
 .highlight-card {
   border: 2px solid #0d6efd !important;
 }
+
+.filter-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  margin-left: 5px;
+  font-size: 14px;
+}
+.filter-popup {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 10;
+  background: #1e1e1e;
+  border: 1px solid #444;
+  border-radius: 6px;
+  padding: 10px;
+  width: 220px;
+}

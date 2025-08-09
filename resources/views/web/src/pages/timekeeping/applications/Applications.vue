@@ -36,13 +36,13 @@
                         <span class="ms-2">Entries</span>
                     </div>
                     <div class="d-flex justify-content-start justify-content-sm-end gap-2">
-                        <TooltipBtn
+                        <!-- <TooltipBtn
                             :tooltip="!isGridViewVisible ? 'Switch to List View' : 'Switch to Card View'"
                             :iconClass="isGridViewVisible ? 'mdi mdi-view-grid' : 'mdi mdi-view-list'"
                             :onClick="toggleGridView"
-                            />
+                            /> -->
                         <TooltipBtn tooltip="Print" label="Print" iconClass="fas fa-print" :onClick="() => printContent('printTable')"/>
-                        <TooltipBtn tooltip="Export" label="Export" iconClass="fas fa-file-excel" :onClick="exportChangeRequest" />
+                        <!-- <TooltipBtn tooltip="Export" label="Export" iconClass="fas fa-file-excel" :onClick="exportChangeRequest" /> -->
                     </div>
                 </div>
             </div>
@@ -104,62 +104,174 @@
                     <p class="mb-0">There are currently no Application for this period.</p>
                 </div>
                 <div v-else>
-                    <div class="table-responsive mb-3">
-                        <table class="table widget-26 mb-0 fs-10">
-                            <thead class="bg-body-tertiary">
-                                <tr>
-                                    <th class="text-800">Employee</th>
-                                    <th class="text-800">DocNumber</th>
-                                    <th class="text-center text-800">Type</th>
-                                    <th class="text-center text-800">Unit</th>
-                                    <th class="text-center text-800">Date Created</th>
-                                    <th class="text-center text-800">Date Applied</th>
-                                    <th class="text-800 sort">Reason</th>
-                                    <th class="text-center text-800">Status</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr v-for="(item, index) in applications.data" :key="index">
-                                    <td class="text-start align-middle text-800">
-                                        <div class="d-flex position-relative">
-                                            <div class="avatar avatar-s">
-                                                <img class="rounded-soft" :src="`${ item.pic && item.pic !== undefined ? '/assets/images/profile/'+item.pic : '/assets/images/profile/default.webp' }`" alt="" />
+                    <div>
+                        <div class="table-responsive mb-3">
+                            <table class="table widget-26 mb-0 fs-10">
+                                <thead class="bg-body-tertiary">
+                                    <tr>
+                                        <!-- Employee Name -->
+                                        <th class="text-800 position-relative">
+                                            Employee Name
+                                            <button class="filter-btn" @click="toggleFilter('empname')">🔍</button>
+
+                                            <div v-if="activeFilter === 'empname'" class="filter-popup">
+                                                <c-select 
+                                                    v-model="filter.empname"
+                                                    :options="options.employees"
+                                                    placeholder="Select Status"
+                                                    searchable
+                                                />
+                                                <div class="mt-2 d-flex justify-content-between">
+                                                    <button class="btn btn-sm btn-secondary" @click="clearFilter('empname')">Clear</button>
+                                                    <button class="btn btn-sm btn-primary" @click="applyFilter('empname')">Apply</button>
+                                                </div>
                                             </div>
-                                            <div class="d-flex flex-column ms-2">
-                                                <span class="fw-bold stretched-link inbox-link" href="#">{{ item.name }}</span>
+                                        </th>
+
+                                        <!-- Document Number -->
+                                        <th class="text-800 position-relative">
+                                            Document Number
+                                            <button class="filter-btn" @click="toggleFilter('docnumber')">🔍</button>
+
+                                            <div v-if="activeFilter === 'docnumber'" class="filter-popup">
+                                                <input type="text" class="form-control" v-model="filter.docnumber" placeholder="Enter Action Keyword">
+                                                <div class="mt-2 d-flex justify-content-between">
+                                                    <button class="btn btn-sm btn-secondary" @click="clearFilter('docnumber')">Clear</button>
+                                                    <button class="btn btn-sm btn-primary" @click="applyFilter('docnumber')">Apply</button>
+                                                </div>
                                             </div>
-                                        </div>
-                                    </td>
-                                    <td class="text-start align-middle text-800">{{ item.docnumber }}</td>
-                                    <td class="text-start align-middle text-800">
-                                        <div class="d-block inbox-link">
-                                            <ul class="list-unstyled m-0" v-html="item.content"></ul>
-                                        </div>
-                                    </td>
-                                    <td class="text-center align-middle text-800">{{ item.unit }}</td>
-                                    <td class="text-center align-middle text-800">{{ item.date_created }}</td>
-                                    <td class="text-center align-middle text-800">{{ formatDate(item.date) }}</td>
-                                    <td class="text-center align-middle text-800">{{ item.remarks }}</td>
-                                    <td class="text-center align-middle text-800">{{ item.message }}</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                    <div class="row g-0 align-items-center">
-                        <div class="col-sm-6">
-                            <div class="mb-2 mb-sm-0 text-center text-sm-start">
-                                Showing: <b>{{ applications.from ?? 0 }}-{{ applications.to ?? 0 }}</b> of <b>{{ applications.total ?? 0 }}</b> result
-                            </div>
+                                        </th>
+
+                                        <!-- Actual Time -->
+                                        <th class="text-800 position-relative">
+                                            Actual Time
+                                            <button class="filter-btn" @click="toggleFilter('actualtime')">🔍</button>
+
+                                            <div v-if="activeFilter === 'actualtime'" class="filter-popup">
+                                                <input type="text" class="form-control" v-model="filter.actualtime" placeholder="Enter Actual Time">
+                                                <div class="mt-2 d-flex justify-content-between">
+                                                    <button class="btn btn-sm btn-secondary" @click="clearFilter('actualtime')">Clear</button>
+                                                    <button class="btn btn-sm btn-primary" @click="applyFilter('actualtime')">Apply</button>
+                                                </div>
+                                            </div>
+                                        </th>
+
+                                        <!-- Date Create -->
+                                        <th class="text-800 position-relative">
+                                            Date Create
+                                            <button class="filter-btn" @click="toggleFilter('datecreate')">🔍</button>
+
+                                            <div v-if="activeFilter === 'datecreate'" class="filter-popup">
+                                                <v-date-picker
+                                                    v-model:value="filter.datecreate"
+                                                    valueType="format"
+                                                    format="YYYY-MM-DD"
+                                                    inputClass="inline-bottom"
+                                                    placeholder="Select Date Create"
+                                                />
+                                                <div class="mt-2 d-flex justify-content-between">
+                                                    <button class="btn btn-sm btn-secondary" @click="clearFilter('datecreate')">Clear</button>
+                                                    <button class="btn btn-sm btn-primary" @click="applyFilter('datecreate')">Apply</button>
+                                                </div>
+                                            </div>
+                                        </th>
+
+                                        <!-- Date Applied -->
+                                        <th class="text-800 position-relative">
+                                            Date Applied
+                                            <button class="filter-btn" @click="toggleFilter('dateapplied')">🔍</button>
+
+                                            <div v-if="activeFilter === 'dateapplied'" class="filter-popup">
+                                                <v-date-picker
+                                                    v-model:value="filter.dateapplied"
+                                                    valueType="format"
+                                                    format="YYYY-MM-DD"
+                                                    inputClass="inline-bottom"
+                                                    placeholder="Select Date Applied"
+                                                />
+                                                <div class="mt-2 d-flex justify-content-between">
+                                                    <button class="btn btn-sm btn-secondary" @click="clearFilter('dateapplied')">Clear</button>
+                                                    <button class="btn btn-sm btn-primary" @click="applyFilter('dateapplied')">Apply</button>
+                                                </div>
+                                            </div>
+                                        </th>
+
+                                        <!-- Reason -->
+                                        <th class="text-800 position-relative">
+                                            Reason
+                                            <button class="filter-btn" @click="toggleFilter('reason')">🔍</button>
+
+                                            <div v-if="activeFilter === 'reason'" class="filter-popup">
+                                                <input type="text" class="form-control" v-model="filter.reason" placeholder="Enter Reason">
+                                                <div class="mt-2 d-flex justify-content-between">
+                                                    <button class="btn btn-sm btn-secondary" @click="clearFilter('reason')">Clear</button>
+                                                    <button class="btn btn-sm btn-primary" @click="applyFilter('reason')">Apply</button>
+                                                </div>
+                                            </div>
+                                        </th>
+
+                                        <!-- Status -->
+                                        <th class="text-800 position-relative">
+                                            Status
+                                            <button class="filter-btn" @click="toggleFilter('status')">🔍</button>
+
+                                            <div v-if="activeFilter === 'status'" class="filter-popup">
+                                                <c-select 
+                                                    v-model="filter.status"
+                                                    :options="statusOptions"
+                                                    placeholder="Select Status"
+                                                    searchable
+                                                />
+                                                <div class="mt-2 d-flex justify-content-between">
+                                                    <button class="btn btn-sm btn-secondary" @click="clearFilter('status')">Clear</button>
+                                                    <button class="btn btn-sm btn-primary" @click="applyFilter('status')">Apply</button>
+                                                </div>
+                                            </div>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="(item, index) in applications.data" :key="index">
+                                        <td class="text-start align-middle text-800">
+                                            <div class="d-flex position-relative">
+                                                <div class="avatar avatar-s">
+                                                    <img class="rounded-soft" :src="`${ item.pic && item.pic !== undefined ? '/assets/images/profile/'+item.pic : '/assets/images/profile/default.webp' }`" alt="" />
+                                                </div>
+                                                <div class="d-flex flex-column ms-2">
+                                                    <span class="fw-bold stretched-link inbox-link" href="#">{{ item.name }}</span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="text-start align-middle text-800">{{ item.docnumber }}</td>
+                                        <td class="text-start align-middle text-800">
+                                            <div class="d-block inbox-link">
+                                                <ul class="list-unstyled m-0" v-html="item.actualtime"></ul>
+                                            </div>
+                                        </td>
+                                        <td class="text-center align-middle text-800">{{ item.date_created }}</td>
+                                        <td class="text-center align-middle text-800">{{ formatDate(item.date) }}</td>
+                                        <td class="text-center align-middle text-800">{{ item.remarks }}</td>
+                                        <td class="text-center align-middle text-800">{{ item.message }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
                         </div>
-                        <div class="col-sm-6">
-                            <div class="d-flex justify-content-center justify-content-sm-end">
-                                <center-pagination 
-                                    :data="{ from: applications.from, to: applications.to, total: applications.total }"
-                                    :currentPage="applications.current_page || 1" 
-                                    :totalPages="applications.last_page || 1" 
-                                    :limit="3"
-                                    @page-changed="changePage">
-                                </center-pagination>
+                        <div class="row g-0 align-items-center mb-3 mx-3">
+                            <div class="col-sm-6">
+                                <div class="mb-2 mb-sm-0 text-center text-sm-start">
+                                    Showing: <b>{{ applications.from ?? 0 }}-{{ applications.to ?? 0 }}</b> of <b>{{ applications.total ?? 0 }}</b> result
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="d-flex justify-content-center justify-content-sm-end">
+                                    <center-pagination 
+                                        :data="{ from: applications.from, to: applications.to, total: applications.total }"
+                                        :currentPage="applications.current_page || 1" 
+                                        :totalPages="applications.last_page || 1" 
+                                        :limit="3"
+                                        @page-changed="changePage">
+                                    </center-pagination>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -188,7 +300,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, reactive } from 'vue';
 import CenterPagination from "@/src/components/custom/CenterPaginationComponent.vue";
 import { useToast } from "primevue/usetoast";
 import PeriodComponent from '@/src/components/custom/PeriodComponent.vue';
@@ -204,7 +316,53 @@ const applications = ref({
   last_page: 1,
   period: {}
 });
-const filter = ref('all');
+
+const options = ref({
+    employees : []
+});
+
+const filter = reactive({
+    empname: '',
+    docnumber: '',
+    type: '',
+    actualtime: '',
+    datecreate: '',
+    dateapplied: '',
+    reason: '',
+    status: ''
+})
+
+const activeFilter = ref(null) 
+
+const typeOptions = [
+    { id: 'cs', text: 'Change Shift' },
+    { id: 'aa', text: 'Attendance Adjustment' },
+    { id: 'ot', text: 'Overtime' },
+    { id: 'ob', text: 'Official Business Trip' },
+    { id: 'lv', text: 'Leaves' }
+]
+
+const statusOptions = [
+    { id: 0, text: 'Pending' },
+    { id: 1, text: 'Approved' },
+    { id: 2, text: 'Disapproved' }
+]
+
+function toggleFilter(field) {
+  activeFilter.value = activeFilter.value === field ? null : field
+}
+
+async function applyFilter(field) {
+  activeFilter.value = null;
+  await getApplication({ entries: entriesPerPage.value, page: applications.value.current_page });
+}
+
+async function clearFilter(field) {
+  filter[field] = '';
+  await applyFilter(field);
+}
+
+// const filter = ref('all');
 const selectAll = ref(false);
 const countChecked = ref(0);
 
@@ -219,6 +377,7 @@ async function getApplication(params = {}) {
     
     await axios.get("api/timekeeping/application", { params }).then((res) => {
         applications.value = res.data.data;
+        options.value = res.data.data.filter;
         
         const sdate = applications.value.period.period_start;
         const edate = applications.value.period.period_end;
@@ -283,7 +442,7 @@ const setFilter = (newFilter) => {
 function formatDate(dateStr) {
     if (!dateStr) return '';
     const date = new Date(dateStr);
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
 const dissapproveRequest = ref({ 

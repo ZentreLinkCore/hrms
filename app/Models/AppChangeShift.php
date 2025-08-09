@@ -214,23 +214,12 @@ class AppChangeShift extends Model
             ];
         }
         
-        // Get the authenticated user's ID
         $userId = Auth::id();
         
-        $pendingShift = self::select([
-            'app_shift.id',
-            'app_shift.docnumber',
-            'old_shift.type as old_shift',
-            'new_shift.type as new_shift',
+        $csApp = self::select(['app_shift.id', 'app_shift.docnumber', 'old_shift.type as old_shift', 'new_shift.type as new_shift',
             DB::raw("CONCAT(accounts.empid, ' ', accounts.fname, ' ', accounts.lname) as name"),
-            'accounts.pic as pic',
-            'app_shift.date',
-            'app_shift.remarks',
-            'app_shift.file',
-            'app_shift.idpayperiod',
-            'payroll_period.status as pay_period_status',
-            'app_shift.approvers',
-            'app_shift.status',
+            'accounts.pic as pic', 'app_shift.date', 'app_shift.remarks', 'app_shift.file', 'app_shift.idpayperiod',
+            'payroll_period.status as pay_period_status', 'app_shift.approvers', 'app_shift.status',
         ])
         ->leftJoin('shift as old_shift', 'app_shift.oldshiftid', '=', 'old_shift.id')
         ->leftJoin('shift as new_shift', 'app_shift.newshiftid', '=', 'new_shift.id')
@@ -251,8 +240,8 @@ class AppChangeShift extends Model
         ->whereBetween('app_shift.date', [$cutoff_period['period_start'], $cutoff_period['period_end']])
         ->get();
             
-        if($pendingShift->isNotEmpty() && $pendingShift) {
-            $pendingShift = $pendingShift->map(function ($item) use ($userId) {
+        if($csApp->isNotEmpty() && $csApp) {
+            $csApp = $csApp->map(function ($item) use ($userId) {
                 $item->idacct = $userId;
                 $item->approvers = json_decode($item->approvers ?? '[]');
                 $firstPendingOrder = null;
@@ -279,25 +268,21 @@ class AppChangeShift extends Model
                         }
                     }
                 }
-
+                
                 $item->message = $item->pending === 0 && $firstPendingOrder !== null
                     ? 'Pending Approver ' . $firstPendingOrder
                     : null;
-                
-                $item->content = 
-                '<li class="d-flex align-items-center">
-                    <span class="fw-bold">Change Shift:</span>
-                    <span class="mx-1 me-2 text-danger">'. $item->old_shift .'</span>
-                    <span class="me-2">→</span>
-                    <span class="text-success">'. $item->new_shift .'</span>
-                </li>
-                ';
+                $item->actualtime = 
+                    '<li class="d-flex align-items-center">
+                        <span class="fw-bold">Change Shift : &nbsp; </span>' .$item->new_shift. '
+                    </li>
+                    ';
                 $item->type = 'Change Shift';
                 $item->alias = 'cs';
                 return $item;
             });
         }
 
-        return $pendingShift;
+        return $csApp;
     }
 }

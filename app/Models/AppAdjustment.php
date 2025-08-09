@@ -205,90 +205,80 @@ class AppAdjustment extends Model
                 'data' => []
             ];
         }
-        
+
         $userId = Auth::id();
-        
-        $pendingAdjustment = self::select([
-            'app_adjustment.id',
-            'app_adjustment.docnumber',
-            'shift.type as shift',
-            DB::raw("CONCAT(accounts.empid, ' ', accounts.fname, ' ', accounts.lname) as name"),
-            'accounts.pic as pic',
-            'app_adjustment.date',
-            'app_adjustment.stime',
-            'app_adjustment.etime',
-            'app_adjustment.hrs',
-            'app_adjustment.remarks',
-            'app_adjustment.file',
-            'app_adjustment.idpayperiod',
-            'app_adjustment.approvers',
-            'app_adjustment.status',
+
+        $aaApp = self::select([
+                'app_adjustment.id',
+                'app_adjustment.docnumber',
+                'shift.type as shift',
+                DB::raw("CONCAT(accounts.empid, ' ', accounts.fname, ' ', accounts.lname) as name"),
+                'accounts.pic as pic',
+                'app_adjustment.date',
+                'app_adjustment.stime',
+                'app_adjustment.etime',
+                'app_adjustment.hrs',
+                'app_adjustment.remarks',
+                'app_adjustment.file',
+                'app_adjustment.idpayperiod',
+                'app_adjustment.approvers',
+                'app_adjustment.status',
             ])
             ->leftJoin('shift', 'app_adjustment.idshift', '=', 'shift.id')
             ->leftJoin('accounts', 'app_adjustment.idacct', '=', 'accounts.id')
-            ->join(DB::raw("
-                JSON_TABLE(
-                    app_adjustment.approvers,
-                    '$[*]' COLUMNS (
-                        approver INT PATH '$.approver',
-                        status INT PATH '$.status',
-                        sub_approver JSON PATH '$.sub_approver'
-                    )
-                ) as approver_data
-            "), function ($join) {
-                $join->on(DB::raw('1'), '=', DB::raw('1'));
-            })
-            ->whereBetween('app_adjustment.date', [$cutoff_period['period_start'], $cutoff_period['period_end']])
+            ->whereBetween('app_adjustment.date', [
+                $cutoff_period['period_start'],
+                $cutoff_period['period_end']
+            ])
             ->get();
-            
-            if ($pendingAdjustment->isNotEmpty() && $pendingAdjustment) {
-                $pendingAdjustment = $pendingAdjustment->map(function ($item) use ($userId) {
-                    $item->idacct = $userId;
-                    $item->approvers = json_decode($item->approvers);
-                    
-                    $firstPendingOrder = null;
-                    $item->pending = 0;
-                    $item->count = 0;
 
-                    foreach ($item->approvers as $approver) {
-                        if ($approver->status === 0) {
-                            $item->count++;
-                            if ($firstPendingOrder === null) {
-                                $firstPendingOrder = $approver->order;
-                            }
-                            if ($approver->order === $firstPendingOrder && $approver->approver == $userId) {
-                                $item->pending = 1;
-                            }
-                            if (!empty($approver->sub_approver) && is_array($approver->sub_approver)) {
-                                foreach ($approver->sub_approver as $subApprover) {
-                                    if ($subApprover == $userId) {
-                                        $item->pending = 1;
-                                    }
+        if ($aaApp->isNotEmpty()) {
+            $aaApp = $aaApp->map(function ($item) use ($userId) {
+                $item->idacct = $userId;
+                $item->approvers = json_decode($item->approvers);
+
+                $firstPendingOrder = null;
+                $item->pending = 0;
+                $item->count = 0;
+
+                foreach ($item->approvers as $approver) {
+                    if ($approver->status === 0) {
+                        $item->count++;
+                        if ($firstPendingOrder === null) {
+                            $firstPendingOrder = $approver->order;
+                        }
+                        if ($approver->order === $firstPendingOrder && $approver->approver == $userId) {
+                            $item->pending = 1;
+                        }
+                        if (!empty($approver->sub_approver) && is_array($approver->sub_approver)) {
+                            foreach ($approver->sub_approver as $subApprover) {
+                                if ($subApprover == $userId) {
+                                    $item->pending = 1;
                                 }
                             }
                         }
                     }
+                }
 
-                    $item->message = $item->pending === 0 && $firstPendingOrder !== null
-                        ? 'Pending Approver ' . $firstPendingOrder
-                        : null;
-                    
-                    
-                    $stime = date('g:i A', strtotime($item->stime));
-                    $etime = date('g:i A', strtotime($item->etime));
+                $item->message = $item->pending === 0 && $firstPendingOrder !== null
+                    ? 'Pending Approver ' . $firstPendingOrder
+                    : null;
 
-                    $item->content =
-                        '<li class="d-flex align-items-center">
-                            <span class="fw-bold">Time adjusted:</span>
-                            <span class="mx-1 me-2">' . $stime . ' to ' . $etime . ' (' . $item->hrs . ' hrs) </span>
-                        </li>
-                        ';
-                    $item->type = 'Attendance Adjustment';
-                    $item->alias = 'aa';
-                    return $item;
-                });
-            }
+                $stime = date('g:i A', strtotime($item->stime));
+                $etime = date('g:i A', strtotime($item->etime));
 
-        return $pendingAdjustment;
+                $item->actualtime = 
+                    '<li class="d-flex align-items-center">
+                        <span class="fw-bold">Attendance Adjustment : &nbsp; </span>' 
+                        . $stime . ' - ' . $etime . '
+                    </li>';
+                $item->type = 'Attendance Adjustment';
+                $item->alias = 'aa';
+
+                return $item;
+            });
+        }
+
+        return $aaApp;
     }
 }

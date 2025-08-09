@@ -223,7 +223,7 @@ class AppLeave extends Model
         }
         $userId = Auth::id();
         
-        $pendingLeaves = self::select([
+        $appLeave = self::select([
             'app_leave.id',
             'app_leave.docnumber',
             'shift.type as shift',
@@ -260,8 +260,8 @@ class AppLeave extends Model
             ->whereBetween('app_leave.date', [$cutoff_period['period_start'], $cutoff_period['period_end']])
             ->get();
             
-            if($pendingLeaves->isNotEmpty() && $pendingLeaves) {
-                $pendingLeaves = $pendingLeaves->map(function ($item) use ($userId) {  
+            if($appLeave->isNotEmpty() && $appLeave) {
+                $appLeave = $appLeave->map(function ($item) use ($userId) {  
                     $item->idacct = $userId;                  
                     $item->approvers = json_decode($item->approvers);
                     
@@ -288,22 +288,23 @@ class AppLeave extends Model
                         }
                     }
 
+                    $stime = date('g:i A', strtotime($item->stime));
+                    $etime = date('g:i A', strtotime($item->etime));
+
                     $item->message = $item->pending === 0 && $firstPendingOrder !== null
                         ? 'Pending Approver ' . $firstPendingOrder
                         : null;
-                    
-                    $formattedDate = \Carbon\Carbon::parse($item->date)->format('M d, Y');
-                    $item->content = 
+                    $item->actualtime = 
                     '<li class="d-flex align-items-center">
-                        <span class="fw-bold">'.$item->leave_type.' filed for ' .$formattedDate. '</span>
+                        <span class="fw-bold">'.$item->leave_type.' : &nbsp; </span>' .$stime . ' - ' . $etime. '
                     </li>
                     ';
-                    $item->type = 'Leave';
+                    $item->type = $item->leave_type;
                     $item->alias = 'leave';
                     return $item;
                 });
             }
 
-        return $pendingLeaves;
+        return $appLeave;
     }
 }

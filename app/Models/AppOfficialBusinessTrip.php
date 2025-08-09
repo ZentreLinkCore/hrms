@@ -206,7 +206,7 @@ class AppOfficialBusinessTrip extends Model
         }
         $userId = Auth::id();
         
-        $pendingOBT = self::select([
+        $appOBT = self::select([
             'app_obt.id',
             'app_obt.docnumber',
             'shift.type as shift',
@@ -240,8 +240,8 @@ class AppOfficialBusinessTrip extends Model
             ->whereBetween('app_obt.date', [$cutoff_period['period_start'], $cutoff_period['period_end']])
             ->get();
             
-            if($pendingOBT->isNotEmpty() && $pendingOBT) {
-                $pendingOBT = $pendingOBT->map(function ($item) use ($userId) {        
+            if($appOBT->isNotEmpty() && $appOBT) {
+                $appOBT = $appOBT->map(function ($item) use ($userId) {        
                     $item->idacct = $userId;            
                     $item->approvers = json_decode($item->approvers);
                     $firstPendingOrder = null;
@@ -267,21 +267,23 @@ class AppOfficialBusinessTrip extends Model
                         }
                     }
 
+                    $stime = date('g:i A', strtotime($item->stime));
+                    $etime = date('g:i A', strtotime($item->etime));
+
                     $item->message = $item->pending === 0 && $firstPendingOrder !== null
                         ? 'Pending Approver ' . $firstPendingOrder
                         : null;
-                    $item->content = 
-                    '<li class="d-flex align-items-center">
-                        <span class="fw-bold">OBT filed:</span>
-                        <span class="mx-1 me-2">for ' . $item->obt_type . ' on ' .$item->date. ' </span>
-                    </li>
-                    ';
+                    $item->actualtime = 
+                        '<li class="d-flex align-items-center">
+                            <span class="fw-bold">Official Business Trip : &nbsp; </span>' .$stime . ' - ' . $etime. '
+                        </li>
+                        ';
                     $item->type = 'Official Business Trip';
                     $item->alias = 'obt';
                     return $item;
                 });
             }
 
-        return $pendingOBT;
+        return $appOBT;
     }
 }
