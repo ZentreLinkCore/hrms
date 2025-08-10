@@ -1,12 +1,14 @@
 import { createStore } from 'vuex'
 import router from '@/app/routes'
+import { encryptData, decryptData } from '@/app/security/useCrypto'
 
-const getAccess = JSON.parse(localStorage.getItem("access"));
+const encryptedAccess = localStorage.getItem('access');
+const accessData = encryptedAccess ? decryptData(encryptedAccess) : null;
 
 const store = createStore({
     state: {
-        isLoggedin: getAccess && getAccess.token ? true : false,
-        isRole: getAccess && getAccess.role || 0,
+        isLoggedin: accessData && accessData.token ? true : false,
+        isRole: accessData && accessData.role || 0,
         authUser: null,
         checkAccess: 0,
     },
@@ -40,7 +42,7 @@ const store = createStore({
                         token: res.data.token,
                         role: res.data.role,
                     };
-                    localStorage.setItem("access", JSON.stringify(access));
+                    localStorage.setItem("access", encryptData(access));
                     context.commit("authenticate", access);
                     
                     let routeName = '';
@@ -76,7 +78,7 @@ const store = createStore({
                         role: res.data.role,
                     };
 
-                    localStorage.setItem("access", JSON.stringify(access));
+                    localStorage.setItem("access", encryptData(access));
                     context.commit("authenticate", access);
                     window.location.href = router.resolve({ name: 'employee_dashboard' }).href;
                 }

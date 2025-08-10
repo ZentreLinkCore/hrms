@@ -1,4 +1,4 @@
-import '@/app/package';
+import '@/app/global';
 import 'bootstrap';
 import { createApp } from 'vue';
 import App from '@/App.vue';

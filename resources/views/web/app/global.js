@@ -1,4 +1,4 @@
-import '@/app/axios';
+import '@/app/axios/axiosInterceptors';
 import Swal from 'sweetalert2';
 import $ from 'jquery';
 import * as XLSX from "xlsx";

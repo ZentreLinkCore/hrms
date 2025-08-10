@@ -2,15 +2,15 @@ import { onMounted, ref } from "vue";
 
 export function useTimesheetDetails() {
 
-    const timesheetPeriod = ref({});
+    const timeSheet = ref({});
     const selectedCutoffPeriod = ref([]);
-
+    
     async function getTimesheetDetails(params = {}) {
         await axios.get("api/timekeeping/timesheet_details", { params }).then((res) => {
-            timesheetPeriod.value = res.data;
+            timeSheet.value = res.data;
             
-            const sdate = timesheetPeriod.value.period.period_start;
-            const edate = timesheetPeriod.value.period.period_end;
+            const sdate = timeSheet.value.period.period_start;
+            const edate = timeSheet.value.period.period_end;
 
             selectedCutoffPeriod.value = [
                 new Date(`${sdate}T00:00:00+08:00`),
@@ -24,7 +24,7 @@ export function useTimesheetDetails() {
     });
 
     return {
-        timesheetPeriod,
+        timeSheet,
         selectedCutoffPeriod,
         getTimesheetDetails
     };

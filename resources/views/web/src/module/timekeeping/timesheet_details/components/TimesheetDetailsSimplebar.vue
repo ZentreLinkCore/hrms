@@ -1,7 +1,7 @@
 <template>
     <simplebar class="app-sidebar-list" style="max-height: calc(100vh); overflow: auto;">
         <div class="nav nav-tabs border-0 flex-column" role="tablist" aria-orientation="vertical">
-                <div class="hover-actions-trigger chat-contact nav-item" v-for="(item, index) in props.timesheetPeriod.employees" :key="index">
+                <div class="hover-actions-trigger chat-contact nav-item" v-for="(item, index) in props.timeSheet.employees" :key="index">
                 <div class="d-flex">
                     <a class="nav-link nav-link-tk d-flex align-items-center text-1000 py-2x2" type="button">
                         <!-- <i class="fas fa-sync-alt me-2"></i> -->
@@ -26,7 +26,7 @@
 import simplebar from 'simplebar-vue';
 
 const props = defineProps({
-    timesheetPeriod: {
+    timeSheet: {
         type: Object,
         required: true
     }
