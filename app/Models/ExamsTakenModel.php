@@ -34,32 +34,6 @@ class ExamsTakenModel extends Model
         return $data;
     }
 
-    public static function exams($req) {
-        $search = $req['search'] ?? null;
-        $sort = $req['sort'] ?? null;
-        
-        $query = self::where('idacct', $req['idacct'])
-                    ->where('type', 'exam');
-        
-        if(!is_null($search)){
-            $query->where(function ($educ) use ($search) {
-               $educ->where('date', 'LIKE', "%{$search}%")
-                    ->orWhere('issueorg', 'LIKE', "%{$search}%")
-                    ->orWhere('description', 'LIKE', "%{$search}%")
-                    ->orWhere('location', 'LIKE', "%{$search}%")
-                    ->orWhere('faciltator', 'LIKE', "%{$search}%");
-            });
-        }
-        
-        if (!is_null($sort)){
-            $query->orderBy('date', $sort);
-        }
-        
-        $exam_taken = $query->paginate(5);
-        
-        return $exam_taken;
-    }
-
     public static function getExamsTaken($id) {
         $exams = self::where('idacct', $id)
             ->where('type', '=', 'exam')

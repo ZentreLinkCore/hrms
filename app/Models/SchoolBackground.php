@@ -20,6 +20,7 @@ class SchoolBackground extends Model
     ];
 
     public static function education($req){
+        
         $search = $req['search'] ?? null;
         $sort = $req['sort'] ?? null;
         

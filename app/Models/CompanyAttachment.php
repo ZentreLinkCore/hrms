@@ -2,11 +2,10 @@
 
 namespace App\Models;
 
-use Illuminate\Support\Facades\DB;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
-class EmployeeHandbook extends Model
+class CompanyAttachment extends Model
 {
     use HasFactory;
 
@@ -15,7 +14,7 @@ class EmployeeHandbook extends Model
     protected $fillable = [
         'company_id',
         'doctype',
-        'attachment',
+        'attachment'
     ];
 
     public static function companyAttachment($id) {
@@ -30,14 +29,5 @@ class EmployeeHandbook extends Model
             );
         }
         return $data;
-    }
-
-    public static function empHandbookByID($id) {
-        $emphandbook = self::select(columns: ['employee_handbook.doctype'
-                    ])
-                    ->where('employee_handbook.id', $id)
-                    ->first();
-
-        return $emphandbook;
     }
 }

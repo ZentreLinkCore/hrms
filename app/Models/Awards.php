@@ -31,28 +31,6 @@ class Awards extends Model
         return $data;
     }
 
-    public static function empAward($req) {
-        $search = $req['search'] ?? null;
-        $sort = $req['sort'] ?? null;
-        
-        $query = self::where('idacct', $req['idacct']);
-        
-        if(!is_null($search)){
-            $query->where(function ($educ) use ($search) {
-               $educ->where('title', 'LIKE', "%{$search}%")
-                    ->orWhere('date', 'LIKE', "%{$search}%");
-            });
-        }
-        
-        if (!is_null($sort)){
-            $query->orderBy('date', $sort);
-        }
-        
-        $award = $query->paginate(5);
-        
-        return $award;
-    }
-
     public static function getAwards($id) {
         $awards = self::where('idacct', $id)
             ->select('title', 'date')

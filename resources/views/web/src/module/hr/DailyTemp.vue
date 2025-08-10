@@ -58,8 +58,14 @@
                             </button>
                         </div>
                         <div class="d-flex gap-2 ms-lg-5">
-                            <TooltipBtn tooltip="Print" label="Print" iconClass="fas fa-print" :onClick="() => printContent('printTable')"/>
-                            <TooltipBtn tooltip="Export" label="Export" iconClass="fas fa-file-excel" :onClick="exportDailyTemperature" />
+                            <button class="btn btn-falcon-default btn-sm" type="button" @click="printContent('printTable')">
+                                <span class="fas fa-print me-1" data-fa-transform="shrink-3"></span>
+                                Print
+                            </button>
+                            <button class="btn btn-falcon-default btn-sm" type="button" @click="exportDailyTemperature">
+                                <span class="fas fa-file-excel me-1" data-fa-transform="shrink-3"></span>
+                                Export
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -129,7 +135,6 @@
 import { onMounted, ref, inject, getCurrentInstance } from "vue";
 import VDatePicker from 'vue-datepicker-next';
 import TableComponent from '@/src/components/custom/TableComponent.vue';
-import TooltipBtn from '@/src/components/custom/TooltipButtonComponent.vue';
 
 const isLoading = ref(false);
 const dailytemp = ref({data:[]});

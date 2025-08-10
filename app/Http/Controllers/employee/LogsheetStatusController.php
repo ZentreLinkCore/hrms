@@ -3,79 +3,97 @@
 namespace App\Http\Controllers\employee;
 
 use App\Http\Controllers\Controller;
-use App\Models\Shift;
-use App\Models\Company;
+use App\Http\Controllers\global\GlobalController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Carbon\Carbon;
 
 class LogsheetStatusController extends Controller
 {
     public function index(Request $request) {
-        $sort = $request->input('sort') ?? 'asc';
-        $search = $request->input('search');
-        $entries = $request->input('entries') ?? 10;
-        
+        $status = $request->input('status');
+        $datefilefrom = $request->input('datefilefrom');
+        $datefileto = $request->input('datefileto');
         $userId = Auth::id();
+        $entries = $request->input('entries', 10);
+
+        $selectedColumns = ['idacct', 'date', 'stime', 'etime', 'remarks', 'approver1', 'approver1_at', 'approver1_stat',
+                            'approver2', 'approver2_at', 'approver2_stat', 'approver3', 'approver3_at', 'approver3_stat',
+                            'approver4', 'approver4_at', 'approver4_stat', 'approver5', 'approver5_at', 'approver5_stat',
+                            'date_approve', 'status'];
 
         $query = DB::table('app_adjustment')
+                ->select($selectedColumns)
+                ->whereNull('cancelby')
                 ->where('idacct', '=', $userId)
-                ->select('docnumber', 'idshift', 'remarks', 'status', 'date', 'created_at', 'hrs', 'file', 'approvers',
-                        'cancelby', 'cancel_reason',
-                        DB::raw("DATE_FORMAT(date, '%M %e, %Y') as date_formatted"),
-                        DB::raw("DATE_FORMAT(date_approve, '%M %e, %Y') as date_approve_formatted"),
-                        DB::raw("DATE_FORMAT(cancel_at, '%M %e, %Y') as canceled_date_formatted"),
-                        DB::raw("IF(status = 1, 'Approved', IF(status = 0, 'Pending', IF(status = 2, 'Disapproved', 'Canceled'))) as status_name"),
-                        DB::raw("CONCAT(DATE_FORMAT(stime, '%l:%i %p'), ' - ', DATE_FORMAT(etime, '%l:%i %p')) as actuallogs"))
-                ->orderBy('date', $sort);
-
-        if($search) {
-            $query->where(function ($q) use ($search) {
-                $q->where(DB::raw("DATE_FORMAT(date, '%M %e, %Y')"), 'like', "%{$search}%")
-                ->orWhere('remarks', 'like', "%{$search}%")
-                ->orWhere(DB::raw("DATE_FORMAT(date_approve, '%M %e, %Y')"), 'like', "%{$search}%")
-                ->orWhere(DB::raw("IF(status = 1, 'Approved', IF(status = 0, 'Pending', IF(status = 2, 'Disapproved', 'Canceled')))"), 'like', "%{$search}%")
-                ->orWhere(DB::raw("CONCAT(DATE_FORMAT(stime, '%l:%i %p'), ' - ', DATE_FORMAT(etime, '%l:%i %p'))"), 'like', "%{$search}%");
-            });
+                ->orderBy('date', 'desc');
+        if (isset($status)) {
+            $query->where('status', $status);
+        }
+        if (isset($datefilefrom) && isset($datefileto)) {
+            $query->whereBetween('date', [$datefilefrom, $datefileto]);
         }
 
-        $logsheetstat = $query->paginate($entries);
+        $logsheet = $query->paginate($entries);
+        
+        $filter['empname'] = GlobalController::getFilterEmpname();
 
-        foreach($logsheetstat as $logsheet) {
-            $logsheet->shiftname = $logsheet->idshift ? Shift::getShiftName($logsheet->idshift) : null;
-            $logsheet->canceledbyname = $logsheet->cancelby
-                ? DB::table('vw_accounts_details')->where('id', $logsheet->cancelby)->first()?->fullname ?? 'Unknown'
-                : null;
+        foreach ($logsheet as $logsheets) {
+            for ($i = 1; $i <= 5; $i++) {
+                $approverKey = "approver{$i}";
+                $approverNameKey = "approver{$i}_name";
+                
+                if (isset($logsheets->$approverKey)) {
+                    $values = array_column($filter['empname'], 'id');
+                    $index = array_search($logsheets->$approverKey, $values);
+                    if ($index !== false) {
+                        $logsheets->$approverNameKey = $filter['empname'][$index]['text'];
+                    }
+                }
+            }
 
-            $logsheet->approvers = collect(json_decode($logsheet->approvers ?? '[]'))->map(function ($approver) {
-                $account = DB::table('vw_accounts_details')->find($approver->approver);
+            if (isset($logsheets->stime)) {
+                $stime = \Carbon\Carbon::createFromFormat('H:i:s', $logsheets->stime)->format('g:i A');
+                $logsheets->stime = $stime;
+            }
+            if (isset($logsheets->etime)) {
+                $etime = \Carbon\Carbon::createFromFormat('H:i:s', $logsheets->etime)->format('g:i A');
+                $logsheets->etime = $etime;
+            }
 
-                return [
-                    'id'            => $approver->id,
-                    'order'         => $approver->order,
-                    'status'        => match ($approver->status) {
-                        0 => 'Pending',
-                        1 => 'Approved',
-                        2 => 'Disapproved',
-                        3 => 'Canceled'
-                    },
-                    'approver_id'   => $approver->approver,
-                    'approver_name' => $account->fullname ?? 'Unknown',
-                    'date_approve'  => !empty($approver->date_approve)
-                                        ? Carbon::parse($approver->date_approve)->format('Y-m-d')
-                                        : null,
-                ];
-            });
+            if ($logsheets->status == 1) {
+                $logsheets->statname = 'Approved';
+            } elseif ($logsheets->status == 2) {
+                $logsheets->statname = 'Disapproved';
+            } else {
+                $logsheets->statname = $this->getPendingApproverStatus($logsheets);
+            }
         }
 
-        $company = Company::getCompanyInfoPrint()->first();
-        $accountname = DB::table('vw_accounts_details')->find($userId);
+        $empnameMap = [];
+        foreach ($filter['empname'] as $emp) {
+            $empnameMap[$emp['value']] = $emp['label'];
+        }
+        $currentUser = isset($empnameMap[$userId]) ? $empnameMap[$userId] : null;
 
         return response()->json([
-            'logsheetstat' => $logsheetstat,
-            'company' => $company,
-            'accountname' => $accountname?->fullname ?? 'Unknown',
+            'list' => $logsheet->total(),
+            'logsheet' => $logsheet,
+            'column' => count($selectedColumns),
+            'empname' => $currentUser
         ]);
+    }
+
+    private function getPendingApproverStatus($logsheets){
+        for ($i = 1; $i <= 5; $i++) {
+            $approverKey = "approver{$i}";
+            $approverStatKey = "approver{$i}_stat";
+            
+            if (isset($logsheets->$approverKey) && isset($logsheets->$approverStatKey) && $logsheets->$approverStatKey == 3) {
+                return "Pending Approver {$i}";
+            }
+        }
+
+        return 'Pending Approver 5';
     }
 }
