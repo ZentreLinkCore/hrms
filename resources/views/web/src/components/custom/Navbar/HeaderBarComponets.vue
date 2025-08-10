@@ -163,9 +163,9 @@
                 aria-labelledby="navbarDropdownUser">
                 <div class="bg-white dark__bg-1000 rounded-2 py-2">
                     <a class="dropdown-item" href="#!">Set status</a>
-                    <router-link class="dropdown-item" to="/employee/pages/employee-profile/employee-details">
-                        Profile &amp; account
-                    </router-link>
+                    <a class="dropdown-item"
+                        href="https://prium.github.io/falcon/v3.23.0/pages/user/profile.html">Profile
+                        &amp; account</a>
                     <a class="dropdown-item" href="#!">Feedback</a>
                     <div class="dropdown-divider"></div>
                     <a class="dropdown-item"

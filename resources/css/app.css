@@ -36,7 +36,3 @@ div:where(.swal2-container).swal2-center>.swal2-popup {
     background-image: url('/public/assets/images/illustrations/reports-bg.png');
 }
 
-.bg-holder-blue {
-    background-image: url('/public/assets/images/illustrations/blue-white-bg-holder.jpg');
-}
-

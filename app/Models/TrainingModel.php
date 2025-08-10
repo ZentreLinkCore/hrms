@@ -36,32 +36,6 @@ class TrainingModel extends Model
         return $data;
     }
 
-    public static function trainingsTaken($req) {
-        $search = $req['search'] ?? null;
-        $sort = $req['sort'] ?? null;
-        
-        $query = self::where('idacct', $req['idacct'])
-                    ->where('type', 'training');
-        
-        if(!is_null($search)){
-            $query->where(function ($train) use ($search) {
-               $train->where('date', 'LIKE', "%{$search}%")
-                    ->orWhere('issueorg', 'LIKE', "%{$search}%")
-                    ->orWhere('description', 'LIKE', "%{$search}%")
-                    ->orWhere('location', 'LIKE', "%{$search}%")
-                    ->orWhere('facilitator', 'LIKE', "%{$search}%");
-            });
-        }
-        
-        if (!is_null(value: $sort)){
-            $query->orderBy('date', $sort);
-        }
-        
-        $training_taken = $query->paginate(5);
-        
-        return $training_taken;
-    }
-
     public static function getTrainingsTaken($id) {
         $training = self::where('idacct', $id)
             ->where('type', '=', 'training')

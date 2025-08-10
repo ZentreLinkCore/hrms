@@ -4,54 +4,69 @@ namespace App\Http\Controllers\hr;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\global\GlobalController;
-use App\Models\TransLog;
 use App\Models\Company;
-use App\Models\EmployeeHandbook;
+use App\Models\CompanyAttachment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
+use Carbon\Carbon;
 
 class CompanyProfileController extends Controller
 {
     public function index(Request $request) {
-        $company = Company::first();
+        $query = DB::table('company')
+                ->select('id','unittype', 'employername', 'rdo', 'companyname', 'profile', 'cnumber',
+                        'fnumber', 'email', 'idtype', 'idind', 'idsize', 'website', 'idbir',
+                        'idsss', 'idibig', 'idhealth', 'addr_bldg', 'addr_street', 'addr_brgy',
+                        'addr_city', 'addr_prov', 'addr_code', 'mission', 'vision')
+                ->first();
 
         $filter['industry'] = GlobalController::getFilterCompanyIndustry();
-        $filter['company_size'] = config('const.company_size');
-        $filter['unit_type'] = config('const.unit_type');
 
-        if ($company) {
-            if (isset($company->idind)) {
+        if ($query) {
+            if (isset($query->idind)) {
                 $values = array_column($filter['industry'], 'id');
-                $index = array_search($company->idind, $values);
+                $index = array_search($query->idind, $values);
                 if ($index !== false) {
-                    $company->indname = $filter['industry'][$index]['text'];
+                    $query->indname = $filter['industry'][$index]['text'];
                 }
             }
 
-            $sizeMap = config('const.company_size');
-            $unitTypeMap = config('const.unit_type');
+            $query->unittype_desc = match($query->unittype) {
+                1 => 'Public',
+                2 => 'Private',
+                3 => 'Non-Profit',
+                default => 'Unknown'
+            };
 
-            $company->size = collect($sizeMap)->firstWhere('id', $company->idsize)['text'] ?? 'Unknown';
-            $company->unittype_desc = collect($unitTypeMap)->firstWhere('id', $company->unittype)['text'] ?? 'Unknown';
+            $query->size = match($query->idsize) {
+                1 => '1-49',
+                2 => '50-99',
+                3 => '100-299',
+                4 => '300-399',
+                5 => '400-499',
+                6 => '500-599',
+                default => 'Unknown'
+            };
 
-            $attachments = EmployeeHandbook::where('company_id', $company->id)->get();
+            $attachments = DB::table('employee_handbook')
+            ->where('company_id', $query->id)
+            ->get();
 
             $attachments_object = [];
             foreach ($attachments as $attachment) {
                 $attachments_object[$attachment->id] = $attachment;
             }
 
-            $company->attachments = $attachments_object;
+            $query->attachments = $attachments_object;
         }
 
         return response()->json([
-            'company' => $company,
+            'company' => $query,
             'filter' => $filter,
-            'attachment' => $company->attachments
+            'attachment' => $query->attachments
         ]);
     }
 
@@ -59,6 +74,9 @@ class CompanyProfileController extends Controller
         $request->validate([
             'profile_image' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
         ]);
+
+        $createdBy = auth()->id();
+        $ipAddress = $request->ip();
     
         if ($request->hasFile('profile_image')) {
             $file = $request->file('profile_image');
@@ -76,7 +94,17 @@ class CompanyProfileController extends Controller
                 $company->profile = $originalFilename;
                 $company->save();
 
-                TransLog::logAction('Company profile image updated.', $oldProfileImage, $originalFilename, 'HR Access', $request, 1);
+                DB::table('translog')->insert([
+                    'date' => now()->toDateString(),
+                    'time' => now()->toTimeString(),
+                    'module' => 'HR Access',
+                    'action' => 'Company profile image updated.',
+                    'oldvalue' => $oldProfileImage,
+                    'newvalue' => $originalFilename,
+                    'createdby' => $createdBy,
+                    'ip_address' => $ipAddress,
+                    'mac_address' => null,
+                ]);
     
                 return response()->json(['success' => true, 'filename' => $originalFilename], 200);
             } else {
@@ -98,42 +126,43 @@ class CompanyProfileController extends Controller
             'companyname', 'email', 'cnumber', 'fnumber', 'website', 'idind', 
             'idsize', 'unittype', 'idbir', 'idsss', 'idhealth', 'idibig', 
             'addr_bldg', 'addr_street', 'addr_brgy', 'addr_city', 'addr_prov', 
-            'addr_code', 'rdo', 'mission', 'vision'
+            'addr_code', 'mission', 'vision'
         ]);
     
         $company->update($request->only([
             'companyname', 'email', 'cnumber', 'fnumber', 'website', 'idind', 
             'idsize', 'unittype', 'idbir', 'idsss', 'idhealth', 'idibig', 
             'addr_bldg', 'addr_street', 'addr_brgy', 'addr_city', 'addr_prov', 
-            'addr_code', 'rdo', 'mission', 'vision'
+            'addr_code', 'mission', 'vision'
         ]));
     
+        $createdBy = auth()->id();
+        $ipAddress = $request->ip();
+    
         $fieldLogMap = [
-            'companyname' => 'Company Name Updated.',
-            'email' => 'Company Email Updated.',
-            'cnumber' => 'Company Contact Number Updated.',
-            'fnumber' => 'Company Fax Number Updated.',
-            'website' => 'Company Website Updated.',
-            'idind' => 'Company Industry Updated.',
-            'idsize' => 'Company Size Updated.',
-            'unittype' => 'Company Unit Type Updated.',
-            'idbir' => 'Company BIR ID Updated.',
-            'idsss' => 'Company SSS ID Updated.',
-            'idhealth' => 'Company Health ID Updated.',
-            'idibig' => 'Company Pag-IBIG ID Updated.',
-            'addr_bldg' => 'Company Building Address Updated.',
-            'addr_street' => 'Company Street Address Updated.',
-            'addr_brgy' => 'Company Barangay Address Updated.',
-            'addr_city' => 'Company City Address Updated.',
-            'addr_prov' => 'Company Province Address Updated.',
-            'addr_code' => 'Company Address Code Updated.',
-            'rdo' => 'RDO Code Updated.',
-            'mission' => 'Company Mission Updated.',
-            'vision' => 'Company Vision Updated.',
+            'companyname' => 'Company Name Updated',
+            'email' => 'Company Email Updated',
+            'cnumber' => 'Company Contact Number Updated',
+            'fnumber' => 'Company Fax Number Updated',
+            'website' => 'Company Website Updated',
+            'idind' => 'Company Industry Updated',
+            'idsize' => 'Company Size Updated',
+            'unittype' => 'Company Unit Type Updated',
+            'idbir' => 'Company BIR ID Updated',
+            'idsss' => 'Company SSS ID Updated',
+            'idhealth' => 'Company Health ID Updated',
+            'idibig' => 'Company Pag-IBIG ID Updated',
+            'addr_bldg' => 'Company Building Address Updated',
+            'addr_street' => 'Company Street Address Updated',
+            'addr_brgy' => 'Company Barangay Address Updated',
+            'addr_city' => 'Company City Address Updated',
+            'addr_prov' => 'Company Province Address Updated',
+            'addr_code' => 'Company Address Code Updated',
+            'mission' => 'Company Mission Updated',
+            'vision' => 'Company Vision Updated',
         ];
     
         $industryMap = GlobalController::getFilterCompanyIndustry();
-
         $sizeMap = [
             1 => '1-49',
             2 => '50-99',
@@ -173,7 +202,17 @@ class CompanyProfileController extends Controller
                     $newValue = $company->{$key};
                 }
 
-                TransLog::logAction($fieldLogMap[$key], $oldDescriptiveValues[$key], $newValue, 'HR Access', $request, 1);
+                DB::table('translog')->insert([
+                    'date' => now()->toDateString(),
+                    'time' => now()-> toTimeString(),
+                    'module' => 'HR Access',
+                    'action' => $fieldLogMap[$key],  // Use the mapping for the action
+                    'oldvalue' => $oldDescriptiveValues[$key],
+                    'newvalue' => $newValue,
+                    'createdby' => $createdBy,
+                    'ip_address' => $ipAddress,
+                    'mac_address' => null,
+                ]);
             }
         }
     
@@ -181,15 +220,29 @@ class CompanyProfileController extends Controller
     }
 
     public function addCompanyAttachment(Request $request) {
+        $createdBy = auth()->id();
+        $ipAddress = $request->ip();
 
-        $attachementID = EmployeeHandbook::create([
+        $attachementID = DB::table('employee_handbook')->insertGetId([
             'company_id' => 1,
             'doctype' => $request->input('doctype'),
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
 
-        $newattachment = EmployeeHandbook::where('id', $attachementID)->first();
+        $newattachment = CompanyAttachment::where('id', $attachementID)->first();
 
-        TransLog::logAction('New statement added for Company`s Profile, Employee`s Handbook', '', 'Document Type : ' . $request->input('doctype'), 'HR Access', $request, 0);
+        DB::table('translog')->insert([
+            'date' => Carbon::now()->toDateString(),
+            'time' => Carbon::now()->toTimeString(),
+            'module' => 'HR Access',
+            'action' => 'New statement added for Company\'s Profile, Employee\'s Handbook',
+            'oldvalue' => '',
+            'newvalue' => 'Document Type : ' . $request->input('doctype'),
+            'createdby' => $createdBy,
+            'ip_address' => $ipAddress,
+            'mac_address' => null,
+        ]);
 
         return response()->json([
             'success' => true,
@@ -198,21 +251,35 @@ class CompanyProfileController extends Controller
         ], 201);
     }
 
-    public function deleteAttachment(Request $request, $id) {
-        DB::transaction(function () use ($request, $id) {
-            $emphandbook = EmployeeHandbook::findOrFail($id);
+    public function deleteAttachment(Request $request) {
+        $createdBy = auth()->id();
+        $ipAddress = $request->ip();
 
-            $deletedName = EmployeeHandbook::empHandbookByID($id);
-            $emphandbook->delete();
+        $deleted = DB::table('employee_handbook')->where('id', $request->id)->delete();
 
-            $user = Auth::user();
-            $userName = $user ? $user->fname . ' ' . $user->lname : 'Unknown User';
+        DB::table('translog')->insert([
+            'date' => now()->toDateString(),
+            'time' => now()->toTimeString(),
+            'module' => 'HR Access',
+            'action' => 'Company Employee Handbook Attachment "' . $request->input('attachment') . '" Deleted.',
+            'oldvalue' => '',
+            'newvalue' => '',
+            'createdby' => $createdBy,
+            'ip_address' => $ipAddress,
+            'mac_address' => '',
+        ]);
 
-            $handbookLabel = $deletedName['doctype'];
-            $description = "$userName deleted handbook → $handbookLabel";
-            
-            TransLog::logAction($description, '', '', 'HR Access', $request, 2);
-        });
+        if ($deleted) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Employee handbook attachment deleted successfully.',
+            ]);
+        }
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Employee handbook attachment not found or could not be deleted.',
+        ], 404);
     }
 
     public function uploadAttachment(Request $request){
@@ -234,7 +301,7 @@ class CompanyProfileController extends Controller
             $filename = time() . '.' . $file->getClientOriginalExtension();
             $file->move($directoryPath, $filename);
 
-            $attachment = EmployeeHandbook::find($request->input(key: 'id'));
+            $attachment = CompanyAttachment::find($request->input('id'));
             if (!$attachment) {
                 return response()->json(['message' => 'Attachment not found'], 404);
             }
@@ -248,10 +315,7 @@ class CompanyProfileController extends Controller
             ]);
         }
 
-        return response()->json([
-            'success' => false,
-            'message' => 'No file uploaded'],
-            400);
+        return response()->json(['success' => false, 'message' => 'No file uploaded'], 400);
     }
 
 }

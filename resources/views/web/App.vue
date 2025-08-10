@@ -1,3 +1,7 @@
+<style lang="scss">
+@use '/public/assets/scss/global/style.scss'; 
+</style>
+
 <template>
   <div>
     <RouterView />

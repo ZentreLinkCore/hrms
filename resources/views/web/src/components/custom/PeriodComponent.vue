@@ -39,6 +39,8 @@ const change_period_flg = ref(false);
 
 const getPeriod = (params) => {
     
+    console.log("getPeriod called with params:", params);
+    
     if (params.period) {
         change_period_flg.value = true;
     }
