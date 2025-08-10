@@ -118,6 +118,19 @@
                     </li>
                     <li class="nav-item mb-3">
                         <div class="row navbar-vertical-label-wrapper">
+                            <div class="col-auto navbar-vertical-label">Change Request</div>
+                        </div>
+                        <router-link class="nav-link" active-class="active" to="/hr/change_req_approval" role="button">
+                            <div class="d-flex align-items-center">
+                                <span class="nav-link-icon">
+                                    <span class="fas fa-thumbs-up"></span>
+                                </span>
+                                <span class="nav-link-text ps-1">Approvals</span>
+                            </div>
+                        </router-link>
+                    </li>
+                    <li class="nav-item mb-3">
+                        <div class="row navbar-vertical-label-wrapper">
                             <div class="col-auto navbar-vertical-label">Reports</div>
                         </div>
                         <router-link class="nav-link" active-class="active" to="/hr/reports/masterlist" role="button">
@@ -189,14 +202,6 @@
                                 <span class="nav-link-text ps-1">Position</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="/hr/org_data/company-activities" role="button">
-                            <div class="d-flex align-items-center">
-                                <span class="nav-link-icon">
-                                    <span class="fas fa-calendar-alt"></span>
-                                </span>
-                                <span class="nav-link-text ps-1">Company Activities/Events</span>
-                            </div>
-                        </router-link>
                     </li>
                     <li class="nav-item mb-3">
                         <div class="row navbar-vertical-label-wrapper">
@@ -223,25 +228,17 @@
                                 <span class="nav-link-text ps-1">Sick Leave Monitoring</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="/hr/health-safety/incident-reporting" role="button">
-                            <div class="d-flex align-items-center">
-                                <span class="nav-link-icon">
-                                    <span class="fas fa-exclamation-triangle"></span>
-                                </span>
-                                <span class="nav-link-text ps-1">Incident Report</span>
-                            </div>
-                        </router-link>
                     </li>
                     <li class="nav-item mb-3">
                         <div class="row navbar-vertical-label-wrapper">
-                            <div class="col-auto navbar-vertical-label">Settings</div>
+                            <div class="col-auto navbar-vertical-label">Activity</div>
                         </div>
-                        <router-link class="nav-link" active-class="active" to="/hr/preference" role="button">
+                        <router-link class="nav-link" active-class="active" to="/hr/activity_events" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
-                                    <span class="fas fa-cogs"></span>
+                                    <span class="fas fa-calendar-alt"></span>
                                 </span>
-                                <span class="nav-link-text ps-1">Preference</span>
+                                <span class="nav-link-text ps-1">Activities/Events</span>
                             </div>
                         </router-link>
                     </li>

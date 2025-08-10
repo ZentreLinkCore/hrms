@@ -1,0 +1,71 @@
+.modal-content {
+  margin-top: 150px;
+}
+
+.upload-form {
+  display: flex;
+  justify-content: center;
+  text-align: center;
+
+  @media (min-width: 768px) {
+    justify-content: flex-end;
+  }
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.form-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  margin: 20px auto;
+}
+
+.file-input-small {
+  width: 170px;
+  padding: 5px;
+  font-size: 10px;
+  margin-top: 10px;
+}
+
+.profile-image {
+  width: 115px;
+  height: 115px;
+  object-fit: cover;
+  border-radius: 50%;
+  margin-bottom: 10px;
+}
+
+.custom-disabled {
+  &:disabled {
+    background-color: transparent;
+    opacity: 1;
+    cursor: not-allowed;
+  }
+}
+
+.active-row {
+  background-color: #16024957;
+  font-weight: bold;
+}
+
+.bottom-border {
+  border-bottom: 1px solid #ccc;
+  padding: 5px;
+}
+
+.hover-text {
+  transition: color 0.3s ease, transform 0.3s ease;
+
+  &:hover {
+    color: #474f59d7;
+    transform: scale(1.2);
+    cursor: pointer;
+  }
+}

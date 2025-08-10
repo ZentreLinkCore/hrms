@@ -195,6 +195,11 @@ const router = createRouter({
               meta: { title: 'Application Cancellation' } 
             },
             {
+              path: 'hr/change_req_approval',
+              name: 'hr_change_req_approval',
+              component: () => import('@/src/pages/hr/ChangeReqApproval.vue'),
+            },
+            {
               path: 'hr/reports/masterlist',
               name: 'hr_masterlist',
               component: () => import('@/src/module/hr/Emp_MasterList.vue'),
@@ -311,13 +316,10 @@ const router = createRouter({
             {
               path: 'hr/preference',
               name: 'hr_preference',
-              component: () => import('@/src/module/hr/Preference.vue'),
               meta: { title: 'Preference' }
             },
             {
               path: 'hr/employees/details',
-              name: 'hr_employee_details',
-              component: () => import('@/src/module/hr/employee/EmployeeDetails.vue'),
               meta: { title: 'Employee Details' }
             },
             {

@@ -3,109 +3,85 @@
 namespace App\Http\Controllers\employee;
 
 use App\Http\Controllers\Controller;
-use App\Http\Controllers\global\GlobalController;
+use App\Models\Shift;
+use App\Models\Company;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
 
 class OvertimeStatusController extends Controller
 {
     public function index(Request $request) {
-        $status = $request->input('status');
-        $ottype = $request->input('ottype');
-        $datefilefrom = $request->input('datefilefrom');
-        $datefileto = $request->input('datefileto');
-        $userId = Auth::id();
-        $entries = $request->input('entries', 10);
-
-        $selectedColumns = ['idacct', 'date_from', 'stime', 'etime', 'planhrs', 'hrs', 'remarks', 'eto_stat', 'approver1',
-                            'approver1_at', 'approver1_stat', 'approver2', 'approver2_at', 'approver2_stat', 'approver3',
-                            'approver3_at', 'approver3_stat', 'approver4', 'approver4_at', 'approver4_stat', 'approver5',
-                            'approver5_at', 'approver5_stat', 'date_approve', 'status'];
-        $query = DB::table('app_overtime')
-                ->select($selectedColumns)
-                ->whereNull('cancelby')
-                ->where('idacct', '=', $userId)
-                ->orderBy('date_from','desc');
-        if (isset($status)) {
-            $query->where('status', $status);
-        }
-        if (isset($ottype)) {
-            $query->where('eto_stat', $ottype);
-        }
-        if (isset($datefilefrom) && isset($datefileto)) {
-            $query->whereBetween('date_from', [$datefilefrom, $datefileto]);
-        }
-        if (isset($datefilefrom) && isset($datefileto)) {
-            $query->whereBetween('date_from', [$datefilefrom, $datefileto]);
-        }
+        $sort = $request->input('sort') ?? 'asc';
+        $search = $request->input('search');
+        $entries = $request->input('entries') ?? 10;
         
-        $ot = $query->paginate($entries);
+        $userId = Auth::id();
 
-        $empname = GlobalController::getFilterEmpname();
+        $query = DB::table('app_overtime')
+                ->where('idacct', '=', $userId)
+                ->select('docnumber', 'date', 'remarks', 'file', 'approvers', 'status', 'date_approve', 'created_at', 'cancelby', 'cancel_reason', 'cancel_at',
+                        'idshift', 'hrs', 'planhrs', 'eto_stat', 'date_from', 'date_to', 'stime', 'etime',
+                        DB::raw("CONCAT(DATE_FORMAT(stime, '%h:%i %p'), ' - ', DATE_FORMAT(etime, '%h:%i %p')) as ot_logs"),
+                        DB::raw("IF(eto_stat = 0, 'OT Premium', 'Extra Off') as ot_type"),
+                        DB::raw("DATE_FORMAT(date, '%M %e, %Y') as date_formatted"),
+                        DB::raw("DATE_FORMAT(date_approve, '%M %e, %Y') as date_approve_formatted"),
+                        DB::raw("IF(status = 1, 'Approved', IF(status = 0, 'Pending', IF(status = 2, 'Disapproved', 'Canceled'))) as status_name"))
+                ->orderBy('date', $sort);
 
-        foreach ($ot as $overtime) {
-            for ($i = 1; $i <= 5; $i++) {
-                $approverKey = "approver{$i}";
-                $approverNameKey = "approver{$i}_name";
-                
-                if (isset($overtime->$approverKey)) {
-                    $values = array_column($empname, 'id');
-                    $index = array_search($overtime->$approverKey, $values);
-                    if ($index !== false) {
-                        $overtime->$approverNameKey = $empname[$index]['text'];
-                    }
-                }
-            }
-
-            if (isset($overtime->stime)) {
-                $stime = \Carbon\Carbon::createFromFormat('H:i:s', $overtime->stime)->format('g:i A');
-                $overtime->stime = $stime;
-            }
-            if (isset($overtime->etime)) {
-                $etime = \Carbon\Carbon::createFromFormat('H:i:s', $overtime->etime)->format('g:i A');
-                $overtime->etime = $etime;
-            }
-
-            if ($overtime->eto_stat == 1) {
-                $overtime->eto_statname = 'Extra Rest Day';
-            }else{
-                $overtime->eto_statname = 'Overtime Premium';
-            }
-
-            if ($overtime->status == 1) {
-                $overtime->statname = 'Approved';
-            } elseif ($overtime->status == 2) {
-                $overtime->statname = 'Disapproved';
-            } else {
-                $overtime->statname = $this->getPendingApproverStatus($overtime);
-            }
+        if($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where(DB::raw("DATE_FORMAT(date, '%M %e, %Y')"), 'like', "%{$search}%")
+                ->orWhere(DB::raw("CONCAT(DATE_FORMAT(stime, '%h:%i %p'), ' - ', DATE_FORMAT(etime, '%h:%i %p'))"), 'like', "%{$search}%")
+                ->orWhere('hrs', 'like', "%{$search}%")
+                ->orWhere('remarks', 'like', "%{$search}%")
+                ->orWhere(DB::raw("IF(eto_stat = 0, 'OT Premium', 'Extra Off')"), 'like', "%{$search}%")
+                ->orWhere(DB::raw("IF(status = 1, 'Approved', IF(status = 0, 'Pending', IF(status = 2, 'Disapproved', 'Canceled')))"), 'like', "%{$search}%");
+            });
         }
 
-        $empnameMap = [];
-        foreach ($empname as $emp) {
-            $empnameMap[$emp['value']] = $emp['label'];
+        $otstat = $query->paginate($entries);
+
+        foreach($otstat as $otappstat) {
+            $otappstat->otstart = Carbon::parse("{$otappstat->date_from} {$otappstat->stime}")
+                ->format('F j, Y h:i A');
+            $otappstat->otend = Carbon::parse("{$otappstat->date_to} {$otappstat->etime}")
+                ->format('F j, Y h:i A');
+
+            $otappstat->shiftname = $otappstat->idshift ? Shift::getShiftName($otappstat->idshift) : null;
+            $otappstat->canceledbyname = $otappstat->cancelby
+                ? DB::table('vw_accounts_details')->where('id', $otappstat->cancelby)->first()?->fullname ?? 'Unknown'
+                : null;
+
+            $otappstat->approvers = collect(json_decode($otappstat->approvers ?? '[]'))->map(function ($approver) {
+                $account = DB::table('vw_accounts_details')->find($approver->approver);
+
+                return [
+                    'id'            => $approver->id,
+                    'order'         => $approver->order,
+                    'status'        => match ($approver->status) {
+                        0 => 'Pending',
+                        1 => 'Approved',
+                        2 => 'Disapproved',
+                        3 => 'Canceled'
+                    },
+                    'approver_id'   => $approver->approver,
+                    'approver_name' => $account->fullname ?? 'Unknown',
+                    'date_approve'  => !empty($approver->date_approve)
+                                        ? Carbon::parse($approver->date_approve)->format('Y-m-d')
+                                        : null,
+                ];
+            });
         }
-        $currentUser = isset($empnameMap[$userId]) ? $empnameMap[$userId] : null;
+
+        $company = Company::getCompanyInfoPrint()->first();
+        $accountname = DB::table('vw_accounts_details')->find($userId);
 
         return response()->json([
-            'list' => $ot->total(),
-            'ot' => $ot,
-            'column' => count($selectedColumns),
-            'empname' => $currentUser
+            'otstat' => $otstat,
+            'company' => $company,
+            'accountname' => $accountname?->fullname ?? 'Unknown',
         ]);
-    }
-
-    private function getPendingApproverStatus($overtime){
-        for ($i = 1; $i <= 5; $i++) {
-            $approverKey = "approver{$i}";
-            $approverStatKey = "approver{$i}_stat";
-            
-            if (isset($overtime->$approverKey) && isset($overtime->$approverStatKey) && $overtime->$approverStatKey == 3) {
-                return "Pending Approver {$i}";
-            }
-        }
-
-        return 'Pending Approver 5';
     }
 }

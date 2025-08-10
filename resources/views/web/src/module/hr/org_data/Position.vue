@@ -29,23 +29,11 @@
                         </select>
                         <span class="ms-2">Entries</span>
                     </div>
-                    <div class="d-flex align-items-center justify-content-between justify-content-lg-end">
-                        <button class="btn btn-falcon-default btn-sm" type="button" @click="showModal('addPosition')">
-                            <span class="fas fa-plus" data-fa-transform="shrink-3"></span>
-                            <span class="ms-1">Add</span>
-                        </button>
-                        <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click="showModal('uploadPosition')">
-                            <span class="fas fa-upload" data-fa-transform="shrink-3"></span>
-                            <span class="ms-1">Upload</span>
-                        </button>
-                        <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click="printContent('printTable')">
-                            <span class="fas fa-print" data-fa-transform="shrink-3"></span>
-                            <span class="ms-1">Print</span>
-                        </button>
-                        <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click="exportPosition">
-                            <span class="fas fa-file-excel" data-fa-transform="shrink-3"></span>
-                            <span class="ms-1">Export</span>
-                        </button>
+                    <div class="d-flex align-items-center justify-content-between justify-content-lg-end gap-2">
+                        <TooltipBtn tooltip="Create New Position" label="Add" iconClass="fas fa-plus" @click="showModal('addPosition')"/>
+                        <TooltipBtn tooltip="Upload File" label="Upload" iconClass="fas fa-upload" @click="showModal('uploadPosition')" />
+                        <TooltipBtn tooltip="Print" label="Print" iconClass="fas fa-print" :onClick="() => printContent('printTable')"/>
+                        <TooltipBtn tooltip="Export" label="Export" iconClass="fas fa-file-excel" :onClick="exportPosition" />
                     </div>
                 </div>
             </div>
@@ -336,6 +324,7 @@
 import { onMounted, reactive, ref, inject, getCurrentInstance } from "vue";
 import { useToast } from "primevue/usetoast";
 import TableComponent from '@/src/components/custom/TableComponent.vue';
+import TooltipBtn from '@/src/components/custom/TooltipButtonComponent.vue';
 const toast = useToast();
 import 'dropify';
 import 'dropify/dist/css/dropify.css';
