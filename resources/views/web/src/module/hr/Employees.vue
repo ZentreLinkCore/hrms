@@ -206,7 +206,7 @@ const isGridViewVisible = ref(true);
 
 async function fetchEmployees(params = {}) {
     isLoading.value = true;
-    await axios.get("api/hr/employees", { params }).then((res) => {
+    await http.get("api/hr/employees", { params }).then((res) => {
         data.value = res.data.employees;
         filterEmployees.value = res.data.filter.employees;
         filterPosition.value = res.data.filter.positions;

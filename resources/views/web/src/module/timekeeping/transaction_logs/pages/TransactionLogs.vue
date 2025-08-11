@@ -201,7 +201,7 @@ async function getTransLogs(params = {}) {
 
     params.module = "Timekeeping Access"; 
 
-    await axios.get("api/transLogs", { params }).then((res) => {
+    await http.get("api/transLogs", { params }).then((res) => {
         data.value = res.data.translog;
         totalItems.value = res.data.list;
         columnCount.value = res.data.column;

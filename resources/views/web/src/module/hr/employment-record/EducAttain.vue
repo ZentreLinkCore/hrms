@@ -254,7 +254,7 @@ const exportEducationalAttain = () => proxy.$exportTable("printTable", "Employee
 async function getEducAttain(params = {}) {
     isLoading.value = true;
     
-    await axios.get("api/hr/educAttainment", { params }).then((res) => {
+    await http.get("api/hr/educAttainment", { params }).then((res) => {
         educattain.value = res.data.educattain;
         console.log(educattain.value);
         isLoading.value = false;

@@ -507,7 +507,7 @@ const uploadAttachment = async (event, attachment) => {
     formData.append('doctype', attachment.doctype);
 
     try {
-        const res = await axios.post('api/hr/uploadAttachment', formData);
+        const res = await http.post('api/hr/uploadAttachment', formData);
         
         if (res.data.success) {
             showAlert('success', 'Attachment Uploaded', `Attachment for ${attachment.doctype} uploaded!`);
@@ -555,7 +555,7 @@ const highlightRow = (index) => {
 async function fetchCompany(params = {}) {
     isLoading.value = true;
     try {
-        const res = await axios.get("api/hr/companyProfile", { params });
+        const res = await http.get("api/hr/companyProfile", { params });
         data.value = res.data.company;
         attachment.value = res.data.attachment;
         edit.value = { ...data.value };
@@ -758,7 +758,7 @@ const uploadProfileImage = async () => {
   
   formData.append('profile_image', selectedFile.value);
 
-  await axios.post("api/hr/uploadProfileImage", formData).then((res) => {
+  await http.post("api/hr/uploadProfileImage", formData).then((res) => {
     showAlert('success', 'Update Image Successful', 'Company profile image updated!');
     
         isSpinner.value = true;
@@ -799,7 +799,7 @@ function cancelEdit() {
 }
 
 async function saveData() {
-    const res = await axios.post("api/hr/updateCompanyProfile", edit.value);
+    const res = await http.post("api/hr/updateCompanyProfile", edit.value);
     if (res.data.success) {
         data.value = { ...edit.value };
         originalData.value = { ...edit.value };
@@ -849,7 +849,7 @@ const handleAttachment = async () => {
     }
 
     try {
-        const { data } = await axios.post("api/hr/addCompanyAttachment", add.value);
+        const { data } = await http.post("api/hr/addCompanyAttachment", add.value);
         if (data.success) {
             add.value = { doctype: '',
                         };
@@ -877,7 +877,7 @@ const deleteAttachment = async (attachment) => {
 
     if (confirmDelete.isConfirmed) {
         try {
-            const response = await axios.post('/api/hr/deleteAttachment', {
+            const response = await http.post('/api/hr/deleteAttachment', {
                 id: attachment.id,
                 attachment: attachment.doctype
             });

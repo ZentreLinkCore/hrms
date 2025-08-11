@@ -26,17 +26,17 @@ const store = createStore({
     },
     actions: {
         async getToken() {
-            await axios.get('/sanctum/csrf-cookie');
+            await http.get('/sanctum/csrf-cookie');
         },
         async user(context) {
-            const res = await axios.get('api/account');
+            const res = await http.get('api/account');
             context.commit('user', res.data);
             return res.data;
         },
         
         async login(context, signin) {
             await this.dispatch("getToken");
-            await axios.post("api/login", signin).then((res) => { 
+            await http.post("api/login", signin).then((res) => { 
                 if (res.status === 200) {
                     const access = {
                         token: res.data.token,
@@ -71,7 +71,7 @@ const store = createStore({
         },
         async register(context, signup) {
             await this.dispatch("getToken");
-            await axios.post("api/register", signup).then((res) => {
+            await http.post("api/register", signup).then((res) => {
                 if (res.status === 200) {
                     const access = {
                         token: res.data.token,
@@ -85,7 +85,7 @@ const store = createStore({
             });
         },
         async logout(context) {
-            await axios.post("api/logout").then((res) => {
+            await http.post("api/logout").then((res) => {
                 if (res.status === 200) {
                     localStorage.removeItem("access");
                     context.commit("authenticate", false);
@@ -94,7 +94,7 @@ const store = createStore({
             });
         },
         async portalAccess(context) {            
-            const res = await axios.get('api/portalAccess');
+            const res = await http.get('api/portalAccess');
             context.commit("checkAccess", res.data.roles);
             return res.data;
         },

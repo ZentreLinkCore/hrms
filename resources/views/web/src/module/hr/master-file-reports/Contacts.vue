@@ -136,7 +136,7 @@ const exportContacts = () => proxy.$exportTable("printTable", "Employee Contacts
 async function getContacts(params = {}) {
     isLoading.value = true;
     
-    await axios.get("api/hr/masterFileReports/contacts", { params }).then((res) => {
+    await http.get("api/hr/masterFileReports/contacts", { params }).then((res) => {
         contact.value = res.data.contacts;
         isLoading.value = false;
     })

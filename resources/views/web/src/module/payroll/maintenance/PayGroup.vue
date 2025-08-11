@@ -450,7 +450,7 @@ const filterOptions = ref({
 async function getPayGroup(params = {}) {
     isLoading.value = true;
 
-    await axios.get("api/payroll/payGroup", { params }).then((res) => {
+    await http.get("api/payroll/payGroup", { params }).then((res) => {
         data.value = res.data.paygroup;
         filterOptions.value = res.data.filter;
         totalItems.value = res.data.list;
@@ -576,7 +576,7 @@ const uploadFile = async () => {
         const formData = new FormData();
         formData.append("file", file);
 
-        const response = await axios.post("/api/payroll/uploadPayGroup", formData, {
+        const response = await http.post("/api/payroll/uploadPayGroup", formData, {
             headers: { "Content-Type": "multipart/form-data" },
         });
 
@@ -709,7 +709,7 @@ const handleAddPayGroup = async () => {
         return;
     }
 
-    const { data } = await axios.post("api/payroll/payGroup", add.value);
+    const { data } = await http.post("api/payroll/payGroup", add.value);
     if (data.success) {
         add.value = { code: '',
                         group: '',
@@ -770,7 +770,7 @@ const cancelEdit = () => {
 };
 
 const savePayGroup = async () => {
-    const response = await axios.put(`/api/payroll/payGroup/${edit.value.id}`, {
+    const response = await http.put(`/api/payroll/payGroup/${edit.value.id}`, {
         id: edit.value.id,
         code: edit.value.code,
         group: edit.value.group,
@@ -833,7 +833,7 @@ const deletePayGroup = async (pgroup) => {
 
     if (confirmDelete.isConfirmed) {
         try {
-            const response = await axios.delete(`/api/payroll/payGroup/${pgroup.id}`);
+            const response = await http.delete(`/api/payroll/payGroup/${pgroup.id}`);
 
             if (response.data.success) {
                 await getPayGroup();

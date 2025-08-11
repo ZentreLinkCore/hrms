@@ -219,7 +219,7 @@ async function getApprovalRequest(params = {}) {
         params.filter = filter.value;
     }
     
-    await axios.get("api/manager/getApprovalRequest", { params }).then((res) => {
+    await http.get("api/manager/getApprovalRequest", { params }).then((res) => {
         pendingApprovals.value = res.data;
         
         const sdate = pendingApprovals.value.period.period_start;
@@ -326,7 +326,7 @@ const saveApprovalRequest = async (data, stat) => {
         params.cancel_reason = data.cancel_reason;
     }
     
-    await axios.post("api/manager/approveRequest", params).then(() => {
+    await http.post("api/manager/approveRequest", params).then(() => {
         getApprovalRequest().then(() => {
             if (stat === 2) {
                 $('#modalDissapprove').modal('hide');

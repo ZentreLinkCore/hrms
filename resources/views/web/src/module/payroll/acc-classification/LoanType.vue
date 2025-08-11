@@ -623,7 +623,7 @@ const filterOptions = ref({
 async function getLoanTypes(params = {}) {
     isLoading.value = true;
 
-    await axios.get("api/payroll/loanTypes", { params }).then((res) => {
+    await http.get("api/payroll/loanTypes", { params }).then((res) => {
         data.value = res.data.loantype;
         filterOptions.value = res.data.filter;
         totalItems.value = res.data.list;
@@ -764,7 +764,7 @@ const uploadFile = async () => {
         const formData = new FormData();
         formData.append("file", file);
 
-        const response = await axios.post("/api/payroll/uploadLoanTypes", formData, {
+        const response = await http.post("/api/payroll/uploadLoanTypes", formData, {
             headers: { "Content-Type": "multipart/form-data" },
         });
 
@@ -917,7 +917,7 @@ const handleAddLoanTypes = async () => {
         return;
     }
 
-    const { data } = await axios.post("api/payroll/loanTypes", add.value);
+    const { data } = await http.post("api/payroll/loanTypes", add.value);
     if (data.success) {
         add.value = { code: '',
                         ltypes_desc: '',
@@ -988,7 +988,7 @@ const cancelEdit = () => {
 };
 
 const saveLoanType = async () => {
-    const response = await axios.put(`/api/payroll/loanTypes/${edit.value.id}`, {
+    const response = await http.put(`/api/payroll/loanTypes/${edit.value.id}`, {
         id: edit.value.id,
         code: edit.value.code,
         ltypes_desc: edit.value.ltypes_desc,
@@ -1057,7 +1057,7 @@ const deleteLoanType = async (ltype) => {
 
     if (confirmDelete.isConfirmed) {
         try {
-            const response = await axios.delete(`/api/payroll/loanTypes/${ltype.id}`);
+            const response = await http.delete(`/api/payroll/loanTypes/${ltype.id}`);
 
             if (response.data.success) {
                 await getLoanTypes();

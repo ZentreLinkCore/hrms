@@ -366,7 +366,7 @@ const goBack = () => {
 async function getOBTrip(params = {}) {
     isLoading.value = true;
 
-    await axios.get("api/employee/obtrip", { params }).then((res) => {
+    await http.get("api/employee/obtrip", { params }).then((res) => {
         data.value = res.data.obt;
         employee.value = res.data.empname;
         totalItems.value = res.data.list;

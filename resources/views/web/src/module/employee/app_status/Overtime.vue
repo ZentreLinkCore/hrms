@@ -368,7 +368,7 @@ const goBack = () => {
 async function getOvertime(params = {}) {
     isLoading.value = true;
 
-    await axios.get("api/employee/overtime", { params }).then((res) => {
+    await http.get("api/employee/overtime", { params }).then((res) => {
         data.value = res.data.ot;
         employee.value = res.data.empname;
         totalItems.value = res.data.list;

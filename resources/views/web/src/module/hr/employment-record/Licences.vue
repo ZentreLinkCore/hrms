@@ -234,7 +234,7 @@ const exportLicences = () => proxy.$exportTable("printTable", "Employee Licences
 async function getLicences(params = {}) {
     isLoading.value = true;
     
-    await axios.get("api/hr/licenses", { params }).then((res) => {
+    await http.get("api/hr/licenses", { params }).then((res) => {
         licences.value = res.data.licences;
         isLoading.value = false;
     })

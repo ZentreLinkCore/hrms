@@ -518,7 +518,7 @@ const filterOptions = ref({
 async function getOvertimeRate(params = {}) {
     isLoading.value = true;
 
-    await axios.get("api/payroll/overtimeRate", { params }).then((res) => {
+    await http.get("api/payroll/overtimeRate", { params }).then((res) => {
         data.value = res.data.overtimerates;
         filterOptions.value = res.data.filter;
         totalItems.value = res.data.list;
@@ -659,7 +659,7 @@ const uploadFile = async () => {
         const formData = new FormData();
         formData.append("file", file);
 
-        const response = await axios.post("/api/payroll/uploadOvertimeRate", formData, {
+        const response = await http.post("/api/payroll/uploadOvertimeRate", formData, {
             headers: { "Content-Type": "multipart/form-data" },
         });
 
@@ -818,7 +818,7 @@ const handleAddOvertimeRate = async () => {
         return;
     }
 
-    const { data } = await axios.post("/api/payroll/overtimeRate", add.value);
+    const { data } = await http.post("/api/payroll/overtimeRate", add.value);
     if (data.success) {
         add.value = { code: '',
                         rate: '',
@@ -883,7 +883,7 @@ const cancelEdit = () => {
 };
 
 const saveOvertimeRate = async () => {
-    const response = await axios.put(`/api/payroll/overtimeRate/${edit.value.id}`, {
+    const response = await http.put(`/api/payroll/overtimeRate/${edit.value.id}`, {
         id: edit.value.id,
         code: edit.value.code,
         desc: edit.value.desc,
@@ -950,7 +950,7 @@ const deleteOvertimeRate = async (otrate) => {
 
     if (confirmDelete.isConfirmed) {
         try {
-            const response = await axios.delete(`/api/payroll/overtimeRate/${otrate.id}`);
+            const response = await http.delete(`/api/payroll/overtimeRate/${otrate.id}`);
 
             if (response.data.success) {
                 await getOvertimeRate();

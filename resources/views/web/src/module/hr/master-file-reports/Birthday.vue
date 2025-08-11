@@ -132,7 +132,7 @@ const exportBirthDate = () => proxy.$exportTable("printTable", "Employee Birthda
 async function getBirthDate(params = {}) {
     isLoading.value = true;
     
-    await axios.get("api/hr/masterFileReports/birthDate", { params }).then((res) => {
+    await http.get("api/hr/masterFileReports/birthDate", { params }).then((res) => {
         birthdate.value = res.data.birthdate;
         isLoading.value = false;
     })

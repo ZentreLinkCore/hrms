@@ -358,7 +358,7 @@ const goBack = () => {
 async function getLogsheet(params = {}) {
     isLoading.value = true;
 
-    await axios.get("api/employee/logsheet", { params }).then((res) => {
+    await http.get("api/employee/logsheet", { params }).then((res) => {
         data.value = res.data.logsheet;
         employee.value = res.data.empname;
         totalItems.value = res.data.list;

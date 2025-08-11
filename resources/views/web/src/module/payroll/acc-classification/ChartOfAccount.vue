@@ -767,7 +767,7 @@ const filterOptions = ref({
 async function getChartofAccount(params = {}) {
     isLoading.value = true;
 
-    await axios.get(getApiUrl.value, { params }).then((res) => {
+    await http.get(getApiUrl.value, { params }).then((res) => {
         data.value = res.data[getDataKey.value] || {};
         filterOptions.value = res.data[getFilterKey.value] || {};
         totalItems.value = res.data.list;
@@ -906,7 +906,7 @@ const uploadFile = async ({ expectedHeaders, uploadUrl, modalId, getData }) => {
         const formData = new FormData();
         formData.append("file", file);
 
-        const response = await axios.post(uploadUrl, formData, {
+        const response = await http.post(uploadUrl, formData, {
             headers: { "Content-Type": "multipart/form-data" },
         });
 
@@ -1115,7 +1115,7 @@ const handleAdd = async ({
     }) => {
         if (!validateFields(fields)) return;
 
-        const { data } = await axios.post(url, add.value);
+        const { data } = await http.post(url, add.value);
         if (data.success) {
             add.value = Object.fromEntries(resetFields.map(f => [f, '']));
             await getChartofAccount();
@@ -1201,7 +1201,7 @@ const cancelEdit = () => {
 const saveItem = async ({ url, fields, modalId, successMessage }) => {
     const payload = Object.fromEntries(fields.map(field => [field, edit.value[field]]));
 
-    const response = await axios.put(url, payload, {
+    const response = await http.put(url, payload, {
             headers: {
                 'Content-Type': 'application/json'
             }
@@ -1267,7 +1267,7 @@ const deleteItem = async ({ item, url, nameField, idField, successMessage }) => 
 
     if (confirmDelete.isConfirmed) {
         try {
-            const response = await axios.delete(url);
+            const response = await http.delete(url);
 
             if (response.data.success) {
                 await getChartofAccount();

@@ -364,7 +364,7 @@ const goBack = () => {
 async function getChangeShift(params = {}) {
     isLoading.value = true;
 
-    await axios.get("api/employee/changeshift", { params }).then((res) => {
+    await http.get("api/employee/changeshift", { params }).then((res) => {
         data.value = res.data.cs;
         filterOptions.value = res.data.filter;
         employee.value = res.data.empname;

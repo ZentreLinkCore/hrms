@@ -26,5 +26,5 @@ http.interceptors.response.use(
     err => Promise.reject(axiosApiErrors(err, router))
 );
 
-window.axios = http;
+window.http = http;
 export default http;

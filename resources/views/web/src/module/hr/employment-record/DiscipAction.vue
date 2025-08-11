@@ -254,7 +254,7 @@ const exportDiscipAction = () => proxy.$exportTable("printTable", "Employee Disc
 async function getDiscipAction(params = {}) {
     isLoading.value = true;
     
-    await axios.get("api/hr/disciplinaryAction", { params }).then((res) => {
+    await http.get("api/hr/disciplinaryAction", { params }).then((res) => {
         discipaction.value = res.data.disciplinary;
         isLoading.value = false;
     })

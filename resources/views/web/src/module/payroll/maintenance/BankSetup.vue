@@ -426,7 +426,7 @@ const filterOptions = ref({
 async function getBankList(params = {}) {
     isLoading.value = true;
 
-    await axios.get("api/payroll/bankList", { params }).then((res) => {
+    await http.get("api/payroll/bankList", { params }).then((res) => {
         data.value = res.data.banklist;
         filterOptions.value = res.data.filter;
         totalItems.value = res.data.list;
@@ -552,7 +552,7 @@ const uploadFile = async () => {
         const formData = new FormData();
         formData.append("file", file);
 
-        const response = await axios.post("/api/payroll/uploadBankList", formData, {
+        const response = await http.post("/api/payroll/uploadBankList", formData, {
             headers: { "Content-Type": "multipart/form-data" },
         });
 
@@ -687,7 +687,7 @@ const handleAddBankList = async () => {
         return;
     }
 
-    const { data } = await axios.post("api/payroll/bankList", add.value);
+    const { data } = await http.post("api/payroll/bankList", add.value);
     if (data.success) {
         add.value = { acronym: '',
                         bank: '',
@@ -743,7 +743,7 @@ const cancelEdit = () => {
 };
 
 const saveBankSetup = async () => {
-    const response = await axios.put(`/api/payroll/bankList/${edit.value.id}`, {
+    const response = await http.put(`/api/payroll/bankList/${edit.value.id}`, {
         id: edit.value.id,
         acronym: edit.value.acronym,
         bank: edit.value.bank,
@@ -806,7 +806,7 @@ const deleteBankList = async (blist) => {
 
     if (confirmDelete.isConfirmed) {
         try {
-            const response = await axios.delete(`/api/payroll/bankList/${blist.id}`);
+            const response = await http.delete(`/api/payroll/bankList/${blist.id}`);
 
             if (response.data.success) {
                 await getBankList();

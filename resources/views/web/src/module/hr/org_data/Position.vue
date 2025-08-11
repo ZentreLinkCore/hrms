@@ -379,7 +379,7 @@ const exportTemplate = () => {
 async function getPosition(params = {}) {
     isLoading.value = true;
     
-    await axios.get("api/hr/position", { params }).then((res) => {
+    await http.get("api/hr/position", { params }).then((res) => {
         positions.value = res.data.positions;
         options.value = res.data.filter;
         isLoading.value = false;
@@ -439,7 +439,7 @@ const handleReset = () => {
 };
 
 const addPosition = async () => {
-    await axios.post('api/hr/position', add.value)
+    await http.post('api/hr/position', add.value)
         .then((res) => {
             if (res.data.success) {
                 $("#addPosition").modal("hide");
@@ -459,7 +459,7 @@ const addPosition = async () => {
 }
 
 const updateUnit = async () => {
-    axios.put(`api/hr/position/${edit.value.posid}`, edit.value)
+    http.put(`api/hr/position/${edit.value.posid}`, edit.value)
         .then(() => {
             let filterValue = filterPos.value;
             return getPosition({ ...filterValue });
@@ -491,7 +491,7 @@ const deleteRowType = async (id) => {
         cancelButtonText: 'Cancel',
     }).then((result) => {
         if (result.isConfirmed) {
-            axios.delete(`api/hr/position/${id}`).then((res) => {
+            http.delete(`api/hr/position/${id}`).then((res) => {
                 getPosition().then(() => {
                     showAlert('success', 'Deleted!', 'Position Deleted Successfully');
                 })
@@ -615,7 +615,7 @@ const uploadFile = async () => {
         const formData = new FormData();
         formData.append("file", file);
 
-        const response = await axios.post("/api/hr/uploadPosition", formData, {
+        const response = await http.post("/api/hr/uploadPosition", formData, {
             headers: { "Content-Type": "multipart/form-data" },
         });
 

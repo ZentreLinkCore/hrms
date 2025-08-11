@@ -264,7 +264,7 @@ const exportWorkExperience = () => proxy.$exportTable("printTable", "Employee Wo
 async function getWorkExperience(params = {}) {
     isLoading.value = true;
     
-    await axios.get("api/hr/employmentHistory", { params }).then((res) => {
+    await http.get("api/hr/employmentHistory", { params }).then((res) => {
         workexp.value = res.data.workexperience;
         isLoading.value = false;
     })
