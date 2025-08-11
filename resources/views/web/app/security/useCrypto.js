@@ -1,6 +1,19 @@
 import CryptoJS from 'crypto-js';
+import Swal from 'sweetalert2';
 
 const SECRET_KEY = import.meta.env.VITE_ENCRYPTION_KEY;
+
+if (!SECRET_KEY) {
+    if (import.meta.env.APP_ENV !== "production") {
+        console.error("Missing encryption configuration (SECRET_KEY)");
+    }
+    
+    Swal.fire({
+        icon: "error",
+        title: "Configuration Error",
+        text: "A required configuration value is missing. Please contact the administrator."
+    });
+}
 
 export const encryptData = (data) => {
     return CryptoJS.AES.encrypt(JSON.stringify(data), SECRET_KEY).toString();
