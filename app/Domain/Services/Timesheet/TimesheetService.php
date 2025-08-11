@@ -39,30 +39,43 @@ class TimesheetService extends Service
 
         foreach ($dates as $date) {
             $timelog = $timelogs->get($date);
-            $carbonDate = Carbon::parse($date);
-            $formattedDate = $carbonDate->format('Y-m-d');
-            $dayOfWeek = $carbonDate->format('l');
+            $date = Carbon::parse($date);
+            $formattedDate = $date->format('Y-m-d');
+            $dayOfWeek = $date->format('l');
             $schedule = $sched[$dayOfWeek] ?? [];
             $isHoliday = $holidays[$formattedDate]['flag'] ?? 0;
+            $dateNow = Carbon::now()->format('Y-m-d');
+            $stime = Carbon::parse($formattedDate . ' '. $schedule['stime']);
+            $ftime = Carbon::parse($formattedDate . ' '. $schedule['ftime']);
+            $nowDateTime = Carbon::parse($dateNow . ' '. $schedule['stime']);
+            if($ftime->format('H:i:s') >= '00:00:00' && $ftime->lt($stime)) {
+                $ftime->addDay(); // Adjust for next day if shift ends after midnight
+            }
 
             // Default values
             $reghrs = $schedule['reghrs'] ?? '-';
-            $acthrs  = $excess = $whrs = $late = $ut = $npHours = '-';
-            $absent = 1;
+            $acthrs  = $excess = $late = $ut = $npHours = '-';
 
             // Determine status
-            if ( 
-                !empty($timelog->date_in) && 
-                !empty($timelog->date_out) && 
-                ($schedule['type'] ?? '') !== 'Restday'
-            ) {
-                $status = 'W';
-            } elseif ($isHoliday) {
+            if ($isHoliday) {
                 $status = 'H';
+                $absent = '-';
             } elseif (($schedule['type'] ?? '') === 'Restday') {
                 $status = 'N';
-            } else {
+                $absent = '-';
+            } elseif (
+                (!empty($timelog->date_in) && empty($timelog->date_out)) ||
+                ((empty($timelog->date_in) || empty($timelog->date_out)) && $nowDateTime->gt($ftime))
+            ) {
                 $status = 'A';
+                $absent = 1;
+            } else {
+                $status = 'W';
+                $absent = '-';
+            }
+            
+            if(isset($stime) && isset($ftime)) {
+                $whrs = self::calculateHrs($stime, $ftime);
             }
 
             if(!empty($timelog->date_in)){
@@ -78,7 +91,6 @@ class TimesheetService extends Service
             // Calculate actual hours worked
             if (!empty($schedule['stime']) && !empty($schedule['ftime']) && !empty($timelog->timein) && !empty($timelog->timeout)) {
                 // night premium calculation
-                $stime   = Carbon::parse($timelog->date_in . ' ' . $schedule['stime']);
                 $timein  = Carbon::parse($timelog->date_in . ' ' . $timelog->timein);
                 $timeout = Carbon::parse($timelog->date_out . ' ' . $timelog->timeout);
                 $npstime = Carbon::parse($timelog->date_in. ' ' . '22:00:00');
@@ -93,11 +105,8 @@ class TimesheetService extends Service
                     $ftimeout = Carbon::parse($timelog->timeout)->format('h:i A');
                 }
 
-                Log::debug([$timein, $timeout]);
-
                 $effectiveTimeIn = max($stime, $timein);
                 $acthrs = self::calculateHrs($timein, $timeout);
-                $whrs = self::calculateHrs($effectiveTimeIn, $ftime);
                 
                 if($timeout->gt($ftime)) {
                     $excess = self::calculateHrs($ftime, $timeout);
@@ -109,9 +118,7 @@ class TimesheetService extends Service
                 
                 if ($timeout->lt($ftime)) {
                     // Log::debug('UT Calculation: Timeout is before Shift End', [$ftime, $timeout]);
-                    
                     $ut = self::calculateHrs($timeout, $ftime);
-                    $whrs = self::calculateHrs($effectiveTimeIn, $timeout);
                 }
                 
                 if ($reghrs !== '-') {
@@ -129,7 +136,7 @@ class TimesheetService extends Service
                     if ($isHalfAbsent($lateHrs) || $isHalfAbsent($utHrs)) {
                         $absent = 0.5;
                     } elseif ($whrsHrs && strtotime($whrsHrs) >= strtotime($halfRegHrsStr)) {
-                        $absent = 0;
+                        $absent = '-';
                     } else {
                         $absent = 1;
                     }
@@ -141,7 +148,7 @@ class TimesheetService extends Service
             }
 
             $days[] = [
-                'day' => $carbonDate->format('D, M j'),
+                'day' => $date->format('D, M j'),
                 'status' => $status,
                 'shift' => $schedule['type'] ?? 'Restday',
                 'timein' => !empty($timelog->timein) ? $ftimein : null,
@@ -203,17 +210,20 @@ class TimesheetService extends Service
     }
     
     private static function calculateHrs($time1, $time2) {
-        // if ($time2->lessThan($time1)) {
-        //     $time2->addDay();
-        // }
-
         $totalMinutes = $time1->diffInMinutes($time2);
         $hours = floor($totalMinutes / 60);
         $minutes = $totalMinutes % 60;
 
+        $hhmm = sprintf('%02d:%02d', $hours, $minutes);
+        $hrs = number_format($totalMinutes / 60, 2);
+
+        if ($hhmm === '00:00' && $hrs === '0.00') {
+            return '-';
+        }
+
         return [
-            'hhmm'    => sprintf('%02d:%02d', $hours, $minutes),
-            'hrs' => number_format($totalMinutes / 60, 2),
+            'hhmm' => $hhmm,
+            'hrs' => $hrs,
         ];
     }
     

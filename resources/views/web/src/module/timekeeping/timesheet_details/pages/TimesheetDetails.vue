@@ -51,22 +51,22 @@
                                 <div class="card-header bg-body-tertiary pt-3 pb-2">
                                     <ul class="nav nav-pills mb-2">
                                         <li class="nav-item" role="presentation">
-                                            <button class="nav-link active" data-wizard-step="1" data-bs-toggle="pill" data-bs-target="#form-wizard-tab1" type="button" role="tab" aria-controls="form-wizard-tab1" aria-selected="true">
-                                                <span class="d-none d-md-inline-block fs-10">Timesheet</span>
+                                            <button class="nav-link active" data-wizard-step="1" data-bs-toggle="pill" @click="setActiveTab(1)" data-bs-target="#form-wizard-tab1" type="button" role="tab" aria-controls="form-wizard-tab1" aria-selected="true">
+                                                <span class="d-none d-md-inline-block fs-10">Attendance</span>
                                             </button>
                                         </li>
                                         <li class="nav-item" role="presentation">
-                                            <button class="nav-link" data-wizard-step="2" data-bs-toggle="pill" data-bs-target="#form-wizard-tab2" type="button" role="tab" aria-controls="form-wizard-tab2" aria-selected="false" tabindex="-1">
-                                                <span class="d-none d-md-inline-block fs-10">Application</span>
+                                            <button class="nav-link" data-wizard-step="2" data-bs-toggle="pill" @click="setActiveTab(2)" data-bs-target="#form-wizard-tab2" type="button" role="tab" aria-controls="form-wizard-tab2" aria-selected="false" tabindex="-1">
+                                                <span class="d-none d-md-inline-block fs-10">Adjustments</span>
                                             </button>
                                         </li>
                                         <li class="nav-item" role="presentation">
-                                            <button class="nav-link" data-wizard-step="3" data-bs-toggle="pill" data-bs-target="#form-wizard-tab3" type="button" role="tab" aria-controls="form-wizard-tab3" aria-selected="false" tabindex="-1">
-                                                <span class="d-none d-md-inline-block fs-10">Billing</span>
+                                            <button class="nav-link" data-wizard-step="3" data-bs-toggle="pill" @click="setActiveTab(3)" data-bs-target="#form-wizard-tab3" type="button" role="tab" aria-controls="form-wizard-tab3" aria-selected="false" tabindex="-1">
+                                                <span class="d-none d-md-inline-block fs-10">Applications</span>
                                             </button>
                                         </li>
                                         <li class="nav-item" role="presentation">
-                                            <button class="nav-link" data-wizard-step="4" data-bs-toggle="pill" data-bs-target="#form-wizard-tab4" type="button" role="tab" aria-controls="form-wizard-tab4" aria-selected="false" tabindex="-1">
+                                            <button class="nav-link" data-wizard-step="4" data-bs-toggle="pill" @click="setActiveTab(4)" data-bs-target="#form-wizard-tab4" type="button" role="tab" aria-controls="form-wizard-tab4" aria-selected="false" tabindex="-1">
                                                 <span class="d-none d-md-inline-block fs-10">Logs</span>
                                             </button>
                                         </li>
@@ -75,8 +75,8 @@
                                 <div class="progress" role="progressbar" style="height: 2px;" aria-valuenow="33" aria-valuemin="0" aria-valuemax="100">
                                     <div class="progress-bar"></div>
                                 </div>
-                                <div class="table-responsive scrollba">
-                                    <timesheet-details-table :time-sheet="timeSheet" />
+                                <div class="table-responsive scrollbar">
+                                    <timesheet-details-table :time-sheet="timeSheet" :show-columns="activeTab" />
                                 </div>
                             </div>
                         </div>
@@ -96,6 +96,11 @@ import TimesheetDetailsHeader from "../components/TimesheetDetailsHeader.vue";
 import TimesheetDetailsSimplebar from "../components/TimesheetDetailsSimplebar.vue";
 import TimesheetDetailsTable from "../components/TimesheetDetailsTable.vue";
 const toast = useToast();
+const activeTab = ref(1);
+const setActiveTab = (tab) => {
+    activeTab.value = tab;
+    console.log(`Active tab set to: ${activeTab.value}`);
+};
 
 const searchQuery = ref('')
 const { timeSheet, selectedCutoffPeriod, getTimesheetDetails } = useTimesheetDetails();
