@@ -135,7 +135,7 @@ const exportResignedEmp = () => proxy.$exportTable("printTable", "Resigned Emplo
 async function getResigned(params = {}) {
     isLoading.value = true;
     
-    await axios.get("api/hr/masterFileReports/resignee", { params }).then((res) => {
+    await http.get("api/hr/masterFileReports/resignee", { params }).then((res) => {
         resigned.value = res.data.resigned;
         isLoading.value = false;
     })

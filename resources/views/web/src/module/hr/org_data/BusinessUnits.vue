@@ -276,7 +276,7 @@ const options = ref({
 async function getBusinessUnit(params = {}) {
     isLoading.value = true;
     
-    await axios.get("api/hr/businessunit", { params }).then((res) => {
+    await http.get("api/hr/businessunit", { params }).then((res) => {
         units.value = res.data.units;
         options.value = res.data.filter;
         isLoading.value = false;
@@ -320,14 +320,14 @@ const showModal = (type, col) => {
 }
 
 const addUnit = async () => {
-    await axios.post('api/hr/businessunit', add.value).then((res) => {
+    await http.post('api/hr/businessunit', add.value).then((res) => {
         $("#addBusinessUnit").modal("hide");
         getBusinessUnit();
     })
 }
 
 const updateUnit = async () => {
-    await axios.put(`api/hr/businessunit/${edit.value.unitid}`, edit.value).then((res) => {
+    await http.put(`api/hr/businessunit/${edit.value.unitid}`, edit.value).then((res) => {
         let filterValue = filterUnit.value;
         getBusinessUnit({...filterValue}).then(() => {
             $("#editBusinessUnit").modal("hide");
@@ -353,7 +353,7 @@ const deleteRowType = async (id) => {
         cancelButtonText: 'Cancel',
     }).then((result) => {
         if (result.isConfirmed) {
-            axios.delete(`api/hr/businessunit/${id}`).then((res) => {
+            http.delete(`api/hr/businessunit/${id}`).then((res) => {
                 getBusinessUnit().then(() => {
                     toast.add({ 
                         severity: 'success', 

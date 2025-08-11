@@ -373,14 +373,14 @@ const getApproverMatrix = async (params = {}) => {
         unit: route.query.classification,
     };
     
-    await axios.get("api/hr/appmatrix", { params }).then((res) => {
+    await http.get("api/hr/appmatrix", { params }).then((res) => {
         appmatrix.value = res.data;
     })
 };
 
 const showModal = (type, row) => {
     $('#modalAppMatrix').modal('show');
-    axios.post("api/hr/showFilter").then((res) => {
+    http.post("api/hr/showFilter").then((res) => {
         filter.value = res.data;
         
         if(type === 'update_approver') {
@@ -498,7 +498,7 @@ const saveForm = async (type, data, index) => {
     }
 
     try {
-        const res = await axios.post("api/hr/approverFormControl", params);
+        const res = await http.post("api/hr/approverFormControl", params);
         const response = res.data;
 
         if (type === 'new_approver') {
@@ -641,7 +641,7 @@ const saveAppmatrix = async () => {
         params.deleteIds = deleteIds.value.filter(id => typeof id === 'number' && id > 0);
     }
 
-    await axios.post("api/hr/saveAppMatrix", params).then(() => {
+    await http.post("api/hr/saveAppMatrix", params).then(() => {
         $('#modalAppMatrix').modal('hide');
         getApproverMatrix().then(() => {
             toast.add({ 
@@ -679,7 +679,7 @@ const deleteRowType = (id) => {
                 delete_setup: id,
             };
             
-            axios.post("api/hr/saveAppMatrix", params).then(() => {
+            http.post("api/hr/saveAppMatrix", params).then(() => {
                 getApproverMatrix().then(() => {
                     toast.add({ 
                         severity: 'success', 

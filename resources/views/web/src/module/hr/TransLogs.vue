@@ -150,7 +150,7 @@ const filterLog = ref({});
 
 async function getTranslog(params = {}) {
     isLoading.value = true;
-    await axios.get("api/transLogs", { params }).then((res) => {
+    await http.get("api/transLogs", { params }).then((res) => {
         translog.value = res.data.translog;
         
         translog.value.data = translog.value.data.map((item) => {

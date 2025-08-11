@@ -1300,7 +1300,7 @@ async function fetchEmployeeDetails(pages = {}){
         pages,
     }; 
 
-    await axios.get("api/hr/getEmployeeDetails", { params }).then((res) => {
+    await http.get("api/hr/getEmployeeDetails", { params }).then((res) => {
         addrFlag.value = res.data.employee.addr_flag === 1 ? true : false;
         edit.value = res.data.employee;
         edit.value.salary = res.data.employee.salary.replace(/./g, '•');
@@ -1460,7 +1460,7 @@ const changeProfile = async () => {
   formData.append('empid', edit.value.empid);
   formData.append('profile_image', selectedFile.value);
 
-  await axios.post("api/hr/employeeDetails/updateProfile", formData).then((res) => {
+  await http.post("api/hr/employeeDetails/updateProfile", formData).then((res) => {
     Swal.fire({
         icon: 'success',
         title: 'Update Profile Successful',
@@ -1561,7 +1561,7 @@ const togglePasswordVisibility = async (type) => {
                 idacct: edit.value.id,
             }
 
-            await axios.post("api/hr/employeeDetails/showSalary", data).then((res) => {
+            await http.post("api/hr/employeeDetails/showSalary", data).then((res) => {
                 if(type == 'salaryhistory'){
                     $('#salaryHistoryModal').modal('show');
                     salhis.value = res.data.salary_history;
@@ -1721,7 +1721,7 @@ const onSubmit = async () => {
                     prev : prev.value
                 }
 
-                axios.post("api/hr/employeeDetails/updateEmployeesDetails", params).then((res) => {
+                http.post("api/hr/employeeDetails/updateEmployeesDetails", params).then((res) => {
 
                     if(res.data.attachment_flag === 0){
                         fetchEmployeeDetails().then(() => {
@@ -1827,7 +1827,7 @@ const updateStatus = async () => {
                 sdate: confirmed,
             };
             isLoadingFormSetup.value = 'info';
-            axios.post("api/hr/employeeDetails/updateEmployeesDetails", params).then(() => {
+            http.post("api/hr/employeeDetails/updateEmployeesDetails", params).then(() => {
                 fetchEmployeeDetails().then(() => {
                     toast.add({ 
                         severity: 'success', 
@@ -1845,7 +1845,7 @@ const changeUnit = (id) => {
     const params = {
         id: id,
     }
-    axios.post("api/hr/employeeDetails/getHead", params).then((res) => {
+    http.post("api/hr/employeeDetails/getHead", params).then((res) => {
         edit.value.head = res.data.head;
     });
 };
@@ -1854,7 +1854,7 @@ const changeSite = (id) => {
     const params = {
         id: id,
     }
-    axios.post("api/hr/employeeDetails/site", params).then((res) => {
+    http.post("api/hr/employeeDetails/site", params).then((res) => {
         edit.value.site_info = res.data;
     });
 };
@@ -1927,7 +1927,7 @@ const showModal = (type, field = {}) => {
         let params = {
             idacct : edit.value.id,
         }
-        axios.post("api/hr/employeeDetails/showprevEmployer", params).then((res) => {
+        http.post("api/hr/employeeDetails/showprevEmployer", params).then((res) => {
             prev.value = {
                 employer: res.data.prev_employername,
                 tin: res.data.prev_tin,
@@ -1979,7 +1979,7 @@ const showSalaryVisibility = async () => {
                 idacct: edit.value.id,
             }
 
-            await axios.post("api/hr/employeeDetails/showSalary", data).then((res) => {
+            await http.post("api/hr/employeeDetails/showSalary", data).then((res) => {
                 $('#salaryModal').modal('show');
                 salhis.value = res.data.salary_history;
                 salhis.value.salary = res.data.salary;
@@ -2053,7 +2053,7 @@ const handleSubmitTableRow = async (type, field) => {
                     }
                 }
 
-                axios.post("api/hr/employeeDetails/addTableRow", params).then((res) => {
+                http.post("api/hr/employeeDetails/addTableRow", params).then((res) => {
                     fetchEmployeeDetails().then(() => {                        
                         addForm.value = {
                             allowance: { amount: 0.00, period_arr: [] },
@@ -2131,7 +2131,7 @@ const handleUpdateTableRow = async (type, field) => {
                     'data' : field
                 }
 
-                axios.post("api/hr/employeeDetails/updateTableRowData", params).then((res) => {
+                http.post("api/hr/employeeDetails/updateTableRowData", params).then((res) => {
                     fetchEmployeeDetails().then(() => {
 
                         isLoading.value[type] = false;
@@ -2180,7 +2180,7 @@ const deleteRowType = (type, id) => {
             }
 
             $('#allowancesModal').modal('hide');
-            axios.post("api/hr/employeeDetails/deleteRow", params).then((res) => {
+            http.post("api/hr/employeeDetails/deleteRow", params).then((res) => {
                 fetchEmployeeDetails().then(() => {
                     toast.add({ 
                         severity: 'success', 
@@ -2218,7 +2218,7 @@ const uploadDocument = async () => {
   formData.append('file', uploadattachments.value.file);
 
   isLoading.value.attachment = true;
-  axios.post("api/hr/employeeDetails/uploadAttachment", formData).then((res) => {
+  http.post("api/hr/employeeDetails/uploadAttachment", formData).then((res) => {
     fetchEmployeeDetails().then(() => {
         uploadattachments.value = { doctype: null, file: null };
         if (fileInput.value) fileInput.value.value = '';
@@ -2248,7 +2248,7 @@ async function filterDataTable(filter, filterType, type) {
 }
 
 const fetchTableData = async (params = {}) => {
-    await axios.post("api/hr/employeeDetails/fetchTableData", params).then((res) => {
+    await http.post("api/hr/employeeDetails/fetchTableData", params).then((res) => {
         if(params.type === 'allowances'){
             allowances.value = res.data.dataTable;
         }

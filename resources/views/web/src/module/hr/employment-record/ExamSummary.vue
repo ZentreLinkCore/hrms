@@ -264,7 +264,7 @@ const exportExamsTaken = () => proxy.$exportTable("printTable", "Employee Exams 
 async function getExamsTaken(params = {}) {
     isLoading.value = true;
     
-    await axios.get("api/hr/examstaken", { params }).then((res) => {
+    await http.get("api/hr/examstaken", { params }).then((res) => {
         examtaken.value = res.data.examinationtaken;
         isLoading.value = false;
     })

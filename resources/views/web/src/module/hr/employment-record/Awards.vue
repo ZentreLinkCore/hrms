@@ -234,7 +234,7 @@ const exportAwards = () => proxy.$exportTable("printTable", "Employee Awards.xls
 async function getAwards(params = {}) {
     isLoading.value = true;
     
-    await axios.get("api/hr/awards", { params }).then((res) => {
+    await http.get("api/hr/awards", { params }).then((res) => {
         awards.value = res.data.award;
         console.log(awards.value);
         isLoading.value = false;

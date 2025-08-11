@@ -6,7 +6,7 @@ export function useTimesheetDetails() {
     const selectedCutoffPeriod = ref([]);
     
     async function getTimesheetDetails(params = {}) {
-        await axios.get("api/timekeeping/timesheet_details", { params }).then((res) => {
+        await http.get("api/timekeeping/timesheet_details", { params }).then((res) => {
             timeSheet.value = res.data;
             
             const sdate = timeSheet.value.period.period_start;

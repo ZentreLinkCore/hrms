@@ -704,7 +704,7 @@ const filter = ref({
 async function getPayrollPeriod(params = {}) {
     isLoading.value = true;
 
-    await axios.get("api/payroll/payPeriod", { params }).then((res) => {
+    await http.get("api/payroll/payPeriod", { params }).then((res) => {
         data.value = res.data.payrollperiod;
         totalItems.value = res.data.list;
         columnCount.value = res.data.column;
@@ -893,7 +893,7 @@ const uploadFile = async () => {
         const formData = new FormData();
         formData.append("file", file);
 
-        const response = await axios.post("/api/payroll/uploadPayPeriod", formData, {
+        const response = await http.post("/api/payroll/uploadPayPeriod", formData, {
             headers: { "Content-Type": "multipart/form-data" },
         });
 
@@ -1085,7 +1085,7 @@ const handleAddPayPeriod = async () => {
         return;
     }
 
-    const { data } = await axios.post("api/payroll/payPeriod", add.value);
+    const { data } = await http.post("api/payroll/payPeriod", add.value);
     if (data.success) {
         add.value = { 
                         period : '',
@@ -1155,7 +1155,7 @@ const editPayPeriod = (pperiod) => {
 };
 
 const savePayrollPeriod = async () => {
-    const response = await axios.put(`/api/payroll/payPeriod/${edit.value.id}`, {
+    const response = await http.put(`/api/payroll/payPeriod/${edit.value.id}`, {
         id: edit.value.id,
         period: edit.value.period,
         startdate: edit.value.startdate,
@@ -1234,7 +1234,7 @@ const deletePayPeriod = async (pperiod) => {
 
     if (confirmDelete.isConfirmed) {
         try {
-            const response = await axios.delete(`/api/payroll/payPeriod/${pperiod.id}`);
+            const response = await http.delete(`/api/payroll/payPeriod/${pperiod.id}`);
 
             if (response.data.success) {
                 await getPayrollPeriod();

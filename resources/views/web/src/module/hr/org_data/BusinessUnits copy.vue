@@ -562,7 +562,7 @@
     async function getBusinessUnit(params = {}) {
         isLoading.value = true;
     
-        await axios.get("api/hr/businessunit", { params }).then((res) => {
+        await http.get("api/hr/businessunit", { params }).then((res) => {
             data.value = res.data.businessunit;
             filterOptions.value = res.data.filter;
             totalItems.value = res.data.list;
@@ -631,7 +631,7 @@
         }
     
         try {
-            const { data } = await axios.post("api/hr/addBusinessUnit", add.value);
+            const { data } = await http.post("api/hr/addBusinessUnit", add.value);
             if (data.success) {
                 add.value = { class_name: '',
                               unittype: '',
@@ -698,7 +698,7 @@
     
     const saveBusinessUnit = async () => {
         try {
-            const response = await axios.post('/api/hr/updateBusinessUnit', {
+            const response = await http.post('/api/hr/updateBusinessUnit', {
                 id: edit.value.id,
                 unittype: edit.value.unittype,
                 units: edit.value.units,
@@ -761,7 +761,7 @@
     
         if (confirmDelete.isConfirmed) {
             try {
-                const response = await axios.post('/api/hr/deleteBusinessUnit', {
+                const response = await http.post('/api/hr/deleteBusinessUnit', {
                     id: businessunit.id,
                     class_name: businessunit.classification
                 });

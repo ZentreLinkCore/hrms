@@ -376,7 +376,7 @@ const printContent = inject('printContent');
 
 async function getPreference(params = {}) {
     isLoading.value = true;
-    await axios.get("api/hr/preferences", { params }).then((res) => {
+    await http.get("api/hr/preferences", { params }).then((res) => {
         data.value = res.data.preferences;
         filterOptions.value = res.data.filter;
         totalItems.value = res.data.list;
@@ -466,7 +466,7 @@ const handleAddPreference = async () => {
     }
 
     try {
-        const { data } = await axios.post("api/hr/addPreferences", add.value);
+        const { data } = await http.post("api/hr/addPreferences", add.value);
         if (data.success) {
             add.value = { code: '',
                           name: '',
@@ -533,7 +533,7 @@ const cancelEdit = () => {
 
 const savePreference = async () => {
     try {
-        const response = await axios.post('/api/hr/updatePreferences', {
+        const response = await http.post('/api/hr/updatePreferences', {
             id: edit.value.id,
             code: edit.value.code,
             name: edit.value.name,
@@ -596,7 +596,7 @@ const deletePreference = async (preference) => {
 
     if (confirmDelete.isConfirmed) {
         try {
-            const response = await axios.post('/api/hr/deletePreferences', {
+            const response = await http.post('/api/hr/deletePreferences', {
                 id: preference.id,
                 name: preference.prefname
             });

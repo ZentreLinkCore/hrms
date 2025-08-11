@@ -162,7 +162,7 @@ const exportEmployeeMasterlist = () => proxy.$exportTable("printTable", "Employe
 async function fetchEmployeeMasterlist(params = {}) {
     isLoading.value = true;
     
-    await axios.get("api/hr/employeeMasterlist", { params }).then((res) => {
+    await http.get("api/hr/employeeMasterlist", { params }).then((res) => {
         masterlist.value = res.data.empmasterlists;
         isLoading.value = false;
     })

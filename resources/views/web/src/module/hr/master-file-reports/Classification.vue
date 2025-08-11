@@ -132,7 +132,7 @@ const exportClassification = () => proxy.$exportTable("printTable", "Employee Cl
 async function getClassification(params = {}) {
     isLoading.value = true;
     
-    await axios.get("api/hr/masterFileReports/bUnits", { params }).then((res) => {
+    await http.get("api/hr/masterFileReports/bUnits", { params }).then((res) => {
         bunits.value = res.data.bunits;
         isLoading.value = false;
     })

@@ -552,7 +552,7 @@ const filterOptions = ref({
 async function getTransactionClass(params = {}) {
     isLoading.value = true;
 
-    await axios.get("api/payroll/transactionClass", { params }).then((res) => {
+    await http.get("api/payroll/transactionClass", { params }).then((res) => {
         data.value = res.data.transclass;
         filterOptions.value = res.data.filter;
         totalItems.value = res.data.list;
@@ -678,7 +678,7 @@ const uploadFile = async () => {
         const formData = new FormData();
         formData.append("file", file);
 
-        const response = await axios.post("/api/payroll/uploadTransactionClass", formData, {
+        const response = await http.post("/api/payroll/uploadTransactionClass", formData, {
             headers: { "Content-Type": "multipart/form-data" },
         });
 
@@ -827,7 +827,7 @@ const handleAddTransactionClass = async () => {
         return;
     }
 
-    const { data } = await axios.post("api/payroll/transactionClass", add.value);
+    const { data } = await http.post("api/payroll/transactionClass", add.value);
     if (data.success) {
         add.value = { code: '',
                         tclass_desc: '',
@@ -891,7 +891,7 @@ const cancelEdit = () => {
 };
 
 const saveTransactionClass = async () => {
-    const response = await axios.put(`/api/payroll/transactionClass/${edit.value.id}`, {
+    const response = await http.put(`/api/payroll/transactionClass/${edit.value.id}`, {
         id: edit.value.id,
         code: edit.value.code,
         tclass_desc: edit.value.tclass_desc,
@@ -956,7 +956,7 @@ const deleteTransactionClass = async (tclass) => {
 
     if (confirmDelete.isConfirmed) {
         try {
-            const response = await axios.delete(`/api/payroll/transactionClass/${tclass.id}`, {
+            const response = await http.delete(`/api/payroll/transactionClass/${tclass.id}`, {
                 id: tclass.id,
                 tclass_desc: tclass.desc
             });

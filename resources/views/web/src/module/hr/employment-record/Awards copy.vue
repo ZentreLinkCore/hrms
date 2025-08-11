@@ -411,7 +411,7 @@ const viewEmployee = (employee) => {
 async function getAwards(params = {}) {
     isLoading.value = true;
 
-    await axios.get("api/hr/awards", { params }).then((res) => {
+    await http.get("api/hr/awards", { params }).then((res) => {
         data.value = res.data.award;
         filterOptions.value = res.data.filter;
         totalItems.value = res.data.list;

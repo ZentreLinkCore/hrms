@@ -147,7 +147,7 @@ const exportDailyTemperature = () => proxy.$exportTable("printTable", "Daily Tem
 async function getDailyTemperature(params = {}) {
     isLoading.value = true;
     
-    await axios.get("api/hr/dailyTemperature", { params }).then((res) => {
+    await http.get("api/hr/dailyTemperature", { params }).then((res) => {
         dailytemp.value = res.data.dailytemp;
         isLoading.value = false;
     })

@@ -383,7 +383,7 @@ const goBack = () => {
 async function getLeaves(params = {}) {
     isLoading.value = true;
 
-    await axios.get("api/employee/leaves", { params }).then((res) => {
+    await http.get("api/employee/leaves", { params }).then((res) => {
         data.value = res.data.leave;
         console.log(data.value);
         filterOptions.value = res.data.filter;

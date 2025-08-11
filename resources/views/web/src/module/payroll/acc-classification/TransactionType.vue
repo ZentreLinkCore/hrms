@@ -576,7 +576,7 @@ const filterOptions = ref({
 async function getTransactionType(params = {}) {
     isLoading.value = true;
 
-    await axios.get("api/payroll/transactionTypes", { params }).then((res) => {
+    await http.get("api/payroll/transactionTypes", { params }).then((res) => {
         data.value = res.data.transtypes;
         filterOptions.value = res.data.filter;
         totalItems.value = res.data.list;
@@ -702,7 +702,7 @@ const uploadFile = async () => {
         const formData = new FormData();
         formData.append("file", file);
 
-        const response = await axios.post("/api/payroll/uploadTransactionType", formData, {
+        const response = await http.post("/api/payroll/uploadTransactionType", formData, {
             headers: { "Content-Type": "multipart/form-data" },
         });
 
@@ -857,7 +857,7 @@ const handleAddTransactionTypes = async () => {
         return;
     }
 
-    const { data } = await axios.post("api/payroll/transactionTypes", add.value);
+    const { data } = await http.post("api/payroll/transactionTypes", add.value);
     if (data.success) {
         add.value = { code: '',
                         ttype_desc: '',
@@ -923,7 +923,7 @@ const cancelEdit = () => {
 };
 
 const saveTransactionType = async () => {
-    const response = await axios.put(`/api/payroll/transactionTypes/${edit.value.id}`, {
+    const response = await http.put(`/api/payroll/transactionTypes/${edit.value.id}`, {
         id: edit.value.id,
         code: edit.value.code,
         ttype_desc: edit.value.ttype_desc,
@@ -990,7 +990,7 @@ const deleteTransactionType = async (ttype) => {
 
     if (confirmDelete.isConfirmed) {
         try {
-            const response = await axios.delete(`/api/payroll/transactionTypes/${ttype.id}`);
+            const response = await http.delete(`/api/payroll/transactionTypes/${ttype.id}`);
 
             if (response.data.success) {
                 await getTransactionType();

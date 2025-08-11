@@ -1151,7 +1151,7 @@ const addNewRequest = (type) => {
         }
         
         $('#applicationModal').modal('hide');
-        axios.post("api/employee/checkExistingLogs", params).then((res) => {
+        http.post("api/employee/checkExistingLogs", params).then((res) => {
             if(res.data.status){
                 toast.add({ 
                     severity: 'warn', 
@@ -1175,7 +1175,7 @@ const addNewRequest = (type) => {
             'type' : 'aa',
         }
 
-        axios.post("api/employee/checkExistingLogs", params).then((res) => {
+        http.post("api/employee/checkExistingLogs", params).then((res) => {
             if(res.data.status){
                 toast.add({ 
                     severity: 'warn', 
@@ -1213,7 +1213,7 @@ const getShiftSchedule = async () => {
     isLoading.value = true;
     isLoadingFormSetup.value = 'calendar';
     
-    await axios.get("api/employee/shift_schedule").then((res) => {
+    await http.get("api/employee/shift_schedule").then((res) => {
         calendarEvents.value = res.data.schedule;
         applicationEvents.value = res.data.application;
         option.value = res.data.options;
@@ -1391,7 +1391,7 @@ const viewApplication = (info, page = 1, event) => {
     appview.value.to = 0;
     appview.value.total = 0;
 
-    axios.post("api/employee/view_application", params).then((res) => {
+    http.post("api/employee/view_application", params).then((res) => {
         appview.value = res.data.data;
 
         if(appview.value.from === null && appview.value.to === null){
@@ -1455,7 +1455,7 @@ const changePage = (page) => {
 
 const changeLeavePage = (page) => {
     isLoading.value = true;
-    axios.post("api/employee/leave_page", {page}).then((res) => {
+    http.post("api/employee/leave_page", {page}).then((res) => {
         available_leaves.value = res.data.leaves;
         isLoading.value = false;
     });
@@ -1496,7 +1496,7 @@ const generateSchedule = async (date) => {
         'date' : date,
     }
 
-    await axios.post("api/employee/generate_schedule", params).then((res) => {
+    await http.post("api/employee/generate_schedule", params).then((res) => {
         generated_events.value = res.data.generated_events;
         isSmallSpinner.value = false;
         if(currentTab.value == 'obt'){
@@ -1614,7 +1614,7 @@ const submitApplication = () => {
         'file' : selectedFile.value,
     }
     
-    axios.post("api/employee/submit_application", params).then((res) => {
+    http.post("api/employee/submit_application", params).then((res) => {
         getShiftSchedule().then(() => {
             isLoading.value = false;
             toast.add({ 
@@ -1723,7 +1723,7 @@ const cancelApplication = (type) => {
                     'type' : type,
                 }
 
-                axios.post("api/employee/cancel_application", params).then((res) => {
+                http.post("api/employee/cancel_application", params).then((res) => {
                     getShiftSchedule().then(() => {
                         isLoading.value = false;
                         toast.add({ 
