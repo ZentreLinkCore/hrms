@@ -105,8 +105,9 @@ class TimesheetService extends Service
                     $ftimeout = Carbon::parse($timelog->timeout)->format('h:i A');
                 }
 
-                $effectiveTimeIn = max($stime, $timein);
-                $acthrs = self::calculateHrs($timein, $timeout);
+                // Calculate actual hours worked based on the later of scheduled start or actual time in
+                $actualStart = $stime->gte($timein) ? $stime : $timein;
+                $acthrs = self::calculateHrs($actualStart, $timeout);
                 
                 if($timeout->gt($ftime)) {
                     $excess = self::calculateHrs($ftime, $timeout);
@@ -170,43 +171,48 @@ class TimesheetService extends Service
     }
     
     public static function calculateNightPremium(Carbon $stime, Carbon $ftime, Carbon $timein, Carbon $timeout, Carbon $npstime, Carbon $npftime) {
-        $hours = '-';
+        $nphrs = '-';
+
+        // // Determine the latest start among nap, shift and actual timein
+        // $start = $npstime;
+        // if ($stime->gt($start))   $start = $stime;
+        // if ($timein->gt($start))  $start = $timein;
+
+        // // Determine the earliest end among nap, shift and actual timeout
+        // $end = $npftime;
+        // if ($ftime->lt($end))     $end = $ftime;
+        // if ($timeout->lt($end))   $end = $timeout;
+
+        // // Only calculate if there is a positive overlap
+        // if ($start->lt($end)) {
+        //     $nphrs = self::calculateHrs($start, $end);
+        // }
 
         // Main Condition Cases
         if ($stime->lte($npstime) && $ftime->gte($npftime)) {
-            Log::debug("condition 1: Shift fully covers night premium range");
-            // Case 1: Shift fully covers night premium range
             if ($timein->lte($stime) && $timeout->gte($ftime)) {
-                $hours = self::calculateHrs($npstime, $npftime);
+                $nphrs = self::calculateHrs($npstime, $npftime);
             } elseif ($timein->gt($stime) && $timeout->lt($ftime)) {
-                $hours = self::calculateHrs($timein, $timeout);
+                $nphrs = self::calculateHrs($timein, $timeout);
             } elseif ($timein->gt($stime) && $timein->gt($npstime)) {
-                $hours = self::calculateHrs($timein, $npftime);
+                $nphrs = self::calculateHrs($timein, $npftime);
             } elseif ($timein->lte($stime) && $timeout->lt($ftime)) {
-                $hours = self::calculateHrs($npstime, $timeout);
+                $nphrs = self::calculateHrs($npstime, $timeout);
             }
         } elseif ($stime->gt($npstime) && $ftime->gte($npftime)) {
-            Log::debug("condition 2: Shift starts after night premium range");
-            // Case 2: Shift starts after night premium range
-            if ($timein->lte($stime) && $timeout->gte($ftime)) {
-                $hours = self::calculateHrs($timein, $npftime);
+            $adjEndTime = $timeout->lte($npftime) ? $timeout : $npftime;
+            if ($timein->lt($stime) && $timeout->gte($ftime)) {
+                $nphrs = self::calculateHrs($stime, $npftime);
             } elseif ($timein->gt($stime) && $timeout->lt($ftime)) {
-                if ($timein->gte($npstime) && $timeout->gte($npftime)) {
-                    $hours = self::calculateHrs($timein, $npftime);
-                } else {
-                    Log::debug("shift starts after night premium range but timein is before npstime");
-                    $hours = self::calculateHrs($stime, $timeout);
-                }
+                $nphrs = self::calculateHrs($timein, $adjEndTime);
             } elseif ($timein->gt($stime) && $timeout->gte($ftime)) {
-                $hours = self::calculateHrs($timein, $npftime);
-            } elseif ($timein->lte($stime) && $timeout->lt($ftime)) {
-                if ($stime->gte($npstime) && $ftime->gte($npftime)) {
-                    $hours = self::calculateHrs($npstime, $npftime);
-                }
+                $nphrs = self::calculateHrs($timein, $npftime);
+            } elseif ($timein->lt($stime) && $timeout->lt($ftime)) {
+                $nphrs = self::calculateHrs($stime, $adjEndTime);
             }
         }
         
-        return $hours;
+        return $nphrs;
     }
     
     private static function calculateHrs($time1, $time2) {
