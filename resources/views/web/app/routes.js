@@ -1,8 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import store from '@/app/store';
 import { getFromCache, saveToCache } from "@/app/cache";
-import timekeepingRoutes from '@/src/module/timekeeping/importWebRoute.js';
-import employeesRoutes from '@/src/module/employee/importWebRoute.js';
+import timekeepingRoutes from '@/src/module/timekeeping/useWebRoute.js';
+import employeesRoutes from '@/src/module/employee/useWebRoute.js';
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
