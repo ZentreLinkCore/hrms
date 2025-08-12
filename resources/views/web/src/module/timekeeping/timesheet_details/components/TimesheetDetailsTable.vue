@@ -20,11 +20,9 @@
         <tbody>
             <tr v-for="(entry, index) in props.timeSheet.timesheets" :key="index">
                 <!-- <td class="mb-0 text-700">{{ entry.day }}</td> -->
-                <td class="mb-0 text-700 text-center align-middle"> 
-                    <div class="calendar">
-                        <span class="calendar-month">Aug</span>
-                        <span class="calendar-day">25</span>
-                    </div>
+                <td class="mb-0 text-700 text-center align-middle calendar"> 
+                    <span class="calendar-month">Aug</span>
+                    <span class="calendar-day">25</span>
                 </td>
                 <td v-if="showColumns == 1" class="mb-0 text-700 text-center align-middle">{{ entry.shift }}</td>
                 <td v-if="showColumns == 1" class="mb-0 text-700 text-center align-middle">{{ entry.whrs?.hrs ?? '-' }}</td>

@@ -1,7 +1,4 @@
 <style>
-    .calendar {
-        width: 2.525rem !important;
-    }
     .calendar .calendar-month {
         font-size: 0.60rem !important;
     }
