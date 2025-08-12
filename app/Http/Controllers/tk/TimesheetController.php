@@ -24,6 +24,7 @@ class TimesheetController extends Controller
 
         $period = [
             'id' => $cutoff_period->id,
+            'tk_process_status' => $cutoff_period->tk_process_status,
             'period_start' => $cutoff_period->period_start,
             'period_end' => $cutoff_period->period_end,
         ];
