@@ -45,10 +45,10 @@
     const isLoading = ref(false);
 
     const categories = [
-        { name: "Log Sheet", icon: "mdi mdi-account-check", path: "application-status/logsheet" },
+        { name: "Log Sheet", icon: "mdi mdi-account-check", path: "application-status/log-sheet" },
         { name: "Change Shift", icon: "mdi mdi-account-sync", path: "application-status/change-shift" },
         { name: "Overtime", icon: "mdi mdi-clock-plus", path: "application-status/overtime" },
-        { name: "Official Business Trip", icon: "mdi mdi-airplane-clock", path: "application-status/obtrip" },
+        { name: "Official Business Trip", icon: "mdi mdi-airplane-clock", path: "application-status/official-business-trip" },
         { name: "Leaves", icon: "mdi mdi-layers-plus", path: "application-status/leaves" }
     ];
 </script>
