@@ -96,11 +96,9 @@ class TimesheetService extends Service
                 $npstime = Carbon::parse($timelog->date_in. ' ' . '22:00:00');
                 // add 1 day if date_out > date_in
                 if (Carbon::parse($timelog->date_out)->gt(Carbon::parse($timelog->date_in))) {
-                    $ftime   = Carbon::parse($timelog->date_out . ' ' . $schedule['ftime']);
                     $npftime = Carbon::parse($timelog->date_out . ' ' . '06:00:00');
                     $ftimeout = Carbon::parse($timelog->date_out)->format('D, M j') . ' ' . Carbon::parse($timelog->timeout)->format('h:i A');
                 } else {
-                    $ftime   = Carbon::parse($timelog->date_out . ' ' . $schedule['ftime'])->addDay();
                     $npftime = Carbon::parse($timelog->date_out . ' ' . '06:00:00')->addDay();
                     $ftimeout = Carbon::parse($timelog->timeout)->format('h:i A');
                 }
@@ -108,6 +106,11 @@ class TimesheetService extends Service
                 // Calculate actual hours worked based on the later of scheduled start or actual time in
                 $actualStart = $stime->gte($timein) ? $stime : $timein;
                 $acthrs = self::calculateHrs($actualStart, $timeout);
+                
+                Log::debug('Timesheet Calculation', [
+                    'ftime' => $ftime,
+                    'timeout' => $timeout,
+                ]);
                 
                 if($timeout->gt($ftime)) {
                     $excess = self::calculateHrs($ftime, $timeout);
@@ -173,43 +176,19 @@ class TimesheetService extends Service
     public static function calculateNightPremium(Carbon $stime, Carbon $ftime, Carbon $timein, Carbon $timeout, Carbon $npstime, Carbon $npftime) {
         $nphrs = '-';
 
-        // // Determine the latest start among nap, shift and actual timein
-        // $start = $npstime;
-        // if ($stime->gt($start))   $start = $stime;
-        // if ($timein->gt($start))  $start = $timein;
+        // Determine the latest start among nap, shift and actual timein
+        $start = $npstime;
+        if ($stime->gt($start))   $start = $stime;
+        if ($timein->gt($start))  $start = $timein;
 
-        // // Determine the earliest end among nap, shift and actual timeout
-        // $end = $npftime;
-        // if ($ftime->lt($end))     $end = $ftime;
-        // if ($timeout->lt($end))   $end = $timeout;
+        // Determine the earliest end among nap, shift and actual timeout
+        $end = $npftime;
+        if ($ftime->lt($end))     $end = $ftime;
+        if ($timeout->lt($end))   $end = $timeout;
 
-        // // Only calculate if there is a positive overlap
-        // if ($start->lt($end)) {
-        //     $nphrs = self::calculateHrs($start, $end);
-        // }
-
-        // Main Condition Cases
-        if ($stime->lte($npstime) && $ftime->gte($npftime)) {
-            if ($timein->lte($stime) && $timeout->gte($ftime)) {
-                $nphrs = self::calculateHrs($npstime, $npftime);
-            } elseif ($timein->gt($stime) && $timeout->lt($ftime)) {
-                $nphrs = self::calculateHrs($timein, $timeout);
-            } elseif ($timein->gt($stime) && $timein->gt($npstime)) {
-                $nphrs = self::calculateHrs($timein, $npftime);
-            } elseif ($timein->lte($stime) && $timeout->lt($ftime)) {
-                $nphrs = self::calculateHrs($npstime, $timeout);
-            }
-        } elseif ($stime->gt($npstime) && $ftime->gte($npftime)) {
-            $adjEndTime = $timeout->lte($npftime) ? $timeout : $npftime;
-            if ($timein->lt($stime) && $timeout->gte($ftime)) {
-                $nphrs = self::calculateHrs($stime, $npftime);
-            } elseif ($timein->gt($stime) && $timeout->lt($ftime)) {
-                $nphrs = self::calculateHrs($timein, $adjEndTime);
-            } elseif ($timein->gt($stime) && $timeout->gte($ftime)) {
-                $nphrs = self::calculateHrs($timein, $npftime);
-            } elseif ($timein->lt($stime) && $timeout->lt($ftime)) {
-                $nphrs = self::calculateHrs($stime, $adjEndTime);
-            }
+        // Only calculate if there is a positive overlap
+        if ($start->lt($end)) {
+            $nphrs = self::calculateHrs($start, $end);
         }
         
         return $nphrs;
