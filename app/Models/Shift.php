@@ -36,14 +36,14 @@ class Shift extends Model
 
             $sched = [];
             foreach ($days as $day => $shiftField) {
-            $isRestday = ($shiftSched->$shiftField == 1);
-            $sched[$day] = [
-                'type'   => $isRestday ? 'Restday' : $shiftSched->type,
-                'id'     => $shiftSched->$shiftField,
-                'reghrs' => $isRestday ? 0 : $shiftSched->reghrs,
-                'stime'  => $isRestday ? '00:00:00' : $shiftSched->stime,
-                'ftime'  => $isRestday ? '00:00:00' : $shiftSched->ftime,
-            ];
+                $isRestday = ($shiftSched->$shiftField == 1);
+                $sched[$day] = [
+                    'type'   => $isRestday ? 'Restday' : $shiftSched->type,
+                    'id'     => $shiftSched->$shiftField,
+                    'reghrs' => $isRestday ? 0 : $shiftSched->reghrs,
+                    'stime'  => $isRestday ? '00:00:00' : $shiftSched->stime,
+                    'ftime'  => $isRestday ? '00:00:00' : $shiftSched->ftime,
+                ];
             }
         }
         

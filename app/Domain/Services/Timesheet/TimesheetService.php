@@ -2,11 +2,11 @@
 
 namespace App\Domain\Services\Timesheet;
 
+use App\Domain\Queries\Holiday\HandleHolidayQuery;
+use App\Domain\Queries\Timesheet\HandleTimesheetQuery;
 use Carbon\Carbon;
-use App\Models\Shift;
-use App\Models\Holiday;
-use App\Models\Timesheet;
 use App\Domain\Services\Service;
+use App\Domain\Services\Shift\ShiftScheduleService;
 use Illuminate\Support\Facades\Log;
 
 class TimesheetService extends Service
@@ -25,17 +25,16 @@ class TimesheetService extends Service
             $dates[] = $date->format('Y-m-d');
         }
 
-        $timelogs = Timesheet::where('idacct', $employees[0]->id)
-            ->whereIn('date', $dates)
-            ->get()
-            ->keyBy('date');
-            
-        $holidays = Holiday::getHolidays([
+        $timelogs = HandleTimesheetQuery::getTimesheetByDate($employees[0]->id, $dates);
+
+        Log::debug($timelogs);
+
+        $holidays = HandleHolidayQuery::getHolidays([
             'startDate' => $start->format('Y-m-d'),
             'endDate' => $end->format('Y-m-d')
         ]);
             
-        $sched = Shift::shiftSchedule($employees[0]->id);
+        $sched = ShiftScheduleService::shiftSchedule($employees[0]->id);
 
         foreach ($dates as $date) {
             $timelog = $timelogs->get($date);
