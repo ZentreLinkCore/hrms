@@ -55,8 +55,8 @@
         <nav class="page-breadcrumb">
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="#">Pages</a></li>
-                <li class="breadcrumb-item"><a href="#">Timekeeping Records</a></li>
-                <li class="breadcrumb-item active" aria-current="page">Calendar</li>
+                <li class="breadcrumb-item"><a href="#">Announcement</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Announcement</li>
             </ol>
         </nav>
     </div>

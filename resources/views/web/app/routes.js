@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import store from '@/app/store';
 import { getFromCache, saveToCache } from "@/app/cache";
 import timekeepingRoutes from '@/src/module/timekeeping/importWebRoute.js';
+import employeesRoutes from '@/src/module/employee/importWebRoute.js';
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -49,120 +50,7 @@ const router = createRouter({
           path: '/',
           meta: { roles: [3], portal: 'employees_portal_access' },
           children: [
-            {
-              path: 'employee/dashboard',
-              name: 'employee_dashboard',
-              component: () => import('@/src/module/employee/Dashboard.vue'),
-              meta: { title: 'Employee Dashboard' }
-            },
-            {
-              path: 'employee/approvers-menu/applications-request',
-              name: 'employee_apprequests',
-              component: () => import('@/src/module/approval/approvers_menu/ApplicationRequest.vue'),
-              meta: { title: 'Application Requests' }
-            },
-            {
-              path: 'employee/approvers-menu/appcancellation',
-              name: 'employee_appcancellation',
-              component: () => import('@/src/module/approval/approvers_menu/AppCancellation.vue'),
-              meta: { title: 'Application Cancellation' }
-            },
-            {
-              path: 'employee/module/tk-record/calendar',
-              name: 'emp_calendar',
-              component: () => import('@/src/module/employee/tk_records/Calendar.vue'),
-              meta: { title: 'Calendar' }
-            },
-            {
-              path: 'employee/module/tk-record/timesheet-details',
-              name: 'emp_timesheetdetails',
-              component: () => import('@/src/module/employee/tk_records/TimesheetDetails.vue'),
-              meta: { title: 'Timesheet Details' }
-            },
-            {
-              path: 'employee/module/tk-record/tk-applications',
-              name: 'emp_tkapplication',
-              component: () => import('@/src/module/employee/tk_records/TimekeepingApplication.vue'),
-              meta: { title: 'Timekeeping Applications' }
-            },
-            {
-              path: 'employee/module/tk-record/leave-applications',
-              name: 'emp_leaveapplication',
-              component: () => import('@/src/module/employee/tk_records/LeaveApplication.vue'),
-              meta: { title: 'Leave Applications' }
-            },
-            {
-              path: 'employee/status/application-status',
-              name: 'emp_appstat',
-              component: () => import('@/src/module/employee/ApplicationStatus.vue'),
-              meta: { title: 'Application' }
-            },
-            {
-              path: 'employee/status/application-status/logsheet',
-              name: 'emp_appstat_logsheet',
-              component: () => import('@/src/module/employee/app_status/LogSheet.vue'),
-              meta: { title: 'Logsheet' }
-            },
-            {
-              path: 'employee/status/application-status/change-shift',
-              name: 'emp_appstat_cs',
-              component: () => import('@/src/module/employee/app_status/ChangeShift.vue'),
-              meta: { title: 'Change Shift' }
-            },
-            {
-              path: 'employee/status/application-status/overtime',
-              name: 'emp_appstat_ot',
-              component: () => import('@/src/module/employee/app_status/Overtime.vue'),
-              meta: { title: 'Overtime' }
-            },
-            {
-              path: 'employee/status/application-status/obtrip',
-              name: 'emp_appstat_obt',
-              component: () => import('@/src/module/employee/app_status/ObTrip.vue'),
-              meta: { title: 'Official Business Trip' }
-            },
-            {
-              path: 'employee/status/application-status/leaves',
-              name: 'emp_appstat_leave',
-              component: () => import('@/src/module/employee/app_status/LeavesApp.vue'),
-              meta: { title: 'Leaves Application' }
-            },
-            {
-              path: 'employee/module/compensation/pay-slip',
-              name: 'emp_comp_payslip',
-              component: () => import('@/src/module/employee/compensation/PaySlip.vue'),
-              meta: { title: 'Pay Slip' }
-            },
-            {
-              path: 'employee/module/compensation/loans',
-              name: 'emp_comp_loans',
-              component: () => import('@/src/module/employee/compensation/Loans.vue'),
-              meta: { title: 'Loans' }
-            },
-            {
-              path: 'employee/module/compensation/compensation-and-benefits',
-              name: 'emp_comp_compben',
-              component: () => import('@/src/module/employee/compensation/CompAndBenefits.vue'),
-              meta: { title: 'Compensation and Benefits' }
-            },
-            {
-              path: 'employee/module/compensation/year-to=date',
-              name: 'emp_comp_yeartodate',
-              component: () => import('@/src/module/employee/compensation/YearToDate.vue'),
-              meta: { title: 'Year to Date' }
-            },
-            {
-              path: 'employee/module/employee-profile/employee-details',
-              name: 'emp_employeedetails',
-              component: () => import('@/src/module/employee/emp_profile/EmployeeDetails.vue'),
-              meta: { title: 'Employee Details' }
-            },
-            {
-              path: 'employee/module/employee-profile/change-request',
-              name: 'emp_change_request',
-              component: () => import('@/src/module/employee/emp_profile/ChangeRequest.vue'),
-              meta: { title: 'Change Request' }
-            },
+            ...employeesRoutes,
           ],
         },
         {

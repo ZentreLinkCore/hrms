@@ -52,7 +52,7 @@
                                     <ul class="nav nav-pills mb-2">
                                         <li class="nav-item" role="presentation">
                                             <button class="nav-link active" data-wizard-step="1" data-bs-toggle="pill" @click="setActiveTab(1)" data-bs-target="#form-wizard-tab1" type="button" role="tab" aria-controls="form-wizard-tab1" aria-selected="true">
-                                                <span class="d-none d-md-inline-block fs-10">Attendance</span>
+                                                <span class="d-none d-md-inline-block fs-10">Work Hours</span>
                                             </button>
                                         </li>
                                         <li class="nav-item" role="presentation">
