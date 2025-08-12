@@ -1,3 +1,15 @@
+<style>
+    .calendar {
+        width: 2.525rem !important;
+    }
+    .calendar .calendar-month {
+        font-size: 0.60rem !important;
+    }
+    .calendar .calendar-day {
+        font-size: 0.70rem !important;
+    }
+</style>
+
 <template>
     <div class="page-content">
         <Toast />
