@@ -1,4 +1,7 @@
 <style>
+    .calendar {
+        width: 2.5rem !important;
+    }
     .calendar .calendar-month {
         font-size: 0.60rem !important;
     }
@@ -76,7 +79,7 @@
                                         </li>
                                         <li class="nav-item" role="presentation">
                                             <button class="nav-link" data-wizard-step="4" data-bs-toggle="pill" @click="setActiveTab(4)" data-bs-target="#form-wizard-tab4" type="button" role="tab" aria-controls="form-wizard-tab4" aria-selected="false" tabindex="-1">
-                                                <span class="d-none d-md-inline-block fs-10">Logs</span>
+                                                <span class="d-none d-md-inline-block fs-10">Processing</span>
                                             </button>
                                         </li>
                                     </ul>

@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\employee;
 
-use App\Domain\Services\Timesheet\TimesheetLogsService;
 use PDO;
 use DateTime;
 use DatePeriod;
@@ -28,6 +27,8 @@ use App\Models\AppOfficialBusinessTrip;
 use Illuminate\Support\Facades\Validator;
 use Barryvdh\Debugbar\Twig\Extension\Dump;
 use App\Http\Controllers\global\GlobalController;
+use App\Domain\Queries\Holiday\HandleHolidayQuery;
+use App\Domain\Services\Timesheet\TimesheetLogsService;
 
 class TKApplicationController extends Controller
 {
@@ -48,7 +49,7 @@ class TKApplicationController extends Controller
             'options' => $options,
             'app_stat' => $this->appStatus(),
             'leaves' => AccountLeave::getLeaves(Auth::id()),
-            'holidays' => Holiday::getHolidaysOfTheMonth(),
+            'holidays' => HandleHolidayQuery::getHolidaysOfTheMonth(),
             'cutoff_period' => PayPeriod::current_payperiod(),
         );
 

@@ -106,11 +106,6 @@ class TimesheetService extends Service
                 $actualStart = $stime->gte($timein) ? $stime : $timein;
                 $acthrs = self::calculateHrs($actualStart, $timeout);
                 
-                Log::debug('Timesheet Calculation', [
-                    'ftime' => $ftime,
-                    'timeout' => $timeout,
-                ]);
-                
                 if($timeout->gt($ftime)) {
                     $excess = self::calculateHrs($ftime, $timeout);
                 }
@@ -151,7 +146,6 @@ class TimesheetService extends Service
             }
 
             $days[] = [
-                'day' => $date->format('D, M j'),
                 'status' => $status,
                 'shift' => $schedule['type'] ?? 'Restday',
                 'timein' => !empty($timelog->timein) ? $ftimein : null,
@@ -166,6 +160,9 @@ class TimesheetService extends Service
                 'ut' => $ut,
                 'absent' => $absent,
                 'np' => $npHours,
+                'daystr' => date('l', strtotime($formattedDate)),
+                'monthstr' => date('M', strtotime($formattedDate)),
+                'daynum' => date('d', strtotime($formattedDate))
             ];
         }
 
