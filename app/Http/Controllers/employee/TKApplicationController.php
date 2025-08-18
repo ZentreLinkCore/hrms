@@ -23,12 +23,17 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\App;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
+use App\Domain\Services\GlobalService;
 use App\Models\AppOfficialBusinessTrip;
 use Illuminate\Support\Facades\Validator;
 use Barryvdh\Debugbar\Twig\Extension\Dump;
-use App\Http\Controllers\global\GlobalController;
 use App\Domain\Queries\Holiday\HandleHolidayQuery;
+use App\Domain\Queries\Overtime\HandleOvertimeQuery;
 use App\Domain\Services\Timesheet\TimesheetLogsService;
+use App\Domain\Queries\ChangeShift\HandleChangeShiftQuery;
+use App\Domain\Queries\AttendanceAdjustment\HandleAttendanceAdjustmentQuery;
+use App\Domain\Queries\Leave\HandleLeavesQuery;
+use App\Domain\Queries\OfficialBusinessTrip\HandleOfficialBusinessTripQuery;
 
 class TKApplicationController extends Controller
 {
@@ -38,7 +43,7 @@ class TKApplicationController extends Controller
             'endDate' => '2026-01-01',
         );
 
-        $shift = GlobalController::getFilterShift();
+        $shift = GlobalService::getFilterShift();
         $options = array(
             'shift' => $shift,
         );
@@ -66,37 +71,37 @@ class TKApplicationController extends Controller
         $data = [];
         
         if($request->type == 'cs'){            
-            $data = AppChangeShift::getShiftByCutoff(Auth::id(), $request['cutoff']);
+            $data = HandleChangeShiftQuery::getShiftByCutoff(Auth::id(), $request['cutoff'], true);
             if(isset($request->app_id) && $request->app_id){
-                $data['app_details'] = AppChangeShift::getShiftDetails($request->app_id);
+                $data['app_details'] = HandleChangeShiftQuery::getShiftDetails($request->app_id);
             }
         }
         
         if($request->type == 'aa'){
-            $data = AppAdjustment::getAdjustmentByCutoff(Auth::id(), $request['cutoff']);
+            $data = HandleAttendanceAdjustmentQuery::getAdjustmentByCutoff(Auth::id(), $request['cutoff'], true);
             if(isset($request->app_id) && $request->app_id){
-                $data['app_details'] = AppAdjustment::getAdjustmentDetails($request->app_id);
+                $data['app_details'] = HandleAttendanceAdjustmentQuery::getAdjustmentDetails($request->app_id);
             }
         }
         
         if($request->type == 'ot'){            
-            $data = AppOvertime::getOvertimeByCutoff(Auth::id(), $request['cutoff']);
+            $data = HandleOvertimeQuery::getOvertimeByCutoff(Auth::id(), $request['cutoff'], true);
             if(isset($request->app_id) && $request->app_id){
-                $data['app_details'] = AppOvertime::getOvertimeDetails($request->app_id);
+                $data['app_details'] = HandleOvertimeQuery::getOvertimeDetails($request->app_id);
             }
         }
         
         if($request->type == 'obt'){            
-            $data = AppOfficialBusinessTrip::getOBTByCutoff(Auth::id(), $request['cutoff']);
+            $data = HandleOfficialBusinessTripQuery::getOBTByCutoff(Auth::id(), $request['cutoff'], true);
             if(isset($request->app_id) && $request->app_id){
-                $data['app_details'] = AppOfficialBusinessTrip::getOBTDetails($request->app_id);
+                $data['app_details'] = HandleOfficialBusinessTripQuery::getOBTDetails($request->app_id);
             }
         }
         
         if($request->type == 'leave'){            
-            $data = AppLeave::getLeaveByCutoff(Auth::id(), $request['cutoff']);
+            $data = HandleLeavesQuery::getLeaveByCutoff(Auth::id(), $request['cutoff'], true);
             if(isset($request->app_id) && $request->app_id){
-                $data['app_details'] = AppLeave::getLeaveDetails($request->app_id);
+                $data['app_details'] = HandleLeavesQuery::getLeaveDetails($request->app_id);
             }
         }
         
@@ -104,7 +109,7 @@ class TKApplicationController extends Controller
                   ->select('profile', 'empid', 'fullname', 'email', 'pos_id', 'contact_number', 'gender', 'status')
                   ->where('id', Auth::id())->first();
                   
-        $positions = GlobalController::getFilterPosition();
+        $positions = GlobalService::getFilterPosition();
         if (isset($data['account_details']->pos_id) && $data['account_details']->pos_id) {
             $values = array_column($positions, 'id');
             $index = array_search($data['account_details']->pos_id, $values);
@@ -458,7 +463,7 @@ class TKApplicationController extends Controller
             })->toArray();
         };
 
-        $changeShift = AppChangeShift::app_shift(Auth::id());
+        $changeShift = HandleChangeShiftQuery::app_shift(Auth::id());
         if(isset($changeShift) && $changeShift){
             $applications = array_merge(
                 $applications,
@@ -491,7 +496,7 @@ class TKApplicationController extends Controller
             );
         }
 
-        $leaves = AppLeave::app_leave(Auth::id());
+        $leaves = HandleLeavesQuery::app_leave(Auth::id());
         if(isset($leaves) && $leaves){
             $applications = array_merge(
                 $applications,
@@ -565,7 +570,7 @@ class TKApplicationController extends Controller
     private function attendanceAdjustmentApp($calendar, $period) {
         $shiftIds = [];
         $adjustedCalendar = array_map(function ($aa) use (&$shiftIds) {
-            $checkApproved = AppChangeShift::checkApproved($aa['start'], Auth::id());
+            $checkApproved = HandleAttendanceAdjustmentQuery::checkApproved($aa['start'], Auth::id());
 
             $shiftId = $checkApproved ? $checkApproved['newshiftid'] : $aa['idshift'];
             $shiftIds[] = $shiftId;
@@ -621,8 +626,8 @@ class TKApplicationController extends Controller
         $shiftIds = array_column($calendar, 'idshift');
         $shifts = Shift::where('id', $shiftIds[0])->first();
 
-        $checkAAFileApprove = AppAdjustment::checkApproved($request['date'], Auth::id());
-        
+        $checkAAFileApprove = HandleAttendanceAdjustmentQuery::checkApproved($request['date'], Auth::id());
+
         $account = AccountJob::where('idacct', Auth::id())->first();
 
         if(isset($checkAAFileApprove) && $checkAAFileApprove){
@@ -673,7 +678,7 @@ class TKApplicationController extends Controller
     private function leaveApp($calendar, $period, $request){        
         $shiftIds = [];
         $adjustedCalendar = array_map(function ($aa) use (&$shiftIds) {
-            $checkApproved = AppChangeShift::checkApproved($aa['start'], Auth::id());
+            $checkApproved = HandleChangeShiftQuery::checkApproved($aa['start'], Auth::id());
 
             $shiftId = $checkApproved ? $checkApproved['newshiftid'] : $aa['idshift'];
             $shiftIds[] = $shiftId;

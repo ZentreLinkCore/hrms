@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\employee;
 
-use App\Http\Controllers\Controller;
-use App\Http\Controllers\global\GlobalController;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
+use App\Domain\Services\GlobalService;
 
 class ChangeShiftStatusController extends Controller
 {
@@ -44,8 +44,8 @@ class ChangeShiftStatusController extends Controller
 
         $cs = $query->paginate($entries);
 
-        $empname = GlobalController::getFilterEmpname();
-        $filter['shift'] = GlobalController::getFilterShift();
+        $empname = GlobalService::getFilterEmpname();
+        $filter['shift'] = GlobalService::getFilterShift();
 
         foreach ($cs as $changeshift) {
             for ($i = 1; $i <= 5; $i++) {

@@ -2,15 +2,15 @@
 
 namespace App\Http\Controllers\payroll;
 
-use App\Http\Controllers\Controller;
-use App\Http\Controllers\global\GlobalController;
-use App\Imports\GenericImport;
 use App\Models\PayGroup;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
+use App\Imports\GenericImport;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
 use Maatwebsite\Excel\Facades\Excel;
+use App\Domain\Services\GlobalService;
+use Illuminate\Support\Facades\Validator;
 
 class PayGroupController extends Controller
 {
@@ -51,7 +51,7 @@ class PayGroupController extends Controller
         
         $paygrp = $query->paginate($entries);
 
-        $filter['pay_grp'] = GlobalController::getFilterPayGroup();
+        $filter['pay_grp'] = GlobalService::getFilterPayGroup();
 
         foreach ($paygrp as $paygroup) {
             $paygroup->statname = $paygroup->flags == 1 ? 'Active' : 'Disable';
@@ -95,7 +95,7 @@ class PayGroupController extends Controller
 
         $newpaygroup = PayGroup::find($payGroupID);
 
-        GlobalController::insertTransLog('Payroll Access',
+        GlobalService::insertTransLog('Payroll Access',
         'Added pay group.', '',
       'Code: ' . $request->input('code') . '| Group: ' .  $request->input('group') . '| Period: ' . $request->input('period'),
         $this->createdBy, $this->ipAddress
@@ -143,7 +143,7 @@ class PayGroupController extends Controller
 
         foreach ($fieldsToCheck as $field => $details) {
             if ($request->has($field) && (string) $details['new'] !== (string) $details['current']) {
-                GlobalController::insertTransLog(
+                GlobalService::insertTransLog(
                     'Payroll Access',
                     $details['action'],
                     $details['current'],
@@ -179,7 +179,7 @@ class PayGroupController extends Controller
             ]);
         }
 
-        GlobalController::insertTransLog('Payroll Access',
+        GlobalService::insertTransLog('Payroll Access',
             'The Pay Group "' . $payGroup->group . '" Deleted.',
             '', '', $this->createdBy, $this->ipAddress
         );
@@ -245,7 +245,7 @@ class PayGroupController extends Controller
         PayGroup::insert($import->getValidRows());
 
         foreach ($import->getValidRows() as $payGroup) {
-            GlobalController::insertTransLog(
+            GlobalService::insertTransLog(
                 'Payroll Access',
                 'The Pay Group with Description of "' . $payGroup['group'] . '" was imported using file uploader.',
                 '',

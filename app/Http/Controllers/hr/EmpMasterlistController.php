@@ -2,21 +2,21 @@
 
 namespace App\Http\Controllers\hr;
 
-use App\Http\Controllers\Controller;
-use App\Models\EmployeeMasterlist;
-use App\Http\Controllers\global\GlobalController;
 use Illuminate\Http\Request;
+use App\Models\EmployeeMasterlist;
 use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use App\Domain\Services\GlobalService;
 
 class EmpMasterlistController extends Controller
 {
     public function index(Request $request) {
-        $filter['employees'] = GlobalController::getFilterEmployees();
-        $filter['joblvl'] = GlobalController::getFilterJoblvl();
-        $filter['positions'] = GlobalController::getFilterPosition();
-        $filter['units'] = GlobalController::getFilterUnits();
-        $filter['emptype'] = GlobalController::getFilterEmployeeStatus();
-        $filter['paygroup'] = GlobalController::getFilterPayGroup();
+        $filter['employees'] = GlobalService::getFilterEmployees();
+        $filter['joblvl'] = GlobalService::getFilterJoblvl();
+        $filter['positions'] = GlobalService::getFilterPosition();
+        $filter['units'] = GlobalService::getFilterUnits();
+        $filter['emptype'] = GlobalService::getFilterEmployeeStatus();
+        $filter['paygroup'] = GlobalService::getFilterPayGroup();
 
         $empmasterlists = EmployeeMasterlist::getEmpMasterlist($request);
 

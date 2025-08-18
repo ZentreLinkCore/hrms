@@ -4,7 +4,6 @@ namespace App\Http\Controllers\hr;
 
 use App\Http\Controllers\Controller;
 use App\Models\EmployeeMasterlist;
-use App\Http\Controllers\global\GlobalController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 

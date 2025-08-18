@@ -2,15 +2,15 @@
 
 namespace App\Http\Controllers\payroll;
 
-use App\Http\Controllers\Controller;
-use App\Http\Controllers\global\GlobalController;
-use App\Imports\GenericImport;
 use App\Models\PayPeriod;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
+use App\Imports\GenericImport;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
 use Maatwebsite\Excel\Facades\Excel;
+use App\Domain\Services\GlobalService;
+use Illuminate\Support\Facades\Validator;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
 
 class PayPeriodController extends Controller
@@ -104,7 +104,7 @@ class PayPeriodController extends Controller
 
         $newpayperiod = PayPeriod::find($payPeriodID);
 
-        GlobalController::insertTransLog('Payroll Access',
+        GlobalService::insertTransLog('Payroll Access',
             'Added pay period.', '',
             'Cut-off Start: ' . $request->input('startdate') . '| Cut-off End: ' .  $request->input('enddate') . '| Pay Date: ' . $request->input('paydate'),
             $this->createdBy, $this->ipAddress
@@ -187,7 +187,7 @@ class PayPeriodController extends Controller
 
         foreach ($fieldsToCheck as $field => $details) {
             if ($request->has($field) && (string) $details['new'] !== (string) $details['current']) {
-                GlobalController::insertTransLog(
+                GlobalService::insertTransLog(
                     'Payroll Access',
                     $details['action'],
                     $details['current'],
@@ -230,7 +230,7 @@ class PayPeriodController extends Controller
             ]);
         }
 
-        GlobalController::insertTransLog('Payroll Access',
+        GlobalService::insertTransLog('Payroll Access',
             'The Payroll Period with Pay Date of "' . $payPeriod->paydate . '" Deleted.',
             '', '', $this->createdBy, $this->ipAddress
         );
@@ -307,7 +307,7 @@ class PayPeriodController extends Controller
         PayPeriod::insert($import->getValidRows());
 
         foreach ($import->getValidRows() as $pPeriod) {
-            GlobalController::insertTransLog(
+            GlobalService::insertTransLog(
                 'Payroll Access',
                 'The Payroll Period with Paydate of "' . $pPeriod['paydate'] . '" was imported using file uploader.',
                 '',

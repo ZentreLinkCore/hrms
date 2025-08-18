@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\employee;
 
-use App\Http\Controllers\Controller;
-use App\Http\Controllers\global\GlobalController;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
+use App\Domain\Services\GlobalService;
 
 class LeaveStatusController extends Controller
 {
@@ -46,8 +46,8 @@ class LeaveStatusController extends Controller
         
         $leave = $query->paginate($entries);
 
-        $empname = GlobalController::getFilterEmpname();
-        $filter['lvapps'] = GlobalController::getLeavesType();
+        $empname = GlobalService::getFilterEmpname();
+        $filter['lvapps'] = GlobalService::getLeavesType();
 
         foreach ($leave as $leaves) {
             for ($i = 1; $i <= 5; $i++) {

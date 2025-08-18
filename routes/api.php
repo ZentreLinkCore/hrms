@@ -20,7 +20,6 @@ use App\Http\Controllers\hr\BusinessUnitController;
 use App\Http\Controllers\payroll\SAPCodeController;
 use App\Http\Controllers\hr\EmpMasterlistController;
 use App\Http\Controllers\payroll\LoanTypeController;
-
 use App\Http\Controllers\payroll\PayGroupController;
 use App\Http\Controllers\hr\ApproverMatrixController;
 use App\Http\Controllers\hr\CompanyProfileController;
@@ -38,7 +37,6 @@ use App\Http\Controllers\payroll\ChartofAccountController;
 use App\Http\Controllers\employee\LogsheetStatusController;
 use App\Http\Controllers\employee\OvertimeStatusController;
 use App\Http\Controllers\manager\ApprovalRequestController;
-
 use App\Http\Controllers\payroll\TransactionClassController;
 use App\Http\Controllers\payroll\TransactionTypesController;
 use App\Http\Controllers\employee\ChangeShiftStatusController;

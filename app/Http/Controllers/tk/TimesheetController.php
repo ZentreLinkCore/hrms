@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers\tk;
 
-use App\Domain\Services\Timesheet\TimesheetService;
 use App\Models\PayPeriod;
 use App\Models\Timesheet;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
-use App\Http\Controllers\global\GlobalController;
+use App\Domain\Services\GlobalService;
+use App\Domain\Services\Timesheet\TimesheetService;
 
 class TimesheetController extends Controller
 {
@@ -35,7 +35,7 @@ class TimesheetController extends Controller
         
         
         if(!empty($employees)) {
-            $positions = GlobalController::getFilterPosition();
+            $positions = GlobalService::getFilterPosition();
             $employees = $employees->map(function ($employee) use ($positions) {
                 if (isset($employee->pos_id)) {
                     $values = array_column($positions, 'id');

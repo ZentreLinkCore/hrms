@@ -2,12 +2,17 @@
 
 namespace App\Domain\Services\Timesheet;
 
-use App\Domain\Queries\Holiday\HandleHolidayQuery;
-use App\Domain\Queries\Timesheet\HandleTimesheetQuery;
 use Carbon\Carbon;
 use App\Domain\Services\Service;
-use App\Domain\Services\Shift\ShiftScheduleService;
 use Illuminate\Support\Facades\Log;
+use App\Domain\Queries\Leave\HandleLeavesQuery;
+use App\Domain\Queries\Holiday\HandleHolidayQuery;
+use App\Domain\Services\Shift\ShiftScheduleService;
+use App\Domain\Queries\Overtime\HandleOvertimeQuery;
+use App\Domain\Queries\Timesheet\HandleTimesheetQuery;
+use App\Domain\Queries\ChangeShift\HandleChangeShiftQuery;
+use App\Domain\Queries\AttendanceAdjustment\HandleAttendanceAdjustmentQuery;
+use App\Domain\Queries\OfficialBusinessTrip\HandleOfficialBusinessTripQuery;
 
 class TimesheetService extends Service
 {
@@ -27,14 +32,23 @@ class TimesheetService extends Service
 
         $timelogs = HandleTimesheetQuery::getTimesheetByDate($employees[0]->id, $dates);
 
-        Log::debug($timelogs);
-
         $holidays = HandleHolidayQuery::getHolidays([
             'startDate' => $start->format('Y-m-d'),
             'endDate' => $end->format('Y-m-d')
         ]);
             
         $sched = ShiftScheduleService::shiftSchedule($employees[0]->id);
+        $attendanceAdjustments = HandleAttendanceAdjustmentQuery::getAdjustmentByCutoff($employees[0]->id, $period);
+        $changeShift = HandleChangeShiftQuery::getShiftByCutoff($employees[0]->id, $period);
+        $overtime = HandleOvertimeQuery::getOvertimeByCutoff($employees[0]->id, $period);
+        $officialBusinessTrip = HandleOfficialBusinessTripQuery::getOBTByCutoff($employees[0]->id, $period);
+        $leaves = HandleLeavesQuery::getLeaveByCutoff($employees[0]->id, $period);
+
+        $aa = self::handleApplication($attendanceAdjustments);
+        $cs = self::handleApplication($changeShift);
+        $ot = self::handleApplication($overtime);
+        $obt = self::handleApplication($officialBusinessTrip);
+        $leave = self::handleApplication($leaves);
 
         foreach ($dates as $date) {
             $timelog = $timelogs->get($date);
@@ -162,7 +176,14 @@ class TimesheetService extends Service
                 'np' => $npHours,
                 'daystr' => date('l', strtotime($formattedDate)),
                 'monthstr' => date('M', strtotime($formattedDate)),
-                'daynum' => date('d', strtotime($formattedDate))
+                'daynum' => date('d', strtotime($formattedDate)),
+                'application' => array(
+                    'aa' => $aa[$formattedDate] ?? null,
+                    'cs' => $cs[$formattedDate] ?? null,
+                    'ot' => $ot[$formattedDate] ?? null,
+                    'obt' => $obt[$formattedDate] ?? null,
+                    'leave' => $leave[$formattedDate] ?? null,
+                ),
             ];
         }
 
@@ -212,5 +233,13 @@ class TimesheetService extends Service
         $hours = floor($decimalHours);
         $minutes = round(($decimalHours - $hours) * 60);
         return sprintf('%02d:%02d', $hours, $minutes);
+    }
+    
+    private static function handleApplication($app){
+        $data = [];
+        foreach ($app['data'] as $item) {
+            $data[$item['date']] = $item;
+        }
+        return $data;
     }
 }

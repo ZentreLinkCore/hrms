@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\hr;
 
+use App\Models\Unit;
 use App\Models\Account;
 use App\Models\Position;
 use App\Models\ApproverSub;
@@ -11,8 +12,7 @@ use App\Models\ApproverMatrix;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
-use App\Http\Controllers\global\GlobalController;
-use App\Models\Unit;
+use App\Domain\Services\GlobalService;
 
 class ApproverMatrixController extends Controller
 {
@@ -85,10 +85,10 @@ class ApproverMatrixController extends Controller
     }
     
     public function showFilter() {
-        $filter['units'] = GlobalController::getFilterUnits();
-        $filter['employees'] = GlobalController::getFilterEmployees();
-        $filter['positions'] = GlobalController::getFilterPosition();
-        $filter['joblvl'] = GlobalController::getFilterJoblvl();
+        $filter['units'] = GlobalService::getFilterUnits();
+        $filter['employees'] = GlobalService::getFilterEmployees();
+        $filter['positions'] = GlobalService::getFilterPosition();
+        $filter['joblvl'] = GlobalService::getFilterJoblvl();
         
         return response()->json($filter);
     }

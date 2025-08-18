@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\employee;
 
-use App\Http\Controllers\Controller;
-use App\Http\Controllers\global\GlobalController;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
+use App\Domain\Services\GlobalService;
 
 class LogsheetStatusController extends Controller
 {
@@ -36,7 +36,7 @@ class LogsheetStatusController extends Controller
 
         $logsheet = $query->paginate($entries);
         
-        $filter['empname'] = GlobalController::getFilterEmpname();
+        $filter['empname'] = GlobalService::getFilterEmpname();
 
         foreach ($logsheet as $logsheets) {
             for ($i = 1; $i <= 5; $i++) {

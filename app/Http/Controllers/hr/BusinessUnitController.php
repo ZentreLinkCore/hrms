@@ -3,22 +3,22 @@
 namespace App\Http\Controllers\hr;
 
 use App\Models\Unit;
+use App\Models\TransLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
+use App\Domain\Services\GlobalService;
 use App\Http\Requests\StoreUnitRequest;
 use Illuminate\Support\Facades\Validator;
-use App\Http\Controllers\global\GlobalController;
-use App\Models\TransLog;
-use Illuminate\Support\Facades\Auth;
 
 class BusinessUnitController extends Controller
 {
     public function index(Request $request) {
-        $filter['units'] = GlobalController::getFilterUnits();
-        $filter['unittype'] = GlobalController::getFilterUnitType();
-        $filter['empname'] = GlobalController::getFilterEmpname();
-        $filter['site'] = GlobalController::getFilterSite();
+        $filter['units'] = GlobalService::getFilterUnits();
+        $filter['unittype'] = GlobalService::getFilterUnitType();
+        $filter['empname'] = GlobalService::getFilterEmpname();
+        $filter['site'] = GlobalService::getFilterSite();
         
         $units = Unit::getUnits($request);
         
