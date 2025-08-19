@@ -38,14 +38,12 @@ class HandleOvertimeQuery extends Query
             ->whereBetween('app_overtime.date', [$cutoff['period_start'], $cutoff['period_end']])
             ->leftJoin('accounts', 'app_overtime.idacct', '=', 'accounts.id');
 
-            if ($paginate) {
-                $overtime = $overtime->paginate(3);
-            } else {
-                $overtime = $overtime->get();
-            }
+            $overtime = $paginate ? $overtime->paginate(3) : $overtime->get();
 
             foreach ($overtime as $item) {
                 $item->approver = GlobalService::getApproverName($item->approvers);
+                $statusStr = $item->status == 1 ? 'Approved' : ($item->status == 2 ? 'Disapproved' : 'Pending');
+                $item->statusStr = $statusStr;
                 unset($item->approvers);
             }
             

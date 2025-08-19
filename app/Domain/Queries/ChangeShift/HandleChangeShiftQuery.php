@@ -5,8 +5,10 @@ namespace App\Domain\Queries\ChangeShift;
 use App\Domain\Queries\Query;
 use App\Models\AppChangeShift;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
 use App\Domain\Services\GlobalService;
+use App\Models\Shift;
 
 class HandleChangeShiftQuery extends Query
 {
@@ -26,46 +28,32 @@ class HandleChangeShiftQuery extends Query
     }
     
     public static function getShiftByCutoff($idacct, $cutoff, $paginate = false) {
-       $shift = AppChangeShift::select(
-                'app_shift.id', 
-                'accounts.fname',
-                'accounts.lname',
-                'accounts.mname',
-                'app_shift.docnumber', 
-                'app_shift.date', 
-                'app_shift.oldshiftid',
-                'app_shift.newshiftid',
-                'app_shift.remarks',
-                'app_shift.approvers',
-                'app_shift.cancelby',
-                'app_shift.cancel_at',
-                'app_shift.date_approve',
-                'app_shift.created_at',
-                'app_shift.updated_at',
-                'app_shift.status',
-            )
-            ->selectRaw('
-                (SELECT type FROM shift WHERE id = app_shift.newshiftid) as newshift_str,
-                (SELECT type FROM shift WHERE id = app_shift.oldshiftid) as oldshift_str'
-             )
-            ->where('app_shift.idacct', $idacct)
-            ->whereBetween('app_shift.date', [$cutoff['period_start'], $cutoff['period_end']])
-            ->leftJoin('accounts', 'app_shift.idacct', '=', 'accounts.id');
+        $query = AppChangeShift::select(
+            'app_shift.*',
+            'accounts.fname',
+            'accounts.lname',
+            'accounts.mname',
+            'new_shift.type as newshift_str',
+            'new_shift.stime as new_stime',
+            'new_shift.ftime as new_ftime',
+            'old_shift.type as oldshift_str',
+        )
+        ->where('app_shift.idacct', $idacct)
+        ->whereBetween('app_shift.date', [$cutoff['period_start'], $cutoff['period_end']])
+        ->leftJoin('accounts', 'app_shift.idacct', '=', 'accounts.id')
+        ->leftJoin('shift as new_shift', 'app_shift.newshiftid', '=', 'new_shift.id')
+        ->leftJoin('shift as old_shift', 'app_shift.oldshiftid', '=', 'old_shift.id');
 
-        if ($paginate) {
-            $shift = $shift->paginate(3);
-        } else {
-            $shift = $shift->get();
-        }
+    $shift = $paginate ? $query->paginate(3) : $query->get();
 
-        foreach ($shift as $item) {
-            $item->approver = GlobalService::getApproverName($item->approvers);
-            unset($item->approvers);
-        }
-            
-        return [
-            'data' => $shift,
-        ];
+    foreach ($shift as $item) {
+        $item->approver = GlobalService::getApproverName($item->approvers);
+        $statusStr = $item->status == 1 ? 'Approved' : ($item->status == 2 ? 'Disapproved' : 'Pending');
+        $item->statusStr = $statusStr;
+        unset($item->approvers);
+    }
+
+        return ['data' => $shift];
     }
     
     public static function getShiftDetails($id) {

@@ -7,8 +7,7 @@ use App\Domain\Services\Service;
 
 class ShiftScheduleService extends Service
 {
-    public static function shiftSchedule($idacct)
-    {
+    public static function shiftSchedule($idacct) {
         $shiftSched = HandleAccountJobQuery::getEmployeeShift($idacct);
 
         $defaultSchedule = array_fill_keys(

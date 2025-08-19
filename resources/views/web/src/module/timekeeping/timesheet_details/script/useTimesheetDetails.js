@@ -8,14 +8,16 @@ export function useTimesheetDetails() {
     async function getTimesheetDetails(params = {}) {
         await http.get("api/timekeeping/timesheet_details", { params }).then((res) => {
             timeSheet.value = res.data;
-            
-            const sdate = timeSheet.value.period.period_start;
-            const edate = timeSheet.value.period.period_end;
 
-            selectedCutoffPeriod.value = [
-                new Date(`${sdate}T00:00:00+08:00`),
-                new Date(`${edate}T00:00:00+08:00`)
-            ];
+            if (timeSheet.value.period) {
+                const sdate = timeSheet.value.period.period_start;
+                const edate = timeSheet.value.period.period_end;
+
+                selectedCutoffPeriod.value = [
+                    new Date(`${sdate}T00:00:00+08:00`),
+                    new Date(`${edate}T00:00:00+08:00`)
+                ];
+            }
         })
     }
     

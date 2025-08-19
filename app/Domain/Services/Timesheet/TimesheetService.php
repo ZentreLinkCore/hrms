@@ -52,17 +52,38 @@ class TimesheetService extends Service
 
         foreach ($dates as $date) {
             $timelog = $timelogs->get($date);
+            $datein = $timelog->date_in ?? null;
+            $dateout = $timelog->date_out ?? null;
+            $timein = $timelog->timein ?? null;
+            $timeout = $timelog->timeout ?? null;
             $date = Carbon::parse($date);
             $formattedDate = $date->format('Y-m-d');
             $dayOfWeek = $date->format('l');
             $schedule = $sched[$dayOfWeek] ?? [];
             $isHoliday = $holidays[$formattedDate]['flag'] ?? 0;
             $dateNow = Carbon::now()->format('Y-m-d');
+            $nowDateTime = Carbon::parse($dateNow . ' '. $schedule['stime']);
             $stime = Carbon::parse($formattedDate . ' '. $schedule['stime']);
             $ftime = Carbon::parse($formattedDate . ' '. $schedule['ftime']);
-            $nowDateTime = Carbon::parse($dateNow . ' '. $schedule['stime']);
+            
+            if(!empty($cs[$formattedDate]) && $cs[$formattedDate]['status'] === 1){
+                $stime = Carbon::parse($formattedDate . ' '. $cs[$formattedDate]['new_stime']);
+                $ftime = Carbon::parse($formattedDate . ' '. $cs[$formattedDate]['new_ftime']);
+            }
+            
             if($ftime->format('H:i:s') >= '00:00:00' && $ftime->lt($stime)) {
                 $ftime->addDay(); // Adjust for next day if shift ends after midnight
+            }
+            
+            $planhrs = '-';
+            if (!empty($ot[$formattedDate]) && $ot[$formattedDate]['status'] === 1) {
+                $otStime = Carbon::parse($formattedDate . ' ' . $ot[$formattedDate]['stime']);
+                $otEtime = Carbon::parse($formattedDate . ' ' . $ot[$formattedDate]['etime']);
+                if($otEtime->format('H:i:s') >= '00:00:00' && $otEtime->lt($otStime)) {
+                    $otEtime->addDay();
+                }
+                
+                $planhrs = self::calculateHrs($otStime, $otEtime);
             }
 
             // Default values
@@ -77,8 +98,8 @@ class TimesheetService extends Service
                 $status = 'N';
                 $absent = '-';
             } elseif (
-                (!empty($timelog->date_in) && empty($timelog->date_out)) ||
-                ((empty($timelog->date_in) || empty($timelog->date_out)) && $nowDateTime->gt($ftime))
+                (!empty($datein) && empty($dateout)) ||
+                ((empty($datein) || empty($dateout)) && $nowDateTime->gt($ftime))
             ) {
                 $status = 'A';
                 $absent = 1;
@@ -91,46 +112,73 @@ class TimesheetService extends Service
                 $whrs = self::calculateHrs($stime, $ftime);
             }
 
-            if(!empty($timelog->date_in)){
-                $beforeNextDay = Carbon::parse($timelog->date_in . ' ' . $timelog->timein);
+            if(!empty($datein)){
+                $beforeNextDay = Carbon::parse($datein . ' ' . $timein);
                 $afterNextDay = Carbon::parse($formattedDate . ' ' . '23:59:59');
                 if($beforeNextDay->gt($afterNextDay)) {
-                    $ftimein = Carbon::parse($timelog->date_in)->format('D, M j') . ' ' . Carbon::parse($timelog->timein)->format('h:i A');
+                    $ftimein = Carbon::parse($datein)->format('D, M j') . ' ' . Carbon::parse($timein)->format('h:i A');
                 } else {
-                    $ftimein = Carbon::parse($timelog->timein)->format('h:i A');
+                    $ftimein = Carbon::parse($timein)->format('h:i A');
+                }
+            }
+
+            if (
+                (!empty($obt[$formattedDate]['status']) && $obt[$formattedDate]['status'] === 1) ||
+                (!empty($aa[$formattedDate]['status']) && $aa[$formattedDate]['status'] === 1)
+            ) {
+                $status = 'W';
+
+                foreach (['aa', 'obt'] as $src) {
+                    if (!empty(${$src}[$formattedDate])) {
+                        $row = ${$src}[$formattedDate];
+
+                        $datein  = $row['date'];
+                        $dateout = $row['date'];
+                        $timein  = $row['stime'];
+                        $timeout = $row['etime'];
+
+                        if (!empty($timeout) && !empty($timein)) {
+                            $stimeCheck = Carbon::parse("$datein $timein");
+                            $etimeCheck = Carbon::parse("$datein $timeout");
+
+                            if ($etimeCheck->format('H:i:s') > '00:00:00' && $etimeCheck->lt($stimeCheck)) {
+                                $dateout = Carbon::parse($dateout)->addDay()->format('Y-m-d');
+                            }
+                        }
+                    }
                 }
             }
 
             // Calculate actual hours worked
-            if (!empty($schedule['stime']) && !empty($schedule['ftime']) && !empty($timelog->timein) && !empty($timelog->timeout)) {
+            if (!empty($schedule['stime']) && !empty($schedule['ftime']) && !empty($timein) && !empty($timeout)) {
                 // night premium calculation
-                $timein  = Carbon::parse($timelog->date_in . ' ' . $timelog->timein);
-                $timeout = Carbon::parse($timelog->date_out . ' ' . $timelog->timeout);
-                $npstime = Carbon::parse($timelog->date_in. ' ' . '22:00:00');
+                $datetimein  = Carbon::parse($datein . ' ' . $timein);
+                $datetimeout = Carbon::parse($dateout . ' ' . $timeout);
+                $npstime = Carbon::parse($datein . ' ' . '22:00:00');
                 // add 1 day if date_out > date_in
-                if (Carbon::parse($timelog->date_out)->gt(Carbon::parse($timelog->date_in))) {
-                    $npftime = Carbon::parse($timelog->date_out . ' ' . '06:00:00');
-                    $ftimeout = Carbon::parse($timelog->date_out)->format('D, M j') . ' ' . Carbon::parse($timelog->timeout)->format('h:i A');
+                if (Carbon::parse($dateout)->gt(Carbon::parse($datein))) {
+                    $npftime = Carbon::parse($dateout . ' ' . '06:00:00');
+                    $ftimeout = Carbon::parse($dateout)->format('D, M j') . ' ' . Carbon::parse($datetimeout)->format('h:i A');
                 } else {
-                    $npftime = Carbon::parse($timelog->date_out . ' ' . '06:00:00')->addDay();
-                    $ftimeout = Carbon::parse($timelog->timeout)->format('h:i A');
+                    $npftime = Carbon::parse($dateout . ' ' . '06:00:00')->addDay();
+                    $ftimeout = Carbon::parse($datetimeout)->format('h:i A');
                 }
 
                 // Calculate actual hours worked based on the later of scheduled start or actual time in
-                $actualStart = $stime->gte($timein) ? $stime : $timein;
-                $acthrs = self::calculateHrs($actualStart, $timeout);
+                $actualStart = $stime->gte($datetimein) ? $stime : $datetimein;
+                $acthrs = self::calculateHrs($actualStart, $datetimeout);
                 
-                if($timeout->gt($ftime)) {
-                    $excess = self::calculateHrs($ftime, $timeout);
+                if($datetimeout->gt($ftime)) {
+                    $excess = self::calculateHrs($ftime, $datetimeout);
                 }
 
-                if ($stime->lt($timein)) {
-                    $late = self::calculateHrs($stime, $timein);
+                if ($stime->lt($datetimein)) {
+                    $late = self::calculateHrs($stime, $datetimein);
                 }
                 
-                if ($timeout->lt($ftime)) {
-                    // Log::debug('UT Calculation: Timeout is before Shift End', [$ftime, $timeout]);
-                    $ut = self::calculateHrs($timeout, $ftime);
+                if ($datetimeout->lt($ftime)) {
+                    // Log::debug('UT Calculation: Timeout is before Shift End', [$ftime, $datetimeout]);
+                    $ut = self::calculateHrs($datetimeout, $ftime);
                 }
                 
                 if ($reghrs !== '-') {
@@ -154,8 +202,8 @@ class TimesheetService extends Service
                     }
                 }
 
-                if ($timelog && $schedule && ($npstime < $timeout)) {
-                    $npHours = self::calculateNightPremium($stime, $ftime, $timein, $timeout, $npstime, $npftime);
+                if ($schedule && ($npstime < $datetimeout)) {
+                    $npHours = self::calculateNightPremium($stime, $ftime, $datetimein, $datetimeout, $npstime, $npftime);
                 }
             }
 
@@ -172,6 +220,7 @@ class TimesheetService extends Service
                 'excess' => $excess,
                 'late' => $late,
                 'ut' => $ut,
+                'ot' => $planhrs ?? '-',
                 'absent' => $absent,
                 'np' => $npHours,
                 'daystr' => date('l', strtotime($formattedDate)),

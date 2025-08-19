@@ -48,14 +48,12 @@ class HandleLeavesQuery extends Query
             ->whereBetween('app_leave.date', [$cutoff['period_start'], $cutoff['period_end']])
             ->leftJoin('leaves', 'app_leave.idleave', '=', 'leaves.id')
             ->leftJoin('accounts', 'app_leave.idacct', '=', 'accounts.id');
-        if ($paginate) {
-            $leave = $leave->paginate(3);
-        } else {
-            $leave = $leave->get();
-        }
+        $leave = $paginate ? $leave->paginate(3) : $leave->get();
 
         foreach ($leave as $item) {
             $item->approver = GlobalService::getApproverName($item->approvers);
+            $statusStr = $item->status == 1 ? 'Approved' : ($item->status == 2 ? 'Disapproved' : 'Pending');
+            $item->statusStr = $statusStr;
             unset($item->approvers);
         }
 

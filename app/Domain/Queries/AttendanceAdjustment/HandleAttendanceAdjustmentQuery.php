@@ -5,15 +5,20 @@ namespace App\Domain\Queries\AttendanceAdjustment;
 use App\Domain\Queries\Query;
 use App\Models\AppAdjustment;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
 use App\Domain\Services\GlobalService;
 
 class HandleAttendanceAdjustmentQuery extends Query
 {
-    public static function checkApproved($date, $idacct){
-        $approved = AppAdjustment::whereRaw("idacct = '".$idacct."' AND date = '".$date['startDate']."' AND status = 1")->first();
-        
-        return $approved ?? null;
+    public static function checkApproved($date, $idacct)
+    {
+        $approved = AppAdjustment::where('idacct', $idacct)
+            ->where('date', $date)
+            ->where('status', 1)
+            ->first();
+
+        return $approved ?: null;
     }
     
     public static function getAdjustmentByCutoff($idacct, $cutoff, $paginate = false) {
@@ -40,14 +45,12 @@ class HandleAttendanceAdjustmentQuery extends Query
         ->whereBetween('app_adjustment.date', [$cutoff['period_start'], $cutoff['period_end']])
         ->leftJoin('accounts', 'app_adjustment.idacct', '=', 'accounts.id');
 
-        if ($paginate) {
-            $adjustment = $adjustment->paginate(3);
-        } else {
-            $adjustment = $adjustment->get();
-        }
+        $adjustment = $paginate ? $adjustment->paginate(3) : $adjustment->get();
 
         foreach ($adjustment as $item) {
             $item->approver = GlobalService::getApproverName($item->approvers);
+            $statusStr = $item->status == 1 ? 'Approved' : ($item->status == 2 ? 'Disapproved' : 'Pending');
+            $item->statusStr = $statusStr;
             unset($item->approvers);
         }
         

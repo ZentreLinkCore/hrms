@@ -32,7 +32,13 @@
                             <span class="calendar-day">{{ entry.daynum }}</span>
                         </div>
                     </td>
-                    <td v-if="showColumns != 4" class="mb-0 text-700 text-center align-middle">{{ entry.shift }}</td>
+                    <td v-if="showColumns != 4" class="mb-0 text-700 text-center align-middle">
+                        <div class="d-flex flex-column align-items-center" v-if="entry.application.cs?.status && entry.application.cs?.status === 1">
+                            <s class="text-danger small">{{ entry.shift }}</s>
+                            <span>{{ entry.application.cs?.newshift_str }}</span>
+                        </div>
+                        <span v-else>{{ entry.shift }}</span>
+                    </td>
                     <td v-if="showColumns == 1" class="mb-0 text-700 text-center align-middle">{{ entry.whrs?.hrs ?? '-' }}</td>
                     <td v-if="showColumns == 1" class="mb-0 text-700 text-center align-middle">{{ entry.timein ?? '-' }}</td>
                     <td v-if="showColumns == 1" class="mb-0 text-700 text-center align-middle">{{ entry.timeout ?? '-' }}</td>
@@ -44,11 +50,110 @@
                     <td v-if="showColumns == 2" class="mb-0 text-700 text-center align-middle">{{ entry.npot?.hrs ?? '-' }}</td>
                     <td v-if="showColumns == 2" class="mb-0 text-700 text-center align-middle">{{ entry.ot?.hrs ?? '-' }}</td>
                     <td v-if="showColumns == 2" class="mb-0 text-700 text-center align-middle">{{ entry.absent === 1 ? entry.absent : '-' }}</td>
-                    <td v-if="showColumns == 3" class="mb-0 text-700 text-center align-middle">-</td>
-                    <td v-if="showColumns == 3" class="mb-0 text-700 text-center align-middle">-</td>
-                    <td v-if="showColumns == 3" class="mb-0 text-700 text-center align-middle">-</td>
-                    <td v-if="showColumns == 3" class="mb-0 text-700 text-center align-middle">-</td>
-                    <td v-if="showColumns == 3" class="mb-0 text-700 text-center align-middle">-</td>
+                    <td v-if="showColumns == 3" class="mb-0 text-700 text-center align-middle">                        
+                        <div class="d-flex flex-column align-items-center" v-if="entry.application.leave">
+                            <div
+                                :class="{
+                                    'badge badge-subtle-success rounded-pill fs-11 mb-1': entry.application.leave?.status === 1,
+                                    'badge badge-subtle-danger rounded-pill fs-11 mb-1': entry.application.leave?.status === 2,
+                                    'badge badge-subtle-warning rounded-pill fs-11 mb-1': entry.application.leave?.status === 0
+                                }"
+                                style="min-width: 80px;"
+                            >
+                                {{ entry.application.leave.statusStr }}
+                            </div>
+                            <div class="small text-secondary mt-1">
+                                <span class="text-800">{{ entry.application.leave.type }}</span>
+                            </div>
+                        </div>
+                        <div v-else>-</div>
+                    </td>
+                    <td v-if="showColumns == 3" class="mb-0 text-700 text-center align-middle">                        
+                        <div class="d-flex flex-column align-items-center" v-if="entry.application.cs">
+                            <div
+                                :class="{
+                                    'badge badge-subtle-success rounded-pill fs-11 mb-1': entry.application.cs?.status === 1,
+                                    'badge badge-subtle-danger rounded-pill fs-11 mb-1': entry.application.cs?.status === 2,
+                                    'badge badge-subtle-warning rounded-pill fs-11 mb-1': entry.application.cs?.status === 0
+                                }"
+                                style="min-width: 80px;"
+                            >
+                                {{ entry.application.cs.statusStr }}
+                            </div>
+                            <div class="small text-secondary mt-1">
+                                <span class="text-800">{{ entry.application.cs.newshift_str }}</span>
+                            </div>
+                        </div>
+                        <div v-else>-</div>
+                    </td>
+                    <td v-if="showColumns == 3" class="mb-0 text-700 text-center align-middle">
+                        <div class="d-flex flex-column align-items-center" v-if="entry.application.aa">
+                            <div
+                                :class="{
+                                    'badge badge-subtle-success rounded-pill fs-11 mb-1': entry.application.aa?.status === 1,
+                                    'badge badge-subtle-danger rounded-pill fs-11 mb-1': entry.application.aa?.status === 2,
+                                    'badge badge-subtle-warning rounded-pill fs-11 mb-1': entry.application.aa?.status === 0
+                                }"
+                                style="min-width: 80px;"
+                            >
+                                {{ entry.application.aa.statusStr }}
+                            </div>
+                            <div class="small text-secondary mt-1">
+                                <div class="text-start">
+                                    <span class="fw-bold">Time in: </span>
+                                    <span class="text-800">{{ format(parse(entry.application.aa.stime, 'HH:mm:ss', new Date()), 'hh:mm a') }}</span>
+                                </div>
+                                <div class="text-start">
+                                    <span class="fw-bold">Time out: </span>
+                                    <span class="text-800">{{ format(parse(entry.application.aa.etime, 'HH:mm:ss', new Date()), 'hh:mm a') }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div v-else>-</div>
+                    </td>
+                    <td v-if="showColumns == 3" class="mb-0 text-700 text-center align-middle">
+                        <div class="d-flex flex-column align-items-center" v-if="entry.application.ot">
+                            <div
+                                :class="{
+                                    'badge badge-subtle-success rounded-pill fs-11 mb-1': entry.application.ot?.status === 1,
+                                    'badge badge-subtle-danger rounded-pill fs-11 mb-1': entry.application.ot?.status === 2,
+                                    'badge badge-subtle-warning rounded-pill fs-11 mb-1': entry.application.ot?.status === 0
+                                }"
+                                style="min-width: 80px;"
+                            >
+                                {{ entry.application.ot.statusStr }}
+                            </div>
+                            
+                            <div class="small text-secondary mt-1">
+                                <div class="text-start">
+                                    <span class="fw-bold">Planhours: </span>
+                                    <span class="text-800">{{ entry.application.ot.planhrs }} hrs</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div v-else>-</div>
+                    </td>
+                    <td v-if="showColumns == 3" class="mb-0 text-700 text-center align-middle">
+                        <div class="d-flex flex-column align-items-center" v-if="entry.application.obt">
+                            <div
+                                :class="{
+                                    'badge badge-subtle-success rounded-pill fs-11 mb-1': entry.application.obt?.status === 1,
+                                    'badge badge-subtle-danger rounded-pill fs-11 mb-1': entry.application.obt?.status === 2,
+                                    'badge badge-subtle-warning rounded-pill fs-11 mb-1': entry.application.obt?.status === 0
+                                }"
+                                style="min-width: 80px;"
+                            >
+                                {{ entry.application.obt.statusStr }}
+                            </div>
+                            <div class="small text-secondary mt-1">
+                                <div class="text-start">
+                                    <span class="fw-bold">Type: </span>
+                                    <span class="text-800">{{ entry.application.obt.obt_type }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div v-else>-</div>
+                    </td>
                     <td v-if="showColumns != 4"
                         class="mb-0 text-center align-middle px-1"
                         :class="{
@@ -95,8 +200,8 @@
 </template> 
 
 <script setup>
-import { defineProps } from 'vue';
 import simplebar from 'simplebar-vue';
+import { format, parse, parseISO } from 'date-fns';
 
 const props = defineProps({
     timeSheet: {
@@ -108,4 +213,5 @@ const props = defineProps({
         default: 1
     }
 });
+
 </script>

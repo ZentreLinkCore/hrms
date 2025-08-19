@@ -21,18 +21,19 @@ use App\Models\ApproverMatrix;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use App\Domain\Services\GlobalService;
 use App\Models\AppOfficialBusinessTrip;
 use Illuminate\Support\Facades\Validator;
 use Barryvdh\Debugbar\Twig\Extension\Dump;
+use App\Domain\Queries\Leave\HandleLeavesQuery;
 use App\Domain\Queries\Holiday\HandleHolidayQuery;
 use App\Domain\Queries\Overtime\HandleOvertimeQuery;
 use App\Domain\Services\Timesheet\TimesheetLogsService;
 use App\Domain\Queries\ChangeShift\HandleChangeShiftQuery;
 use App\Domain\Queries\AttendanceAdjustment\HandleAttendanceAdjustmentQuery;
-use App\Domain\Queries\Leave\HandleLeavesQuery;
 use App\Domain\Queries\OfficialBusinessTrip\HandleOfficialBusinessTripQuery;
 
 class TKApplicationController extends Controller
@@ -570,7 +571,7 @@ class TKApplicationController extends Controller
     private function attendanceAdjustmentApp($calendar, $period) {
         $shiftIds = [];
         $adjustedCalendar = array_map(function ($aa) use (&$shiftIds) {
-            $checkApproved = HandleAttendanceAdjustmentQuery::checkApproved($aa['start'], Auth::id());
+            $checkApproved = HandleChangeShiftQuery::checkApproved($aa['start'], Auth::id());
 
             $shiftId = $checkApproved ? $checkApproved['newshiftid'] : $aa['idshift'];
             $shiftIds[] = $shiftId;
@@ -737,7 +738,7 @@ class TKApplicationController extends Controller
     }
     
     public function checkExistingLogs(Request $request){
-        $checkAAFileApprove = AppAdjustment::checkApproved($request['date'], Auth::id());
+        $checkAAFileApprove = HandleAttendanceAdjustmentQuery::checkApproved($request['date'], Auth::id());
         $checkTimelogs = TimesheetLogsService::checkTimeLogs($request['date']['startDate'], Auth::id(), $request['type']);
 
         if(isset($checkAAFileApprove) && $checkAAFileApprove ){

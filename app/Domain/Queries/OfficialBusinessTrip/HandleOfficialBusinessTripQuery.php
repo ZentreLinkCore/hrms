@@ -37,14 +37,12 @@ class HandleOfficialBusinessTripQuery extends Query
             ->whereBetween('app_obt.date', [$cutoff['period_start'], $cutoff['period_end']])
             ->leftJoin('accounts', 'app_obt.idacct', '=', 'accounts.id');
             
-        if ($paginate) {
-            $obt = $obt->paginate(3);
-        } else {
-            $obt = $obt->get();
-        }
+         $obt = $paginate ? $obt->paginate(3) : $obt->get();
             
         foreach ($obt as $item) {
             $item->approver = GlobalService::getApproverName($item->approvers);
+            $statusStr = $item->status == 1 ? 'Approved' : ($item->status == 2 ? 'Disapproved' : 'Pending');
+            $item->statusStr = $statusStr;
             unset($item->approvers);
         }
 
