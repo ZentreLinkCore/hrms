@@ -49,7 +49,7 @@
                     <td v-if="showColumns == 2" class="mb-0 text-700 text-center align-middle">{{ entry.np?.hrs ?? '-' }}</td>
                     <td v-if="showColumns == 2" class="mb-0 text-700 text-center align-middle">{{ entry.npot?.hrs ?? '-' }}</td>
                     <td v-if="showColumns == 2" class="mb-0 text-700 text-center align-middle">{{ entry.ot?.hrs ?? '-' }}</td>
-                    <td v-if="showColumns == 2" class="mb-0 text-700 text-center align-middle">{{ entry.absent === 1 ? entry.absent : '-' }}</td>
+                    <td v-if="showColumns == 2" class="mb-0 text-700 text-center align-middle">{{ entry.absent ?? '-' }}</td>
                     <td v-if="showColumns == 3" class="mb-0 text-700 text-center align-middle">                        
                         <div class="d-flex flex-column align-items-center" v-if="entry.application.leave">
                             <div
