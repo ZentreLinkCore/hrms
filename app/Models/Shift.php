@@ -49,4 +49,12 @@ class Shift extends Model
         
         return $sched;
     }
+
+    public static function getShiftName($id) {
+        $shiftname = self::where('id', $id)
+            ->select('type')
+            ->first();
+
+        return $shiftname ? $shiftname->type : null;
+    }
 }
