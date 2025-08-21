@@ -8,6 +8,7 @@ use App\Http\Controllers\hr\AwardsController;
 use App\Http\Controllers\hr\EmployeeController;
 use App\Http\Controllers\hr\LicensesController;
 use App\Http\Controllers\hr\PositionController;
+use App\Http\Controllers\hr\ActivityorEventController;
 use App\Http\Controllers\hr\ResignedController;
 use App\Http\Controllers\hr\TrainingsController;
 use App\Http\Controllers\tk\TimesheetController;
@@ -174,6 +175,12 @@ Route::middleware(['auth:sanctum'])->group(function () {
             'index', 'store', 'update', 'destroy'
         ]);
         Route::post('/uploadPosition', [PositionController::class, 'uploadPosition']); // Uploader
+        
+
+        // Activity or Event
+        Route::apiResource('activityorEvent', ActivityorEventController::class)->only([
+            'index', 'store', 'update', 'destroy'
+        ]);
     });
     
     // Timekeeping Controllers
