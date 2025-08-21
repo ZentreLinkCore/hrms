@@ -48,45 +48,10 @@ class TimesheetController extends Controller
         
         $timesheets = TimesheetService::timesheet_details($period, $employees);
 
-        if (empty($timesheets)) {
-            return response()->json(['message' => 'No timesheet data found'], 404);
-        }
-
-        // Calculate overall totals
-        $fields = ['reghrs', 'acthrs', 'excess', 'late', 'ut', 'np', 'absent'];
-        $totals = array_fill_keys($fields, 0);
-
-        foreach ($timesheets as $timesheet) {
-            foreach ($fields as $field) {
-                $value = $timesheet[$field] ?? 0;
-                if (is_array($value)) {
-                    $value = $value['hrs'] ?? 0;
-                }
-                
-                if ($totals['absent'] !== '-') {
-                    $value = floatval($value);
-                }
-                
-                $totals[$field] += floatval($value);
-                $totals[$field] = $field !== 'absent' ? number_format($totals[$field], 2) : $totals[$field]; // Ensure totals are not negative
-            }
-        }
-        
-        $overallTotal = [
-            'reghrs' => $totals['reghrs'],
-            'acthrs' => $totals['acthrs'],
-            'excess' => $totals['excess'],
-            'late'   => $totals['late'],
-            'ut'     => $totals['ut'],
-            'np'     => $totals['np'],
-            'absent' => $totals['absent'],
-        ];
-
         return response()->json([
             'period' => $period,
             'employees' => $employees ?? [],
             'timesheets' => $timesheets ?? [],
-            'overallTotal' => $overallTotal ?? [],
         ], 200);
     }
 }

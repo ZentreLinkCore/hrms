@@ -1,5 +1,5 @@
 <template>
-    <simplebar class="app-sidebar-list" style="max-height: calc(100vh); overflow: auto;">
+    <simplebar class="app-sidebar-list" style="max-height: calc(115vh); overflow: auto;">
         <div class="nav nav-tabs border-0 flex-column" role="tablist" aria-orientation="vertical">
                 <div class="hover-actions-trigger chat-contact nav-item" v-for="(item, index) in props.timeSheet.employees" :key="index">
                 <div class="d-flex">

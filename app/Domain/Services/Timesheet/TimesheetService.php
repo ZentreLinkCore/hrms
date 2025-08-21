@@ -33,8 +33,13 @@ class TimesheetService extends Service
         foreach ($dates as $date) {
             $days[] = self::buildDayRecord($date, $data);
         }
+        
+        $timesheet = array(
+            'timesheet_records' => $days,
+            'grandtotal' => self::calculateGrandTotals($days)
+        );
 
-        return $days;
+        return $timesheet;
     }
 
      /*
@@ -121,15 +126,21 @@ class TimesheetService extends Service
             $ftime ? Carbon::parse($date . ' ' . $ftime) : null,
         );
         
-        Log::debug($absent);
+        if (!empty($data['changeShift'][$date]) && $data['changeShift'][$date]['status'] === 1) {
+            if($data['changeShift'][$date]['newshift_str'] !== 'Restday') {
+                $status = 'A';
+            }
+        }
 
         // Actual computation of hrs, late, undertime, OT, NP, etc.
-        [$whrs, $acthrs, $excess, $late, $ut, $npHours, $planhrs, $ftimein, $ftimeout, $halfday] =
+        [$whrs, $acthrs, $excess, $late, $ut, $planhrs, $npHours, $npOTHrs, $ftimein, $ftimeout, $halfday] =
             self::calculateDayMetrics($date, $datein, $dateout, $timein, $timeout, $stime, $ftime, $reghrs, $data);
 
         return [
             'status'     => $status,
             'shift'      => $schedule['type'] ?? 'Restday',
+            'shiftin'    => $schedule['stime'],
+            'shiftout'   => $schedule['ftime'],
             'timein'     => !empty($timein) ? $ftimein : null,
             'timeout'    => !empty($timeout) ? $ftimeout : null,
             'datein'     => !empty($datein) ? $datein : null,
@@ -143,6 +154,7 @@ class TimesheetService extends Service
             'ot'         => $planhrs,
             'absent'     => $absent ? $absent : $halfday,
             'np'         => $npHours,
+            'npot'       => $npOTHrs,
             'daystr'     => date('l', strtotime($date)),
             'monthstr'   => date('M', strtotime($date)),
             'daynum'     => date('d', strtotime($date)),
@@ -186,7 +198,7 @@ class TimesheetService extends Service
 
     private static function calculateDayMetrics($date, $datein, $dateout, $timein, $timeout, $stime, $ftime, $reghrs, $data)
     {
-        $whrs = $acthrs = $excess = $late = $ut = $npHours = $planhrs = $ftimein = $ftimeout = $halfday = '-';
+        $whrs = $acthrs = $excess = $late = $ut = $planhrs = $npHours = $npOTHrs = $ftimein = $ftimeout = $halfday = '-';
 
         if ($stime && $ftime) {
             $stimeObj = Carbon::parse("$date $stime");
@@ -243,20 +255,38 @@ class TimesheetService extends Service
                 $npHours  = self::calculateNightPremium($stimeObj, $ftimeObj, $datetimein, $datetimeout, $npstime, $npftime);
 
                 // Overtime plan
-                if (!empty($data['overtime'][$date]) && $data['overtime'][$date]['status'] === 1) {
+                if (!empty($data['overtime'][$date]) && $data['overtime'][$date]['status'] === 1) {                    
                     $otStime = Carbon::parse("$date {$data['overtime'][$date]['stime']}");
                     $otEtime = Carbon::parse("$date {$data['overtime'][$date]['etime']}");
-                    if ($otEtime->lt($otStime)) $otEtime->addDay();
+                    if($otStime->format('H:i:s') >= '00:00:00') $otStime->addDay();
+                    if($otEtime->format('H:i:s') >= '00:00:00') $otEtime->addDay();
                     $planhrs = self::calculateHrs($otStime, $otEtime);
+                    if ($npstime->lt($otEtime)) {
+                        $stimeObj = $otStime;
+                        $ftimeObj = $otEtime;
+                        $npOTHrs = self::calculateNightPremium($stimeObj, $ftimeObj, $otStime, $otEtime, $npstime, $npftime);
+                    }
+                }
+                
+                // Format time in/out with date if crossing to next day
+                $afterNextDay = Carbon::parse($date . ' 23:59:59');
+                $ftimein = null;
+                if ($datetimein->gt($afterNextDay)) {
+                    $ftimein = Carbon::parse("{$datein} {$timein}")->format('D, M j h:i A');
+                } else {
+                    $ftimein = Carbon::parse($timein)->format('h:i A');
                 }
 
-                // Format time in/out
-                $ftimein  = Carbon::parse($timein)->format('h:i A');
-                $ftimeout = Carbon::parse($timeout)->format('h:i A');   
+                $ftimeout = null;
+                if ($datetimeout->gt($afterNextDay)) {
+                    $ftimeout = Carbon::parse("{$dateout} {$timeout}")->format('D, M j h:i A');
+                } else {
+                    $ftimeout = Carbon::parse($timeout)->format('h:i A');
+                }
             }
         }
 
-        return [$whrs, $acthrs, $excess, $late, $ut, $npHours, $planhrs, $ftimein, $ftimeout, $halfday];
+        return [$whrs, $acthrs, $excess, $late, $ut, $planhrs, $npHours, $npOTHrs, $ftimein, $ftimeout, $halfday];
     }
 
     /*
@@ -268,8 +298,6 @@ class TimesheetService extends Service
     private static function calculateNightPremium(Carbon $stime, Carbon $ftime, Carbon $timein, Carbon $timeout, Carbon $npstime, Carbon $npftime)
     {
         $nphrs = '-';
-        
-        Log::debug([$stime, $ftime, $timein, $timeout, $npstime, $npftime]);
 
         // Determine the latest start among nap, shift and actual timein
         $start = $npstime;
@@ -328,5 +356,56 @@ class TimesheetService extends Service
             return ['A', 1];
         }
         return ['W', null];
+    }
+    
+    public static function calculateGrandTotals($timesheets) {
+        if (empty($timesheets)) {
+            return response()->json(['message' => 'No timesheet data found'], 404);
+        }
+
+        // Calculate overall totals
+        $fields = ['reghrs', 'acthrs', 'excess', 'late', 'ut', 'ot', 'np', 'npot', 'absent', 'leaves'];
+        $totals = array_fill_keys($fields, 0);
+
+        foreach ($timesheets as $timesheet) {
+
+            foreach ($fields as $field) {
+                $value = $timesheet[$field] ?? 0;
+                if (is_array($value)) {
+                    $value = $value['hrs'] ?? 0;
+                }
+                
+                if ($totals['absent'] !== '-') {
+                    $value = floatval($value);
+                }
+                
+                $totals[$field] += floatval($value);
+                $totals[$field] = $field !== 'absent' ? number_format($totals[$field], 2) : $totals[$field]; // Ensure totals are not negative
+            }
+
+            if(
+                $timesheet['application']['leave'] && 
+                !empty($timesheet['application']['leave']) && 
+                $timesheet['application']['leave']['status'] == 1){
+                $value = $timesheet['application']['leave']['days'];
+                $totals['leaves'] += $value;
+            }
+            
+        }
+        
+        $grandTotals = [
+            'reghrs' => $totals['reghrs'],
+            'acthrs' => $totals['acthrs'],
+            'excess' => $totals['excess'],
+            'late'   => $totals['late'],
+            'ut'     => $totals['ut'],
+            'ot'     => $totals['ot'],
+            'np'     => $totals['np'],
+            'npot'   => $totals['npot'],
+            'absent' => $totals['absent'],
+            'leaves' => $totals['leaves'],
+        ];
+
+        return $grandTotals;
     }
 }

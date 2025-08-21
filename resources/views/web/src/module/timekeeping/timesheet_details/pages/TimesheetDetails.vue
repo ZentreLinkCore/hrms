@@ -42,7 +42,9 @@
                             placeholder="Search employee..."
                         />
                     </div>
-                    <timesheet-details-simplebar :time-sheet="timeSheet" />
+                    <div style="position: relative; height: auto; overflow: auto;">
+                        <timesheet-details-simplebar :time-sheet="timeSheet" />
+                    </div>
                 </div>
                 <div class="tab-content card-app-content">
                     <div class="tab-pane card-app-pane active" id="chat-0" role="tabpanel" aria-labelledby="chat-link-0" style="height: 100%;">
@@ -87,8 +89,11 @@
                                 <div class="progress" role="progressbar" style="height: 2px;" aria-valuenow="33" aria-valuemin="0" aria-valuemax="100">
                                     <div class="progress-bar"></div>
                                 </div>
-                                <div class="table-responsive scrollbar">
+                                <div class="table-responsive scrollbar mb-3">
                                     <timesheet-details-table :time-sheet="timeSheet" :show-columns="activeTab" />
+                                </div>
+                                <div class="table-responsive">
+                                    <timesheet-details-table-total :grandtotal="timeSheet.timesheets?.grandtotal" />
                                 </div>
                             </div>
                         </div>
@@ -107,6 +112,8 @@ import PeriodComponent from '@/src/components/custom/PeriodComponent.vue';
 import TimesheetDetailsHeader from "../components/TimesheetDetailsHeader.vue";
 import TimesheetDetailsSimplebar from "../components/TimesheetDetailsSimplebar.vue";
 import TimesheetDetailsTable from "../components/TimesheetDetailsTable.vue";
+import TimesheetDetailsTableTotal from "../components/TimesheetDetailsTableTotal.vue";
+
 const toast = useToast();
 const activeTab = ref(1);
 const setActiveTab = (tab) => {
