@@ -75,7 +75,7 @@
                         <div class="row navbar-vertical-label-wrapper">
                             <div class="col-auto navbar-vertical-label">Main</div>
                         </div>
-                        <router-link class="nav-link" active-class="active" to="/hr/dashboard" role="button">
+                        <router-link class="nav-link" active-class="active" to="dashboard" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-home"></span>
@@ -120,7 +120,7 @@
                         <div class="row navbar-vertical-label-wrapper">
                             <div class="col-auto navbar-vertical-label">Reports</div>
                         </div>
-                        <router-link class="nav-link" active-class="active" to="/hr/reports/masterlist" role="button">
+                        <router-link class="nav-link" active-class="active" to="/hr/employee-masterlist" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-list"></span>
@@ -128,7 +128,7 @@
                                 <span class="nav-link-text ps-1">Employee Masterlist</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="/hr/reports/master-file-reports" role="button">
+                        <router-link class="nav-link" active-class="active" to="/hr/masterfile-report" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-file-alt"></span>
@@ -136,7 +136,7 @@
                                 <span class="nav-link-text ps-1">Masterfile Reports</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="/hr/reports/employment-record" role="button">
+                        <router-link class="nav-link" active-class="active" to="/hr/employment-record" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-id-card"></span>
@@ -144,7 +144,7 @@
                                 <span class="nav-link-text ps-1">Employment Record</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="/hr/reports/daily-temperature" role="button">
+                        <router-link class="nav-link" active-class="active" to="/hr/daily-temperature" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fa fa-thermometer-empty"></span>
@@ -157,7 +157,7 @@
                         <div class="row navbar-vertical-label-wrapper">
                             <div class="col-auto navbar-vertical-label">Organizational Data</div>
                         </div>
-                        <router-link class="nav-link" active-class="active" to="/hr/org_data/structure" role="button">
+                        <router-link class="nav-link" active-class="active" to="/hr/structure" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-sitemap"></span>
@@ -165,7 +165,7 @@
                                 <span class="nav-link-text ps-1">Structure</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="/hr/org_data/company" role="button">
+                        <router-link class="nav-link" active-class="active" to="/hr/company-profile" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-building"></span>
@@ -173,7 +173,7 @@
                                 <span class="nav-link-text ps-1">Company Profile</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="/hr/org_data/business-units" role="button">
+                        <router-link class="nav-link" active-class="active" to="/hr/business-units" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-briefcase"></span>
@@ -181,7 +181,7 @@
                                 <span class="nav-link-text ps-1">Business Units</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="/hr/org_data/position" role="button">
+                        <router-link class="nav-link" active-class="active" to="/hr/position" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-user-tie"></span>
@@ -207,7 +207,7 @@
                         <div class="row navbar-vertical-label-wrapper">
                             <div class="col-auto navbar-vertical-label">Health & Safety</div>
                         </div>
-                        <router-link class="nav-link" active-class="active" to="/hr/health-safety/sick-leave-monitoring" role="button">
+                        <router-link class="nav-link" active-class="active" to="/hr/sick-leave-monitoring" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-notes-medical"></span>
@@ -215,7 +215,7 @@
                                 <span class="nav-link-text ps-1">Sick Leave Monitoring</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="/hr/health-safety/incident-reporting" role="button">
+                        <router-link class="nav-link" active-class="active" to="/hr/incident-report" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-exclamation-triangle"></span>
@@ -239,9 +239,22 @@
                     </li>
                     <li class="nav-item mb-3">
                         <div class="row navbar-vertical-label-wrapper">
+                            <div class="col-auto navbar-vertical-label">Maintenance</div>
+                        </div>
+                        <router-link class="nav-link" active-class="active" to="/hr/device-management" role="button">
+                            <div class="d-flex align-items-center">
+                                <span class="nav-link-icon">
+                                    <span class="fas fa-tools"></span>
+                                </span>
+                                <span class="nav-link-text ps-1">Device Management</span>
+                            </div>
+                        </router-link>
+                    </li>
+                    <li class="nav-item mb-3">
+                        <div class="row navbar-vertical-label-wrapper">
                             <div class="col-auto navbar-vertical-label">Activity</div>
                         </div>
-                        <router-link class="nav-link" active-class="active" to="/hr/activity_events" role="button">
+                        <router-link class="nav-link" active-class="active" to="/hr/company-events" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-calendar-alt"></span>

@@ -112,7 +112,7 @@
                         <div class="row navbar-vertical-label-wrapper">
                             <div class="col-auto navbar-vertical-label">Payroll Processing</div>
                         </div>
-                        <router-link class="nav-link" active-class="active" to="/payroll/pprocess/regular-cycle" role="button">
+                        <router-link class="nav-link" active-class="active" to="/payroll/regular-cycle" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-sync-alt"></span>
@@ -120,7 +120,7 @@
                                 <span class="nav-link-text ps-1">Regular Cycle</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="/payroll/pprocess/special-pay" role="button">
+                        <router-link class="nav-link" active-class="active" to="/payroll/special-pay" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-gift"></span>
@@ -128,7 +128,7 @@
                                 <span class="nav-link-text ps-1">Special Pay</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="/payroll/pprocess/thirteen-month" role="button">
+                        <router-link class="nav-link" active-class="active" to="/payroll/13th-month-pay" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-calendar-check"></span>
@@ -136,7 +136,7 @@
                                 <span class="nav-link-text ps-1">13th Month Pay</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="/payroll/pprocess/offcycle" role="button">
+                        <router-link class="nav-link" active-class="active" to="/payroll/retro-active" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-history"></span>
@@ -144,7 +144,7 @@
                                 <span class="nav-link-text ps-1">Retro Active</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="/payroll/pprocess/final-pay" role="button">
+                        <router-link class="nav-link" active-class="active" to="/payroll/final-pay" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-hand-holding-usd"></span>
@@ -152,7 +152,7 @@
                                 <span class="nav-link-text ps-1">Final Pay</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="/payroll/pprocess/year-end" role="button">
+                        <router-link class="nav-link" active-class="active" to="/payroll/year-end" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-calendar-alt"></span>
@@ -165,7 +165,7 @@
                         <div class="row navbar-vertical-label-wrapper">
                             <div class="col-auto navbar-vertical-label">Entries</div>
                         </div>
-                        <router-link class="nav-link" active-class="active" to="/payroll/pay-entries/entries" role="button">
+                        <router-link class="nav-link" active-class="active" to="/payroll/payroll-entries" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-file-signature"></span>
@@ -178,7 +178,7 @@
                         <div class="row navbar-vertical-label-wrapper">
                             <div class="col-auto navbar-vertical-label">Reports</div>
                         </div>
-                        <router-link class="nav-link" active-class="active" to="/payroll/reports/tk-reports" role="button">
+                        <router-link class="nav-link" active-class="active" to="/payroll/timekeeping-reports" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-clock"></span>
@@ -186,7 +186,7 @@
                                 <span class="nav-link-text ps-1">Timekeeping Reports</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="/payroll/reports/timesheet-adjustment" role="button">
+                        <router-link class="nav-link" active-class="active" to="/payroll/timesheet-adjustment" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-edit"></span>
@@ -194,7 +194,7 @@
                                 <span class="nav-link-text ps-1">Timesheet Adjustment</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="/payroll/reports/preports" role="button">
+                        <router-link class="nav-link" active-class="active" to="/payroll/payroll-reports" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-file-alt"></span>
@@ -202,7 +202,7 @@
                                 <span class="nav-link-text ps-1">Payroll Reports</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="/payroll/reports/prooflist" role="button">
+                        <router-link class="nav-link" active-class="active" to="/payroll/prooflist" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-list-alt"></span>
@@ -210,7 +210,7 @@
                                 <span class="nav-link-text ps-1">Prooflist</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="/payroll/reports/transaction-logs" role="button">
+                        <router-link class="nav-link" active-class="active" to="/payroll/transaction-logs" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-exchange-alt"></span>
@@ -223,7 +223,7 @@
                         <div class="row navbar-vertical-label-wrapper">
                             <div class="col-auto navbar-vertical-label">Government Routines</div>
                         </div>
-                        <router-link class="nav-link" active-class="active" to="/payroll/gov-routines/sss" role="button">
+                        <router-link class="nav-link" active-class="active" to="/payroll/sss" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-shield-alt"></span>
@@ -231,7 +231,7 @@
                                 <span class="nav-link-text ps-1">SSS</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="/payroll/gov-routines/philhealth" role="button">
+                        <router-link class="nav-link" active-class="active" to="/payroll/phil-health" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-heartbeat"></span>
@@ -239,7 +239,7 @@
                                 <span class="nav-link-text ps-1">Philhealth</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="/payroll/gov-routines/pagibig" role="button">
+                        <router-link class="nav-link" active-class="active" to="/payroll/pag-ibig" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-home"></span>
@@ -247,7 +247,7 @@
                                 <span class="nav-link-text ps-1">Pagibig</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="/payroll/gov-routines/bir" role="button">
+                        <router-link class="nav-link" active-class="active" to="/payroll/bir" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-receipt"></span>
@@ -260,7 +260,7 @@
                         <div class="row navbar-vertical-label-wrapper">
                             <div class="col-auto navbar-vertical-label">Maintenance</div>
                         </div>
-                        <router-link class="nav-link" active-class="active" to="/payroll/maintenance/payroll-periods" role="button">
+                        <router-link class="nav-link" active-class="active" to="/payroll/payroll-periods" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-calendar-alt"></span>
@@ -268,7 +268,7 @@
                                 <span class="nav-link-text ps-1">Payroll Periods</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="/payroll/maintenance/pay-group" role="button">
+                        <router-link class="nav-link" active-class="active" to="/payroll/payroll-groups" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-users"></span>
@@ -276,7 +276,7 @@
                                 <span class="nav-link-text ps-1">Payroll Groups</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="/payroll/maintenance/bank-setup" role="button">
+                        <router-link class="nav-link" active-class="active" to="/payroll/bank-list" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-university"></span>
@@ -284,7 +284,7 @@
                                 <span class="nav-link-text ps-1">Bank List</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="/payroll/maintenance/overtime-rates" role="button">
+                        <router-link class="nav-link" active-class="active" to="/payroll/overtime-rates" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-business-time"></span>
@@ -297,7 +297,7 @@
                         <div class="row navbar-vertical-label-wrapper">
                             <div class="col-auto navbar-vertical-label">Account Classification</div>
                         </div>
-                        <router-link class="nav-link" active-class="active" to="/payroll/acc-classification/loan-type" role="button">
+                        <router-link class="nav-link" active-class="active" to="/payroll/loan-types" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-hand-holding"></span>
@@ -305,7 +305,7 @@
                                 <span class="nav-link-text ps-1">Loan Types</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="/payroll/acc-classification/transaction-class" role="button">
+                        <router-link class="nav-link" active-class="active" to="/payroll/transaction-class" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-exchange-alt"></span>
@@ -313,7 +313,7 @@
                                 <span class="nav-link-text ps-1">Transaction Class</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="/payroll/acc-classification/transaction-type" role="button">
+                        <router-link class="nav-link" active-class="active" to="/payroll/transaction-types" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-tags"></span>
@@ -321,12 +321,12 @@
                                 <span class="nav-link-text ps-1">Transaction Types</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="/payroll/acc-classification/chart-of-account" role="button">
+                        <router-link class="nav-link" active-class="active" to="/payroll/chart-of-account" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-chart-pie"></span>
                                 </span>
-                                <span class="nav-link-text ps-1">Accounting & ERP</span>
+                                <span class="nav-link-text ps-1">Chart of Account</span>
                             </div>
                         </router-link>
                     </li>
