@@ -84,44 +84,6 @@
                             </div>
                         </router-link>
                     </li>
-                    <li class="nav-item mb-3">
-                        <div class="row navbar-vertical-label-wrapper">
-                            <div class="col-auto navbar-vertical-label">Employee Access</div>
-                        </div>
-                        <a class="nav-link dropdown-indicator" href="#email" role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="email">
-                            <div class="d-flex align-items-center"><span class="nav-link-icon"><span class="fas fa-envelope-open"></span></span><span class="nav-link-text ps-1">Timekeeping Records</span></div>
-                        </a>
-                        <ul class="nav collapse" id="email">
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/employee/module/tk-record/calendar">
-                                    <div class="d-flex align-items-center">
-                                        <span class="nav-link-text ps-1">Calendar</span>
-                                    </div>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/employee/module/tk-record/timesheet-details">
-                                    <div class="d-flex align-items-center">
-                                        <span class="nav-link-text ps-1">Timesheet Details</span>
-                                    </div>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/employee/module/tk-record/tk-applications">
-                                    <div class="d-flex align-items-center">
-                                        <span class="nav-link-text ps-1">Timekeeping Applications</span>
-                                    </div>
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/employee/module/tk-record/leave-applications">
-                                    <div class="d-flex align-items-center">
-                                        <span class="nav-link-text ps-1">Leave Applications</span>
-                                    </div>
-                                </router-link>
-                            </li>
-                        </ul>
-                    </li>
                 </ul>
             </div>
         </div>

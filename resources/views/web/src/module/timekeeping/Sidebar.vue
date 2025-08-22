@@ -75,7 +75,7 @@
                         <div class="row navbar-vertical-label-wrapper">
                             <div class="col-auto navbar-vertical-label">Main</div>
                         </div>
-                        <router-link class="nav-link" active-class="active" to="dashboard" role="button">
+                        <router-link class="nav-link" active-class="active" to="/timekeeping/dashboard" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-home"></span>
@@ -112,7 +112,7 @@
                         <div class="row navbar-vertical-label-wrapper">
                             <div class="col-auto navbar-vertical-label">Timekeeping Processing</div>
                         </div>
-                        <router-link class="nav-link" active-class="active" to="timesheet-processing" role="button">
+                        <router-link class="nav-link" active-class="active" to="/timekeeping/timesheet-processing" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-clock"></span>
@@ -120,7 +120,7 @@
                                 <span class="nav-link-text ps-1">Timesheet Processing</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="adjustment-processing" role="button">
+                        <router-link class="nav-link" active-class="active" to="/timekeeping/adjustment-processing" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-edit"></span>
@@ -128,7 +128,7 @@
                                 <span class="nav-link-text ps-1">Adjustment Processing</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="final-pay-processing" role="button">
+                        <router-link class="nav-link" active-class="active" to="/timekeeping/final-pay-processing" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-money-check-alt"></span>
@@ -136,7 +136,7 @@
                                 <span class="nav-link-text ps-1">Final Pay Processing</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="timesheet-closing" role="button">
+                        <router-link class="nav-link" active-class="active" to="/timekeeping/timesheet-closing" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-folder"></span>
@@ -144,7 +144,7 @@
                                 <span class="nav-link-text ps-1">Timesheet Closing</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="timesheet-link" role="button">
+                        <router-link class="nav-link" active-class="active" to="/timekeeping/timesheet-link" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-link"></span>
@@ -152,7 +152,7 @@
                                 <span class="nav-link-text ps-1">Timesheet Link</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="leave-conversion" role="button">
+                        <router-link class="nav-link" active-class="active" to="/timekeeping/leave-conversion" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-calendar-alt"></span>
@@ -165,7 +165,7 @@
                         <div class="row navbar-vertical-label-wrapper">
                             <div class="col-auto navbar-vertical-label">Application</div>
                         </div>
-                        <router-link class="nav-link" active-class="active" to="applications" role="button">
+                        <router-link class="nav-link" active-class="active" to="/timekeeping/applications" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-clipboard"></span>
@@ -178,7 +178,7 @@
                         <div class="row navbar-vertical-label-wrapper">
                             <div class="col-auto navbar-vertical-label">Manage</div>
                         </div>
-                        <router-link class="nav-link" active-class="active" to="timesheet-details" role="button">
+                        <router-link class="nav-link" active-class="active" to="/timekeeping/timesheet-details" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-list-alt"></span>
@@ -191,7 +191,7 @@
                         <div class="row navbar-vertical-label-wrapper">
                             <div class="col-auto navbar-vertical-label">Reports</div>
                         </div>
-                        <router-link class="nav-link" active-class="active" to="timesheet-reports" role="button">
+                        <router-link class="nav-link" active-class="active" to="/timekeeping/timesheet-reports" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-file-alt"></span>
@@ -199,7 +199,7 @@
                                 <span class="nav-link-text ps-1">Timesheet Reports</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="timesheet-adjustment" role="button">
+                        <router-link class="nav-link" active-class="active" to="/timekeeping/timesheet-adjustment" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-edit"></span>
@@ -207,7 +207,7 @@
                                 <span class="nav-link-text ps-1">Timesheet Adjustment</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="leave-records" role="button">
+                        <router-link class="nav-link" active-class="active" to="/timekeeping/leave-records" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-calendar-alt"></span>
@@ -215,7 +215,7 @@
                                 <span class="nav-link-text ps-1">Leave Records</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="daily-monitoring" role="button">
+                        <router-link class="nav-link" active-class="active" to="/timekeeping/daily-monitoring" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-chart-line"></span>
@@ -223,7 +223,7 @@
                                 <span class="nav-link-text ps-1">Daily Monitoring</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="resolution-center" role="button">
+                        <router-link class="nav-link" active-class="active" to="/timekeeping/resolution-center" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-tools"></span>
@@ -231,7 +231,7 @@
                                 <span class="nav-link-text ps-1">Resolution Center</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="transaction-logs" role="button">
+                        <router-link class="nav-link" active-class="active" to="/timekeeping/transaction-logs" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-exchange-alt"></span>
@@ -244,7 +244,7 @@
                         <div class="row navbar-vertical-label-wrapper">
                             <div class="col-auto navbar-vertical-label">Timekeeping Setup</div>
                         </div>
-                        <router-link class="nav-link" active-class="active" to="calendar-schedule" role="button">
+                        <router-link class="nav-link" active-class="active" to="/timekeeping/calendar-schedule" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-calendar"></span>
@@ -252,7 +252,7 @@
                                 <span class="nav-link-text ps-1">Calendar Schedule</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="holidays" role="button">
+                        <router-link class="nav-link" active-class="active" to="/timekeeping/holidays" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-holly-berry"></span>
@@ -260,7 +260,7 @@
                                 <span class="nav-link-text ps-1">Holidays</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="shift-schedule" role="button">
+                        <router-link class="nav-link" active-class="active" to="/timekeeping/shift-schedule" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-clock"></span>
@@ -268,7 +268,7 @@
                                 <span class="nav-link-text ps-1">Shift Schedule</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="leave-master" role="button">
+                        <router-link class="nav-link" active-class="active" to="/timekeeping/leave-master" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-user-clock"></span>
@@ -276,7 +276,7 @@
                                 <span class="nav-link-text ps-1">Leave Master</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="night-differential" role="button">
+                        <router-link class="nav-link" active-class="active" to="/timekeeping/night-differential" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-moon"></span>
@@ -284,7 +284,7 @@
                                 <span class="nav-link-text ps-1">Night Differential</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="time-recorder" role="button">
+                        <router-link class="nav-link" active-class="active" to="/timekeeping/time-recorder" role="button">
                             <div class="d-flex align-items-center">
                                 <span class="nav-link-icon">
                                     <span class="fas fa-stopwatch"></span>

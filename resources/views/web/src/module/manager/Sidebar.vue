@@ -125,14 +125,14 @@
                         </a>
                         <ul class="nav collapse" :class="{ 'show': $route.path.startsWith('/manager/myteam') }" id="myTeam">
                             <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/manager/myteam/myteam-attendance">
+                                <router-link class="nav-link" active-class="active" to="/manager/myteam/attendance">
                                     <div class="d-flex align-items-center">
                                         <span class="nav-link-text ps-1">My Team Attendance</span>
                                     </div>
                                 </router-link>
                             </li>
                             <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/manager/myteam/myteam-timesheet">
+                                <router-link class="nav-link" active-class="active" to="/manager/myteam/timesheet">
                                     <div class="d-flex align-items-center">
                                         <span class="nav-link-text ps-1">My Team Timesheet</span>
                                     </div>
@@ -151,21 +151,21 @@
                         </a>
                         <ul class="nav collapse" :class="{ 'show': $route.path.startsWith('/manager/staff-schedule') }" id="staffMenu">
                             <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/manager/staff-schedule/duty-roster">
+                                <router-link class="nav-link" active-class="active" to="/manager/staff-scheduler/duty-roster">
                                     <div class="d-flex align-items-center">
                                         <span class="nav-link-text ps-1">Duty Roster</span>
                                     </div>
                                 </router-link>
                             </li>
                             <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/manager/staff-schedule/duty-roster-scheduler">
+                                <router-link class="nav-link" active-class="active" to="/manager/staff-scheduler/duty-roster-schedule">
                                     <div class="d-flex align-items-center">
                                         <span class="nav-link-text ps-1">Duty Roster Scheduler</span>
                                     </div>
                                 </router-link>
                             </li>
                             <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/manager/staff-schedule/scheduler-uploader">
+                                <router-link class="nav-link" active-class="active" to="/manager/staff-scheduler/scheduler-uploader">
                                     <div class="d-flex align-items-center">
                                         <span class="nav-link-text ps-1">Scheduler Uploader</span>
                                     </div>
@@ -184,7 +184,7 @@
                                 </router-link>
                             </li>
                             <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/manager/management-reports/ut-report">
+                                <router-link class="nav-link" active-class="active" to="/manager/management-reports/undertime-report">
                                     <div class="d-flex align-items-center">
                                         <span class="nav-link-text ps-1">Undertime Report</span>
                                     </div>
@@ -198,7 +198,7 @@
                                 </router-link>
                             </li>
                             <li class="nav-item">
-                                <router-link class="nav-link" active-class="active" to="/manager/management-reports/reso-center">
+                                <router-link class="nav-link" active-class="active" to="/manager/management-reports/resolution-report">
                                     <div class="d-flex align-items-center">
                                         <span class="nav-link-text ps-1">Resolution Center</span>
                                     </div>
