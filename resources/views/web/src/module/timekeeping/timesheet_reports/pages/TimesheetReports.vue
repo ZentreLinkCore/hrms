@@ -45,12 +45,12 @@
     const isLoading = ref(false);
 
     const tsreport = [
-        { name: "Timesheet Details", icon: "mdi mdi-file-document-check-outline", path: "reports/timesheet-details" },
-        { name: "Timesheet Summary", icon: "mdi mdi-file-sign", path: "reports/timesheet-summary" },
-        { name: "Absences", icon: "mdi mdi-account-minus-outline", path: "reports/absences" },
-        { name: "Tardiness", icon: "mdi mdi-account-alert-outline", path: "reports/tardiness" },
-        { name: "Undertime", icon: "mdi mdi-account-clock-outline", path: "reports/undertime" },
-        { name: "Overtime", icon: "mdi mdi-file-clock-outline", path: "reports/overtime" },
-        { name: "Night Premium", icon: "mdi mdi-sun-clock-outline", path: "reports/night-premium" }
+        { name: "Timesheet Details", icon: "mdi mdi-file-document-check-outline", path: "/timekeeping/timesheet-reports/timesheet-details" },
+        { name: "Timesheet Summary", icon: "mdi mdi-file-sign", path: "/timekeeping/timesheet-reports/timesheet-summary" },
+        { name: "Absences", icon: "mdi mdi-account-minus-outline", path: "/timekeeping/timesheet-reports/absences" },
+        { name: "Tardiness", icon: "mdi mdi-account-alert-outline", path: "/timekeeping/timesheet-reports/tardiness" },
+        { name: "Undertime", icon: "mdi mdi-account-clock-outline", path: "/timekeeping/timesheet-reports/undertime" },
+        { name: "Overtime", icon: "mdi mdi-file-clock-outline", path: "/timekeeping/timesheet-reports/overtime" },
+        { name: "Night Premium", icon: "mdi mdi-sun-clock-outline", path: "/timekeeping/timesheet-reports/night-premium" }
     ];
 </script>
