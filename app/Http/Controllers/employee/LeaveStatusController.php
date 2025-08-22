@@ -2,124 +2,83 @@
 
 namespace App\Http\Controllers\employee;
 
+use App\Http\Controllers\Controller;
+use App\Models\Company;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Auth;
-use App\Domain\Services\GlobalService;
+use Carbon\Carbon;
 
 class LeaveStatusController extends Controller
 {
     public function index(Request $request) {
-        $lvapplication = $request->input('lvapps');
-        $status = $request->input('status');
-        $lvtype = $request->input('lvtype');
-        $datefilefrom = $request->input('datefilefrom');
-        $datefileto = $request->input('datefileto');
-        $userId = Auth::id();
-        $entries = $request->input('entries', 10);
-
-        $selectedColumns = ['idacct', 'date', 'idleave', 'stime', 'etime', 'days', 'remarks', 'idtimeleavetype', 'approver1',
-                            'approver1_at', 'approver1_stat', 'approver2', 'approver2_at', 'approver2_stat', 'approver3',
-                            'approver3_at', 'approver3_stat', 'approver4', 'approver4_at', 'approver4_stat', 'approver5',
-                            'approver5_at', 'approver5_stat', 'date_approve', 'status'];
-        $query = DB::table('app_leave')
-                ->select($selectedColumns)
-                ->whereNull('cancelby')
-                ->where('idacct', '=', $userId)
-                ->orderBy('date','desc');
-        if (isset($status)) {
-            $query->where('status', $status);
-        }
-        if (isset($lvapplication)) {
-            $query->where('idleave', $lvapplication);
-        }
-        if (isset($lvtype)) {
-            $query->where('idtimeleavetype', $lvtype);
-        }
-        if (isset($datefilefrom) && isset($datefileto)) {
-            $query->whereBetween('date', [$datefilefrom, $datefileto]);
-        }
-        if (isset($datefilefrom) && isset($datefileto)) {
-            $query->whereBetween('date', [$datefilefrom, $datefileto]);
-        }
+        $sort = $request->input('sort') ?? 'asc';
+        $search = $request->input('search');
+        $entries = $request->input('entries') ?? 10;
         
-        $leave = $query->paginate($entries);
+        $userId = Auth::id();
 
-        $empname = GlobalService::getFilterEmpname();
-        $filter['lvapps'] = GlobalService::getLeavesType();
+        $query = DB::table('app_leave')
+                ->leftJoin('leaves', 'app_leave.idleave', '=', 'leaves.id')
+                ->where('app_leave.idacct', '=', $userId)
+                ->select('app_leave.docnumber', 'app_leave.date', 'app_leave.remarks', 'app_leave.file', 'app_leave.approvers', 'app_leave.status', 'app_leave.date_approve', 'app_leave.created_at', 'app_leave.cancelby', 'app_leave.cancel_reason', 'app_leave.cancel_at',
+                        'app_leave.idshift', 'app_leave.hrs', 'app_leave.days', 'app_leave.idtimeleavetype', 'app_leave.idleave', 'app_leave.stime', 'app_leave.etime',
+                        'leaves.type as lvname',
+                        DB::raw("IF(app_leave.idtimeleavetype = 1, 'Whole Day', IF(app_leave.idtimeleavetype = 2, '1st Half', '2nd Half')) as dy_type"),
+                        DB::raw("CONCAT(DATE_FORMAT(app_leave.stime, '%h:%i %p'), ' - ', DATE_FORMAT(app_leave.etime, '%h:%i %p')) as obt_logs"),
+                        DB::raw("DATE_FORMAT(app_leave.date, '%M %e, %Y') as date_formatted"),
+                        DB::raw("DATE_FORMAT(app_leave.date_approve, '%M %e, %Y') as date_approve_formatted"),
+                        DB::raw("IF(app_leave.status = 1, 'Approved', IF(app_leave.status = 0, 'Pending', IF(app_leave.status = 2, 'Disapproved', 'Canceled'))) as status_name"))
+                ->orderBy('app_leave.date', $sort);
 
-        foreach ($leave as $leaves) {
-            for ($i = 1; $i <= 5; $i++) {
-                $approverKey = "approver{$i}";
-                $approverNameKey = "approver{$i}_name";
-                
-                if (isset($leaves->$approverKey)) {
-                    $values = array_column($empname, 'id');
-                    $index = array_search($leaves->$approverKey, $values);
-                    if ($index !== false) {
-                        $leaves->$approverNameKey = $empname[$index]['text'];
-                    }
-                }
-            }
-
-            if (isset($leaves->stime)) {
-                $stime = \Carbon\Carbon::createFromFormat('H:i:s', $leaves->stime)->format('g:i A');
-                $leaves->stime = $stime;
-            }
-            if (isset($leaves->etime)) {
-                $etime = \Carbon\Carbon::createFromFormat('H:i:s', $leaves->etime)->format('g:i A');
-                $leaves->etime = $etime;
-            }
-
-            if (isset($leaves->idleave)) {
-                $values = array_column($filter['lvapps'], 'id');
-                $index = array_search($leaves->idleave, $values);
-                $leaves->leavename = $filter['lvapps'][$index]['text'];
-            }
-
-            if ($leaves->idtimeleavetype == 1) {
-                $leaves->lv_type = 'Whole Day';
-            }elseif($leaves->idtimeleavetype == 2) {
-                $leaves->lv_type = '1st Half';
-            }else{
-                $leaves->lv_type = '2nd Half';
-            }
-
-            if ($leaves->status == 1) {
-                $leaves->statname = 'Approved';
-            } elseif ($leaves->status == 2) {
-                $leaves->statname = 'Disapproved';
-            } else {
-                $leaves->statname = $this->getPendingApproverStatus($leaves);
-            }
+        if($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where(DB::raw("DATE_FORMAT(app_leave.date, '%M %e, %Y')"), 'like', "%{$search}%")
+                ->orWhere('leaves.type', 'like', "%{$search}%")
+                ->orWhere(DB::raw("IF(app_leave.idtimeleavetype = 1, 'Whole Day', IF(app_leave.idtimeleavetype = 2, '1st Half', '2nd Half'))"), 'like', "%{$search}%")
+                ->orWhere('app_leave.remarks', 'like', "%{$search}%")
+                ->orWhere(DB::raw("IF(app_leave.status = 1, 'Approved', IF(app_leave.status = 0, 'Pending', IF(app_leave.status = 2, 'Disapproved', 'Canceled')))"), 'like', "%{$search}%");
+            });
         }
 
-        $empnameMap = [];
-        foreach ($empname as $emp) {
-            $empnameMap[$emp['value']] = $emp['label'];
+        $lvstat = $query->paginate($entries);
+
+        foreach($lvstat as $lvappstat) {
+            $lvappstat->lvstart = Carbon::parse($lvappstat->stime)->format('h:i A');
+            $lvappstat->lvend   = Carbon::parse($lvappstat->etime)->format('h:i A');
+
+            $lvappstat->canceledbyname = $lvappstat->cancelby
+                ? DB::table('vw_accounts_details')->where('id', $lvappstat->cancelby)->first()?->fullname ?? 'Unknown'
+                : null;
+
+            $lvappstat->approvers = collect(json_decode($lvappstat->approvers ?? '[]'))->map(function ($approver) {
+                $account = DB::table('vw_accounts_details')->find($approver->approver);
+
+                return [
+                    'id'            => $approver->id,
+                    'order'         => $approver->order,
+                    'status'        => match ($approver->status) {
+                        0 => 'Pending',
+                        1 => 'Approved',
+                        2 => 'Disapproved',
+                        3 => 'Canceled'
+                    },
+                    'approver_id'   => $approver->approver,
+                    'approver_name' => $account->fullname ?? 'Unknown',
+                    'date_approve'  => !empty($approver->date_approve)
+                                        ? Carbon::parse($approver->date_approve)->format('Y-m-d')
+                                        : null,
+                ];
+            });
         }
-        $currentUser = isset($empnameMap[$userId]) ? $empnameMap[$userId] : null;
+
+        $company = Company::getCompanyInfoPrint()->first();
+        $accountname = DB::table('vw_accounts_details')->find($userId);
 
         return response()->json([
-            'list' => $leave->total(),
-            'leave' => $leave,
-            'filter' => $filter,
-            'column' => count($selectedColumns),
-            'empname' => $currentUser
+            'lvstat' => $lvstat,
+            'company' => $company,
+            'accountname' => $accountname?->fullname ?? 'Unknown',
         ]);
-    }
-
-    private function getPendingApproverStatus($leaves){
-        for ($i = 1; $i <= 5; $i++) {
-            $approverKey = "approver{$i}";
-            $approverStatKey = "approver{$i}_stat";
-            
-            if (isset($leaves->$approverKey) && isset($leaves->$approverStatKey) && $leaves->$approverStatKey == 3) {
-                return "Pending Approver {$i}";
-            }
-        }
-
-        return 'Pending Approver 5';
     }
 }

@@ -8,6 +8,7 @@ use App\Http\Controllers\hr\AwardsController;
 use App\Http\Controllers\hr\EmployeeController;
 use App\Http\Controllers\hr\LicensesController;
 use App\Http\Controllers\hr\PositionController;
+use App\Http\Controllers\hr\ActivityorEventController;
 use App\Http\Controllers\hr\ResignedController;
 use App\Http\Controllers\hr\TrainingsController;
 use App\Http\Controllers\tk\TimesheetController;
@@ -28,6 +29,7 @@ use App\Http\Controllers\payroll\PayPeriodController;
 use App\Http\Controllers\hr\DailyTemperatureController;
 use App\Http\Controllers\hr\MasterFileReportController;
 use App\Http\Controllers\employee\LeaveStatusController;
+use App\Http\Controllers\employee\ProfileController;
 use App\Http\Controllers\payroll\OvertimeRateController;
 use App\Http\Controllers\employee\OBTripStatusController;
 use App\Http\Controllers\hr\DisciplinaryActionController;
@@ -55,6 +57,12 @@ Route::middleware(['auth:sanctum'])->group(function () {
     //Employee Controllers
     Route::prefix('employee')->group(function(){
         Route::get('/shift_schedule', [TKApplicationController::class, 'index']);
+
+        Route::get('/logSheet', [LogsheetStatusController::class, 'index']);
+        Route::get('/changeshift', [ChangeShiftStatusController::class, 'index']);
+        Route::get('/overtime', [OvertimeStatusController::class, 'index']);
+        Route::get('/obtrip', [OBTripStatusController::class, 'index']);
+        Route::get('/leaves', [LeaveStatusController::class, 'index']);
         
         Route::get('/logsheet', [LogsheetStatusController::class, 'index']);
         Route::get('/changeshift', [ChangeShiftStatusController::class, 'index']);
@@ -75,6 +83,12 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/cancel_application', [TKApplicationController::class, 'cancel_application']);
 
         Route::post('/getLeavesCredit', [TKApplicationController::class, 'leavesCredit']);
+
+        Route::post('/empOtherDetails', [ProfileController::class, 'fetchTableData']);
+        Route::apiResource('profileDetails', ProfileController::class)->only([
+            'index', 'store'
+        ]);
+        Route::post('/uploadProfileImage', [ProfileController::class, 'updateProfileImage']);
     });
     
     //Manager Controllers
@@ -172,6 +186,12 @@ Route::middleware(['auth:sanctum'])->group(function () {
             'index', 'store', 'update', 'destroy'
         ]);
         Route::post('/uploadPosition', [PositionController::class, 'uploadPosition']); // Uploader
+        
+
+        // Activity or Event
+        Route::apiResource('activityorEvent', ActivityorEventController::class)->only([
+            'index', 'store', 'update', 'destroy'
+        ]);
     });
     
     // Timekeeping Controllers

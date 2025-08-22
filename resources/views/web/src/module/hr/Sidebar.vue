@@ -189,14 +189,6 @@
                                 <span class="nav-link-text ps-1">Position</span>
                             </div>
                         </router-link>
-                        <router-link class="nav-link" active-class="active" to="/hr/org_data/company-activities" role="button">
-                            <div class="d-flex align-items-center">
-                                <span class="nav-link-icon">
-                                    <span class="fas fa-calendar-alt"></span>
-                                </span>
-                                <span class="nav-link-text ps-1">Company Activities/Events</span>
-                            </div>
-                        </router-link>
                     </li>
                     <li class="nav-item mb-3">
                         <div class="row navbar-vertical-label-wrapper">
@@ -242,6 +234,19 @@
                                     <span class="fas fa-cogs"></span>
                                 </span>
                                 <span class="nav-link-text ps-1">Preference</span>
+                            </div>
+                        </router-link>
+                    </li>
+                    <li class="nav-item mb-3">
+                        <div class="row navbar-vertical-label-wrapper">
+                            <div class="col-auto navbar-vertical-label">Activity</div>
+                        </div>
+                        <router-link class="nav-link" active-class="active" to="/hr/activity_events" role="button">
+                            <div class="d-flex align-items-center">
+                                <span class="nav-link-icon">
+                                    <span class="fas fa-calendar-alt"></span>
+                                </span>
+                                <span class="nav-link-text ps-1">Company Activities/Events</span>
                             </div>
                         </router-link>
                     </li>
