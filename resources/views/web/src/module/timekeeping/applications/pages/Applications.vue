@@ -45,12 +45,12 @@
     const isLoading = ref(false);
 
     const tkapplication = [
-        { name: "Change Shift", icon: "mdi mdi-account-edit-outline", path: "applications/change-shift" },
-        { name: "Log Sheet", icon: "mdi mdi-clipboard-edit-outline", path: "applications/logsheet" },
-        { name: "Overtime", icon: "mdi mdi-clock-edit-outline", path: "applications/overtime" },
-        { name: "Official Business Trip", icon: "mdi mdi-airplane-clock", path: "applications/obtrip" },
-        { name: "Leaves", icon: "mdi mdi-car", path: "applications/leaves" },
-        { name: "Cancelled Applications", icon: "mdi mdi-timer-cancel-outline", path: "applications/app-cancel" },
-        { name: "Duty Roster", icon: "mdi mdi-table-clock", path: "applications/duty-roster" }
+        { name: "Change Shift", icon: "mdi mdi-account-edit-outline", path: "/timekeeping/applications/change-shift" },
+        { name: "Log Sheet", icon: "mdi mdi-clipboard-edit-outline", path: "/timekeeping/applications/logsheet" },
+        { name: "Overtime", icon: "mdi mdi-clock-edit-outline", path: "/timekeeping/applications/overtime" },
+        { name: "Official Business Trip", icon: "mdi mdi-airplane-clock", path: "/timekeeping/applications/official-business-trip" },
+        { name: "Leaves", icon: "mdi mdi-car", path: "/timekeeping/applications/leaves" },
+        { name: "Cancelled Applications", icon: "mdi mdi-timer-cancel-outline", path: "/timekeeping/applications/cancelled-applications" },
+        { name: "Duty Roster", icon: "mdi mdi-table-clock", path: "/timekeeping/applications/duty-roster" }
     ];
 </script>
