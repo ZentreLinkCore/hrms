@@ -16,9 +16,10 @@ use App\Domain\Queries\OfficialBusinessTrip\HandleOfficialBusinessTripQuery;
 
 class TimesheetService extends Service
 {
-    public static function timesheet_details($period, $employees)
+    public static function timesheet_details($period, int $idacct)
     {
-        if (empty($employees) || !isset($employees[0]->id)) {
+
+        if (!isset($idacct) && $idacct) {
             return [];
         }
 
@@ -27,7 +28,7 @@ class TimesheetService extends Service
         $dates = self::getPeriodDates($start, $end);
 
         // Fetch all external data
-        $data = self::fetchAllData($employees[0]->id, $period, $start, $end, $dates);
+        $data = self::fetchAllData($idacct, $period, $start, $end, $dates);
 
         $days = [];
         foreach ($dates as $date) {

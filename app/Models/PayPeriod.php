@@ -33,16 +33,16 @@ class PayPeriod extends Model
         
         $payperiod = self::where('status', 0)->first();
         
-        if(isset($req['id']) && $req['id'] && empty($req['prev']) && empty($req['next'])) {
-            $payperiod = self::where('id', $req['id'])->first();
+        if(isset($req['idperiod']) && $req['idperiod'] && empty($req['prev']) && empty($req['next'])) {
+            $payperiod = self::where('id', $req['idperiod'])->first();
         }
         
         if (isset($req['prev'])) {
-            $payperiod = self::where('id', '<', $req['id'])
+            $payperiod = self::where('id', '<', $req['idperiod'])
                 ->orderBy('id', 'desc')
                 ->first();            
         } elseif (isset($req['next'])) {
-            $payperiod = self::where('id', '>', $req['id'])
+            $payperiod = self::where('id', '>', $req['idperiod'])
                 ->orderBy('id', 'asc')
                 ->first();
         }

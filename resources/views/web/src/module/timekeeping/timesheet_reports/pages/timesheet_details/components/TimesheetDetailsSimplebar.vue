@@ -1,9 +1,9 @@
 <template>
-    <simplebar class="app-sidebar-list" style="max-height: calc(115vh); overflow: auto;">
+    <simplebar class="app-sidebar-list" style="height: 550px; overflow: auto;">
         <div class="nav nav-tabs border-0 flex-column" role="tablist" aria-orientation="vertical">
-                <div class="hover-actions-trigger chat-contact nav-item" v-for="(item, index) in props.timeSheet.employees" :key="index">
+            <div class="hover-actions-trigger chat-contact nav-item" v-for="(item, index) in props.timesheet.value.employees" :key="index" @click.prevent="emits('selectEmployee', item)">
                 <div class="d-flex">
-                    <a class="nav-link nav-link-tk d-flex align-items-center text-1000 py-2x2" type="button">
+                    <a class="nav-link nav-link-tk d-flex align-items-center text-1000 py-2x2" href="#" type="button">
                         <!-- <i class="fas fa-sync-alt me-2"></i> -->
                         <div class="avatar avatar-xl status-online">
                             <img class="rounded-circle" :src="`${ item.profile && item.profile !== undefined ? '/assets/images/profile/'+item.profile : '/assets/images/profile/default.webp' }`" alt="" />
@@ -25,8 +25,10 @@
 <script setup>
 import simplebar from 'simplebar-vue';
 
+const emits = defineEmits([ 'selectEmployee' ]);
+
 const props = defineProps({
-    timeSheet: {
+    timesheet: {
         type: Object,
         required: true
     }

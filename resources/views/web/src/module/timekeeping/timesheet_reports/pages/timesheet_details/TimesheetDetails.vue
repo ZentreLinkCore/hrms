@@ -1,28 +1,54 @@
 <style>
-    .calendar {
-        width: 2.5rem !important;
-    }
-    .calendar .calendar-month {
-        font-size: 0.60rem !important;
-    }
-    .calendar .calendar-day {
-        font-size: 0.70rem !important;
-    }
+.inbox_people {
+    float: left;
+    overflow: hidden;
+    width: 15%;
+    border-right: 1px solid var(--falcon-border-color);
+}
+
+.headind_srch {
+    overflow: hidden;
+    border-bottom: 1px solid var(--falcon-border-color);
+}
+
+.chat-contact:hover:after, .chat-contact:focus:after {
+    background-color: rgba(121, 135, 161, 0.2) !important;
+}
+.chat-contact:after {
+    width: 100% !important;
+}
+
+.time_details_content {
+    float: left;
+    padding: 15px;
+    width: 85%;
+}
+
+.no-data {
+    height: 36rem;
+}
+
+.calendar {
+    width: 2.5rem !important;
+}
+.calendar .calendar-month {
+    font-size: 0.60rem !important;
+}
+.calendar .calendar-day {
+    font-size: 0.70rem !important;
+}
 </style>
 
 <template>
     <div class="page-content">
-        <Toast />
-        
         <timesheet-details-header />
-    
-        <div class="card card-chat overflow-hidden fs-10">
+        <div class="card shadow-none">
             <div class="card-header bg-body-tertiary">
                 <div class="d-flex align-items-center justify-content-between">
                     <div class="d-flex align-items-center justify-content-between justify-content-lg-end">
                         <period-component
-                            :data="{ period: timeSheet.period, selectedCutoffPeriod: selectedCutoffPeriod }"
-                            @periodChanged="getTimesheetDetails" />
+                            :data="{ period: timesheetStore.timesheet.value.period, selectedCutoffPeriod: timesheetStore.selectedCutoffPeriod.value }"
+                            @periodChanged="onPeriodChanged" />
                     </div>
                     <div class="d-flex align-items-center">
                         <span class="me-2">Status <span class="badge rounded-pill badge-subtle-success">Active</span></span>
@@ -30,73 +56,50 @@
                     </div>
                 </div>
             </div>
-
-            <!-- Table Body -->
-            <div class="card-body d-flex p-0 h-100">
-                <div class="app-sidebar">
-                    <div class="p-2 border-end">
-                        <input
-                            v-model="searchQuery"
-                            type="text"
-                            class="form-control"
-                            placeholder="Search employee..."
-                        />
+            <div class="inbox_msg">
+                <div class="inbox_people">
+                    <div class="headind_srch">
+                        <div class="p-2">
+                            <input
+                                v-model="searchQuery"
+                                type="text"
+                                class="form-control"
+                                placeholder="Search employee..."
+                            />
+                        </div>
                     </div>
-                    <div style="position: relative; height: auto; overflow: auto;">
-                        <timesheet-details-simplebar :time-sheet="timeSheet" />
-                    </div>
+                    <timesheet-details-simplebar :timesheet="timesheetStore.timesheet" @selectEmployee="handleSelectEmployee" />
                 </div>
-                <div class="tab-content card-app-content">
-                    <div class="tab-pane card-app-pane active" id="chat-0" role="tabpanel" aria-labelledby="chat-link-0" style="height: 100%;">
-                        <div class="card-app-content-header">
-                            <div class="row flex-between-center">
-                                <div class="col-6 col-sm-8 d-flex align-items-center"><a class="pe-3 text-700 d-md-none contacts-list-show" type="button">
-                                    <div class="fas fa-chevron-left"></div>
-                                    </a>
-                                    <div class="min-w-0">
-                                    <h5 class="mb-0 text-truncate fs-9">Test</h5>
-                                    <div class="fs-11 text-400">Test</div>
-                                    </div>
-                                </div>
+                <div class="time_details_content">
+                    {{ timesheetStore.timesheet.value.timesheets?.length }}
+                    <div v-if="timesheetStore.timesheet.value.timesheets?.timesheet_records?.length" class="card shadow-none border">
+                        <div class="sticky-header">
+                            <div class="card-header bg-body-tertiary pt-3 pb-2">
+                                <ul class="nav nav-pills mb-2">
+                                    <li class="nav-item" role="presentation">
+                                        <button class="nav-link active" data-wizard-step="1" data-bs-toggle="pill" @click="setActiveTab(1)" data-bs-target="#form-wizard-tab1" type="button" role="tab" aria-controls="form-wizard-tab1" aria-selected="true">
+                                            <span class="d-none d-md-inline-block fs-10">Timesheet</span>
+                                        </button>
+                                    </li>
+                                    <li class="nav-item" role="presentation">
+                                        <button class="nav-link" data-wizard-step="2" data-bs-toggle="pill" @click="setActiveTab(2)" data-bs-target="#form-wizard-tab2" type="button" role="tab" aria-controls="form-wizard-tab2" aria-selected="false" tabindex="-1">
+                                            <span class="d-none d-md-inline-block fs-10">Applications</span>
+                                        </button>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="progress" role="progressbar" style="height: 2px;" aria-valuenow="33" aria-valuemin="0" aria-valuemax="100">
+                                <div class="progress-bar"></div>
                             </div>
                         </div>
-                        <div class="app-content-body mt-3">
-                            <div class="fs-9 tab-content app-tab-content p-3 pt-0 theme-wizard">
-                                <div class="card-header bg-body-tertiary pt-3 pb-2">
-                                    <ul class="nav nav-pills mb-2">
-                                        <li class="nav-item" role="presentation">
-                                            <button class="nav-link active" data-wizard-step="1" data-bs-toggle="pill" @click="setActiveTab(1)" data-bs-target="#form-wizard-tab1" type="button" role="tab" aria-controls="form-wizard-tab1" aria-selected="true">
-                                                <span class="d-none d-md-inline-block fs-10">Work Hours</span>
-                                            </button>
-                                        </li>
-                                        <li class="nav-item" role="presentation">
-                                            <button class="nav-link" data-wizard-step="2" data-bs-toggle="pill" @click="setActiveTab(2)" data-bs-target="#form-wizard-tab2" type="button" role="tab" aria-controls="form-wizard-tab2" aria-selected="false" tabindex="-1">
-                                                <span class="d-none d-md-inline-block fs-10">Adjustments</span>
-                                            </button>
-                                        </li>
-                                        <li class="nav-item" role="presentation">
-                                            <button class="nav-link" data-wizard-step="3" data-bs-toggle="pill" @click="setActiveTab(3)" data-bs-target="#form-wizard-tab3" type="button" role="tab" aria-controls="form-wizard-tab3" aria-selected="false" tabindex="-1">
-                                                <span class="d-none d-md-inline-block fs-10">Applications</span>
-                                            </button>
-                                        </li>
-                                        <li class="nav-item" role="presentation">
-                                            <button class="nav-link" data-wizard-step="4" data-bs-toggle="pill" @click="setActiveTab(4)" data-bs-target="#form-wizard-tab4" type="button" role="tab" aria-controls="form-wizard-tab4" aria-selected="false" tabindex="-1">
-                                                <span class="d-none d-md-inline-block fs-10">Processing</span>
-                                            </button>
-                                        </li>
-                                    </ul>
-                                </div>
-                                <div class="progress" role="progressbar" style="height: 2px;" aria-valuenow="33" aria-valuemin="0" aria-valuemax="100">
-                                    <div class="progress-bar"></div>
-                                </div>
-                                <div class="table-responsive scrollbar mb-3">
-                                    <timesheet-details-table :time-sheet="timeSheet" :show-columns="activeTab" />
-                                </div>
-                                <div class="table-responsive">
-                                    <timesheet-details-table-total :grandtotal="timeSheet.timesheets?.grandtotal" />
-                                </div>
-                            </div>
-                        </div>
+                        <simplebar style="max-height: 31.2rem;">
+                            <timesheet-details-table :timesheet="timesheetStore.timesheet.value" :show-columns="activeTab" />
+                        </simplebar>
+                    </div>
+                    <div v-else class="d-flex flex-column align-items-center justify-content-center no-data py-5 text-muted">
+                        <img src="/public/assets/images/illustrations/empty.png" alt="No Timesheet Data" style="width: 120px; opacity: 0.7;" class="mb-3" />
+                        <h5 class="mb-1">No Timesheet Records</h5>
+                        <p class="mb-0">No employees are currently selected to display timesheet entries.</p>
                     </div>
                 </div>
             </div>
@@ -112,7 +115,9 @@ import PeriodComponent from '@/src/components/custom/PeriodComponent.vue';
 import TimesheetDetailsHeader from "./components/TimesheetDetailsHeader.vue";
 import TimesheetDetailsSimplebar from "./components/TimesheetDetailsSimplebar.vue";
 import TimesheetDetailsTable from "./components/TimesheetDetailsTable.vue";
-import TimesheetDetailsTableTotal from "./components/TimesheetDetailsTableTotal.vue";
+import simplebar from 'simplebar-vue';
+
+const timesheetStore = useTimesheetDetails();
 
 const toast = useToast();
 const activeTab = ref(1);
@@ -121,7 +126,18 @@ const setActiveTab = (tab) => {
     console.log(`Active tab set to: ${activeTab.value}`);
 };
 
-const searchQuery = ref('')
-const { timeSheet, selectedCutoffPeriod, getTimesheetDetails } = useTimesheetDetails();
+const searchQuery = ref('');
+const periodChanged = ref({});
+const idacct = ref(0);
+
+const onPeriodChanged = async (params) => {
+    periodChanged.value = params;
+    await timesheetStore.getTimesheetDetails({idacct: idacct.value, ...params});
+};
+
+const handleSelectEmployee = async (employee) => {
+    idacct.value = employee.id;
+    await timesheetStore.selectEmployee(employee.id, periodChanged.value);
+};
 
 </script>

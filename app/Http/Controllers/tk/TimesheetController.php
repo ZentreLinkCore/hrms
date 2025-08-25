@@ -45,9 +45,11 @@ class TimesheetController extends Controller
                 return $employee;
             });
         }
-        
-        $timesheets = TimesheetService::timesheet_details($period, $employees);
 
+        if (isset($req['idacct']) && $req['idacct']) {
+            $timesheets = TimesheetService::timesheet_details($period, $req['idacct']);
+        }
+       
         return response()->json([
             'period' => $period,
             'employees' => $employees ?? [],

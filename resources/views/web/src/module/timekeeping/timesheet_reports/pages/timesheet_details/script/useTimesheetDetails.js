@@ -2,16 +2,17 @@ import { onMounted, ref } from "vue";
 
 export function useTimesheetDetails() {
 
-    const timeSheet = ref({});
+    const timesheet = ref({});
     const selectedCutoffPeriod = ref([]);
     
     async function getTimesheetDetails(params = {}) {
+        console.log("Fetching timesheet details with params:", params);
         await http.get("api/timekeeping/timesheet_details", { params }).then((res) => {
-            timeSheet.value = res.data;
+            timesheet.value = res.data;
 
-            if (timeSheet.value.period) {
-                const sdate = timeSheet.value.period.period_start;
-                const edate = timeSheet.value.period.period_end;
+            if (timesheet.value.period) {
+                const sdate = timesheet.value.period.period_start;
+                const edate = timesheet.value.period.period_end;
 
                 selectedCutoffPeriod.value = [
                     new Date(`${sdate}T00:00:00+08:00`),
@@ -20,14 +21,19 @@ export function useTimesheetDetails() {
             }
         })
     }
+
+    async function selectEmployee(id, periodChange = {}) {
+        getTimesheetDetails({ idacct: id, ...periodChange });
+    }
     
     onMounted(() => {
         getTimesheetDetails();
     });
 
     return {
-        timeSheet,
+        timesheet,
         selectedCutoffPeriod,
-        getTimesheetDetails
+        getTimesheetDetails,
+        selectEmployee
     };
 }
