@@ -1,13 +1,14 @@
 import { onMounted, ref } from "vue";
+import { useRoute } from "vue-router";
 
 export function useTimesheetDetails() {
 
     const timesheet = ref({});
     const selectedCutoffPeriod = ref([]);
     const isLoading = ref(false);
+    const route = useRoute();
     
     async function getTimesheetDetails(params = {}) {
-        isLoading.value = true;
         await http.get("api/timekeeping/timesheet_details", { params }).then((res) => {
             timesheet.value = res.data;
             isLoading.value = false;
@@ -23,12 +24,13 @@ export function useTimesheetDetails() {
         })
     }
 
-    async function selectEmployee(id, periodChange = {}) {
-        getTimesheetDetails({ idacct: id, ...periodChange });
+    async function selectEmployee(empid, periodChange = {}) {
+        getTimesheetDetails({ empid, ...periodChange });
     }
     
     onMounted(() => {
-        getTimesheetDetails();
+        const empid = route.query.empid || null;
+        getTimesheetDetails({ empid });
     });
 
     return {

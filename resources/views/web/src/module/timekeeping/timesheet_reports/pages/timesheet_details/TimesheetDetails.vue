@@ -11,7 +11,7 @@
     border-bottom: 1px solid var(--falcon-border-color);
 }
 
-.chat-contact:hover:after, .chat-contact:focus:after {
+.chat-contact:hover:after, .chat-contact:focus:after, .chat-contact.active:after {
     background-color: rgba(121, 135, 161, 0.2) !important;
 }
 .chat-contact:after {
@@ -116,10 +116,12 @@ import TimesheetDetailsHeader from "./components/TimesheetDetailsHeader.vue";
 import TimesheetDetailsSimplebar from "./components/TimesheetDetailsSimplebar.vue";
 import TimesheetDetailsTable from "./components/TimesheetDetailsTable.vue";
 import simplebar from 'simplebar-vue';
+import { useRouter } from "vue-router";
 
 const timesheetStore = useTimesheetDetails();
 
 const toast = useToast();
+const router = useRouter();
 const activeTab = ref(1);
 const setActiveTab = (tab) => {
     activeTab.value = tab;
@@ -127,16 +129,21 @@ const setActiveTab = (tab) => {
 
 const searchQuery = ref('');
 const periodChanged = ref({});
-const idacct = ref(0);
+const empid = ref(0);
 
 const onPeriodChanged = async (params) => {
     periodChanged.value = params;
-    await timesheetStore.getTimesheetDetails({idacct: idacct.value, ...params});
+    await timesheetStore.getTimesheetDetails({empid: empid.value, ...params});
 };
 
 const handleSelectEmployee = async (employee) => {
+    empid.value = employee.empid;
     timesheetStore.isLoading.value = true;
-    await timesheetStore.selectEmployee(employee.id, periodChanged.value);
+    await timesheetStore.selectEmployee(empid.value, periodChanged.value);
+    router.push({ 
+        path: "/timekeeping/timesheet-reports/timesheet-details", 
+        query: { empid: empid.value } 
+    });
 };
 
 </script>

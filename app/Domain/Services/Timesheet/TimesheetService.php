@@ -13,22 +13,24 @@ use App\Domain\Queries\Timesheet\HandleTimesheetQuery;
 use App\Domain\Queries\ChangeShift\HandleChangeShiftQuery;
 use App\Domain\Queries\AttendanceAdjustment\HandleAttendanceAdjustmentQuery;
 use App\Domain\Queries\OfficialBusinessTrip\HandleOfficialBusinessTripQuery;
+use App\Models\Account;
 
 class TimesheetService extends Service
 {
-    public static function timesheet_details($period, int $idacct)
+    public static function timesheet_details($period, $empid)
     {
 
-        if (!isset($idacct) && $idacct) {
+        if (!isset($empid) && $empid) {
             return [];
         }
 
+        $employee = Account::where('empid', $empid)->first();
         $start = Carbon::parse($period['period_start']);
         $end   = Carbon::parse($period['period_end']);
         $dates = self::getPeriodDates($start, $end);
 
         // Fetch all external data
-        $data = self::fetchAllData($idacct, $period, $start, $end, $dates);
+        $data = self::fetchAllData($employee->id, $period, $start, $end, $dates);
 
         $days = [];
         foreach ($dates as $date) {
