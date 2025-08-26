@@ -2,9 +2,9 @@
     <table class="table table-sm mb-0 fs-10">
         <thead class="bg-body-tertiary" style="position: sticky; top: 0; z-index: 2;">
             <tr>
-                <th v-if="showColumns != 4" class="text-800 sort align-middle text-center px-1" style="width:5rem;">Date</th>
-                <th v-if="showColumns != 4" class="text-center text-800 sort align-middle" style="width:3rem;">Status</th>
-                <th v-if="showColumns != 4" class="text-center text-800 sort align-middle" style="width:15%;">Shift Type</th>
+                <th class="text-800 sort align-middle text-center px-1" style="width:5rem;">Date</th>
+                <th class="text-center text-800 sort align-middle" style="width:3rem;">Status</th>
+                <th class="text-center text-800 sort align-middle" style="width:15%;">Shift Type</th>
                 <th v-if="showColumns == 1" class="text-center text-800 sort align-middle" style="width:5rem;">Shift<br> <span class="small text-secondary">(hrs/min)</span></th>
                 <th v-if="showColumns == 1" class="text-center text-800 sort align-middle" style="width:7rem;">Time In <br> <span class="small text-secondary">(date/time)</span></th>
                 <th v-if="showColumns == 1" class="text-center text-800 sort align-middle" style="width:7rem;">Time Out <br> <span class="small text-secondary">(date/time)</span></th>
@@ -25,13 +25,13 @@
         </thead>
         <tbody>
             <tr v-for="(entry, index) in props.timesheet.timesheets?.timesheet_records" :key="index">
-                <td v-if="showColumns != 4" class="text-700 d-flex justify-content-center align-middle px-1"> 
+                <td class="text-700 d-flex justify-content-center align-middle px-1"> 
                     <div class="calendar">
                         <span class="calendar-month">{{ entry.monthstr }}</span>
                         <span class="calendar-day">{{ entry.daynum }}</span>
                     </div>
                 </td>
-                <td v-if="showColumns != 4"
+                <td
                     class="mb-0 text-center align-middle px-1"
                     :class="{
                         'text-success': entry.status === 'W',
@@ -42,7 +42,7 @@
                 >
                     {{ entry.status }}
                 </td>
-                <td v-if="showColumns != 4" class="mb-0 text-700 text-center align-middle">
+                <td class="mb-0 text-700 text-center align-middle">
                     <div class="d-flex flex-column align-items-center" v-if="entry.application.cs?.status && entry.application.cs?.status === 1">
                         <s class="text-danger small">{{ entry.shift }}</s>
                         <span>{{ entry.application.cs?.newshift_str }}</span>

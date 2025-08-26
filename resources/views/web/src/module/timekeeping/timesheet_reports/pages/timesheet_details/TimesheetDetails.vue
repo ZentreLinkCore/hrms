@@ -71,8 +71,8 @@
                     <timesheet-details-simplebar :timesheet="timesheetStore.timesheet" @selectEmployee="handleSelectEmployee" />
                 </div>
                 <div class="time_details_content">
-                    {{ timesheetStore.timesheet.value.timesheets?.length }}
                     <div v-if="timesheetStore.timesheet.value.timesheets?.timesheet_records?.length" class="card shadow-none border">
+                        <Loading :isVisible="timesheetStore.isLoading.value" />
                         <div class="sticky-header">
                             <div class="card-header bg-body-tertiary pt-3 pb-2">
                                 <ul class="nav nav-pills mb-2">
@@ -123,7 +123,6 @@ const toast = useToast();
 const activeTab = ref(1);
 const setActiveTab = (tab) => {
     activeTab.value = tab;
-    console.log(`Active tab set to: ${activeTab.value}`);
 };
 
 const searchQuery = ref('');
@@ -136,7 +135,7 @@ const onPeriodChanged = async (params) => {
 };
 
 const handleSelectEmployee = async (employee) => {
-    idacct.value = employee.id;
+    timesheetStore.isLoading.value = true;
     await timesheetStore.selectEmployee(employee.id, periodChanged.value);
 };
 
