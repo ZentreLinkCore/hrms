@@ -29,8 +29,13 @@ export function useTimesheetDetails() {
     }
     
     onMounted(() => {
-        const empid = route.query.empid || null;
-        getTimesheetDetails({ empid });
+        const routeParams = {
+            empid: route.query.empid || null,
+            from: route.query.from || null,
+            to: route.query.to || null
+        }
+
+        getTimesheetDetails({ ...routeParams });
     });
 
     return {

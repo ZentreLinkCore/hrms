@@ -19,13 +19,14 @@ use App\Domain\Queries\Overtime\HandleOvertimeQuery;
 use App\Domain\Queries\ChangeShift\HandleChangeShiftQuery;
 use App\Domain\Queries\AttendanceAdjustment\HandleAttendanceAdjustmentQuery;
 use App\Domain\Queries\OfficialBusinessTrip\HandleOfficialBusinessTripQuery;
+use App\Domain\Queries\PayPeriod\HandlePayPeriodQuery;
 
 class ApprovalRequestController extends Controller
 {
     public function index(Request $request)
     {
         $req = $request->all();
-        $cutoff_period = PayPeriod::current_payperiod($req);
+        $cutoff_period = HandlePayPeriodQuery::current_payperiod($req);
         
         if (!$cutoff_period) {
             return response()->json(['message' => 'No cutoff period found'], 404);

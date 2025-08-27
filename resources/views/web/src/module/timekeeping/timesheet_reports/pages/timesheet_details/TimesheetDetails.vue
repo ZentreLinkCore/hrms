@@ -46,7 +46,7 @@
             <div class="card-header bg-body-tertiary">
                 <div class="d-flex align-items-center justify-content-between">
                     <div class="d-flex align-items-center justify-content-between justify-content-lg-end">
-                        <period-component
+                        <period-component-copy
                             :data="{ period: timesheetStore.timesheet.value.period, selectedCutoffPeriod: timesheetStore.selectedCutoffPeriod.value }"
                             @periodChanged="onPeriodChanged" />
                     </div>
@@ -108,20 +108,21 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useToast } from "primevue/usetoast";
 import { useTimesheetDetails } from "./script/useTimesheetDetails";
-import PeriodComponent from '@/src/components/custom/PeriodComponent.vue';
+import PeriodComponentCopy from '@/src/components/custom/PeriodComponentCopy.vue';
 import TimesheetDetailsHeader from "./components/TimesheetDetailsHeader.vue";
 import TimesheetDetailsSimplebar from "./components/TimesheetDetailsSimplebar.vue";
 import TimesheetDetailsTable from "./components/TimesheetDetailsTable.vue";
 import simplebar from 'simplebar-vue';
-import { useRouter } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 
 const timesheetStore = useTimesheetDetails();
 
 const toast = useToast();
 const router = useRouter();
+const route = useRoute();
 const activeTab = ref(1);
 const setActiveTab = (tab) => {
     activeTab.value = tab;
@@ -129,11 +130,19 @@ const setActiveTab = (tab) => {
 
 const searchQuery = ref('');
 const periodChanged = ref({});
-const empid = ref(0);
+const empid = ref(route.query.empid);
 
 const onPeriodChanged = async (params) => {
     periodChanged.value = params;
-    await timesheetStore.getTimesheetDetails({empid: empid.value, ...params});
+    
+    await timesheetStore.getTimesheetDetails({ ...params });
+    
+    const routeParams = { 
+        empid: empid.value, 
+        from: timesheetStore.timesheet.value.period.period_start,
+        to: timesheetStore.timesheet.value.period.period_end
+    };
+    handleOnPeriodChange(routeParams, params);
 };
 
 const handleSelectEmployee = async (employee) => {
@@ -145,5 +154,16 @@ const handleSelectEmployee = async (employee) => {
         query: { empid: empid.value } 
     });
 };
+
+const handleOnPeriodChange = async (routeParams, params) =>{
+    console.log(routeParams);
+    
+    await timesheetStore.getTimesheetDetails({ ...routeParams, ...params });
+
+    router.push({ 
+        path: "/timekeeping/timesheet-reports/timesheet-details", 
+        query: routeParams
+    });
+}
 
 </script>

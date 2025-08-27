@@ -35,6 +35,7 @@ use App\Domain\Services\Timesheet\TimesheetLogsService;
 use App\Domain\Queries\ChangeShift\HandleChangeShiftQuery;
 use App\Domain\Queries\AttendanceAdjustment\HandleAttendanceAdjustmentQuery;
 use App\Domain\Queries\OfficialBusinessTrip\HandleOfficialBusinessTripQuery;
+use App\Domain\Queries\PayPeriod\HandlePayPeriodQuery;
 
 class TKApplicationController extends Controller
 {
@@ -56,7 +57,7 @@ class TKApplicationController extends Controller
             'app_stat' => $this->appStatus(),
             'leaves' => AccountLeave::getLeaves(Auth::id()),
             'holidays' => HandleHolidayQuery::getHolidaysOfTheMonth(),
-            'cutoff_period' => PayPeriod::current_payperiod(),
+            'cutoff_period' => HandlePayPeriodQuery::current_payperiod(),
         );
 
         return response()->json($data);
@@ -126,7 +127,7 @@ class TKApplicationController extends Controller
 
         $calendarEvents = $this->calendarEvents($params);
 
-        $payperiod = PayPeriod::current_payperiod();
+        $payperiod = HandlePayPeriodQuery::current_payperiod();
 
         if($request->type === 'cs'){
             $events = $this->changeShiftApp($calendarEvents, $payperiod);
