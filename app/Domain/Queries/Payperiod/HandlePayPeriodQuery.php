@@ -9,30 +9,24 @@ class HandlePayPeriodQuery extends Query
 {
     public static function current_payperiod($req = array()) {
         
-        $payperiod = PayPeriod::where('status', 0)->first();
-        
-        if(isset($req['idperiod']) && $req['idperiod'] && empty($req['prev']) && empty($req['next'])) {
-            $payperiod = PayPeriod::where('id', $req['idperiod'])->first();
-        }
-        
-        if (isset($req['prev'])) {
-            $payperiod = PayPeriod::where('id', '<', $req['idperiod'])
-                ->orderBy('id', 'desc')
-                ->first();            
-        } elseif (isset($req['next'])) {
-            $payperiod = PayPeriod::where('id', '>', $req['idperiod'])
-                ->orderBy('id', 'asc')
-                ->first();
+        $payperiod = null;
+
+        if (!empty($req['idperiod'])) {
+            $query = PayPeriod::query();
+
+            if (!empty($req['next'])) {
+                $query->where('id', '>', $req['idperiod'])->orderBy('id', 'asc');
+            } elseif (!empty($req['prev'])) {
+                $query->where('id', '<', $req['idperiod'])->orderBy('id', 'desc');
+            } else {
+                $query->where('id', $req['idperiod']);
+            }
+
+            $payperiod = $query->first();
         }
 
-        return $payperiod;
-    }
-
-    public static function getCutoffPeriodByDate($date) {
-        $payperiod = PayPeriod::where('status', 0)->first();
-        
-        if(!empty($date['start_date']) && !empty($date['end_date'])){
-            $payperiod = PayPeriod::where('period_start',$date['from'])->where('period_end',$date['to'])->first();
+        if (!$payperiod) {
+            $payperiod = PayPeriod::where('status', 0)->first();
         }
 
         return $payperiod;

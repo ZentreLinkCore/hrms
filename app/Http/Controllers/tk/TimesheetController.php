@@ -18,9 +18,6 @@ class TimesheetController extends Controller
     {
         $req = $request->all();
         $cutoff_period = HandlePayPeriodQuery::current_payperiod($req);
-        $getCutoffPeriod = HandlePayPeriodQuery::getCutoffPeriodByDate($req['period_date'] ?? array());
-
-        // dump($getCutoffPeriod);
 
         if (!$cutoff_period) {
             return response()->json(['message' => 'No cutoff period found'], 404);
@@ -31,6 +28,7 @@ class TimesheetController extends Controller
             'tk_process_status' => $cutoff_period->tk_process_status,
             'period_start' => $cutoff_period->period_start,
             'period_end' => $cutoff_period->period_end,
+            'check_period_flag' => true
         ];
         
         $employees = DB::table('vw_accounts_details')->select(
@@ -51,8 +49,18 @@ class TimesheetController extends Controller
         }
 
         if (isset($req['empid']) && $req['empid']) {
-
             if(!empty($req['from']) && !empty($req['to']) && (empty($req['prev']) && empty($req['next']))) {
+                $checkPeriod = PayPeriod::where('period_start', $req['from'])
+                    ->where('period_end', $req['to'])
+                    ->first();
+
+                $period['check_period_flag'] = false;
+                if ($checkPeriod) {
+                    $period['id'] = $checkPeriod->id;
+                    $period['tk_process_status'] = $checkPeriod->tk_process_status;
+                    $period['check_period_flag'] = true;
+                }
+
                 $period['period_start'] = $req['from'];
                 $period['period_end'] = $req['to'];
             }

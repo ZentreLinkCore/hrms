@@ -135,13 +135,12 @@ const empid = ref(route.query.empid);
 const onPeriodChanged = async (params) => {
     periodChanged.value = params;
     
-    await timesheetStore.getTimesheetDetails({ ...params });
-    
     const routeParams = { 
         empid: empid.value, 
         from: timesheetStore.timesheet.value.period.period_start,
         to: timesheetStore.timesheet.value.period.period_end
     };
+    
     handleOnPeriodChange(routeParams, params);
 };
 
@@ -156,13 +155,17 @@ const handleSelectEmployee = async (employee) => {
 };
 
 const handleOnPeriodChange = async (routeParams, params) =>{
-    console.log(routeParams);
-    
-    await timesheetStore.getTimesheetDetails({ ...routeParams, ...params });
-
-    router.push({ 
-        path: "/timekeeping/timesheet-reports/timesheet-details", 
-        query: routeParams
+    await timesheetStore.getTimesheetDetails({ ...routeParams, ...params }).then(()=>{
+        const updateRouteParams = { 
+            empid: empid.value, 
+            from: timesheetStore.timesheet.value.period.period_start,
+            to: timesheetStore.timesheet.value.period.period_end
+         };
+        
+        router.push({ 
+            path: "/timekeeping/timesheet-reports/timesheet-details", 
+            query: updateRouteParams
+        });
     });
 }
 
