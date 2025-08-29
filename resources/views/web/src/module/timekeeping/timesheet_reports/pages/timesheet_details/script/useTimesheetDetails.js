@@ -24,8 +24,8 @@ export function useTimesheetDetails() {
         })
     }
 
-    async function selectEmployee(empid, periodChange = {}) {
-        getTimesheetDetails({ empid, ...periodChange });
+    async function selectEmployee(routeParams, periodChange = {}) {
+        getTimesheetDetails({ ...routeParams, ...periodChange });
     }
     
     onMounted(() => {

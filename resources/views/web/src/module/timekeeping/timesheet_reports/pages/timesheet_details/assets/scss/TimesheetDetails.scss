@@ -1,0 +1,49 @@
+/* Sidebar / Inbox */
+.inbox_people {
+  float: left;
+  width: 15%;
+  overflow: hidden;
+  border-right: 1px solid var(--falcon-border-color);
+}
+
+.headind_srch {
+  overflow: hidden;
+  border-bottom: 1px solid var(--falcon-border-color);
+}
+
+/* Chat Contact States */
+.chat-contact {
+  &:after {
+    width: 100% !important;
+  }
+
+  &:hover:after,
+  &:focus:after,
+  &.active:after {
+    background-color: rgba(121, 135, 161, 0.2) !important;
+  }
+}
+
+/* Timesheet Content */
+.time_details_content {
+  float: left;
+  width: 85%;
+  padding: 15px;
+}
+
+.no-data {
+  height: 36rem;
+}
+
+/* Calendar */
+.calendar {
+  width: 2.5rem !important;
+
+  .calendar-month {
+    font-size: 0.6rem !important;
+  }
+
+  .calendar-day {
+    font-size: 0.7rem !important;
+  }
+}
