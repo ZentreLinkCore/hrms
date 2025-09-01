@@ -1,1 +1,0 @@
-import{_ as s,h as n,k as e,o as r}from"./main-D0YMrYp9.js";const a={},c={class:"page-content"};function o(i,t){return r(),n("div",c,t[0]||(t[0]=[e("div",{class:"d-flex justify-content-between align-items-center flex-wrap grid-margin"},[e("div",null,[e("h4",{class:"mb-3 mb-md-0"},"Overtime")])],-1)]))}const d=s(a,[["render",o]]);export{d as default};

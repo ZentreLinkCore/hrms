@@ -1,1 +1,0 @@
-import{_ as s,h as n,k as e,o as a}from"./main-D0YMrYp9.js";const c={},o={class:"page-content"};function r(i,t){return a(),n("div",o,t[0]||(t[0]=[e("div",{class:"d-flex justify-content-between align-items-center flex-wrap grid-margin"},[e("div",null,[e("h4",{class:"mb-3 mb-md-0"},"My Team Timesheet")])],-1)]))}const l=s(c,[["render",r]]);export{l as default};
