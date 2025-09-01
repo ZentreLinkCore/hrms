@@ -33,7 +33,7 @@
         "@mdi/font": "^7.4.47",
         "@mui/material": "^6.1.2",
         "@primeuix/themes": "^1.0.0",
-        "bootstrap": "^5.3.5",
+        "bootstrap": "^5.3.8",
         "boxicons": "^2.1.4",
         "crypto-js": "^4.2.0",
         "date-fns": "^4.1.0",

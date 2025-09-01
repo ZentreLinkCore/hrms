@@ -1,5 +1,5 @@
 <style lang="scss">
-@import './assets/scss/TimesheetDetails.scss';
+@use './assets/scss/TimesheetDetails.scss';
 </style>
 
 <template>
