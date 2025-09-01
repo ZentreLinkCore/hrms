@@ -1,0 +1,1 @@
+import{_ as t,c as a,b as n,d as l}from"./main-BNwktuNt.js";const s={};function r(o,e){return n(),a("div",null,e[0]||(e[0]=[l("h1",null,"PhilHealth Table",-1),l("p",null,"This is the PhilHealth table page.",-1)]))}const i=t(s,[["render",r]]);export{i as default};

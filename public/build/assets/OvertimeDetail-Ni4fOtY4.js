@@ -1,0 +1,1 @@
+import{_ as t,c as r,b as n,d as a}from"./main-BNwktuNt.js";const o={};function s(c,e){return n(),r("div",null,e[0]||(e[0]=[a("h1",null,"Overtime Detail",-1)]))}const i=t(o,[["render",s]]);export{i as default};

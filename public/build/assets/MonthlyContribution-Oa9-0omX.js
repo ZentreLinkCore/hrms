@@ -1,0 +1,1 @@
+import{_ as o,c as e,b as r,d as t}from"./main-BNwktuNt.js";const l={};function s(a,n){return r(),e("div",null,n[0]||(n[0]=[t("h1",null," Pag-IBIG Monthly Contribution",-1),t("p",null,"This is the Pag-IBIG monthly contribution page.",-1)]))}const c=o(l,[["render",s]]);export{c as default};

@@ -1,0 +1,1 @@
+import{_ as t,c as n,b as o,d as c}from"./main-BNwktuNt.js";const r={};function a(s,e){return o(),n("div",null,e[0]||(e[0]=[c("h1",null,"Deduction Detail",-1)]))}const d=t(r,[["render",a]]);export{d as default};

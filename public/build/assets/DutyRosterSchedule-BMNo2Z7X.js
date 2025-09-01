@@ -1,0 +1,1 @@
+import{_ as t,c as r,b as o,d as s}from"./main-BNwktuNt.js";const c={};function n(l,e){return o(),r("div",null,e[0]||(e[0]=[s("h1",null,"Duty Roster Schedule",-1)]))}const u=t(c,[["render",n]]);export{u as default};

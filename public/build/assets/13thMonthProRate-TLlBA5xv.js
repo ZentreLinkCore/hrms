@@ -1,0 +1,1 @@
+import{_ as t,c as o,b as n,d as r}from"./main-BNwktuNt.js";const a={};function s(c,e){return n(),o("div",null,e[0]||(e[0]=[r("h1",null,"13th Month Pro Rate",-1)]))}const _=t(a,[["render",s]]);export{_ as default};
