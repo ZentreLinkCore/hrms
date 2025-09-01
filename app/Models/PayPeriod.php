@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class PayPeriod extends Model
 {
@@ -29,26 +30,15 @@ class PayPeriod extends Model
         'status',
     ];
 
-    public static function current_payperiod($req = array()) {
-        
-        $payperiod = self::where('status', 0)->first();
-        
-        if(isset($req['id']) && $req['id'] && empty($req['prev']) && empty($req['next'])) {
-            $payperiod = self::where('id', $req['id'])->first();
-        }
-        
-        if (isset($req['prev'])) {
-            $payperiod = self::where('id', '<', $req['id'])
-                ->orderBy('id', 'desc')
-                ->first();            
-        } elseif (isset($req['next'])) {
-            $payperiod = self::where('id', '>', $req['id'])
-                ->orderBy('id', 'asc')
-                ->first();
-        }
-
-        return $payperiod;
-    }
-
     public $timestamps = false;
+
+    protected static function boot() {
+        parent::boot();
+
+        static::creating(function ($model) {
+            if (empty($model->uuid)) {
+                $model->uuid = (string) Str::uuid();
+            }
+        });
+    }
 }

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\payroll;
 
 use App\Http\Controllers\Controller;
-use App\Http\Controllers\global\GlobalController;
 use App\Imports\GenericImport;
 use App\Models\SAPCodes;
 use App\Models\ChartofAccount;
@@ -52,8 +51,8 @@ class SAPCodeController extends Controller
         
         $sapcode = $query->paginate($entries);
 
-        $filter['coa_desc'] = GlobalController::getFilterChartofAccount();
-        $filter['sap_code'] = GlobalController::getFilterSAPCodes();
+        $filter['coa_desc'] = GlobalService::getFilterChartofAccount();
+        $filter['sap_code'] = GlobalService::getFilterSAPCodes();
 
         foreach ($sapcode as $sap) {
             if (isset($sap->coaid)) {
@@ -103,7 +102,7 @@ class SAPCodeController extends Controller
 
         $newsapcode = SAPCodes::find($sapCodeID);
 
-        GlobalController::insertTransLog('Payroll Access',
+        GlobalService::insertTransLog('Payroll Access',
         'Added SAP code.', '',
       'Name: ' . $request->input('sap_desc') . ', Code: ' .  $request->input('sapcodes') . ', Chart of Account: ' . $request->input('coa'),
         $this->createdBy, $this->ipAddress
@@ -154,7 +153,7 @@ class SAPCodeController extends Controller
 
         foreach ($fieldsToCheck as $field => $details) {
             if ($request->has($field) && (string) $details['new'] !== (string) $details['current']) {
-                GlobalController::insertTransLog(
+                GlobalService::insertTransLog(
                     'Payroll Access',
                     $details['action'],
                     $details['current'],
@@ -191,7 +190,7 @@ class SAPCodeController extends Controller
             ]);
         }
 
-        GlobalController::insertTransLog(
+        GlobalService::insertTransLog(
             'Payroll Access',
             'The SAP Code with Description of "' . $sapCode->desc . '" Deleted.',
             '', '', $this->createdBy, $this->ipAddress
@@ -258,7 +257,7 @@ class SAPCodeController extends Controller
         SAPCodes::insert($import->getValidRows());
 
         foreach ($import->getValidRows() as $sapCode) {
-            GlobalController::insertTransLog(
+            GlobalService::insertTransLog(
                 'Payroll Access',
                 'The SAP Code with Description of "' . $sapCode['desc'] . '" was imported using file uploader.',
                 '',

@@ -2,16 +2,16 @@
 
 namespace App\Http\Controllers\payroll;
 
-use App\Http\Controllers\Controller;
-use App\Http\Controllers\global\GlobalController;
-use App\Imports\GenericImport;
 use App\Models\LoanTypes;
-use App\Models\TransactionTypes;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
+use App\Imports\GenericImport;
+use App\Models\TransactionTypes;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
 use Maatwebsite\Excel\Facades\Excel;
+use App\Domain\Services\GlobalService;
+use Illuminate\Support\Facades\Validator;
 
 class LoanTypeController extends Controller
 {
@@ -56,8 +56,8 @@ class LoanTypeController extends Controller
         
         $ltypes = $query->paginate($entries);
 
-        $filter['trans_type'] = GlobalController::getFilterTransTypesCode();
-        $filter['loan_code'] = GlobalController::getFilterLoanType();
+        $filter['trans_type'] = GlobalService::getFilterTransTypesCode();
+        $filter['loan_code'] = GlobalService::getFilterLoanType();
 
         foreach ($ltypes as $loantype) {
             if($loantype->type == 1) {
@@ -112,7 +112,7 @@ class LoanTypeController extends Controller
         $tTypesName = TransactionTypes::find($request->input('trans_type'))?->desc;
         $typeName = $request->input('type') == 1 ? 'Government' : ($request->input('type') == 2 ? 'Company' : 'Third Party');
 
-        GlobalController::insertTransLog('Payroll Access',
+        GlobalService::insertTransLog('Payroll Access',
         'Added loan type.', '',
       'Name: ' . $request->input('ltypes_desc') . '| Code: ' .  $request->input('code') .
                 '| Type: ' . $typeName  . '| Loan Mode: ' . $request->input('mode') . 
@@ -178,7 +178,7 @@ class LoanTypeController extends Controller
 
         foreach ($fieldsToCheck as $field => $details) {
             if ($request->has($field) && (string) $details['new'] !== (string) $details['current']) {
-                GlobalController::insertTransLog(
+                GlobalService::insertTransLog(
                     'Payroll Access',
                     $details['action'],
                     $details['current'],
@@ -228,7 +228,7 @@ class LoanTypeController extends Controller
             ]);
         }
 
-        GlobalController::insertTransLog('Payroll Access',
+        GlobalService::insertTransLog('Payroll Access',
             'The Loan Type "' . $loanType->desc . '" Deleted.',
             '', '', $this->createdBy, $this->ipAddress
         );
@@ -299,7 +299,7 @@ class LoanTypeController extends Controller
         foreach ($import->getValidRows() as $lTypes) {
             $loanType = ($lTypes['type'] == 1) ? 'Government' : (($lTypes['type'] == 2) ? 'Company' : 'Third Party');
 
-            GlobalController::insertTransLog(
+            GlobalService::insertTransLog(
                 'Payroll Access',
                 'The Loan Type with Description of "' . $lTypes['desc'] . '" was imported using file uploader.',
                 '',

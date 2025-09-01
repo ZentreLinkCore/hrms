@@ -2,15 +2,15 @@
 
 namespace App\Http\Controllers\payroll;
 
-use App\Http\Controllers\Controller;
-use App\Http\Controllers\global\GlobalController;
-use App\Imports\GenericImport;
 use App\Models\BankSetup;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
+use App\Imports\GenericImport;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
 use Maatwebsite\Excel\Facades\Excel;
+use App\Domain\Services\GlobalService;
+use Illuminate\Support\Facades\Validator;
 
 class BankSetupController extends Controller
 {
@@ -51,7 +51,7 @@ class BankSetupController extends Controller
         
         $blist = $query->paginate($entries);
 
-        $filter['flr_bnklist'] = GlobalController::getFilterBankList();
+        $filter['flr_bnklist'] = GlobalService::getFilterBankList();
 
         foreach ($blist as $banklist) {
             $banklist->statname = $banklist->status == 1 ? 'Active' : 'Disable';
@@ -94,7 +94,7 @@ class BankSetupController extends Controller
 
         $newbanksetup = BankSetup::find($bankListID);
 
-        GlobalController::insertTransLog('Payroll Access',
+        GlobalService::insertTransLog('Payroll Access',
         'Added bank list.', '',
       'Acronym: ' . $request->input('acronym') . '| Bank: ' .  $request->input('bank'),
     $this->createdBy,
@@ -138,7 +138,7 @@ class BankSetupController extends Controller
 
         foreach ($fieldsToCheck as $field => $details) {
             if ($request->has($field) && (string) $details['new'] !== (string) $details['current']) {
-                GlobalController::insertTransLog(
+                GlobalService::insertTransLog(
                     'Payroll Access',
                     $details['action'],
                     $details['current'],
@@ -174,7 +174,7 @@ class BankSetupController extends Controller
             ]);
         }
 
-        GlobalController::insertTransLog('Payroll Access',
+        GlobalService::insertTransLog('Payroll Access',
             'The Bank "' . $bankList->bank . '" Deleted.',
             '', '', $this->createdBy, $this->ipAddress
         );
@@ -239,7 +239,7 @@ class BankSetupController extends Controller
         BankSetup::insert($import->getValidRows());
 
         foreach ($import->getValidRows() as $banks) {
-            GlobalController::insertTransLog(
+            GlobalService::insertTransLog(
                 'Payroll Access',
                 'The Bank with Description of "' . $banks['bank'] . '" was imported using file uploader.',
                 '',

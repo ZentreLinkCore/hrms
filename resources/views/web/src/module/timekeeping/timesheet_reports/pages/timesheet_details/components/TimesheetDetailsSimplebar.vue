@@ -1,9 +1,13 @@
 <template>
-    <simplebar class="app-sidebar-list" style="max-height: calc(100vh); overflow: auto;">
+    <simplebar class="app-sidebar-list" style="height: 550px; overflow: auto;">
         <div class="nav nav-tabs border-0 flex-column" role="tablist" aria-orientation="vertical">
-                <div class="hover-actions-trigger chat-contact nav-item" v-for="(item, index) in props.timeSheet.employees" :key="index">
+            <div 
+                class="hover-actions-trigger chat-contact nav-item" 
+                :class="{ active: selectedEmpid === item.empid }"
+                v-for="(item, index) in props.timesheet.value.employees" :key="index" 
+                @click.prevent="selectEmployee(item)">
                 <div class="d-flex">
-                    <a class="nav-link nav-link-tk d-flex align-items-center text-1000 py-2x2" type="button">
+                    <a class="nav-link nav-link-tk d-flex align-items-center text-1000 py-2x2" href="#" type="button">
                         <!-- <i class="fas fa-sync-alt me-2"></i> -->
                         <div class="avatar avatar-xl status-online">
                             <img class="rounded-circle" :src="`${ item.profile && item.profile !== undefined ? '/assets/images/profile/'+item.profile : '/assets/images/profile/default.webp' }`" alt="" />
@@ -23,12 +27,23 @@
 </template>
 
 <script setup>
+import { ref, computed } from 'vue';
+import { useRoute } from "vue-router";
 import simplebar from 'simplebar-vue';
 
+const emits = defineEmits([ 'selectEmployee' ]);
+
 const props = defineProps({
-    timeSheet: {
+    timesheet: {
         type: Object,
         required: true
     }
 });
+
+const route = useRoute();
+const selectedEmpid = computed(() => route.query.empid || null);
+
+function selectEmployee(item) {
+    emits('selectEmployee', item);
+}
 </script>

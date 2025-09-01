@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\hr;
 
-use App\Http\Controllers\Controller;
-use App\Http\Controllers\global\GlobalController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use App\Domain\Services\GlobalService;
 use Illuminate\Support\Facades\Validator;
 
 class PreferencesController extends Controller
@@ -47,7 +47,7 @@ class PreferencesController extends Controller
             }
         }
 
-        $filter['measure'] = GlobalController::getPreferencesMeasure();
+        $filter['measure'] = GlobalService::getPreferencesMeasure();
 
         return response()->json([
             'list' => $pref->total(),

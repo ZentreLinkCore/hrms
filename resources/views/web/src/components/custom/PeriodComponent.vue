@@ -1,7 +1,7 @@
 <template>
     <div class="mx-2">  
         <button class="btn btn-falcon-default btn-sm ms-sm-1 me-2" type="button" 
-            @click="getPeriod({ prev: 'prev', id: data.period.id })" 
+            @click="getPeriod({ prev: 'prev', idperiod: data.period.id, period: data.selectedCutoffPeriod.map(date => date.toISOString().split('T')[0]) })" 
             :disabled="change_period_flg">
             <span class="fas fa-chevron-left"></span>
         </button>
@@ -16,7 +16,7 @@
             @change="getPeriod({ period: data.selectedCutoffPeriod.map(date => date.toISOString().split('T')[0]) })"
         ></v-date-picker>
         <button class="btn btn-falcon-default btn-sm ms-sm-1" type="button" 
-            @click="getPeriod({ next: 'next', id: data.period.id })"
+            @click="getPeriod({ next: 'next', idperiod: data.period.id, period: data.selectedCutoffPeriod.map(date => date.toISOString().split('T')[0]) })"
             :disabled="change_period_flg">
             <span class="fas fa-chevron-right"></span>
         </button>

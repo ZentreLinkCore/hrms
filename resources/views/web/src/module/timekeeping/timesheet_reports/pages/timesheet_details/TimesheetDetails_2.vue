@@ -1,3 +1,15 @@
+<style>
+    .calendar {
+        width: 2.5rem !important;
+    }
+    .calendar .calendar-month {
+        font-size: 0.60rem !important;
+    }
+    .calendar .calendar-day {
+        font-size: 0.70rem !important;
+    }
+</style>
+
 <template>
     <div class="page-content">
         <Toast />
@@ -67,7 +79,7 @@
                                         </li>
                                         <li class="nav-item" role="presentation">
                                             <button class="nav-link" data-wizard-step="4" data-bs-toggle="pill" @click="setActiveTab(4)" data-bs-target="#form-wizard-tab4" type="button" role="tab" aria-controls="form-wizard-tab4" aria-selected="false" tabindex="-1">
-                                                <span class="d-none d-md-inline-block fs-10">Logs</span>
+                                                <span class="d-none d-md-inline-block fs-10">Processing</span>
                                             </button>
                                         </li>
                                     </ul>
@@ -75,8 +87,11 @@
                                 <div class="progress" role="progressbar" style="height: 2px;" aria-valuenow="33" aria-valuemin="0" aria-valuemax="100">
                                     <div class="progress-bar"></div>
                                 </div>
-                                <div class="table-responsive scrollbar">
+                                <div class="table-responsive scrollbar mb-3">
                                     <timesheet-details-table :time-sheet="timeSheet" :show-columns="activeTab" />
+                                </div>
+                                <div class="table-responsive">
+                                    <timesheet-details-table-total :grandtotal="timeSheet.timesheets?.grandtotal" />
                                 </div>
                             </div>
                         </div>
@@ -90,11 +105,13 @@
 <script setup>
 import { ref } from 'vue';
 import { useToast } from "primevue/usetoast";
-import { useTimesheetDetails } from "../script/useTimesheetDetails";
+import { useTimesheetDetails } from "./script/useTimesheetDetails";
 import PeriodComponent from '@/src/components/custom/PeriodComponent.vue';
-import TimesheetDetailsHeader from "../components/TimesheetDetailsHeader.vue";
-import TimesheetDetailsSimplebar from "../components/TimesheetDetailsSimplebar.vue";
-import TimesheetDetailsTable from "../components/TimesheetDetailsTable.vue";
+import TimesheetDetailsHeader from "./components/TimesheetDetailsHeader.vue";
+import TimesheetDetailsSimplebar from "./components/TimesheetDetailsSimplebar.vue";
+import TimesheetDetailsTable from "./components/TimesheetDetailsTable.vue";
+import TimesheetDetailsTableTotal from "./components/TimesheetDetailsTableTotal.vue";
+
 const toast = useToast();
 const activeTab = ref(1);
 const setActiveTab = (tab) => {
