@@ -1,0 +1,1 @@
+import{_ as a,c as l,b as n,d as t}from"./main-ivtkO4ik.js";const s={};function r(o,e){return n(),l("div",null,e[0]||(e[0]=[t("h1",null,"SSS Table",-1),t("p",null,"This is the SSS table page.",-1)]))}const _=a(s,[["render",r]]);export{_ as default};

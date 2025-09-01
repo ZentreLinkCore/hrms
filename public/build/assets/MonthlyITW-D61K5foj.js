@@ -1,0 +1,1 @@
+import{_ as n,c as t,b as o,d as r}from"./main-ivtkO4ik.js";const c={};function l(s,e){return o(),t("div",null,e[0]||(e[0]=[r("h1",null,"Monthly Income Tax Withheld (ITW)",-1)]))}const d=n(c,[["render",l]]);export{d as default};

@@ -1,1 +1,0 @@
-import{_ as n,c as t,b as r,d as a}from"./main-Df0rLTU0.js";const o={};function s(c,e){return r(),t("div",null,e[0]||(e[0]=[a("h1",null,"Change Shift",-1)]))}const l=n(o,[["render",s]]);export{l as default};

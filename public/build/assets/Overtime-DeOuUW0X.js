@@ -1,0 +1,1 @@
+import{_ as s,c as o,b as r,d as t}from"./main-ivtkO4ik.js";const n={},c={class:"page-content"};function i(a,e){return r(),o("div",c,e[0]||(e[0]=[t("h5",{class:"card-title"},"Overtime Report",-1),t("p",null,"This report provides insights into employee overtime hours.",-1)]))}const p=s(n,[["render",i]]);export{p as default};

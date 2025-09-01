@@ -1,1 +1,0 @@
-import{_ as e,c as o,b as l,d as n}from"./main-Df0rLTU0.js";const r={};function i(s,t){return l(),o("div",null,t[0]||(t[0]=[n("h1",null,"PhilHealth Monthly Contribution",-1),n("p",null,"This is the PhilHealth monthly contribution page.",-1)]))}const c=e(r,[["render",i]]);export{c as default};

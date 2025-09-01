@@ -1,0 +1,1 @@
+import{_ as o,c as t,b as n,d as r}from"./main-ivtkO4ik.js";const s={};function c(l,e){return n(),t("div",null,e[0]||(e[0]=[r("h1",null,"Resolution Report",-1)]))}const u=o(s,[["render",c]]);export{u as default};

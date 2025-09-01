@@ -1,1 +1,0 @@
-import{_ as r,c as a,b as o,d as c}from"./main-Df0rLTU0.js";const n={};function t(s,e){return o(),a("div",null,e[0]||(e[0]=[c("h1",null,"Periodic Tax Table",-1)]))}const d=r(n,[["render",t]]);export{d as default};

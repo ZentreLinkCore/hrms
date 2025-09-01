@@ -1,1 +1,0 @@
-import{_ as t,c as r,b as o,d as s}from"./main-Df0rLTU0.js";const n={};function c(a,e){return o(),r("div",null,e[0]||(e[0]=[s("h1",null,"Duty Roster",-1)]))}const u=t(n,[["render",c]]);export{u as default};

@@ -1,0 +1,1 @@
+import{_ as n,c as a,b as l,d as r}from"./main-ivtkO4ik.js";const t={};function o(s,e){return l(),a("div",null,e[0]||(e[0]=[r("h1",null,"Annual Tax Table",-1)]))}const u=n(t,[["render",o]]);export{u as default};

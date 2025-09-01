@@ -1,0 +1,1 @@
+import{_ as l,c as s,b as o,d as t}from"./main-ivtkO4ik.js";const c={};function n(r,e){return o(),s("div",null,e[0]||(e[0]=[t("h1",null,"Schedule 1 Alphalist of Employees",-1)]))}const d=l(c,[["render",n]]);export{d as default};

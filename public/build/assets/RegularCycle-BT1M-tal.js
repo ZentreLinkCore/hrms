@@ -1,1 +1,0 @@
-import{_ as r,c,b as l,d as n}from"./main-Df0rLTU0.js";const t={};function a(o,e){return l(),c("div",null,e[0]||(e[0]=[n("h1",null,"Regular Cycle",-1)]))}const u=r(t,[["render",a]]);export{u as default};

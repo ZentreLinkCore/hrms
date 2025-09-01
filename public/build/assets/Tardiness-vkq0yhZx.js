@@ -1,1 +1,0 @@
-import{_ as t,c as r,b as n,d as s}from"./main-Df0rLTU0.js";const o={},a={class:"page-content"};function c(i,e){return n(),r("div",a,e[0]||(e[0]=[s("h5",{class:"card-title"},"Tardiness Report",-1),s("p",null,"This report provides insights into employee tardiness.",-1)]))}const l=t(o,[["render",c]]);export{l as default};
