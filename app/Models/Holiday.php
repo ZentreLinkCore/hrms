@@ -38,4 +38,23 @@ class Holiday extends Model
 
         return $data;
     }
+    
+    public static function getHolidays($date)
+    {
+        $holidays = Holiday::whereBetween('holidays.date', [$date['startDate'], $date['endDate']])
+            ->leftJoin('holiday_type', 'holidays.idtype', '=', 'holiday_type.id')
+            ->select('holidays.date', 'holiday_type.type', 'holidays.name')
+            ->get()
+            ->mapWithKeys(function ($holiday) {
+                return [
+                    $holiday->date => [
+                        'type' => $holiday->type,
+                        'name' => $holiday->name,
+                        'flag' => 1,
+                    ]
+                ];
+            });
+            
+        return $holidays;
+    }
 }

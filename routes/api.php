@@ -1,46 +1,47 @@
 <?php
 
-use App\Http\Controllers\AuthController;
-use App\Http\Controllers\global\GlobalController;
-use App\Http\Controllers\global\TransactionLogsController;
-use App\Http\Controllers\hr\EmployeeController;
-use App\Http\Controllers\hr\EmpMasterlistController;
-use App\Http\Controllers\hr\ExamsTakenController;
-use App\Http\Controllers\hr\MasterFileReportController;
-use App\Http\Controllers\hr\ResignedController;
-use App\Http\Controllers\hr\DailyTemperatureController;
-use App\Http\Controllers\hr\EducAttainController;
-use App\Http\Controllers\hr\EmpHistoryController;
-use App\Http\Controllers\hr\LicensesController;
-use App\Http\Controllers\hr\TrainingsController;
-use App\Http\Controllers\hr\DisciplinaryActionController;
-use App\Http\Controllers\hr\AwardsController;
-use App\Http\Controllers\hr\PreferencesController;
-use App\Http\Controllers\hr\CompanyProfileController;
-use App\Http\Controllers\hr\BusinessUnitController;
-use App\Http\Controllers\hr\PositionController;
-use App\Http\Controllers\AccountController;
-
-use App\Http\Controllers\employee\TKApplicationController;
-use App\Http\Controllers\employee\LogsheetStatusController;
-use App\Http\Controllers\employee\ChangeShiftStatusController;
-use App\Http\Controllers\employee\OvertimeStatusController;
-use App\Http\Controllers\employee\OBTripStatusController;
-use App\Http\Controllers\employee\LeaveStatusController;
-use App\Http\Controllers\hr\ApproverMatrixController;
-use App\Http\Controllers\manager\ApprovalRequestController;
-use App\Http\Controllers\payroll\ChartofAccountController;
-use App\Http\Controllers\payroll\SAPCodeController;
-use App\Http\Controllers\payroll\TransactionClassController;
-use App\Http\Controllers\payroll\TransactionTypesController;
-use App\Http\Controllers\payroll\LoanTypeController;
-use App\Http\Controllers\payroll\BankSetupController;
-use App\Http\Controllers\payroll\PayGroupController;
-use App\Http\Controllers\payroll\PayPeriodController;
-use App\Http\Controllers\payroll\OvertimeRateController;
-
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\AccountController;
+use App\Http\Controllers\hr\AwardsController;
+use App\Http\Controllers\hr\EmployeeController;
+use App\Http\Controllers\hr\LicensesController;
+use App\Http\Controllers\hr\PositionController;
+use App\Http\Controllers\hr\ActivityorEventController;
+use App\Http\Controllers\hr\ResignedController;
+use App\Http\Controllers\hr\TrainingsController;
+use App\Http\Controllers\tk\TimesheetController;
+use App\Http\Controllers\global\GlobalController;
+use App\Http\Controllers\hr\EducAttainController;
+use App\Http\Controllers\hr\EmpHistoryController;
+use App\Http\Controllers\hr\ExamsTakenController;
+use App\Http\Controllers\hr\PreferencesController;
+use App\Http\Controllers\hr\BusinessUnitController;
+use App\Http\Controllers\payroll\SAPCodeController;
+use App\Http\Controllers\hr\EmpMasterlistController;
+use App\Http\Controllers\payroll\LoanTypeController;
+use App\Http\Controllers\payroll\PayGroupController;
+use App\Http\Controllers\hr\ApproverMatrixController;
+use App\Http\Controllers\hr\CompanyProfileController;
+use App\Http\Controllers\payroll\BankSetupController;
+use App\Http\Controllers\payroll\PayPeriodController;
+use App\Http\Controllers\hr\DailyTemperatureController;
+use App\Http\Controllers\hr\MasterFileReportController;
+use App\Http\Controllers\employee\LeaveStatusController;
+use App\Http\Controllers\employee\ProfileController;
+use App\Http\Controllers\payroll\OvertimeRateController;
+use App\Http\Controllers\employee\OBTripStatusController;
+use App\Http\Controllers\hr\DisciplinaryActionController;
+use App\Http\Controllers\employee\TKApplicationController;
+use App\Http\Controllers\global\TransactionLogsController;
+use App\Http\Controllers\payroll\ChartofAccountController;
+use App\Http\Controllers\employee\LogsheetStatusController;
+use App\Http\Controllers\employee\OvertimeStatusController;
+use App\Http\Controllers\manager\ApprovalRequestController;
+use App\Http\Controllers\payroll\TransactionClassController;
+use App\Http\Controllers\payroll\TransactionTypesController;
+use App\Http\Controllers\employee\ChangeShiftStatusController;
 
 
 Route::post('/login', [AuthController::class, 'login']);
@@ -56,6 +57,12 @@ Route::middleware(['auth:sanctum'])->group(function () {
     //Employee Controllers
     Route::prefix('employee')->group(function(){
         Route::get('/shift_schedule', [TKApplicationController::class, 'index']);
+
+        Route::get('/logSheet', [LogsheetStatusController::class, 'index']);
+        Route::get('/changeshift', [ChangeShiftStatusController::class, 'index']);
+        Route::get('/overtime', [OvertimeStatusController::class, 'index']);
+        Route::get('/obtrip', [OBTripStatusController::class, 'index']);
+        Route::get('/leaves', [LeaveStatusController::class, 'index']);
         
         Route::get('/logsheet', [LogsheetStatusController::class, 'index']);
         Route::get('/changeshift', [ChangeShiftStatusController::class, 'index']);
@@ -76,6 +83,12 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/cancel_application', [TKApplicationController::class, 'cancel_application']);
 
         Route::post('/getLeavesCredit', [TKApplicationController::class, 'leavesCredit']);
+
+        Route::post('/empOtherDetails', [ProfileController::class, 'fetchTableData']);
+        Route::apiResource('profileDetails', ProfileController::class)->only([
+            'index', 'store'
+        ]);
+        Route::post('/uploadProfileImage', [ProfileController::class, 'updateProfileImage']);
     });
     
     //Manager Controllers
@@ -173,6 +186,17 @@ Route::middleware(['auth:sanctum'])->group(function () {
             'index', 'store', 'update', 'destroy'
         ]);
         Route::post('/uploadPosition', [PositionController::class, 'uploadPosition']); // Uploader
+        
+
+        // Activity or Event
+        Route::apiResource('activityorEvent', ActivityorEventController::class)->only([
+            'index', 'store', 'update', 'destroy'
+        ]);
+    });
+    
+    // Timekeeping Controllers
+    Route::prefix('timekeeping')->group(function() {
+        Route::get('/timesheet_details', [TimesheetController::class, 'index']);
     });
 
     // Payroll Controllers

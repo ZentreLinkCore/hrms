@@ -1,12 +1,14 @@
 import { createStore } from 'vuex'
 import router from '@/app/routes'
+import { encryptData, decryptData } from '@/app/security/useCrypto'
 
-const getAccess = JSON.parse(localStorage.getItem("access"));
+const encryptedAccess = localStorage.getItem('access');
+const accessData = encryptedAccess ? decryptData(encryptedAccess) : null;
 
 const store = createStore({
     state: {
-        isLoggedin: getAccess && getAccess.token ? true : false,
-        isRole: getAccess && getAccess.role || 0,
+        isLoggedin: accessData && accessData.token ? true : false,
+        isRole: accessData && accessData.role || 0,
         authUser: null,
         checkAccess: 0,
     },
@@ -24,23 +26,23 @@ const store = createStore({
     },
     actions: {
         async getToken() {
-            await axios.get('/sanctum/csrf-cookie');
+            await http.get('/sanctum/csrf-cookie');
         },
         async user(context) {
-            const res = await axios.get('api/account');
+            const res = await http.get('api/account');
             context.commit('user', res.data);
             return res.data;
         },
         
         async login(context, signin) {
             await this.dispatch("getToken");
-            await axios.post("api/login", signin).then((res) => { 
+            await http.post("api/login", signin).then((res) => { 
                 if (res.status === 200) {
                     const access = {
                         token: res.data.token,
                         role: res.data.role,
                     };
-                    localStorage.setItem("access", JSON.stringify(access));
+                    localStorage.setItem("access", encryptData(access));
                     context.commit("authenticate", access);
                     
                     let routeName = '';
@@ -69,21 +71,21 @@ const store = createStore({
         },
         async register(context, signup) {
             await this.dispatch("getToken");
-            await axios.post("api/register", signup).then((res) => {
+            await http.post("api/register", signup).then((res) => {
                 if (res.status === 200) {
                     const access = {
                         token: res.data.token,
                         role: res.data.role,
                     };
 
-                    localStorage.setItem("access", JSON.stringify(access));
+                    localStorage.setItem("access", encryptData(access));
                     context.commit("authenticate", access);
                     window.location.href = router.resolve({ name: 'employee_dashboard' }).href;
                 }
             });
         },
         async logout(context) {
-            await axios.post("api/logout").then((res) => {
+            await http.post("api/logout").then((res) => {
                 if (res.status === 200) {
                     localStorage.removeItem("access");
                     context.commit("authenticate", false);
@@ -92,7 +94,7 @@ const store = createStore({
             });
         },
         async portalAccess(context) {            
-            const res = await axios.get('api/portalAccess');
+            const res = await http.get('api/portalAccess');
             context.commit("checkAccess", res.data.roles);
             return res.data;
         },

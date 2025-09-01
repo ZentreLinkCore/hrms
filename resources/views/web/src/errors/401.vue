@@ -20,6 +20,7 @@
 <script setup>
 import { reactive, ref, onMounted } from "vue"
 import store from '@/app/store'
+import { encryptData, decryptData } from '@/app/security/useCrypto'
 
 const user = reactive({});
 
@@ -47,7 +48,8 @@ onMounted(async () => {
 
 	// authorization
 	const res = await store.dispatch("user");
-	const getAccess = JSON.parse(localStorage.getItem('access'));
+	const encryptedAccess = localStorage.getItem('access');
+    const getAccess = encryptedAccess ? decryptData(encryptedAccess) : null;
 	user.value = res;
 
 	if ((res && getAccess) && (res.access_type_id !== getAccess.role)) {
@@ -55,7 +57,7 @@ onMounted(async () => {
 			token: getAccess.token,
 			role: res.access_type_id,
 		};
-		localStorage.setItem("access", JSON.stringify(access));
+		localStorage.setItem("access", encryptData(access));
 	}
 });
 </script>

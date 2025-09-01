@@ -1,0 +1,1 @@
+<template>Leave Master</template>

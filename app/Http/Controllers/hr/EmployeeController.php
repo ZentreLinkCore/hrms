@@ -20,10 +20,10 @@ use App\Models\SchoolBackground;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Hash;
+use App\Domain\Services\GlobalService;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Spatie\Backup\Events\DumpingDatabase;
-use App\Http\Controllers\global\GlobalController;
 
 class EmployeeController extends Controller
 {
@@ -55,9 +55,9 @@ class EmployeeController extends Controller
 
         $employees = $query->paginate(9);
         
-        $filter['employees'] = GlobalController::getFilterEmployees();
-        $filter['positions'] = GlobalController::getFilterPosition();
-        $filter['units'] = GlobalController::getFilterUnits();
+        $filter['employees'] = GlobalService::getFilterEmployees();
+        $filter['positions'] = GlobalService::getFilterPosition();
+        $filter['units'] = GlobalService::getFilterUnits();
 
         foreach ($employees as $employee) {
             if (isset($employee->pos_id)) {
@@ -110,17 +110,17 @@ class EmployeeController extends Controller
         }
 
         // Filter
-        $positions = GlobalController::getFilterPosition();
-        $classifications = GlobalController::getFilterUnits();
-        $empstatus = GlobalController::getFilterEmployeeStatus();
-        $joblvl = GlobalController::getFilterJoblvl();
-        $wshift = GlobalController::getFilterShift();
-        $site = GlobalController::getFilterSite();
-        $nationality = GlobalController::getFilterNationality();
-        $acctype = GlobalController::getFilterAccType();
-        $paygrp = GlobalController::getFilterPayGroup();
-        $allowances = GlobalController::getAllowancesType();
-        $leaves = GlobalController::getLeavesType();
+        $positions = GlobalService::getFilterPosition();
+        $classifications = GlobalService::getFilterUnits();
+        $empstatus = GlobalService::getFilterEmployeeStatus();
+        $joblvl = GlobalService::getFilterJoblvl();
+        $wshift = GlobalService::getFilterShift();
+        $site = GlobalService::getFilterSite();
+        $nationality = GlobalService::getFilterNationality();
+        $acctype = GlobalService::getFilterAccType();
+        $paygrp = GlobalService::getFilterPayGroup();
+        $allowances = GlobalService::getAllowancesType();
+        $leaves = GlobalService::getLeavesType();
         $laborTypes = config('const.labor_type');
         $shiftTypes = config('const.shift_type');
         $bankTypes = config('const.bank_type');

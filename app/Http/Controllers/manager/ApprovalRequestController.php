@@ -8,19 +8,25 @@ use App\Models\AppOvertime;
 use Illuminate\Http\Request;
 use App\Models\AppAdjustment;
 use App\Models\AppChangeShift;
+use function PHPSTORM_META\map;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use App\Models\AppOfficialBusinessTrip;
+use App\Domain\Queries\Leave\HandleLeavesQuery;
+use App\Domain\Queries\Overtime\HandleOvertimeQuery;
 
-use function PHPSTORM_META\map;
+use App\Domain\Queries\ChangeShift\HandleChangeShiftQuery;
+use App\Domain\Queries\AttendanceAdjustment\HandleAttendanceAdjustmentQuery;
+use App\Domain\Queries\OfficialBusinessTrip\HandleOfficialBusinessTripQuery;
+use App\Domain\Queries\PayPeriod\HandlePayPeriodQuery;
 
 class ApprovalRequestController extends Controller
 {
     public function index(Request $request)
     {
         $req = $request->all();
-        $cutoff_period = PayPeriod::current_payperiod($req);
+        $cutoff_period = HandlePayPeriodQuery::current_payperiod($req);
         
         if (!$cutoff_period) {
             return response()->json(['message' => 'No cutoff period found'], 404);
@@ -41,11 +47,11 @@ class ApprovalRequestController extends Controller
             }
         }
         
-        $shifts = AppChangeShift::pendingApproval($period);
-        $adjustments = AppAdjustment::pendingApproval($period);
-        $overtime = AppOvertime::pendingApproval($period);
-        $obt = AppOfficialBusinessTrip::pendingApproval($period);
-        $leaves = AppLeave::pendingApproval($period);
+        $shifts = HandleChangeShiftQuery::pendingApproval($period);
+        $adjustments = HandleAttendanceAdjustmentQuery::pendingApproval($period);
+        $overtime = HandleOvertimeQuery::pendingApproval($period);
+        $obt = HandleOfficialBusinessTripQuery::pendingApproval($period);
+        $leaves = HandleLeavesQuery::pendingApproval($period);
 
         // Merge all three collections
         $merged = collect([$shifts, $adjustments, $overtime, $obt, $leaves])->flatten(1);

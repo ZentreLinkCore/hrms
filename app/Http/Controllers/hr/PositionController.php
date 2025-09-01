@@ -2,24 +2,24 @@
 
 namespace App\Http\Controllers\hr;
 
-use App\Models\Position;
 use App\Models\Unit;
-use App\Http\Controllers\Controller;
-use App\Http\Requests\StorePositionRequest;
-use App\Http\Controllers\global\GlobalController;
-use App\Imports\GenericImport;
+use App\Models\Position;
 use App\Models\TransLog;
 use Illuminate\Http\Request;
+use App\Imports\GenericImport;
 use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Facades\Excel;
+use App\Domain\Services\GlobalService;
+use Illuminate\Support\Facades\Validator;
+use App\Http\Requests\StorePositionRequest;
 
 class PositionController extends Controller
 {
     public function index(Request $request) {
-        $filter['units'] = GlobalController::getFilterUnits();
-        $filter['position'] = GlobalController::getFilterPosition();
+        $filter['units'] = GlobalService::getFilterUnits();
+        $filter['position'] = GlobalService::getFilterPosition();
         
         $positions = Position::getPosition($request);
         

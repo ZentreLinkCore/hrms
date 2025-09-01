@@ -2,16 +2,16 @@
 
 namespace App\Http\Controllers\hr;
 
-use App\Http\Controllers\Controller;
-use App\Http\Controllers\global\GlobalController;
-use App\Models\Company;
-use App\Models\CompanyAttachment;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\Rule;
 use Carbon\Carbon;
+use App\Models\Company;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use App\Models\CompanyAttachment;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\File;
+use App\Domain\Services\GlobalService;
+use Illuminate\Support\Facades\Validator;
 
 class CompanyProfileController extends Controller
 {
@@ -23,7 +23,7 @@ class CompanyProfileController extends Controller
                         'addr_city', 'addr_prov', 'addr_code', 'mission', 'vision')
                 ->first();
 
-        $filter['industry'] = GlobalController::getFilterCompanyIndustry();
+        $filter['industry'] = GlobalService::getFilterCompanyIndustry();
 
         if ($query) {
             if (isset($query->idind)) {
@@ -162,7 +162,7 @@ class CompanyProfileController extends Controller
             'vision' => 'Company Vision Updated',
         ];
     
-        $industryMap = GlobalController::getFilterCompanyIndustry();
+        $industryMap = GlobalService::getFilterCompanyIndustry();
         $sizeMap = [
             1 => '1-49',
             2 => '50-99',

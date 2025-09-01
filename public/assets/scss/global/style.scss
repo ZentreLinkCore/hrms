@@ -1,0 +1,222 @@
+.card-chat {
+    height: 100%;
+    
+    .app-sidebar {
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        z-index: 11;
+        transition: all 0.5s ease;
+
+        .app-sidebar-list {
+            width: 100%;
+            height: calc(100% - 2rem);
+            background-color: var(--falcon-emphasis-bg);
+            border-right: 1px solid var(--falcon-border-color);
+            
+            .chat-contact {
+                &::after {
+                    width: 100%;
+                }
+
+                &:hover::after,
+                &:focus::after {
+                    background-color: rgba(121, 135, 161, 0.2);
+                }
+
+                &.active {
+                    &::after {
+                        background-color: rgba(121, 135, 161, 0.2);
+                    }
+
+                    &:not(:first-child),
+                    & + .chat-contact {
+                        border: none;
+                    }
+                }
+            }
+            
+
+            @media (min-width: 576px) {
+                height: 100%;
+            }
+        }
+
+        &.show {
+            left: 0;
+        }
+
+        @media (min-width: 768px) {
+            position: relative;
+            left: 0 !important;
+            height: auto;
+            width: 4.063rem;
+            transition: none;
+        }
+
+        @media (min-width: 992px) {
+            flex: 0 0 17.5rem;
+            max-width: 14rem;
+            height: auto;
+        }
+    }
+
+    .card-app-content {
+        -webkit-box-flex: 1;
+        -ms-flex-positive: 1;
+        flex-grow: 1;
+        -ms-flex-preferred-size: 0;
+        flex-basis: 0;
+        max-width: 100%;
+        height: 100%;
+        font-size: 0.8333333333rem;
+        position: relative;
+        display: -webkit-box;
+        display: -ms-flexbox;
+        display: flex;
+        -webkit-box-orient: vertical;
+        -webkit-box-direction: normal;
+        -ms-flex-direction: column;
+        flex-direction: column;
+    
+        .card-app-pane {
+            height: calc(100% - 2.063rem);
+            position: relative;
+            overflow: hidden;
+            
+            .card-app-content-header {
+                padding: 1rem;
+                border-bottom: 1px solid var(--falcon-border-color);
+            }
+            
+            .app-content-body {
+                height: calc(100% - 4.25rem);
+            }
+            .app-content-body {
+                .scroll-content {
+                    position: relative;
+                }
+                
+                .app-tab-content {
+                    min-height: 20rem;
+                    height: auto;
+                    
+                    .app-list-footer {
+                        position: absolute;
+                        bottom: 0;
+                        right: 0;
+                        width: 100%;
+                        margin-bottom: 1rem;
+                    }
+                }
+                
+                .app-list {
+                            
+                    max-height: 11.5rem;
+                    overflow: auto;
+                    scrollbar-width: thin;
+                    scrollbar-color: var(--falcon-emphasis-bg) transparent;
+
+                    &:hover {
+                        scrollbar-color: var(--falcon-navbar-vertical-default-scrollbar-color) transparent;
+                    }
+                    
+                    .app-list-item {
+                        display: flex;
+                        align-items: center;
+                        padding: 10px 20px;
+                        cursor: pointer;
+
+                        &:hover {
+                            background: rgba(121, 135, 161, 0.2);
+                        }
+
+                        .app-list-actions {
+                            width: 30px;
+                            vertical-align: top;
+                            display: table-cell;
+
+                            .form-check {
+                                margin-bottom: 0;
+                            }
+
+                            .favorite {
+                                display: block;
+                                padding-left: 1px;
+                                line-height: 15px;
+
+                                span svg {
+                                    width: 14px;
+                                    color: #7987a1;
+
+                                    &:hover {
+                                        color: var(--falcon-body-color);
+                                    }
+
+                                    &.active {
+                                        color: #fbbc06;
+                                    }
+                                }
+                            }
+                        }
+
+                        .app-list-detail {
+                            width: calc(100% - 40px);
+                            display: flex;
+                            justify-content: space-between;
+                            align-items: center;
+                            flex-grow: 1;
+                            text-decoration: none;
+
+                            .app-content {
+                                overflow: hidden;
+
+                                .from {
+                                    display: block;
+                                    margin: 0 0 1px 0;
+                                    color: var(--falcon-body-color);
+                                }
+
+                                .msg {
+                                    width: 100%;
+                                    color: #7987a1;
+                                    font-size: 0.8rem;
+                                    overflow: hidden;
+                                    white-space: nowrap;
+                                    margin-bottom: 0;
+                                }
+                            }
+
+                            .date {
+                                color: var(--falcon-body-color);
+                                white-space: nowrap;
+
+                                .icon svg {
+                                    width: 14px;
+                                    margin-right: 7px;
+                                    color: #7987a1;
+                                }
+                            }
+                        }
+
+                        &.app-list-item--unread {
+                            background-color: var(--bs-primary-bg-subtle);
+
+                            .app-content {
+                                .from {
+                                    font-weight: 500;
+                                }
+
+                                .msg {
+                                    font-weight: 700;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
