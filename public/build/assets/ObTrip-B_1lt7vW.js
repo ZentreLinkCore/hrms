@@ -1,0 +1,1 @@
+import{_ as t,h as n,k as e,o as r}from"./main-D0YMrYp9.js";const a={},c={class:"page-content"};function i(o,s){return r(),n("div",c,s[0]||(s[0]=[e("div",{class:"d-flex justify-content-between align-items-center flex-wrap grid-margin"},[e("div",null,[e("h4",{class:"mb-3 mb-md-0"},"Official Business Trip")])],-1)]))}const d=t(a,[["render",i]]);export{d as default};

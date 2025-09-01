@@ -1,0 +1,1 @@
+import{_ as t,h as a,k as e,o as s}from"./main-D0YMrYp9.js";const c={},o={class:"page-content"};function l(i,n){return s(),a("div",o,n[0]||(n[0]=[e("div",{class:"d-flex justify-content-between align-items-center flex-wrap grid-margin"},[e("div",null,[e("h4",{class:"mb-3 mb-md-0"},"Application Cancellation")])],-1)]))}const d=t(c,[["render",l]]);export{d as default};
