@@ -59,8 +59,8 @@ const store = createStore({
                     } else if (res.data.role === 1 || res.data.role === 7) {
                         routeName = 'admin_dashboard';
                     }
-                    
-                    window.location.href = router.resolve({ name: routeName }).href;
+
+                    router.push({ name: routeName });
                 }
             }, function(error){
                 swal.fire({
