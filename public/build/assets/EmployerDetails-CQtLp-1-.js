@@ -1,1 +1,0 @@
-import{_ as t,c as r,b as s,d as l}from"./main-ivtkO4ik.js";const o={};function a(n,e){return s(),r("div",null,e[0]||(e[0]=[l("h1",null,"Employer Details",-1),l("p",null,"This is the employer details page for PhilHealth.",-1)]))}const i=t(o,[["render",a]]);export{i as default};

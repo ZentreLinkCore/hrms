@@ -1,0 +1,1 @@
+import{_ as t,c as n,b as r,d as s}from"./main-BtHBbZwU.js";const c={};function a(o,e){return r(),n("div",null,e[0]||(e[0]=[s("h1",null,"Batch Entries",-1)]))}const _=t(c,[["render",a]]);export{_ as default};

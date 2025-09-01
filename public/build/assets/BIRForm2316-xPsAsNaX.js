@@ -1,1 +1,0 @@
-import{_ as r,c as o,b as n,d as t}from"./main-ivtkO4ik.js";const s={};function c(a,e){return n(),o("div",null,e[0]||(e[0]=[t("h1",null,"BIR Form 2316",-1)]))}const _=r(s,[["render",c]]);export{_ as default};

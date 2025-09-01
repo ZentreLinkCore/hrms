@@ -6,19 +6,19 @@
       "assets/404-D7E4vawv.svg"
     ]
   },
-  "_CenterPaginationComponent-Dim5tHEJ.js": {
-    "file": "assets/CenterPaginationComponent-Dim5tHEJ.js",
+  "_CenterPaginationComponent-qqbHWOp7.js": {
+    "file": "assets/CenterPaginationComponent-qqbHWOp7.js",
     "name": "CenterPaginationComponent",
     "imports": [
       "resources/views/web/main.js"
     ]
   },
-  "_TableComponent-C9XwBBDT.js": {
-    "file": "assets/TableComponent-C9XwBBDT.js",
+  "_TableComponent-DmIlj0LD.js": {
+    "file": "assets/TableComponent-DmIlj0LD.js",
     "name": "TableComponent",
     "imports": [
       "resources/views/web/main.js",
-      "_CenterPaginationComponent-Dim5tHEJ.js",
+      "_CenterPaginationComponent-qqbHWOp7.js",
       "_format-iUgWwAWN.js"
     ],
     "css": [
@@ -29,8 +29,8 @@
     "file": "assets/TableComponent-CUy99Vy6.css",
     "src": "_TableComponent.vue_vue_type_style_index_0_lang-!~{02$}~.js"
   },
-  "_TooltipButtonComponent-B-Ur_tr8.js": {
-    "file": "assets/TooltipButtonComponent-B-Ur_tr8.js",
+  "_TooltipButtonComponent-DtCJLS9e.js": {
+    "file": "assets/TooltipButtonComponent-DtCJLS9e.js",
     "name": "TooltipButtonComponent",
     "imports": [
       "resources/views/web/main.js"
@@ -47,8 +47,8 @@
     "file": "assets/format-iUgWwAWN.js",
     "name": "format"
   },
-  "_html2canvas.esm-BW0Vew21.js": {
-    "file": "assets/html2canvas.esm-BW0Vew21.js",
+  "_html2canvas.esm-CZAP-TAn.js": {
+    "file": "assets/html2canvas.esm-CZAP-TAn.js",
     "name": "html2canvas.esm",
     "imports": [
       "resources/views/web/main.js"
@@ -62,8 +62,8 @@
     "file": "assets/index-CVCz4knj.js",
     "name": "index"
   },
-  "_index-hJfQHBDA.js": {
-    "file": "assets/index-hJfQHBDA.js",
+  "_index-CpVlwRqx.js": {
+    "file": "assets/index-CpVlwRqx.js",
     "name": "index",
     "imports": [
       "resources/views/web/main.js"
@@ -73,8 +73,8 @@
     "file": "assets/jquery-ui-RVDdzhyc.css",
     "src": "_jquery-ui-!~{031}~.js"
   },
-  "_jquery-ui-DpO4KHBc.js": {
-    "file": "assets/jquery-ui-DpO4KHBc.js",
+  "_jquery-ui-Dc6VuxEM.js": {
+    "file": "assets/jquery-ui-Dc6VuxEM.js",
     "name": "jquery-ui",
     "imports": [
       "resources/views/web/main.js"
@@ -172,13 +172,13 @@
     "src": "node_modules/boxicons/fonts/boxicons.woff2"
   },
   "node_modules/canvg/lib/index.es.js": {
-    "file": "assets/index.es-DcXOcGny.js",
+    "file": "assets/index.es-CNZX5dyl.js",
     "name": "index.es",
     "src": "node_modules/canvg/lib/index.es.js",
     "isDynamicEntry": true,
     "imports": [
       "resources/views/web/main.js",
-      "_html2canvas.esm-BW0Vew21.js"
+      "_html2canvas.esm-CZAP-TAn.js"
     ]
   },
   "node_modules/dompurify/dist/purify.es.js": {
@@ -381,7 +381,7 @@
     "isEntry": true
   },
   "resources/views/web/main.js": {
-    "file": "assets/main-ivtkO4ik.js",
+    "file": "assets/main-BtHBbZwU.js",
     "name": "main",
     "src": "resources/views/web/main.js",
     "isEntry": true,
@@ -568,7 +568,7 @@
     ]
   },
   "resources/views/web/src/auth/Login.vue": {
-    "file": "assets/Login-TOlj6iQ0.js",
+    "file": "assets/Login-CtqKeLQ3.js",
     "name": "Login",
     "src": "resources/views/web/src/auth/Login.vue",
     "isDynamicEntry": true,
@@ -580,7 +580,7 @@
     ]
   },
   "resources/views/web/src/auth/Register.vue": {
-    "file": "assets/Register-DpYhhMHS.js",
+    "file": "assets/Register-BAdViskP.js",
     "name": "Register",
     "src": "resources/views/web/src/auth/Register.vue",
     "isDynamicEntry": true,
@@ -592,7 +592,7 @@
     ]
   },
   "resources/views/web/src/errors/401.vue": {
-    "file": "assets/401-Dd5l_Lqf.js",
+    "file": "assets/401-BGmkQ5SY.js",
     "name": "401",
     "src": "resources/views/web/src/errors/401.vue",
     "isDynamicEntry": true,
@@ -602,7 +602,7 @@
     ]
   },
   "resources/views/web/src/errors/404.vue": {
-    "file": "assets/404-ezpAU4UC.js",
+    "file": "assets/404-BTCIQxQp.js",
     "name": "404",
     "src": "resources/views/web/src/errors/404.vue",
     "isDynamicEntry": true,
@@ -612,7 +612,7 @@
     ]
   },
   "resources/views/web/src/errors/500.vue": {
-    "file": "assets/500-CeaQrjZs.js",
+    "file": "assets/500-BP_EosOO.js",
     "name": "500",
     "src": "resources/views/web/src/errors/500.vue",
     "isDynamicEntry": true,
@@ -622,7 +622,7 @@
     ]
   },
   "resources/views/web/src/layout/AuthLayout.vue": {
-    "file": "assets/AuthLayout-TcYTMREY.js",
+    "file": "assets/AuthLayout-DLm0OoYS.js",
     "name": "AuthLayout",
     "src": "resources/views/web/src/layout/AuthLayout.vue",
     "isDynamicEntry": true,
@@ -639,7 +639,7 @@
     ]
   },
   "resources/views/web/src/layout/DashboardLayout.vue": {
-    "file": "assets/DashboardLayout-D_zWPrBp.js",
+    "file": "assets/DashboardLayout-BmNc8spN.js",
     "name": "DashboardLayout",
     "src": "resources/views/web/src/layout/DashboardLayout.vue",
     "isDynamicEntry": true,
@@ -663,7 +663,7 @@
     ]
   },
   "resources/views/web/src/module/admin/dashboard/pages/Dashboard.vue": {
-    "file": "assets/Dashboard-ojDGRl58.js",
+    "file": "assets/Dashboard-CY6CD99Z.js",
     "name": "Dashboard",
     "src": "resources/views/web/src/module/admin/dashboard/pages/Dashboard.vue",
     "isDynamicEntry": true,
@@ -672,20 +672,20 @@
     ]
   },
   "resources/views/web/src/module/employee/announcement/pages/Announcement.vue": {
-    "file": "assets/Announcement-CTq9pUJ4.js",
+    "file": "assets/Announcement--7k1ISAB.js",
     "name": "Announcement",
     "src": "resources/views/web/src/module/employee/announcement/pages/Announcement.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/views/web/main.js",
-      "_html2canvas.esm-BW0Vew21.js"
+      "_html2canvas.esm-CZAP-TAn.js"
     ],
     "css": [
       "assets/Announcement-D-Yhv7Y-.css"
     ]
   },
   "resources/views/web/src/module/employee/application_status/pages/ApplicationStatus.vue": {
-    "file": "assets/ApplicationStatus-p25Bj-4v.js",
+    "file": "assets/ApplicationStatus-DzuISyIT.js",
     "name": "ApplicationStatus",
     "src": "resources/views/web/src/module/employee/application_status/pages/ApplicationStatus.vue",
     "isDynamicEntry": true,
@@ -697,17 +697,17 @@
     ]
   },
   "resources/views/web/src/module/employee/application_status/pages/change_shift/ChangeShift.vue": {
-    "file": "assets/ChangeShift-BdT2C6Cp.js",
+    "file": "assets/ChangeShift-NOoP55FU.js",
     "name": "ChangeShift",
     "src": "resources/views/web/src/module/employee/application_status/pages/change_shift/ChangeShift.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_index-hJfQHBDA.js",
+      "_index-CpVlwRqx.js",
       "resources/views/web/main.js",
-      "_TableComponent-C9XwBBDT.js",
-      "_TooltipButtonComponent-B-Ur_tr8.js",
+      "_TableComponent-DmIlj0LD.js",
+      "_TooltipButtonComponent-DtCJLS9e.js",
       "_format-iUgWwAWN.js",
-      "_CenterPaginationComponent-Dim5tHEJ.js"
+      "_CenterPaginationComponent-qqbHWOp7.js"
     ],
     "css": [
       "assets/TableComponent-CUy99Vy6.css"
@@ -717,17 +717,17 @@
     ]
   },
   "resources/views/web/src/module/employee/application_status/pages/leaves/Leaves.vue": {
-    "file": "assets/Leaves-Cdg1HdGP.js",
+    "file": "assets/Leaves-D0gwYgj4.js",
     "name": "Leaves",
     "src": "resources/views/web/src/module/employee/application_status/pages/leaves/Leaves.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_index-hJfQHBDA.js",
+      "_index-CpVlwRqx.js",
       "resources/views/web/main.js",
-      "_TableComponent-C9XwBBDT.js",
-      "_TooltipButtonComponent-B-Ur_tr8.js",
+      "_TableComponent-DmIlj0LD.js",
+      "_TooltipButtonComponent-DtCJLS9e.js",
       "_format-iUgWwAWN.js",
-      "_CenterPaginationComponent-Dim5tHEJ.js"
+      "_CenterPaginationComponent-qqbHWOp7.js"
     ],
     "css": [
       "assets/TableComponent-CUy99Vy6.css"
@@ -737,17 +737,17 @@
     ]
   },
   "resources/views/web/src/module/employee/application_status/pages/log_sheet/LogSheet.vue": {
-    "file": "assets/LogSheet-D1pppulV.js",
+    "file": "assets/LogSheet-C0_f-Tfv.js",
     "name": "LogSheet",
     "src": "resources/views/web/src/module/employee/application_status/pages/log_sheet/LogSheet.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_index-hJfQHBDA.js",
+      "_index-CpVlwRqx.js",
       "resources/views/web/main.js",
-      "_TableComponent-C9XwBBDT.js",
-      "_TooltipButtonComponent-B-Ur_tr8.js",
+      "_TableComponent-DmIlj0LD.js",
+      "_TooltipButtonComponent-DtCJLS9e.js",
       "_format-iUgWwAWN.js",
-      "_CenterPaginationComponent-Dim5tHEJ.js"
+      "_CenterPaginationComponent-qqbHWOp7.js"
     ],
     "css": [
       "assets/TableComponent-CUy99Vy6.css"
@@ -757,17 +757,17 @@
     ]
   },
   "resources/views/web/src/module/employee/application_status/pages/obtrip/OfficialBusinessTrip.vue": {
-    "file": "assets/OfficialBusinessTrip-C7EL0dZr.js",
+    "file": "assets/OfficialBusinessTrip-DsHxW81_.js",
     "name": "OfficialBusinessTrip",
     "src": "resources/views/web/src/module/employee/application_status/pages/obtrip/OfficialBusinessTrip.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_index-hJfQHBDA.js",
+      "_index-CpVlwRqx.js",
       "resources/views/web/main.js",
-      "_TableComponent-C9XwBBDT.js",
-      "_TooltipButtonComponent-B-Ur_tr8.js",
+      "_TableComponent-DmIlj0LD.js",
+      "_TooltipButtonComponent-DtCJLS9e.js",
       "_format-iUgWwAWN.js",
-      "_CenterPaginationComponent-Dim5tHEJ.js"
+      "_CenterPaginationComponent-qqbHWOp7.js"
     ],
     "css": [
       "assets/TableComponent-CUy99Vy6.css"
@@ -777,17 +777,17 @@
     ]
   },
   "resources/views/web/src/module/employee/application_status/pages/overtime/Overtime.vue": {
-    "file": "assets/Overtime-CAd1oMID.js",
+    "file": "assets/Overtime-C18HGE0Z.js",
     "name": "Overtime",
     "src": "resources/views/web/src/module/employee/application_status/pages/overtime/Overtime.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_index-hJfQHBDA.js",
+      "_index-CpVlwRqx.js",
       "resources/views/web/main.js",
-      "_TableComponent-C9XwBBDT.js",
-      "_TooltipButtonComponent-B-Ur_tr8.js",
+      "_TableComponent-DmIlj0LD.js",
+      "_TooltipButtonComponent-DtCJLS9e.js",
       "_format-iUgWwAWN.js",
-      "_CenterPaginationComponent-Dim5tHEJ.js"
+      "_CenterPaginationComponent-qqbHWOp7.js"
     ],
     "css": [
       "assets/TableComponent-CUy99Vy6.css"
@@ -797,7 +797,7 @@
     ]
   },
   "resources/views/web/src/module/employee/calendar/pages/Calendar.vue": {
-    "file": "assets/Calendar-C0X7Rplj.js",
+    "file": "assets/Calendar-056nVDBu.js",
     "name": "Calendar",
     "src": "resources/views/web/src/module/employee/calendar/pages/Calendar.vue",
     "isDynamicEntry": true,
@@ -807,33 +807,33 @@
     ]
   },
   "resources/views/web/src/module/employee/change_request/pages/ChangeRequest.vue": {
-    "file": "assets/ChangeRequest-XDeBUOEo.js",
+    "file": "assets/ChangeRequest-DGyFqP05.js",
     "name": "ChangeRequest",
     "src": "resources/views/web/src/module/employee/change_request/pages/ChangeRequest.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/views/web/main.js",
-      "_html2canvas.esm-BW0Vew21.js"
+      "_html2canvas.esm-CZAP-TAn.js"
     ],
     "css": [
       "assets/ChangeRequest-L8UGaBCq.css"
     ]
   },
   "resources/views/web/src/module/employee/compensation_benefits/pages/CompensationBenefits.vue": {
-    "file": "assets/CompensationBenefits-Ce_54qGV.js",
+    "file": "assets/CompensationBenefits-Bg_R6P0g.js",
     "name": "CompensationBenefits",
     "src": "resources/views/web/src/module/employee/compensation_benefits/pages/CompensationBenefits.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/views/web/main.js",
-      "_html2canvas.esm-BW0Vew21.js"
+      "_html2canvas.esm-CZAP-TAn.js"
     ],
     "css": [
       "assets/CompensationBenefits-Cc91ZLwt.css"
     ]
   },
   "resources/views/web/src/module/employee/dashboard/pages/Dashboard.vue": {
-    "file": "assets/Dashboard-DpWM5OC5.js",
+    "file": "assets/Dashboard-DKcznXjA.js",
     "name": "Dashboard",
     "src": "resources/views/web/src/module/employee/dashboard/pages/Dashboard.vue",
     "isDynamicEntry": true,
@@ -842,16 +842,16 @@
     ]
   },
   "resources/views/web/src/module/employee/employee_details/pages/EmployeeDetails.vue": {
-    "file": "assets/EmployeeDetails-B8_38qJF.js",
+    "file": "assets/EmployeeDetails-BdKLqxgQ.js",
     "name": "EmployeeDetails",
     "src": "resources/views/web/src/module/employee/employee_details/pages/EmployeeDetails.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_index-hJfQHBDA.js",
+      "_index-CpVlwRqx.js",
       "resources/views/web/main.js",
-      "_TableComponent-C9XwBBDT.js",
+      "_TableComponent-DmIlj0LD.js",
       "_format-iUgWwAWN.js",
-      "_CenterPaginationComponent-Dim5tHEJ.js"
+      "_CenterPaginationComponent-qqbHWOp7.js"
     ],
     "css": [
       "assets/EmployeeDetails-DHih_lsK.css",
@@ -859,38 +859,38 @@
     ]
   },
   "resources/views/web/src/module/employee/loans/pages/Loans.vue": {
-    "file": "assets/Loans-B4hjT80N.js",
+    "file": "assets/Loans-Jmks401p.js",
     "name": "Loans",
     "src": "resources/views/web/src/module/employee/loans/pages/Loans.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/views/web/main.js",
-      "_html2canvas.esm-BW0Vew21.js"
+      "_html2canvas.esm-CZAP-TAn.js"
     ],
     "css": [
       "assets/Loans-oPTDy5zV.css"
     ]
   },
   "resources/views/web/src/module/employee/payslip/pages/Payslip.vue": {
-    "file": "assets/Payslip-CxBvRxpt.js",
+    "file": "assets/Payslip-m99nxx6w.js",
     "name": "Payslip",
     "src": "resources/views/web/src/module/employee/payslip/pages/Payslip.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/views/web/main.js",
-      "_html2canvas.esm-BW0Vew21.js"
+      "_html2canvas.esm-CZAP-TAn.js"
     ],
     "css": [
       "assets/Payslip-CY0wKttQ.css"
     ]
   },
   "resources/views/web/src/module/employee/timekeeping_applications/pages/TimekeepingApplications.vue": {
-    "file": "assets/TimekeepingApplications-D-X7XB21.js",
+    "file": "assets/TimekeepingApplications-DiVZlbI6.js",
     "name": "TimekeepingApplications",
     "src": "resources/views/web/src/module/employee/timekeeping_applications/pages/TimekeepingApplications.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_index-hJfQHBDA.js",
+      "_index-CpVlwRqx.js",
       "resources/views/web/main.js",
       "_index-CVCz4knj.js",
       "_format-iUgWwAWN.js",
@@ -901,42 +901,42 @@
     ]
   },
   "resources/views/web/src/module/employee/timesheet_details/pages/TimesheetDetails.vue": {
-    "file": "assets/TimesheetDetails-CRJT0WvS.js",
+    "file": "assets/TimesheetDetails-IirfZ-FW.js",
     "name": "TimesheetDetails",
     "src": "resources/views/web/src/module/employee/timesheet_details/pages/TimesheetDetails.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/views/web/main.js",
-      "_html2canvas.esm-BW0Vew21.js"
+      "_html2canvas.esm-CZAP-TAn.js"
     ],
     "css": [
       "assets/TimesheetDetails-DSXDk4Vk.css"
     ]
   },
   "resources/views/web/src/module/employee/year_to_date/pages/YearToDate.vue": {
-    "file": "assets/YearToDate-C4Na2kfw.js",
+    "file": "assets/YearToDate-BAv2VnUM.js",
     "name": "YearToDate",
     "src": "resources/views/web/src/module/employee/year_to_date/pages/YearToDate.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/views/web/main.js",
-      "_html2canvas.esm-BW0Vew21.js"
+      "_html2canvas.esm-CZAP-TAn.js"
     ],
     "css": [
       "assets/YearToDate-CAwzEPhu.css"
     ]
   },
   "resources/views/web/src/module/hr/business_units/pages/BusinessUnits.vue": {
-    "file": "assets/BusinessUnits-BTqjR3AO.js",
+    "file": "assets/BusinessUnits-t3LmGbuJ.js",
     "name": "BusinessUnits",
     "src": "resources/views/web/src/module/hr/business_units/pages/BusinessUnits.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_index-hJfQHBDA.js",
+      "_index-CpVlwRqx.js",
       "resources/views/web/main.js",
       "_reports-greeting-D45txn1Y.js",
-      "_TableComponent-C9XwBBDT.js",
-      "_CenterPaginationComponent-Dim5tHEJ.js",
+      "_TableComponent-DmIlj0LD.js",
+      "_CenterPaginationComponent-qqbHWOp7.js",
       "_format-iUgWwAWN.js"
     ],
     "css": [
@@ -944,15 +944,15 @@
     ]
   },
   "resources/views/web/src/module/hr/business_units/pages/approver_matrix/ApproverMatrix.vue": {
-    "file": "assets/ApproverMatrix-hLTrFqGZ.js",
+    "file": "assets/ApproverMatrix-DEDiruAI.js",
     "name": "ApproverMatrix",
     "src": "resources/views/web/src/module/hr/business_units/pages/approver_matrix/ApproverMatrix.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_index-hJfQHBDA.js",
+      "_index-CpVlwRqx.js",
       "resources/views/web/main.js",
-      "_TableComponent-C9XwBBDT.js",
-      "_CenterPaginationComponent-Dim5tHEJ.js",
+      "_TableComponent-DmIlj0LD.js",
+      "_CenterPaginationComponent-qqbHWOp7.js",
       "_format-iUgWwAWN.js"
     ],
     "css": [
@@ -964,14 +964,14 @@
     ]
   },
   "resources/views/web/src/module/hr/company_events/pages/CompanyEvents.vue": {
-    "file": "assets/CompanyEvents-_3UH-g9z.js",
+    "file": "assets/CompanyEvents-Cp4Ty7jW.js",
     "name": "CompanyEvents",
     "src": "resources/views/web/src/module/hr/company_events/pages/CompanyEvents.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_index-hJfQHBDA.js",
+      "_index-CpVlwRqx.js",
       "resources/views/web/main.js",
-      "_TooltipButtonComponent-B-Ur_tr8.js",
+      "_TooltipButtonComponent-DtCJLS9e.js",
       "_format-iUgWwAWN.js"
     ],
     "css": [
@@ -986,7 +986,7 @@
     ]
   },
   "resources/views/web/src/module/hr/company_profile/pages/CompanyProfile.vue": {
-    "file": "assets/CompanyProfile-BUg6eBri.js",
+    "file": "assets/CompanyProfile-BA4Cs-7T.js",
     "name": "CompanyProfile",
     "src": "resources/views/web/src/module/hr/company_profile/pages/CompanyProfile.vue",
     "isDynamicEntry": true,
@@ -998,15 +998,15 @@
     ]
   },
   "resources/views/web/src/module/hr/daily_temperature/pages/DailyTemperature.vue": {
-    "file": "assets/DailyTemperature-4FNv-Onh.js",
+    "file": "assets/DailyTemperature-DdHxAo0D.js",
     "name": "DailyTemperature",
     "src": "resources/views/web/src/module/hr/daily_temperature/pages/DailyTemperature.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_index-hJfQHBDA.js",
+      "_index-CpVlwRqx.js",
       "resources/views/web/main.js",
-      "_TableComponent-C9XwBBDT.js",
-      "_CenterPaginationComponent-Dim5tHEJ.js",
+      "_TableComponent-DmIlj0LD.js",
+      "_CenterPaginationComponent-qqbHWOp7.js",
       "_format-iUgWwAWN.js"
     ],
     "css": [
@@ -1017,7 +1017,7 @@
     ]
   },
   "resources/views/web/src/module/hr/dashboard/pages/Dashboard.vue": {
-    "file": "assets/Dashboard-DdXWGUPE.js",
+    "file": "assets/Dashboard-0TipagrF.js",
     "name": "Dashboard",
     "src": "resources/views/web/src/module/hr/dashboard/pages/Dashboard.vue",
     "isDynamicEntry": true,
@@ -1029,28 +1029,28 @@
     ]
   },
   "resources/views/web/src/module/hr/device_management/pages/DeviceManagement.vue": {
-    "file": "assets/DeviceManagement-Cq20jGJU.js",
+    "file": "assets/DeviceManagement-UfzZIOyX.js",
     "name": "DeviceManagement",
     "src": "resources/views/web/src/module/hr/device_management/pages/DeviceManagement.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/views/web/main.js",
-      "_html2canvas.esm-BW0Vew21.js"
+      "_html2canvas.esm-CZAP-TAn.js"
     ],
     "css": [
       "assets/DeviceManagement-Ds9SfSVy.css"
     ]
   },
   "resources/views/web/src/module/hr/employee_masterlist/pages/EmployeeMasterlist.vue": {
-    "file": "assets/EmployeeMasterlist-UCXol9Hu.js",
+    "file": "assets/EmployeeMasterlist-DF6eIiCx.js",
     "name": "EmployeeMasterlist",
     "src": "resources/views/web/src/module/hr/employee_masterlist/pages/EmployeeMasterlist.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_index-hJfQHBDA.js",
+      "_index-CpVlwRqx.js",
       "resources/views/web/main.js",
-      "_TableComponent-C9XwBBDT.js",
-      "_CenterPaginationComponent-Dim5tHEJ.js",
+      "_TableComponent-DmIlj0LD.js",
+      "_CenterPaginationComponent-qqbHWOp7.js",
       "_format-iUgWwAWN.js"
     ],
     "css": [
@@ -1061,16 +1061,16 @@
     ]
   },
   "resources/views/web/src/module/hr/employees/pages/EmployeeDetails.vue": {
-    "file": "assets/EmployeeDetails-DogxRpJ2.js",
+    "file": "assets/EmployeeDetails-C-NAZFZI.js",
     "name": "EmployeeDetails",
     "src": "resources/views/web/src/module/hr/employees/pages/EmployeeDetails.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/views/web/main.js",
-      "_index-hJfQHBDA.js",
+      "_index-CpVlwRqx.js",
       "_reports-greeting-D45txn1Y.js",
-      "_TableComponent-C9XwBBDT.js",
-      "_CenterPaginationComponent-Dim5tHEJ.js",
+      "_TableComponent-DmIlj0LD.js",
+      "_CenterPaginationComponent-qqbHWOp7.js",
       "_format-iUgWwAWN.js"
     ],
     "css": [
@@ -1079,20 +1079,20 @@
     ]
   },
   "resources/views/web/src/module/hr/employees/pages/Employees.vue": {
-    "file": "assets/Employees-B96Ut8Hc.js",
+    "file": "assets/Employees-BfhqgKx9.js",
     "name": "Employees",
     "src": "resources/views/web/src/module/hr/employees/pages/Employees.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/views/web/main.js",
-      "_CenterPaginationComponent-Dim5tHEJ.js"
+      "_CenterPaginationComponent-qqbHWOp7.js"
     ],
     "css": [
       "assets/ApplicationStatus-B0HVj3wW.css"
     ]
   },
   "resources/views/web/src/module/hr/employment_record/pages/EmploymentRecord.vue": {
-    "file": "assets/EmploymentRecord-DVUEXP7_.js",
+    "file": "assets/EmploymentRecord-Db8hhYis.js",
     "name": "EmploymentRecord",
     "src": "resources/views/web/src/module/hr/employment_record/pages/EmploymentRecord.vue",
     "isDynamicEntry": true,
@@ -1104,15 +1104,15 @@
     ]
   },
   "resources/views/web/src/module/hr/employment_record/pages/awards/Awards.vue": {
-    "file": "assets/Awards-C3RxRjl-.js",
+    "file": "assets/Awards-CQjpdTUJ.js",
     "name": "Awards",
     "src": "resources/views/web/src/module/hr/employment_record/pages/awards/Awards.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_index-hJfQHBDA.js",
+      "_index-CpVlwRqx.js",
       "resources/views/web/main.js",
-      "_TableComponent-C9XwBBDT.js",
-      "_CenterPaginationComponent-Dim5tHEJ.js",
+      "_TableComponent-DmIlj0LD.js",
+      "_CenterPaginationComponent-qqbHWOp7.js",
       "_format-iUgWwAWN.js"
     ],
     "css": [
@@ -1123,15 +1123,15 @@
     ]
   },
   "resources/views/web/src/module/hr/employment_record/pages/disciplinary_action/DisciplinaryAction.vue": {
-    "file": "assets/DisciplinaryAction-lCbJTo4K.js",
+    "file": "assets/DisciplinaryAction-DyrlL1Qa.js",
     "name": "DisciplinaryAction",
     "src": "resources/views/web/src/module/hr/employment_record/pages/disciplinary_action/DisciplinaryAction.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_index-hJfQHBDA.js",
+      "_index-CpVlwRqx.js",
       "resources/views/web/main.js",
-      "_TableComponent-C9XwBBDT.js",
-      "_CenterPaginationComponent-Dim5tHEJ.js",
+      "_TableComponent-DmIlj0LD.js",
+      "_CenterPaginationComponent-qqbHWOp7.js",
       "_format-iUgWwAWN.js"
     ],
     "css": [
@@ -1142,15 +1142,15 @@
     ]
   },
   "resources/views/web/src/module/hr/employment_record/pages/educational_attainment/EducationalAttainment.vue": {
-    "file": "assets/EducationalAttainment-YhNXp8v2.js",
+    "file": "assets/EducationalAttainment-B9dUopj6.js",
     "name": "EducationalAttainment",
     "src": "resources/views/web/src/module/hr/employment_record/pages/educational_attainment/EducationalAttainment.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_index-hJfQHBDA.js",
+      "_index-CpVlwRqx.js",
       "resources/views/web/main.js",
-      "_TableComponent-C9XwBBDT.js",
-      "_CenterPaginationComponent-Dim5tHEJ.js",
+      "_TableComponent-DmIlj0LD.js",
+      "_CenterPaginationComponent-qqbHWOp7.js",
       "_format-iUgWwAWN.js"
     ],
     "css": [
@@ -1161,28 +1161,28 @@
     ]
   },
   "resources/views/web/src/module/hr/employment_record/pages/employees_movement/EmployeesMovement.vue": {
-    "file": "assets/EmployeesMovement-D-DniFjR.js",
+    "file": "assets/EmployeesMovement-Dm3t6BiY.js",
     "name": "EmployeesMovement",
     "src": "resources/views/web/src/module/hr/employment_record/pages/employees_movement/EmployeesMovement.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/views/web/main.js",
-      "_html2canvas.esm-BW0Vew21.js"
+      "_html2canvas.esm-CZAP-TAn.js"
     ],
     "css": [
       "assets/EmployeesMovement-DyqrtCha.css"
     ]
   },
   "resources/views/web/src/module/hr/employment_record/pages/employment_history/EmploymentHistory.vue": {
-    "file": "assets/EmploymentHistory-tn20CxxO.js",
+    "file": "assets/EmploymentHistory-CSg0SmnO.js",
     "name": "EmploymentHistory",
     "src": "resources/views/web/src/module/hr/employment_record/pages/employment_history/EmploymentHistory.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_index-hJfQHBDA.js",
+      "_index-CpVlwRqx.js",
       "resources/views/web/main.js",
-      "_TableComponent-C9XwBBDT.js",
-      "_CenterPaginationComponent-Dim5tHEJ.js",
+      "_TableComponent-DmIlj0LD.js",
+      "_CenterPaginationComponent-qqbHWOp7.js",
       "_format-iUgWwAWN.js"
     ],
     "css": [
@@ -1193,15 +1193,15 @@
     ]
   },
   "resources/views/web/src/module/hr/employment_record/pages/examinations_taken/ExaminationsTaken.vue": {
-    "file": "assets/ExaminationsTaken-Ei1Yzwsq.js",
+    "file": "assets/ExaminationsTaken-D_eEEElg.js",
     "name": "ExaminationsTaken",
     "src": "resources/views/web/src/module/hr/employment_record/pages/examinations_taken/ExaminationsTaken.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_index-hJfQHBDA.js",
+      "_index-CpVlwRqx.js",
       "resources/views/web/main.js",
-      "_TableComponent-C9XwBBDT.js",
-      "_CenterPaginationComponent-Dim5tHEJ.js",
+      "_TableComponent-DmIlj0LD.js",
+      "_CenterPaginationComponent-qqbHWOp7.js",
       "_format-iUgWwAWN.js"
     ],
     "css": [
@@ -1212,15 +1212,15 @@
     ]
   },
   "resources/views/web/src/module/hr/employment_record/pages/licences/Licences.vue": {
-    "file": "assets/Licences-Bz1f5EPl.js",
+    "file": "assets/Licences-clEoxhn1.js",
     "name": "Licences",
     "src": "resources/views/web/src/module/hr/employment_record/pages/licences/Licences.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_index-hJfQHBDA.js",
+      "_index-CpVlwRqx.js",
       "resources/views/web/main.js",
-      "_TableComponent-C9XwBBDT.js",
-      "_CenterPaginationComponent-Dim5tHEJ.js",
+      "_TableComponent-DmIlj0LD.js",
+      "_CenterPaginationComponent-qqbHWOp7.js",
       "_format-iUgWwAWN.js"
     ],
     "css": [
@@ -1231,15 +1231,15 @@
     ]
   },
   "resources/views/web/src/module/hr/employment_record/pages/training/Training.vue": {
-    "file": "assets/Training-CHYdKHW8.js",
+    "file": "assets/Training-CsEurswI.js",
     "name": "Training",
     "src": "resources/views/web/src/module/hr/employment_record/pages/training/Training.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_index-hJfQHBDA.js",
+      "_index-CpVlwRqx.js",
       "resources/views/web/main.js",
-      "_TableComponent-C9XwBBDT.js",
-      "_CenterPaginationComponent-Dim5tHEJ.js",
+      "_TableComponent-DmIlj0LD.js",
+      "_CenterPaginationComponent-qqbHWOp7.js",
       "_format-iUgWwAWN.js"
     ],
     "css": [
@@ -1250,7 +1250,7 @@
     ]
   },
   "resources/views/web/src/module/hr/incident_report/pages/IncidentReport.vue": {
-    "file": "assets/IncidentReport-DdmCg2Z8.js",
+    "file": "assets/IncidentReport-LgKGHVPi.js",
     "name": "IncidentReport",
     "src": "resources/views/web/src/module/hr/incident_report/pages/IncidentReport.vue",
     "isDynamicEntry": true,
@@ -1259,7 +1259,7 @@
     ]
   },
   "resources/views/web/src/module/hr/masterfile_report/pages/MasterfileReport.vue": {
-    "file": "assets/MasterfileReport-DMu7EBA2.js",
+    "file": "assets/MasterfileReport-Cyu_u2lC.js",
     "name": "MasterfileReport",
     "src": "resources/views/web/src/module/hr/masterfile_report/pages/MasterfileReport.vue",
     "isDynamicEntry": true,
@@ -1271,15 +1271,15 @@
     ]
   },
   "resources/views/web/src/module/hr/masterfile_report/pages/birthday/Birthday.vue": {
-    "file": "assets/Birthday-Hpf-OtTY.js",
+    "file": "assets/Birthday-B1QMRfm8.js",
     "name": "Birthday",
     "src": "resources/views/web/src/module/hr/masterfile_report/pages/birthday/Birthday.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_index-hJfQHBDA.js",
+      "_index-CpVlwRqx.js",
       "resources/views/web/main.js",
-      "_TableComponent-C9XwBBDT.js",
-      "_CenterPaginationComponent-Dim5tHEJ.js",
+      "_TableComponent-DmIlj0LD.js",
+      "_CenterPaginationComponent-qqbHWOp7.js",
       "_format-iUgWwAWN.js"
     ],
     "css": [
@@ -1290,15 +1290,15 @@
     ]
   },
   "resources/views/web/src/module/hr/masterfile_report/pages/classification/Classification.vue": {
-    "file": "assets/Classification-Dh-VcPRM.js",
+    "file": "assets/Classification-Dwyur2AR.js",
     "name": "Classification",
     "src": "resources/views/web/src/module/hr/masterfile_report/pages/classification/Classification.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_index-hJfQHBDA.js",
+      "_index-CpVlwRqx.js",
       "resources/views/web/main.js",
-      "_TableComponent-C9XwBBDT.js",
-      "_CenterPaginationComponent-Dim5tHEJ.js",
+      "_TableComponent-DmIlj0LD.js",
+      "_CenterPaginationComponent-qqbHWOp7.js",
       "_format-iUgWwAWN.js"
     ],
     "css": [
@@ -1309,15 +1309,15 @@
     ]
   },
   "resources/views/web/src/module/hr/masterfile_report/pages/compensation_benefits/CompensationBenefits.vue": {
-    "file": "assets/CompensationBenefits-C6RBqXX7.js",
+    "file": "assets/CompensationBenefits-xP5upZgH.js",
     "name": "CompensationBenefits",
     "src": "resources/views/web/src/module/hr/masterfile_report/pages/compensation_benefits/CompensationBenefits.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_index-hJfQHBDA.js",
+      "_index-CpVlwRqx.js",
       "resources/views/web/main.js",
-      "_TableComponent-C9XwBBDT.js",
-      "_CenterPaginationComponent-Dim5tHEJ.js",
+      "_TableComponent-DmIlj0LD.js",
+      "_CenterPaginationComponent-qqbHWOp7.js",
       "_format-iUgWwAWN.js"
     ],
     "css": [
@@ -1328,15 +1328,15 @@
     ]
   },
   "resources/views/web/src/module/hr/masterfile_report/pages/contacts/Contacts.vue": {
-    "file": "assets/Contacts-DumoQzKM.js",
+    "file": "assets/Contacts-BzlOzju3.js",
     "name": "Contacts",
     "src": "resources/views/web/src/module/hr/masterfile_report/pages/contacts/Contacts.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_index-hJfQHBDA.js",
+      "_index-CpVlwRqx.js",
       "resources/views/web/main.js",
-      "_TableComponent-C9XwBBDT.js",
-      "_CenterPaginationComponent-Dim5tHEJ.js",
+      "_TableComponent-DmIlj0LD.js",
+      "_CenterPaginationComponent-qqbHWOp7.js",
       "_format-iUgWwAWN.js"
     ],
     "css": [
@@ -1347,15 +1347,15 @@
     ]
   },
   "resources/views/web/src/module/hr/masterfile_report/pages/hiredate/HireDate.vue": {
-    "file": "assets/HireDate-Pma6jGIl.js",
+    "file": "assets/HireDate-MTnhftsL.js",
     "name": "HireDate",
     "src": "resources/views/web/src/module/hr/masterfile_report/pages/hiredate/HireDate.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_index-hJfQHBDA.js",
+      "_index-CpVlwRqx.js",
       "resources/views/web/main.js",
-      "_TableComponent-C9XwBBDT.js",
-      "_CenterPaginationComponent-Dim5tHEJ.js",
+      "_TableComponent-DmIlj0LD.js",
+      "_CenterPaginationComponent-qqbHWOp7.js",
       "_format-iUgWwAWN.js"
     ],
     "css": [
@@ -1366,15 +1366,15 @@
     ]
   },
   "resources/views/web/src/module/hr/masterfile_report/pages/resigned/Resigned.vue": {
-    "file": "assets/Resigned-qgJ-b3Ly.js",
+    "file": "assets/Resigned-CH8Tnlbv.js",
     "name": "Resigned",
     "src": "resources/views/web/src/module/hr/masterfile_report/pages/resigned/Resigned.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_index-hJfQHBDA.js",
+      "_index-CpVlwRqx.js",
       "resources/views/web/main.js",
-      "_TableComponent-C9XwBBDT.js",
-      "_CenterPaginationComponent-Dim5tHEJ.js",
+      "_TableComponent-DmIlj0LD.js",
+      "_CenterPaginationComponent-qqbHWOp7.js",
       "_format-iUgWwAWN.js"
     ],
     "css": [
@@ -1385,16 +1385,16 @@
     ]
   },
   "resources/views/web/src/module/hr/position/pages/Position.vue": {
-    "file": "assets/Position-CAdsPJ9u.js",
+    "file": "assets/Position-DskB0GH2.js",
     "name": "Position",
     "src": "resources/views/web/src/module/hr/position/pages/Position.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_index-hJfQHBDA.js",
+      "_index-CpVlwRqx.js",
       "resources/views/web/main.js",
-      "_TableComponent-C9XwBBDT.js",
-      "_jquery-ui-DpO4KHBc.js",
-      "_CenterPaginationComponent-Dim5tHEJ.js",
+      "_TableComponent-DmIlj0LD.js",
+      "_jquery-ui-Dc6VuxEM.js",
+      "_CenterPaginationComponent-qqbHWOp7.js",
       "_format-iUgWwAWN.js"
     ],
     "css": [
@@ -1405,7 +1405,7 @@
     ]
   },
   "resources/views/web/src/module/hr/preference/pages/Preference.vue": {
-    "file": "assets/Preference-BVEmcHF4.js",
+    "file": "assets/Preference-AfSZgECS.js",
     "name": "Preference",
     "src": "resources/views/web/src/module/hr/preference/pages/Preference.vue",
     "isDynamicEntry": true,
@@ -1417,7 +1417,7 @@
     ]
   },
   "resources/views/web/src/module/hr/sick_leave_monitoring/pages/SickLeaveMonitoring.vue": {
-    "file": "assets/SickLeaveMonitoring-B0KzZKes.js",
+    "file": "assets/SickLeaveMonitoring-BLYDEubg.js",
     "name": "SickLeaveMonitoring",
     "src": "resources/views/web/src/module/hr/sick_leave_monitoring/pages/SickLeaveMonitoring.vue",
     "isDynamicEntry": true,
@@ -1426,7 +1426,7 @@
     ]
   },
   "resources/views/web/src/module/hr/structure/pages/Structure.vue": {
-    "file": "assets/Structure-DUy7MOfO.js",
+    "file": "assets/Structure-BbPYqNBp.js",
     "name": "Structure",
     "src": "resources/views/web/src/module/hr/structure/pages/Structure.vue",
     "isDynamicEntry": true,
@@ -1435,15 +1435,15 @@
     ]
   },
   "resources/views/web/src/module/hr/transaction_logs/pages/TransactionLogs.vue": {
-    "file": "assets/TransactionLogs-BO4hvKgh.js",
+    "file": "assets/TransactionLogs-DX9JZznc.js",
     "name": "TransactionLogs",
     "src": "resources/views/web/src/module/hr/transaction_logs/pages/TransactionLogs.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/views/web/main.js",
-      "_TableComponent-C9XwBBDT.js",
+      "_TableComponent-DmIlj0LD.js",
       "_format-iUgWwAWN.js",
-      "_CenterPaginationComponent-Dim5tHEJ.js"
+      "_CenterPaginationComponent-qqbHWOp7.js"
     ],
     "css": [
       "assets/TransactionLogs-tn0RQdqM.css",
@@ -1454,12 +1454,12 @@
     ]
   },
   "resources/views/web/src/module/manager/approvers_menu/pages/ApplicationRequest.vue": {
-    "file": "assets/ApplicationRequest-BUUpP3pi.js",
+    "file": "assets/ApplicationRequest-BIYxYcG4.js",
     "name": "ApplicationRequest",
     "src": "resources/views/web/src/module/manager/approvers_menu/pages/ApplicationRequest.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_index-hJfQHBDA.js",
+      "_index-CpVlwRqx.js",
       "resources/views/web/main.js",
       "_empty-DuAYOLT6.js"
     ],
@@ -1471,7 +1471,7 @@
     ]
   },
   "resources/views/web/src/module/manager/dashboard/pages/Dashboard.vue": {
-    "file": "assets/Dashboard-BW2fIuTt.js",
+    "file": "assets/Dashboard-CwnnxeXj.js",
     "name": "Dashboard",
     "src": "resources/views/web/src/module/manager/dashboard/pages/Dashboard.vue",
     "isDynamicEntry": true,
@@ -1480,7 +1480,7 @@
     ]
   },
   "resources/views/web/src/module/manager/management_reports/pages/absences_report/AbsencesReport.vue": {
-    "file": "assets/AbsencesReport-DWVm03aD.js",
+    "file": "assets/AbsencesReport-BTLOAG1d.js",
     "name": "AbsencesReport",
     "src": "resources/views/web/src/module/manager/management_reports/pages/absences_report/AbsencesReport.vue",
     "isDynamicEntry": true,
@@ -1489,7 +1489,7 @@
     ]
   },
   "resources/views/web/src/module/manager/management_reports/pages/resolution_report/ResolutionReport.vue": {
-    "file": "assets/ResolutionReport-r1fNA0Bv.js",
+    "file": "assets/ResolutionReport-D3u9_ffJ.js",
     "name": "ResolutionReport",
     "src": "resources/views/web/src/module/manager/management_reports/pages/resolution_report/ResolutionReport.vue",
     "isDynamicEntry": true,
@@ -1498,7 +1498,7 @@
     ]
   },
   "resources/views/web/src/module/manager/management_reports/pages/tardiness_report/TardinessReport.vue": {
-    "file": "assets/TardinessReport-CONPvofD.js",
+    "file": "assets/TardinessReport-DSHYSyTI.js",
     "name": "TardinessReport",
     "src": "resources/views/web/src/module/manager/management_reports/pages/tardiness_report/TardinessReport.vue",
     "isDynamicEntry": true,
@@ -1507,7 +1507,7 @@
     ]
   },
   "resources/views/web/src/module/manager/management_reports/pages/undertime_report/UndertimeReport.vue": {
-    "file": "assets/UndertimeReport-FYXrsnW7.js",
+    "file": "assets/UndertimeReport-BJ0GYs9N.js",
     "name": "UndertimeReport",
     "src": "resources/views/web/src/module/manager/management_reports/pages/undertime_report/UndertimeReport.vue",
     "isDynamicEntry": true,
@@ -1516,7 +1516,7 @@
     ]
   },
   "resources/views/web/src/module/manager/management_reports/pages/ytd_statistics/YTDStatistics.vue": {
-    "file": "assets/YTDStatistics-ClVtlxiE.js",
+    "file": "assets/YTDStatistics-Be76SdCh.js",
     "name": "YTDStatistics",
     "src": "resources/views/web/src/module/manager/management_reports/pages/ytd_statistics/YTDStatistics.vue",
     "isDynamicEntry": true,
@@ -1525,7 +1525,7 @@
     ]
   },
   "resources/views/web/src/module/manager/myteam/pages/attendance/Attendance.vue": {
-    "file": "assets/Attendance-D8Q_eZ58.js",
+    "file": "assets/Attendance-CJuK4xRx.js",
     "name": "Attendance",
     "src": "resources/views/web/src/module/manager/myteam/pages/attendance/Attendance.vue",
     "isDynamicEntry": true,
@@ -1534,7 +1534,7 @@
     ]
   },
   "resources/views/web/src/module/manager/myteam/pages/filing_behalf.vue/FilingInBehalf.vue": {
-    "file": "assets/FilingInBehalf-BmvJS_w6.js",
+    "file": "assets/FilingInBehalf-BIQRrmn3.js",
     "name": "FilingInBehalf",
     "src": "resources/views/web/src/module/manager/myteam/pages/filing_behalf.vue/FilingInBehalf.vue",
     "isDynamicEntry": true,
@@ -1543,7 +1543,7 @@
     ]
   },
   "resources/views/web/src/module/manager/myteam/pages/timesheet/Timesheet.vue": {
-    "file": "assets/Timesheet-Bga3p6dB.js",
+    "file": "assets/Timesheet-VUe9t3x1.js",
     "name": "Timesheet",
     "src": "resources/views/web/src/module/manager/myteam/pages/timesheet/Timesheet.vue",
     "isDynamicEntry": true,
@@ -1552,7 +1552,7 @@
     ]
   },
   "resources/views/web/src/module/manager/staff_scheduler/pages/duty_roster/DutyRoster.vue": {
-    "file": "assets/DutyRoster-V2wnEXB8.js",
+    "file": "assets/DutyRoster-CC9MSrlm.js",
     "name": "DutyRoster",
     "src": "resources/views/web/src/module/manager/staff_scheduler/pages/duty_roster/DutyRoster.vue",
     "isDynamicEntry": true,
@@ -1561,7 +1561,7 @@
     ]
   },
   "resources/views/web/src/module/manager/staff_scheduler/pages/duty_roster_schedule/DutyRosterSchedule.vue": {
-    "file": "assets/DutyRosterSchedule-D5snrPg7.js",
+    "file": "assets/DutyRosterSchedule-C8rYOHPp.js",
     "name": "DutyRosterSchedule",
     "src": "resources/views/web/src/module/manager/staff_scheduler/pages/duty_roster_schedule/DutyRosterSchedule.vue",
     "isDynamicEntry": true,
@@ -1570,7 +1570,7 @@
     ]
   },
   "resources/views/web/src/module/manager/staff_scheduler/pages/scheduler_uploader/SchedulerUploader.vue": {
-    "file": "assets/SchedulerUploader-B8Z8cTpx.js",
+    "file": "assets/SchedulerUploader-QauVbpHu.js",
     "name": "SchedulerUploader",
     "src": "resources/views/web/src/module/manager/staff_scheduler/pages/scheduler_uploader/SchedulerUploader.vue",
     "isDynamicEntry": true,
@@ -1579,59 +1579,59 @@
     ]
   },
   "resources/views/web/src/module/payroll/account_classification/pages/chart_of_account/ChartOfAccount.vue": {
-    "file": "assets/ChartOfAccount-DpGJkUMF.js",
+    "file": "assets/ChartOfAccount-CBVUXWIg.js",
     "name": "ChartOfAccount",
     "src": "resources/views/web/src/module/payroll/account_classification/pages/chart_of_account/ChartOfAccount.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/views/web/main.js",
-      "_jquery-ui-DpO4KHBc.js"
+      "_jquery-ui-Dc6VuxEM.js"
     ],
     "css": [
       "assets/ChartOfAccount-BgDLSW3M.css"
     ]
   },
   "resources/views/web/src/module/payroll/account_classification/pages/loan_types/LoanTypes.vue": {
-    "file": "assets/LoanTypes-cH7OJvMa.js",
+    "file": "assets/LoanTypes-S0enWB-W.js",
     "name": "LoanTypes",
     "src": "resources/views/web/src/module/payroll/account_classification/pages/loan_types/LoanTypes.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/views/web/main.js",
-      "_jquery-ui-DpO4KHBc.js"
+      "_jquery-ui-Dc6VuxEM.js"
     ],
     "css": [
       "assets/LoanTypes-D3MugNE5.css"
     ]
   },
   "resources/views/web/src/module/payroll/account_classification/pages/transaction_class/TransactionClass.vue": {
-    "file": "assets/TransactionClass-0Q9ety6d.js",
+    "file": "assets/TransactionClass-JJcKDjkH.js",
     "name": "TransactionClass",
     "src": "resources/views/web/src/module/payroll/account_classification/pages/transaction_class/TransactionClass.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/views/web/main.js",
-      "_jquery-ui-DpO4KHBc.js"
+      "_jquery-ui-Dc6VuxEM.js"
     ],
     "css": [
       "assets/TransactionClass-WnRsvv_m.css"
     ]
   },
   "resources/views/web/src/module/payroll/account_classification/pages/transaction_types/TransactionTypes.vue": {
-    "file": "assets/TransactionTypes-DMqLQbhd.js",
+    "file": "assets/TransactionTypes-Dx9CHTWZ.js",
     "name": "TransactionTypes",
     "src": "resources/views/web/src/module/payroll/account_classification/pages/transaction_types/TransactionTypes.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/views/web/main.js",
-      "_jquery-ui-DpO4KHBc.js"
+      "_jquery-ui-Dc6VuxEM.js"
     ],
     "css": [
       "assets/TransactionTypes-etnGG_p7.css"
     ]
   },
   "resources/views/web/src/module/payroll/dashboard/pages/Dashboard.vue": {
-    "file": "assets/Dashboard-Dkape5um.js",
+    "file": "assets/Dashboard-BqBQqldG.js",
     "name": "Dashboard",
     "src": "resources/views/web/src/module/payroll/dashboard/pages/Dashboard.vue",
     "isDynamicEntry": true,
@@ -1640,7 +1640,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/government_routines/pages/bir/BIR.vue": {
-    "file": "assets/BIR-xctR1__-.js",
+    "file": "assets/BIR-CGovdyfd.js",
     "name": "BIR",
     "src": "resources/views/web/src/module/payroll/government_routines/pages/bir/BIR.vue",
     "isDynamicEntry": true,
@@ -1649,7 +1649,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/government_routines/pages/bir/alphalist_schedule_1/Schedule1AlphalistOfEmployees.vue": {
-    "file": "assets/Schedule1AlphalistOfEmployees-Dr-HOB_-.js",
+    "file": "assets/Schedule1AlphalistOfEmployees-CBgxyajv.js",
     "name": "Schedule1AlphalistOfEmployees",
     "src": "resources/views/web/src/module/payroll/government_routines/pages/bir/alphalist_schedule_1/Schedule1AlphalistOfEmployees.vue",
     "isDynamicEntry": true,
@@ -1658,7 +1658,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/government_routines/pages/bir/alphalist_schedule_2/Schedule2AlphalistOfMinimumWageEarners.vue": {
-    "file": "assets/Schedule2AlphalistOfMinimumWageEarners-CygXXY7i.js",
+    "file": "assets/Schedule2AlphalistOfMinimumWageEarners-D3R8Rikc.js",
     "name": "Schedule2AlphalistOfMinimumWageEarners",
     "src": "resources/views/web/src/module/payroll/government_routines/pages/bir/alphalist_schedule_2/Schedule2AlphalistOfMinimumWageEarners.vue",
     "isDynamicEntry": true,
@@ -1667,7 +1667,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/government_routines/pages/bir/annual_tax_table/AnnualTaxTable.vue": {
-    "file": "assets/AnnualTaxTable-LhRzefVl.js",
+    "file": "assets/AnnualTaxTable-C_kRii1f.js",
     "name": "AnnualTaxTable",
     "src": "resources/views/web/src/module/payroll/government_routines/pages/bir/annual_tax_table/AnnualTaxTable.vue",
     "isDynamicEntry": true,
@@ -1676,7 +1676,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/government_routines/pages/bir/bir_1601C/BIR1601C.vue": {
-    "file": "assets/BIR1601C-B63FFL91.js",
+    "file": "assets/BIR1601C-CGIZv52M.js",
     "name": "BIR1601C",
     "src": "resources/views/web/src/module/payroll/government_routines/pages/bir/bir_1601C/BIR1601C.vue",
     "isDynamicEntry": true,
@@ -1685,7 +1685,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/government_routines/pages/bir/bir_1604C/BIR1604C.vue": {
-    "file": "assets/BIR1604C-t0tcJ4zq.js",
+    "file": "assets/BIR1604C-DauLoe9b.js",
     "name": "BIR1604C",
     "src": "resources/views/web/src/module/payroll/government_routines/pages/bir/bir_1604C/BIR1604C.vue",
     "isDynamicEntry": true,
@@ -1694,7 +1694,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/government_routines/pages/bir/bir_form_2316/BIRForm2316.vue": {
-    "file": "assets/BIRForm2316-xPsAsNaX.js",
+    "file": "assets/BIRForm2316-DlBrK3nx.js",
     "name": "BIRForm2316",
     "src": "resources/views/web/src/module/payroll/government_routines/pages/bir/bir_form_2316/BIRForm2316.vue",
     "isDynamicEntry": true,
@@ -1703,7 +1703,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/government_routines/pages/bir/employer_details/EmployerDetails.vue": {
-    "file": "assets/EmployerDetails-C5SzfVVD.js",
+    "file": "assets/EmployerDetails-CsGrJapO.js",
     "name": "EmployerDetails",
     "src": "resources/views/web/src/module/payroll/government_routines/pages/bir/employer_details/EmployerDetails.vue",
     "isDynamicEntry": true,
@@ -1712,7 +1712,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/government_routines/pages/bir/monthly_itw/MonthlyITW.vue": {
-    "file": "assets/MonthlyITW-D61K5foj.js",
+    "file": "assets/MonthlyITW-CgTlVptv.js",
     "name": "MonthlyITW",
     "src": "resources/views/web/src/module/payroll/government_routines/pages/bir/monthly_itw/MonthlyITW.vue",
     "isDynamicEntry": true,
@@ -1721,7 +1721,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/government_routines/pages/bir/periodic_tax_table/PeriodicTaxTable.vue": {
-    "file": "assets/PeriodicTaxTable-BNJmOMNv.js",
+    "file": "assets/PeriodicTaxTable-_sHu9z-Q.js",
     "name": "PeriodicTaxTable",
     "src": "resources/views/web/src/module/payroll/government_routines/pages/bir/periodic_tax_table/PeriodicTaxTable.vue",
     "isDynamicEntry": true,
@@ -1730,7 +1730,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/government_routines/pages/pagibig/PagIbig.vue": {
-    "file": "assets/PagIbig-CUWm6ZyZ.js",
+    "file": "assets/PagIbig-BPoplH1v.js",
     "name": "PagIbig",
     "src": "resources/views/web/src/module/payroll/government_routines/pages/pagibig/PagIbig.vue",
     "isDynamicEntry": true,
@@ -1739,7 +1739,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/government_routines/pages/pagibig/employer_details/EmployerDetails.vue": {
-    "file": "assets/EmployerDetails-o0Edjoit.js",
+    "file": "assets/EmployerDetails-BtyQUlla.js",
     "name": "EmployerDetails",
     "src": "resources/views/web/src/module/payroll/government_routines/pages/pagibig/employer_details/EmployerDetails.vue",
     "isDynamicEntry": true,
@@ -1748,7 +1748,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/government_routines/pages/pagibig/loan_remittance/LoanRemittance.vue": {
-    "file": "assets/LoanRemittance-D0a_B_j3.js",
+    "file": "assets/LoanRemittance-ChQLLGai.js",
     "name": "LoanRemittance",
     "src": "resources/views/web/src/module/payroll/government_routines/pages/pagibig/loan_remittance/LoanRemittance.vue",
     "isDynamicEntry": true,
@@ -1757,7 +1757,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/government_routines/pages/pagibig/monthly_contribution/MonthlyContribution.vue": {
-    "file": "assets/MonthlyContribution-Bm_eOMgu.js",
+    "file": "assets/MonthlyContribution-DvTsU1Bu.js",
     "name": "MonthlyContribution",
     "src": "resources/views/web/src/module/payroll/government_routines/pages/pagibig/monthly_contribution/MonthlyContribution.vue",
     "isDynamicEntry": true,
@@ -1766,7 +1766,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/government_routines/pages/pagibig/table/Table.vue": {
-    "file": "assets/Table-DZ7UHybD.js",
+    "file": "assets/Table-DAP_7eXh.js",
     "name": "Table",
     "src": "resources/views/web/src/module/payroll/government_routines/pages/pagibig/table/Table.vue",
     "isDynamicEntry": true,
@@ -1775,7 +1775,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/government_routines/pages/philhealth/PhilHealth.vue": {
-    "file": "assets/PhilHealth-C_YtjkhY.js",
+    "file": "assets/PhilHealth-BxBJBNvO.js",
     "name": "PhilHealth",
     "src": "resources/views/web/src/module/payroll/government_routines/pages/philhealth/PhilHealth.vue",
     "isDynamicEntry": true,
@@ -1784,7 +1784,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/government_routines/pages/philhealth/employer_details/EmployerDetails.vue": {
-    "file": "assets/EmployerDetails-CQtLp-1-.js",
+    "file": "assets/EmployerDetails-DwNlfeJ2.js",
     "name": "EmployerDetails",
     "src": "resources/views/web/src/module/payroll/government_routines/pages/philhealth/employer_details/EmployerDetails.vue",
     "isDynamicEntry": true,
@@ -1793,7 +1793,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/government_routines/pages/philhealth/monthly_contribution/MonthlyContribution.vue": {
-    "file": "assets/MonthlyContribution-BpdcLQvi.js",
+    "file": "assets/MonthlyContribution-VO7l-hzz.js",
     "name": "MonthlyContribution",
     "src": "resources/views/web/src/module/payroll/government_routines/pages/philhealth/monthly_contribution/MonthlyContribution.vue",
     "isDynamicEntry": true,
@@ -1802,7 +1802,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/government_routines/pages/philhealth/table/Table.vue": {
-    "file": "assets/Table-DonxCgay.js",
+    "file": "assets/Table-BWEho31u.js",
     "name": "Table",
     "src": "resources/views/web/src/module/payroll/government_routines/pages/philhealth/table/Table.vue",
     "isDynamicEntry": true,
@@ -1811,7 +1811,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/government_routines/pages/sss/SSS.vue": {
-    "file": "assets/SSS-B7mV3PbP.js",
+    "file": "assets/SSS-CN-l8m84.js",
     "name": "SSS",
     "src": "resources/views/web/src/module/payroll/government_routines/pages/sss/SSS.vue",
     "isDynamicEntry": true,
@@ -1820,7 +1820,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/government_routines/pages/sss/employer_details/EmployerDetails.vue": {
-    "file": "assets/EmployerDetails-D7C4b3oy.js",
+    "file": "assets/EmployerDetails-CtX14HNu.js",
     "name": "EmployerDetails",
     "src": "resources/views/web/src/module/payroll/government_routines/pages/sss/employer_details/EmployerDetails.vue",
     "isDynamicEntry": true,
@@ -1829,7 +1829,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/government_routines/pages/sss/loan_remittance/LoanRemittance.vue": {
-    "file": "assets/LoanRemittance-BA7LMyTh.js",
+    "file": "assets/LoanRemittance-BlBve0bm.js",
     "name": "LoanRemittance",
     "src": "resources/views/web/src/module/payroll/government_routines/pages/sss/loan_remittance/LoanRemittance.vue",
     "isDynamicEntry": true,
@@ -1838,7 +1838,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/government_routines/pages/sss/monthly_contribution/MonthlyContribution.vue": {
-    "file": "assets/MonthlyContribution-Bq6m0Wxb.js",
+    "file": "assets/MonthlyContribution-DebiG2cq.js",
     "name": "MonthlyContribution",
     "src": "resources/views/web/src/module/payroll/government_routines/pages/sss/monthly_contribution/MonthlyContribution.vue",
     "isDynamicEntry": true,
@@ -1847,7 +1847,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/government_routines/pages/sss/table/Table.vue": {
-    "file": "assets/Table-CXjaQa9Y.js",
+    "file": "assets/Table-BGILZaZ6.js",
     "name": "Table",
     "src": "resources/views/web/src/module/payroll/government_routines/pages/sss/table/Table.vue",
     "isDynamicEntry": true,
@@ -1856,59 +1856,59 @@
     ]
   },
   "resources/views/web/src/module/payroll/maintenance/pages/bank_list/BankList.vue": {
-    "file": "assets/BankList-BipLE0O5.js",
+    "file": "assets/BankList-pYEA-5Yg.js",
     "name": "BankList",
     "src": "resources/views/web/src/module/payroll/maintenance/pages/bank_list/BankList.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/views/web/main.js",
-      "_jquery-ui-DpO4KHBc.js"
+      "_jquery-ui-Dc6VuxEM.js"
     ],
     "css": [
       "assets/BankList-CyH-6gOy.css"
     ]
   },
   "resources/views/web/src/module/payroll/maintenance/pages/overtime_rates/OvertimeRates.vue": {
-    "file": "assets/OvertimeRates-BhDha74n.js",
+    "file": "assets/OvertimeRates-D-QNB7qi.js",
     "name": "OvertimeRates",
     "src": "resources/views/web/src/module/payroll/maintenance/pages/overtime_rates/OvertimeRates.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/views/web/main.js",
-      "_jquery-ui-DpO4KHBc.js"
+      "_jquery-ui-Dc6VuxEM.js"
     ],
     "css": [
       "assets/OvertimeRates-BmZCdPzx.css"
     ]
   },
   "resources/views/web/src/module/payroll/maintenance/pages/payroll_groups/PayrollGroups.vue": {
-    "file": "assets/PayrollGroups-BIAUluv0.js",
+    "file": "assets/PayrollGroups-u4S9yakL.js",
     "name": "PayrollGroups",
     "src": "resources/views/web/src/module/payroll/maintenance/pages/payroll_groups/PayrollGroups.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/views/web/main.js",
-      "_jquery-ui-DpO4KHBc.js"
+      "_jquery-ui-Dc6VuxEM.js"
     ],
     "css": [
       "assets/PayrollGroups-BBJK-1lt.css"
     ]
   },
   "resources/views/web/src/module/payroll/maintenance/pages/payroll_periods/PayrollPeriods.vue": {
-    "file": "assets/PayrollPeriods--IkGd-VO.js",
+    "file": "assets/PayrollPeriods-BgS8GgY4.js",
     "name": "PayrollPeriods",
     "src": "resources/views/web/src/module/payroll/maintenance/pages/payroll_periods/PayrollPeriods.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/views/web/main.js",
-      "_jquery-ui-DpO4KHBc.js"
+      "_jquery-ui-Dc6VuxEM.js"
     ],
     "css": [
       "assets/PayrollPeriods-1Roh9o6v.css"
     ]
   },
   "resources/views/web/src/module/payroll/payroll_entries/pages/Entries.vue": {
-    "file": "assets/Entries-D1T0LMJP.js",
+    "file": "assets/Entries-Cg2cUjqT.js",
     "name": "Entries",
     "src": "resources/views/web/src/module/payroll/payroll_entries/pages/Entries.vue",
     "isDynamicEntry": true,
@@ -1917,7 +1917,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/payroll_entries/pages/batch_entries/BatchEntries.vue": {
-    "file": "assets/BatchEntries-hL_JNQtj.js",
+    "file": "assets/BatchEntries-CXxiDN_q.js",
     "name": "BatchEntries",
     "src": "resources/views/web/src/module/payroll/payroll_entries/pages/batch_entries/BatchEntries.vue",
     "isDynamicEntry": true,
@@ -1926,7 +1926,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/payroll_entries/pages/bonus_special/BonusSpecial.vue": {
-    "file": "assets/BonusSpecial-DS6dtIBj.js",
+    "file": "assets/BonusSpecial-DvTNGXvX.js",
     "name": "BonusSpecial",
     "src": "resources/views/web/src/module/payroll/payroll_entries/pages/bonus_special/BonusSpecial.vue",
     "isDynamicEntry": true,
@@ -1935,7 +1935,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/payroll_entries/pages/loans/Loans.vue": {
-    "file": "assets/Loans-DH8YtlXo.js",
+    "file": "assets/Loans-Dh4kWTXv.js",
     "name": "Loans",
     "src": "resources/views/web/src/module/payroll/payroll_entries/pages/loans/Loans.vue",
     "isDynamicEntry": true,
@@ -1944,7 +1944,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/payroll_entries/pages/recurring_entries/RecurringEntries.vue": {
-    "file": "assets/RecurringEntries-CiZUqWES.js",
+    "file": "assets/RecurringEntries-BA2dwY3A.js",
     "name": "RecurringEntries",
     "src": "resources/views/web/src/module/payroll/payroll_entries/pages/recurring_entries/RecurringEntries.vue",
     "isDynamicEntry": true,
@@ -1953,7 +1953,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/payroll_entries/pages/service_charges/ServiceCharges.vue": {
-    "file": "assets/ServiceCharges-etYLtHrJ.js",
+    "file": "assets/ServiceCharges-C3rxbrQD.js",
     "name": "ServiceCharges",
     "src": "resources/views/web/src/module/payroll/payroll_entries/pages/service_charges/ServiceCharges.vue",
     "isDynamicEntry": true,
@@ -1962,7 +1962,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/payroll_entries/pages/timesheet_summary/TimesheetSummary.vue": {
-    "file": "assets/TimesheetSummary-CJuOwdZX.js",
+    "file": "assets/TimesheetSummary-DuVJoAO_.js",
     "name": "TimesheetSummary",
     "src": "resources/views/web/src/module/payroll/payroll_entries/pages/timesheet_summary/TimesheetSummary.vue",
     "isDynamicEntry": true,
@@ -1971,7 +1971,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/payroll_processing/pages/13thmonth_pay/13thMonthPay.vue": {
-    "file": "assets/13thMonthPay-DPjJwzbV.js",
+    "file": "assets/13thMonthPay-Bj8bRkxH.js",
     "name": "13thMonthPay",
     "src": "resources/views/web/src/module/payroll/payroll_processing/pages/13thmonth_pay/13thMonthPay.vue",
     "isDynamicEntry": true,
@@ -1980,7 +1980,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/payroll_processing/pages/final_pay/FinalPay.vue": {
-    "file": "assets/FinalPay-B-nv1bT6.js",
+    "file": "assets/FinalPay-BDmfvJg3.js",
     "name": "FinalPay",
     "src": "resources/views/web/src/module/payroll/payroll_processing/pages/final_pay/FinalPay.vue",
     "isDynamicEntry": true,
@@ -1989,7 +1989,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/payroll_processing/pages/regular_cycle/RegularCycle.vue": {
-    "file": "assets/RegularCycle-mtoCTHhF.js",
+    "file": "assets/RegularCycle-CIc9kT2Q.js",
     "name": "RegularCycle",
     "src": "resources/views/web/src/module/payroll/payroll_processing/pages/regular_cycle/RegularCycle.vue",
     "isDynamicEntry": true,
@@ -1998,7 +1998,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/payroll_processing/pages/retro_active/RetroActive.vue": {
-    "file": "assets/RetroActive-DIs7gHO7.js",
+    "file": "assets/RetroActive-Bzgs_UBT.js",
     "name": "RetroActive",
     "src": "resources/views/web/src/module/payroll/payroll_processing/pages/retro_active/RetroActive.vue",
     "isDynamicEntry": true,
@@ -2007,7 +2007,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/payroll_processing/pages/special_pay/SpecialPay.vue": {
-    "file": "assets/SpecialPay-CyXt0eMI.js",
+    "file": "assets/SpecialPay-UatqojiH.js",
     "name": "SpecialPay",
     "src": "resources/views/web/src/module/payroll/payroll_processing/pages/special_pay/SpecialPay.vue",
     "isDynamicEntry": true,
@@ -2016,7 +2016,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/payroll_processing/pages/year_end/YearEnd.vue": {
-    "file": "assets/YearEnd-B_i9ZEAM.js",
+    "file": "assets/YearEnd-CsJty4q6.js",
     "name": "YearEnd",
     "src": "resources/views/web/src/module/payroll/payroll_processing/pages/year_end/YearEnd.vue",
     "isDynamicEntry": true,
@@ -2025,7 +2025,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/reports/pages/payroll_reports/13th_month_pro_rate/13thMonthProRate.vue": {
-    "file": "assets/13thMonthProRate-MXzac__E.js",
+    "file": "assets/13thMonthProRate-BWnOMlVr.js",
     "name": "13thMonthProRate",
     "src": "resources/views/web/src/module/payroll/reports/pages/payroll_reports/13th_month_pro_rate/13thMonthProRate.vue",
     "isDynamicEntry": true,
@@ -2034,7 +2034,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/reports/pages/payroll_reports/PayrollReports.vue": {
-    "file": "assets/PayrollReports-Cc7J3-V5.js",
+    "file": "assets/PayrollReports-JeKRhLST.js",
     "name": "PayrollReports",
     "src": "resources/views/web/src/module/payroll/reports/pages/payroll_reports/PayrollReports.vue",
     "isDynamicEntry": true,
@@ -2043,20 +2043,20 @@
     ]
   },
   "resources/views/web/src/module/payroll/reports/pages/payroll_reports/payroll_summary/PayrollSummary.vue": {
-    "file": "assets/PayrollSummary-Dokng1u4.js",
+    "file": "assets/PayrollSummary-B7_PBtWB.js",
     "name": "PayrollSummary",
     "src": "resources/views/web/src/module/payroll/reports/pages/payroll_reports/payroll_summary/PayrollSummary.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/views/web/main.js",
-      "_html2canvas.esm-BW0Vew21.js"
+      "_html2canvas.esm-CZAP-TAn.js"
     ],
     "css": [
       "assets/PayrollSummary-mrjrAgw9.css"
     ]
   },
   "resources/views/web/src/module/payroll/reports/pages/payroll_reports/payslip/Payslip.vue": {
-    "file": "assets/Payslip-Ck0bB78Y.js",
+    "file": "assets/Payslip-9tlirsr-.js",
     "name": "Payslip",
     "src": "resources/views/web/src/module/payroll/reports/pages/payroll_reports/payslip/Payslip.vue",
     "isDynamicEntry": true,
@@ -2065,7 +2065,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/reports/pages/payroll_reports/ytd_report/YTDReport.vue": {
-    "file": "assets/YTDReport-DkeuTt2y.js",
+    "file": "assets/YTDReport-yC48xkvO.js",
     "name": "YTDReport",
     "src": "resources/views/web/src/module/payroll/reports/pages/payroll_reports/ytd_report/YTDReport.vue",
     "isDynamicEntry": true,
@@ -2074,7 +2074,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/reports/pages/prooflist/ProofList.vue": {
-    "file": "assets/ProofList-BolWCBOu.js",
+    "file": "assets/ProofList-DzWnXeLg.js",
     "name": "ProofList",
     "src": "resources/views/web/src/module/payroll/reports/pages/prooflist/ProofList.vue",
     "isDynamicEntry": true,
@@ -2083,7 +2083,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/reports/pages/prooflist/control_total_schedule/ControlTotalSchedule.vue": {
-    "file": "assets/ControlTotalSchedule-Diw-PP3d.js",
+    "file": "assets/ControlTotalSchedule-Cbgf5aIr.js",
     "name": "ControlTotalSchedule",
     "src": "resources/views/web/src/module/payroll/reports/pages/prooflist/control_total_schedule/ControlTotalSchedule.vue",
     "isDynamicEntry": true,
@@ -2092,7 +2092,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/reports/pages/prooflist/deduction_details/DeductionDetail.vue": {
-    "file": "assets/DeductionDetail-C17gV7XX.js",
+    "file": "assets/DeductionDetail-D4AdXySp.js",
     "name": "DeductionDetail",
     "src": "resources/views/web/src/module/payroll/reports/pages/prooflist/deduction_details/DeductionDetail.vue",
     "isDynamicEntry": true,
@@ -2101,7 +2101,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/reports/pages/prooflist/loan_details/LoanDetail.vue": {
-    "file": "assets/LoanDetail-CZQI1cjh.js",
+    "file": "assets/LoanDetail-DqVQAi2K.js",
     "name": "LoanDetail",
     "src": "resources/views/web/src/module/payroll/reports/pages/prooflist/loan_details/LoanDetail.vue",
     "isDynamicEntry": true,
@@ -2110,7 +2110,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/reports/pages/prooflist/overtime_details/OvertimeDetail.vue": {
-    "file": "assets/OvertimeDetail-CvBFfANH.js",
+    "file": "assets/OvertimeDetail-CKe0rSVG.js",
     "name": "OvertimeDetail",
     "src": "resources/views/web/src/module/payroll/reports/pages/prooflist/overtime_details/OvertimeDetail.vue",
     "isDynamicEntry": true,
@@ -2119,20 +2119,20 @@
     ]
   },
   "resources/views/web/src/module/payroll/reports/pages/prooflist/payroll_register/PayrollRegister.vue": {
-    "file": "assets/PayrollRegister-SZUHknhk.js",
+    "file": "assets/PayrollRegister-BJttGLWi.js",
     "name": "PayrollRegister",
     "src": "resources/views/web/src/module/payroll/reports/pages/prooflist/payroll_register/PayrollRegister.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/views/web/main.js",
-      "_html2canvas.esm-BW0Vew21.js"
+      "_html2canvas.esm-CZAP-TAn.js"
     ],
     "css": [
       "assets/PayrollRegister-zkdeGe3z.css"
     ]
   },
   "resources/views/web/src/module/payroll/reports/pages/prooflist/transaction_details/TransactionDetail.vue": {
-    "file": "assets/TransactionDetail-BfTDJ1sZ.js",
+    "file": "assets/TransactionDetail-Ba0CoOfH.js",
     "name": "TransactionDetail",
     "src": "resources/views/web/src/module/payroll/reports/pages/prooflist/transaction_details/TransactionDetail.vue",
     "isDynamicEntry": true,
@@ -2141,7 +2141,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/reports/pages/timekeeping_reports/TimekeepingReports.vue": {
-    "file": "assets/TimekeepingReports-C9FUrdtr.js",
+    "file": "assets/TimekeepingReports-mEwRrK8S.js",
     "name": "TimekeepingReports",
     "src": "resources/views/web/src/module/payroll/reports/pages/timekeeping_reports/TimekeepingReports.vue",
     "isDynamicEntry": true,
@@ -2150,7 +2150,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/reports/pages/timekeeping_reports/absences/Absences.vue": {
-    "file": "assets/Absences-D6e60y30.js",
+    "file": "assets/Absences-DAovPCjm.js",
     "name": "Absences",
     "src": "resources/views/web/src/module/payroll/reports/pages/timekeeping_reports/absences/Absences.vue",
     "isDynamicEntry": true,
@@ -2159,7 +2159,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/reports/pages/timekeeping_reports/leave_usage/LeaveUsage.vue": {
-    "file": "assets/LeaveUsage-B-7cAAZR.js",
+    "file": "assets/LeaveUsage-BJfrteCH.js",
     "name": "LeaveUsage",
     "src": "resources/views/web/src/module/payroll/reports/pages/timekeeping_reports/leave_usage/LeaveUsage.vue",
     "isDynamicEntry": true,
@@ -2168,7 +2168,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/reports/pages/timekeeping_reports/night_differential/NightDifferential.vue": {
-    "file": "assets/NightDifferential-OC3Z8wMp.js",
+    "file": "assets/NightDifferential-jUkWYCC4.js",
     "name": "NightDifferential",
     "src": "resources/views/web/src/module/payroll/reports/pages/timekeeping_reports/night_differential/NightDifferential.vue",
     "isDynamicEntry": true,
@@ -2177,7 +2177,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/reports/pages/timekeeping_reports/overtime/Overtime.vue": {
-    "file": "assets/Overtime-DeOuUW0X.js",
+    "file": "assets/Overtime-DoHl8Fbm.js",
     "name": "Overtime",
     "src": "resources/views/web/src/module/payroll/reports/pages/timekeeping_reports/overtime/Overtime.vue",
     "isDynamicEntry": true,
@@ -2186,7 +2186,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/reports/pages/timekeeping_reports/tardiness/Tardiness.vue": {
-    "file": "assets/Tardiness-cMRT_pZA.js",
+    "file": "assets/Tardiness-BNcslOOG.js",
     "name": "Tardiness",
     "src": "resources/views/web/src/module/payroll/reports/pages/timekeeping_reports/tardiness/Tardiness.vue",
     "isDynamicEntry": true,
@@ -2195,7 +2195,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/reports/pages/timekeeping_reports/undertime/Undertime.vue": {
-    "file": "assets/Undertime-CCKYEnfX.js",
+    "file": "assets/Undertime-BU34DA7Z.js",
     "name": "Undertime",
     "src": "resources/views/web/src/module/payroll/reports/pages/timekeeping_reports/undertime/Undertime.vue",
     "isDynamicEntry": true,
@@ -2204,7 +2204,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/reports/pages/timesheet_adjustment/TimesheetAdjustment.vue": {
-    "file": "assets/TimesheetAdjustment-C4cDBr32.js",
+    "file": "assets/TimesheetAdjustment-D5Mipj4C.js",
     "name": "TimesheetAdjustment",
     "src": "resources/views/web/src/module/payroll/reports/pages/timesheet_adjustment/TimesheetAdjustment.vue",
     "isDynamicEntry": true,
@@ -2213,7 +2213,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/reports/pages/timesheet_adjustment/change_shift/ChangeShift.vue": {
-    "file": "assets/ChangeShift-CVj0XgEC.js",
+    "file": "assets/ChangeShift-PGwbOOe6.js",
     "name": "ChangeShift",
     "src": "resources/views/web/src/module/payroll/reports/pages/timesheet_adjustment/change_shift/ChangeShift.vue",
     "isDynamicEntry": true,
@@ -2222,7 +2222,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/reports/pages/timesheet_adjustment/leaves/Leaves.vue": {
-    "file": "assets/Leaves-CTPsEUhp.js",
+    "file": "assets/Leaves-OusrwA5E.js",
     "name": "Leaves",
     "src": "resources/views/web/src/module/payroll/reports/pages/timesheet_adjustment/leaves/Leaves.vue",
     "isDynamicEntry": true,
@@ -2231,7 +2231,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/reports/pages/timesheet_adjustment/logsheet/Logsheet.vue": {
-    "file": "assets/Logsheet-BtEPdq80.js",
+    "file": "assets/Logsheet-BOHdMk5u.js",
     "name": "Logsheet",
     "src": "resources/views/web/src/module/payroll/reports/pages/timesheet_adjustment/logsheet/Logsheet.vue",
     "isDynamicEntry": true,
@@ -2240,7 +2240,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/reports/pages/timesheet_adjustment/official_business_trip/OfficialBusinessTrip.vue": {
-    "file": "assets/OfficialBusinessTrip-CaLtdREp.js",
+    "file": "assets/OfficialBusinessTrip-oxUcHSVc.js",
     "name": "OfficialBusinessTrip",
     "src": "resources/views/web/src/module/payroll/reports/pages/timesheet_adjustment/official_business_trip/OfficialBusinessTrip.vue",
     "isDynamicEntry": true,
@@ -2249,7 +2249,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/reports/pages/timesheet_adjustment/overtime/Overtime.vue": {
-    "file": "assets/Overtime-DGFjVdOL.js",
+    "file": "assets/Overtime-Vg_A1lA-.js",
     "name": "Overtime",
     "src": "resources/views/web/src/module/payroll/reports/pages/timesheet_adjustment/overtime/Overtime.vue",
     "isDynamicEntry": true,
@@ -2258,7 +2258,7 @@
     ]
   },
   "resources/views/web/src/module/payroll/reports/pages/transaction_logs/TransactionLogs.vue": {
-    "file": "assets/TransactionLogs-DmtbHkw-.js",
+    "file": "assets/TransactionLogs-CVDGiYCS.js",
     "name": "TransactionLogs",
     "src": "resources/views/web/src/module/payroll/reports/pages/transaction_logs/TransactionLogs.vue",
     "isDynamicEntry": true,
@@ -2270,7 +2270,7 @@
     ]
   },
   "resources/views/web/src/module/timekeeping/adjustment_processing/pages/AdjustmentProcessing.vue": {
-    "file": "assets/AdjustmentProcessing-CCWkhupZ.js",
+    "file": "assets/AdjustmentProcessing-jACycvTx.js",
     "name": "AdjustmentProcessing",
     "src": "resources/views/web/src/module/timekeeping/adjustment_processing/pages/AdjustmentProcessing.vue",
     "isDynamicEntry": true,
@@ -2279,7 +2279,7 @@
     ]
   },
   "resources/views/web/src/module/timekeeping/applications/pages/Applications.vue": {
-    "file": "assets/Applications-bHRUN4lh.js",
+    "file": "assets/Applications-C12dKENi.js",
     "name": "Applications",
     "src": "resources/views/web/src/module/timekeeping/applications/pages/Applications.vue",
     "isDynamicEntry": true,
@@ -2288,7 +2288,7 @@
     ]
   },
   "resources/views/web/src/module/timekeeping/applications/pages/cancelled_applications/CancelledApplications.vue": {
-    "file": "assets/CancelledApplications-BTWhB1BL.js",
+    "file": "assets/CancelledApplications-BvlKVLnT.js",
     "name": "CancelledApplications",
     "src": "resources/views/web/src/module/timekeeping/applications/pages/cancelled_applications/CancelledApplications.vue",
     "isDynamicEntry": true,
@@ -2297,7 +2297,7 @@
     ]
   },
   "resources/views/web/src/module/timekeeping/applications/pages/change_shift/ChangeShift.vue": {
-    "file": "assets/ChangeShift-DCN6Fwcv.js",
+    "file": "assets/ChangeShift-crICJsNG.js",
     "name": "ChangeShift",
     "src": "resources/views/web/src/module/timekeeping/applications/pages/change_shift/ChangeShift.vue",
     "isDynamicEntry": true,
@@ -2306,7 +2306,7 @@
     ]
   },
   "resources/views/web/src/module/timekeeping/applications/pages/duty_roster/DutyRoster.vue": {
-    "file": "assets/DutyRoster-CPOVi9mz.js",
+    "file": "assets/DutyRoster-BQv7pBkw.js",
     "name": "DutyRoster",
     "src": "resources/views/web/src/module/timekeeping/applications/pages/duty_roster/DutyRoster.vue",
     "isDynamicEntry": true,
@@ -2315,7 +2315,7 @@
     ]
   },
   "resources/views/web/src/module/timekeeping/applications/pages/leaves/Leaves.vue": {
-    "file": "assets/Leaves-DAb8aTW2.js",
+    "file": "assets/Leaves-DXQe7_8V.js",
     "name": "Leaves",
     "src": "resources/views/web/src/module/timekeeping/applications/pages/leaves/Leaves.vue",
     "isDynamicEntry": true,
@@ -2324,7 +2324,7 @@
     ]
   },
   "resources/views/web/src/module/timekeeping/applications/pages/logsheet/Logsheet.vue": {
-    "file": "assets/Logsheet-CmSXAOGT.js",
+    "file": "assets/Logsheet-CBPGpyRO.js",
     "name": "Logsheet",
     "src": "resources/views/web/src/module/timekeeping/applications/pages/logsheet/Logsheet.vue",
     "isDynamicEntry": true,
@@ -2333,7 +2333,7 @@
     ]
   },
   "resources/views/web/src/module/timekeeping/applications/pages/official_business_trip/OfficialBusinessTrip.vue": {
-    "file": "assets/OfficialBusinessTrip-BhyM0Lwn.js",
+    "file": "assets/OfficialBusinessTrip-DiRTh86E.js",
     "name": "OfficialBusinessTrip",
     "src": "resources/views/web/src/module/timekeeping/applications/pages/official_business_trip/OfficialBusinessTrip.vue",
     "isDynamicEntry": true,
@@ -2342,7 +2342,7 @@
     ]
   },
   "resources/views/web/src/module/timekeeping/applications/pages/overtime/Overtime.vue": {
-    "file": "assets/Overtime-ClXsVAag.js",
+    "file": "assets/Overtime-Bd6-WLS1.js",
     "name": "Overtime",
     "src": "resources/views/web/src/module/timekeeping/applications/pages/overtime/Overtime.vue",
     "isDynamicEntry": true,
@@ -2351,7 +2351,7 @@
     ]
   },
   "resources/views/web/src/module/timekeeping/calendar_schedule/pages/CalendarSchedule.vue": {
-    "file": "assets/CalendarSchedule-Cqg6n3wl.js",
+    "file": "assets/CalendarSchedule-DNnKfxFM.js",
     "name": "CalendarSchedule",
     "src": "resources/views/web/src/module/timekeeping/calendar_schedule/pages/CalendarSchedule.vue",
     "isDynamicEntry": true,
@@ -2360,7 +2360,7 @@
     ]
   },
   "resources/views/web/src/module/timekeeping/daily_monitoring/pages/DailyMonitoring.vue": {
-    "file": "assets/DailyMonitoring-Y-svC3V-.js",
+    "file": "assets/DailyMonitoring-DzZxavJL.js",
     "name": "DailyMonitoring",
     "src": "resources/views/web/src/module/timekeeping/daily_monitoring/pages/DailyMonitoring.vue",
     "isDynamicEntry": true,
@@ -2369,7 +2369,7 @@
     ]
   },
   "resources/views/web/src/module/timekeeping/dashboard/pages/Dashboard.vue": {
-    "file": "assets/Dashboard-zC8bz90g.js",
+    "file": "assets/Dashboard-CfSGH4Tm.js",
     "name": "Dashboard",
     "src": "resources/views/web/src/module/timekeeping/dashboard/pages/Dashboard.vue",
     "isDynamicEntry": true,
@@ -2378,7 +2378,7 @@
     ]
   },
   "resources/views/web/src/module/timekeeping/finalpay_processing/pages/FinalPayProcessing.vue": {
-    "file": "assets/FinalPayProcessing-B5Bmvy3Z.js",
+    "file": "assets/FinalPayProcessing-D2gHMGyj.js",
     "name": "FinalPayProcessing",
     "src": "resources/views/web/src/module/timekeeping/finalpay_processing/pages/FinalPayProcessing.vue",
     "isDynamicEntry": true,
@@ -2387,7 +2387,7 @@
     ]
   },
   "resources/views/web/src/module/timekeeping/holidays/pages/Holidays.vue": {
-    "file": "assets/Holidays-Bh4p3Vli.js",
+    "file": "assets/Holidays-EZmUTTxx.js",
     "name": "Holidays",
     "src": "resources/views/web/src/module/timekeeping/holidays/pages/Holidays.vue",
     "isDynamicEntry": true,
@@ -2396,7 +2396,7 @@
     ]
   },
   "resources/views/web/src/module/timekeeping/leave_conversion/pages/LeaveConversion.vue": {
-    "file": "assets/LeaveConversion-ByyFzxfa.js",
+    "file": "assets/LeaveConversion-CVUjWgvj.js",
     "name": "LeaveConversion",
     "src": "resources/views/web/src/module/timekeeping/leave_conversion/pages/LeaveConversion.vue",
     "isDynamicEntry": true,
@@ -2405,7 +2405,7 @@
     ]
   },
   "resources/views/web/src/module/timekeeping/leave_master/pages/LeaveMaster.vue": {
-    "file": "assets/LeaveMaster-CP84E08p.js",
+    "file": "assets/LeaveMaster-CSx-SRCP.js",
     "name": "LeaveMaster",
     "src": "resources/views/web/src/module/timekeeping/leave_master/pages/LeaveMaster.vue",
     "isDynamicEntry": true,
@@ -2414,7 +2414,7 @@
     ]
   },
   "resources/views/web/src/module/timekeeping/leave_records/pages/LeaveRecords.vue": {
-    "file": "assets/LeaveRecords-DMHDeLON.js",
+    "file": "assets/LeaveRecords-E_XNJAv_.js",
     "name": "LeaveRecords",
     "src": "resources/views/web/src/module/timekeeping/leave_records/pages/LeaveRecords.vue",
     "isDynamicEntry": true,
@@ -2423,7 +2423,7 @@
     ]
   },
   "resources/views/web/src/module/timekeeping/night_differential/pages/NightDifferential.vue": {
-    "file": "assets/NightDifferential-BAMhZut5.js",
+    "file": "assets/NightDifferential-C1AeMWzP.js",
     "name": "NightDifferential",
     "src": "resources/views/web/src/module/timekeeping/night_differential/pages/NightDifferential.vue",
     "isDynamicEntry": true,
@@ -2432,7 +2432,7 @@
     ]
   },
   "resources/views/web/src/module/timekeeping/resolution_center/pages/ResolutionCenter.vue": {
-    "file": "assets/ResolutionCenter-CLd-Rv5H.js",
+    "file": "assets/ResolutionCenter-CvXoqNXH.js",
     "name": "ResolutionCenter",
     "src": "resources/views/web/src/module/timekeeping/resolution_center/pages/ResolutionCenter.vue",
     "isDynamicEntry": true,
@@ -2441,7 +2441,7 @@
     ]
   },
   "resources/views/web/src/module/timekeeping/shift_schedule/pages/ShiftSchedule.vue": {
-    "file": "assets/ShiftSchedule-CiEcc9LW.js",
+    "file": "assets/ShiftSchedule-CuFLTdiv.js",
     "name": "ShiftSchedule",
     "src": "resources/views/web/src/module/timekeeping/shift_schedule/pages/ShiftSchedule.vue",
     "isDynamicEntry": true,
@@ -2450,7 +2450,7 @@
     ]
   },
   "resources/views/web/src/module/timekeeping/time_recorder/pages/TimeRecorder.vue": {
-    "file": "assets/TimeRecorder-BiqebhGF.js",
+    "file": "assets/TimeRecorder-CVYxqotw.js",
     "name": "TimeRecorder",
     "src": "resources/views/web/src/module/timekeeping/time_recorder/pages/TimeRecorder.vue",
     "isDynamicEntry": true,
@@ -2459,7 +2459,7 @@
     ]
   },
   "resources/views/web/src/module/timekeeping/timesheet_adjustment/pages/TimesheetAdjustment.vue": {
-    "file": "assets/TimesheetAdjustment-BFWM35Sr.js",
+    "file": "assets/TimesheetAdjustment-BenltJhl.js",
     "name": "TimesheetAdjustment",
     "src": "resources/views/web/src/module/timekeeping/timesheet_adjustment/pages/TimesheetAdjustment.vue",
     "isDynamicEntry": true,
@@ -2468,7 +2468,7 @@
     ]
   },
   "resources/views/web/src/module/timekeeping/timesheet_closing/pages/TimesheetClosing.vue": {
-    "file": "assets/TimesheetClosing-BrBl0Ip2.js",
+    "file": "assets/TimesheetClosing-vhguMSlC.js",
     "name": "TimesheetClosing",
     "src": "resources/views/web/src/module/timekeeping/timesheet_closing/pages/TimesheetClosing.vue",
     "isDynamicEntry": true,
@@ -2477,7 +2477,7 @@
     ]
   },
   "resources/views/web/src/module/timekeeping/timesheet_link/pages/TimesheetLink.vue": {
-    "file": "assets/TimesheetLink-AUlmY4Il.js",
+    "file": "assets/TimesheetLink-BxJfG338.js",
     "name": "TimesheetLink",
     "src": "resources/views/web/src/module/timekeeping/timesheet_link/pages/TimesheetLink.vue",
     "isDynamicEntry": true,
@@ -2486,7 +2486,7 @@
     ]
   },
   "resources/views/web/src/module/timekeeping/timesheet_processing/pages/TimesheetProcessing.vue": {
-    "file": "assets/TimesheetProcessing-CLHVapyF.js",
+    "file": "assets/TimesheetProcessing-D57pExOx.js",
     "name": "TimesheetProcessing",
     "src": "resources/views/web/src/module/timekeeping/timesheet_processing/pages/TimesheetProcessing.vue",
     "isDynamicEntry": true,
@@ -2495,7 +2495,7 @@
     ]
   },
   "resources/views/web/src/module/timekeeping/timesheet_reports/pages/TimesheetReports.vue": {
-    "file": "assets/TimesheetReports-ByEfmkCw.js",
+    "file": "assets/TimesheetReports-dPAdYRI7.js",
     "name": "TimesheetReports",
     "src": "resources/views/web/src/module/timekeeping/timesheet_reports/pages/TimesheetReports.vue",
     "isDynamicEntry": true,
@@ -2504,7 +2504,7 @@
     ]
   },
   "resources/views/web/src/module/timekeeping/timesheet_reports/pages/absences/Absences.vue": {
-    "file": "assets/Absences-DO6Bi8Wk.js",
+    "file": "assets/Absences-DsUEvdVl.js",
     "name": "Absences",
     "src": "resources/views/web/src/module/timekeeping/timesheet_reports/pages/absences/Absences.vue",
     "isDynamicEntry": true,
@@ -2513,7 +2513,7 @@
     ]
   },
   "resources/views/web/src/module/timekeeping/timesheet_reports/pages/night_premium/NightPremium.vue": {
-    "file": "assets/NightPremium-Du7mv5OF.js",
+    "file": "assets/NightPremium-DkySOd-x.js",
     "name": "NightPremium",
     "src": "resources/views/web/src/module/timekeeping/timesheet_reports/pages/night_premium/NightPremium.vue",
     "isDynamicEntry": true,
@@ -2522,7 +2522,7 @@
     ]
   },
   "resources/views/web/src/module/timekeeping/timesheet_reports/pages/overtime/Overtime.vue": {
-    "file": "assets/Overtime-DL_ZDEQr.js",
+    "file": "assets/Overtime-CxaKG1t_.js",
     "name": "Overtime",
     "src": "resources/views/web/src/module/timekeeping/timesheet_reports/pages/overtime/Overtime.vue",
     "isDynamicEntry": true,
@@ -2531,7 +2531,7 @@
     ]
   },
   "resources/views/web/src/module/timekeeping/timesheet_reports/pages/tardiness/Tardiness.vue": {
-    "file": "assets/Tardiness-BAGKGW_G.js",
+    "file": "assets/Tardiness-D_5ZWGOM.js",
     "name": "Tardiness",
     "src": "resources/views/web/src/module/timekeeping/timesheet_reports/pages/tardiness/Tardiness.vue",
     "isDynamicEntry": true,
@@ -2540,7 +2540,7 @@
     ]
   },
   "resources/views/web/src/module/timekeeping/timesheet_reports/pages/timesheet_details/TimesheetDetails.vue": {
-    "file": "assets/TimesheetDetails-DPad8T_V.js",
+    "file": "assets/TimesheetDetails-vFLl2vWn.js",
     "name": "TimesheetDetails",
     "src": "resources/views/web/src/module/timekeeping/timesheet_reports/pages/timesheet_details/TimesheetDetails.vue",
     "isDynamicEntry": true,
@@ -2556,7 +2556,7 @@
     ]
   },
   "resources/views/web/src/module/timekeeping/timesheet_reports/pages/timesheet_summary/TimesheetSummary.vue": {
-    "file": "assets/TimesheetSummary-D8f-Ac0Q.js",
+    "file": "assets/TimesheetSummary-DOMSBwdg.js",
     "name": "TimesheetSummary",
     "src": "resources/views/web/src/module/timekeeping/timesheet_reports/pages/timesheet_summary/TimesheetSummary.vue",
     "isDynamicEntry": true,
@@ -2565,7 +2565,7 @@
     ]
   },
   "resources/views/web/src/module/timekeeping/timesheet_reports/pages/undertime/Undertime.vue": {
-    "file": "assets/Undertime--Hgev2nQ.js",
+    "file": "assets/Undertime-CpqAP14y.js",
     "name": "Undertime",
     "src": "resources/views/web/src/module/timekeeping/timesheet_reports/pages/undertime/Undertime.vue",
     "isDynamicEntry": true,
@@ -2574,7 +2574,7 @@
     ]
   },
   "resources/views/web/src/module/timekeeping/transaction_logs/pages/TransactionLogs.vue": {
-    "file": "assets/TransactionLogs-Dfq_UgJ2.js",
+    "file": "assets/TransactionLogs-DtO2H_ch.js",
     "name": "TransactionLogs",
     "src": "resources/views/web/src/module/timekeeping/transaction_logs/pages/TransactionLogs.vue",
     "isDynamicEntry": true,

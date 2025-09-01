@@ -1,1 +1,0 @@
-import{_ as t,c as o,b as s,d as n}from"./main-ivtkO4ik.js";const r={};function c(a,e){return s(),o("div",null,e[0]||(e[0]=[n("h1",null,"Logsheet",-1)]))}const _=t(r,[["render",c]]);export{_ as default};

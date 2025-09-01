@@ -1,1 +1,0 @@
-import{_ as r,c as t,b as s,d as n}from"./main-ivtkO4ik.js";const a={};function o(c,e){return s(),t("div",null,e[0]||(e[0]=[n("h1",null,"Timesheet Summary",-1)]))}const l=r(a,[["render",o]]);export{l as default};

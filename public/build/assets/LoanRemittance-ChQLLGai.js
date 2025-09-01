@@ -1,0 +1,1 @@
+import{_ as t,c as a,b as o,d as n}from"./main-BtHBbZwU.js";const c={};function r(s,e){return o(),a("div",null,e[0]||(e[0]=[n("h1",null," Pag-IBIG Loan Remittance",-1),n("p",null,"This is the Pag-IBIG loan remittance page.",-1)]))}const i=t(c,[["render",r]]);export{i as default};

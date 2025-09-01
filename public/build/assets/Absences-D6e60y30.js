@@ -1,1 +1,0 @@
-import{_ as t,c as n,b as o,d as s}from"./main-ivtkO4ik.js";const c={},r={class:"page-content"};function a(i,e){return o(),n("div",r,e[0]||(e[0]=[s("h5",{class:"card-title"},"Absences Report",-1),s("p",null,"This report provides insights into employee absences.",-1)]))}const p=t(c,[["render",a]]);export{p as default};

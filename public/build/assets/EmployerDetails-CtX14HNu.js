@@ -1,0 +1,1 @@
+import{_ as r,c as s,b as t,d as l}from"./main-BtHBbZwU.js";const o={};function a(n,e){return t(),s("div",null,e[0]||(e[0]=[l("h1",null,"Employer Details",-1),l("p",null,"This is the employer details page for SSS.",-1)]))}const i=r(o,[["render",a]]);export{i as default};

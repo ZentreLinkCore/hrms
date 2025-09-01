@@ -1,0 +1,1 @@
+import{_ as r,c as o,b as c,d as l}from"./main-BtHBbZwU.js";const n={};function t(a,e){return c(),o("div",null,e[0]||(e[0]=[l("h1",null,"Scheduler Uploader",-1)]))}const d=r(n,[["render",t]]);export{d as default};

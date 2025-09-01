@@ -1,1 +1,0 @@
-import{_ as s,c as r,b as i,d as t}from"./main-ivtkO4ik.js";const n={},o={class:"page-content"};function a(c,e){return i(),r("div",o,e[0]||(e[0]=[t("h5",{class:"card-title"},"Night Differential Report",-1),t("p",null,"This report provides insights into employee night differential hours.",-1)]))}const f=s(n,[["render",a]]);export{f as default};

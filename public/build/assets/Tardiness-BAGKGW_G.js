@@ -1,1 +1,0 @@
-import{_ as s,c as n,b as r,d as t}from"./main-ivtkO4ik.js";const a={};function o(c,e){return r(),n("div",null,e[0]||(e[0]=[t("h1",null,"Tardiness",-1)]))}const l=s(a,[["render",o]]);export{l as default};

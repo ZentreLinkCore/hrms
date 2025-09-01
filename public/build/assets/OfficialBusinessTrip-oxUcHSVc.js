@@ -1,0 +1,1 @@
+import{_ as s,c as n,b as r,d as c}from"./main-BtHBbZwU.js";const i={};function t(a,e){return r(),n("div",null,e[0]||(e[0]=[c("h1",null,"Official Business Trip",-1)]))}const f=s(i,[["render",t]]);export{f as default};

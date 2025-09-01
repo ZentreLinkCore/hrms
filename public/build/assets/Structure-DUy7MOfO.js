@@ -1,1 +1,0 @@
-import{_ as r,c as t,b as c,d as n}from"./main-ivtkO4ik.js";const o={};function s(a,e){return c(),t("div",null,e[0]||(e[0]=[n("h1",null,"Structure",-1)]))}const l=r(o,[["render",s]]);export{l as default};

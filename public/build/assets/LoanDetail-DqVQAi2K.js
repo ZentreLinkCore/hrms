@@ -1,0 +1,1 @@
+import{_ as n,c as t,b as a,d as o}from"./main-BtHBbZwU.js";const r={};function s(c,e){return a(),t("div",null,e[0]||(e[0]=[o("h1",null,"Loan Detail",-1)]))}const _=n(r,[["render",s]]);export{_ as default};
