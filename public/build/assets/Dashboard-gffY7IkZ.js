@@ -1,0 +1,1 @@
+import{_ as a,c as r,b as n,d as o}from"./main-Df0rLTU0.js";const s={};function t(c,e){return n(),r("div",null,e[0]||(e[0]=[o("h1",null,"Manager Dashboard",-1)]))}const l=a(s,[["render",t]]);export{l as default};

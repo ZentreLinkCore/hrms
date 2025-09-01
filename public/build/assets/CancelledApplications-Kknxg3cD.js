@@ -1,0 +1,1 @@
+import{_ as n,c,b as l,d as t}from"./main-Df0rLTU0.js";const a={};function o(s,e){return l(),c("div",null,e[0]||(e[0]=[t("h1",null,"Cancelled Applications",-1)]))}const d=n(a,[["render",o]]);export{d as default};

@@ -1,0 +1,1 @@
+import{_ as n,c as o,b as r,d as t}from"./main-Df0rLTU0.js";const c={};function a(s,e){return r(),o("div",null,e[0]||(e[0]=[t("h1",null,"Sick Leave Monitoring",-1)]))}const l=n(c,[["render",a]]);export{l as default};

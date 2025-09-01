@@ -1,0 +1,1 @@
+import{_ as s,c as n,b as r,d as t}from"./main-Df0rLTU0.js";const a={};function o(c,e){return r(),n("div",null,e[0]||(e[0]=[t("h1",null,"Payslip",-1)]))}const _=s(a,[["render",o]]);export{_ as default};

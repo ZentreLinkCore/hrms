@@ -1,1 +1,0 @@
-import{_ as r,c as t,b as o,d as s}from"./main-BNwktuNt.js";const l={};function n(a,e){return o(),t("div",null,e[0]||(e[0]=[s("h1",null,"Employer Details",-1)]))}const _=r(l,[["render",n]]);export{_ as default};

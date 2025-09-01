@@ -1,1 +1,0 @@
-import{_ as n,c as o,b as s,d as c}from"./main-BNwktuNt.js";const r={};function t(a,e){return s(),o("div",null,e[0]||(e[0]=[c("h1",null,"Bonus Special",-1)]))}const u=n(r,[["render",t]]);export{u as default};

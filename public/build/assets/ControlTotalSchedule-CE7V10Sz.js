@@ -1,1 +1,0 @@
-import{_ as o,c as t,b as l,d as n}from"./main-BNwktuNt.js";const r={};function c(a,e){return l(),t("div",null,e[0]||(e[0]=[n("h1",null,"Control Total Schedule",-1)]))}const d=o(r,[["render",c]]);export{d as default};

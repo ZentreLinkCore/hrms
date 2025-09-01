@@ -1,0 +1,1 @@
+import{_ as t,c as s,b as n,d as r}from"./main-Df0rLTU0.js";const o={};function a(c,e){return n(),s("div",null,e[0]||(e[0]=[r("h1",null,"My Team Timesheet",-1)]))}const m=t(o,[["render",a]]);export{m as default};

@@ -1,0 +1,1 @@
+import{_ as t,c as l,b as n,d as a}from"./main-Df0rLTU0.js";const s={};function r(o,e){return n(),l("div",null,e[0]||(e[0]=[a("h1",null," Pag-IBIG Table",-1),a("p",null,"This is the Pag-IBIG table page.",-1)]))}const _=t(s,[["render",r]]);export{_ as default};
