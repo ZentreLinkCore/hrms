@@ -46,8 +46,8 @@ jobs:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          server-dir: /public_html/        # Adjust for your hosting
-          local-dir: ./                    # Upload everything
+          local-dir: ./public/build/
+          server-dir: /public_html/build/        # Adjust for your hosting
           exclude: |
             **/.git*
             **/.github/**
