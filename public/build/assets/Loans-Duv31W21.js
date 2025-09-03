@@ -1,0 +1,1 @@
+import{h as r,f as e,j as t}from"./vue-DpFkeUIa.js";import{_ as n}from"./main-430AwZHC.js";import"./utils-pPa8-qWo.js";import"./bootstrap-cIypRdmc.js";import"./primevue-Bj2YJzcz.js";const s={};function a(c,o){return e(),r("div",null,o[0]||(o[0]=[t("h1",null,"Loans",-1)]))}const _=n(s,[["render",a]]);export{_ as default};

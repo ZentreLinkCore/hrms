@@ -1,0 +1,1 @@
+import{h as o,f as e,j as t}from"./vue-DpFkeUIa.js";import{_ as a}from"./main-430AwZHC.js";import"./utils-pPa8-qWo.js";import"./bootstrap-cIypRdmc.js";import"./primevue-Bj2YJzcz.js";const n={};function s(c,r){return e(),o("div",null,r[0]||(r[0]=[t("h1",null,"Manager Dashboard",-1)]))}const d=a(n,[["render",s]]);export{d as default};

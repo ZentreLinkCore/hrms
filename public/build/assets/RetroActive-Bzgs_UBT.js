@@ -1,1 +1,0 @@
-import{_ as t,c as r,b as o,d as c}from"./main-BtHBbZwU.js";const n={};function s(a,e){return o(),r("div",null,e[0]||(e[0]=[c("h1",null,"Retro Active",-1)]))}const _=t(n,[["render",s]]);export{_ as default};

@@ -1,0 +1,1 @@
+import{h as t,f as e,j as o}from"./vue-DpFkeUIa.js";import{_ as n}from"./main-430AwZHC.js";import"./utils-pPa8-qWo.js";import"./bootstrap-cIypRdmc.js";import"./primevue-Bj2YJzcz.js";const c={};function s(a,r){return e(),t("div",null,r[0]||(r[0]=[o("h1",null,"Structure",-1)]))}const p=n(c,[["render",s]]);export{p as default};

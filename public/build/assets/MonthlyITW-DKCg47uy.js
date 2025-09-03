@@ -1,0 +1,1 @@
+import{h as t,f as e,j as r}from"./vue-DpFkeUIa.js";import{_ as n}from"./main-430AwZHC.js";import"./utils-pPa8-qWo.js";import"./bootstrap-cIypRdmc.js";import"./primevue-Bj2YJzcz.js";const l={};function s(a,o){return e(),t("div",null,o[0]||(o[0]=[r("h1",null,"Monthly Income Tax Withheld (ITW)",-1)]))}const _=n(l,[["render",s]]);export{_ as default};

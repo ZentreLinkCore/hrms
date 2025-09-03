@@ -1,0 +1,1 @@
+import{h as t,f as r,j as o}from"./vue-DpFkeUIa.js";import{_ as n}from"./main-430AwZHC.js";import"./utils-pPa8-qWo.js";import"./bootstrap-cIypRdmc.js";import"./primevue-Bj2YJzcz.js";const c={};function s(i,e){return r(),t("div",null,e[0]||(e[0]=[o("h1",null,"Retro Active",-1)]))}const _=n(c,[["render",s]]);export{_ as default};

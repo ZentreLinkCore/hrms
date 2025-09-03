@@ -1,1 +1,0 @@
-import{_ as r,c as t,b as n,d as o}from"./main-BtHBbZwU.js";const s={};function c(a,e){return n(),t("div",null,e[0]||(e[0]=[o("h1",null,"Night Premium",-1)]))}const l=r(s,[["render",c]]);export{l as default};

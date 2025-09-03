@@ -1,0 +1,1 @@
+import{h as r,f as t,j as o}from"./vue-DpFkeUIa.js";import{_ as n}from"./main-430AwZHC.js";import"./utils-pPa8-qWo.js";import"./bootstrap-cIypRdmc.js";import"./primevue-Bj2YJzcz.js";const a={};function s(i,e){return t(),r("div",null,e[0]||(e[0]=[o("h1",null,"Schedule 2 Alphalist of Minimum Wage Earners",-1)]))}const u=n(a,[["render",s]]);export{u as default};

@@ -1,1 +1,0 @@
-import{_ as n,c as a,b as l,d as r}from"./main-BtHBbZwU.js";const t={};function o(s,e){return l(),a("div",null,e[0]||(e[0]=[r("h1",null,"My Team Filing In Behalf",-1)]))}const f=n(t,[["render",o]]);export{f as default};

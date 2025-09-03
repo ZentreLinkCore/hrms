@@ -1,0 +1,1 @@
+import{h as r,f as o,j as t}from"./vue-DpFkeUIa.js";import{_ as a}from"./main-430AwZHC.js";import"./utils-pPa8-qWo.js";import"./bootstrap-cIypRdmc.js";import"./primevue-Bj2YJzcz.js";const l={};function n(s,e){return o(),r("div",null,e[0]||(e[0]=[t("h1",null,"SSS Table",-1),t("p",null,"This is the SSS table page.",-1)]))}const _=a(l,[["render",n]]);export{_ as default};

@@ -1,0 +1,1 @@
+import{h as e,f as o,j as t}from"./vue-DpFkeUIa.js";import{_ as n}from"./main-430AwZHC.js";import"./utils-pPa8-qWo.js";import"./bootstrap-cIypRdmc.js";import"./primevue-Bj2YJzcz.js";const a={};function s(i,r){return o(),e("div",null,r[0]||(r[0]=[t("h1",null,"Final Pay",-1)]))}const _=n(a,[["render",s]]);export{_ as default};

@@ -1,1 +1,0 @@
-import{_ as n,c as r,b as a,d as s}from"./main-BtHBbZwU.js";const l={};function t(c,e){return a(),r("div",null,e[0]||(e[0]=[s("h1",null,"Schedule 2 Alphalist of Minimum Wage Earners",-1)]))}const i=n(l,[["render",t]]);export{i as default};

@@ -1,0 +1,1 @@
+import{h as r,f as o,j as t}from"./vue-DpFkeUIa.js";import{_ as s}from"./main-430AwZHC.js";import"./utils-pPa8-qWo.js";import"./bootstrap-cIypRdmc.js";import"./primevue-Bj2YJzcz.js";const n={};function c(p,e){return o(),r("div",null,e[0]||(e[0]=[t("h1",null,"Absences Report",-1)]))}const _=s(n,[["render",c]]);export{_ as default};

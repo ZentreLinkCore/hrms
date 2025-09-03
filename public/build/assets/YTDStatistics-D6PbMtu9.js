@@ -1,0 +1,1 @@
+import{h as r,f as e,j as o}from"./vue-DpFkeUIa.js";import{_ as s}from"./main-430AwZHC.js";import"./utils-pPa8-qWo.js";import"./bootstrap-cIypRdmc.js";import"./primevue-Bj2YJzcz.js";const i={};function n(a,t){return e(),r("div",null,t[0]||(t[0]=[o("h1",null,"YTD Statistics",-1)]))}const _=s(i,[["render",n]]);export{_ as default};

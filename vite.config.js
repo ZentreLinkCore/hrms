@@ -36,4 +36,17 @@ export default defineConfig({
             },
         },
     },
+    build: {
+        rollupOptions: {
+            output: {
+                manualChunks: {
+                vue: ['vue', 'vuex', 'vue-router'],
+                bootstrap: ['bootstrap'],
+                primevue: ['primevue', '@primeuix/themes/aura'],
+                utils: ['xlsx'] // if used in exportExcel
+                }
+            }
+        },
+        chunkSizeWarningLimit: 1500
+    }
 })

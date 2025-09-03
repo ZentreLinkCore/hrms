@@ -1,1 +1,0 @@
-import{_ as t,c as a,b as o,d as s}from"./main-BtHBbZwU.js";const r={},n={class:"page-content"};function c(i,e){return o(),a("div",n,e[0]||(e[0]=[s("h5",{class:"card-title"},"Leave Usage Report",-1),s("p",null,"This report provides insights into employee leave usage.",-1)]))}const p=t(r,[["render",c]]);export{p as default};

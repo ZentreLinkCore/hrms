@@ -1,0 +1,1 @@
+import{h as t,f as r,j as o}from"./vue-DpFkeUIa.js";import{_ as s}from"./main-430AwZHC.js";import"./utils-pPa8-qWo.js";import"./bootstrap-cIypRdmc.js";import"./primevue-Bj2YJzcz.js";const m={};function n(a,e){return r(),t("div",null,e[0]||(e[0]=[o("h1",null,"My Team Timesheet",-1)]))}const _=s(m,[["render",n]]);export{_ as default};

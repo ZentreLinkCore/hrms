@@ -1,1 +1,0 @@
-import{_ as t,c as a,b as n,d as e}from"./main-BtHBbZwU.js";const r={},c={class:"page-content"};function o(d,s){return n(),a("div",c,s[0]||(s[0]=[e("div",{class:"d-flex justify-content-between align-items-center flex-wrap grid-margin"},[e("div",null,[e("h4",{class:"mb-3 mb-md-0"},"Dashboard")])],-1)]))}const l=t(r,[["render",o]]);export{l as default};

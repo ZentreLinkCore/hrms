@@ -1,0 +1,1 @@
+import{h as t,f as r,j as o}from"./vue-DpFkeUIa.js";import{_ as i}from"./main-430AwZHC.js";import"./utils-pPa8-qWo.js";import"./bootstrap-cIypRdmc.js";import"./primevue-Bj2YJzcz.js";const n={};function a(m,e){return r(),t("div",null,e[0]||(e[0]=[o("h1",null,"Overtime Detail",-1)]))}const _=i(n,[["render",a]]);export{_ as default};

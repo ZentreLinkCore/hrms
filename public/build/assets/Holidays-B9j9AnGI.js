@@ -1,0 +1,1 @@
+import{_ as r}from"./main-430AwZHC.js";import"./vue-DpFkeUIa.js";import"./utils-pPa8-qWo.js";import"./bootstrap-cIypRdmc.js";import"./primevue-Bj2YJzcz.js";const o={};function t(c,e){return"Holidays"}const m=r(o,[["render",t]]);export{m as default};
