@@ -1,1 +1,0 @@
-import{h as o,f as e,j as t}from"./vue-DpFkeUIa.js";import{_ as n}from"./main-430AwZHC.js";import"./utils-pPa8-qWo.js";import"./bootstrap-cIypRdmc.js";import"./primevue-Bj2YJzcz.js";const m={};function s(a,r){return e(),o("div",null,r[0]||(r[0]=[t("h1",null,"BIR Form 2316",-1)]))}const _=n(m,[["render",s]]);export{_ as default};

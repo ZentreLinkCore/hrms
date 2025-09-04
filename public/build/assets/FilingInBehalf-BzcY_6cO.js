@@ -1,1 +1,0 @@
-import{h as r,f as n,j as o}from"./vue-DpFkeUIa.js";import{_ as t}from"./main-430AwZHC.js";import"./utils-pPa8-qWo.js";import"./bootstrap-cIypRdmc.js";import"./primevue-Bj2YJzcz.js";const a={};function i(l,e){return n(),r("div",null,e[0]||(e[0]=[o("h1",null,"My Team Filing In Behalf",-1)]))}const _=t(a,[["render",i]]);export{_ as default};

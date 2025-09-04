@@ -1,1 +1,0 @@
-import{h as t,f as r,j as n}from"./vue-DpFkeUIa.js";import{_ as o}from"./main-430AwZHC.js";import"./utils-pPa8-qWo.js";import"./bootstrap-cIypRdmc.js";import"./primevue-Bj2YJzcz.js";const a={};function c(s,e){return r(),t("div",null,e[0]||(e[0]=[n("h1",null,"My Team Attendance",-1)]))}const d=o(a,[["render",c]]);export{d as default};

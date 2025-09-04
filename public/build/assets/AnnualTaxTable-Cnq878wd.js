@@ -1,1 +1,0 @@
-import{h as r,f as n,j as o}from"./vue-DpFkeUIa.js";import{_ as t}from"./main-430AwZHC.js";import"./utils-pPa8-qWo.js";import"./bootstrap-cIypRdmc.js";import"./primevue-Bj2YJzcz.js";const a={};function l(s,e){return n(),r("div",null,e[0]||(e[0]=[o("h1",null,"Annual Tax Table",-1)]))}const u=t(a,[["render",l]]);export{u as default};

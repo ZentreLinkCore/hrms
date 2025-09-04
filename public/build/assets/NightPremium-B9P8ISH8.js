@@ -1,1 +1,0 @@
-import{h as e,f as t,j as o}from"./vue-DpFkeUIa.js";import{_ as m}from"./main-430AwZHC.js";import"./utils-pPa8-qWo.js";import"./bootstrap-cIypRdmc.js";import"./primevue-Bj2YJzcz.js";const i={};function n(s,r){return t(),e("div",null,r[0]||(r[0]=[o("h1",null,"Night Premium",-1)]))}const u=m(i,[["render",n]]);export{u as default};

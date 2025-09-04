@@ -1,1 +1,0 @@
-import{_ as r}from"./main-430AwZHC.js";import"./vue-DpFkeUIa.js";import"./utils-pPa8-qWo.js";import"./bootstrap-cIypRdmc.js";import"./primevue-Bj2YJzcz.js";const t={};function e(o,s){return" Test "}const p=r(t,[["render",e]]);export{p as default};

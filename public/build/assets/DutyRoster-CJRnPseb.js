@@ -1,1 +1,0 @@
-import{h as r,f as e,j as o}from"./vue-DpFkeUIa.js";import{_ as s}from"./main-430AwZHC.js";import"./utils-pPa8-qWo.js";import"./bootstrap-cIypRdmc.js";import"./primevue-Bj2YJzcz.js";const n={};function a(c,t){return e(),r("div",null,t[0]||(t[0]=[o("h1",null,"Duty Roster",-1)]))}const u=s(n,[["render",a]]);export{u as default};

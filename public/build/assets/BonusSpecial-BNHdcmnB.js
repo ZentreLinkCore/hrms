@@ -1,1 +1,0 @@
-import{h as o,f as r,j as t}from"./vue-DpFkeUIa.js";import{_ as n}from"./main-430AwZHC.js";import"./utils-pPa8-qWo.js";import"./bootstrap-cIypRdmc.js";import"./primevue-Bj2YJzcz.js";const s={};function a(c,e){return r(),o("div",null,e[0]||(e[0]=[t("h1",null,"Bonus Special",-1)]))}const u=n(s,[["render",a]]);export{u as default};

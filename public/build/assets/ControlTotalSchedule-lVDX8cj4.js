@@ -1,1 +1,0 @@
-import{h as e,f as t,j as r}from"./vue-DpFkeUIa.js";import{_ as l}from"./main-430AwZHC.js";import"./utils-pPa8-qWo.js";import"./bootstrap-cIypRdmc.js";import"./primevue-Bj2YJzcz.js";const n={};function a(c,o){return t(),e("div",null,o[0]||(o[0]=[r("h1",null,"Control Total Schedule",-1)]))}const d=l(n,[["render",a]]);export{d as default};

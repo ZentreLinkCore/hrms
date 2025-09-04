@@ -1,1 +1,0 @@
-import{h as o,f as t,j as r}from"./vue-DpFkeUIa.js";import{_ as n}from"./main-430AwZHC.js";import"./utils-pPa8-qWo.js";import"./bootstrap-cIypRdmc.js";import"./primevue-Bj2YJzcz.js";const l={};function a(c,e){return t(),o("div",null,e[0]||(e[0]=[r("h1",null,"Cancelled Applications",-1)]))}const d=n(l,[["render",a]]);export{d as default};

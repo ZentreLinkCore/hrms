@@ -1,1 +1,0 @@
-import{h as t,f as r,j as o}from"./vue-DpFkeUIa.js";import{_ as n}from"./main-430AwZHC.js";import"./utils-pPa8-qWo.js";import"./bootstrap-cIypRdmc.js";import"./primevue-Bj2YJzcz.js";const a={};function s(f,e){return r(),t("div",null,e[0]||(e[0]=[o("h1",null,"Change Shift",-1)]))}const _=n(a,[["render",s]]);export{_ as default};

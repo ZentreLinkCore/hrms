@@ -1,1 +1,0 @@
-import{_ as r}from"./main-430AwZHC.js";import"./vue-DpFkeUIa.js";import"./utils-pPa8-qWo.js";import"./bootstrap-cIypRdmc.js";import"./primevue-Bj2YJzcz.js";const e={};function o(t,c){return"Time Recorder"}const s=r(e,[["render",o]]);export{s as default};

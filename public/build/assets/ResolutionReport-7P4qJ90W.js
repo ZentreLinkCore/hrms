@@ -1,1 +1,0 @@
-import{h as e,f as t,j as r}from"./vue-DpFkeUIa.js";import{_ as n}from"./main-430AwZHC.js";import"./utils-pPa8-qWo.js";import"./bootstrap-cIypRdmc.js";import"./primevue-Bj2YJzcz.js";const s={};function i(l,o){return t(),e("div",null,o[0]||(o[0]=[r("h1",null,"Resolution Report",-1)]))}const u=n(s,[["render",i]]);export{u as default};

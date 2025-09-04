@@ -1,1 +1,0 @@
-import{h as e,f as s,j as i}from"./vue-DpFkeUIa.js";import{_ as o}from"./main-430AwZHC.js";import"./utils-pPa8-qWo.js";import"./bootstrap-cIypRdmc.js";import"./primevue-Bj2YJzcz.js";const t={};function n(f,r){return s(),e("div",null,r[0]||(r[0]=[i("h1",null,"Official Business Trip",-1)]))}const u=o(t,[["render",n]]);export{u as default};
