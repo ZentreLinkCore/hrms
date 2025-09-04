@@ -1,10 +1,10 @@
 import CryptoJS from 'crypto-js';
 import Swal from 'sweetalert2';
 
-const SECRET_KEY = import.meta.env.production.VITE_ENCRYPTION_KEY;
+const SECRET_KEY = import.meta.env.VITE_ENCRYPTION_KEY;
 
 if (!SECRET_KEY) {
-    if (import.meta.env.production.VITE_APP_ENV !== "production") {
+    if (import.meta.env.VITE_APP_ENV !== "production") {
         console.error("Missing encryption configuration (SECRET_KEY)");
     }
     

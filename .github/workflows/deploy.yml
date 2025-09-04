@@ -19,6 +19,9 @@ jobs:
 
       - name: Build Vue App
         run: npm run build
+        env:
+          VITE_APP_ENV: ${{ secrets.VITE_APP_ENV }}
+          VITE_ENCRYPTION_KEY: ${{ secrets.VITE_ENCRYPTION_KEY }}
 
       # 7. Upload to cPanel via FTP
       - name: Deploy via FTP
