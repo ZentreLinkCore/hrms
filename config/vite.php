@@ -29,5 +29,5 @@ return [
     |
     */
 
-    'build_path' => '../public_html/build',
+    'build_path' => 'build',
 ];

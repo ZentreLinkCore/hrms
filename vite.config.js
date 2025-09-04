@@ -37,7 +37,7 @@ export default defineConfig({
         },
     },
     build: {
-        outDir: '../public_html/build',
+        outDir: 'public/build',
         rollupOptions: {
             output: {
                 manualChunks: {
