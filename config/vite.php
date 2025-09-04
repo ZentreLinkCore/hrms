@@ -30,5 +30,5 @@ return [
     */
 
     'build_path' => public_path('build'),
-    'manifest' => public_path('build/manifest.json'),
+    'manifest' => public_path('manifest.json'),
 ];
