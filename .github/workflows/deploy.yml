@@ -10,33 +10,13 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # 1. Checkout code
       - name: Checkout repository
         uses: actions/checkout@v3
 
-      # 2. Setup PHP for Laravel
-      - name: Setup PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.2'
-          extensions: mbstring, bcmath, intl, pdo_mysql
-
-      # 3. Install PHP dependencies (Laravel)
-      - name: Install Composer dependencies
-        run: composer install --no-dev --optimize-autoloader
-
-      # 4. Setup Node for Vue (Vite)
-      - name: Setup Node.js
-        uses: actions/setup-node@v3
-        with:
-          node-version: '20'
-
-      # 5. Install npm dependencies
-      - name: Install npm dependencies
+      - name: Install Dependencies 📦
         run: npm install
 
-      # 6. Build Vue with Vite
-      - name: Build frontend
+      - name: Build Vue App
         run: npm run build
 
       # 7. Upload to cPanel via FTP
@@ -46,12 +26,9 @@ jobs:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          local-dir: ./public_html/
-          server-dir: /        # Adjust for your hosting
+          server-dir: /public_html/        # Adjust for your hosting
           exclude: |
-            **/.git*
-            **/.github/**
-            node_modules/**
-            vendor/**
-            tests/**
-            storage/**
+            **/.git**
+            **/.git*/**
+            **/node_modules/**
+            **/.**
