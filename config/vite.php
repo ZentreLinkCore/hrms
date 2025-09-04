@@ -29,5 +29,6 @@ return [
     |
     */
 
-    'build_path' => 'build',
+    'build_path' => public_path('build'),
+    'manifest' => public_path('build/manifest.json'),
 ];
