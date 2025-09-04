@@ -1,12 +1,5 @@
-import { defineConfig } from 'vite'
-import { fileURLToPath, URL } from 'url'
-import laravel from 'laravel-vite-plugin'
-import vue from '@vitejs/plugin-vue'
-import Components from 'unplugin-vue-components/vite';
-import {PrimeVueResolver} from '@primevue/auto-import-resolver';
-
 export default defineConfig({
-    base: '/build/',
+    base: '/',   // 👈 no /build/
     server: {
         port: 3000,
         host: process.env.VITE_HOST || 'localhost'
@@ -37,14 +30,14 @@ export default defineConfig({
         },
     },
     build: {
-        outDir: 'public/build',
+        outDir: 'public/build', // still fine, build files go here
         rollupOptions: {
             output: {
                 manualChunks: {
-                vue: ['vue', 'vuex', 'vue-router'],
-                bootstrap: ['bootstrap'],
-                primevue: ['primevue', '@primeuix/themes/aura'],
-                utils: ['xlsx'] // if used in exportExcel
+                    vue: ['vue', 'vuex', 'vue-router'],
+                    bootstrap: ['bootstrap'],
+                    primevue: ['primevue', '@primeuix/themes/aura'],
+                    utils: ['xlsx']
                 }
             }
         },
