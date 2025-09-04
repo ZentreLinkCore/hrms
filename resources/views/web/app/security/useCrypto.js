@@ -3,6 +3,8 @@ import Swal from 'sweetalert2';
 
 const SECRET_KEY = import.meta.env.VITE_ENCRYPTION_KEY;
 
+console.log("Check the APP_ENV:", import.meta.env.APP_ENV)
+
 if (!SECRET_KEY) {
     if (import.meta.env.APP_ENV !== "production") {
         console.error("Missing encryption configuration (SECRET_KEY)");
