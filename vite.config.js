@@ -1,5 +1,12 @@
+import { defineConfig } from 'vite'
+import { fileURLToPath, URL } from 'url'
+import laravel from 'laravel-vite-plugin'
+import vue from '@vitejs/plugin-vue'
+import Components from 'unplugin-vue-components/vite';
+import {PrimeVueResolver} from '@primevue/auto-import-resolver';
+
 export default defineConfig({
-    base: '/',   // 👈 no /build/
+    base: '/',   // 👈 we fixed this earlier
     server: {
         port: 3000,
         host: process.env.VITE_HOST || 'localhost'
@@ -30,7 +37,7 @@ export default defineConfig({
         },
     },
     build: {
-        outDir: 'public/build', // still fine, build files go here
+        outDir: 'public/build',
         rollupOptions: {
             output: {
                 manualChunks: {
