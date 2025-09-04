@@ -60,7 +60,7 @@ const store = createStore({
                         routeName = 'admin_dashboard';
                     }
 
-                    router.push({ name: routeName });
+                    window.location.href = router.resolve({ name: routeName }).href;
                 }
             }, function(error){
                 swal.fire({
