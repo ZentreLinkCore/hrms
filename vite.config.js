@@ -6,7 +6,6 @@ import Components from 'unplugin-vue-components/vite';
 import {PrimeVueResolver} from '@primevue/auto-import-resolver';
 
 export default defineConfig({
-    base: '/',   // 👈 we fixed this earlier
     server: {
         port: 3000,
         host: process.env.VITE_HOST || 'localhost'
@@ -37,7 +36,6 @@ export default defineConfig({
         },
     },
     build: {
-        outDir: 'public/build',
         rollupOptions: {
             output: {
                 manualChunks: {
