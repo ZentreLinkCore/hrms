@@ -37,9 +37,7 @@ jobs:
 
       # 6. Build Vue with Vite
       - name: Build frontend
-        run: |
-          cd repositories/hrms
-          npm run build
+        run: npm run build
 
       # 7. Upload to cPanel via FTP
       - name: Deploy via FTP
