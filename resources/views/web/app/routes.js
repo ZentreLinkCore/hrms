@@ -9,7 +9,7 @@ import managerRoutes from '@/src/module/manager/useApiWebRoute.js';
 import payrollRoutes from '@/src/module/payroll/useApiWebRoute.js';
 
 const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
+  history: createWebHistory(),
   routes: [
     {
       redirect: "/login",
