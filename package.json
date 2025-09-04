@@ -3,7 +3,7 @@
     "type": "module",
     "scripts": {
         "dev": "vite",
-        "build": "vite build --emptyOutDir"
+        "build": "vite build"
     },
     "devDependencies": {
         "@primevue/auto-import-resolver": "^4.2.1",
