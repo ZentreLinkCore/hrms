@@ -5,6 +5,7 @@ namespace App\Http\Controllers\global;
 use App\Models\Account;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use App\Models\AccessType;
 use Illuminate\Support\Facades\Auth;
 
 class GlobalController extends Controller
@@ -13,8 +14,7 @@ class GlobalController extends Controller
         $account = Account::where('id', Auth::id())->first();
 
         if (isset($account->role_access)) {
-            $access = DB::table('accesstype')
-            ->select('id',
+            $access = AccessType::select('id',
                      'employees_portal_access',
                      'manager_portal_access',
                      'hr_portal_access',
@@ -50,6 +50,6 @@ class GlobalController extends Controller
             $portal_access['adm_portal_access'] = $access->adm_portal_access;
         }
 
-        return response()->json($portal_access, 200, [], JSON_NUMERIC_CHECK);
+        return response()->json($portal_access);
     }
 }

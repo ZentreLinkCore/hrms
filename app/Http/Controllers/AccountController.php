@@ -2,20 +2,21 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AccessType;
 use App\Models\Account;
 use App\Models\ApproverList;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use App\Models\AccountDetailVW;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 
 class AccountController extends Controller
 {
     public function index(){
-        $account = DB::table('vw_accounts_details')->where('id', Auth::id())->first();
+        $account = AccountDetailVW::where('id', Auth::id())->first();
 
         if (isset($account->access_type_id)) {
-            $access = DB::table('accesstype')
-            ->select('id',
+            $access = AccessType::select('id',
                      'employees_portal_access',
                      'manager_portal_access',
                      'hr_portal_access',
@@ -82,6 +83,6 @@ class AccountController extends Controller
             
         }
 
-        return response()->json($account, 200, [], JSON_NUMERIC_CHECK);
+        return response()->json($account);
     }
 }
