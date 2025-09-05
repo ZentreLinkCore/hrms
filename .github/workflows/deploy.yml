@@ -46,7 +46,7 @@ jobs:
           username: manifest@subhrms.site
           password: ${{ secrets.FTP_MANIFEST_PASSWORD }}
           local-dir: ./public/build/
-          server-dir: /
+          server-dir: ./
           dangerous-clean-slate: false
           exclude: |
             *
