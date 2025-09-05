@@ -109,7 +109,7 @@ const router = createRouter({
 
 router.beforeEach(async (to, from, next) => {
   const isAuthenticated = store.getters.isAuth;
-  const userRole = store.getters.role;
+  const userRole = Number(store.getters.role);
 
   if (to.matched.some((record) => record.meta.requiresAuth)) {
     if (!isAuthenticated) {
@@ -119,17 +119,17 @@ router.beforeEach(async (to, from, next) => {
     if ((Array.isArray(to.meta.roles) && !to.meta.roles.includes(userRole))) {
       const portalAccessKey = "portalAccess";
       let portalAccess = getFromCache(portalAccessKey);
+      const portalRole = Number(portalAccess[to.meta.portal]);
 
       if (!portalAccess) {
         portalAccess = await store.dispatch("portalAccess");
         saveToCache(portalAccessKey, portalAccess);
       }
 
-      const role = Number(userRole);
-      if (!role || (typeof role === 'string') || (portalAccess.last_access_id < role)) {
+      if (!userRole || (typeof userRole === 'string') || (portalAccess.last_access_id < userRole)) {
         return next({ name: '500' });
       }
-      if (portalAccess[to.meta.portal] !== 1) {
+      if (portalRole !== 1) {
         return next({ name: "401" });
       }
     }
