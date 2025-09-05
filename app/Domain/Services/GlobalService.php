@@ -6,6 +6,7 @@ use Carbon\Carbon;
 use App\Models\Leave;
 use App\Models\Account;
 use App\Domain\Services\Service;
+use App\Models\Position;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 
@@ -51,7 +52,7 @@ class GlobalService extends Service
     }
 
     public static function getFilterPosition(){
-        $position = DB::table('positions')->select('id', 'name')->get();
+        $position = Position::select('id', 'name')->get();
 
         $filterPosition = [];
         if(!empty($position)){

@@ -11,6 +11,7 @@ use App\Http\Controllers\Controller;
 use App\Domain\Services\GlobalService;
 use App\Domain\Services\Timesheet\TimesheetService;
 use App\Domain\Queries\PayPeriod\HandlePayPeriodQuery;
+use App\Models\AccountDetailVW;
 
 class TimesheetController extends Controller
 {
@@ -31,7 +32,7 @@ class TimesheetController extends Controller
             'check_period_flag' => true
         ];
         
-        $employees = DB::table('vw_accounts_details')->select(
+        $employees = AccountDetailVW::select(
             'id', 'empid', 'fullname', 'fname', 'lname', 'mname', 'profile', 'pos_id'
         )->where('status', 1)->get();
         

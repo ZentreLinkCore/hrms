@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
+use App\Traits\CastNumericStrings;
+use Illuminate\Database\Eloquent\Model;
 
 class PayPeriod extends Model
 {
+    use CastNumericStrings;
+    
     protected $table = 'payroll_period';
 
     protected $fillable = [

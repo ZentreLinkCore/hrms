@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
+use App\Traits\CastNumericStrings;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Position extends Model
 {
-    use HasFactory;
+    use HasFactory, CastNumericStrings;
 
     protected $table = 'positions';
 
