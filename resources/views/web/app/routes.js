@@ -109,7 +109,7 @@ const router = createRouter({
 
 router.beforeEach(async (to, from, next) => {
   const isAuthenticated = store.getters.isAuth;
-  const userRole = Number(store.getters.role);
+  const userRole = store.getters.role;
 
   if (to.matched.some((record) => record.meta.requiresAuth)) {
     if (!isAuthenticated) {

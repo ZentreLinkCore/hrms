@@ -104,7 +104,7 @@ const store = createStore({
             return state.authUser;
         },
         role: function (state) {
-            return state.isRole;
+            return Number(state.isRole);
         },
         isAuth: function (state) {
             return state.isLoggedin;
