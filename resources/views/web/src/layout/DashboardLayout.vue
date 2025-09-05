@@ -58,11 +58,11 @@ const redirectIfNeeded = () => {
     }
     
     if (routePath.value.startsWith(`${sidebar.value.prefix}/approvers-menu`) && 
-        (!user.value.approver || user.value.access_type_id != sidebar.value.role_id)) 
-    {
+        (!user.value.approver || Number(user.value.access_type_id) !== Number(sidebar.value.role_id))
+    ) {
         router.replace(sidebar.value.dashboard);
     }
-    if (store.getters.role !== Number(user.value.access_type_id)) {
+    if (Number(store.getters.role) !== Number(user.value.access_type_id)) {
         router.replace({ name: '500' });
         return true;
     }
