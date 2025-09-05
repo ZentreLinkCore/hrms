@@ -91,6 +91,15 @@ class Account extends Authenticatable
     protected function casts(): array
     {
         return [
+            'id' => 'integer',
+            'dependents' => 'integer',
+            'nationality' => 'integer',
+            'bankid' => 'integer',
+            'role_access' => 'integer',
+            'status' => 'integer',
+            'iscorp' => 'integer',
+            'isprivacy' => 'integer',
+            'addr_flag' => 'integer',
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
