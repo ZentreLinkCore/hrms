@@ -120,7 +120,7 @@
                 </div>
             </div>
         </li>
-        <li class="nav-item dropdown px-1" v-if="Array.isArray(user.portal_access) && user.portal_access.length > 1">
+        <li class="nav-item dropdown px-1" v-if="Array.isArray(user.portal_access) && Number(user.portal_access.length) > 1">
             <a class="nav-link fa-icon-wait nine-dots p-1" id="navbarDropdownMenu" role="button"
                 data-hide-on-body-scroll="data-hide-on-body-scroll" data-bs-toggle="dropdown" aria-haspopup="true"
                 aria-expanded="false">
@@ -139,7 +139,7 @@
                     <simplebar class="scrollbar-overlay nine-dots-dropdown">
                         <div class="card-body px-3 bg-body-tertiary">
                             <div class="row text-center gx-0 gy-0">
-                                <div class="col-md-12" :class="{ 'mb-2': index !== user.portal_access.length - 1 }" v-for="(portal, index) in user.portal_access" :key="index" @click="goToDashboard(portal.dashboardPath)">
+                                <div class="col-md-12" :class="{ 'mb-2': index !== Number(user.portal_access.length) - 1 }" v-for="(portal, index) in user.portal_access" :key="index" @click="goToDashboard(portal.dashboardPath)">
                                     <div class="hover-bg-100 py-3 text-center rounded-3 border position-relative cursor-pointer bg-body-card">
                                         <div :class="`icon-item icon-item-xl shadow-none mx-auto bg-${portal.color}-subtle`">
                                             <span :class="`icon-xxl text-${portal.color} ${portal.icon}`"></span>
