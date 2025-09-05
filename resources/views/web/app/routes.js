@@ -125,12 +125,8 @@ router.beforeEach(async (to, from, next) => {
         saveToCache(portalAccessKey, portalAccess);
       }
 
-      if (!userRole || (typeof userRole === 'string') || (portalAccess.last_access_id < userRole)) {
-        if (typeof userRole === 'string') {
-          console.log('userRole is a string:', userRole);
-        } else {
-          console.log(userRole, portalAccess.last_access_id, portalAccess[to.meta.portal], userRole);
-        }
+      const role = Number(userRole);
+      if (!role || (typeof role === 'string') || (portalAccess.last_access_id < role)) {
         return next({ name: '500' });
       }
       if (portalAccess[to.meta.portal] !== 1) {
