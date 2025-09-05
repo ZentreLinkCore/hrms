@@ -82,6 +82,6 @@ class AccountController extends Controller
             
         }
 
-        return response()->json($account);
+        return response()->json($account, 200, [], JSON_NUMERIC_CHECK);
     }
 }
