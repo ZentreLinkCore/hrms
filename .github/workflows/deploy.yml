@@ -21,6 +21,7 @@ jobs:
         run: npm run build
         env:
           VITE_APP_ENV: ${{ secrets.VITE_APP_ENV }}
+          VITE_API_URL: ${{ secrets.VITE_API_URL }}
           VITE_ENCRYPTION_KEY: ${{ secrets.VITE_ENCRYPTION_KEY }}
 
       # 7. Upload to cPanel via FTP
