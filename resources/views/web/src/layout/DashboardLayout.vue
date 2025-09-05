@@ -62,7 +62,7 @@ const redirectIfNeeded = () => {
     {
         router.replace(sidebar.value.dashboard);
     }
-    if (store.getters.role !== user.value.access_type_id) {
+    if (store.getters.role !== Number(user.value.access_type_id)) {
         router.replace({ name: '500' });
         return true;
     }
