@@ -126,6 +126,8 @@ router.beforeEach(async (to, from, next) => {
       }
 
       if (!userRole || (typeof userRole === 'string') || (portalAccess.last_access_id < userRole)) {
+        console.log(userRole, portalAccess, portalAccess.last_access_id, portalAccess[to.meta.portal], userRole);
+        
         return next({ name: '500' });
       }
       if (portalAccess[to.meta.portal] !== 1) {
