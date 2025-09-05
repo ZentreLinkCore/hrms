@@ -42,9 +42,9 @@ jobs:
       - name: Deploy manifest.json separately
         uses: SamKirkland/FTP-Deploy-Action@v4.3.6
         with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
+          server: ftp.subhrms.site
+          username: manifest@subhrms.site
+          password: ${{ secrets.FTP_MANIFEST_PASSWORD }}
           local-dir: ./public/build/
           server-dir: ../subhrms.site/public/build/
           dangerous-clean-slate: false
