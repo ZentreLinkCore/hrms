@@ -119,7 +119,6 @@ router.beforeEach(async (to, from, next) => {
     if ((Array.isArray(to.meta.roles) && !to.meta.roles.includes(userRole))) {
       const portalAccessKey = "portalAccess";
       let portalAccess = getFromCache(portalAccessKey);
-      const portalRole = Number(portalAccess[to.meta.portal]);
 
       if (!portalAccess) {
         portalAccess = await store.dispatch("portalAccess");
@@ -129,7 +128,7 @@ router.beforeEach(async (to, from, next) => {
       if (!userRole || (typeof userRole === 'string') || (portalAccess.last_access_id < userRole)) {
         return next({ name: '500' });
       }
-      if (portalRole !== 1) {
+      if (portalAccess[to.meta.portal] !== 1) {
         return next({ name: "401" });
       }
     }
