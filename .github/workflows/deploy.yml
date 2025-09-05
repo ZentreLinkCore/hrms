@@ -39,15 +39,11 @@ jobs:
             **/node_modules/**
             **/.**
             
-      - name: Deploy manifest.json separately
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.6
+      - name: Upload manifest.json via SFTP
+        uses: appleboy/scp-action@v0.1.7
         with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          local-dir: ./public/build/
-          server-dir: subhrms.site/public/build/
-          dangerous-clean-slate: false
-          exclude: |
-            *
-            !manifest.json
+          host: ${{ secrets.SFTP_SERVER }}
+          username: ${{ secrets.SFTP_USERNAME }}
+          key: ${{ secrets.SFTP_PRIVATE_KEY }}
+          source: "public/build/manifest.json"
+          target: "/home/subhwgax/subhrms.site/public/build/"
