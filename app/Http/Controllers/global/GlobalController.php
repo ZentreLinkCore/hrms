@@ -50,6 +50,6 @@ class GlobalController extends Controller
             $portal_access['adm_portal_access'] = $access->adm_portal_access;
         }
 
-        return response()->json($portal_access);
+        return response()->json($account, 200, [], JSON_NUMERIC_CHECK);
     }
 }
