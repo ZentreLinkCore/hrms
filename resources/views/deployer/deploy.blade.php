@@ -30,6 +30,9 @@
             margin-bottom: 12px;
             font-size: 18px;
             color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
         .badge {
             display: inline-block;
@@ -47,6 +50,7 @@
         li {
             padding: 8px 12px;
             margin-bottom: 5px;
+            border-left: 4px solid #1d72b8;
             background: #f9f9f9;
             border-radius: 4px;
             font-size: 14px;
@@ -62,23 +66,17 @@
             overflow: auto;
             font-size: 13px;
             line-height: 1.4;
-            margin: 0;
-            white-space: pre-wrap; /* wraps long lines */
-            word-wrap: break-word;
         }
         .empty {
-            color: #333;
-            font-style: normal;
-            margin: 8px 0;
+            color: #999;
+            font-style: italic;
         }
-        .success {
-            color: green;
-            font-weight: bold;
-            margin: 8px 0;
-        }
-        .warning {
-            color: #555;
-            margin: 8px 0;
+        .status-icon {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #1d72b8;
         }
     </style>
 </head>
@@ -87,12 +85,12 @@
         <h1>Deployment Status</h1>
 
         <div class="section">
-            <h2>Local Commit <span class="badge">{{ $local }}</span></h2>
-            <h2>Remote Commit <span class="badge">{{ $remote }}</span></h2>
+            <h2><span class="status-icon"></span> Local Commit <span class="badge">{{ $local }}</span></h2>
+            <h2><span class="status-icon"></span> Remote Commit <span class="badge">{{ $remote }}</span></h2>
         </div>
 
         <div class="section">
-            <h2>New Commits</h2>
+            <h2><span class="status-icon"></span> New Commits</h2>
             @if(count($newCommits))
                 <ul>
                     @foreach($newCommits as $commit)
@@ -105,7 +103,7 @@
         </div>
 
         <div class="section">
-            <h2>Changed Files</h2>
+            <h2><span class="status-icon"></span> Changed Files</h2>
             @if(count($changedFiles))
                 <ul>
                     @foreach($changedFiles as $file)
@@ -118,7 +116,7 @@
         </div>
 
         <div class="section">
-            <h2>Deployment Completed</h2>
+            <h2><span class="status-icon"></span> Deployment Logs</h2>
             @if(count($deploymentLogs))
                 <pre>
                     @foreach($deploymentLogs as $log)
