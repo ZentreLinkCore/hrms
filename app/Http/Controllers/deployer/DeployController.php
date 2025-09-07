@@ -53,7 +53,7 @@ class DeployController extends Controller
             $deploymentLogs[] = shell_exec("php artisan route:cache 2>&1");
             $deploymentLogs[] = shell_exec("php artisan view:cache 2>&1");
         } else {
-            $deploymentLogs[] = "No new commits to deploy on branch $branch.";
+            $deploymentLogs[] = "No deployment logs available. Everything is up-to-date on branch $branch.";
         }
 
         // --- GitHub Action Trigger Section ---
@@ -80,11 +80,11 @@ class DeployController extends Controller
         curl_close($ch);
 
         if ($httpCode == 204) {
-            $deploymentLogs[] = "✅ GitHub Action triggered successfully on branch: $branch";
+            $githubLogs = "✅ GitHub Action triggered successfully on branch: $branch";
         } else {
-            $deploymentLogs[] = "❌ Failed to trigger GitHub Action. Response: $response";
+            $githubLogs = "❌ Failed to trigger GitHub Action. Response: $response";
         }
 
-        return view('deployer.deploy', compact('newCommits', 'changedFiles', 'local', 'remote', 'deploymentLogs'));
+        return view('deployer.deploy', compact('newCommits', 'changedFiles', 'local', 'remote', 'deploymentLogs', 'githubLogs'));
     }
 }

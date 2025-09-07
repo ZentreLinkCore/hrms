@@ -51,6 +51,17 @@
             </div>
 
             <div class="section">
+                <h2>Github Action</h2>
+                @if($githubLogs)
+                    <ul>
+                        <li>{{ $githubLogs }}</li>
+                    </ul>
+                @else
+                    <p class="empty">No GitHub Action logs available.</p>
+                @endif
+            </div>
+
+            <div class="section">
                 <h2>Deployment Completed</h2>
                 @if(count($deploymentLogs))
                     <pre style="background:#f4f4f4; padding:10px; border-radius:5px; max-height:300px; overflow:auto;">
