@@ -17,10 +17,10 @@ class DeployController extends Controller
         $repoDir = base_path();
         chdir($repoDir);
 
-        shell_exec("git fetch origin master 2>&1");
+        shell_exec("git fetch origin staging/server 2>&1");
 
         $local  = trim(shell_exec("git rev-parse HEAD"));
-        $remote = trim(shell_exec("git rev-parse origin/master"));
+        $remote = trim(shell_exec("git rev-parse origin/staging/server"));
 
         $newCommits = [];
         $changedFiles = [];
@@ -36,7 +36,7 @@ class DeployController extends Controller
             $changedFiles = $fileLines;
 
             // Pull latest
-            $deploymentLogs[] = shell_exec("git reset --hard origin/master 2>&1");
+            $deploymentLogs[] = shell_exec("git reset --hard origin/staging/server 2>&1");
 
             // Composer
             $composerHome = $repoDir . '/.composer';
