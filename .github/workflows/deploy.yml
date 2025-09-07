@@ -18,10 +18,15 @@ jobs:
       - name: Determine branch and target folder
         id: env
         run: |
-          if [[ "${GITHUB_REF##*/}" == "master" ]]; then
+          if [[ "$FULL_BRANCH" == "master" ]]; then
             echo "TARGET_DIR=./public_html/build/" >> $GITHUB_ENV
+            echo "TARGET_DIR_MANIFEST=./subhrms.site/public/build/" >> $GITHUB_ENV
+          elif [[ "$FULL_BRANCH" == "staging/server" ]]; then
+            echo "TARGET_DIR=./public_html/staging/build/" >> $GITHUB_ENV
+            echo "TARGET_DIR_MANIFEST=./staging.subhrms.site/public/build/" >> $GITHUB_ENV
           else
-            echo "TARGET_DIR=./staging.subhrms.site/public/build/" >> $GITHUB_ENV
+            echo "TARGET_DIR=./public_html/${FULL_BRANCH}/build/" >> $GITHUB_ENV
+            echo "TARGET_DIR_MANIFEST=./public_html/${FULL_BRANCH}/" >> $GITHUB_ENV
           fi
 
       - name: Install Dependencies 📦
@@ -48,3 +53,17 @@ jobs:
             **/.git*/**
             **/node_modules/**
             **/.**
+
+      - name: Deploy manifest.json separately
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.6
+        with:
+          server: ${{ secrets.FTP_STAGING_SERVER }} 
+          username: ${{ secrets.FTP_STAGING_USERNAME }}
+          password: ${{ secrets.FTP_STAGING_PASSWORD }}
+          local-dir: ./public/build/
+          server-dir: ${{ env.TARGET_DIR_MANIFEST }}
+          dangerous-clean-slate: false
+
+          exclude: |
+            *
+            !manifest.json
