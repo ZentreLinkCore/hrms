@@ -6,7 +6,6 @@ on:
       branch:
         description: 'Branch to deploy (master or staging/server)'
         required: true
-        default: 'master'
         type: choice
         options:
           - master
