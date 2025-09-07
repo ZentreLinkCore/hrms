@@ -7,10 +7,6 @@ on:
         description: 'Branch to deploy (master or staging/server)'
         required: true
         default: 'staging/server'
-        type: choice
-        options:
-          - master
-          - staging/server
 jobs:
   vue-build-deploy:
     runs-on: ubuntu-latest
