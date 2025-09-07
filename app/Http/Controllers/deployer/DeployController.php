@@ -21,41 +21,51 @@ class DeployController extends Controller
         $appEnv = config('app.env');
         $branch = ($appEnv === 'production') ? 'master' : 'staging/server';
 
-        // --- Local Deployment Section ---
-        shell_exec("git fetch origin $branch 2>&1");
-
-        $local  = trim(shell_exec("git rev-parse HEAD"));
-        $remote = trim(shell_exec("git rev-parse origin/$branch"));
-
         $newCommits = [];
         $changedFiles = [];
         $deploymentLogs = [];
 
+        // Fetch latest from remote
+        exec("git fetch origin $branch 2>&1", $output, $exitCode);
+        $deploymentLogs[] = "Git fetch (exit code $exitCode):\n" . implode("\n", $output);
+
+        $local  = trim(shell_exec("git rev-parse HEAD"));
+        $remote = trim(shell_exec("git rev-parse origin/$branch"));
+
         if ($local !== $remote) {
             // New commits
-            $commitLines = explode("\n", trim(shell_exec("git log $local..$remote --oneline")));
-            $deploymentLogs[] = "New commits:\n" . implode("\n", $commitLines);
+            $newCommits = explode("\n", trim(shell_exec("git log $local..$remote --oneline")));
+            $deploymentLogs[] = "New commits:\n" . implode("\n", $newCommits);
 
             // Changed files
-            $fileLines = explode("\n", trim(shell_exec("git diff --name-status $local..$remote")));
-            $deploymentLogs[] = "Changed files:\n" . implode("\n", $fileLines);
+            $changedFiles = explode("\n", trim(shell_exec("git diff --name-status $local..$remote")));
+            $deploymentLogs[] = "Changed files:\n" . implode("\n", $changedFiles);
 
             // Pull latest
-            $deploymentLogs[] = "Git reset:\n" . shell_exec("git reset --hard origin/$branch 2>&1");
+            exec("git reset --hard origin/$branch 2>&1", $output, $exitCode);
+            $deploymentLogs[] = "Git reset (exit code $exitCode):\n" . implode("\n", $output);
 
-            // Composer
+            // Composer install
             $composerHome = $repoDir . '/tmp';
             if (!file_exists($composerHome)) mkdir($composerHome, 0755, true);
-            $deploymentLogs[] = "Composer install:\n" . shell_exec("COMPOSER_HOME=$composerHome /opt/cpanel/composer/bin/composer install --no-interaction --prefer-dist 2>&1");
+
+            exec("COMPOSER_HOME=$composerHome /opt/cpanel/composer/bin/composer install --no-interaction --prefer-dist 2>&1", $output, $exitCode);
+            $deploymentLogs[] = "Composer install (exit code $exitCode):\n" . implode("\n", $output);
 
             // Laravel caches
-            $deploymentLogs[] = "Config cache:\n" . shell_exec("php artisan config:cache 2>&1");
-            $deploymentLogs[] = "Route cache:\n" . shell_exec("php artisan route:cache 2>&1");
-            $deploymentLogs[] = "View cache:\n" . shell_exec("php artisan view:cache 2>&1");
-        }
+            $artisanCommands = [
+                'php artisan config:cache',
+                'php artisan route:cache',
+                'php artisan view:cache'
+            ];
 
-        // Later, when printing logs:
-        echo implode("\n\n", $deploymentLogs);
+            foreach ($artisanCommands as $command) {
+                exec("$command 2>&1", $output, $exitCode);
+                $deploymentLogs[] = "$command (exit code $exitCode):\n" . implode("\n", $output);
+            }
+        } else {
+            $deploymentLogs[] = "✅ No new commits. The branch '$branch' is up to date.";
+        }
 
         // --- GitHub Action Trigger Section ---
         $token       = config('deploy.github_token'); // store your PAT in .env
@@ -86,6 +96,13 @@ class DeployController extends Controller
             $githubLogs = "❌ Failed to trigger GitHub Action. Response: $response";
         }
 
-        return view('deployer.deploy', compact('newCommits', 'changedFiles', 'local', 'remote', 'deploymentLogs', 'githubLogs'));
+        return view('deployer.deploy', compact(
+            'newCommits',
+            'changedFiles',
+            'local',
+            'remote',
+            'deploymentLogs',
+            'githubLogs'
+        ));
     }
 }
