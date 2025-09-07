@@ -40,13 +40,15 @@ jobs:
 
       - name: Install Dependencies 📦
         run: npm install
-
-      - name: Build Vue App
-        run: npm run build
-        env:
-          VITE_APP_ENV: ${{ env.APP_ENV }}
-          VITE_API_URL: ${{ env.API_URL }}
-          VITE_ENCRYPTION_KEY: ${{ secrets.VITE_ENCRYPTION_KEY }}
+        
+      - name: Build Vue App 🛠
+        run: |
+          # Export env variables so Vite can access them
+          export VITE_APP_ENV=${{ env.APP_ENV }}
+          export VITE_API_URL=${{ env.API_URL }}
+          export VITE_ENCRYPTION_KEY=${{ secrets.VITE_ENCRYPTION_KEY }}
+          
+          npm run build
 
       - name: Deploy Vue build folder via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.6
