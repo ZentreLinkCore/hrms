@@ -31,8 +31,8 @@ jobs:
           server: ${{ secrets.FTP_STAGING_SERVER }}
           username: ${{ secrets.FTP_STAGING_USERNAME }}
           password: ${{ secrets.FTP_STAGING_PASSWORD }}
-          local-dir: /staging.subhrms.site/public/build/
-          server-dir: /public_html/staging/build/
+          local-dir: ./staging.subhrms.site/public/build/
+          server-dir: ./public_html/staging/build/
           dangerous-clean-slate: false
           exclude: |
             **/.git**
@@ -46,8 +46,8 @@ jobs:
           server: ${{ secrets.FTP_STAGING_SERVER }} 
           username: ${{ secrets.FTP_STAGING_USERNAME }}
           password: ${{ secrets.FTP_STAGING_PASSWORD }}
-          local-dir: /staging.subhrms.site/public/build/
-          server-dir: /staging.subhrms.site/public/build/
+          local-dir: ./staging.subhrms.site/public/build/
+          server-dir: ./staging.subhrms.site/public/build/
           dangerous-clean-slate: false
 
           exclude: |
