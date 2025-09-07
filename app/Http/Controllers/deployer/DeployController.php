@@ -34,24 +34,24 @@ class DeployController extends Controller
         if ($local !== $remote) {
             // New commits
             $commitLines = explode("\n", trim(shell_exec("git log $local..$remote --oneline")));
-            $commitLines = implode("\n", $commitLines);
+            $newCommits = $commitLines;
 
             // Changed files
             $fileLines = explode("\n", trim(shell_exec("git diff --name-status $local..$remote")));
-            $fileLines = implode("\n", $fileLines);
+            $changedFiles = $fileLines;
 
             // Pull latest
-            $deploymentLogs[] = "Git reset:\n" . shell_exec("git reset --hard origin/$branch 2>&1");
+            $deploymentLogs[] = shell_exec("git reset --hard origin/$branch 2>&1");
 
             // Composer
-            $composerHome = $repoDir . '/tmp';
+            $composerHome = $repoDir . '/.composer';
             if (!file_exists($composerHome)) mkdir($composerHome, 0755, true);
-            $deploymentLogs[] = "Composer install:\n" . shell_exec("COMPOSER_HOME=$composerHome /opt/cpanel/composer/bin/composer install --no-interaction --prefer-dist 2>&1");
+            $deploymentLogs[] = shell_exec("COMPOSER_HOME=$composerHome php composer.phar install --no-interaction --prefer-dist 2>&1");
 
             // Laravel caches
-            $deploymentLogs[] = "Config cache:\n" . shell_exec("php artisan config:cache 2>&1");
-            $deploymentLogs[] = "Route cache:\n" . shell_exec("php artisan route:cache 2>&1");
-            $deploymentLogs[] = "View cache:\n" . shell_exec("php artisan view:cache 2>&1");
+            $deploymentLogs[] = shell_exec("php artisan config:cache 2>&1");
+            $deploymentLogs[] = shell_exec("php artisan route:cache 2>&1");
+            $deploymentLogs[] = shell_exec("php artisan view:cache 2>&1");
         }
 
         // --- GitHub Action Trigger Section ---
