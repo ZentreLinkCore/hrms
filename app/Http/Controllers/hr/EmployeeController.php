@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Hash;
 use App\Domain\Services\GlobalService;
+use App\Models\AccountDetailVW;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Spatie\Backup\Events\DumpingDatabase;
@@ -35,8 +36,7 @@ class EmployeeController extends Controller
 
         $accesstype = !empty($request->input('accesstype')) ? $request->input('accesstype') : 1;
 
-        $query = DB::table('vw_accounts_details')
-                  ->select('access_type', 'profile', 'empid', 'fullname', 'email', 'pos_id', 'contact_number', 'gender', 'status')
+        $query = AccountDetailVW::select('access_type', 'profile', 'empid', 'fullname', 'email', 'pos_id', 'contact_number', 'gender', 'status')
                   ->where('id', '!=', 1)
                   ->where('status', $accesstype);
 
