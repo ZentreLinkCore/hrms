@@ -17,10 +17,15 @@ class DeployController extends Controller
         $repoDir = base_path();
         chdir($repoDir);
 
-        shell_exec("git fetch origin staging/server 2>&1");
+        // Determine branch based on APP_ENV
+        $appEnv = config('app.env');
+        $branch = ($appEnv === 'production') ? 'master' : 'staging/server';
+
+        // Fetch latest from the correct branch
+        shell_exec("git fetch origin $branch 2>&1");
 
         $local  = trim(shell_exec("git rev-parse HEAD"));
-        $remote = trim(shell_exec("git rev-parse origin/staging/server"));
+        $remote = trim(shell_exec("git rev-parse origin/$branch"));
 
         $newCommits = [];
         $changedFiles = [];
@@ -36,7 +41,7 @@ class DeployController extends Controller
             $changedFiles = $fileLines;
 
             // Pull latest
-            $deploymentLogs[] = shell_exec("git reset --hard origin/staging/server 2>&1");
+            $deploymentLogs[] = shell_exec("git reset --hard origin/$branch 2>&1");
 
             // Composer
             $composerHome = $repoDir . '/.composer';
@@ -47,12 +52,6 @@ class DeployController extends Controller
             $deploymentLogs[] = shell_exec("php artisan config:cache 2>&1");
             $deploymentLogs[] = shell_exec("php artisan route:cache 2>&1");
             $deploymentLogs[] = shell_exec("php artisan view:cache 2>&1");
-
-            if (file_exists($repoDir . '/package.json')) {
-                chdir($repoDir);
-                $deploymentLogs[] = shell_exec("npm install 2>&1");
-                $deploymentLogs[] = shell_exec("npm run build 2>&1");
-            }
         }
 
         return view('deployer.deploy', compact('newCommits', 'changedFiles', 'local', 'remote', 'deploymentLogs'));

@@ -3,6 +3,7 @@ name: Deploy Laravel + Vue to cPanel
 on:
   push:
     branches:
+      - master
       - staging/server
   workflow_dispatch:
 
@@ -14,6 +15,15 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v3
 
+      - name: Determine branch and target folder
+        id: env
+        run: |
+          if [[ "${GITHUB_REF##*/}" == "master" ]]; then
+            echo "TARGET_DIR=./public_html/build" >> $GITHUB_ENV
+          else
+            echo "TARGET_DIR=./public_html/staging/build" >> $GITHUB_ENV
+          fi
+
       - name: Install Dependencies 📦
         run: npm install
 
@@ -24,32 +34,17 @@ jobs:
           VITE_API_URL: ${{ secrets.VITE_API_URL }}
           VITE_ENCRYPTION_KEY: ${{ secrets.VITE_ENCRYPTION_KEY }}
 
-      # 7. Upload to cPanel via FTP
-      - name: Deploy via FTP
+      - name: Deploy Vue build folder via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.6
         with:
           server: ${{ secrets.FTP_STAGING_SERVER }}
           username: ${{ secrets.FTP_STAGING_USERNAME }}
           password: ${{ secrets.FTP_STAGING_PASSWORD }}
           local-dir: ./public/build/
-          server-dir: ./public_html/staging/build/
+          server-dir: ${{ env.TARGET_DIR }}
           dangerous-clean-slate: false
           exclude: |
             **/.git**
             **/.git*/**
             **/node_modules/**
             **/.**
-            
-      - name: Deploy manifest.json separately
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.6
-        with:
-          server: ${{ secrets.FTP_STAGING_SERVER }} 
-          username: ${{ secrets.FTP_STAGING_USERNAME }}
-          password: ${{ secrets.FTP_STAGING_PASSWORD }}
-          local-dir: ./public/build/
-          server-dir: ./staging.subhrms.site/public/build/
-          dangerous-clean-slate: false
-
-          exclude: |
-            *
-            !manifest.json
