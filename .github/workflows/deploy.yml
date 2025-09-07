@@ -3,7 +3,7 @@ name: Deploy Laravel + Vue to cPanel
 on:
   push:
     branches:
-      - master 
+      - staging/server 
   workflow_dispatch:
 
 jobs:
