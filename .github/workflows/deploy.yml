@@ -10,7 +10,6 @@ on:
         options:
           - master
           - staging/server
-
 jobs:
   vue-build-deploy:
     runs-on: ubuntu-latest
