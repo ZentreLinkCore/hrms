@@ -44,7 +44,7 @@ class DeployController extends Controller
             $deploymentLogs[] = shell_exec("git reset --hard origin/$branch 2>&1");
 
             // Composer
-            $composerHome = $repoDir . '/.composer';
+            $composerHome = $repoDir . '/tmp';
             if (!file_exists($composerHome)) mkdir($composerHome, 0755, true);
             $deploymentLogs[] = shell_exec("COMPOSER_HOME=$composerHome /opt/cpanel/composer/bin/composer install --no-interaction --prefer-dist 2>&1");
 
