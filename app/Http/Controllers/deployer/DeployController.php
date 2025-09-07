@@ -72,7 +72,10 @@ class DeployController extends Controller
                 "Content-Type: application/json",
             ]);
             curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode([
-                "ref" => $branch
+                "ref" => $branch,
+                "inputs" => [
+                    "branch" => $branch
+                ]
             ]));
 
             $response = curl_exec($ch);
