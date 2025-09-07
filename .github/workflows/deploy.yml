@@ -18,6 +18,8 @@ jobs:
       - name: Determine branch and target folder
         id: env
         run: |
+          FULL_BRANCH="${GITHUB_REF#refs/heads/}"
+
           if [[ "$FULL_BRANCH" == "master" ]]; then
             echo "TARGET_DIR=./public_html/build/" >> $GITHUB_ENV
             echo "TARGET_DIR_MANIFEST=./subhrms.site/public/build/" >> $GITHUB_ENV
