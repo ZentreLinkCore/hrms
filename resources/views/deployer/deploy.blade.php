@@ -52,7 +52,15 @@
 
             <div class="section">
                 <h2>Deployment Completed</h2>
-                <p class="empty">Composer install and Laravel caches are updated.</p>
+                @if(count($deploymentLogs))
+                    <pre style="background:#f4f4f4; padding:10px; border-radius:5px; max-height:300px; overflow:auto;">
+                    @foreach($deploymentLogs as $log)
+                        {{ $log }}
+                    @endforeach
+                    </pre>
+                @else
+                    <p class="empty">No deployment logs available. Everything is up-to-date.</p>
+                @endif
             </div>
         </div>
     </body>

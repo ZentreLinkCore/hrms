@@ -17,7 +17,6 @@ class DeployController extends Controller
         $repoDir = base_path();
         chdir($repoDir);
 
-        // Fetch
         shell_exec("git fetch origin master 2>&1");
 
         $local  = trim(shell_exec("git rev-parse HEAD"));
@@ -25,28 +24,31 @@ class DeployController extends Controller
 
         $newCommits = [];
         $changedFiles = [];
+        $deploymentLogs = []; // Capture logs here
 
         if ($local !== $remote) {
+            // New commits
             $commitLines = explode("\n", trim(shell_exec("git log $local..$remote --oneline")));
-            foreach ($commitLines as $line) $newCommits[] = $line;
+            $newCommits = $commitLines;
 
+            // Changed files
             $fileLines = explode("\n", trim(shell_exec("git diff --name-status $local..$remote")));
-            foreach ($fileLines as $line) $changedFiles[] = $line;
+            $changedFiles = $fileLines;
 
             // Pull latest
-            shell_exec("git reset --hard origin/master 2>&1");
+            $deploymentLogs[] = shell_exec("git reset --hard origin/master 2>&1");
 
             // Composer
             $composerHome = $repoDir . '/.composer';
             if (!file_exists($composerHome)) mkdir($composerHome, 0755, true);
-            shell_exec("COMPOSER_HOME=$composerHome php composer.phar install --no-interaction --prefer-dist 2>&1");
+            $deploymentLogs[] = shell_exec("COMPOSER_HOME=$composerHome php composer.phar install --no-interaction --prefer-dist 2>&1");
 
             // Laravel caches
-            shell_exec("php artisan config:cache 2>&1");
-            shell_exec("php artisan route:cache 2>&1");
-            shell_exec("php artisan view:cache 2>&1");
+            $deploymentLogs[] = shell_exec("php artisan config:cache 2>&1");
+            $deploymentLogs[] = shell_exec("php artisan route:cache 2>&1");
+            $deploymentLogs[] = shell_exec("php artisan view:cache 2>&1");
         }
 
-        return view('deployer.deploy', compact('newCommits', 'changedFiles', 'local', 'remote'));
+        return view('deployer.deploy', compact('newCommits', 'changedFiles', 'local', 'remote', 'deploymentLogs'));
     }
 }
