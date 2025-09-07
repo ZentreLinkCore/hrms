@@ -3,7 +3,7 @@ name: Deploy Laravel + Vue to cPanel
 on:
   push:
     branches:
-      - staging/server 
+      - master 
   workflow_dispatch:
 
 jobs:
@@ -31,7 +31,7 @@ jobs:
           server: ${{ secrets.FTP_STAGING_SERVER }}
           username: ${{ secrets.FTP_STAGING_USERNAME }}
           password: ${{ secrets.FTP_STAGING_PASSWORD }}
-          local-dir: ./staging.subhrms.site/public/build/
+          local-dir: ./public/build/
           server-dir: ./public_html/staging/build/
           dangerous-clean-slate: false
           exclude: |
@@ -46,7 +46,7 @@ jobs:
           server: ${{ secrets.FTP_STAGING_SERVER }} 
           username: ${{ secrets.FTP_STAGING_USERNAME }}
           password: ${{ secrets.FTP_STAGING_PASSWORD }}
-          local-dir: ./staging.subhrms.site/public/build/
+          local-dir: ./public/build/
           server-dir: ./staging.subhrms.site/public/build/
           dangerous-clean-slate: false
 
