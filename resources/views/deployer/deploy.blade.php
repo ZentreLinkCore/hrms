@@ -40,7 +40,7 @@
             font-size: 13px;
         }
         ul {
-            list-style: none; /* removes bullets */
+            list-style: none;
             padding: 0;
             margin: 0;
         }
@@ -63,10 +63,22 @@
             font-size: 13px;
             line-height: 1.4;
             margin: 0;
+            white-space: pre-wrap; /* wraps long lines */
+            word-wrap: break-word;
         }
         .empty {
-            color: #999;
-            font-style: italic;
+            color: #333;
+            font-style: normal;
+            margin: 8px 0;
+        }
+        .success {
+            color: green;
+            font-weight: bold;
+            margin: 8px 0;
+        }
+        .warning {
+            color: #555;
+            margin: 8px 0;
         }
     </style>
 </head>
