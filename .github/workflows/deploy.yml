@@ -4,9 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       branch:
-        description: 'Branch to deploy'
+        description: 'Branch to deploy (master or staging/server)'
         required: true
-        default: 'staging/server'
+        default: 'master'
+        type: choice
+        options:
+          - master
+          - staging/server
 
 jobs:
   vue-build-deploy:
