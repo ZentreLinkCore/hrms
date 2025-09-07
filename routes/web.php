@@ -11,18 +11,13 @@ Route::get('/SUDeployer', function () {
     chdir($repoDir);
 
     $output = '';
-
     $output .= shell_exec("git fetch origin master 2>&1 && git reset --hard origin/master 2>&1");
 
-    // 2. Set COMPOSER_HOME and run composer.phar
     $composerHome = $repoDir . '/.composer';
     if (!file_exists($composerHome)) {
-        mkdir($composerHome, 0755, true); // create directory if it doesn't exist
+        mkdir($composerHome, 0755, true); 
     }
-
     $output .= shell_exec("COMPOSER_HOME=$composerHome php composer.phar install --no-interaction --prefer-dist 2>&1");
-
-    // 3. Clear and cache Laravel
     $output .= shell_exec("php artisan config:cache 2>&1");
     $output .= shell_exec("php artisan route:cache 2>&1");
     $output .= shell_exec("php artisan view:cache 2>&1");
