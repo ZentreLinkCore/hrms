@@ -51,12 +51,22 @@
             </div>
 
             <div class="section">
+                <h2>Github Action</h2>
+                @if($githubLogs)
+                    <ul>
+                        <li>{{ $githubLogs }}</li>
+                    </ul>
+                @else
+                    <p class="empty">No GitHub Action logs available.</p>
+                @endif
+            </div>
+            <div class="section">
                 <h2>Deployment Completed</h2>
                 @if(count($deploymentLogs))
-                    <pre style="background:#f4f4f4; padding:10px; border-radius:5px; max-height:300px; overflow:auto;">
-                    @foreach($deploymentLogs as $log)
-                        {{ $log }}
-                    @endforeach
+                    <pre style="background:#f4f4f4; padding:10px; border-radius:5px; max-height:300px; overflow:auto; white-space: pre-wrap; word-wrap: break-word;">
+            @foreach($deploymentLogs as $log)
+            {!! $log !!}
+            @endforeach
                     </pre>
                 @else
                     <p class="empty">No deployment logs available. Everything is up-to-date.</p>
