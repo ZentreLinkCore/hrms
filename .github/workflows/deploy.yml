@@ -6,7 +6,7 @@ on:
       branch:
         description: 'Branch to deploy'
         required: true
-        default: 'master'
+        default: 'staging/server'
 
 jobs:
   vue-build-deploy:
@@ -24,23 +24,31 @@ jobs:
           if [[ "$FULL_BRANCH" == "master" ]]; then
             echo "TARGET_DIR=./public_html/build/" >> $GITHUB_ENV
             echo "TARGET_DIR_MANIFEST=./subhrms.site/public/build/" >> $GITHUB_ENV
+            echo "APP_ENV=production" >> $GITHUB_ENV
+            echo "API_URL=https://subhrms.site/" >> $GITHUB_ENV
           elif [[ "$FULL_BRANCH" == "staging/server" ]]; then
             echo "TARGET_DIR=./public_html/staging/build/" >> $GITHUB_ENV
             echo "TARGET_DIR_MANIFEST=./staging.subhrms.site/public/build/" >> $GITHUB_ENV
+            echo "APP_ENV=staging" >> $GITHUB_ENV
+            echo "API_URL=https://staging.subhrms.site/" >> $GITHUB_ENV
           else
             echo "TARGET_DIR=./public_html/${FULL_BRANCH}/build/" >> $GITHUB_ENV
             echo "TARGET_DIR_MANIFEST=./public_html/${FULL_BRANCH}/" >> $GITHUB_ENV
+            echo "APP_ENV=local" >> $GITHUB_ENV
+            echo "API_URL=http://localhost:8000/" >> $GITHUB_ENV
           fi
 
       - name: Install Dependencies 📦
         run: npm install
 
-      - name: Build Vue App
-        run: npm run build
-        env:
-          VITE_APP_ENV: ${{ secrets.VITE_APP_ENV }}
-          VITE_API_URL: ${{ secrets.VITE_API_URL }}
-          VITE_ENCRYPTION_KEY: ${{ secrets.VITE_ENCRYPTION_KEY }}
+      - name: Build Vue App 🛠
+        run: |
+          # Export env variables so Vite can access them
+          export VITE_APP_ENV=${{ env.APP_ENV }}
+          export VITE_API_URL=${{ env.API_URL }}
+          export VITE_ENCRYPTION_KEY=${{ secrets.VITE_ENCRYPTION_KEY }}
+          
+          npm run build
 
       - name: Deploy Vue build folder via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.6
