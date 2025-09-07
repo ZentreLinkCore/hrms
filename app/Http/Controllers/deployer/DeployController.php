@@ -34,11 +34,11 @@ class DeployController extends Controller
         if ($local !== $remote) {
             // New commits
             $commitLines = explode("\n", trim(shell_exec("git log $local..$remote --oneline")));
-            $deploymentLogs[] = "New commits:\n" . implode("\n", $commitLines);
+            $commitLines = implode("\n", $commitLines);
 
             // Changed files
             $fileLines = explode("\n", trim(shell_exec("git diff --name-status $local..$remote")));
-            $deploymentLogs[] = "Changed files:\n" . implode("\n", $fileLines);
+            $fileLines = implode("\n", $fileLines);
 
             // Pull latest
             $deploymentLogs[] = "Git reset:\n" . shell_exec("git reset --hard origin/$branch 2>&1");
