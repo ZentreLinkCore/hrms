@@ -23,6 +23,7 @@ yarn-error.log
 /.zed
 composer.lock
 package-lock.json
+composer
 /.composer
 composer.phar
 error_log
