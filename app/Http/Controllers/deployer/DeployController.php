@@ -34,25 +34,28 @@ class DeployController extends Controller
         if ($local !== $remote) {
             // New commits
             $commitLines = explode("\n", trim(shell_exec("git log $local..$remote --oneline")));
-            $newCommits = $commitLines;
+            $deploymentLogs[] = "New commits:\n" . implode("\n", $commitLines);
 
             // Changed files
             $fileLines = explode("\n", trim(shell_exec("git diff --name-status $local..$remote")));
-            $changedFiles = $fileLines;
+            $deploymentLogs[] = "Changed files:\n" . implode("\n", $fileLines);
 
             // Pull latest
-            $deploymentLogs[] = shell_exec("git reset --hard origin/$branch 2>&1");
+            $deploymentLogs[] = "Git reset:\n" . shell_exec("git reset --hard origin/$branch 2>&1");
 
             // Composer
             $composerHome = $repoDir . '/tmp';
             if (!file_exists($composerHome)) mkdir($composerHome, 0755, true);
-            $deploymentLogs[] = shell_exec("COMPOSER_HOME=$composerHome /opt/cpanel/composer/bin/composer install --no-interaction --prefer-dist 2>&1");
+            $deploymentLogs[] = "Composer install:\n" . shell_exec("COMPOSER_HOME=$composerHome /opt/cpanel/composer/bin/composer install --no-interaction --prefer-dist 2>&1");
 
             // Laravel caches
-            $deploymentLogs[] = shell_exec("php artisan config:cache 2>&1");
-            $deploymentLogs[] = shell_exec("php artisan route:cache 2>&1");
-            $deploymentLogs[] = shell_exec("php artisan view:cache 2>&1");
+            $deploymentLogs[] = "Config cache:\n" . shell_exec("php artisan config:cache 2>&1");
+            $deploymentLogs[] = "Route cache:\n" . shell_exec("php artisan route:cache 2>&1");
+            $deploymentLogs[] = "View cache:\n" . shell_exec("php artisan view:cache 2>&1");
         }
+
+        // Later, when printing logs:
+        echo implode("\n\n", $deploymentLogs);
 
         // --- GitHub Action Trigger Section ---
         $token       = config('deploy.github_token'); // store your PAT in .env
