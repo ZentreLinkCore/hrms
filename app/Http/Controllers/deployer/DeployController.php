@@ -54,35 +54,35 @@ class DeployController extends Controller
             $deploymentLogs[] = shell_exec("php artisan config:cache 2>&1");
             $deploymentLogs[] = shell_exec("php artisan route:cache 2>&1");
             $deploymentLogs[] = shell_exec("php artisan view:cache 2>&1");
-        }
 
-        // --- GitHub Action Trigger Section ---
-        $token       = config('deploy.github_token'); // store your PAT in .env
-        $owner       = 'SUBuilder';
-        $repo        = 'hrms';
-        $workflow_id = 'deploy.yml'; // workflow file name or workflow ID
+            // --- GitHub Action Trigger Section ---
+            $token       = config('deploy.github_token'); // store your PAT in .env
+            $owner       = 'SUBuilder';
+            $repo        = 'hrms';
+            $workflow_id = 'deploy.yml'; // workflow file name or workflow ID
 
-        $ch = curl_init();
-        curl_setopt($ch, CURLOPT_URL, "https://api.github.com/repos/$owner/$repo/actions/workflows/$workflow_id/dispatches");
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-        curl_setopt($ch, CURLOPT_POST, 1);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, [
-            "Authorization: token $token",
-            "User-Agent: Laravel",
-            "Content-Type: application/json",
-        ]);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode([
-            "ref" => $branch
-        ]));
+            $ch = curl_init();
+            curl_setopt($ch, CURLOPT_URL, "https://api.github.com/repos/$owner/$repo/actions/workflows/$workflow_id/dispatches");
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+            curl_setopt($ch, CURLOPT_POST, 1);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, [
+                "Authorization: token $token",
+                "User-Agent: Laravel",
+                "Content-Type: application/json",
+            ]);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode([
+                "ref" => $branch
+            ]));
 
-        $response = curl_exec($ch);
-        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
+            $response = curl_exec($ch);
+            $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
 
-        if ($httpCode == 204) {
-            $githubLogs = "✅ GitHub Action triggered successfully on branch: $branch";
-        } else {
-            $githubLogs = "❌ Failed to trigger GitHub Action. Response: $response";
+            if ($httpCode == 204) {
+                $githubLogs = "✅ GitHub Action triggered successfully on branch: $branch";
+            } else {
+                $githubLogs = "❌ Failed to trigger GitHub Action. Response: $response";
+            }
         }
 
         return view('deployer.deploy', compact('newCommits', 'changedFiles', 'local', 'remote', 'deploymentLogs', 'githubLogs'));
