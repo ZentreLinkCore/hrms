@@ -7,7 +7,7 @@ Route::get('/SUDeployer', function () {
         abort(403, 'Unauthorized');
     }
 
-    $repoDir = '/home/subhwgax/subhrms.site';
+    $repoDir = base_path();
     chdir($repoDir);
 
     $output = '';
