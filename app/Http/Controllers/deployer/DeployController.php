@@ -52,8 +52,6 @@ class DeployController extends Controller
             $deploymentLogs[] = shell_exec("php artisan config:cache 2>&1");
             $deploymentLogs[] = shell_exec("php artisan route:cache 2>&1");
             $deploymentLogs[] = shell_exec("php artisan view:cache 2>&1");
-        } else {
-            $deploymentLogs[] = "No deployment logs available. Everything is up-to-date on branch $branch.";
         }
 
         // --- GitHub Action Trigger Section ---
