@@ -46,7 +46,7 @@ class DeployController extends Controller
             // Composer
             $composerHome = $repoDir . '/.composer';
             if (!file_exists($composerHome)) mkdir($composerHome, 0755, true);
-            $deploymentLogs[] = shell_exec("COMPOSER_HOME=$composerHome php composer.phar install --no-interaction --prefer-dist 2>&1");
+            $deploymentLogs[] = shell_exec("COMPOSER_HOME=$composerHome /opt/cpanel/composer/bin/composer install --no-interaction --prefer-dist 2>&1");
 
             // Laravel caches
             $deploymentLogs[] = shell_exec("php artisan config:cache 2>&1");
