@@ -19,9 +19,9 @@ jobs:
         id: env
         run: |
           if [[ "${GITHUB_REF##*/}" == "master" ]]; then
-            echo "TARGET_DIR=./public_html/build" >> $GITHUB_ENV
+            echo "TARGET_DIR=./public_html/build/" >> $GITHUB_ENV
           else
-            echo "TARGET_DIR=./public_html/staging/build" >> $GITHUB_ENV
+            echo "TARGET_DIR=./public_html/staging/build/" >> $GITHUB_ENV
           fi
 
       - name: Install Dependencies 📦
