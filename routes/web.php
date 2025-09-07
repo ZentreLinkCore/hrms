@@ -3,7 +3,7 @@
 use Illuminate\Support\Facades\Route;
 
 Route::get('/SUDeployer', function () {
-    if (env('DEPLOY_KEY') !== 'd9F3kT8qP1xL6vWz') {
+    if (config('deploy.key') !== 'd9F3kT8qP1xL6vWz') {
         abort(403, 'Unauthorized');
     }
 
