@@ -10,7 +10,7 @@ class DeployController extends Controller
     public function deploy()
     {
         $STATIC_KEY = 'd9F3kT8qP1xL6vWz';
-        if (env('DEPLOY_KEY') !== $STATIC_KEY) {
+        if (config('deploy.key') !== $STATIC_KEY) {
             abort(403, 'Unauthorized');
         }
 
