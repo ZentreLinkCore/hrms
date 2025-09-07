@@ -1,14 +1,15 @@
-name: Deploy Laravel + Vue to cPanel
+name: Build and Deploy Vue App
 
 on:
-  push:
-    branches:
-      - master
-      - staging/server
   workflow_dispatch:
+    inputs:
+      branch:
+        description: 'Branch to deploy'
+        required: true
+        default: 'master'
 
 jobs:
-  build-and-deploy:
+  vue-build-deploy:
     runs-on: ubuntu-latest
 
     steps:
@@ -18,7 +19,7 @@ jobs:
       - name: Determine branch and target folder
         id: env
         run: |
-          FULL_BRANCH="${GITHUB_REF#refs/heads/}"
+          FULL_BRANCH="${{ github.event.inputs.branch }}"
 
           if [[ "$FULL_BRANCH" == "master" ]]; then
             echo "TARGET_DIR=./public_html/build/" >> $GITHUB_ENV

@@ -21,7 +21,7 @@ class DeployController extends Controller
         $appEnv = config('app.env');
         $branch = ($appEnv === 'production') ? 'master' : 'staging/server';
 
-        // Fetch latest from the correct branch
+        // --- Local Deployment Section ---
         shell_exec("git fetch origin $branch 2>&1");
 
         $local  = trim(shell_exec("git rev-parse HEAD"));
@@ -29,7 +29,7 @@ class DeployController extends Controller
 
         $newCommits = [];
         $changedFiles = [];
-        $deploymentLogs = []; // Capture logs here
+        $deploymentLogs = [];
 
         if ($local !== $remote) {
             // New commits
@@ -52,6 +52,37 @@ class DeployController extends Controller
             $deploymentLogs[] = shell_exec("php artisan config:cache 2>&1");
             $deploymentLogs[] = shell_exec("php artisan route:cache 2>&1");
             $deploymentLogs[] = shell_exec("php artisan view:cache 2>&1");
+        } else {
+            $deploymentLogs[] = "No new commits to deploy on branch $branch.";
+        }
+
+        // --- GitHub Action Trigger Section ---
+        $token       = config('deploy.github_token'); // store your PAT in .env
+        $owner       = 'SUBuilder';
+        $repo        = 'hrms';
+        $workflow_id = 'deploy.yml'; // workflow file name or workflow ID
+
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL, "https://api.github.com/repos/$owner/$repo/actions/workflows/$workflow_id/dispatches");
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+        curl_setopt($ch, CURLOPT_POST, 1);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, [
+            "Authorization: token $token",
+            "User-Agent: Laravel",
+            "Content-Type: application/json",
+        ]);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode([
+            "ref" => $branch
+        ]));
+
+        $response = curl_exec($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        if ($httpCode == 204) {
+            $deploymentLogs[] = "✅ GitHub Action triggered successfully on branch: $branch";
+        } else {
+            $deploymentLogs[] = "❌ Failed to trigger GitHub Action. Response: $response";
         }
 
         return view('deployer.deploy', compact('newCommits', 'changedFiles', 'local', 'remote', 'deploymentLogs'));
