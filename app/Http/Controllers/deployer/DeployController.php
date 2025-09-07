@@ -47,6 +47,12 @@ class DeployController extends Controller
             $deploymentLogs[] = shell_exec("php artisan config:cache 2>&1");
             $deploymentLogs[] = shell_exec("php artisan route:cache 2>&1");
             $deploymentLogs[] = shell_exec("php artisan view:cache 2>&1");
+
+            if (file_exists($repoDir . '/package.json')) {
+                chdir($repoDir);
+                $deploymentLogs[] = shell_exec("npm install 2>&1");
+                $deploymentLogs[] = shell_exec("npm run build 2>&1");
+            }
         }
 
         return view('deployer.deploy', compact('newCommits', 'changedFiles', 'local', 'remote', 'deploymentLogs'));
