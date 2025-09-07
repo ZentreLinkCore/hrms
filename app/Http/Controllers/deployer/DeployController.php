@@ -30,7 +30,7 @@ class DeployController extends Controller
         $newCommits = [];
         $changedFiles = [];
         $deploymentLogs = [];
-        $githubLogs = null;
+        $githubLogs = [];
 
         if ($local !== $remote) {
             // New commits
