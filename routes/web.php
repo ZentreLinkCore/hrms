@@ -11,7 +11,7 @@ Route::get('/SUDeployer', function () {
     chdir($repoDir);
 
     $output = shell_exec("git fetch origin master 2>&1 && git reset --hard origin/master 2>&1");
-    $output .= shell_exec("/usr/local/bin/composer install --no-interaction --prefer-dist 2>&1");
+    $output .= shell_exec("php composer install --no-interaction --prefer-dist 2>&1");
     $output .= shell_exec("php artisan config:cache 2>&1");
     $output .= shell_exec("php artisan route:cache 2>&1");
     $output .= shell_exec("php artisan view:cache 2>&1");
