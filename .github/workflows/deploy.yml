@@ -30,7 +30,7 @@ jobs:
             echo "TARGET_DIR=./public_html/staging/build/" >> $GITHUB_ENV
             echo "TARGET_DIR_MANIFEST=./staging.subhrms.site/public/build/" >> $GITHUB_ENV
             echo "APP_ENV=staging" >> $GITHUB_ENV
-            echo "API_URL=http://staging.subhrms.site/" >> $GITHUB_ENV
+            echo "API_URL=https://staging.subhrms.site/" >> $GITHUB_ENV
           else
             echo "TARGET_DIR=./public_html/${FULL_BRANCH}/build/" >> $GITHUB_ENV
             echo "TARGET_DIR_MANIFEST=./public_html/${FULL_BRANCH}/" >> $GITHUB_ENV
