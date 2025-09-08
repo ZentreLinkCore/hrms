@@ -192,6 +192,7 @@ const handleSelectEmployee = async (employee) => {
 };
 
 const handleOnPeriodChange = async (routeParams, params) => {
+  timesheetStore.isLoading.value = true;
   await timesheetStore.getTimesheetDetails({ ...routeParams, ...params });  
   const updateRouteParams = {
     empid: empid.value,
