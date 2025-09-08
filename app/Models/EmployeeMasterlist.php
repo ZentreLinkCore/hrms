@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
+use App\Traits\CastNumericStrings;
 use Illuminate\Support\Facades\DB;
 use function Laravel\Prompts\select;
+use Illuminate\Database\Eloquent\Model;
 
 class EmployeeMasterlist extends Model
 {
+    use CastNumericStrings;
+    
     protected $table = 'vw_accounts_details';
 
     public $incrementing = false;

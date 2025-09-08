@@ -3,11 +3,14 @@
 namespace App\Models;
 
 use App\Models\ApproverList;
+use App\Traits\CastNumericStrings;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Model;
 
 class ApproverSub extends Model
 {
+    use CastNumericStrings;
+    
     protected $table = 'approver_sub';
     
     protected $fillable = [

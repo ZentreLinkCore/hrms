@@ -83,8 +83,8 @@ class EmployeeController extends Controller
     }
 
     public function getEmployeeDetails(Request $request){
-        $employee = DB::table('vw_accounts_details')->where('empid', $request->empid)->first();
-        
+        $employee = AccountDetailVW::where('empid', $request->empid)->first();
+
         if (!$employee) {
             return response()->json(['error' => 'Employee not found'], 404);
         }

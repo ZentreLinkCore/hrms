@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Traits\CastNumericStrings;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Database\Eloquent\Model;
 
 class ApproverList extends Model
 {
+    use CastNumericStrings;
+    
     protected $table = 'approver_list';
 
     protected $fillable = [

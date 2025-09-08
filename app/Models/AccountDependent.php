@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Traits\CastNumericStrings;
 use Illuminate\Database\Eloquent\Model;
 
 class AccountDependent extends Model
 {
+    use CastNumericStrings;
+    
     protected $table = 'accountdependent';
     
     protected $fillable = [

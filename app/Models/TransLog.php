@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Traits\CastNumericStrings;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Database\Eloquent\Model;
 
 class TransLog extends Model
 {
+    use CastNumericStrings;
+    
     protected $table = 'translog';
     
     protected $fillable = [

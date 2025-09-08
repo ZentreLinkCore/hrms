@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
+use App\Traits\CastNumericStrings;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Database\Eloquent\Model;
 
 class ChangeRequest extends Model
 {
+    use CastNumericStrings;
+    
     protected $table = 'change_request';
 
     protected $fillable = [

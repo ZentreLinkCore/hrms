@@ -3,10 +3,13 @@
 namespace App\Models;
 
 use App\Models\ApproverList;
+use App\Traits\CastNumericStrings;
 use Illuminate\Database\Eloquent\Model;
 
 class ApproverMatrix extends Model
 {
+    use CastNumericStrings;
+    
     protected $table = 'approver_matrix';
     
     protected $fillable = [
