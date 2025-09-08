@@ -211,8 +211,8 @@
                 </div>
             </div>
         </div>
-        
-        <div class="modal fade" id="applicationModal" role="dialog" tabindex="-1" data-bs-focus="false">
+
+        <div class="modal fade" id="applicationModal" v-if="isModalOpen" role="dialog" tabindex="-1" data-bs-focus="false">
             <div class="modal-dialog modal-dialog-centered modal-lg">
                 <div class="modal-content border-0">
                     <button type="button" class="btn btn-falcon-default btn-sm button-close-icon" data-bs-dismiss="modal" aria-label="Close">
@@ -1357,6 +1357,8 @@ const currentText = ref('Change Shift');
 const tabCollapse = ref('hide');
 const tabCollapseRef = ref(null);
 
+const isModalOpen = ref(false);
+
 const changeTab = (tab, text) => {
     currentTab.value = tab;
     currentText.value = text;
@@ -1569,9 +1571,9 @@ const viewApplication = (info, page = 1, event) => {
     generated_events.value = {};
     isNewRequest.value[currentTab.value] = false;
     showGeneratedData.value = false;
-    
-    $('#applicationModal').modal('show');
-    
+
+    isModalOpen.value = true;
+
     const params = {
         'cutoff' : cutoff_period.value,
         'type' : currentTab.value,
@@ -1852,7 +1854,7 @@ const isSubmitDisabled = computed(() => {
 });
 
 const submitApplication = () => {
-    $('#applicationModal').modal('hide');
+    isModalOpen.value = false;
     isLoading.value = true;
     
     isLoadingFormSetup.value = 'calendar';
@@ -1985,7 +1987,7 @@ const cancelApplication = (type) => {
             cancelButtonText: 'Cancel',
         }).then( async (result) => {
             if (result.isConfirmed) {
-                $('#applicationModal').modal('hide');
+                isModalOpen.value
                 isLoading.value = true;
                 isLoadingFormSetup.value = 'calendar';
 
