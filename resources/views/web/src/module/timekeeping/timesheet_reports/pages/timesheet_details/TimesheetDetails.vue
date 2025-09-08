@@ -13,7 +13,8 @@
 
           <!-- Period Selector -->
           <div class="d-flex align-items-center justify-content-between justify-content-lg-end">
-            <period-component-copy
+            <period-component
+              :change_period_flag="timesheetStore.timesheet.value.period?.check_period_flag"
               :data="{
                 period: timesheetStore.timesheet.value.period,
                 selectedCutoffPeriod: timesheetStore.selectedCutoffPeriod.value
@@ -138,7 +139,7 @@ import { ref } from "vue";
 import { useToast } from "primevue/usetoast";
 import { useTimesheetDetails } from "./script/useTimesheetDetails";
 
-import PeriodComponentCopy from "@/src/components/custom/PeriodComponentCopy.vue";
+import PeriodComponent from "@/src/components/custom/PeriodComponent.vue";
 import TimesheetDetailsHeader from "./components/TimesheetDetailsHeader.vue";
 import TimesheetDetailsSimplebar from "./components/TimesheetDetailsSimplebar.vue";
 import TimesheetDetailsTable from "./components/TimesheetDetailsTable.vue";

@@ -18,24 +18,15 @@ class TimesheetController extends Controller
     public function index(Request $request)
     {
         $req = $request->all();
-        $cutoff_period = HandlePayPeriodQuery::current_payperiod($req);
-
-        if (!$cutoff_period) {
-            return response()->json(['message' => 'No cutoff period found'], 404);
+        $cutoff_period = HandlePayPeriodQuery::handlePeriod($req);
+                
+        if (isset($req['empid']) && $req['empid']) {
+            $timesheets = TimesheetService::timesheet_details($cutoff_period, $req['empid']);
         }
-
-        $period = [
-            'id' => $cutoff_period->id,
-            'tk_process_status' => $cutoff_period->tk_process_status,
-            'period_start' => $cutoff_period->period_start,
-            'period_end' => $cutoff_period->period_end,
-            'check_period_flag' => true
-        ];
         
         $employees = AccountDetailVW::select(
             'id', 'empid', 'fullname', 'fname', 'lname', 'mname', 'profile', 'pos_id'
         )->where('status', 1)->get();
-        
         
         if(!empty($employees)) {
             $positions = GlobalService::getFilterPosition();
@@ -48,29 +39,9 @@ class TimesheetController extends Controller
                 return $employee;
             });
         }
-
-        if (isset($req['empid']) && $req['empid']) {
-            if(!empty($req['from']) && !empty($req['to']) && (empty($req['prev']) && empty($req['next']))) {
-                $checkPeriod = PayPeriod::where('period_start', $req['from'])
-                    ->where('period_end', $req['to'])
-                    ->first();
-
-                $period['check_period_flag'] = false;
-                if ($checkPeriod) {
-                    $period['id'] = $checkPeriod->id;
-                    $period['tk_process_status'] = $checkPeriod->tk_process_status;
-                    $period['check_period_flag'] = true;
-                }
-
-                $period['period_start'] = $req['from'];
-                $period['period_end'] = $req['to'];
-            }
-
-            $timesheets = TimesheetService::timesheet_details($period, $req['empid']);
-        }
        
         return response()->json([
-            'period' => $period,
+            'period' => $cutoff_period,
             'employees' => $employees ?? [],
             'timesheets' => $timesheets ?? [],
         ], 200);
