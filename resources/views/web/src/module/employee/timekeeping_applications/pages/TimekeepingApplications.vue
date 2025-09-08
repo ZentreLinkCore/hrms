@@ -211,7 +211,7 @@
                 </div>
             </div>
         </div>
-        
+
         <div class="modal fade" id="applicationModal" role="dialog" tabindex="-1" data-bs-focus="false">
             <div class="modal-dialog modal-dialog-centered modal-lg">
                 <div class="modal-content border-0">
@@ -1338,6 +1338,7 @@ import simplebar from 'simplebar-vue';
 import SmallSpinner from "@/src/components/Preloader/SmallSpinner.vue";
 import { useToast } from "primevue/usetoast";
 import { format, parse, parseISO } from 'date-fns';
+import { Modal } from "bootstrap";
 
 const toast = useToast();
 const isLoading = ref(false);
@@ -1356,6 +1357,8 @@ const currentTab = ref('cs');
 const currentText = ref('Change Shift');
 const tabCollapse = ref('hide');
 const tabCollapseRef = ref(null);
+
+const isModalOpen = ref(false);
 
 const changeTab = (tab, text) => {
     currentTab.value = tab;
@@ -1569,9 +1572,9 @@ const viewApplication = (info, page = 1, event) => {
     generated_events.value = {};
     isNewRequest.value[currentTab.value] = false;
     showGeneratedData.value = false;
-    
-    $('#applicationModal').modal('show');
-    
+
+    isModalOpen.value.show();
+
     const params = {
         'cutoff' : cutoff_period.value,
         'type' : currentTab.value,
@@ -1852,7 +1855,7 @@ const isSubmitDisabled = computed(() => {
 });
 
 const submitApplication = () => {
-    $('#applicationModal').modal('hide');
+    isModalOpen.value.hide();
     isLoading.value = true;
     
     isLoadingFormSetup.value = 'calendar';
@@ -1985,7 +1988,7 @@ const cancelApplication = (type) => {
             cancelButtonText: 'Cancel',
         }).then( async (result) => {
             if (result.isConfirmed) {
-                $('#applicationModal').modal('hide');
+                isModalOpen.value.hide();
                 isLoading.value = true;
                 isLoadingFormSetup.value = 'calendar';
 
@@ -2077,6 +2080,8 @@ const showLeaveApp = (leave) => {
 onMounted(() => {
     updateTitle();
     getShiftSchedule();
+
+    isModalOpen.value = new Modal(document.getElementById('applicationModal'));
 });
 
 onBeforeUnmount(() => {

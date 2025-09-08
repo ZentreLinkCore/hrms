@@ -6,6 +6,14 @@ on:
       branch:
         description: 'Branch to deploy (master or staging/server)'
         required: true
+
+env:
+  # Determine TARGET_DIR and TARGET_DIR_MANIFEST based on branch
+  TARGET_DIR: ${{ github.event.inputs.branch == 'master' && './public_html/build/' || github.event.inputs.branch == 'staging/server' && './public_html/staging/build/' || format('./public_html/{0}/build/', github.event.inputs.branch) }}
+  TARGET_DIR_MANIFEST: ${{ github.event.inputs.branch == 'master' && './subhrms.site/public/build/' || github.event.inputs.branch == 'staging/server' && './staging.subhrms.site/public/build/' || format('./public_html/{0}/', github.event.inputs.branch) }}
+  APP_ENV: ${{ github.event.inputs.branch == 'master' && 'production' || github.event.inputs.branch == 'staging/server' && 'staging' || 'local' }}
+  API_URL: ${{ github.event.inputs.branch == 'master' && 'https://subhrms.site/' || github.event.inputs.branch == 'staging/server' && 'https://staging.subhrms.site/' || 'http://localhost:8000/' }}
+
 jobs:
   vue-build-deploy:
     runs-on: ubuntu-latest
@@ -14,39 +22,23 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v3
 
-      - name: Determine branch and target folder
-        id: env
-        run: |
-          FULL_BRANCH="${{ github.event.inputs.branch }}"
-
-          if [[ "$FULL_BRANCH" == "master" ]]; then
-            echo "TARGET_DIR=./public_html/build/" >> $GITHUB_ENV
-            echo "TARGET_DIR_MANIFEST=./subhrms.site/public/build/" >> $GITHUB_ENV
-            echo "APP_ENV=production" >> $GITHUB_ENV
-            echo "API_URL=https://subhrms.site/" >> $GITHUB_ENV
-          elif [[ "$FULL_BRANCH" == "staging/server" ]]; then
-            echo "TARGET_DIR=./public_html/staging/build/" >> $GITHUB_ENV
-            echo "TARGET_DIR_MANIFEST=./staging.subhrms.site/public/build/" >> $GITHUB_ENV
-            echo "APP_ENV=staging" >> $GITHUB_ENV
-            echo "API_URL=https://staging.subhrms.site/" >> $GITHUB_ENV
-          else
-            echo "TARGET_DIR=./public_html/${FULL_BRANCH}/build/" >> $GITHUB_ENV
-            echo "TARGET_DIR_MANIFEST=./public_html/${FULL_BRANCH}/" >> $GITHUB_ENV
-            echo "APP_ENV=local" >> $GITHUB_ENV
-            echo "API_URL=http://localhost:8000/" >> $GITHUB_ENV
-          fi
+      - name: Cache NPM
+        uses: actions/cache@v3
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-node-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node-
 
       - name: Install Dependencies 📦
-        run: npm install
+        run: npm ci
 
       - name: Build Vue App 🛠
-        run: |
-          # Export env variables so Vite can access them
-          export VITE_APP_ENV=${{ env.APP_ENV }}
-          export VITE_API_URL=${{ env.API_URL }}
-          export VITE_ENCRYPTION_KEY=${{ secrets.VITE_ENCRYPTION_KEY }}
-          
-          npm run build
+        env:
+          VITE_APP_ENV: ${{ env.APP_ENV }}
+          VITE_API_URL: ${{ env.API_URL }}
+          VITE_ENCRYPTION_KEY: ${{ secrets.VITE_ENCRYPTION_KEY }}
+        run: npm run build
 
       - name: Deploy Vue build folder via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.6
@@ -66,7 +58,7 @@ jobs:
       - name: Deploy manifest.json separately
         uses: SamKirkland/FTP-Deploy-Action@v4.3.6
         with:
-          server: ${{ secrets.FTP_STAGING_SERVER }} 
+          server: ${{ secrets.FTP_STAGING_SERVER }}
           username: ${{ secrets.FTP_STAGING_USERNAME }}
           password: ${{ secrets.FTP_STAGING_PASSWORD }}
           local-dir: ./public/build/

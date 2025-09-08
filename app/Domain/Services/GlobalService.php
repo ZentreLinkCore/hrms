@@ -9,13 +9,13 @@ use App\Domain\Services\Service;
 use App\Models\Position;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use App\Models\AccountDetailVW;
 
 class GlobalService extends Service
 {
     // For Search/Filtering
     public static function getFilterEmployees() {
-        $employees = DB::table('vw_accounts_details')
-                      ->select('id', 'empid', 'fullname')
+        $employees = AccountDetailVW::select('id', 'empid', 'fullname')
                       ->where('id', '!=', 1)
                       ->get();
 

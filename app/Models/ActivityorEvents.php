@@ -2,14 +2,15 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
+use App\Traits\CastNumericStrings;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Carbon\Carbon;
 
 class ActivityorEvents extends Model
 {
-    use HasFactory;
+    use HasFactory, CastNumericStrings;
 
     protected $table = 'activity_event';
 

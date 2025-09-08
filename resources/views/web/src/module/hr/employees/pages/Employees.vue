@@ -144,7 +144,7 @@
                 </div>
             </div>
         </div>
-        <div class="modal fade" id="searchFilter" tabindex="-1" aria-labelledby="searchFilterLabel">
+        <div class="modal fade" id="searchFilter" v-if="isSearchModalVisible" tabindex="-1" aria-labelledby="searchFilterLabel">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header">
@@ -203,6 +203,7 @@ const filterPosition = ref([]);
 const filterUnits = ref([]);
 const totalEmployees = ref(0);
 const isGridViewVisible = ref(true);
+const isSearchModalVisible = ref(false);
 
 async function fetchEmployees(params = {}) {
     isLoading.value = true;
@@ -213,7 +214,7 @@ async function fetchEmployees(params = {}) {
         filterUnits.value = res.data.filter.units;
         totalEmployees.value = res.data.list;
 
-        $("#searchFilter").modal("hide");
+        isSearchModalVisible.value = false;
         isLoading.value = false;
     })
 }

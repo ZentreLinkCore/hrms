@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Traits\CastNumericStrings;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class PayGroup extends Model
 {
-    use HasFactory;
+    use HasFactory, CastNumericStrings;
 
     protected $table = 'paygroup';
 
