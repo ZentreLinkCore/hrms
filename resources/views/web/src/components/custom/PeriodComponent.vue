@@ -6,7 +6,7 @@
             <span class="fas fa-chevron-left"></span>
         </button>
         <v-date-picker
-            style="width: 15rem;"
+            style="width: 13rem;"
             class="me-2"
             v-model:value="data.selectedCutoffPeriod"
             type="date"
@@ -15,17 +15,16 @@
             inputClass="form-control inline-bottom"
             @change="getPeriod({ period: data.selectedCutoffPeriod.map(date => date.toISOString().split('T')[0]) })"
         ></v-date-picker>
-        <button class="btn btn-falcon-default btn-sm ms-sm-1" type="button" 
+        <button class="btn btn-falcon-default btn-sm ms-sm-1 me-2" type="button" 
             @click="getPeriod({ next: 'next', idperiod: data.period.id, check_period_flag: data.period.check_period_flag })"
             :disabled="!change_period_flag">
             <span class="fas fa-chevron-right"></span>
         </button>
+         <!-- Reload Button -->
+        <button class="btn btn-falcon-default btn-sm ms-sm-1" type="button" @click="change_period_flag = false; getPeriod({reload: 'reload'})">
+            <span class="fas fa-redo"></span>
+        </button>
     </div>
-    
-    <!-- Reload Button -->
-    <button class="btn btn-falcon-default btn-sm ms-sm-1" type="button" @click="change_period_flag = false; getPeriod({reload: 'reload'})">
-        <span class="fas fa-redo"></span>
-    </button>
 </template>
 
 <script setup>
