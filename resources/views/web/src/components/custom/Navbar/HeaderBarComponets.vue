@@ -1,12 +1,20 @@
+<style>
+@media (max-width: 767px) {
+    .header-list {
+        display: none !important;
+    }
+}
+</style>
+
 <template>
     <ul class="navbar-nav navbar-nav-icons ms-auto flex-row align-items-center">
-        <theme-switcher></theme-switcher>
-        <li class="nav-item dropdown">
+        <theme-switcher class="header-list"></theme-switcher>
+        <li class="nav-item dropdown header-list">
             <a class="nav-link" role="button" href="#settings-offcanvas" data-bs-toggle="offcanvas">
                 <span class="icon-lg fa-solid fa-gear"></span>
             </a>
         </li>
-        <li class="nav-item dropdown" style="padding:0.4rem;">
+        <li class="nav-item dropdown header-list" style="padding:0.4rem;">
             <a class="nav-link notification-indicator notification-indicator-primary px-0 fa-icon-wait"
                 id="navbarDropdownNotification" role="button" data-bs-toggle="dropdown" aria-haspopup="true"
                 aria-expanded="false" data-hide-on-body-scroll="data-hide-on-body-scroll">

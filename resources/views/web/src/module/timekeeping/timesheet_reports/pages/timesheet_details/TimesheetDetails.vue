@@ -19,7 +19,17 @@
 @media (max-width: 767px) {
   .nav-pills {
     display: none !important;
-  } 
+  }
+  .header-filter {
+    display: none !important;
+  }
+  .filter-button {
+    display: inline-block !important;
+  }
+  .header-content {
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
 }
 </style>
 
@@ -29,27 +39,33 @@
 
     <div class="card shadow-none">
       <!-- Card Header -->
-      <div class="card-header bg-body-tertiary">
-        <div class="d-flex align-items-center justify-content-between">
-
-          <!-- Period Selector -->
-          <div class="d-flex align-items-center justify-content-between justify-content-lg-end">
-            <period-component :change_period_flag="timesheetStore.timesheet.value.period?.check_period_flag" :data="{
-              period: timesheetStore.timesheet.value.period,
-              selectedCutoffPeriod: timesheetStore.selectedCutoffPeriod.value
-            }" @periodChanged="onPeriodChanged" />
-          </div>
-
-          <!-- Status + Employee Count -->
+      <div class="card-header bg-body-tertiary m-0 p-0">
+        <div class="d-flex justify-content-between align-items-center px-3 py-2 header-content">
+          <!-- Start: Status + Employee Count -->
           <div class="d-flex align-items-center">
             <span class="me-2">
               Status <span class="badge rounded-pill badge-subtle-success">Active</span>
             </span>
             <span class="me-2">
-              Employees <span class="d-none d-sm-inline-block">(100)</span>
+              Employees <span>(100)</span>
             </span>
           </div>
 
+          <!-- End: Period Selector + Buttons -->
+          <div class="d-flex align-items-center">
+            <period-component class="header-filter"
+              :change_period_flag="timesheetStore.timesheet.value.period?.check_period_flag" :data="{
+              period: timesheetStore.timesheet.value.period,
+              selectedCutoffPeriod: timesheetStore.selectedCutoffPeriod.value
+            }" @periodChanged="onPeriodChanged" />
+            <button class="btn btn-falcon-default btn-sm ms-sm-1 me-2 header-filter" type="button">
+              <span class="fas fa-filter" data-fa-transform="shrink-3 down-2"></span>
+            </button>
+            <button class="btn btn-sm btn-falcon-default py-0 px-2 d-none filter-button" data-bs-toggle="modal"
+              data-bs-target="#staticBackdrop" type="button">
+              <span class="fas fa-ellipsis-h"></span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -71,27 +87,28 @@
             <!-- Tabs -->
             <div v-if="timesheetStore.timesheet.value.timesheets?.timesheet_records?.length">
               <div class="sticky-header">
-                <div class="card-header bg-body-tertiary py-3 mx-0">
+                <div class="card-header bg-body-tertiary py-2 px-3 mx-0">
                   <div class="d-flex flex-md-row align-items-center justify-content-between">
                     <div class="d-flex align-items-center gap-3">
-                      <a class="text-700 d-flex align-items-center d-none chevron-left" type="button">
-                        <i class="fas fa-chevron-left"></i>
-                      </a>
                       <div class="avatar avatar-2xl status-online flex-shrink-0">
                         <img class="rounded-circle"
-                            :src="`${ timesheetStore.selectedEmployee.value.profile ? '/assets/images/profile/'+timesheetStore.selectedEmployee.value.profile : '/assets/images/profile/default.webp' }`"
-                            alt="">
+                          :src="`${ timesheetStore.selectedEmployee.value.profile ? '/assets/images/profile/'+timesheetStore.selectedEmployee.value.profile : '/assets/images/profile/default.webp' }`"
+                          alt="">
                       </div>
                       <div class="d-flex flex-column justify-content-center">
+                        <span class="fw-semi-bold fs-10 text-900">{{ timesheetStore.selectedEmployee.value.empid }}
+                        </span>
                         <h6 class="mb-0 fw-semi-bold">
-                          <a class="stretched-link text-900">
-                            {{ timesheetStore.selectedEmployee.value.empid }} {{ timesheetStore.selectedEmployee.value.fullname }}
-                          </a>
+                          <span class="text-900">{{ timesheetStore.selectedEmployee.value.fullname }} </span>
                         </h6>
                         <p class="text-500 fs-11 mb-0">{{ timesheetStore.selectedEmployee.value.position }}</p>
                       </div>
                     </div>
-                    
+
+                    <button class="btn btn-sm btn-falcon-default d-none filter-button" type="button">
+                      <span class="fas fa-chevron-down"></span>
+                    </button>
+
                     <ul class="nav nav-pills" role="tablist">
                       <li class="nav-item" role="presentation">
                         <button class="nav-link active" data-wizard-step="1" data-bs-toggle="pill"
@@ -131,6 +148,22 @@
                 No employees are currently selected to display timesheet entries.
               </p>
             </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h1 class="modal-title fs-5" id="staticBackdropLabel">Modal title</h1>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body"><p>This is some placeholder content to show the scrolling behavior for modals. We use repeated line breaks to demonstrate how content can exceed minimum inner height, thereby showing inner scrolling. When content becomes longer than the predefined max-height of modal, content will be cropped and scrollable within the modal.</p><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><p>This content should appear at the bottom after you scroll.</p></div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-primary">Understood</button>
           </div>
         </div>
       </div>
