@@ -184,7 +184,7 @@ const handleSelectEmployee = async (employee) => {
     to: route.query.to,
   };
 
-  await timesheetStore.selectEmployee(routeParams, period);
+  await timesheetStore.getTimesheetDetails({...routeParams, ...period});
   router.push({
     path: "/timekeeping/timesheet-reports/timesheet-details",
     query: { ...routeParams },

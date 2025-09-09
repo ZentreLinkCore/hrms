@@ -23,10 +23,6 @@ export function useTimesheetDetails() {
             }
         })
     }
-
-    async function selectEmployee(routeParams, periodChange = {}) {
-        getTimesheetDetails({ ...routeParams, ...periodChange });
-    }
     
     onMounted(() => {
         const routeParams = {
@@ -42,7 +38,6 @@ export function useTimesheetDetails() {
         timesheet,
         selectedCutoffPeriod,
         getTimesheetDetails,
-        selectEmployee,
         isLoading
     };
 }
