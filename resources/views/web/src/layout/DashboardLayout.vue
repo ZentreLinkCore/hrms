@@ -14,7 +14,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from "vue";
+import { ref, computed, onMounted, provide } from "vue";
 import store from '@/app/store';
 import LoaderComponent from '@/src/components/custom/LoaderComponent.vue';
 import EmpSidebar from '@/src/module/employee/Sidebar.vue';
@@ -30,6 +30,8 @@ import router from '@/app/routes';
 
 const user = ref({});
 const isLoader = ref(true);
+
+provide('user', user);
 
 const sidebarMap = [
     { prefix: '/manager', component: ManagerSidebar, dashboard: '/manager/dashboard', role_id: 2 },

@@ -13,7 +13,7 @@ use App\Domain\Queries\Timesheet\HandleTimesheetQuery;
 use App\Domain\Queries\ChangeShift\HandleChangeShiftQuery;
 use App\Domain\Queries\AttendanceAdjustment\HandleAttendanceAdjustmentQuery;
 use App\Domain\Queries\OfficialBusinessTrip\HandleOfficialBusinessTripQuery;
-use App\Models\Account;
+use App\Models\AccountDetailVW;
 
 class TimesheetService extends Service
 {
@@ -24,7 +24,9 @@ class TimesheetService extends Service
             return [];
         }
 
-        $employee = Account::where('empid', $empid)->first();
+        $employee = AccountDetailVW::select(
+            'id', 'empid', 'fullname', 'fname', 'lname', 'mname', 'profile', 'pos_id'
+        )->where('empid', $empid)->first();
         $start = Carbon::parse($period['period_start']);
         $end   = Carbon::parse($period['period_end']);
         $dates = self::getPeriodDates($start, $end);
@@ -39,6 +41,7 @@ class TimesheetService extends Service
         
         $timesheet = array(
             'timesheet_records' => $days,
+            'employee' => $employee,
             'grandtotal' => self::calculateGrandTotals($days)
         );
 

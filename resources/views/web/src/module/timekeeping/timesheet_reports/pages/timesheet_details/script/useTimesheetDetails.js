@@ -7,11 +7,13 @@ export function useTimesheetDetails() {
     const selectedCutoffPeriod = ref([]);
     const isLoading = ref(false);
     const route = useRoute();
-    
+    const selectedEmployee = ref({});
+
     async function getTimesheetDetails(params = {}) {
         await http.get("api/timekeeping/timesheet_details", { params }).then((res) => {
             timesheet.value = res.data;
             isLoading.value = false;
+            selectedEmployee.value = timesheet.value.timesheets.employee;
             if (timesheet.value.period) {
                 const sdate = timesheet.value.period.period_start;
                 const edate = timesheet.value.period.period_end;
@@ -38,6 +40,7 @@ export function useTimesheetDetails() {
         timesheet,
         selectedCutoffPeriod,
         getTimesheetDetails,
-        isLoading
+        isLoading,
+        selectedEmployee
     };
 }

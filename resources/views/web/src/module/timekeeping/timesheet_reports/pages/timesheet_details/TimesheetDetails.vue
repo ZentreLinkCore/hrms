@@ -1,5 +1,26 @@
 <style lang="scss">
 @use './assets/scss/TimesheetDetails.scss';
+
+@media (max-width: 991px) {
+  .inbox_people {
+    display: none !important;
+  }
+  
+  .time_details_content {
+    margin: 0 !important;
+    width: 100% !important;
+  }
+  
+  .chevron-left {
+    display: inline-block !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .nav-pills {
+    display: none !important;
+  } 
+}
 </style>
 
 <template>
@@ -50,23 +71,44 @@
             <!-- Tabs -->
             <div v-if="timesheetStore.timesheet.value.timesheets?.timesheet_records?.length">
               <div class="sticky-header">
-                <div class="card-header bg-body-tertiary pt-3 pb-2">
-                  <ul class="nav nav-pills mb-2">
-                    <li class="nav-item" role="presentation">
-                      <button class="nav-link active" data-wizard-step="1" data-bs-toggle="pill"
-                        data-bs-target="#form-wizard-tab1" type="button" role="tab" aria-controls="form-wizard-tab1"
-                        aria-selected="true" @click="setActiveTab(1)">
-                        <span class="d-none d-md-inline-block fs-10">Timesheet</span>
-                      </button>
-                    </li>
-                    <li class="nav-item" role="presentation">
-                      <button class="nav-link" data-wizard-step="2" data-bs-toggle="pill"
-                        data-bs-target="#form-wizard-tab2" type="button" role="tab" aria-controls="form-wizard-tab2"
-                        aria-selected="false" tabindex="-1" @click="setActiveTab(2)">
-                        <span class="d-none d-md-inline-block fs-10">Applications</span>
-                      </button>
-                    </li>
-                  </ul>
+                <div class="card-header bg-body-tertiary py-3 mx-0">
+                  <div class="d-flex flex-md-row align-items-center justify-content-between">
+                    <div class="d-flex align-items-center gap-3">
+                      <a class="text-700 d-flex align-items-center d-none chevron-left" type="button">
+                        <i class="fas fa-chevron-left"></i>
+                      </a>
+                      <div class="avatar avatar-2xl status-online flex-shrink-0">
+                        <img class="rounded-circle"
+                            :src="`${ timesheetStore.selectedEmployee.value.profile ? '/assets/images/profile/'+timesheetStore.selectedEmployee.value.profile : '/assets/images/profile/default.webp' }`"
+                            alt="">
+                      </div>
+                      <div class="d-flex flex-column justify-content-center">
+                        <h6 class="mb-0 fw-semi-bold">
+                          <a class="stretched-link text-900">
+                            {{ timesheetStore.selectedEmployee.value.empid }} {{ timesheetStore.selectedEmployee.value.fullname }}
+                          </a>
+                        </h6>
+                        <p class="text-500 fs-11 mb-0">{{ timesheetStore.selectedEmployee.value.position }}</p>
+                      </div>
+                    </div>
+                    
+                    <ul class="nav nav-pills" role="tablist">
+                      <li class="nav-item" role="presentation">
+                        <button class="nav-link active" data-wizard-step="1" data-bs-toggle="pill"
+                          data-bs-target="#form-wizard-tab1" type="button" role="tab" aria-controls="form-wizard-tab1"
+                          aria-selected="true" @click="setActiveTab(1)">
+                          <span class="d-none d-md-inline-block fs-10">Timesheet</span>
+                        </button>
+                      </li>
+                      <li class="nav-item" role="presentation">
+                        <button class="nav-link" data-wizard-step="2" data-bs-toggle="pill"
+                          data-bs-target="#form-wizard-tab2" type="button" role="tab" aria-controls="form-wizard-tab2"
+                          aria-selected="false" tabindex="-1" @click="setActiveTab(2)">
+                          <span class="d-none d-md-inline-block fs-10">Applications</span>
+                        </button>
+                      </li>
+                    </ul>
+                  </div>
                 </div>
 
                 <!-- Progress Bar -->
@@ -97,7 +139,7 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { ref, inject } from "vue";
 import { useToast } from "primevue/usetoast";
 import { useTimesheetDetails } from "./script/useTimesheetDetails";
 
@@ -119,6 +161,8 @@ const activeTab = ref(1);
 const searchQuery = ref("");
 const periodChanged = ref({});
 const empid = ref(route.query.empid);
+const user = inject('user');
+const selectedEmployee = ref({});
 
 // Methods
 const setActiveTab = (tab) => (activeTab.value = tab);
@@ -151,6 +195,8 @@ const handleSelectEmployee = async (employee) => {
     path: "/timekeeping/timesheet-reports/timesheet-details",
     query: { ...routeParams },
   });
+  
+  selectedEmployee.value = employee;
 };
 
 const handleOnPeriodChange = async (routeParams, params) => {

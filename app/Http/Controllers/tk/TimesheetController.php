@@ -19,9 +19,15 @@ class TimesheetController extends Controller
     {
         $req = $request->all();
         $cutoff_period = HandlePayPeriodQuery::handlePeriod($req);
+        $filter['positions'] = GlobalService::getFilterPosition();
                 
         if (isset($req['empid']) && $req['empid']) {
             $timesheets = TimesheetService::timesheet_details($cutoff_period, $req['empid']);
+            if (isset($timesheets['employee']['pos_id'])) {
+                $values = array_column($filter['positions'], 'id');
+                $index = array_search($timesheets['employee']['pos_id'], $values);
+                $timesheets['employee']['position'] = $filter['positions'][$index]['text'];
+            }
         }
         
         $employees = AccountDetailVW::select(

@@ -16,7 +16,7 @@
                         <div class="flex-1 chat-contact-body ms-2 d-md-none d-lg-block">
                             <div  class="min-w-0">
                                 <span class="chat-contact-content pe-3">{{ item.empid }}</span>
-                                <h6 class="mb-0 chat-contact-title">{{ item.fullname }}</h6>
+                                <h6 class="mb-0 fw-semi-bold">{{ item.fullname }}</h6>
                             </div>
                         </div>
                     </a>

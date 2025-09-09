@@ -36,6 +36,7 @@ use App\Domain\Queries\ChangeShift\HandleChangeShiftQuery;
 use App\Domain\Queries\AttendanceAdjustment\HandleAttendanceAdjustmentQuery;
 use App\Domain\Queries\OfficialBusinessTrip\HandleOfficialBusinessTripQuery;
 use App\Domain\Queries\PayPeriod\HandlePayPeriodQuery;
+use App\Models\AccountDetailVW;
 
 class TKApplicationController extends Controller
 {
@@ -107,8 +108,7 @@ class TKApplicationController extends Controller
             }
         }
         
-        $data['account_details'] = DB::table('vw_accounts_details')
-                  ->select('profile', 'empid', 'fullname', 'email', 'pos_id', 'contact_number', 'gender', 'status')
+        $data['account_details'] = AccountDetailVW::select('profile', 'empid', 'fullname', 'email', 'pos_id', 'contact_number', 'gender', 'status')
                   ->where('id', Auth::id())->first();
                   
         $positions = GlobalService::getFilterPosition();
@@ -160,7 +160,7 @@ class TKApplicationController extends Controller
     public function submit_application(Request $request){
         $items = $request->data;
         $additional = $request->additional;
-        $userdetails = DB::table('vw_accounts_details')->where('id', Auth::id())->first();
+        $userdetails = AccountDetailVW::where('id', Auth::id())->first();
         
         $getApprovers = ApproverMatrix::getApprovers($userdetails);        
         if (empty($getApprovers) || empty($getApprovers->approverList)) {
