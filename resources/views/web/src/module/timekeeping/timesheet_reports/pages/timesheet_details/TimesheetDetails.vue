@@ -105,7 +105,7 @@
                       </div>
                     </div>
 
-                    <button class="btn btn-sm btn-falcon-default d-none filter-button" type="button">
+                    <button class="btn btn-sm btn-falcon-default d-none filter-button" @click="visibleRight = true" type="button">
                       <span class="fas fa-chevron-down"></span>
                     </button>
 
@@ -152,6 +152,10 @@
         </div>
       </div>
     </div>
+    
+    <Drawer v-model:visible="visibleRight" header="Right Drawer" position="right">
+    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+</Drawer>
 
     <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
       <div class="modal-dialog modal-dialog-scrollable">
@@ -187,6 +191,7 @@ import { useRoute, useRouter } from "vue-router";
 const timesheetStore = useTimesheetDetails();
 const router = useRouter();
 const route = useRoute();
+const visibleRight = ref(false);
 
 // State
 const toast = useToast();
