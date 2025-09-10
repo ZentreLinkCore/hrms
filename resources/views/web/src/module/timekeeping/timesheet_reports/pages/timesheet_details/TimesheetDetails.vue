@@ -31,6 +31,11 @@
     gap: 0.5rem;
   }
 }
+
+.p-drawer {
+  background: var(--falcon-emphasis-bg) !important;
+  border: none !important;
+}
 </style>
 
 <template>
@@ -153,9 +158,24 @@
       </div>
     </div>
     
-    <Drawer v-model:visible="visibleRight" header="Right Drawer" position="right">
-    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
-</Drawer>
+    <Drawer v-model:visible="visibleRight" header="Select Employee" position="right">
+        <IconField>
+            <InputIcon class="fas fa-search" />
+            <InputText v-model="value1" placeholder="Search" class="w-100" />
+        </IconField>
+        <OrderList v-model="products" dataKey="id" breakpoint="575px" scrollHeight="20rem">
+            <template #option="{ option , selected }">
+                <div class="flex flex-wrap p-1 items-center gap-4 w-full">
+                    <img class="w-12 shrink-0 rounded" :src="'https://primefaces.org/cdn/primevue/images/product/' + option.image" :alt="option.name" />
+                    <div class="flex-1 flex flex-col">
+                        <span class="font-medium text-sm">{{ option.name }}</span>
+                        <span :class="['text-sm', { 'text-surface-500 dark:text-surface-400': !selected, 'text-inherit': selected }]">{{ option.category }}</span>
+                    </div>
+                    <span class="font-bold sm:ml-8">${{ option.price }}</span>
+                </div>
+            </template>
+        </OrderList>
+    </Drawer>
 
     <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
       aria-labelledby="staticBackdropLabel" aria-hidden="true">
@@ -184,7 +204,7 @@
 </template>
 
 <script setup>
-import { ref, inject } from "vue";
+import { ref, inject, onMounted } from "vue";
 import { useToast } from "primevue/usetoast";
 import { useTimesheetDetails } from "./script/useTimesheetDetails";
 
@@ -194,6 +214,25 @@ import TimesheetDetailsSimplebar from "./components/TimesheetDetailsSimplebar.vu
 import TimesheetDetailsTable from "./components/TimesheetDetailsTable.vue";
 import simplebar from "simplebar-vue";
 import { useRoute, useRouter } from "vue-router";
+
+const products = ref(null);
+
+onMounted(() => {
+    products.value = [
+      {
+        id: '1000',
+        code: 'f230fh0g3',
+        name: 'Bamboo Watch',
+        description: 'Product Description',
+        image: 'bamboo-watch.jpg',
+        price: 65,
+        category: 'Accessories',
+        quantity: 24,
+        inventoryStatus: 'INSTOCK',
+        rating: 5
+    }
+  ];
+});
 
 // Store & Router
 const timesheetStore = useTimesheetDetails();
