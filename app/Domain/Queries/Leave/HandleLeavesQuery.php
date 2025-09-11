@@ -5,7 +5,7 @@ namespace App\Domain\Queries\Leave;
 use App\Domain\Queries\Query;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
-use App\Domain\Services\GlobalService;
+use App\Domain\Handlers\HandleGlobal;
 use App\Models\AppLeave;
 
 class HandleLeavesQuery extends Query
@@ -51,7 +51,7 @@ class HandleLeavesQuery extends Query
         $leave = $paginate ? $leave->paginate(3) : $leave->get();
 
         foreach ($leave as $item) {
-            $item->approver = GlobalService::getApproverName($item->approvers);
+            $item->approver = HandleGlobal::getApproverName($item->approvers);
             $statusStr = $item->status == 1 ? 'Approved' : ($item->status == 2 ? 'Disapproved' : 'Pending');
             $item->statusStr = $statusStr;
             unset($item->approvers);
@@ -92,7 +92,7 @@ class HandleLeavesQuery extends Query
             ->first();
             
         if ($leave_details) {
-            $leave_details->approver = GlobalService::getApproverName($leave_details->approvers);
+            $leave_details->approver = HandleGlobal::getApproverName($leave_details->approvers);
         }
 
         unset($leave_details->approvers);

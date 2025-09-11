@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Maatwebsite\Excel\Facades\Excel;
-use App\Domain\Services\GlobalService;
+use App\Domain\Handlers\HandleGlobal;
 use Illuminate\Support\Facades\Validator;
 
 class TransactionClassController extends Controller
@@ -59,7 +59,7 @@ class TransactionClassController extends Controller
         
         $tclass = $query->paginate($entries);
 
-        $filter['tclass_code'] = GlobalService::getFilterTransClassCode();
+        $filter['tclass_code'] = HandleGlobal::getFilterTransClassCode();
 
         foreach ($tclass as $transclass) {
             $transclass->taxstatname = $transclass->istax == 1 ? 'Taxable' : 'Non-taxable';
@@ -112,7 +112,7 @@ class TransactionClassController extends Controller
         $typeName = $request->input('transtype') == 0 ? 'Deductions' : 'Earnings';
 
 
-        GlobalService::insertTransLog('Payroll Access',
+        HandleGlobal::insertTransLog('Payroll Access',
         'Added new transaction class.', '',
       'Name: ' . $request->input('tclass_desc') . '| Code: ' .  $request->input('code') .
                 '| Tax Type: ' . $taxTypeName  . '| Transaction Type: ' . $typeName,
@@ -167,7 +167,7 @@ class TransactionClassController extends Controller
 
         foreach ($fieldsToCheck as $field => $details) {
             if ($request->has($field) && (string) $details['new'] !== (string) $details['current']) {
-                GlobalService::insertTransLog(
+                HandleGlobal::insertTransLog(
                     'Payroll Access',
                     $details['action'],
                     $details['current'],
@@ -205,7 +205,7 @@ class TransactionClassController extends Controller
             ]);
         }
 
-        GlobalService::insertTransLog('Payroll Access',
+        HandleGlobal::insertTransLog('Payroll Access',
             'The Loan Type "' . $transactionClass->desc . '" Deleted.',
             '', '', $this->createdBy, $this->ipAddress
         );
@@ -272,7 +272,7 @@ class TransactionClassController extends Controller
         TransactionClass::insert($import->getValidRows());
 
         foreach ($import->getValidRows() as $transactionClass) {
-            GlobalService::insertTransLog(
+            HandleGlobal::insertTransLog(
                 'Payroll Access',
                 'The Transaction Class with Description of "' . $transactionClass['desc'] . '" was imported using file uploader.',
                 '',

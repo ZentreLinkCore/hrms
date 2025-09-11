@@ -5,7 +5,7 @@ namespace App\Domain\Queries\Overtime;
 use App\Domain\Queries\Query;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
-use App\Domain\Services\GlobalService;
+use App\Domain\Handlers\HandleGlobal;
 use App\Models\AppOvertime;
 
 class HandleOvertimeQuery extends Query
@@ -41,7 +41,7 @@ class HandleOvertimeQuery extends Query
             $overtime = $paginate ? $overtime->paginate(3) : $overtime->get();
 
             foreach ($overtime as $item) {
-                $item->approver = GlobalService::getApproverName($item->approvers);
+                $item->approver = HandleGlobal::getApproverName($item->approvers);
                 $statusStr = $item->status == 1 ? 'Approved' : ($item->status == 2 ? 'Disapproved' : 'Pending');
                 $item->statusStr = $statusStr;
                 unset($item->approvers);
@@ -82,7 +82,7 @@ class HandleOvertimeQuery extends Query
              ->first();
              
         if ($overtime_details) {
-            $overtime_details->approver = GlobalService::getApproverName($overtime_details->approvers);
+            $overtime_details->approver = HandleGlobal::getApproverName($overtime_details->approvers);
         }
 
         unset($overtime_details->approvers);

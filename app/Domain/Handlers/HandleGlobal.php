@@ -1,17 +1,17 @@
 <?php
 
-namespace App\Domain\Services;
+namespace App\Domain\Handlers;
 
 use Carbon\Carbon;
 use App\Models\Leave;
 use App\Models\Account;
-use App\Domain\Services\Service;
+use App\Domain\Handlers\Handler;
 use App\Models\Position;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use App\Models\AccountDetailVW;
 
-class GlobalService extends Service
+class HandleGlobal extends Handler
 {
     // For Search/Filtering
     public static function getFilterEmployees() {

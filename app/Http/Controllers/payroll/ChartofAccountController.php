@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Maatwebsite\Excel\Facades\Excel;
-use App\Domain\Services\GlobalService;
+use App\Domain\Handlers\HandleGlobal;
 use Illuminate\Support\Facades\Validator;
 
 class ChartofAccountController extends Controller
@@ -51,7 +51,7 @@ class ChartofAccountController extends Controller
         
         $coa = $query->paginate($entries);
 
-        $filter['coa_desc'] = GlobalService::getFilterChartofAccount();
+        $filter['coa_desc'] = HandleGlobal::getFilterChartofAccount();
 
         foreach ($coa as $chartoa) {
             $chartoa->statname = $chartoa->status == 1 ? 'Active' : 'Disable';
@@ -95,7 +95,7 @@ class ChartofAccountController extends Controller
 
         $newcoa = ChartofAccount::find($coaID);
 
-        GlobalService::insertTransLog('Payroll Access',
+        HandleGlobal::insertTransLog('Payroll Access',
         'Added new chart of account.', '',
       'Name: ' . $request->input('coa_desc') . ', Code: ' .  $request->input('code') . ', Type: ' . $request->input('type'),
         $this->createdBy, $this->ipAddress
@@ -143,7 +143,7 @@ class ChartofAccountController extends Controller
 
         foreach ($fieldsToCheck as $field => $details) {
             if ($request->has($field) && (string) $details['new'] !== (string) $details['current']) {
-                GlobalService::insertTransLog(
+                HandleGlobal::insertTransLog(
                     'Payroll Access',
                     $details['action'],
                     $details['current'],
@@ -180,7 +180,7 @@ class ChartofAccountController extends Controller
             ]);
         }
 
-        GlobalService::insertTransLog(
+        HandleGlobal::insertTransLog(
             'Payroll Access',
             'The Chart of Account with Description of "' . $chartOfAccount->desc . '" Deleted.',
             '', '', $this->createdBy, $this->ipAddress
@@ -247,7 +247,7 @@ class ChartofAccountController extends Controller
         ChartofAccount::insert($import->getValidRows());
 
         foreach ($import->getValidRows() as $coa) {
-            GlobalService::insertTransLog(
+            HandleGlobal::insertTransLog(
                 'Payroll Access',
                 'The Chart of Account with Description of "' . $coa['desc'] . '" was imported using file uploader.',
                 '',

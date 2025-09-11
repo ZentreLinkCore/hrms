@@ -8,17 +8,17 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
-use App\Domain\Services\GlobalService;
+use App\Domain\Handlers\HandleGlobal;
 use App\Http\Requests\StoreUnitRequest;
 use Illuminate\Support\Facades\Validator;
 
 class BusinessUnitController extends Controller
 {
     public function index(Request $request) {
-        $filter['units'] = GlobalService::getFilterUnits();
-        $filter['unittype'] = GlobalService::getFilterUnitType();
-        $filter['empname'] = GlobalService::getFilterEmpname();
-        $filter['site'] = GlobalService::getFilterSite();
+        $filter['units'] = HandleGlobal::getFilterUnits();
+        $filter['unittype'] = HandleGlobal::getFilterUnitType();
+        $filter['empname'] = HandleGlobal::getFilterEmpname();
+        $filter['site'] = HandleGlobal::getFilterSite();
         
         $units = Unit::getUnits($request);
         

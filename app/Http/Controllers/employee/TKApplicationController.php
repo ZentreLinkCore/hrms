@@ -24,14 +24,14 @@ use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
-use App\Domain\Services\GlobalService;
+use App\Domain\Handlers\HandleGlobal;
 use App\Models\AppOfficialBusinessTrip;
 use Illuminate\Support\Facades\Validator;
 use Barryvdh\Debugbar\Twig\Extension\Dump;
 use App\Domain\Queries\Leave\HandleLeavesQuery;
 use App\Domain\Queries\Holiday\HandleHolidayQuery;
 use App\Domain\Queries\Overtime\HandleOvertimeQuery;
-use App\Domain\Services\Timesheet\TimesheetLogsService;
+use App\Domain\Handlers\Timesheet\HandleTimesheetLogs;
 use App\Domain\Queries\ChangeShift\HandleChangeShiftQuery;
 use App\Domain\Queries\AttendanceAdjustment\HandleAttendanceAdjustmentQuery;
 use App\Domain\Queries\OfficialBusinessTrip\HandleOfficialBusinessTripQuery;
@@ -46,7 +46,7 @@ class TKApplicationController extends Controller
             'endDate' => '2026-01-01',
         );
 
-        $shift = GlobalService::getFilterShift();
+        $shift = HandleGlobal::getFilterShift();
         $options = array(
             'shift' => $shift,
         );
@@ -111,7 +111,7 @@ class TKApplicationController extends Controller
         $data['account_details'] = AccountDetailVW::select('profile', 'empid', 'fullname', 'email', 'pos_id', 'contact_number', 'gender', 'status')
                   ->where('id', Auth::id())->first();
                   
-        $positions = GlobalService::getFilterPosition();
+        $positions = HandleGlobal::getFilterPosition();
         if (isset($data['account_details']->pos_id) && $data['account_details']->pos_id) {
             $values = array_column($positions, 'id');
             $index = array_search($data['account_details']->pos_id, $values);
@@ -506,7 +506,7 @@ class TKApplicationController extends Controller
             );
         }
 
-        $timesheet = TimesheetLogsService::getTimeLogs(Auth::id());
+        $timesheet = HandleTimesheetLogs::getTimeLogs(Auth::id());
         if(isset($timesheet) && $timesheet){
             $timesheet = collect($timesheet);
             $applications = array_merge(
@@ -647,7 +647,7 @@ class TKApplicationController extends Controller
                 $etime = $checkAAFileApprove['etime']; 
             }
         }else{
-            $checkTimeLogs = TimesheetLogsService::checkTimeLogs($request['date']['startDate'], Auth::id(), 'ot');
+            $checkTimeLogs = HandleTimesheetLogs::checkTimeLogs($request['date']['startDate'], Auth::id(), 'ot');
             if(($shiftIds[0] != 1)){
                 if($account['joblvlid'] < 8 && $calendar[0]['h_flag'] == 1){
                     $stime = $checkTimeLogs['timelogs']['stime'];
@@ -740,7 +740,7 @@ class TKApplicationController extends Controller
     
     public function checkExistingLogs(Request $request){
         $checkAAFileApprove = HandleAttendanceAdjustmentQuery::checkApproved($request['date'], Auth::id());
-        $checkTimelogs = TimesheetLogsService::checkTimeLogs($request['date']['startDate'], Auth::id(), $request['type']);
+        $checkTimelogs = HandleTimesheetLogs::checkTimeLogs($request['date']['startDate'], Auth::id(), $request['type']);
 
         if(isset($checkAAFileApprove) && $checkAAFileApprove ){
             if($request['type'] == 'ot'){

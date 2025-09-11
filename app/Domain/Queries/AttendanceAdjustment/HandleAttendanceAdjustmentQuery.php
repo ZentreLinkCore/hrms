@@ -7,7 +7,7 @@ use App\Models\AppAdjustment;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
-use App\Domain\Services\GlobalService;
+use App\Domain\Handlers\HandleGlobal;
 
 class HandleAttendanceAdjustmentQuery extends Query
 {
@@ -48,7 +48,7 @@ class HandleAttendanceAdjustmentQuery extends Query
         $adjustment = $paginate ? $adjustment->paginate(3) : $adjustment->get();
 
         foreach ($adjustment as $item) {
-            $item->approver = GlobalService::getApproverName($item->approvers);
+            $item->approver = HandleGlobal::getApproverName($item->approvers);
             $statusStr = $item->status == 1 ? 'Approved' : ($item->status == 2 ? 'Disapproved' : 'Pending');
             $item->statusStr = $statusStr;
             unset($item->approvers);
@@ -84,7 +84,7 @@ class HandleAttendanceAdjustmentQuery extends Query
              ->first();
              
         if ($app_adjustment_details) {
-            $app_adjustment_details->approver = GlobalService::getApproverName($app_adjustment_details->approvers);
+            $app_adjustment_details->approver = HandleGlobal::getApproverName($app_adjustment_details->approvers);
         }
 
         unset($app_adjustment_details->approvers);

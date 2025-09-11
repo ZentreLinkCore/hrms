@@ -5,10 +5,10 @@ namespace Tests\Feature\Services;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
-use App\Domain\Services\Timesheet\TimesheetService;
+use App\Domain\Handlers\Timesheet\HandleTimesheet;
 use Carbon\Carbon;
 
-class TimesheetServiceTest extends TestCase
+class HandleTimesheetTest extends TestCase
 {
     /**
      * Test timesheet_details returns empty array if employees is empty.
@@ -20,7 +20,7 @@ class TimesheetServiceTest extends TestCase
             'period_end' => '2024-06-15',
         ];
         $employees = [];
-        $result = TimesheetService::timesheet_details($period, $employees);
+        $result = HandleTimesheet::timesheet_details($period, $employees);
         $this->assertIsArray($result);
         $this->assertEmpty($result);
     }
@@ -66,7 +66,7 @@ class TimesheetServiceTest extends TestCase
      */
     private function invokePrivateMethod($method, $args = [])
     {
-        $ref = new \ReflectionClass(TimesheetService::class);
+        $ref = new \ReflectionClass(HandleTimesheet::class);
         $m = $ref->getMethod($method);
         $m->setAccessible(true);
         return $m->invokeArgs(null, $args);
