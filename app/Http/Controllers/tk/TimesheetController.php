@@ -57,4 +57,37 @@ class TimesheetController extends Controller
             'timesheets' => $timesheets ?? [],
         ], 200);
     }
+
+    public function getPeriod(Request $request)
+    {
+        $req = $request->all();
+        $cutoff_period = HandlePayPeriodQuery::current_payperiod($req);
+
+        $period = [
+            'id' => $cutoff_period->id,
+            'tk_process_status' => $cutoff_period->tk_process_status,
+            'period_start' => $cutoff_period->period_start,
+            'period_end' => $cutoff_period->period_end,
+            'check_period_flag' => true,
+        ];
+
+        // Override from/to if period array is provided
+        if (!empty($req['period']) && is_array($req['period']) && count($req['period']) == 2) {
+           $period['period_start'] = date('Y-m-d', strtotime($req['period'][0] . ' +1 day'));
+           $period['period_end'] = date('Y-m-d', strtotime($req['period'][1] . ' +1 day'));
+
+           $checkPeriod = PayPeriod::where('period_start', $period['period_start'])->where('period_end', $period['period_end'])->first();
+           $period['check_period_flag'] = false;
+
+           if ($checkPeriod) {
+                $period['id'] = $checkPeriod->id;
+                $period['tk_process_status'] = $checkPeriod->tk_process_status;
+                $period['check_period_flag'] = true;
+            }
+        }
+
+        return response()->json([
+            'period' => $period,
+        ], 200);
+    }
 }
