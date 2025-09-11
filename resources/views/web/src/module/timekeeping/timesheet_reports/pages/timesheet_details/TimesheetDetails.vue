@@ -86,7 +86,7 @@
 
             <!-- Tabs -->
             <div v-if="timesheetStore.timesheet.value.timesheets?.timesheet_records?.length">
-              <div class="sticky-header">
+              <div class="sticky-header border-bottom">
                 <div class="card-header bg-body-tertiary py-2 px-3 mx-0">
                   <div class="d-flex flex-md-row align-items-center justify-content-between">
                     <div class="d-flex align-items-center gap-3">
@@ -96,8 +96,8 @@
                           alt="">
                       </div>
                       <div class="d-flex flex-column justify-content-center">
-                        <span class="fw-semi-bold fs-10 text-900">{{ timesheetStore.selectedEmployee.value.empid }}
-                        </span>
+                        <span class="fw-semi-bold chat-contact-content pe-3">{{
+                          timesheetStore.selectedEmployee.value.empid }}</span>
                         <h6 class="mb-0 fw-semi-bold">
                           <span class="text-900">{{ timesheetStore.selectedEmployee.value.fullname }} </span>
                         </h6>
@@ -105,9 +105,10 @@
                       </div>
                     </div>
 
-                    <button class="btn btn-sm btn-falcon-default d-none filter-button" @click="visibleRight = true" type="button">
+                    <a class="btn btn-sm btn-falcon-default d-none filter-button" role="button"
+                      href="#settings-offcanvas" data-bs-toggle="offcanvas">
                       <span class="fas fa-chevron-down"></span>
-                    </button>
+                    </a>
 
                     <ul class="nav nav-pills" role="tablist">
                       <li class="nav-item" role="presentation">
@@ -133,6 +134,8 @@
                   <div class="progress-bar"></div>
                 </div>
               </div>
+              
+              <timesheet-details-mobile-tab @tabChanged="setActiveTab" />
 
               <!-- Table -->
               <simplebar style="max-height: 31.2rem;">
@@ -152,19 +155,25 @@
         </div>
       </div>
     </div>
-    
-    <Drawer v-model:visible="visibleRight" header="Right Drawer" position="right">
-    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
-</Drawer>
 
-    <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+    <timesheet-details-drawer :timesheet="timesheetStore.timesheet" @selectEmployee="handleSelectEmployee" />
+
+    <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+      aria-labelledby="staticBackdropLabel" aria-hidden="true">
       <div class="modal-dialog modal-dialog-scrollable">
         <div class="modal-content">
           <div class="modal-header">
             <h1 class="modal-title fs-5" id="staticBackdropLabel">Modal title</h1>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
-          <div class="modal-body"><p>This is some placeholder content to show the scrolling behavior for modals. We use repeated line breaks to demonstrate how content can exceed minimum inner height, thereby showing inner scrolling. When content becomes longer than the predefined max-height of modal, content will be cropped and scrollable within the modal.</p><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><p>This content should appear at the bottom after you scroll.</p></div>
+          <div class="modal-body">
+            <p>This is some placeholder content to show the scrolling behavior for modals. We use repeated line breaks
+              to demonstrate how content can exceed minimum inner height, thereby showing inner scrolling. When content
+              becomes longer than the predefined max-height of modal, content will be cropped and scrollable within the
+              modal.</p>
+            <br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br>
+            <p>This content should appear at the bottom after you scroll.</p>
+          </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
             <button type="button" class="btn btn-primary">Understood</button>
@@ -176,7 +185,7 @@
 </template>
 
 <script setup>
-import { ref, inject } from "vue";
+import { ref, inject, onMounted } from "vue";
 import { useToast } from "primevue/usetoast";
 import { useTimesheetDetails } from "./script/useTimesheetDetails";
 
@@ -184,6 +193,8 @@ import PeriodComponent from "@/src/components/custom/PeriodComponent.vue";
 import TimesheetDetailsHeader from "./components/TimesheetDetailsHeader.vue";
 import TimesheetDetailsSimplebar from "./components/TimesheetDetailsSimplebar.vue";
 import TimesheetDetailsTable from "./components/TimesheetDetailsTable.vue";
+import TimesheetDetailsDrawer from "./components/TimesheetDetailsDrawer.vue";
+import TimesheetDetailsMobileTab from "./components/mobile/TimesheetDetailsMobileTab.vue";
 import simplebar from "simplebar-vue";
 import { useRoute, useRouter } from "vue-router";
 
@@ -191,7 +202,6 @@ import { useRoute, useRouter } from "vue-router";
 const timesheetStore = useTimesheetDetails();
 const router = useRouter();
 const route = useRoute();
-const visibleRight = ref(false);
 
 // State
 const toast = useToast();

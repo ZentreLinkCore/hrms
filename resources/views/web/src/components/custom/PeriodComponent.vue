@@ -6,7 +6,7 @@
             <span class="fas fa-chevron-left"></span>
         </button>
         <v-date-picker
-            style="width: 13rem;"
+            style="width: 14rem;"
             class="me-2"
             v-model:value="data.selectedCutoffPeriod"
             type="date"
