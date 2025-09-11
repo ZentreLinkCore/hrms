@@ -1,3 +1,5 @@
+import * as bootstrap from "bootstrap";
+
 export default {
   mounted(el) {
     const offcanvas = bootstrap.Offcanvas.getOrCreateInstance(el);
