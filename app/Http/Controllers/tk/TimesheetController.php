@@ -18,17 +18,6 @@ class TimesheetController extends Controller
     public function index(Request $request)
     {
         $req = $request->all();
-        $cutoff_period = HandlePayPeriodQuery::handlePeriod($req);
-        $filter['positions'] = HandleGlobal::getFilterPosition();
-                
-        if (isset($req['empid']) && $req['empid']) {
-            $timesheets = HandleTimesheet::timesheet_details($cutoff_period, $req['empid']);
-            if (isset($timesheets['employee']['pos_id'])) {
-                $values = array_column($filter['positions'], 'id');
-                $index = array_search($timesheets['employee']['pos_id'], $values);
-                $timesheets['employee']['position'] = $filter['positions'][$index]['text'];
-            }
-        }
         
         $employees = AccountDetailVW::select(
             'id', 'empid', 'fullname', 'fname', 'lname', 'mname', 'profile', 'pos_id'
@@ -44,6 +33,22 @@ class TimesheetController extends Controller
                 }
                 return $employee;
             });
+            
+            if(!isset($req['empid']) || !$req['empid']) {
+                $req['empid'] = [$employees[0]->empid];
+            }
+        }
+        
+        $cutoff_period = HandlePayPeriodQuery::handlePeriod($req);
+        $filter['positions'] = HandleGlobal::getFilterPosition();
+                
+        if (isset($req['empid']) && $req['empid']) {
+            $timesheets = HandleTimesheet::timesheet_details($cutoff_period, $req['empid']);
+            if (isset($timesheets['employee']['pos_id'])) {
+                $values = array_column($filter['positions'], 'id');
+                $index = array_search($timesheets['employee']['pos_id'], $values);
+                $timesheets['employee']['position'] = $filter['positions'][$index]['text'];
+            }
         }
        
         return response()->json([

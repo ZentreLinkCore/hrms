@@ -145,15 +145,6 @@
                 <timesheet-details-table :timesheet="timesheetStore.timesheet.value" :show-columns="activeTab" />
               </simplebar>
             </div>
-            <!-- Empty State -->
-            <div v-else class="d-flex flex-column align-items-center justify-content-center no-data py-5 text-muted">
-              <img src="/public/assets/images/illustrations/empty.png" alt="No Timesheet Data" class="mb-3"
-                style="width: 120px; opacity: 0.7;" />
-              <h5 class="mb-1">No Timesheet Records</h5>
-              <p class="mb-0">
-                No employees are currently selected to display timesheet entries.
-              </p>
-            </div>
           </div>
         </div>
       </div>
