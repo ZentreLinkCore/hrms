@@ -30,6 +30,9 @@
     align-items: flex-start;
     gap: 0.5rem;
   }
+  .mobile-tab {
+    display: block !important;
+  }
 }
 </style>
 
@@ -135,7 +138,7 @@
                 </div>
               </div>
               
-              <timesheet-details-mobile-tab @tabChanged="setActiveTab" />
+              <timesheet-details-mobile-tab class="d-none mobile-tab" @tabChanged="setActiveTab" />
 
               <!-- Table -->
               <simplebar style="max-height: 31.2rem;">
