@@ -14,7 +14,7 @@
 </style>
 
 <template>
-    <div class="offcanvas offcanvas-end border-0 w-100" id="settings-offcanvas" tabindex="-1" aria-labelledby="settings-offcanvas">
+    <div class="offcanvas offcanvas-end border-0 w-100" id="timesheet-mobile-drawer" tabindex="-1" aria-labelledby="timesheet-mobile-drawer">
         <div class="offcanvas-header settings-panel-header justify-content-between bg-shape">
             <div class="z-1 py-1">
                 <div class="d-flex justify-content-between align-items-center mb-1">

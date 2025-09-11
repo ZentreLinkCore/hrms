@@ -21,7 +21,7 @@
             <span class="fas fa-chevron-right"></span>
         </button>
          <!-- Reload Button -->
-        <button class="btn btn-falcon-default btn-sm ms-sm-1" type="button" @click="change_period_flag = false; getPeriod({reload: 'reload'})">
+        <button class="btn btn-falcon-default btn-sm ms-sm-1" v-if="reload" type="button" @click="change_period_flag = false; getPeriod({reload: 'reload'})">
             <span class="fas fa-redo"></span>
         </button>
     </div>
@@ -33,6 +33,7 @@ const emit = defineEmits(["periodChanged"]);
 const props = defineProps({
     data: { type: [Object, Array], default: () => ([]) },
     change_period_flag: { type: Boolean, default: false },
+    reload: { type: Boolean, default: true },
 });
 
 const getPeriod = (params) => {

@@ -64,10 +64,10 @@
             <button class="btn btn-falcon-default btn-sm ms-sm-1 me-2 header-filter" type="button">
               <span class="fas fa-filter" data-fa-transform="shrink-3 down-2"></span>
             </button>
-            <button class="btn btn-sm btn-falcon-default py-0 px-2 d-none filter-button" data-bs-toggle="modal"
-              data-bs-target="#staticBackdrop" type="button">
+            <a class="btn btn-sm btn-falcon-default py-0 px-2 d-none filter-button" type="button"
+              href="#filter-offcanvas" data-bs-toggle="offcanvas">
               <span class="fas fa-ellipsis-h"></span>
-            </button>
+            </a>
           </div>
         </div>
       </div>
@@ -109,7 +109,7 @@
                     </div>
 
                     <a class="btn btn-sm btn-falcon-default d-none filter-button" role="button"
-                      href="#settings-offcanvas" data-bs-toggle="offcanvas">
+                      href="#timesheet-mobile-drawer" data-bs-toggle="offcanvas">
                       <span class="fas fa-chevron-down"></span>
                     </a>
 
@@ -151,30 +151,7 @@
     </div>
 
     <timesheet-details-drawer :timesheet="timesheetStore.timesheet" @selectEmployee="handleSelectEmployee" />
-
-    <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
-      aria-labelledby="staticBackdropLabel" aria-hidden="true">
-      <div class="modal-dialog modal-dialog-scrollable">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h1 class="modal-title fs-5" id="staticBackdropLabel">Modal title</h1>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-          </div>
-          <div class="modal-body">
-            <p>This is some placeholder content to show the scrolling behavior for modals. We use repeated line breaks
-              to demonstrate how content can exceed minimum inner height, thereby showing inner scrolling. When content
-              becomes longer than the predefined max-height of modal, content will be cropped and scrollable within the
-              modal.</p>
-            <br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br>
-            <p>This content should appear at the bottom after you scroll.</p>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-            <button type="button" class="btn btn-primary">Understood</button>
-          </div>
-        </div>
-      </div>
-    </div>
+    <timesheet-details-filter-drawer :data="timesheetStore" />
   </div>
 </template>
 
@@ -187,8 +164,9 @@ import PeriodComponent from "@/src/components/custom/PeriodComponent.vue";
 import TimesheetDetailsHeader from "./components/TimesheetDetailsHeader.vue";
 import TimesheetDetailsSimplebar from "./components/TimesheetDetailsSimplebar.vue";
 import TimesheetDetailsTable from "./components/TimesheetDetailsTable.vue";
-import TimesheetDetailsDrawer from "./components/TimesheetDetailsDrawer.vue";
+import TimesheetDetailsDrawer from "./components/mobile/TimesheetDetailsDrawer.vue";
 import TimesheetDetailsMobileTab from "./components/mobile/TimesheetDetailsMobileTab.vue";
+import TimesheetDetailsFilterDrawer from "./components/mobile/TimesheetDetailsFilterDrawer.vue";
 import simplebar from "simplebar-vue";
 import { useRoute, useRouter } from "vue-router";
 
