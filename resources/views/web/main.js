@@ -15,6 +15,7 @@ import makeDraggable from '@/src/utils/draggable.js';
 import { printContent } from '@/src/utils/print-content.js';
 import { exportTable } from '@/src/components/js/exportExcel.js';
 import ToastService from 'primevue/toastservice';
+import offcanvasBack from "@/src/directives/offcanvasBack";
 
 const app = createApp(App);
 
@@ -34,6 +35,7 @@ app.use(PrimeVue, {
     }
 });
 
+app.directive("offcanvas-back", offcanvasBack);
 app.use(ToastService);
 app.use(router);
 app.use(store);
