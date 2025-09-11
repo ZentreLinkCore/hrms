@@ -31,11 +31,6 @@
     gap: 0.5rem;
   }
 }
-
-.p-drawer {
-  background: var(--falcon-emphasis-bg) !important;
-  border: none !important;
-}
 </style>
 
 <template>
@@ -91,7 +86,7 @@
 
             <!-- Tabs -->
             <div v-if="timesheetStore.timesheet.value.timesheets?.timesheet_records?.length">
-              <div class="sticky-header">
+              <div class="sticky-header border-bottom">
                 <div class="card-header bg-body-tertiary py-2 px-3 mx-0">
                   <div class="d-flex flex-md-row align-items-center justify-content-between">
                     <div class="d-flex align-items-center gap-3">
@@ -110,9 +105,10 @@
                       </div>
                     </div>
 
-                    <button class="btn btn-sm btn-falcon-default d-none filter-button" @click="visibleRight = true" type="button">
+                    <a class="btn btn-sm btn-falcon-default d-none filter-button" role="button"
+                      href="#settings-offcanvas" data-bs-toggle="offcanvas">
                       <span class="fas fa-chevron-down"></span>
-                    </button>
+                    </a>
 
                     <ul class="nav nav-pills" role="tablist">
                       <li class="nav-item" role="presentation">
@@ -138,6 +134,8 @@
                   <div class="progress-bar"></div>
                 </div>
               </div>
+              
+              <timesheet-details-mobile-tab @tabChanged="setActiveTab" />
 
               <!-- Table -->
               <simplebar style="max-height: 31.2rem;">
@@ -157,25 +155,8 @@
         </div>
       </div>
     </div>
-    
-    <Drawer v-model:visible="visibleRight" header="Select Employee" position="right">
-        <IconField>
-            <InputIcon class="fas fa-search" />
-            <InputText v-model="value1" placeholder="Search" class="w-100" />
-        </IconField>
-        <OrderList v-model="products" dataKey="id" breakpoint="575px" scrollHeight="20rem">
-            <template #option="{ option , selected }">
-                <div class="flex flex-wrap p-1 items-center gap-4 w-full">
-                    <img class="w-12 shrink-0 rounded" :src="'https://primefaces.org/cdn/primevue/images/product/' + option.image" :alt="option.name" />
-                    <div class="flex-1 flex flex-col">
-                        <span class="font-medium text-sm">{{ option.name }}</span>
-                        <span :class="['text-sm', { 'text-surface-500 dark:text-surface-400': !selected, 'text-inherit': selected }]">{{ option.category }}</span>
-                    </div>
-                    <span class="font-bold sm:ml-8">${{ option.price }}</span>
-                </div>
-            </template>
-        </OrderList>
-    </Drawer>
+
+    <timesheet-details-drawer :timesheet="timesheetStore.timesheet" @selectEmployee="handleSelectEmployee" />
 
     <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
       aria-labelledby="staticBackdropLabel" aria-hidden="true">
@@ -212,33 +193,15 @@ import PeriodComponent from "@/src/components/custom/PeriodComponent.vue";
 import TimesheetDetailsHeader from "./components/TimesheetDetailsHeader.vue";
 import TimesheetDetailsSimplebar from "./components/TimesheetDetailsSimplebar.vue";
 import TimesheetDetailsTable from "./components/TimesheetDetailsTable.vue";
+import TimesheetDetailsDrawer from "./components/TimesheetDetailsDrawer.vue";
+import TimesheetDetailsMobileTab from "./components/mobile/TimesheetDetailsMobileTab.vue";
 import simplebar from "simplebar-vue";
 import { useRoute, useRouter } from "vue-router";
-
-const products = ref(null);
-
-onMounted(() => {
-    products.value = [
-      {
-        id: '1000',
-        code: 'f230fh0g3',
-        name: 'Bamboo Watch',
-        description: 'Product Description',
-        image: 'bamboo-watch.jpg',
-        price: 65,
-        category: 'Accessories',
-        quantity: 24,
-        inventoryStatus: 'INSTOCK',
-        rating: 5
-    }
-  ];
-});
 
 // Store & Router
 const timesheetStore = useTimesheetDetails();
 const router = useRouter();
 const route = useRoute();
-const visibleRight = ref(false);
 
 // State
 const toast = useToast();
