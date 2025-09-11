@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Domain\Services\Timesheet;
+namespace App\Domain\Handlers\Timesheet;
 
 use Carbon\Carbon;
-use App\Domain\Services\Service;
+use App\Domain\Handlers\Handler;
 use Illuminate\Support\Facades\Log;
 use App\Domain\Queries\Leave\HandleLeavesQuery;
 use App\Domain\Queries\Holiday\HandleHolidayQuery;
-use App\Domain\Services\Shift\ShiftScheduleService;
+use App\Domain\Handlers\Shift\HandleShiftSchedule;
 use App\Domain\Queries\Overtime\HandleOvertimeQuery;
 use App\Domain\Queries\Timesheet\HandleTimesheetQuery;
 use App\Domain\Queries\ChangeShift\HandleChangeShiftQuery;
@@ -15,7 +15,7 @@ use App\Domain\Queries\AttendanceAdjustment\HandleAttendanceAdjustmentQuery;
 use App\Domain\Queries\OfficialBusinessTrip\HandleOfficialBusinessTripQuery;
 use App\Models\AccountDetailVW;
 
-class TimesheetService extends Service
+class HandleTimesheet extends Handler
 {
     public static function timesheet_details($period, $empid)
     {
@@ -59,7 +59,7 @@ class TimesheetService extends Service
         return [
             'timelogs'     => HandleTimesheetQuery::getTimesheetByDate($employeeId, $dates),
             'holidays'     => HandleHolidayQuery::getHolidays(['startDate' => $start->format('Y-m-d'), 'endDate' => $end->format('Y-m-d')]),
-            'schedule'     => ShiftScheduleService::shiftSchedule($employeeId),
+            'schedule'     => HandleShiftSchedule::shiftSchedule($employeeId),
             'adjustments'  => self::handleApplication(HandleAttendanceAdjustmentQuery::getAdjustmentByCutoff($employeeId, $period)),
             'changeShift'  => self::handleApplication(HandleChangeShiftQuery::getShiftByCutoff($employeeId, $period)),
             'overtime'     => self::handleApplication(HandleOvertimeQuery::getOvertimeByCutoff($employeeId, $period)),

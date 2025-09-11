@@ -11,15 +11,15 @@ use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Maatwebsite\Excel\Facades\Excel;
-use App\Domain\Services\GlobalService;
+use App\Domain\Handlers\HandleGlobal;
 use Illuminate\Support\Facades\Validator;
 use App\Http\Requests\StorePositionRequest;
 
 class PositionController extends Controller
 {
     public function index(Request $request) {
-        $filter['units'] = GlobalService::getFilterUnits();
-        $filter['position'] = GlobalService::getFilterPosition();
+        $filter['units'] = HandleGlobal::getFilterUnits();
+        $filter['position'] = HandleGlobal::getFilterPosition();
         
         $positions = Position::getPosition($request);
         

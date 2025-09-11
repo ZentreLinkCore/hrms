@@ -12,7 +12,7 @@ use App\Models\ApproverMatrix;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
-use App\Domain\Services\GlobalService;
+use App\Domain\Handlers\HandleGlobal;
 
 class ApproverMatrixController extends Controller
 {
@@ -85,10 +85,10 @@ class ApproverMatrixController extends Controller
     }
     
     public function showFilter() {
-        $filter['units'] = GlobalService::getFilterUnits();
-        $filter['employees'] = GlobalService::getFilterEmployees();
-        $filter['positions'] = GlobalService::getFilterPosition();
-        $filter['joblvl'] = GlobalService::getFilterJoblvl();
+        $filter['units'] = HandleGlobal::getFilterUnits();
+        $filter['employees'] = HandleGlobal::getFilterEmployees();
+        $filter['positions'] = HandleGlobal::getFilterPosition();
+        $filter['joblvl'] = HandleGlobal::getFilterJoblvl();
         
         return response()->json($filter);
     }

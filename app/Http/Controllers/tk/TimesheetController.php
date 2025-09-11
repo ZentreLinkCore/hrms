@@ -8,8 +8,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
-use App\Domain\Services\GlobalService;
-use App\Domain\Services\Timesheet\TimesheetService;
+use App\Domain\Handlers\HandleGlobal;
+use App\Domain\Handlers\Timesheet\HandleTimesheet;
 use App\Domain\Queries\PayPeriod\HandlePayPeriodQuery;
 use App\Models\AccountDetailVW;
 
@@ -19,10 +19,10 @@ class TimesheetController extends Controller
     {
         $req = $request->all();
         $cutoff_period = HandlePayPeriodQuery::handlePeriod($req);
-        $filter['positions'] = GlobalService::getFilterPosition();
+        $filter['positions'] = HandleGlobal::getFilterPosition();
                 
         if (isset($req['empid']) && $req['empid']) {
-            $timesheets = TimesheetService::timesheet_details($cutoff_period, $req['empid']);
+            $timesheets = HandleTimesheet::timesheet_details($cutoff_period, $req['empid']);
             if (isset($timesheets['employee']['pos_id'])) {
                 $values = array_column($filter['positions'], 'id');
                 $index = array_search($timesheets['employee']['pos_id'], $values);
@@ -35,7 +35,7 @@ class TimesheetController extends Controller
         )->where('status', 1)->get();
         
         if(!empty($employees)) {
-            $positions = GlobalService::getFilterPosition();
+            $positions = HandleGlobal::getFilterPosition();
             $employees = $employees->map(function ($employee) use ($positions) {
                 if (isset($employee->pos_id)) {
                     $values = array_column($positions, 'id');

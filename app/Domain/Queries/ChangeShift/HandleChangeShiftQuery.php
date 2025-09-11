@@ -7,7 +7,7 @@ use App\Models\AppChangeShift;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
-use App\Domain\Services\GlobalService;
+use App\Domain\Handlers\HandleGlobal;
 use App\Models\Shift;
 
 class HandleChangeShiftQuery extends Query
@@ -47,7 +47,7 @@ class HandleChangeShiftQuery extends Query
     $shift = $paginate ? $query->paginate(3) : $query->get();
 
     foreach ($shift as $item) {
-        $item->approver = GlobalService::getApproverName($item->approvers);
+        $item->approver = HandleGlobal::getApproverName($item->approvers);
         $statusStr = $item->status == 1 ? 'Approved' : ($item->status == 2 ? 'Disapproved' : 'Pending');
         $item->statusStr = $statusStr;
         unset($item->approvers);
@@ -84,7 +84,7 @@ class HandleChangeShiftQuery extends Query
              ->first();
 
         if ($shift_details) {
-            $shift_details->approver = GlobalService::getApproverName($shift_details->approvers);
+            $shift_details->approver = HandleGlobal::getApproverName($shift_details->approvers);
         }
 
         unset($shift_details->approvers);

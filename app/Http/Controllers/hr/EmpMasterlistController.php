@@ -6,17 +6,17 @@ use Illuminate\Http\Request;
 use App\Models\EmployeeMasterlist;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
-use App\Domain\Services\GlobalService;
+use App\Domain\Handlers\HandleGlobal;
 
 class EmpMasterlistController extends Controller
 {
     public function index(Request $request) {
-        $filter['employees'] = GlobalService::getFilterEmployees();
-        $filter['joblvl'] = GlobalService::getFilterJoblvl();
-        $filter['positions'] = GlobalService::getFilterPosition();
-        $filter['units'] = GlobalService::getFilterUnits();
-        $filter['emptype'] = GlobalService::getFilterEmployeeStatus();
-        $filter['paygroup'] = GlobalService::getFilterPayGroup();
+        $filter['employees'] = HandleGlobal::getFilterEmployees();
+        $filter['joblvl'] = HandleGlobal::getFilterJoblvl();
+        $filter['positions'] = HandleGlobal::getFilterPosition();
+        $filter['units'] = HandleGlobal::getFilterUnits();
+        $filter['emptype'] = HandleGlobal::getFilterEmployeeStatus();
+        $filter['paygroup'] = HandleGlobal::getFilterPayGroup();
 
         $empmasterlists = EmployeeMasterlist::getEmpMasterlist($request);
 
