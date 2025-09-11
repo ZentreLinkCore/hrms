@@ -40,13 +40,11 @@
             <div class="section">
                 <h2>Changed Files</h2>
                 @if(count($changedFiles))
-                <pre style="background:#f4f4f4; padding:10px; border-radius:5px; max-height:300px; overflow:auto; white-space: pre-wrap; word-wrap: break-word;">
                     <ul>
                         @foreach($changedFiles as $file)
                             <li>{{ $file }}</li>
                         @endforeach
                     </ul>
-                </pre>
                 @else
                     <p class="empty">No file changes.</p>
                 @endif
