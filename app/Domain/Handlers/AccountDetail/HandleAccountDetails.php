@@ -16,6 +16,16 @@ class HandleAccountDetails extends Handler
         $filter['positions'] = HandleGlobal::getFilterPosition();
         $filter['units'] = HandleGlobal::getFilterUnits();
         
+        foreach ($getAccountDetails as $employee) {
+            if ($employee->status === 1) {
+                $employee->status_str = 'active';
+            } elseif ($employee->status === 2) {
+                $employee->status_str = 'inactive';
+            } else {
+                $employee->status_str = 'resign';
+            }
+        }
+        
         $account_details = array(
             'list' => $getAccountDetails->total(),
             'employees' => $getAccountDetails,
