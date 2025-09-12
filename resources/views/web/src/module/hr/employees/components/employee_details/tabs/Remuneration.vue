@@ -1,0 +1,230 @@
+<template>
+    <div class="card mb-3">
+        <div class="card-header border-bottom">
+            <div class="d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center">
+                    <h5 class="mb-0">Remuneration</h5>
+                </div>
+                <div>
+                    <div class="d-flex align-items-center justify-content-between justify-content-lg-end">
+                        <button class="btn btn-falcon-default btn-sm me-2" type="button">
+                            <span class="far fa-edit" data-fa-transform="shrink-3"></span>
+                            <span class="d-none d-sm-inline-block d-xl-none d-xxl-inline-block ms-1">Edit</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body p-0">
+            <div class="tab-content">
+                <div class="tab-pane active" id="employment-type" role="tabpanel" aria-labelledby="employment-type-tab">
+                    <div class="row mx-0 border-bottom p-3">
+                        <div class="col-md-12 mb-3" v-for="(row, index) in compensation_form.compensation" :key="index">
+                            <h4 class="fs-9 fw-bold mb-2">{{ row.header }}</h4>
+                            <div class="row">
+                                <div :class="`${field.col} mb-md-2`" v-for="(field, index) in row.type" :key="index">
+                                    <div class="text-muted fw-medium mb-max-2">
+                                        <div class="me-2"><i :class="`${field.icon} me-2`"></i>{{ field.label
+                                        }}:</div>
+                                        <span v-if="field.label !== 'Salary'" :class="field.spanClass">{{
+                                            field.value ?? 'N/A' }}</span>
+                                        <div v-else class="d-flex justify-content-between align-items-center">
+                                            <span :class="field.spanClass">{{ field.value ?? 'N/A' }}</span>
+                                            <a type="button" class="badge bg-success text-decoration-none"
+                                                @click="showModal('salary')">
+                                                <i class="btn-icon-prepend bx bx-lock-alt"></i>
+                                                Show Salary
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-8 mb-3">
+                            <h4 class="fs-9 fw-bold mb-2">Manual Compensation</h4>
+                            <div class="row">
+                                <div class="col-md-6 mb-2">
+                                    <p class="text-muted fw-medium mb-0"><i class="bx bx-user me-2"></i>SSS:
+                                        <span class="text-secondary">{{ data.sss_type ?? 'N/A' }}</span>
+                                    </p>
+                                    <p class="text-muted fw-medium mb-0"><i
+                                            class="mdi mdi-calendar-blank me-2"></i>Period: <span
+                                            class="text-secondary">{{ data.sss_period_type ?
+                                                data.sss_period_type : 'No Deduction' }}</span></p>
+                                    <p class="text-muted fw-medium mb-0"><i class="bx bx-dollar me-2"></i>SSS
+                                        Amount: <span class="text-secondary">{{ isNaN(Number(data.sss_amount)) ?
+                                            '0.00' : Number(data.sss_amount).toFixed(2) }}</span></p>
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <p class="text-muted fw-medium mb-0"><i class="bx bx-user me-2"></i>Pag-ibig: <span
+                                            class="text-secondary">{{ data.ibig_type ?? 'N/A' }}</span></p>
+                                    <p class="text-muted fw-medium mb-0"><i
+                                            class="mdi mdi-calendar-blank me-2"></i>Period: <span
+                                            class="text-secondary">{{ data.ibig_period_type ?
+                                                data.ibig_period_type : 'No Deduction' }}</span></p>
+                                    <p class="text-muted fw-medium mb-0"><i class="bx bx-dollar me-2"></i>Pag-ibig
+                                        Amount: <span class="text-secondary">{{ isNaN(Number(data.ibig_amount)) ? '0.00'
+                                            :
+                                            Number(data.ibig_amount).toFixed(2) }}</span></p>
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <p class="text-muted fw-medium mb-0"><i class="bx bx-user me-2"></i>Philhealth:
+                                        <span class="text-secondary">{{ data.philhealth_type ?? 'N/A' }}</span>
+                                    </p>
+                                    <p class="text-muted fw-medium mb-0"><i
+                                            class="mdi mdi-calendar-blank me-2"></i>Period: <span
+                                            class="text-secondary">{{ data.philhealth_period_type ?
+                                                data.philhealth_period_type : 'No Deduction' }}</span></p>
+                                    <p class="text-muted fw-medium mb-0"><i class="bx bx-dollar me-2"></i>Philhealth
+                                        Amount: <span class="text-secondary">{{ isNaN(Number(data.philhealth_amount)) ?
+                                            '0.00' : Number(data.philhealth_amount).toFixed(2) }}</span></p>
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <p class="text-muted fw-medium mb-0"><i class="bx bx-user me-2"></i>Internal
+                                        Revenue: <span class="text-secondary">{{ data.internal_revenue ?? 'N/A'
+                                        }}</span></p>
+                                    <p class="text-muted fw-medium mb-0"><i
+                                            class="mdi mdi-calendar-blank me-2"></i>Period: <span
+                                            class="text-secondary">{{ data.internal_revenue_period_type ?
+                                                data.internal_revenue_period_type : 'Is Deducted' }}</span></p>
+                                    <p class="text-muted fw-medium mb-0"><i class="bx bx-user me-2"></i>With
+                                        Previous Employer: <span class="text-secondary">{{ data.prev_employer ==
+                                            1 ? 'Yes' : 'No' }}</span></p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <h4 class="fs-9 fw-bold mb-2">Benefits</h4>
+                            <div class="tab-pane active show" id="team-tab" role="tabpanel">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div class="me-2 text-muted fw-medium">Allowances</div>
+                                    <a type="button" class="badge bg-success text-decoration-none"
+                                        @click="showModal('allowances')">Add Allowances</a>
+                                </div>
+                                <!-- <table-component :title="'Allowances'" :type="'table-bordered'"
+                                    :header="{ column: ['Type', 'Method', 'Amount', 'Period', 'Action'] }" :body="{
+                                        addClass: { method: 'text-center', amount: 'text-end', period: 'text-center', button: 'text-center' },
+                                        column:
+                                            ['type', 'method', 'amount', 'period',
+                                                {
+                                                    type: 'button',
+                                                    buttons: [
+                                                        {
+                                                            label: 'Edit',
+                                                            icon: 'far fa-edit',
+                                                            class: 'btn-primary',
+                                                            action: (row) => showModal('updateallowance', row)
+                                                        },
+                                                        {
+                                                            label: 'Delete',
+                                                            icon: 'fas fa-trash-alt',
+                                                            class: 'btn-danger',
+                                                            action: (row) => deleteRowType('allowance', row.id)
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                    }" :addClass="{
+                                                    header: { thead: 'table-bg-200', th: 'border' },
+                                                    body: { td: 'border-start border-end border-bottom' }
+                                                }" :formatType="{ amount: 'amount' }" :data="allowances"
+                                    :forms="{ 'sort': true, 'search': true }"
+                                    @page_changed="(page) => changePage(page, 'allowances')"
+                                    @search="(filter, type) => filterDataTable(filter, type, 'allowances')"
+                                    :isLoading="isLoading.allowance">
+                                </table-component>
+                                <div class="d-flex justify-content-between align-items-center mt-3 mb-2">
+                                    <div class="me-2 text-muted fw-medium">Leaves Entitlement</div>
+                                    <a type="button" class="badge bg-success text-decoration-none"
+                                        @click="showModal('leave')">Add Leaves</a>
+                                </div>
+                                <table-component :title="'Leaves Entitlement'" :type="'table-bordered'"
+                                    :header="{ column: ['Leaves', 'Entitlement<br>(Day/s)', 'Used<br>(Day/s)', 'Balance<br>(Day/s)', 'Action'] }"
+                                    :body="{
+                                        addClass: { entitle: 'text-end', used: 'text-end', balance: 'text-end', button: 'text-center' },
+                                        column:
+                                            ['leavetype', 'entitle', 'used', 'balance',
+                                                {
+                                                    type: 'button',
+                                                    buttons: [
+                                                        {
+                                                            label: 'Edit',
+                                                            icon: 'far fa-edit',
+                                                            class: 'btn-primary',
+                                                            action: (row) => showModal('updateleaves', row)
+                                                        },
+                                                        {
+                                                            label: 'Delete',
+                                                            icon: 'fas fa-trash-alt',
+                                                            class: 'btn-danger',
+                                                            action: (row) => deleteRowType('leave', row.id)
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                    }" :addClass="{
+                                                    header: { thead: 'table-bg-200', th: 'border' },
+                                                    body: { td: 'border-start border-end border-bottom' },
+                                                }" :formatType="{ amount: 'amount' }" :data="leaves"
+                                    :forms="{ 'sort': true, 'search': true }"
+                                    @page_changed="(page) => changePage(page, 'leaves_entitlement')"
+                                    @search="(filter, type) => filterDataTable(filter, type, 'leaves_entitlement')"
+                                    :isLoading="isLoading.leave">
+                                </table-component> -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script setup>
+import { ref, computed } from 'vue';
+import { format } from 'date-fns';
+
+// Components
+import TableComponent from '@/src/components/custom/TableComponent.vue';
+
+const props = defineProps({
+    data: {
+        type: Object,
+        required: true
+    }
+});
+
+const compensation_form = computed(() => {
+    const employee = props.data || {};
+
+    const details = {
+        compensation: [
+            {
+                header: 'Compensation',
+                type: [
+                    {'label': 'Salary', 'col': 'col-md-3', 'value': employee.salary, 'icon': 'bx bx-dollar', 'spanClass': 'text-secondary'},
+                    {'label': 'Effective Date', 'col': 'col-md-3', 'value': employee.salary_effective_date ? format(new Date(employee.salary_effective_date), 'MMMM d, yyyy') : 'N/A', 'icon': 'mdi mdi-calendar-blank', 'spanClass': 'text-secondary'},
+                    {'label': 'Paygroup', 'col': 'col-md-3', 'value': employee.paygrp, 'icon': 'bx bx-user', 'spanClass': 'text-secondary'},
+                    {'label': 'Remaining Period', 'col': 'col-md-3', 'value': employee.remaining_period, 'icon': 'bx bx-user', 'spanClass': 'text-secondary'},
+                    {'label': 'Service Charge', 'col': 'col-md-3', 'value': employee.sc_stat, 'icon': 'bx bx-dollar-circle', 'spanClass': 'text-secondary'},
+                    {'label': 'CBA', 'col': 'col-md-3', 'value': employee.cba, 'icon': 'bx bx-user', 'spanClass': 'text-secondary'},
+                    {'label': 'Days in a Month', 'col': 'col-md-3', 'value': employee.daysmonth, 'icon': 'bx bx-moon', 'spanClass': 'text-secondary'},
+                    {'label': 'Release Through', 'col': 'col-md-3', 'value': employee.payrelease, 'icon': 'bx bx-dollar-circle', 'spanClass': 'text-secondary'},
+                    {'label': 'Basic Pay', 'col': 'col-md-3', 'value': employee.basicpay, 'icon': 'bx bx-dollar-circle', 'spanClass': 'text-secondary'},
+                    {'label': 'Absences', 'col': 'col-md-3', 'value': employee.absences, 'icon': 'bx bx-user', 'spanClass': 'text-secondary'},
+                    {'label': 'Lates', 'col': 'col-md-3', 'value': employee.lates, 'icon': 'bx bx-user', 'spanClass': 'text-secondary'},
+                    {'label': 'Undertime', 'col': 'col-md-3', 'value': employee.undertime, 'icon': 'bx bx-user', 'spanClass': 'text-secondary'},
+                ],
+            },
+        ]
+    };
+
+    return details;
+});
+
+const showModal = (type) => {
+    console.log(type);
+};
+
+</script>

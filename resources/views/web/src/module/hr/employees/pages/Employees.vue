@@ -3,15 +3,15 @@
 </style>
 
 <template>
-    <Spinner :isVisible="isLoading" />
+    <Spinner :isVisible="employeesStore.isLoading.value" />
     <div class="page-content">
         <div class="card">
             <employees-header :totalEmployees="totalEmployees" :isGridViewVisible="isGridViewVisible" @update:toggle="toggleGridView" />
             <div class="card-body bg-body-tertiary" v-if="isGridViewVisible">
-                <employees-grid-template :data="employeesStore" :isLoading="isLoading" />
+                <employees-grid-template :data="employeesStore" :isLoading="employeesStore.isLoading.value" />
             </div>
             <div v-else class="card-body">
-                <employees-table-template :data="employeesStore" :isLoading="isLoading" />
+                <employees-table-template :data="employeesStore" :isLoading="employeesStore.isLoading.value" />
             </div>
         </div>
         <employees-filter-modal :data="employeesStore" :isModal="employeesStore.isModalOpen.value" />
@@ -23,14 +23,12 @@ import { computed, onMounted, ref } from "vue";
 import { useEmployees } from "../script/useEmployees";
 
 // Employees Components
-import EmployeesHeader from "../components/EmployeesHeader.vue";
-import EmployeesGridTemplate from "../components/EmployeesGridTemplate.vue";
-import EmployeesTableTemplate from "../components/EmployeesTableTemplate.vue";
-import EmployeesFilterModal from "../components/EmployeesFilterModal.vue";
+import EmployeesHeader from "../components/employees/EmployeesHeader.vue";
+import EmployeesGridTemplate from "../components/employees/EmployeesGridTemplate.vue";
+import EmployeesTableTemplate from "../components/employees/EmployeesTableTemplate.vue";
+import EmployeesFilterModal from "../components/employees/EmployeesFilterModal.vue";
 
 const employeesStore = useEmployees();
-
-const isLoading = ref(false);
 
 const totalEmployees = computed(() => employeesStore.totalEmployees.value);
 

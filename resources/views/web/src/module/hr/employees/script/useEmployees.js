@@ -1,11 +1,13 @@
 import { ref, onMounted } from "vue";
 import { useRoute } from "vue-router";
 import { Modal } from "bootstrap";
+import { useApiRequest } from "./useApiRequest";
 
 export function useEmployees() {
     
     const route = useRoute();
-    
+    const apiRequest = useApiRequest();
+
     const isLoading = ref(false);
     const filter = ref({});
     const employees = ref([]);
@@ -14,10 +16,10 @@ export function useEmployees() {
 
     async function fetchEmployees(params = {}) {
         isLoading.value = true;
-        await http.get("api/hr/employees", { params }).then((res) => {
-            employees.value = res.data.employees;
-            filter.value = res.data.filter;
-            totalEmployees.value = res.data.list;
+        await apiRequest.getEmployees(params).then((res) => {
+            employees.value = res.employees;
+            filter.value = res.filter;
+            totalEmployees.value = res.list;
 
             isModalOpen.value.hide();
             isLoading.value = false;
