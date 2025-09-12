@@ -7,6 +7,12 @@
   line-height: 32px;
   padding-right: 1.5rem !important;
 }
+@media (max-width: 767px) {
+  .mx-datepicker.mx-datepicker-range {
+    width: 100% !important;
+  }
+}
+
 </style>
 
 <template>
@@ -35,7 +41,7 @@
             <span class="fas fa-chevron-right"></span>
         </button>
 
-        <button class="btn btn-falcon-default btn-sm ms-sm-1 ms-2" v-if="reload" type="button" @click="emit('update:change_period_flag', false); getPeriod({reload: 'reload'})">
+        <button class="btn btn-falcon-default btn-sm ms-2" v-if="reload" type="button" @click="emit('update:change_period_flag', false); getPeriod({reload: 'reload'})">
             <span class="fas fa-redo"></span>
         </button>
     </div>

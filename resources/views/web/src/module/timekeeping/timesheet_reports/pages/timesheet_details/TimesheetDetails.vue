@@ -1,39 +1,5 @@
 <style lang="scss">
 @use './assets/scss/TimesheetDetails.scss';
-
-@media (max-width: 991px) {
-  .inbox_people {
-    display: none !important;
-  }
-  
-  .time_details_content {
-    margin: 0 !important;
-    width: 100% !important;
-  }
-  
-  .chevron-left {
-    display: inline-block !important;
-  }
-}
-
-@media (max-width: 767px) {
-  .nav-pills {
-    display: none !important;
-  }
-  .header-filter {
-    display: none !important;
-  }
-  .filter-button {
-    display: inline-block !important;
-  }
-  .header-content {
-    align-items: flex-start;
-    gap: 0.5rem;
-  }
-  .mobile-tab {
-    display: block !important;
-  }
-}
 </style>
 
 <template>
@@ -56,18 +22,18 @@
 
           <!-- End: Period Selector + Buttons -->
           <div class="d-flex align-items-center">
-            <period-component class="header-filter"
+            <period-component
               :change_period_flag="timesheetStore.timesheet.value.period?.check_period_flag" :data="{
               period: timesheetStore.timesheet.value.period,
               selectedCutoffPeriod: timesheetStore.selectedCutoffPeriod.value
             }" @periodChanged="onPeriodChanged" />
-            <button class="btn btn-falcon-default btn-sm ms-sm-1 me-2 header-filter" type="button">
+            <button class="btn btn-falcon-default btn-sm ms-2 header-filter" type="button">
               <span class="fas fa-filter" data-fa-transform="shrink-3 down-2"></span>
             </button>
-            <a class="btn btn-sm btn-falcon-default py-0 px-2 d-none filter-button" type="button"
+            <!-- <a class="btn btn-sm btn-falcon-default py-0 px-2 d-none filter-button" type="button"
               href="#filter-offcanvas" data-bs-toggle="offcanvas">
               <span class="fas fa-ellipsis-h"></span>
-            </a>
+            </a> -->
           </div>
         </div>
       </div>
@@ -108,8 +74,12 @@
                       </div>
                     </div>
 
-                    <a class="btn btn-sm btn-falcon-default d-none filter-button" role="button"
-                      href="#timesheet-mobile-drawer" data-bs-toggle="offcanvas">
+                    <a class="btn btn-sm btn-falcon-default d-none filter-button" 
+                        type="button"
+                        data-bs-toggle="offcanvas"
+                        data-bs-target="#timesheet-mobile-drawer"
+                        aria-controls="timesheet-mobile-drawer"
+                    >
                       <span class="fas fa-chevron-down"></span>
                     </a>
 

@@ -197,7 +197,6 @@ Route::middleware(['auth:sanctum'])->group(function () {
     // Timekeeping Controllers
     Route::prefix('timekeeping')->group(function() {
         Route::get('/timesheet_details', [TimesheetController::class, 'index']);
-        Route::post('/getPeriod', [TimesheetController::class, 'getPeriod']);
     });
 
     // Payroll Controllers

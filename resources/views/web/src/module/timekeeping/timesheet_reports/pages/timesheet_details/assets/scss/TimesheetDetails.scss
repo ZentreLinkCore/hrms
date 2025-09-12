@@ -47,3 +47,38 @@
     font-size: 0.7rem !important;
   }
 }
+
+/* Media Queries */
+@media (max-width: 991px) {
+  .inbox_people {
+    display: none !important;
+  }
+  
+  .time_details_content {
+    margin: 0 !important;
+    width: 100% !important;
+  }
+  
+  .chevron-left {
+    display: inline-block !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .nav-pills {
+    display: none !important;
+  }
+  .header-filter {
+    display: none !important;
+  }
+  .filter-button {
+    display: inline-block !important;
+  }
+  .header-content {
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .mobile-tab {
+    display: block !important;
+  }
+}

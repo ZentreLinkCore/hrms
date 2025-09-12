@@ -25,7 +25,7 @@
         </thead>
         <tbody>
             <tr v-for="(entry, index) in props.timesheet.timesheets?.timesheet_records" :key="index">
-                <td class="text-700 d-flex justify-content-center align-middle px-1"> 
+                <td class="mb-0 text-700 text-center align-middle px-3"> 
                     <div class="calendar">
                         <span class="calendar-month">{{ entry.monthstr }}</span>
                         <span class="calendar-day">{{ entry.daynum }}</span>

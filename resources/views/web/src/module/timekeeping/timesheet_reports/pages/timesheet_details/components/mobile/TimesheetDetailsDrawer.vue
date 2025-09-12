@@ -10,6 +10,8 @@
   top: 0; /* stick to the top */
   z-index: 1020; /* higher than content so it stays above */
   background: var(--falcon-offcanvas-bg); /* background to cover content scrolling behind */
+  display: flex;
+  justify-content: space-between;
 }
 </style>
 
@@ -30,12 +32,18 @@
         </div>
         <div class="offcanvas-body scrollbar-overlay p-0 h-100" id="themeController">
             <div class="search-box p-3">
-                <form class="position-relative">
+                <form class="position-relative w-100">
                     <input class="form-control search-input fuzzy-search" type="search" placeholder="Search..." aria-label="Search">
                     <span class="fas fa-search search-box-icon"></span>
                 </form>
+                <button class="btn btn-falcon-default btn-sm ms-2"
+                    type="button"
+                    data-bs-toggle="modal"
+                    data-bs-target="#filter-modal"
+                    aria-controls="filter-modal">
+                <span class="fas fa-filter" data-fa-transform="shrink-3 down-2"></span>
+                </button>
             </div>
-            
             <div class="btn-group d-block w-100 btn-group-navbar-style">
                 <div class="d-flex align-items-center position-relative p-3" v-for="(item, index) in props.timesheet.value.employees" :key="index" @click.prevent="selectEmployee(item)">
                     <div class="avatar avatar-2xl status-online">
