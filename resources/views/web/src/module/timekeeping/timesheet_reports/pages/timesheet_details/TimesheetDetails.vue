@@ -27,9 +27,14 @@
               period: timesheetStore.timesheet.value.period,
               selectedCutoffPeriod: timesheetStore.selectedCutoffPeriod.value
             }" @periodChanged="onPeriodChanged" />
-            <button class="btn btn-falcon-default btn-sm ms-2 header-filter" type="button">
-              <span class="fas fa-filter" data-fa-transform="shrink-3 down-2"></span>
+            <button class="btn btn-falcon-default btn-sm ms-2 header-filter"
+                type="button"
+                data-bs-toggle="modal"
+                data-bs-target="#filter-modal"
+                aria-controls="filter-modal">
+                <span class="fas fa-filter" data-fa-transform="shrink-3 down-2"></span>
             </button>
+            
             <!-- <a class="btn btn-sm btn-falcon-default py-0 px-2 d-none filter-button" type="button"
               href="#filter-offcanvas" data-bs-toggle="offcanvas">
               <span class="fas fa-ellipsis-h"></span>

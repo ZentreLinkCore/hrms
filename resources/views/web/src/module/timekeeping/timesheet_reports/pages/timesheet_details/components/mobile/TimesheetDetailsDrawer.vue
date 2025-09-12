@@ -41,7 +41,7 @@
                     data-bs-toggle="modal"
                     data-bs-target="#filter-modal"
                     aria-controls="filter-modal">
-                <span class="fas fa-filter" data-fa-transform="shrink-3 down-2"></span>
+                    <span class="fas fa-filter" data-fa-transform="shrink-3 down-2"></span>
                 </button>
             </div>
             <div class="btn-group d-block w-100 btn-group-navbar-style">
