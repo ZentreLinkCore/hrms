@@ -25,61 +25,16 @@ use App\Models\AccountDetailVW;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Spatie\Backup\Events\DumpingDatabase;
+use App\Domain\Handlers\AccountDetail\HandleAccountDetails;
 
 class EmployeeController extends Controller
 {
     public function index(Request $request){
-        $id = $request->input('id');
-        $position = $request->input('position');
-        $unit = $request->input('unit');
-        $sort = $request['sort'];
-
-        $accesstype = !empty($request->input('accesstype')) ? $request->input('accesstype') : 1;
-
-        $query = AccountDetailVW::select('access_type', 'profile', 'empid', 'fullname', 'email', 'pos_id', 'contact_number', 'gender', 'status')
-                  ->where('id', '!=', 1)
-                  ->where('status', $accesstype);
-
-        if (isset($id)) {
-            $query->where('id', $id);
-        }
-        if (isset($position)) {
-            $query->where('pos_id', $position);
-        }
-        if (isset($unit)) {
-            $query->where('unit_id', $unit);
-        }
-        if(!is_null($sort)){
-            $query->orderBy('lname', $sort);
-        }
-
-        $employees = $query->paginate(9);
         
-        $filter['employees'] = HandleGlobal::getFilterEmployees();
-        $filter['positions'] = HandleGlobal::getFilterPosition();
-        $filter['units'] = HandleGlobal::getFilterUnits();
-
-        foreach ($employees as $employee) {
-            if (isset($employee->pos_id)) {
-                $values = array_column($filter['positions'], 'id');
-                $index = array_search($employee->pos_id, $values);
-                $employee->position = $filter['positions'][$index]['text'];
-            }
-
-            if ($employee->status === 1) {
-                $employee->status_str = 'active';
-            } elseif ($employee->status === 2) {
-                $employee->status_str = 'inactive';
-            } else {
-                $employee->status_str = 'resign';
-            }
-        }
-                
-        return response()->json([
-            'list' => $employees->total(),
-            'employees' => $employees,
-            'filter' => $filter,
-        ], 200);
+        $req = $request->all();
+        $employees = HandleAccountDetails::accountDetails($req);
+        
+        return response()->json($employees, 200);
     }
 
     public function getEmployeeDetails(Request $request){

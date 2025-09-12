@@ -23,7 +23,7 @@ class HandleGlobal extends Handler
         if(!empty($employees)){
             foreach($employees as $emp){
                 $filterEmployees[] = array(
-                    'id'=>$emp->id,
+                    'id'=>$emp->empid,
                     'text'=>$emp->empid.' '.$emp->fullname
                 );
             }
@@ -58,7 +58,7 @@ class HandleGlobal extends Handler
         if(!empty($position)){
             foreach($position as $pos){
                 $filterPosition[] = array(
-                    'id' => $pos->id,
+                    'id' => $pos->name,
                     'text' => $pos->name
                 );
             }
@@ -74,7 +74,7 @@ class HandleGlobal extends Handler
         if(!empty($units)){
             foreach($units as $unit){
                 $filterUnits[] = array(
-                    'id' => $unit->id,
+                    'id' => $unit->name,
                     'text' => $unit->name
                 );
             }

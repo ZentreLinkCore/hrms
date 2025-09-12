@@ -22,7 +22,7 @@ class MakeHandlerCommand extends Command
         $subfolderPath = implode('/', $pathParts);
 
         $fullDirPath = $baseDir . ($subfolderPath ? '/' . $subfolderPath : '');
-        $fullFilePath = $fullDirPath . '/' . $className . 'Handler.php';
+        $fullFilePath = $fullDirPath . '/Handle' . $className . '.php';
 
         // Namespace like App\Domain\Handlers\Test
         $namespace = 'App\\Domain\\Handlers' . ($subfolderPath ? '\\' . str_replace('/', '\\', $subfolderPath) : '');
