@@ -13,6 +13,14 @@ export function useEmployeesDetails() {
     const data = ref({});
     // const isModalOpen = ref({});
 
+    const isLoading = ref({
+        'allowance': false,
+        'leave': false,
+        'attachment': false,
+        'education': false,
+        'experience': false,
+    });
+
     const fetchEmployeeDetails = async (params = {}) => {
         isSpinner.value = true;
         await apiRequest.getEmployeeDetails(params).then((res) => {
@@ -30,6 +38,7 @@ export function useEmployeesDetails() {
 
     return {
         isSpinner,
+        isLoading,
         fetchEmployeeDetails,
         data
         // isModalOpen

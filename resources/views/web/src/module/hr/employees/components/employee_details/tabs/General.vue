@@ -212,7 +212,6 @@ const props = defineProps({
 
 const general_form = computed(() => {
     const employee = props.data || {};
-    console.log(employee);
 
     // Compute full name
     const name = [employee.firstname, employee.middlename, employee.lastname].filter(Boolean).join(' ');

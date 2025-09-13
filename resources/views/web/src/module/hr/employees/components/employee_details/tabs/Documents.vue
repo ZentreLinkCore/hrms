@@ -19,14 +19,14 @@
             <div class="tab-content">
                 <div class="tab-pane active" id="employment-type" role="tabpanel" aria-labelledby="employment-type-tab">
                     <div class="row mx-0 border-bottom p-3">
-                        <div class="col-md-12 mb-3" v-for="(row, index) in form_details.compesation" :key="index">
+                        <div class="col-md-12 mb-3">
                             <h4 class="fs-9 fw-bold mb-2">Attachments</h4>
                             <form @submit.prevent="handleSubmitTableRow('attachment', addForm.attachment)">
                                 <div class="row">
                                     <div class="col-md-6 mb-2">
                                         <div class="form-group">
                                             <label class="form-label">Document Type</label>
-                                            <c-select v-model="addForm.attachment.doctype" searchable :options="[
+                                            <c-select v-model="addForm.doctype" searchable :options="[
                                                 'Marriage Contract',
                                                 'Barangay Clearance',
                                                 'Birth Certificate',
@@ -176,3 +176,26 @@
         </div>
     </div>
 </template>
+
+<script setup>
+import { ref, computed } from 'vue';
+
+// Components
+import TableComponent from '@/src/components/custom/TableComponent.vue';
+
+const props = defineProps({
+    data: {
+        type: Object,
+        required: true
+    },
+    isLoading: {
+        type: Object,
+        required: true
+    }
+});
+
+const addForm = ref({});
+const attachments = ref([]);
+const background = ref([]);
+
+</script>

@@ -4,11 +4,11 @@
             <general :data="data" />
         </div>
         <div class="form-group" v-if="currentTab === 'remuneration'">
-            <remuneration :data="data" />
+            <remuneration :data="data" :isLoading="isLoading.value" />
         </div>
-        <!-- <div class="form-group" v-if="currentTab === 'documents'">
-            <documents />
-        </div> -->
+        <div class="form-group" v-if="currentTab === 'documents'">
+            <documents :data="data" :isLoading="isLoading.value" />
+        </div>
     </div>
 </template>
 
@@ -27,9 +27,17 @@ const props = defineProps({
     data: {
         type: Object,
         required: true
+    },
+    isLoading: {
+        type: Object,
+        required: true
     }
 });
 
 const currentTab = ref(route.query.tab || 'general');
+
+watch(() => route.query.tab, (newTab) => {
+    currentTab.value = newTab || 'general';
+});
 
 </script>

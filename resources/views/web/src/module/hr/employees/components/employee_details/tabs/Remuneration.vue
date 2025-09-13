@@ -25,10 +25,8 @@
                             <div class="row">
                                 <div :class="`${field.col} mb-md-2`" v-for="(field, index) in row.type" :key="index">
                                     <div class="text-muted fw-medium mb-max-2">
-                                        <div class="me-2"><i :class="`${field.icon} me-2`"></i>{{ field.label
-                                        }}:</div>
-                                        <span v-if="field.label !== 'Salary'" :class="field.spanClass">{{
-                                            field.value ?? 'N/A' }}</span>
+                                        <div class="me-2"><i :class="`${field.icon} me-2`"></i>{{ field.label }}:</div>
+                                        <span v-if="field.label !== 'Salary'" :class="field.spanClass">{{ field.value ?? 'N/A' }}</span>
                                         <div v-else class="d-flex justify-content-between align-items-center">
                                             <span :class="field.spanClass">{{ field.value ?? 'N/A' }}</span>
                                             <a type="button" class="badge bg-success text-decoration-none"
@@ -50,23 +48,18 @@
                                     </p>
                                     <p class="text-muted fw-medium mb-0"><i
                                             class="mdi mdi-calendar-blank me-2"></i>Period: <span
-                                            class="text-secondary">{{ data.sss_period_type ?
-                                                data.sss_period_type : 'No Deduction' }}</span></p>
+                                            class="text-secondary">{{ data.sss_period_type ? data.sss_period_type : 'No Deduction' }}</span></p>
                                     <p class="text-muted fw-medium mb-0"><i class="bx bx-dollar me-2"></i>SSS
-                                        Amount: <span class="text-secondary">{{ isNaN(Number(data.sss_amount)) ?
-                                            '0.00' : Number(data.sss_amount).toFixed(2) }}</span></p>
+                                        Amount: <span class="text-secondary">{{ isNaN(Number(data.sss_amount)) ? '0.00' : Number(data.sss_amount).toFixed(2) }}</span></p>
                                 </div>
                                 <div class="col-md-6 mb-2">
                                     <p class="text-muted fw-medium mb-0"><i class="bx bx-user me-2"></i>Pag-ibig: <span
                                             class="text-secondary">{{ data.ibig_type ?? 'N/A' }}</span></p>
                                     <p class="text-muted fw-medium mb-0"><i
                                             class="mdi mdi-calendar-blank me-2"></i>Period: <span
-                                            class="text-secondary">{{ data.ibig_period_type ?
-                                                data.ibig_period_type : 'No Deduction' }}</span></p>
+                                            class="text-secondary">{{ data.ibig_period_type ? data.ibig_period_type : 'No Deduction' }}</span></p>
                                     <p class="text-muted fw-medium mb-0"><i class="bx bx-dollar me-2"></i>Pag-ibig
-                                        Amount: <span class="text-secondary">{{ isNaN(Number(data.ibig_amount)) ? '0.00'
-                                            :
-                                            Number(data.ibig_amount).toFixed(2) }}</span></p>
+                                        Amount: <span class="text-secondary">{{ isNaN(Number(data.ibig_amount)) ? '0.00' : Number(data.ibig_amount).toFixed(2) }}</span></p>
                                 </div>
                                 <div class="col-md-6 mb-2">
                                     <p class="text-muted fw-medium mb-0"><i class="bx bx-user me-2"></i>Philhealth:
@@ -74,23 +67,18 @@
                                     </p>
                                     <p class="text-muted fw-medium mb-0"><i
                                             class="mdi mdi-calendar-blank me-2"></i>Period: <span
-                                            class="text-secondary">{{ data.philhealth_period_type ?
-                                                data.philhealth_period_type : 'No Deduction' }}</span></p>
+                                            class="text-secondary">{{ data.philhealth_period_type ? data.philhealth_period_type : 'No Deduction' }}</span></p>
                                     <p class="text-muted fw-medium mb-0"><i class="bx bx-dollar me-2"></i>Philhealth
-                                        Amount: <span class="text-secondary">{{ isNaN(Number(data.philhealth_amount)) ?
-                                            '0.00' : Number(data.philhealth_amount).toFixed(2) }}</span></p>
+                                        Amount: <span class="text-secondary">{{ isNaN(Number(data.philhealth_amount)) ? '0.00' : Number(data.philhealth_amount).toFixed(2) }}</span></p>
                                 </div>
                                 <div class="col-md-6 mb-2">
                                     <p class="text-muted fw-medium mb-0"><i class="bx bx-user me-2"></i>Internal
-                                        Revenue: <span class="text-secondary">{{ data.internal_revenue ?? 'N/A'
-                                        }}</span></p>
+                                        Revenue: <span class="text-secondary">{{ data.internal_revenue ?? 'N/A' }}</span></p>
                                     <p class="text-muted fw-medium mb-0"><i
                                             class="mdi mdi-calendar-blank me-2"></i>Period: <span
-                                            class="text-secondary">{{ data.internal_revenue_period_type ?
-                                                data.internal_revenue_period_type : 'Is Deducted' }}</span></p>
+                                            class="text-secondary">{{ data.internal_revenue_period_type ? data.internal_revenue_period_type : 'Is Deducted' }}</span></p>
                                     <p class="text-muted fw-medium mb-0"><i class="bx bx-user me-2"></i>With
-                                        Previous Employer: <span class="text-secondary">{{ data.prev_employer ==
-                                            1 ? 'Yes' : 'No' }}</span></p>
+                                        Previous Employer: <span class="text-secondary">{{ data.prev_employer == 1 ? 'Yes' : 'No' }}</span></p>
                                 </div>
                             </div>
                         </div>
@@ -102,7 +90,7 @@
                                     <a type="button" class="badge bg-success text-decoration-none"
                                         @click="showModal('allowances')">Add Allowances</a>
                                 </div>
-                                <!-- <table-component :title="'Allowances'" :type="'table-bordered'"
+                                <table-component :title="'Allowances'" :type="'table-bordered'"
                                     :header="{ column: ['Type', 'Method', 'Amount', 'Period', 'Action'] }" :body="{
                                         addClass: { method: 'text-center', amount: 'text-end', period: 'text-center', button: 'text-center' },
                                         column:
@@ -125,10 +113,12 @@
                                                     ]
                                                 }
                                             ]
-                                    }" :addClass="{
-                                                    header: { thead: 'table-bg-200', th: 'border' },
-                                                    body: { td: 'border-start border-end border-bottom' }
-                                                }" :formatType="{ amount: 'amount' }" :data="allowances"
+                                    }" 
+                                    :addClass="{
+                                        header: { thead: 'table-bg-200', th: 'border' },
+                                        body: { td: 'border-start border-end border-bottom' }
+                                    }" 
+                                    :formatType="{ amount: 'amount' }" :data="allowances"
                                     :forms="{ 'sort': true, 'search': true }"
                                     @page_changed="(page) => changePage(page, 'allowances')"
                                     @search="(filter, type) => filterDataTable(filter, type, 'allowances')"
@@ -163,15 +153,17 @@
                                                     ]
                                                 }
                                             ]
-                                    }" :addClass="{
-                                                    header: { thead: 'table-bg-200', th: 'border' },
-                                                    body: { td: 'border-start border-end border-bottom' },
-                                                }" :formatType="{ amount: 'amount' }" :data="leaves"
+                                    }" 
+                                    :addClass="{
+                                        header: { thead: 'table-bg-200', th: 'border' },
+                                        body: { td: 'border-start border-end border-bottom' },
+                                    }" 
+                                    :formatType="{ amount: 'amount' }" :data="leaves"
                                     :forms="{ 'sort': true, 'search': true }"
                                     @page_changed="(page) => changePage(page, 'leaves_entitlement')"
                                     @search="(filter, type) => filterDataTable(filter, type, 'leaves_entitlement')"
                                     :isLoading="isLoading.leave">
-                                </table-component> -->
+                                </table-component>
                             </div>
                         </div>
                     </div>
@@ -192,8 +184,15 @@ const props = defineProps({
     data: {
         type: Object,
         required: true
+    },
+    isLoading: {
+        type: Object,
+        required: true
     }
 });
+
+const allowances = ref([]);
+const leaves = ref([]);
 
 const compensation_form = computed(() => {
     const employee = props.data || {};
@@ -203,7 +202,7 @@ const compensation_form = computed(() => {
             {
                 header: 'Compensation',
                 type: [
-                    {'label': 'Salary', 'col': 'col-md-3', 'value': employee.salary, 'icon': 'bx bx-dollar', 'spanClass': 'text-secondary'},
+                    {'label': 'Salary', 'col': 'col-md-3', 'value': employee.salary?.toString().replace(/./g, '•') ?? '', 'icon': 'bx bx-dollar', 'spanClass': 'text-secondary'},
                     {'label': 'Effective Date', 'col': 'col-md-3', 'value': employee.salary_effective_date ? format(new Date(employee.salary_effective_date), 'MMMM d, yyyy') : 'N/A', 'icon': 'mdi mdi-calendar-blank', 'spanClass': 'text-secondary'},
                     {'label': 'Paygroup', 'col': 'col-md-3', 'value': employee.paygrp, 'icon': 'bx bx-user', 'spanClass': 'text-secondary'},
                     {'label': 'Remaining Period', 'col': 'col-md-3', 'value': employee.remaining_period, 'icon': 'bx bx-user', 'spanClass': 'text-secondary'},
