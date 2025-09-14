@@ -170,15 +170,21 @@
                 </div>
             </div>
         </div>
+
+        <ShowSalary v-model:show="showSalaryModal" :idacct="data.id" :data="salhis" />
     </div>
 </template>
 
 <script setup>
 import { ref, computed } from 'vue';
 import { format } from 'date-fns';
+import { useApiRequest } from '../../../script/useApiRequest';
 
 // Components
 import TableComponent from '@/src/components/custom/TableComponent.vue';
+import ShowSalary from '../modals/ShowSalary.vue';
+
+const apiRequest = useApiRequest();
 
 const props = defineProps({
     data: {
@@ -193,21 +199,27 @@ const props = defineProps({
 
 const allowances = ref([]);
 const leaves = ref([]);
+const employee = ref({});
+const showSalaryModal = ref(false);
+const salhis = ref({
+    salary: 0,
+    effective_date: null,
+    salary_history: []
+});
 
 const compensation_form = computed(() => {
-    const employee = props.data || {};
-
+    employee.value = props.data;
     const details = {
         compensation: [
             {
                 header: 'Compensation',
                 type: [
-                    {'label': 'Salary', 'col': 'col-md-3', 'value': employee.salary?.toString().replace(/./g, '•') ?? '', 'icon': 'bx bx-dollar', 'spanClass': 'text-secondary'},
-                    {'label': 'Effective Date', 'col': 'col-md-3', 'value': employee.salary_effective_date ? format(new Date(employee.salary_effective_date), 'MMMM d, yyyy') : 'N/A', 'icon': 'mdi mdi-calendar-blank', 'spanClass': 'text-secondary'},
-                    {'label': 'Paygroup', 'col': 'col-md-3', 'value': employee.paygrp, 'icon': 'bx bx-user', 'spanClass': 'text-secondary'},
-                    {'label': 'Remaining Period', 'col': 'col-md-3', 'value': employee.remaining_period, 'icon': 'bx bx-user', 'spanClass': 'text-secondary'},
-                    {'label': 'Service Charge', 'col': 'col-md-3', 'value': employee.sc_stat, 'icon': 'bx bx-dollar-circle', 'spanClass': 'text-secondary'},
-                    {'label': 'CBA', 'col': 'col-md-3', 'value': employee.cba, 'icon': 'bx bx-user', 'spanClass': 'text-secondary'},
+                    {'label': 'Salary', 'col': 'col-md-3', 'value': employee.value.salary?.toString().replace(/./g, '•') ?? '', 'icon': 'bx bx-dollar', 'spanClass': 'text-secondary'},
+                    {'label': 'Effective Date', 'col': 'col-md-3', 'value': employee.value.salary_effective_date ? format(new Date(employee.value.salary_effective_date), 'MMMM d, yyyy') : 'N/A', 'icon': 'mdi mdi-calendar-blank', 'spanClass': 'text-secondary'},
+                    {'label': 'Paygroup', 'col': 'col-md-3', 'value': employee.value.paygrp, 'icon': 'bx bx-user', 'spanClass': 'text-secondary'},
+                    {'label': 'Remaining Period', 'col': 'col-md-3', 'value': employee.value.remaining_period, 'icon': 'bx bx-user', 'spanClass': 'text-secondary'},
+                    {'label': 'Service Charge', 'col': 'col-md-3', 'value': employee.value.sc_stat, 'icon': 'bx bx-dollar-circle', 'spanClass': 'text-secondary'},
+                    {'label': 'CBA', 'col': 'col-md-3', 'value': employee.value.cba, 'icon': 'bx bx-user', 'spanClass': 'text-secondary'},
                     {'label': 'Days in a Month', 'col': 'col-md-3', 'value': employee.daysmonth, 'icon': 'bx bx-moon', 'spanClass': 'text-secondary'},
                     {'label': 'Release Through', 'col': 'col-md-3', 'value': employee.payrelease, 'icon': 'bx bx-dollar-circle', 'spanClass': 'text-secondary'},
                     {'label': 'Basic Pay', 'col': 'col-md-3', 'value': employee.basicpay, 'icon': 'bx bx-dollar-circle', 'spanClass': 'text-secondary'},
@@ -223,7 +235,48 @@ const compensation_form = computed(() => {
 });
 
 const showModal = (type) => {
-    console.log(type);
+    if (type == 'salary') {
+        showSalaryVisibility();
+    }
 };
+
+const showSalaryVisibility = async () => {
+    await Swal.fire({
+        title: "Enter password to Access Salary",
+        input: "password",
+        inputLabel: "Password",
+        inputPlaceholder: "Enter password",
+        inputAttributes: {
+            maxlength: "10",
+            autocapitalize: "off",
+            autocorrect: "off"
+        },
+        showCancelButton: true,
+        confirmButtonText: "Submit",
+        showLoaderOnConfirm: true,
+        preConfirm: async (password) => {
+            if (!password) {
+                Swal.showValidationMessage('Please enter a password');
+                return false;
+            }
+
+            const data = {
+                password: password,
+                idacct: employee.value.id,
+            }
+
+            await apiRequest.showSalary(data).then((res) => {
+                showSalaryModal.value = true;
+                salhis.value.salary_history = res.salary_history.data;
+                salhis.value.salary = res.salary;
+                salhis.value.effective_date = res.effective_date;
+            }).catch((e) => {
+                console.log(e);
+
+                Swal.showValidationMessage(e.original.response.data.message);
+            });
+        }
+    });
+}
 
 </script>

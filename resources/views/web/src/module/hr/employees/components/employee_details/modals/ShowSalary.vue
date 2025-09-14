@@ -1,0 +1,171 @@
+<style>
+</style>
+
+<template>
+  <modal v-model:show="showSalaryModal" :dialogClass="'modal-dialog-centered'">
+    <template #header>
+        <div class="z-1 py-1">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+            <h5 class="text-white mb-0 me-2">
+                <span class="fas fa-coins me-2 fs-9"></span>Current Salary &amp; History
+            </h5>
+            </div>
+            <p class="mb-0 fs-10 text-white opacity-75">View the current salary and salary history details.</p>
+        </div>
+        <button type="button" class="btn-close" @click="showSalaryModal = false"></button>
+    </template>
+    <template #body>
+        <div class="row" v-if="!showHistory">
+            <div class="col-md-12 mb-2">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="fw-medium">
+                        <div class="fs-10">Salary</div>
+                        <span class="fs-md-6 text-warning mb-0 fw-bolder">{{ data.salary }}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12 mb-2">
+                <div class="fw-medium">
+                    <div class="fs-10">Effective Date</div>
+                    <span class="fs-md-7 text-success fs-4 fw-bolder">{{ data.effective_date }}</span>
+                </div>
+            </div>
+            <div class="col-md-12">
+                <div class="form-check form-check-inline">
+                    <input type="checkbox" class="form-check-input" id="checkInlineChecked">
+                    <label class="form-check-label" for="checkInlineChecked">
+                        Remember Password
+                    </label>
+                </div>
+            </div>
+            <div class="col-md-12">
+                <div class="d-grid gap-2">
+                    <button type="button" class="btn btn-success" @click="showHistory = true">Show Salary History</button>
+                </div>
+            </div>
+        </div>
+        <div v-else>
+            <form @submit.prevent="filterDataTable(filter.search, 'search', 'salhis')" @mousedown.stop>
+                <div class="input-group mb-2">
+                    <input class="form-control" type="text" placeholder="Search..." v-model="filter.search">
+                    <button class="btn btn-icon border bg-transparent" type="submit" id="button-search-addon">
+                        <span class="fa fa-search fs-10"></span>
+                    </button>
+                </div>
+            </form>
+            <table class="table table-bordered">
+                <thead class="bg-200">
+                    <tr>
+                        <th class="text-center align-middle text-800 border-end">Amount</th>
+                        <th class="text-center align-middle text-800 border-end">Effective Date</th>
+                        <th class="text-center align-middle text-800">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <template v-if="data.salary_history && data.salary_history?.length > 0">
+                        <tr v-for="(form, index) in data.salary_history" :key="index">
+                            <td class="text-center align-middle text-800">{{ form.amount }}</td>
+                            <td class="text-center align-middle text-800">{{ form.effective_date }}</td>
+                            <td class="text-center align-middle text-800"><span :class="`badge ${ form.status == 1 ? 'bg-success' : form.status == 2 ? 'bg-info' : 'bg-secondary' }`">{{ form.stat_str }}</span></td>
+                        </tr>
+                    </template>
+                    <tr v-else>
+                        <td class="text-center align-middle text-800" colspan="3">No salary history found.</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="row">
+                <div class="col-sm-12 mb-2">
+                    <div class="text-center">
+                        Showing: <b>{{ data.from }}-{{ data.to }}</b> of <b>{{ data.total }}</b> result
+                    </div>
+                </div>
+                <div class="col-sm-12">
+                    <div class="d-flex justify-content-center">
+                        <center-pagination
+                            :data="{ from: data.from, to: data.to, total: data.total }"
+                            :currentPage="data.current_page || 1" 
+                            :totalPages="data.last_page || 1" 
+                            :limit="3"
+                            @page-changed="(page) => changePage(page, 'salhis')">
+                        </center-pagination>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+    <template #footer>
+        <div class="d-flex justify-content-between w-100">
+            <button v-if="showHistory" class="btn btn-info" type="button" @click="showHistory = false">Back</button>
+            <button class="btn btn-secondary" type="button" @click="showSalaryModal = false" :class="{'ms-auto': !showHistory}">Close</button>
+        </div>
+    </template>
+  </modal>
+</template>
+
+<script setup>
+import { ref, computed } from 'vue';
+import { useApiRequest } from '../../../script/useApiRequest';
+
+// components
+import Modal from '@/src/components/Modal.vue';
+import CenterPagination from '@/src/components/custom/CenterPaginationComponent.vue';
+
+const apiRequest = useApiRequest();
+
+const props = defineProps({
+    idacct: {
+        type: Number,
+        required: true,
+        default: 0
+    },
+    showSalary: {
+        type: Boolean,
+        default: false
+    },
+    data: {
+        type: Object,
+        default: () => ({
+            salary: 0,
+            effective_date: null,
+            salary_history: []
+        })
+    }
+});
+
+const emit = defineEmits(['update:show']);
+
+const showHistory = ref(false);
+const filter = ref({
+    search: ''
+});
+
+const showSalaryModal = computed({
+  get: () => props.showSalary,
+  set: (value) => emit('update:show', value)
+});
+
+async function changePage(page, type) {
+    const idacct = props.idacct;
+    await fetchTableData({ page, idacct, type });
+}
+
+async function filterDataTable(filter, filterType, type) {
+    const idacct = props.idacct;
+    const params = { idacct };
+    params[filterType] = filter;
+    params['type'] = type;
+        
+    await fetchTableData(params);
+}
+
+const fetchTableData = async (params = {}) => {
+    await apiRequest.getTableData(params).then((res) => {
+        if(params.type === 'salhis'){            
+            props.data.salary_history = res.dataTable.salary_history.data;
+            props.data.salary = res.dataTable.salary;
+            props.data.effective_date = res.dataTable.effective_date;
+        }
+    })
+}
+</script>

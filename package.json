@@ -34,6 +34,7 @@
         "@mui/material": "^6.1.2",
         "@primeuix/themes": "^1.0.0",
         "bootstrap": "^5.3.8",
+        "bootstrap-vue-next": "^0.40.3",
         "boxicons": "^2.1.4",
         "crypto-js": "^4.2.0",
         "date-fns": "^4.1.0",
