@@ -44,41 +44,41 @@
                             <div class="row">
                                 <div class="col-md-6 mb-2">
                                     <p class="text-muted fw-medium mb-0"><i class="bx bx-user me-2"></i>SSS:
-                                        <span class="text-secondary">{{ data.sss_type ?? 'N/A' }}</span>
+                                        <span class="text-secondary">{{ data.employee?.sss_type ?? 'N/A' }}</span>
                                     </p>
                                     <p class="text-muted fw-medium mb-0"><i
                                             class="mdi mdi-calendar-blank me-2"></i>Period: <span
-                                            class="text-secondary">{{ data.sss_period_type ? data.sss_period_type : 'No Deduction' }}</span></p>
+                                            class="text-secondary">{{ data.employee?.sss_period_type ? data.employee?.sss_period_type : 'No Deduction' }}</span></p>
                                     <p class="text-muted fw-medium mb-0"><i class="bx bx-dollar me-2"></i>SSS
-                                        Amount: <span class="text-secondary">{{ isNaN(Number(data.sss_amount)) ? '0.00' : Number(data.sss_amount).toFixed(2) }}</span></p>
+                                        Amount: <span class="text-secondary">{{ isNaN(Number(data.employee?.sss_amount)) ? '0.00' : Number(data.employee?.sss_amount).toFixed(2) }}</span></p>
                                 </div>
                                 <div class="col-md-6 mb-2">
                                     <p class="text-muted fw-medium mb-0"><i class="bx bx-user me-2"></i>Pag-ibig: <span
-                                            class="text-secondary">{{ data.ibig_type ?? 'N/A' }}</span></p>
+                                            class="text-secondary">{{ data.employee?.ibig_type ?? 'N/A' }}</span></p>
                                     <p class="text-muted fw-medium mb-0"><i
                                             class="mdi mdi-calendar-blank me-2"></i>Period: <span
-                                            class="text-secondary">{{ data.ibig_period_type ? data.ibig_period_type : 'No Deduction' }}</span></p>
+                                            class="text-secondary">{{ data.employee?.ibig_period_type ? data.employee?.ibig_period_type : 'No Deduction' }}</span></p>
                                     <p class="text-muted fw-medium mb-0"><i class="bx bx-dollar me-2"></i>Pag-ibig
-                                        Amount: <span class="text-secondary">{{ isNaN(Number(data.ibig_amount)) ? '0.00' : Number(data.ibig_amount).toFixed(2) }}</span></p>
+                                        Amount: <span class="text-secondary">{{ isNaN(Number(data.employee?.ibig_amount)) ? '0.00' : Number(data.employee?.ibig_amount).toFixed(2) }}</span></p>
                                 </div>
                                 <div class="col-md-6 mb-2">
                                     <p class="text-muted fw-medium mb-0"><i class="bx bx-user me-2"></i>Philhealth:
-                                        <span class="text-secondary">{{ data.philhealth_type ?? 'N/A' }}</span>
+                                        <span class="text-secondary">{{ data.employee?.philhealth_type ?? 'N/A' }}</span>
                                     </p>
                                     <p class="text-muted fw-medium mb-0"><i
                                             class="mdi mdi-calendar-blank me-2"></i>Period: <span
-                                            class="text-secondary">{{ data.philhealth_period_type ? data.philhealth_period_type : 'No Deduction' }}</span></p>
+                                            class="text-secondary">{{ data.employee?.philhealth_period_type ? data.employee?.philhealth_period_type : 'No Deduction' }}</span></p>
                                     <p class="text-muted fw-medium mb-0"><i class="bx bx-dollar me-2"></i>Philhealth
-                                        Amount: <span class="text-secondary">{{ isNaN(Number(data.philhealth_amount)) ? '0.00' : Number(data.philhealth_amount).toFixed(2) }}</span></p>
+                                        Amount: <span class="text-secondary">{{ isNaN(Number(data.employee?.philhealth_amount)) ? '0.00' : Number(data.employee?.philhealth_amount).toFixed(2) }}</span></p>
                                 </div>
                                 <div class="col-md-6 mb-2">
                                     <p class="text-muted fw-medium mb-0"><i class="bx bx-user me-2"></i>Internal
-                                        Revenue: <span class="text-secondary">{{ data.internal_revenue ?? 'N/A' }}</span></p>
+                                        Revenue: <span class="text-secondary">{{ data.employee?.internal_revenue ?? 'N/A' }}</span></p>
                                     <p class="text-muted fw-medium mb-0"><i
                                             class="mdi mdi-calendar-blank me-2"></i>Period: <span
-                                            class="text-secondary">{{ data.internal_revenue_period_type ? data.internal_revenue_period_type : 'Is Deducted' }}</span></p>
+                                            class="text-secondary">{{ data.employee?.internal_revenue_period_type ? data.employee?.internal_revenue_period_type : 'Is Deducted' }}</span></p>
                                     <p class="text-muted fw-medium mb-0"><i class="bx bx-user me-2"></i>With
-                                        Previous Employer: <span class="text-secondary">{{ data.prev_employer == 1 ? 'Yes' : 'No' }}</span></p>
+                                        Previous Employer: <span class="text-secondary">{{ data.employee?.prev_employer == 1 ? 'Yes' : 'No' }}</span></p>
                                 </div>
                             </div>
                         </div>
@@ -108,7 +108,7 @@
                                                             label: 'Delete',
                                                             icon: 'fas fa-trash-alt',
                                                             class: 'btn-danger',
-                                                            action: (row) => deleteRowType('allowance', row.id)
+                                                            action: (row) => deleteRowType('allowances', row.id)
                                                         }
                                                     ]
                                                 }
@@ -118,11 +118,12 @@
                                         header: { thead: 'table-bg-200', th: 'border' },
                                         body: { td: 'border-start border-end border-bottom' }
                                     }" 
-                                    :formatType="{ amount: 'amount' }" :data="allowances"
+                                    :formatType="{ amount: 'amount' }" 
+                                    :data="data.allowances"
                                     :forms="{ 'sort': true, 'search': true }"
                                     @page_changed="(page) => changePage(page, 'allowances')"
                                     @search="(filter, type) => filterDataTable(filter, type, 'allowances')"
-                                    :isLoading="isLoading.allowance">
+                                    :isLoading="isLoading.allowances">
                                 </table-component>
                                 <div class="d-flex justify-content-between align-items-center mt-3 mb-2">
                                     <div class="me-2 text-muted fw-medium">Leaves Entitlement</div>
@@ -171,20 +172,28 @@
             </div>
         </div>
 
-        <ShowSalary v-model:show="showSalaryModal" :idacct="data.id" :data="salhis" />
+        <ShowSalary v-model:show="showSalaryModal" :idacct="data.employee?.id" :data="salhis" />
+        <add-allowance v-model:show="employeesDetailsStore.showAllowanceModal.value" :idacct="data.employee?.id" :options="options" @submit="handleSubmitTableRow" />
+        <edit-allowance v-model:show="employeesDetailsStore.showUpdateAllowanceModal.value" :data="editAllowanceData" :idacct="data.employee?.id" :options="options" @update="handleUpdateTableRow" />
     </div>
 </template>
 
 <script setup>
 import { ref, computed } from 'vue';
 import { format } from 'date-fns';
+import { useEmployeesDetails } from '@/src/module/hr/employees/script/useEmployeesDetails';
 import { useApiRequest } from '../../../script/useApiRequest';
+import { useToast } from "primevue/usetoast";
 
 // Components
 import TableComponent from '@/src/components/custom/TableComponent.vue';
 import ShowSalary from '../modals/ShowSalary.vue';
+import AddAllowance from '../modals/AddAllowance.vue';
+import EditAllowance from '../modals/EditAllowance.vue';
 
+const employeesDetailsStore = useEmployeesDetails();
 const apiRequest = useApiRequest();
+const toast = useToast();
 
 const props = defineProps({
     data: {
@@ -192,6 +201,10 @@ const props = defineProps({
         required: true
     },
     isLoading: {
+        type: Object,
+        required: true
+    },
+    options: {
         type: Object,
         required: true
     }
@@ -206,26 +219,27 @@ const salhis = ref({
     effective_date: null,
     salary_history: []
 });
+const editAllowanceData = ref({});
 
 const compensation_form = computed(() => {
-    employee.value = props.data;
+    employee.value = props.data.employee;
     const details = {
         compensation: [
             {
                 header: 'Compensation',
                 type: [
-                    {'label': 'Salary', 'col': 'col-md-3', 'value': employee.value.salary?.toString().replace(/./g, '•') ?? '', 'icon': 'bx bx-dollar', 'spanClass': 'text-secondary'},
-                    {'label': 'Effective Date', 'col': 'col-md-3', 'value': employee.value.salary_effective_date ? format(new Date(employee.value.salary_effective_date), 'MMMM d, yyyy') : 'N/A', 'icon': 'mdi mdi-calendar-blank', 'spanClass': 'text-secondary'},
-                    {'label': 'Paygroup', 'col': 'col-md-3', 'value': employee.value.paygrp, 'icon': 'bx bx-user', 'spanClass': 'text-secondary'},
-                    {'label': 'Remaining Period', 'col': 'col-md-3', 'value': employee.value.remaining_period, 'icon': 'bx bx-user', 'spanClass': 'text-secondary'},
-                    {'label': 'Service Charge', 'col': 'col-md-3', 'value': employee.value.sc_stat, 'icon': 'bx bx-dollar-circle', 'spanClass': 'text-secondary'},
-                    {'label': 'CBA', 'col': 'col-md-3', 'value': employee.value.cba, 'icon': 'bx bx-user', 'spanClass': 'text-secondary'},
-                    {'label': 'Days in a Month', 'col': 'col-md-3', 'value': employee.daysmonth, 'icon': 'bx bx-moon', 'spanClass': 'text-secondary'},
-                    {'label': 'Release Through', 'col': 'col-md-3', 'value': employee.payrelease, 'icon': 'bx bx-dollar-circle', 'spanClass': 'text-secondary'},
-                    {'label': 'Basic Pay', 'col': 'col-md-3', 'value': employee.basicpay, 'icon': 'bx bx-dollar-circle', 'spanClass': 'text-secondary'},
-                    {'label': 'Absences', 'col': 'col-md-3', 'value': employee.absences, 'icon': 'bx bx-user', 'spanClass': 'text-secondary'},
-                    {'label': 'Lates', 'col': 'col-md-3', 'value': employee.lates, 'icon': 'bx bx-user', 'spanClass': 'text-secondary'},
-                    {'label': 'Undertime', 'col': 'col-md-3', 'value': employee.undertime, 'icon': 'bx bx-user', 'spanClass': 'text-secondary'},
+                    {'label': 'Salary', 'col': 'col-md-3', 'value': employee.value?.salary?.toString().replace(/./g, '•') ?? '', 'icon': 'bx bx-dollar', 'spanClass': 'text-secondary'},
+                    {'label': 'Effective Date', 'col': 'col-md-3', 'value': employee.value?.salary_effective_date ? format(new Date(employee.value?.salary_effective_date), 'MMMM d, yyyy') : 'N/A', 'icon': 'mdi mdi-calendar-blank', 'spanClass': 'text-secondary'},
+                    {'label': 'Paygroup', 'col': 'col-md-3', 'value': employee.value?.paygrp, 'icon': 'bx bx-user', 'spanClass': 'text-secondary'},
+                    {'label': 'Remaining Period', 'col': 'col-md-3', 'value': employee.value?.remaining_period, 'icon': 'bx bx-user', 'spanClass': 'text-secondary'},
+                    {'label': 'Service Charge', 'col': 'col-md-3', 'value': employee.value?.sc_stat, 'icon': 'bx bx-dollar-circle', 'spanClass': 'text-secondary'},
+                    {'label': 'CBA', 'col': 'col-md-3', 'value': employee.value?.cba, 'icon': 'bx bx-user', 'spanClass': 'text-secondary'},
+                    {'label': 'Days in a Month', 'col': 'col-md-3', 'value': employee.value?.daysmonth, 'icon': 'bx bx-moon', 'spanClass': 'text-secondary'},
+                    {'label': 'Release Through', 'col': 'col-md-3', 'value': employee.value?.payrelease, 'icon': 'bx bx-dollar-circle', 'spanClass': 'text-secondary'},
+                    {'label': 'Basic Pay', 'col': 'col-md-3', 'value': employee.value?.basicpay, 'icon': 'bx bx-dollar-circle', 'spanClass': 'text-secondary'},
+                    {'label': 'Absences', 'col': 'col-md-3', 'value': employee.value?.absences, 'icon': 'bx bx-user', 'spanClass': 'text-secondary'},
+                    {'label': 'Lates', 'col': 'col-md-3', 'value': employee.value?.lates, 'icon': 'bx bx-user', 'spanClass': 'text-secondary'},
+                    {'label': 'Undertime', 'col': 'col-md-3', 'value': employee.value?.undertime, 'icon': 'bx bx-user', 'spanClass': 'text-secondary'},
                 ],
             },
         ]
@@ -234,9 +248,21 @@ const compensation_form = computed(() => {
     return details;
 });
 
-const showModal = (type) => {
+const showModal = (type, field = {}) => {
+    const response = {};
+    Object.entries(field).forEach(([key, value]) => {
+        response[key] = value;
+    });
+    
     if (type == 'salary') {
         showSalaryVisibility();
+    }
+    if (type == 'allowances') {
+        employeesDetailsStore.showAllowanceModal.value = true;
+    }
+    if (type == 'updateallowance') {
+        employeesDetailsStore.showUpdateAllowanceModal.value = true;
+        editAllowanceData.value = response;
     }
 };
 
@@ -262,12 +288,12 @@ const showSalaryVisibility = async () => {
 
             const data = {
                 password: password,
-                idacct: employee.value.id,
+                idacct: employee.value?.id,
             }
 
             await apiRequest.showSalary(data).then((res) => {
                 showSalaryModal.value = true;
-                salhis.value.salary_history = res.salary_history.data;
+                salhis.value.salary_history = res.salary_history;
                 salhis.value.salary = res.salary;
                 salhis.value.effective_date = res.effective_date;
             }).catch((e) => {
@@ -276,6 +302,66 @@ const showSalaryVisibility = async () => {
                 Swal.showValidationMessage(e.original.response.data.message);
             });
         }
+    });
+}
+
+const handleSubmitTableRow = (type, field, idacct) => {
+    employeesDetailsStore.handleSubmitTableRow(type, field, idacct).then((res) => {
+       if (!res) return;
+
+       props.isLoading[type] = true;
+       if (type === 'allowances') {
+           props.data.allowances = res;
+       }
+    }).catch((e) => {
+       toast.add({ 
+            severity: 'warn', 
+            summary: 'Warning', 
+            detail: e.original.response.data.message, 
+            life: 3000 
+        });
+    }).finally(() => {
+        props.isLoading[type] = false;
+    });
+}
+
+const handleUpdateTableRow = (type, field, idacct) => {
+    employeesDetailsStore.handleUpdateTableRow(type, field, idacct).then((res) => {
+       if (!res) return;
+
+       props.isLoading[type] = true;
+       if (type === 'allowances') {
+           props.data.allowances = res;
+       }
+    }).catch((e) => {
+       toast.add({ 
+            severity: 'warn', 
+            summary: 'Warning', 
+            detail: e.original.response.data.message, 
+            life: 3000 
+        });
+    }).finally(() => {
+        props.isLoading[type] = false;
+    });
+}
+
+const deleteRowType = (type, id) => {
+    employeesDetailsStore.handleDeleteTableRow(type, id, employee.value?.id).then((res) => {
+        if (!res) return;
+        
+        props.isLoading[type] = true;
+        if (type === 'allowances') {
+            props.data.allowances = res;
+        }
+    }).catch((e) => {
+       toast.add({ 
+            severity: 'warn', 
+            summary: 'Warning', 
+            detail: e.original.response.data.message, 
+            life: 3000 
+        });
+    }).finally(() => {
+        props.isLoading[type] = false;
     });
 }
 

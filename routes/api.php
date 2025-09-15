@@ -122,10 +122,10 @@ Route::middleware(['auth:sanctum'])->group(function () {
             Route::post('/showprevEmployer', [EmployeeController::class, 'showprevEmployer']);
 
             Route::post('/addTableRow', [EmployeeController::class, 'addTableRow']);
-            Route::post('/deleteRow', [EmployeeController::class, 'deleteRow']);
+            Route::delete('/deleteRow/{id}', [EmployeeController::class, 'deleteRow']);
             Route::post('/showBenefits', [EmployeeController::class, 'showBenefits']);
             Route::post('/showLeaves', [EmployeeController::class, 'showLeaves']);
-            Route::post('/updateTableRowData', [EmployeeController::class, 'updateTableRowData']);
+            Route::put('/updateTableRowData/{id}', [EmployeeController::class, 'updateTableRowData']);
             
             Route::post('/uploadAttachment', [EmployeeController::class, 'uploadAttachment']);
             Route::delete('/deleteAttachment/{id}', [EmployeeController::class, 'deleteAttachment']);

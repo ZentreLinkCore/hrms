@@ -4,15 +4,15 @@
             <general :data="data" />
         </div>
         <div class="form-group" v-if="currentTab === 'remuneration'">
-            <remuneration :data="data" :isLoading="isLoading.value" />
+            <remuneration :data="data" :isLoading="isLoading" :options="options" />
         </div>
         <div class="form-group" v-if="currentTab === 'documents'">
-            <documents :data="data" :isLoading="isLoading.value" />
+            <documents :data="data" :isLoading="isLoading" />
         </div>
     </div>
 </template>
 
-<script setup>
+<script setup>  
 import { ref, computed, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
@@ -29,6 +29,10 @@ const props = defineProps({
         required: true
     },
     isLoading: {
+        type: Object,
+        required: true
+    },
+    options: {
         type: Object,
         required: true
     }

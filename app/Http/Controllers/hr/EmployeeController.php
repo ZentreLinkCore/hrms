@@ -669,7 +669,7 @@ class EmployeeController extends Controller
         ], 422);
 
         if(!empty($request['data']) && is_array($request['data']) && isset($request['idacct']) && isset($request['type'])){
-            if($request['type'] == 'allowance'){                
+            if($request['type'] == 'allowances'){
                 $existingAllowance = Allowance::where('idacct', $request['idacct'])
                     ->where('idtype', $request['data']['idtype'] ?? 0)
                     ->where('idmethod', $request['data']['idmethod'] ?? 0)
@@ -790,23 +790,23 @@ class EmployeeController extends Controller
         return $response;
     }
 
-    public function deleteRow(Request $request){
+    public function deleteRow($id, Request $request){
         $response = response()->json([
             'status' => 422,
             'message' => 'Item not found',
         ], 422);
 
-        if(!empty($request['type']) && isset($request['id'])){
-            if($request['type'] == 'allowance'){
-                Allowance::where('id', $request['id'])->delete();
+        if(!empty($request['type']) && isset($id)){
+            if($request['type'] == 'allowances'){
+                Allowance::where('id', $id)->delete();
             }
             
             if($request['type'] == 'leave'){
-                AccountLeave::where('id', $request['id'])->delete();
+                AccountLeave::where('id', $id)->delete();
             }
 
             if($request['type'] == 'attachment'){
-                $attachment = Attachment::find($request['id']);
+                $attachment = Attachment::find($id);
 
                 if ($attachment) {
                     Storage::disk('public')->delete('attachments/' . $attachment['filename']);
@@ -815,12 +815,12 @@ class EmployeeController extends Controller
             }
 
             if($request['type'] == 'education'){
-                SchoolBackground::where('id', $request['id'])->delete();
+                SchoolBackground::where('id', $id)->delete();
                 $request['type'] = 'Educational Background';
             } 
 
             if($request['type'] == 'experience'){
-                WorkExperience::where('id', $request['id'])->delete();
+                WorkExperience::where('id', $id)->delete();
                 $request['type'] = 'Employment History';
             }
 
@@ -855,7 +855,7 @@ class EmployeeController extends Controller
         ], 200);
     }
 
-    public function updateTableRowData(Request $request){
+    public function updateTableRowData($id, Request $request){
 
         $response = response()->json([
             'status' => 422,
@@ -864,7 +864,7 @@ class EmployeeController extends Controller
 
         if(!empty($request['data']) && is_array($request['data'])){
             if($request['type'] == 'allowance'){
-                Allowance::where('id', $request['data']['id'])->update([
+                Allowance::where('id', $id)->update([
                     'idtype'    => $request['data']['idtype'] ?? 0 ,
                     'idmethod'  => $request['data']['idmethod'] ?? 0 ,
                     'amount'    => $request['data']['amount'] ?? 0.00 ,
@@ -875,14 +875,14 @@ class EmployeeController extends Controller
             }
 
             if($request['type'] == 'leave'){
-                AccountLeave::where('id', $request['data']['id'])->update([
+                AccountLeave::where('id', $id)->update([
                     'idleave'    => $request['data']['idleave'] ?? 0,
                     'entitle'    => $request['data']['entitle'] ?? 0,
                 ]);
             }
 
             if($request['type'] == 'education'){
-                SchoolBackground::where('id', $request['data']['id'])->update([
+                SchoolBackground::where('id', $id)->update([
                     'from'      => $request['data']['from'],
                     'to'        => $request['data']['to'],
                     'lvl'       => $request['data']['lvl'],
@@ -893,7 +893,7 @@ class EmployeeController extends Controller
             }
 
             if($request['type'] == 'experience'){
-                WorkExperience::where('id', $request['data']['id'])->update([
+                WorkExperience::where('id', $id)->update([
                     'from'      => $request['data']['from'],
                     'to'        => $request['data']['to'],
                     'company'   => $request['data']['company'],

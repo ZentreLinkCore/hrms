@@ -156,7 +156,7 @@
 
 <template>
     <div class="dropdown" :class="{ 'is-disabled': disabled }" @click="handleClick" ref="dropdown">
-        <div :class="['select-input scrollbar', { 'border-radius': !isOpen }, { 'd-flex flex-between-center': !multiple }] " :style="[{ 'padding-right': multiple ? '0.8rem !important' : '' }]">
+        <div :class="['select-input scrollbar', { 'border-radius': !isOpen }, { 'd-flex flex-between-center': !multiple }, validate ? 'is-invalid-value' : '']" :style="[{ 'padding-right': multiple ? '0.8rem !important' : '' }]">
             <span v-if="multiple" class="placeholder-select">
                 <span v-if="selectedLabels?.length > 0" class="selected-tags fs-9">
                     <span v-for="(label, index) in selectedLabels" :key="index" class="badge badge-subtle-info">
@@ -191,6 +191,7 @@
             </div>
         </teleport>
     </div>
+    <span v-if="validate" class="error-message text-danger">{{ validate }}</span>
 </template>
 
 <script setup>
@@ -230,9 +231,13 @@ const props = defineProps({
         type: Boolean,
         default: false,
     },
+    validate: {
+        type: [String, Boolean],
+        default: '',
+    },
 });
 
-const emit = defineEmits(['update:modelValue', 'change']);
+const emit = defineEmits(['update:modelValue', 'change', 'clear-error']);
 
 const isOpen = ref(false);
 const searchQuery = ref(null);
@@ -319,6 +324,7 @@ const selectOption = (option) => {
         isOpen.value = false;
     }
     
+    emit('clear-error');
     emit('change', props.modelValue);
 };
 

@@ -1,9 +1,12 @@
 <style>
+.salary-modal {
+    max-width: 400px;
+}
 </style>
 
 <template>
-  <modal v-model:show="showSalaryModal" :dialogClass="'modal-dialog-centered'">
-    <template #header>
+  <modal v-model:show="showSalaryModal" :dialogClass="'modal-dialog-centered'" :contentClass="'salary-modal'">
+    <div class="modal-header">
         <div class="z-1 py-1">
             <div class="d-flex justify-content-between align-items-center mb-1">
             <h5 class="text-white mb-0 me-2">
@@ -13,8 +16,8 @@
             <p class="mb-0 fs-10 text-white opacity-75">View the current salary and salary history details.</p>
         </div>
         <button type="button" class="btn-close" @click="showSalaryModal = false"></button>
-    </template>
-    <template #body>
+    </div>
+    <div class="modal-body pb-0">
         <div class="row" v-if="!showHistory">
             <div class="col-md-12 mb-2">
                 <div class="d-flex justify-content-between align-items-center">
@@ -38,11 +41,11 @@
                     </label>
                 </div>
             </div>
-            <div class="col-md-12">
+            <!-- <div class="col-md-12">
                 <div class="d-grid gap-2">
                     <button type="button" class="btn btn-success" @click="showHistory = true">Show Salary History</button>
                 </div>
-            </div>
+            </div> -->
         </div>
         <div v-else>
             <form @submit.prevent="filterDataTable(filter.search, 'search', 'salhis')" @mousedown.stop>
@@ -62,8 +65,8 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <template v-if="data.salary_history && data.salary_history?.length > 0">
-                        <tr v-for="(form, index) in data.salary_history" :key="index">
+                    <template v-if="data.salary_history.data && data.salary_history.data.length > 0">
+                        <tr v-for="(form, index) in data.salary_history.data" :key="index">
                             <td class="text-center align-middle text-800">{{ form.amount }}</td>
                             <td class="text-center align-middle text-800">{{ form.effective_date }}</td>
                             <td class="text-center align-middle text-800"><span :class="`badge ${ form.status == 1 ? 'bg-success' : form.status == 2 ? 'bg-info' : 'bg-secondary' }`">{{ form.stat_str }}</span></td>
@@ -77,15 +80,15 @@
             <div class="row">
                 <div class="col-sm-12 mb-2">
                     <div class="text-center">
-                        Showing: <b>{{ data.from }}-{{ data.to }}</b> of <b>{{ data.total }}</b> result
+                        Showing: <b>{{ data.salary_history.from }}-{{ data.salary_history.to }}</b> of <b>{{ data.salary_history.total }}</b> result
                     </div>
                 </div>
-                <div class="col-sm-12">
+                <div class="col-sm-12 mb-3">
                     <div class="d-flex justify-content-center">
                         <center-pagination
-                            :data="{ from: data.from, to: data.to, total: data.total }"
-                            :currentPage="data.current_page || 1" 
-                            :totalPages="data.last_page || 1" 
+                            :data="{ from: data.salary_history.from, to: data.salary_history.to, total: data.salary_history.total }"
+                            :currentPage="data.salary_history.current_page || 1"
+                            :totalPages="data.salary_history.last_page || 1"
                             :limit="3"
                             @page-changed="(page) => changePage(page, 'salhis')">
                         </center-pagination>
@@ -93,13 +96,14 @@
                 </div>
             </div>
         </div>
-    </template>
-    <template #footer>
+    </div>
+    <div class="modal-footer">
         <div class="d-flex justify-content-between w-100">
-            <button v-if="showHistory" class="btn btn-info" type="button" @click="showHistory = false">Back</button>
+            <button v-if="showHistory" class="btn btn-primary" type="button" @click="showHistory = false">Back</button>
+            <button v-if="!showHistory" type="button" class="btn btn-success" @click="showHistory = true">History</button>
             <button class="btn btn-secondary" type="button" @click="showSalaryModal = false" :class="{'ms-auto': !showHistory}">Close</button>
         </div>
-    </template>
+    </div>
   </modal>
 </template>
 
@@ -162,7 +166,7 @@ async function filterDataTable(filter, filterType, type) {
 const fetchTableData = async (params = {}) => {
     await apiRequest.getTableData(params).then((res) => {
         if(params.type === 'salhis'){            
-            props.data.salary_history = res.dataTable.salary_history.data;
+            props.data.salary_history = res.dataTable.salary_history;
             props.data.salary = res.dataTable.salary;
             props.data.effective_date = res.dataTable.effective_date;
         }

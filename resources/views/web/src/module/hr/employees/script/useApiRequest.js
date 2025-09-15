@@ -20,5 +20,20 @@ export function useApiRequest() {
       const response = await http.post("api/hr/employeeDetails/fetchTableData", params);
       return response.data;
     },
+
+    submitData: async (params = {}) => {
+      const response = await http.post("api/hr/employeeDetails/addTableRow", params);
+      return response.data;
+    },
+    
+    updateData: async (id, params = {}) => {
+      const response = await http.put(`api/hr/employeeDetails/updateTableRow/${id}`, params);
+      return response.data;
+    },
+
+    deleteData: async (id, params = {}) => {
+      const response = await http.delete(`api/hr/employeeDetails/deleteRow/${id}`, { data: params });
+      return response.data;
+    },
   }
 }

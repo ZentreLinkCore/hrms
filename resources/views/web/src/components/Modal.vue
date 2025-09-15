@@ -17,25 +17,23 @@
     v-show="visible" @click.self="close">
     <div class="modal-dialog" :class="dialogClass">
       <div class="modal-content" :class="contentClass">
-        <!-- Header slot -->
-        <div v-if="$slots.header" class="modal-header">
-          <slot name="header">
+         <slot>
+          <!-- Header slot -->
+          <div class="modal-header">
             <h5 class="modal-title">Modal Title</h5>
             <button type="button" class="btn-close" @click="close"></button>
-          </slot>
-        </div>
+          </div>
 
-        <!-- Body slot -->
-        <div v-if="$slots.body" class="modal-body">
-          <slot name="body">Default body content</slot>
-        </div>
+          <!-- Body slot -->
+          <div class="modal-body">
+            Default body content
+          </div>
 
-        <!-- Footer slot -->
-        <div v-if="$slots.footer" class="modal-footer">
-          <slot name="footer">
+          <!-- Footer slot -->
+          <div class="modal-footer">
             <button type="button" class="btn btn-secondary" @click="close">Close</button>
-          </slot>
-        </div>
+          </div>
+        </slot>
       </div>
     </div>
   </div>
