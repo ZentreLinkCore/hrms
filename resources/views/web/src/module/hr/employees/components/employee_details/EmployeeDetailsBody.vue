@@ -28,7 +28,7 @@
                                 </div>
                                 <input type="file" ref="fileInput" class="d-none" @change="handleFileChange" accept="image/*" />
                             </div>
-                            <div v-if="selectedFile" class="my-3 d-flex gap-2 justify-content-center">
+                            <div v-if="isEditingProfile" class="my-3 d-flex gap-2 justify-content-center">
                                 <button class="btn btn-sm btn-success" @click="changeProfile">Update</button>
                                 <button class="btn btn-sm btn-secondary" @click="cancelPhoto">Cancel</button>
                             </div>
@@ -126,7 +126,6 @@ const changeProfile = async () => {
         confirmButtonText: 'OK',
     }).then(() => {
         isEditingProfile.value = false;
-        selectedFile.value = null;
     });
   })
 };
