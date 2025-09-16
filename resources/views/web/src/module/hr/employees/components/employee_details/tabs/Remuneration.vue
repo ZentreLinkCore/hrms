@@ -128,7 +128,7 @@
                                 <div class="d-flex justify-content-between align-items-center mt-3 mb-2">
                                     <div class="me-2 text-muted fw-medium">Leaves Entitlement</div>
                                     <a type="button" class="badge bg-success text-decoration-none"
-                                        @click="showModal('leave')">Add Leaves</a>
+                                        @click="showModal('leaves')">Add Leaves</a>
                                 </div>
                                 <table-component :title="'Leaves Entitlement'" :type="'table-bordered'"
                                     :header="{ column: ['Leaves', 'Entitlement<br>(Day/s)', 'Used<br>(Day/s)', 'Balance<br>(Day/s)', 'Action'] }"
@@ -149,7 +149,7 @@
                                                             label: 'Delete',
                                                             icon: 'fas fa-trash-alt',
                                                             class: 'btn-danger',
-                                                            action: (row) => deleteRowType('leave', row.id)
+                                                            action: (row) => deleteRowType('leaves', row.id)
                                                         }
                                                     ]
                                                 }
@@ -159,11 +159,12 @@
                                         header: { thead: 'table-bg-200', th: 'border' },
                                         body: { td: 'border-start border-end border-bottom' },
                                     }" 
-                                    :formatType="{ amount: 'amount' }" :data="leaves"
+                                    :formatType="{ amount: 'amount' }" 
+                                    :data="data.leaves"
                                     :forms="{ 'sort': true, 'search': true }"
-                                    @page_changed="(page) => changePage(page, 'leaves_entitlement')"
-                                    @search="(filter, type) => filterDataTable(filter, type, 'leaves_entitlement')"
-                                    :isLoading="isLoading.leave">
+                                    @page_changed="(page) => changePage(page, 'leaves')"
+                                    @search="(filter, type) => filterDataTable(filter, type, 'leaves')"
+                                    :isLoading="isLoading.leaves">
                                 </table-component>
                             </div>
                         </div>
@@ -172,9 +173,16 @@
             </div>
         </div>
 
+        <!-- Salary Modal -->
         <ShowSalary v-model:show="showSalaryModal" :idacct="data.employee?.id" :data="salhis" />
-        <add-allowance v-model:show="employeesDetailsStore.showAllowanceModal.value" :idacct="data.employee?.id" :options="options" @submit="handleSubmitTableRow" />
-        <edit-allowance v-model:show="employeesDetailsStore.showUpdateAllowanceModal.value" :data="editAllowanceData" :idacct="data.employee?.id" :options="options" @update="handleUpdateTableRow" />
+        
+        <!-- Allowance Modal -->
+        <allowance v-model:show="employeesDetailsStore.showAllowanceModal.value" :data="allowanceData" :idacct="data.employee?.id" :options="options" @submit="handleSubmitTableRow" />
+        <allowance v-model:show="employeesDetailsStore.showUpdateAllowanceModal.value" :data="allowanceData" :idacct="data.employee?.id" :options="options" @submit="handleUpdateTableRow" :button-text="'Update'" />
+        
+        <!-- Leaves Modal -->
+        <leaves v-model:show="employeesDetailsStore.showLeaveModal.value" :data="leavesData" :idacct="data.employee?.id" :options="options" @submit="handleSubmitTableRow" />
+        <leaves v-model:show="employeesDetailsStore.showUpdateLeaveModal.value" :data="leavesData" :idacct="data.employee?.id" :options="options" @submit="handleUpdateTableRow" :button-text="'Update'" />
     </div>
 </template>
 
@@ -188,8 +196,8 @@ import { useToast } from "primevue/usetoast";
 // Components
 import TableComponent from '@/src/components/custom/TableComponent.vue';
 import ShowSalary from '../modals/ShowSalary.vue';
-import AddAllowance from '../modals/AddAllowance.vue';
-import EditAllowance from '../modals/EditAllowance.vue';
+import Allowance from '../modals/Allowance.vue';
+import Leaves from '../modals/Leaves.vue';
 
 const employeesDetailsStore = useEmployeesDetails();
 const apiRequest = useApiRequest();
@@ -219,7 +227,8 @@ const salhis = ref({
     effective_date: null,
     salary_history: []
 });
-const editAllowanceData = ref({});
+const allowanceData = ref({ amount: 0.00, period_arr: [] });
+const leavesData = ref({ entitle: 0 });
 
 const compensation_form = computed(() => {
     employee.value = props.data.employee;
@@ -259,11 +268,20 @@ const showModal = (type, field = {}) => {
     }
     if (type == 'allowances') {
         employeesDetailsStore.showAllowanceModal.value = true;
+        allowanceData.value = { amount: 0.00, period_arr: [] };
     }
     if (type == 'updateallowance') {
         employeesDetailsStore.showUpdateAllowanceModal.value = true;
-        editAllowanceData.value = response;
+        allowanceData.value = response;
     }
+    if (type == 'leaves'){
+        employeesDetailsStore.showLeaveModal.value = true;
+        leavesData.value = { entitle: 0 };
+    };
+    if (type == 'updateleaves'){
+        employeesDetailsStore.showUpdateLeaveModal.value = true;
+        leavesData.value = response;
+    };
 };
 
 const showSalaryVisibility = async () => {
@@ -297,8 +315,6 @@ const showSalaryVisibility = async () => {
                 salhis.value.salary = res.salary;
                 salhis.value.effective_date = res.effective_date;
             }).catch((e) => {
-                console.log(e);
-
                 Swal.showValidationMessage(e.original.response.data.message);
             });
         }
@@ -313,6 +329,9 @@ const handleSubmitTableRow = (type, field, idacct) => {
        if (type === 'allowances') {
            props.data.allowances = res;
        }
+       if (type === 'leaves') {
+           props.data.leaves = res;
+       }
     }).catch((e) => {
        toast.add({ 
             severity: 'warn', 
@@ -321,7 +340,9 @@ const handleSubmitTableRow = (type, field, idacct) => {
             life: 3000 
         });
     }).finally(() => {
-        props.isLoading[type] = false;
+        setTimeout(() => {
+            props.isLoading[type] = false;
+        }, 500);
     });
 }
 
@@ -333,6 +354,9 @@ const handleUpdateTableRow = (type, field, idacct) => {
        if (type === 'allowances') {
            props.data.allowances = res;
        }
+       if (type === 'leaves') {
+           props.data.leaves = res;
+       }
     }).catch((e) => {
        toast.add({ 
             severity: 'warn', 
@@ -341,7 +365,9 @@ const handleUpdateTableRow = (type, field, idacct) => {
             life: 3000 
         });
     }).finally(() => {
-        props.isLoading[type] = false;
+        setTimeout(() => {
+            props.isLoading[type] = false;
+        }, 500);
     });
 }
 
@@ -353,6 +379,9 @@ const deleteRowType = (type, id) => {
         if (type === 'allowances') {
             props.data.allowances = res;
         }
+        if (type === 'leaves') {
+            props.data.leaves = res;
+        }
     }).catch((e) => {
        toast.add({ 
             severity: 'warn', 
@@ -361,7 +390,46 @@ const deleteRowType = (type, id) => {
             life: 3000 
         });
     }).finally(() => {
-        props.isLoading[type] = false;
+        setTimeout(() => {
+            props.isLoading[type] = false;
+        }, 500);
+    });
+}
+
+const changePage = async (page, type) => {
+    const idacct = employee.value?.id;
+    await employeesDetailsStore.changePage(page, type, idacct).then((res) => {
+        if (!res) return;
+        props.isLoading[type] = true;
+        if (type === 'allowances') {
+            props.data.allowances = res;
+        }
+    }).finally(() => {
+        setTimeout(() => {
+            props.isLoading[type] = false;
+        }, 500);
+    });
+}
+
+const filterDataTable = async (filter, filterType, type) => {
+    const idacct = props.data.employee?.id;
+    const params = { idacct };
+    params[filterType] = filter;
+    params['type'] = type;
+
+   await employeesDetailsStore.fetchTableData(params).then((res) => {
+       if (!res) return;
+       props.isLoading[type] = true;
+       if (type === 'allowances') {
+           props.data.allowances = res;
+       }
+       if (type === 'leaves') {
+           props.data.leaves = res;
+       }
+   }).finally(() => {
+        setTimeout(() => {
+            props.isLoading[type] = false;
+        }, 500);
     });
 }
 

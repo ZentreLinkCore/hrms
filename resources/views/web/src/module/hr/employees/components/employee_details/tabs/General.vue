@@ -27,7 +27,7 @@
                                         <div class="me-2"><i :class="`${field.icon} me-2`"></i>{{ field.label }}:</div>
                                         <span :class="field.spanClass">
                                             <i v-if="field.label === 'Employee Status'" class="me-1"
-                                                :class="['mdi', 'mdi-circle', data.status == 1 ? 'text-success' : data.status == 2 ? 'text-secondary' : 'text-danger']"></i>
+                                                :class="['mdi', 'mdi-circle', data.employee?.status == 1 ? 'text-success' : data.employee?.status == 2 ? 'text-secondary' : 'text-danger']"></i>
                                             {{ field.value ?? 'N/A' }}
                                         </span>
                                     </div>
@@ -39,51 +39,51 @@
                             <div class="row">
                                 <div class="col-md-6 mb-3">
                                     <p class="text-muted fw-medium mb-0"><i class="bx bx-id-card me-2"></i>TIN:
-                                        <span class="text-secondary">{{ data.tin_no ?? 'N/A' }}</span>
+                                        <span class="text-secondary">{{ data.employee?.tin_no ?? 'N/A' }}</span>
                                     </p>
                                     <p class="text-muted fw-medium mb-0"><i
                                             class="mdi mdi-calendar-blank me-2"></i>Member Since: <span
-                                            class="text-secondary">{{ data.tin_date ?? 'N/A' }}</span></p>
+                                            class="text-secondary">{{ data.employee?.tin_date ?? 'N/A' }}</span></p>
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <p class="text-muted fw-medium mb-0"><i class="bx bx-id-card me-2"></i>SSS:
-                                        <span class="text-secondary">{{ data.sss_no ?? 'N/A' }}</span>
+                                        <span class="text-secondary">{{ data.employee?.sss_no ?? 'N/A' }}</span>
                                     </p>
                                     <p class="text-muted fw-medium mb-0"><i
                                             class="mdi mdi-calendar-blank me-2"></i>Member Since: <span
-                                            class="text-secondary">{{ data.sss_date ?? 'N/A' }}</span></p>
+                                            class="text-secondary">{{ data.employee?.sss_date ?? 'N/A' }}</span></p>
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <p class="text-muted fw-medium mb-0"><i class="bx bx-id-card me-2"></i>PAG-IBIG:
-                                        <span class="text-secondary">{{ data.hdmf_no ?? 'N/A' }}</span></p>
+                                        <span class="text-secondary">{{ data.employee?.hdmf_no ?? 'N/A' }}</span></p>
                                     <p class="text-muted fw-medium mb-0"><i
                                             class="mdi mdi-calendar-blank me-2"></i>Member Since: <span
-                                            class="text-secondary">{{ data.pag_ibig_date ?? 'N/A' }}</span></p>
+                                            class="text-secondary">{{ data.employee?.pag_ibig_date ?? 'N/A' }}</span></p>
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <p class="text-muted fw-medium mb-0"><i class="bx bx-id-card me-2"></i>Philhealth:
-                                        <span class="text-secondary">{{ data.philhealth_no ?? 'N/A' }}</span></p>
+                                        <span class="text-secondary">{{ data.employee?.philhealth_no ?? 'N/A' }}</span></p>
                                     <p class="text-muted fw-medium mb-0"><i
                                             class="mdi mdi-calendar-blank me-2"></i>Member Since: <span
-                                            class="text-secondary">{{ data.philhealth_date ?? 'N/A' }}</span>
+                                            class="text-secondary">{{ data.employee?.philhealth_date ?? 'N/A' }}</span>
                                     </p>
                                 </div>
                                 <div class="col-md-6 mb-max-3">
                                     <p class="text-muted fw-medium mb-0"><i class="bx bx-id-card me-2"></i>PRC
-                                        License: <span class="text-secondary">{{ data.prc_licence ?? 'N/A'
+                                        License: <span class="text-secondary">{{ data.employee?.prc_licence ?? 'N/A'
                                         }}</span></p>
                                     <p class="text-muted fw-medium mb-0"><i class="bx bx-id-card me-2"></i>Driver's
-                                        License: <span class="text-secondary">{{ data.driver_licence ?? 'N/A' }}</span>
+                                        License: <span class="text-secondary">{{ data.employee?.driver_licence ?? 'N/A' }}</span>
                                     </p>
                                     <p class="text-muted fw-medium mb-0"><i class="bx bx-id-card me-2"></i>Passport
-                                        Number.: <span class="text-secondary">{{ data.passport ?? 'N/A' }}</span></p>
+                                        Number.: <span class="text-secondary">{{ data.employee?.passport ?? 'N/A' }}</span></p>
                                 </div>
                                 <div class="col-md-6">
                                     <p class="text-muted fw-medium mb-0"><i class="bx bxs-bank me-2"></i>Bank:
-                                        <span class="text-secondary">{{ data.banktype ?? 'N/A' }}</span>
+                                        <span class="text-secondary">{{ data.employee?.banktype ?? 'N/A' }}</span>
                                     </p>
                                     <p class="text-muted fw-medium mb-0"><i class="bx bx-id-card me-2"></i>Bank
-                                        Account No.: <span class="text-secondary">{{ data.bank_acc_no ?? 'N/A'
+                                        Account No.: <span class="text-secondary">{{ data.employee?.bank_acc_no ?? 'N/A'
                                         }}</span></p>
                                 </div>
                             </div>
@@ -97,51 +97,51 @@
                             <div class="row">
                                 <div class="col-md-6 mb-3">
                                     <p class="text-muted fw-medium mb-0"><i class="bx bx-id-card me-2"></i>TIN:
-                                        <span class="text-secondary">{{ data.tin_no ?? 'N/A' }}</span>
+                                        <span class="text-secondary">{{ data.employee?.tin_no ?? 'N/A' }}</span>
                                     </p>
                                     <p class="text-muted fw-medium mb-0"><i
                                             class="mdi mdi-calendar-blank me-2"></i>Member Since: <span
-                                            class="text-secondary">{{ data.tin_date ?? 'N/A' }}</span></p>
+                                            class="text-secondary">{{ data.employee?.tin_date ?? 'N/A' }}</span></p>
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <p class="text-muted fw-medium mb-0"><i class="bx bx-id-card me-2"></i>SSS:
-                                        <span class="text-secondary">{{ data.sss_no ?? 'N/A' }}</span>
+                                        <span class="text-secondary">{{ data.employee?.sss_no ?? 'N/A' }}</span>
                                     </p>
                                     <p class="text-muted fw-medium mb-0"><i
                                             class="mdi mdi-calendar-blank me-2"></i>Member Since: <span
-                                            class="text-secondary">{{ data.sss_date ?? 'N/A' }}</span></p>
+                                            class="text-secondary">{{ data.employee?.sss_date ?? 'N/A' }}</span></p>
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <p class="text-muted fw-medium mb-0"><i class="bx bx-id-card me-2"></i>PAG-IBIG:
-                                        <span class="text-secondary">{{ data.hdmf_no ?? 'N/A' }}</span></p>
+                                        <span class="text-secondary">{{ data.employee?.hdmf_no ?? 'N/A' }}</span></p>
                                     <p class="text-muted fw-medium mb-0"><i
                                             class="mdi mdi-calendar-blank me-2"></i>Member Since: <span
-                                            class="text-secondary">{{ data.pag_ibig_date ?? 'N/A' }}</span></p>
+                                            class="text-secondary">{{ data.employee?.pag_ibig_date ?? 'N/A' }}</span></p>
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <p class="text-muted fw-medium mb-0"><i class="bx bx-id-card me-2"></i>Philhealth:
-                                        <span class="text-secondary">{{ data.philhealth_no ?? 'N/A' }}</span></p>
+                                        <span class="text-secondary">{{ data.employee?.philhealth_no ?? 'N/A' }}</span></p>
                                     <p class="text-muted fw-medium mb-0"><i
                                             class="mdi mdi-calendar-blank me-2"></i>Member Since: <span
-                                            class="text-secondary">{{ data.philhealth_date ?? 'N/A' }}</span>
+                                            class="text-secondary">{{ data.employee?.philhealth_date ?? 'N/A' }}</span>
                                     </p>
                                 </div>
                                 <div class="col-md-6 mb-max-3">
                                     <p class="text-muted fw-medium mb-0"><i class="bx bx-id-card me-2"></i>PRC
-                                        License: <span class="text-secondary">{{ data.prc_licence ?? 'N/A'
+                                        License: <span class="text-secondary">{{ data.employee?.prc_licence ?? 'N/A'
                                         }}</span></p>
                                     <p class="text-muted fw-medium mb-0"><i class="bx bx-id-card me-2"></i>Driver's
-                                        License: <span class="text-secondary">{{ data.driver_licence ?? 'N/A' }}</span>
+                                        License: <span class="text-secondary">{{ data.employee?.driver_licence ?? 'N/A' }}</span>
                                     </p>
                                     <p class="text-muted fw-medium mb-0"><i class="bx bx-id-card me-2"></i>Passport
-                                        Number.: <span class="text-secondary">{{ data.passport ?? 'N/A' }}</span></p>
+                                        Number.: <span class="text-secondary">{{ data.employee?.passport ?? 'N/A' }}</span></p>
                                 </div>
                                 <div class="col-md-6">
                                     <p class="text-muted fw-medium mb-0"><i class="bx bxs-bank me-2"></i>Bank:
-                                        <span class="text-secondary">{{ data.banktype ?? 'N/A' }}</span>
+                                        <span class="text-secondary">{{ data.employee?.banktype ?? 'N/A' }}</span>
                                     </p>
                                     <p class="text-muted fw-medium mb-0"><i class="bx bx-id-card me-2"></i>Bank
-                                        Account No.: <span class="text-secondary">{{ data.bank_acc_no ?? 'N/A'
+                                        Account No.: <span class="text-secondary">{{ data.employee?.bank_acc_no ?? 'N/A'
                                         }}</span></p>
                                 </div>
                             </div>
@@ -183,12 +183,12 @@
                                     </div>
                                 </div>
                                 <div class="col-md-3 mb-md-2"
-                                    v-if="data.status == 3 && row.header === 'Job Information'">
+                                    v-if="data.employee?.status == 3 && row.header === 'Job Information'">
                                     <div class="text-muted fw-medium mb-max-2">
                                         <div class="me-2"><i class="mdi mdi-calendar-blank me-2 me-2"></i>Separation
                                             Date:
                                         </div>
-                                        <span class="text-secondary">{{ data.separation_date ?? 'N/A' }}</span>
+                                        <span class="text-secondary">{{ data.employee?.separation_date ?? 'N/A' }}</span>
                                     </div>
                                 </div>
                             </div>
@@ -211,7 +211,7 @@ const props = defineProps({
 });
 
 const general_form = computed(() => {
-    const employee = props.data || {};
+    const employee = props.data.employee || {};
 
     // Compute full name
     const name = [employee.firstname, employee.middlename, employee.lastname].filter(Boolean).join(' ');

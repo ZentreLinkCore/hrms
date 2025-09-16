@@ -6,10 +6,12 @@
 <div class="search-body">
     <div class="search-result mb-2">        
         <div class="result-header mb-2">            
-            <div class="d-flex align-items-center justify-content-between result-actions">
-                <div class="d-flex align-items-center" v-if="forms.entries">
+            <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-2 result-actions">
+                <div class="d-flex align-items-center w-100 w-md-auto" v-if="forms.entries">
                     <span class="me-2">Show</span>
-                    <select class="form-select form-select-sm" v-model="filter.entries" @change="handleSearch(filter.entries, 'entries')">
+                    <select class="form-select form-select-sm w-100 w-md-auto" 
+                            v-model="filter.entries" 
+                            @change="handleSearch(filter.entries, 'entries')">
                         <option value="10">10</option>
                         <option value="20">20</option>
                         <option value="30">30</option>
@@ -19,18 +21,29 @@
                     </select>
                     <span class="ms-2">Entries</span>
                 </div>
-                <div class="result-sorting" v-if="forms.sort">
+
+                <div class="result-sorting w-100 w-md-auto" v-if="forms.sort">
                     <span class="me-2">Sort By:</span>
-                    <select class="w-auto form-select form-select-sm" v-model="filter.sort" @change="handleSearch(filter.sort, 'sort')">>
+                    <select class="form-select form-select-sm w-100 w-md-auto" 
+                            v-model="filter.sort" 
+                            @change="handleSearch(filter.sort, 'sort')">
                         <option value="">Relevance</option>
                         <option value="ASC">Names (A-Z)</option>
                         <option value="DESC">Names (Z-A)</option>
                     </select>
                 </div>
-                <form v-if="forms.search" @submit.prevent="handleSearch(filter.search, 'search')" class="d-flex align-items-center justify-content-between justify-content-lg-end">
-                    <div class="input-group input-search-width">
-                        <input class="form-control form-control-sm shadow-none search" v-model="filter.search" type="search" placeholder="Search..." aria-label="search" />
-                        <button type="submit" class="btn btn-sm btn-outline-secondary border-300 hover-border-secondary">
+
+                <form v-if="forms.search" 
+                    @submit.prevent="handleSearch(filter.search, 'search')" 
+                    class="d-flex justify-content-start justify-content-md-end w-100 w-md-auto">
+                    <div class="input-group input-search-width w-100 w-md-auto">
+                        <input class="form-control form-control-sm shadow-none search" 
+                            v-model="filter.search" 
+                            type="search" 
+                            placeholder="Search..." 
+                            aria-label="search" />
+                        <button type="submit" 
+                                class="btn btn-sm btn-outline-secondary border-300 hover-border-secondary">
                             <span class="fa fa-search fs-10"></span>
                         </button>
                     </div>

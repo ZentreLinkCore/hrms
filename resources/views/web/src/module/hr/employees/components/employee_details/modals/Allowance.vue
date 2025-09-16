@@ -20,7 +20,7 @@
                 <div class="form-group">
                     <span>Non-Taxable</span>
                     <CSelect
-                        v-model="allowance.idtype"
+                        v-model="data.idtype"
                         :options="options.allowances ?? []"
                         :placeholder="'Select Allowance'"
                         :validate="error.idtype"
@@ -32,7 +32,7 @@
                 <div class="form-group">
                     <span>Method</span>
                     <CSelect
-                        v-model="allowance.idmethod"
+                        v-model="data.idmethod"
                         :options="options.allowance_method || []"
                         :placeholder="'Select Method'"
                         :validate="error.idmethod"
@@ -44,7 +44,7 @@
                 <div class="form-group">
                     <span>Amount</span>
                     <InputNumber
-                        v-model="allowance.amount"
+                        v-model="data.amount"
                         :inputClass="[`form-control text-end inline-bottom ${error.amount ? 'is-invalid-value' :'' }`]"
                         :minFractionDigits="2" 
                         :maxFractionDigits="5" fluid
@@ -57,11 +57,11 @@
                 <p>Period</p>
                 <div class="d-flex gap-3 mt-3">
                     <div class="form-check">
-                        <input type="checkbox" v-model="allowance.period_arr" class="form-check-input" id="check1H" value="1" @change="clearError('period_arr')">
+                        <input type="checkbox" v-model="data.period_arr" class="form-check-input" id="check1H" value="1" @change="clearError('period_arr')">
                         <label class="form-check-label" for="check1HIR">1H</label>
                     </div>
                     <div class="form-check">
-                        <input type="checkbox" v-model="allowance.period_arr" class="form-check-input" id="check2H" value="2" @change="clearError('period_arr')">
+                        <input type="checkbox" v-model="data.period_arr" class="form-check-input" id="check2H" value="2" @change="clearError('period_arr')">
                         <label class="form-check-label" for="check2HIR">2H</label>
                     </div>
                 </div>
@@ -70,8 +70,8 @@
         </div>
     </div>
     <div class="modal-footer">
-        <button type="button" class="btn btn-primary btn-icon-text" @click.prevent="handleSubmitAllowance('allowances', allowance, idacct)">
-            Submit
+        <button type="button" class="btn btn-primary btn-icon-text" @click.prevent="handleAllowance('allowances', data, idacct)">
+            {{ buttonText }}
         </button>
     </div>
   </modal>
@@ -99,11 +99,17 @@ const props = defineProps({
     options: {
         type: Object,
         default: () => ({})
+    },
+    data: {
+        type: Object,
+        default: () => ({
+            amount: 0.00, period_arr: []
+        })
+    },
+    buttonText: {
+        type: String,
+        default: 'Submit'
     }
-});
-
-const allowance = ref({
-    amount: 0.00, period_arr: []
 });
 
 const error = ref({});
@@ -125,13 +131,14 @@ const validateForm = (type, formData) => {
     return newErrors;
 }
 
-const handleSubmitAllowance = (type, field, idacct) => {
+const handleAllowance = (type, field, idacct) => {    
     const validationErrors = validateForm(type, field);
+    const isUpdating = props.buttonText == 'Update';
     if (Object.keys(validationErrors).length > 0) {
         toast.add({ 
             severity: 'warn', 
             summary: 'Warning', 
-            detail: 'Please complete all required fields before submitting.', 
+            detail: 'Please complete all required fields before ' + (isUpdating ? 'updating.' : 'submitting.'), 
             life: 3000 
         });
         error.value = validationErrors;
@@ -145,4 +152,5 @@ function clearError(field) {
         delete error.value[field]
     }
 }
+
 </script>

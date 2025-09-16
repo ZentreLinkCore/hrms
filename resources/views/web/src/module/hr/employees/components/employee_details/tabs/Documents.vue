@@ -21,41 +21,11 @@
                     <div class="row mx-0 border-bottom p-3">
                         <div class="col-md-12 mb-3">
                             <h4 class="fs-9 fw-bold mb-2">Attachments</h4>
-                            <form @submit.prevent="handleSubmitTableRow('attachment', addForm.attachment)">
-                                <div class="row">
-                                    <div class="col-md-6 mb-2">
-                                        <div class="form-group">
-                                            <label class="form-label">Document Type</label>
-                                            <c-select v-model="addForm.doctype" searchable :options="[
-                                                'Marriage Contract',
-                                                'Barangay Clearance',
-                                                'Birth Certificate',
-                                                'Community Tax Certificate',
-                                                'Diploma',
-                                                'Drug Test Result',
-                                                'Employment Contract',
-                                                'Laboratory Result',
-                                                'NBI Clearance',
-                                                'BIR 2316'
-                                            ]" :placeholder="'Select Document Type'">
-                                            </c-select>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6 mb-2">
-                                        <div class="form-group">
-                                            <label class="form-label">Filename</label>
-                                            <input class="form-control" type="file" id="formFile" ref="fileInput"
-                                                accept="application/pdf" @change="handleFileUpload">
-                                        </div>
-                                    </div>
-                                    <div class="col-md-12 mb-3">
-                                        <button class="btn btn-success btn-sm" type="button">
-                                            <span class="fas fa-upload" data-fa-transform="shrink-3"></span>
-                                            <span class="ms-1">Upload</span>
-                                        </button>
-                                    </div>
-                                </div>
-                            </form>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div class="me-2 text-muted fw-medium">Attachment Files</div>
+                                <a type="button" class="badge bg-success text-decoration-none"
+                                    @click="showModal('attachment')">Add Document</a>
+                            </div>
                             <table-component :title="'Attachments'" :type="'table-bordered'"
                                 :header="{ column: ['#', 'Document Type', 'Filename', 'Created At', 'Action'] }" :body="{
                                     addClass: { created_at: 'text-center', button: 'text-center' },
@@ -75,13 +45,16 @@
                                                 ]
                                             }
                                         ]
-                                }" :addClass="{
-                                                header: { thead: 'table-bg-200', th: 'border' },
-                                                body: { td: 'border-start border-end border-bottom' },
-                                            }" :formatType="{ date: 'created_at' }" :data="attachments"
+                                }" 
+                                :addClass="{
+                                    header: { thead: 'table-bg-200', th: 'border' },
+                                    body: { td: 'border-start border-end border-bottom' },
+                                }" 
+                                :formatType="{ date: 'created_at' }" 
+                                :data="data.attachments"
                                 :forms="{ 'sort': true, 'search': true }"
-                                @page_changed="(page) => changePage(page, 'attachments')"
-                                @search="(filter, type) => filterDataTable(filter, type, 'attachments')"
+                                @page_changed="(page) => changePage(page, 'attachment')"
+                                @search="(filter, type) => filterDataTable(filter, type, 'attachment')"
                                 :isLoading="isLoading.attachment">
                             </table-component>
                         </div>
@@ -95,93 +68,116 @@
                             <table-component :title="'Educational Background'" :type="'table-bordered'" :header="{
                                 column: ['#', 'Educational<br>Attainment', 'School', 'School Year<br>(From - To)', 'Action']
                             }" :body="{
-                                        addClass: { index: 'text-center', custom: 'text-center', button: 'text-center' },
-                                        column:
-                                            ['index', 'lvl', 'school',
-                                                {
-                                                    type: 'custom',
-                                                    custom: function (row) {
-                                                        return row.from + '-' + row.to;
-                                                    }
-                                                },
-                                                {
-                                                    type: 'button',
-                                                    buttons: [
-                                                        {
-                                                            label: 'Edit',
-                                                            icon: 'far fa-edit',
-                                                            class: 'btn-primary',
-                                                            action: (row) => showModal('updateEducational', row)
-                                                        },
-                                                        {
-                                                            label: 'Delete',
-                                                            icon: 'fas fa-trash-alt',
-                                                            class: 'btn-danger',
-                                                            action: (row) => deleteRowType('education', row.id)
-                                                        }
-                                                    ]
+                                    addClass: { index: 'text-center', custom: 'text-center', button: 'text-center' },
+                                    column:
+                                        ['index', 'lvl', 'school',
+                                            {
+                                                type: 'custom',
+                                                custom: function (row) {
+                                                    return row.from + '-' + row.to;
                                                 }
-                                            ]
-                                    }" :addClass="{
-                                                            header: { thead: 'table-bg-200', th: 'border' },
-                                                            body: { td: 'border-start border-end border-bottom' }
-                                                        }" :data="background.education"
+                                            },
+                                            {
+                                                type: 'button',
+                                                buttons: [
+                                                    {
+                                                        label: 'Edit',
+                                                        icon: 'far fa-edit',
+                                                        class: 'btn-primary',
+                                                        action: (row) => showModal('updateEducational', row)
+                                                    },
+                                                    {
+                                                        label: 'Delete',
+                                                        icon: 'fas fa-trash-alt',
+                                                        class: 'btn-danger',
+                                                        action: (row) => deleteRowType('education', row.id)
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                }" 
+                                :addClass="{
+                                    header: { thead: 'table-bg-200', th: 'border' },
+                                    body: { td: 'border-start border-end border-bottom' }
+                                }" 
+                                :data="data.background?.education"
                                 :forms="{ 'sort': true, 'search': true }"
-                                @page_changed="(page) => changePage(page, 'educational_background')"
-                                @search="(filter, type) => filterDataTable(filter, type, 'educational_background')"
+                                @page_changed="(page) => changePage(page, 'education')"
+                                @search="(filter, type) => filterDataTable(filter, type, 'education')"
                                 :isLoading="isLoading.education">
                             </table-component>
                             <div class="d-flex justify-content-between align-items-center mt-3 mb-2">
                                 <div class="me-2 text-muted fw-medium">Employment History</div>
                                 <a type="button" class="badge bg-success text-decoration-none"
-                                    @click="showModal('experience')">Add Employment History</a>
+                                    @click="showModal('employment')">Add Employment History</a>
                             </div>
-                            <table-component :title="'Employment History'" :type="'table-bordered'" :header="{
-                                column: ['#', 'Company', 'Position', 'Year<br>(from-to)', 'Action']
-                            }" :body="{
-                                        addClass: { index: 'text-center', custom: 'text-center', button: 'text-center' },
-                                        column:
-                                            ['index', 'company', 'position', 'from_to',
-                                                {
-                                                    type: 'button',
-                                                    buttons: [
-                                                        {
-                                                            label: 'Edit',
-                                                            icon: 'far fa-edit',
-                                                            class: 'btn-primary',
-                                                            action: (row) => showModal('updateEmpHistory', row)
-                                                        },
-                                                        {
-                                                            label: 'Delete',
-                                                            icon: 'fas fa-trash-alt',
-                                                            class: 'btn-danger',
-                                                            action: (row) => deleteRowType('experience', row.id)
-                                                        }
-                                                    ]
-                                                }
-                                            ]
-                                    }" :addClass="{
-                                                            header: { thead: 'table-bg-200', th: 'border' },
-                                                            body: { td: 'border-start border-end border-bottom' }
-                                                        }" :data="background.experience"
+                            <table-component :title="'Employment History'" :type="'table-bordered'" 
+                                :header="{ column: ['#', 'Company', 'Position', 'Year<br>(from-to)', 'Action'] }" 
+                                :body="{
+                                    addClass: { index: 'text-center', custom: 'text-center', button: 'text-center' },
+                                    column:
+                                        ['index', 'company', 'position', 'from_to',
+                                            {
+                                                type: 'button',
+                                                buttons: [
+                                                    {
+                                                        label: 'Edit',
+                                                        icon: 'far fa-edit',
+                                                        class: 'btn-primary',
+                                                        action: (row) => showModal('updateEmpHistory', row)
+                                                    },
+                                                    {
+                                                        label: 'Delete',
+                                                        icon: 'fas fa-trash-alt',
+                                                        class: 'btn-danger',
+                                                        action: (row) => deleteRowType('employment', row.id)
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                }" 
+                                :addClass="{
+                                    header: { thead: 'table-bg-200', th: 'border' },
+                                    body: { td: 'border-start border-end border-bottom' }
+                                }" 
+                                :data="data.background?.experience"
                                 :forms="{ 'sort': true, 'search': true }"
-                                @page_changed="(page) => changePage(page, 'employment_history')"
-                                @search="(filter, type) => filterDataTable(filter, type, 'employment_history')"
-                                :isLoading="isLoading.experience">
+                                @page_changed="(page) => changePage(page, 'employment')"
+                                @search="(filter, type) => filterDataTable(filter, type, 'employment')"
+                                :isLoading="isLoading.employment">
                             </table-component>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
+        
+        <!-- Attachment Modal -->
+        <attachment v-model:show="employeesDetailsStore.showAttachmentModal.value" :data="attachmentData" :idacct="data.employee?.id" @submit="handleSubmitTableRow" :button-text="'Upload'" />
+
+        <!-- Educational Background Modal -->
+        <educational v-model:show="employeesDetailsStore.showEducationalModal.value" :data="educationalData" :idacct="data.employee?.id" @submit="handleSubmitTableRow" />
+        <educational v-model:show="employeesDetailsStore.showUpdateEducationalModal.value" :data="educationalData" :idacct="data.employee?.id" @submit="handleUpdateTableRow" :button-text="'Update'" />
+
+        <!-- Employment History Modal -->
+        <employment v-model:show="employeesDetailsStore.showEmploymentModal.value" :data="employmentData" :idacct="data.employee?.id" @submit="handleSubmitTableRow" />
+        <employment v-model:show="employeesDetailsStore.showUpdateEmploymentModal.value" :data="employmentData" :idacct="data.employee?.id" @submit="handleUpdateTableRow" :button-text="'Update'" />
     </div>
 </template>
 
 <script setup>
 import { ref, computed } from 'vue';
+import { useEmployeesDetails } from '@/src/module/hr/employees/script/useEmployeesDetails';
+import { useToast } from "primevue/usetoast";
 
 // Components
 import TableComponent from '@/src/components/custom/TableComponent.vue';
+import Attachment from '../modals/Attachment.vue';
+import Educational from '../modals/Educational.vue';
+import Employment from '../modals/Employment.vue';
+
+const employeesDetailsStore = useEmployeesDetails();
+const toast = useToast();
 
 const props = defineProps({
     data: {
@@ -194,8 +190,169 @@ const props = defineProps({
     }
 });
 
-const addForm = ref({});
-const attachments = ref([]);
-const background = ref([]);
+const attachmentData = ref({});
+const educationalData = ref({});
+const employmentData = ref({});
+
+const showModal = (type, field = {}) => {
+    const response = {};
+    Object.entries(field).forEach(([key, value]) => {
+        response[key] = value;
+    });
+
+    if (type == 'attachment') {
+        employeesDetailsStore.showAttachmentModal.value = true;
+        attachmentData.value = {};
+    }
+    
+    if (type == 'education') {
+        employeesDetailsStore.showEducationalModal.value = true;
+        educationalData.value = {};
+    }
+    
+    if (type == 'updateEducational') {
+        employeesDetailsStore.showUpdateEducationalModal.value = true;
+        educationalData.value = response;
+    }
+
+    if (type == 'employment') {
+        employeesDetailsStore.showEmploymentModal.value = true;
+        employmentData.value = {};
+    }
+    
+    if (type == 'updateEmpHistory') {
+        employeesDetailsStore.showUpdateEmploymentModal.value = true;
+        employmentData.value = response;
+    }
+};
+
+const handleSubmitTableRow = (type, field, idacct) => {
+    employeesDetailsStore.handleSubmitTableRow(type, field, idacct).then((res) => {
+       if (!res) return;
+
+       props.isLoading[type] = true;
+       if (type === 'attachment') {
+           props.data.attachments = res;
+       }
+       
+       if (type === 'education') {
+           props.data.background.education = res;
+       }
+
+       if (type === 'employment') {
+           props.data.background.experience = res;
+       }
+    }).catch((e) => {
+       toast.add({ 
+            severity: 'warn', 
+            summary: 'Warning', 
+            detail: e.original.response.data.message, 
+            life: 3000 
+        });
+    }).finally(() => {
+        setTimeout(() => {
+            props.isLoading[type] = false;
+        }, 500);
+    });
+}
+
+const handleUpdateTableRow = (type, field, idacct) => {
+    employeesDetailsStore.handleUpdateTableRow(type, field, idacct).then((res) => {
+        if (!res) return;
+
+        props.isLoading[type] = true;
+        if (type === 'education') {
+            props.data.background.education = res;
+        }
+        if (type === 'employment') {
+           props.data.background.experience = res;
+       }
+    }).catch((e) => {
+       toast.add({ 
+            severity: 'warn', 
+            summary: 'Warning', 
+            detail: e.original.response.data.message, 
+            life: 3000 
+        });
+    }).finally(() => {
+        setTimeout(() => {
+            props.isLoading[type] = false;
+        }, 500);
+    });
+}
+
+const deleteRowType = (type, id) => {
+    employeesDetailsStore.handleDeleteTableRow(type, id, props.data.employee?.id).then((res) => {
+        if (!res) return;
+        
+        props.isLoading[type] = true;
+        if (type === 'attachment') {
+            props.data.attachments = res;
+        }
+        if (type === 'education') {
+            props.data.background.education = res;
+        }
+        if (type === 'employment') {
+           props.data.background.experience = res;
+       }
+    }).catch((e) => {
+       toast.add({ 
+            severity: 'warn', 
+            summary: 'Warning', 
+            detail: e.original.response.data.message, 
+            life: 3000 
+        });
+    }).finally(() => {
+        setTimeout(() => {
+            props.isLoading[type] = false;
+        }, 500);
+    });
+}
+
+const changePage = async (page, type) => {
+    const idacct = props.data.employee?.id;
+    await employeesDetailsStore.changePage(page, type, idacct).then((res) => {
+        if (!res) return;
+        props.isLoading[type] = true;
+        if (type === 'attachment') {
+            props.data.attachments = res;
+        }
+        if (type === 'education') {
+            props.data.background.education = res;
+        }
+        if (type === 'employment') {
+            props.data.background.experience = res;
+        }
+    }).finally(() => {
+        setTimeout(() => {
+            props.isLoading[type] = false;
+        }, 500);
+    });
+}
+
+const filterDataTable = async (filter, filterType, type) => {
+    const idacct = props.data.employee?.id;
+    const params = { idacct };
+    params[filterType] = filter;
+    params['type'] = type;
+
+   await employeesDetailsStore.fetchTableData(params).then((res) => {
+        if (!res) return;
+        props.isLoading[type] = true;
+        if (type === 'attachment') {
+            props.data.attachments = res;
+        }
+        if (type === 'education') {
+            props.data.background.education = res;
+        }
+        if (type === 'employment') {
+            props.data.background.experience = res;
+        }
+   }).finally(() => {
+        setTimeout(() => {
+            props.isLoading[type] = false;
+        }, 500);
+    });
+}
 
 </script>

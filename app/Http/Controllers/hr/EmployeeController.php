@@ -57,8 +57,8 @@ class EmployeeController extends Controller
         }
 
         if(isset($employee->id)){
-            $education = new Request(['type' => 'educational_background', 'idacct' => $employee->id]);
-            $experience = new Request(['type' => 'employment_history', 'idacct' => $employee->id]);
+            $education = new Request(['type' => 'education', 'idacct' => $employee->id]);
+            $experience = new Request(['type' => 'employment', 'idacct' => $employee->id]);
             
             $background['education'] = $this->fetchTableData($education)->original['dataTable'];
             $background['experience'] = $this->fetchTableData($experience)->original['dataTable'];
@@ -282,16 +282,16 @@ class EmployeeController extends Controller
             case 'allowances':
                 $dataTable = Allowance::getAllowances($request->idacct, config('const.allowance_method'), $request);
                 break;
-            case 'leaves_entitlement':
+            case 'leaves':
                 $dataTable = AccountLeave::getLeaves($request->idacct, $request->type, $request);
                 break;
-            case 'attachments':
+            case 'attachment':
                 $dataTable = Attachment::getAttachments($request);
                 break;
-            case 'educational_background':
+            case 'education':
                 $dataTable = SchoolBackground::education($request);
                 break;
-            case 'employment_history':
+            case 'employment':
                 $dataTable = WorkExperience::experience($request);
                 break;
             case 'salhis':
@@ -695,7 +695,7 @@ class EmployeeController extends Controller
                 });
             }
             
-            if($request['type'] == 'leave'){
+            if($request['type'] == 'leaves'){
                 $existingLeaves = AccountLeave::where('idacct', $request['idacct'])
                     ->where('idleave', $request['data']['idleave'] ?? 0)
                     ->first();
@@ -730,7 +730,7 @@ class EmployeeController extends Controller
                 $request['type'] = 'Educational Background';
             }
 
-            if($request['type'] == 'experience'){
+            if($request['type'] == 'employment'){
                 DB::transaction(function () use ($request) {
                     WorkExperience::create([
                         'idacct'=>$request['idacct'],
@@ -801,7 +801,7 @@ class EmployeeController extends Controller
                 Allowance::where('id', $id)->delete();
             }
             
-            if($request['type'] == 'leave'){
+            if($request['type'] == 'leaves'){
                 AccountLeave::where('id', $id)->delete();
             }
 
@@ -819,7 +819,7 @@ class EmployeeController extends Controller
                 $request['type'] = 'Educational Background';
             } 
 
-            if($request['type'] == 'experience'){
+            if($request['type'] == 'employment'){
                 WorkExperience::where('id', $id)->delete();
                 $request['type'] = 'Employment History';
             }
@@ -863,7 +863,7 @@ class EmployeeController extends Controller
         ], 422);
 
         if(!empty($request['data']) && is_array($request['data'])){
-            if($request['type'] == 'allowance'){
+            if($request['type'] == 'allowances'){
                 Allowance::where('id', $id)->update([
                     'idtype'    => $request['data']['idtype'] ?? 0 ,
                     'idmethod'  => $request['data']['idmethod'] ?? 0 ,
@@ -874,7 +874,7 @@ class EmployeeController extends Controller
                 ]);
             }
 
-            if($request['type'] == 'leave'){
+            if($request['type'] == 'leaves'){
                 AccountLeave::where('id', $id)->update([
                     'idleave'    => $request['data']['idleave'] ?? 0,
                     'entitle'    => $request['data']['entitle'] ?? 0,
@@ -892,7 +892,7 @@ class EmployeeController extends Controller
                 $request['type'] = 'Educational Background';
             }
 
-            if($request['type'] == 'experience'){
+            if($request['type'] == 'employment'){
                 WorkExperience::where('id', $id)->update([
                     'from'      => $request['data']['from'],
                     'to'        => $request['data']['to'],
