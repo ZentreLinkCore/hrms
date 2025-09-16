@@ -11,6 +11,11 @@ export function useApiRequest() {
       return response.data;
     },
 
+    updateProfile: async (params = {}) => {
+      const response = await http.post("api/hr/employeeDetails/updateProfile", params);
+      return response.data;
+    },
+
     showSalary: async (params = {}) => {
       const response = await http.post("api/hr/employeeDetails/showSalary", params);
       return response.data;

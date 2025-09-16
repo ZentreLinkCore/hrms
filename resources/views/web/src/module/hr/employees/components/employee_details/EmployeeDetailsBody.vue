@@ -1,3 +1,19 @@
+<style>
+.camera-overlay {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  cursor: pointer;
+}
+
+.avatar:hover .camera-overlay {
+  opacity: 1;
+}
+</style>
+
 <template>
     <div class="col-xl-3 pe-xl-0">
         <div class="sticky-sidebar">
@@ -5,9 +21,16 @@
                 <div class="card-body">
                     <div class="side-bar">
                         <div class="user-info">
-                            <div class="avatar avatar-4xl text-center">
-                                <img class="img-thumbnail img-fluid rounded-circle mb-3 shadow-sm" :src="profileImage"
-                                    alt="Profile" />
+                            <div class="avatar avatar-4xl text-center position-relative" @click="triggerUpload">
+                                <img class="img-thumbnail img-fluid rounded-circle mb-3 shadow-sm" :src="profileImage" alt="Profile" />
+                                <div class="camera-overlay position-absolute top-50 start-50 translate-middle d-flex align-items-center justify-content-center">
+                                    <i class="fa fa-camera fs-4 text-white"></i>
+                                </div>
+                                <input type="file" ref="fileInput" class="d-none" @change="handleFileChange" accept="image/*" />
+                            </div>
+                            <div v-if="selectedFile" class="my-3 d-flex gap-2 justify-content-center">
+                                <button class="btn btn-sm btn-success" @click="changeProfile">Update</button>
+                                <button class="btn btn-sm btn-secondary" @click="cancelPhoto">Cancel</button>
                             </div>
                             <div>
                                 <p class="text-muted fw-medium m-0">{{ employeeDetails.empid }}</p>
@@ -26,7 +49,12 @@
 
 <script setup>
 import { ref, computed } from 'vue';
+import { useApiRequest } from '../../script/useApiRequest';
+
+// components
 import EmployeeDetailsSideMenu from './EmployeeDetailsSideMenu.vue';
+
+const apiRequest = useApiRequest();
 
 const props = defineProps({
     data: {
@@ -36,6 +64,8 @@ const props = defineProps({
 });
 
 const selectedFile = ref(null);
+const isEditingProfile = ref(false);
+const fileInput = ref(null);
 
 const employeeDetails = computed(() => {
     const displayData = {
@@ -63,5 +93,42 @@ const profileImage = computed(() =>
       ? `/assets/images/profile/${props.data.employee?.profile}`
       : '/assets/images/profile/default.webp'
 );
+
+const triggerUpload = () => {
+  fileInput.value.click();
+};
+
+const handleFileChange = (event) => {
+  const file = event.target.files[0];
+  if (file) {
+    selectedFile.value = file;
+    isEditingProfile.value = true;
+  }
+};
+
+const cancelPhoto = () => {
+  selectedFile.value = null;
+};
+
+const changeProfile = async () => {
+  if (!selectedFile.value) return;
+  const formData = new FormData();
+  
+  formData.append('empid', props.data.employee?.empid);
+  formData.append('profile_image', selectedFile.value);
+
+  await apiRequest.updateProfile(formData).then((res) => {
+    console.log(res);
+    Swal.fire({
+        icon: 'success',
+        title: 'Update Profile Successful',
+        text: 'Employee details have been updated!',
+        confirmButtonText: 'OK',
+    }).then(() => {
+        isEditingProfile.value = false;
+        selectedFile.value = null;
+    });
+  })
+};
 
 </script>
