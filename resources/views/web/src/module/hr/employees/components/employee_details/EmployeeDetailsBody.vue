@@ -39,17 +39,17 @@ const selectedFile = ref(null);
 
 const employeeDetails = computed(() => {
     const displayData = {
-        'empid': props.data.empid,
-        'fname': props.data.fname,
-        'lname': props.data.lname,
-        'mname': props.data.mname,
-        'position': props.data.position,
-        'address': props.data.address,
-        'email': props.data.email,
-        'contact_number': props.data.contact_number,
-        'gender': props.data.gender,
-        'unit': props.data.unit,
-        'status_str': props.data.status_str,
+        'empid': props.data.employee?.empid,
+        'fname': props.data.employee?.fname,
+        'lname': props.data.employee?.lname,
+        'mname': props.data.employee?.mname,
+        'position': props.data.employee?.position,
+        'address': props.data.employee?.address,
+        'email': props.data.employee?.email,
+        'contact_number': props.data.employee?.contact_number,
+        'gender': props.data.employee?.gender,
+        'unit': props.data.employee?.unit,
+        'status_str': props.data.employee?.status_str,
     };
 
     return displayData;
