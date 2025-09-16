@@ -6,7 +6,6 @@
                     <div class="side-bar">
                         <div class="user-info">
                             <div class="avatar avatar-4xl text-center">
-                                {{ console.log(data) }}
                                 <img class="img-thumbnail img-fluid rounded-circle mb-3 shadow-sm" :src="profileImage"
                                     alt="Profile" />
                             </div>
