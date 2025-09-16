@@ -328,11 +328,12 @@ class EmployeeController extends Controller
 
             $file = $request->file('profile_image');
 
-            $path = 'assets/images/profile/';
+            $path = 'profile/';
 
             $filename = $empid . '.' . $file->getClientOriginalExtension();
 
-            $file->move(public_path($path), $filename);
+            // $file->move(public_path($path), $filename);
+            $file->storeAs($path, $filename, 'public');
 
             $account = Account::where('empid', $empid)->first();
 
