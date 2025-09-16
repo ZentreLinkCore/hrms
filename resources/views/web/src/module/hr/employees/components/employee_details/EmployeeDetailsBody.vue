@@ -6,7 +6,8 @@
                     <div class="side-bar">
                         <div class="user-info">
                             <div class="avatar avatar-4xl text-center">
-                                <img class="img-thumbnail img-fluid rounded-circle mb-3 shadow-sm" src="/public/assets/images/profile/default.webp"
+                                {{ console.log(data) }}
+                                <img class="img-thumbnail img-fluid rounded-circle mb-3 shadow-sm" :src="profileImage"
                                     alt="Profile" />
                             </div>
                             <div>
@@ -35,6 +36,8 @@ const props = defineProps({
     }
 });
 
+const selectedFile = ref(null);
+
 const employeeDetails = computed(() => {
     const displayData = {
         'empid': props.data.empid,
@@ -53,5 +56,13 @@ const employeeDetails = computed(() => {
     return displayData;
 
 });
+
+const profileImage = computed(() => 
+  selectedFile.value 
+    ? URL.createObjectURL(selectedFile.value)
+    : props.data.employee?.profile 
+      ? `/assets/images/profile/${props.data.employee?.profile}`
+      : '/assets/images/profile/default.webp'
+);
 
 </script>
