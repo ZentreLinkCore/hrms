@@ -35,7 +35,7 @@
                                 <div class="camera-overlay position-absolute top-50 start-50 translate-middle d-flex align-items-center justify-content-center">
                                     <i class="fa fa-camera fs-4 text-white"></i>
                                 </div>
-                                <input type="file" ref="fileInput" class="visually-hidden" capture="environment" @change="handleFileChange" accept="image/*" />
+                                <input type="file" ref="fileInput" class="visually-hidden" @change="handleFileChange" accept="image/*" />
                             </div>
                             <div v-if="isEditingProfile" class="my-3 d-flex gap-2 justify-content-center">
                                 <button class="btn btn-sm btn-success" @click="changeProfile">Update</button>
@@ -116,7 +116,7 @@ const handleFileChange = (event) => {
 };
 
 const cancelPhoto = () => {
-  selectedFile.value = null;
+  isEditingProfile.value = false;
 };
 
 const changeProfile = async () => {
