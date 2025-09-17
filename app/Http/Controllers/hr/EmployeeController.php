@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\hr;
 
 use App\Models\Unit;
-use App\Models\Leave;
 use App\Models\Account;
 use App\Models\Allowance;
 use App\Models\PayPeriod;
@@ -15,17 +14,23 @@ use Illuminate\Http\Request;
 use App\Models\SalaryHistory;
 use App\Models\WorkExperience;
 use Illuminate\Support\Carbon;
+use App\Models\AccountDetailVW;
 use Illuminate\Validation\Rule;
 use App\Models\SchoolBackground;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Hash;
 use App\Domain\Handlers\HandleGlobal;
-use App\Models\AccountDetailVW;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
-use Spatie\Backup\Events\DumpingDatabase;
+use App\Domain\Services\SupabaseStorageService;
+use App\Domain\Handlers\Allowance\HandleAllowance;
+use App\Domain\Handlers\Attachment\HandleAttachment;
+use App\Domain\Handlers\AccountLeave\HandleAccountLeave;
+use App\Domain\Handlers\SalaryHistory\HandleSalaryHistory;
 use App\Domain\Handlers\AccountDetail\HandleAccountDetails;
+use App\Domain\Handlers\WorkExperience\HandleWorkExperience;
+use App\Domain\Handlers\SchoolBackground\HandleSchoolBackground;
 
 class EmployeeController extends Controller
 {
@@ -263,15 +268,15 @@ class EmployeeController extends Controller
             'leaves' => $leaves,
         );
 
-        $getallowances = Allowance::getAllowances($employee->id, $allowance_method);
-        $attachments = Attachment::getAttachments(array('idacct' => $employee->id, 'page' => 1));
+        $getallowances = HandleAllowance::getAllowances($employee->id, $allowance_method);
+        $attachments = HandleAttachment::getAttachments(array('idacct' => $employee->id, 'page' => 1));
 
         return response()->json([
             'employee' => $employee,
             'options' => $options ?? [], 
             'background' => $background,
             'allowances' => $getallowances,
-            'leaves' => AccountLeave::getLeaves($employee->id, 'leaves_entitlement'),
+            'leaves' => HandleAccountLeave::getLeaves($employee->id, 'leaves_entitlement'),
             'attachments' => $attachments,
         ]);
     }
@@ -280,19 +285,19 @@ class EmployeeController extends Controller
         $dataTable = [];
         switch ($request->type) {
             case 'allowances':
-                $dataTable = Allowance::getAllowances($request->idacct, config('const.allowance_method'), $request);
+                $dataTable = HandleAllowance::getAllowances($request->idacct, config('const.allowance_method'), $request);
                 break;
             case 'leaves':
-                $dataTable = AccountLeave::getLeaves($request->idacct, $request->type, $request);
+                $dataTable = HandleAccountLeave::getLeaves($request->idacct, $request->type, $request);
                 break;
             case 'attachment':
-                $dataTable = Attachment::getAttachments($request);
+                $dataTable = HandleAttachment::getAttachments($request);
                 break;
             case 'education':
-                $dataTable = SchoolBackground::education($request);
+                $dataTable = HandleSchoolBackground::education($request);
                 break;
             case 'employment':
-                $dataTable = WorkExperience::experience($request);
+                $dataTable = HandleWorkExperience::experience($request);
                 break;
             case 'salhis':
                 $dataTable = $this->showSalary($request)->original;
@@ -317,7 +322,8 @@ class EmployeeController extends Controller
         return response()->json($site);
     }
 
-    public function updateProfile(Request $request){
+    public function updateProfile(Request $request, SupabaseStorageService $supabase)
+    {
         $request->validate([
             'empid' => 'required|string',
             'profile_image' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
@@ -325,29 +331,37 @@ class EmployeeController extends Controller
 
         if ($request->hasFile('profile_image')) {
             $empid = $request->empid;
-
             $file = $request->file('profile_image');
 
-            $path = 'profile/';
-
             $filename = $empid . '.' . $file->getClientOriginalExtension();
+            $path = "profile/{$filename}";
 
-            // $file->move(public_path($path), $filename);
-            $file->storeAs($path, $filename, 'public');
+            // upload via the service
+            $publicUrl = $supabase->upload($file, $path);
 
             $account = Account::where('empid', $empid)->first();
 
             if ($account) {
-                $account->pic = $filename;
+                $account->pic = $publicUrl; // saves full URL
                 $account->save();
-                
-                return response()->json(['success' => true, 'filename' => $filename], 200);
+
+                return response()->json([
+                    'success' => true,
+                    'filename' => $filename,
+                    'url' => $publicUrl
+                ], 200);
             } else {
-                return response()->json(['success' => false, 'message' => 'Employee not found'], 404);
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Employee not found'
+                ], 404);
             }
         }
 
-        return response()->json(['success' => false, 'message' => 'No file uploaded'], 400);
+        return response()->json([
+            'success' => false,
+            'message' => 'No file uploaded'
+        ], 400);
     }
 
     public function updateEmployee(Request $request){
@@ -614,37 +628,9 @@ class EmployeeController extends Controller
     }
 
     public function showSalary(Request $request){
-        $account = AccountJob::select('salary', 'hdate')->where('idacct', $request->idacct)->first();
-
-        if (empty($account->salary)) {
-            return response()->json([
-                'status' => 422,
-                'message' => 'Salary is empty',
-            ], 422);
-        }
-
-        $hashedSalary = Hash::make('admin123');
-        if(isset($account->salary) && !Hash::check($request->password, $hashedSalary) && empty($request->type)){
-            $response = response()->json([
-                'message' => 'Unauthorized Access',
-            ], 422);
-        }else{
-            $getSalaryHistory = SalaryHistory::getSalaryHistory($request);
-            foreach ($getSalaryHistory['data'] as $value) {
-                if( $value['status'] == 1){
-                    $effectiveDate = $value['effective_date'];
-                };
-            }
-
-            $response = response()->json([
-                'salary_history' => $getSalaryHistory,
-                'salary' => number_format((float)$account->salary, 2, '.', ','),
-                'effective_date' => date("F j, Y", strtotime($effectiveDate ?? $account->hdate)),
-                'message' => 'Access granted.',
-            ], 200);
-        }
-
-        return $response;
+        $req = $request->all();
+        $response = HandleSalaryHistory::showSalary($req);
+        return response()->json($response, $response['status']);
     }
 
     public function showprevEmployer(Request $request){

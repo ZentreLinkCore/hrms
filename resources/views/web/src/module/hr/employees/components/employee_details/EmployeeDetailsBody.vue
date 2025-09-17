@@ -100,7 +100,7 @@ const profileImage = computed(() =>
   selectedFile.value 
     ? URL.createObjectURL(selectedFile.value)
     : props.data.employee?.profile 
-      ? `/storage/profile/${props.data.employee.profile}`
+      ? props.data.employee.profile
       : '/assets/images/profile/default.webp'
 );
 
