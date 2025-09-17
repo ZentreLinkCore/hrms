@@ -112,7 +112,6 @@ const handleFileChange = (event) => {
   if (file) {
     selectedFile.value = file;
     isEditingProfile.value = true;
-    event.target.value = "";
   }
 };
 
