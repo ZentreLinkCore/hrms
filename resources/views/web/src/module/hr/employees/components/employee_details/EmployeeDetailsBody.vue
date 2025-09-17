@@ -16,9 +16,10 @@
 
 .visually-hidden {
   position: absolute;
-  left: -9999px;
-  width: 1px;
-  height: 1px;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
   opacity: 0;
 }
 </style>
