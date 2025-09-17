@@ -15,7 +15,7 @@ class SupabaseStorageService extends Service
         // If AWS credentials exist, use s3. Otherwise, fallback to public.
         
         $appEnv = env('APP_ENV', 'local');
-        if ($appEnv === 'production' || $appEnv === 'staging') {
+        if ($appEnv !== 'production' || $appEnv !== 'staging') {
             $this->diskName = 's3';
         } else {
             $this->diskName = 'public'; // or 'local'
@@ -25,9 +25,9 @@ class SupabaseStorageService extends Service
 
         // Decide prefix based on APP_ENV
         if ($appEnv === 'staging') {
-            $this->envPrefix = 'file-storage/staging';
+            $this->envPrefix = 'staging';
         } elseif ($appEnv === 'production') {
-            $this->envPrefix = 'file-storage/production';
+            $this->envPrefix = 'production';
         } else {
             $this->envPrefix = ''; // local or dev, no prefix
         }
