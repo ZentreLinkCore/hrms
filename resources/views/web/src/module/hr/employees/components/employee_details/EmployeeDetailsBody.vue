@@ -25,7 +25,7 @@
 </style>
 
 <template>
-    <div class="col-xl-3 pe-xl-0">
+    <div class="col-xl-3 pe-xl-0 mb-3">
         <div class="sticky-sidebar">
             <div class="card sticky-top">
                 <div class="card-body">

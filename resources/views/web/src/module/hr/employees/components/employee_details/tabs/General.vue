@@ -1,13 +1,13 @@
 <template>
     <div class="card overflow-hidden mb-2">
-        <div class="card-header border-bottom">
+        <div class="card-header pb-0 m-0 pt-3">
             <div class="d-flex align-items-center justify-content-between">
                 <div class="d-flex align-items-center">
                     <h5 class="mb-0">General Information</h5>
                 </div>
                 <div>
                     <div class="d-flex align-items-center justify-content-between justify-content-lg-end">
-                        <button class="btn btn-falcon-default btn-sm me-2" type="button">
+                        <button class="btn btn-falcon-default btn-sm" type="button">
                             <span class="far fa-edit" data-fa-transform="shrink-3"></span>
                             <span class="d-none d-sm-inline-block d-xl-none d-xxl-inline-block ms-1">Edit</span>
                         </button>
@@ -15,6 +15,7 @@
                 </div>
             </div>
         </div>
+        <hr>
         <div class="card-body p-0">
             <div class="tab-content">
                 <div class="tab-pane active" id="employment-type" role="tabpanel" aria-labelledby="employment-type-tab">
@@ -152,7 +153,7 @@
         </div>
     </div>
     <div class="card overflow-hidden">
-        <div class="card-header border-bottom">
+        <div class="card-header pb-0 m-0 pt-3">
             <div class="d-flex align-items-center justify-content-between">
                 <div class="d-flex align-items-center">
                     <h5 class="mb-0">Assignment</h5>
@@ -167,6 +168,7 @@
                 </div>
             </div>
         </div>
+        <hr>
         <div class="card-body p-0">
             <div class="tab-content">
                 <div class="tab-pane active" id="employment-type" role="tabpanel" aria-labelledby="employment-type-tab">

@@ -1,6 +1,6 @@
 <template>
     <div class="card mb-3">
-        <div class="card-header border-bottom">
+        <div class="card-header pb-0 m-0 pt-3">
             <div class="d-flex align-items-center justify-content-between">
                 <div class="d-flex align-items-center">
                     <h5 class="mb-0">Remuneration</h5>
@@ -15,7 +15,7 @@
                 </div>
             </div>
         </div>
-
+        <hr>
         <div class="card-body p-0">
             <div class="tab-content">
                 <div class="tab-pane active" id="employment-type" role="tabpanel" aria-labelledby="employment-type-tab">
