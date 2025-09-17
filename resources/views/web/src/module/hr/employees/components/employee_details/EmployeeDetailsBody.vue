@@ -9,8 +9,17 @@
   cursor: pointer;
 }
 
-.avatar:hover .camera-overlay {
+.avatar:hover .camera-overlay,
+.avatar:active .camera-overlay { /* add active for mobile */
   opacity: 1;
+}
+
+.visually-hidden {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
 }
 </style>
 
@@ -26,7 +35,7 @@
                                 <div class="camera-overlay position-absolute top-50 start-50 translate-middle d-flex align-items-center justify-content-center">
                                     <i class="fa fa-camera fs-4 text-white"></i>
                                 </div>
-                                <input type="file" ref="fileInput" class="d-none" @change="handleFileChange" accept="image/*" />
+                                <input type="file" ref="fileInput" class="visually-hidden" capture="environment" @change="handleFileChange" accept="image/*" />
                             </div>
                             <div v-if="isEditingProfile" class="my-3 d-flex gap-2 justify-content-center">
                                 <button class="btn btn-sm btn-success" @click="changeProfile">Update</button>
@@ -118,7 +127,6 @@ const changeProfile = async () => {
   formData.append('profile_image', selectedFile.value);
 
   await apiRequest.updateProfile(formData).then((res) => {
-    console.log(res);
     Swal.fire({
         icon: 'success',
         title: 'Update Profile Successful',

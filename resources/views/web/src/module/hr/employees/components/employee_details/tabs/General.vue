@@ -214,7 +214,7 @@ const general_form = computed(() => {
     const employee = props.data.employee || {};
 
     // Compute full name
-    const name = [employee.firstname, employee.middlename, employee.lastname].filter(Boolean).join(' ');
+    const name = employee.fname+' '+(employee.mname ? employee.mname.charAt(0)+'.' : '')+' '+employee.lname;
     // Compute gender icon
     const genderIcon = employee.gender === 'Male' ? 'mdi mdi-gender-male' : employee.gender === 'Female' ? 'mdi mdi-gender-female' : 'mdi mdi-gender-non-binary';
     // Compute age
