@@ -39,7 +39,7 @@
                     <td class="text-center align-middle">
                         <div class="avatar avatar-xl">
                             <img class="rounded-circle"
-                                :src="emp.profile ? `/storage/profile/${emp.profile}` : '/assets/images/profile/default.webp'"
+                                :src="emp.profile ? emp.profile : '/assets/images/profile/default.webp'"
                                 alt="Profile" />
                         </div>
                     </td>

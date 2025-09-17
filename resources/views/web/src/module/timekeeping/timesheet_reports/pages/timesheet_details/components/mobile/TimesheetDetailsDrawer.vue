@@ -47,7 +47,7 @@
             <div class="btn-group d-block w-100 btn-group-navbar-style">
                 <div class="d-flex align-items-center position-relative p-3" v-for="(item, index) in props.timesheet.value.employees" :key="index" @click.prevent="selectEmployee(item)">
                     <div class="avatar avatar-2xl status-online">
-                        <img class="rounded-circle" :src="`${ item.profile && item.profile !== undefined ? '/assets/images/profile/'+item.profile : '/assets/images/profile/default.webp' }`" alt="">
+                        <img class="rounded-circle" :src="`${ item.profile && item.profile !== undefined ? item.profile : '/assets/images/profile/default.webp' }`" alt="">
                     </div>
                     <div class="flex-1 ms-3">
                         <h6 class="mb-0 fw-semi-bold">

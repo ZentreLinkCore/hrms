@@ -66,7 +66,7 @@
                     <div class="d-flex align-items-center gap-3">
                       <div class="avatar avatar-2xl status-online flex-shrink-0">
                         <img class="rounded-circle"
-                          :src="`${ timesheetStore.selectedEmployee.value.profile ? '/assets/images/profile/'+timesheetStore.selectedEmployee.value.profile : '/assets/images/profile/default.webp' }`"
+                          :src="`${ timesheetStore.selectedEmployee.value.profile ? timesheetStore.selectedEmployee.value.profile : '/assets/images/profile/default.webp' }`"
                           alt="">
                       </div>
                       <div class="d-flex flex-column justify-content-center">

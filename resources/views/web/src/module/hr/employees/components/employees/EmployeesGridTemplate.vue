@@ -5,7 +5,7 @@
                 <div class="text-center">
                     <div class="avatar avatar-4xl text-center">
                         <img class="img-thumbnail img-fluid rounded-circle mb-3 shadow-sm"
-                            :src="emp.profile ? `/storage/profile/${emp.profile}` : '/assets/images/profile/default.webp'"
+                            :src="emp.profile ? emp.profile : '/assets/images/profile/default.webp'"
                             alt="Profile" />
                     </div>
                 </div>

@@ -10,7 +10,7 @@
                     <a class="nav-link nav-link-tk d-flex align-items-center text-1000 py-2x2" href="#" type="button">
                         <!-- <i class="fas fa-sync-alt me-2"></i> -->
                         <div class="avatar avatar-xl status-online">
-                            <img class="rounded-circle" :src="`${ item.profile && item.profile !== undefined ? '/assets/images/profile/'+item.profile : '/assets/images/profile/default.webp' }`" alt="" />
+                            <img class="rounded-circle" :src="`${ item.profile && item.profile !== undefined ? item.profile : '/assets/images/profile/default.webp' }`" alt="" />
                         </div>
                         
                         <div class="flex-1 chat-contact-body ms-2 d-md-none d-lg-block">
