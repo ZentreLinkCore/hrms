@@ -54,6 +54,7 @@ return new class extends Migration
                 a.emergency_number                          AS emergency_number,
                 b.unitid                                    AS unit_id,
                 b.posid                                     AS pos_id,
+                p.name                                      AS position,
                 b.empstat                                   AS emptype_id,
                 b.laborid                                   AS laborid,
                 b.joblvlid                                  AS idlvl,
@@ -112,6 +113,7 @@ return new class extends Migration
                 b.prev_employer                             AS prev_employer
             FROM accounts a 
                 LEFT JOIN accountjob b ON a.id = b.idacct
+                LEFT JOIN positions p ON b.posid = p.id
                 LEFT JOIN accesstype c ON a.role_access = c.id
                 LEFT JOIN salary_history d ON a.id = d.idacct AND d.status = 1
                 LEFT JOIN shift e ON b.wshift = e.id

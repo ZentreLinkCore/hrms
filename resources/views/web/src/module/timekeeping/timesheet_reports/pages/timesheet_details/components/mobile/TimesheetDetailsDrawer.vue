@@ -38,9 +38,7 @@
                 </form>
                 <button class="btn btn-falcon-default btn-sm ms-2"
                     type="button"
-                    data-bs-toggle="modal"
-                    data-bs-target="#filter-modal"
-                    aria-controls="filter-modal">
+                    @click="emits('showFilterModal')">
                     <span class="fas fa-filter" data-fa-transform="shrink-3 down-2"></span>
                 </button>
             </div>
@@ -64,7 +62,7 @@
 <script setup>
 import { ref, computed } from 'vue';
 import { useRoute } from "vue-router";
-const emits = defineEmits([ 'selectEmployee' ]);
+const emits = defineEmits([ 'selectEmployee', 'showFilterModal' ]);
 
 const props = defineProps({
     timesheet: {

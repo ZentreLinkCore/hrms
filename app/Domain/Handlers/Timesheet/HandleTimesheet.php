@@ -25,7 +25,7 @@ class HandleTimesheet extends Handler
         }
 
         $employee = AccountDetailVW::select(
-            'id', 'empid', 'fullname', 'fname', 'lname', 'mname', 'profile', 'pos_id'
+            'id', 'empid', 'fullname', 'fname', 'lname', 'mname', 'profile', 'pos_id', 'position'
         )->where('empid', $empid)->first();
         $start = Carbon::parse($period['period_start']);
         $end   = Carbon::parse($period['period_end']);

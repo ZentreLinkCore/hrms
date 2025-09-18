@@ -1,7 +1,10 @@
 import { onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
+import { useApiRequest } from "./useApiRequest";
 
 export function useTimesheetDetails() {
+    
+    const apiRequest = useApiRequest();
 
     const timesheet = ref({});
     const selectedCutoffPeriod = ref([]);
@@ -9,9 +12,9 @@ export function useTimesheetDetails() {
     const route = useRoute();
     const selectedEmployee = ref({});
 
-    async function getTimesheetDetails(params = {}) {
-        await http.get("api/timekeeping/timesheet_details", { params }).then((res) => {
-            timesheet.value = res.data;
+    async function fetchTimesheetDetails(params = {}) {
+        await apiRequest.getTimesheetDetails(params).then((res) => {
+            timesheet.value = res;
             isLoading.value = false;
             selectedEmployee.value = timesheet.value.timesheets.employee;
             if (timesheet.value.period) {
@@ -33,13 +36,13 @@ export function useTimesheetDetails() {
             to: route.query.to || null
         }
 
-        getTimesheetDetails({ ...routeParams });
+        fetchTimesheetDetails({ ...routeParams });
     });
 
     return {
         timesheet,
         selectedCutoffPeriod,
-        getTimesheetDetails,
+        fetchTimesheetDetails,
         isLoading,
         selectedEmployee
     };

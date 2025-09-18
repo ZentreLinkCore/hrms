@@ -29,9 +29,7 @@
             }" @periodChanged="onPeriodChanged" />
             <button class="btn btn-falcon-default btn-sm ms-2 header-filter"
                 type="button"
-                data-bs-toggle="modal"
-                data-bs-target="#filter-modal"
-                aria-controls="filter-modal">
+                @click="showFilterModal = true">
                 <span class="fas fa-filter" data-fa-transform="shrink-3 down-2"></span>
             </button>
             
@@ -125,8 +123,8 @@
       </div>
     </div>
 
-    <timesheet-details-drawer :timesheet="timesheetStore.timesheet" @selectEmployee="handleSelectEmployee" />
-    <timesheet-details-filter-drawer :data="timesheetStore" />
+    <timesheet-details-drawer :timesheet="timesheetStore.timesheet" @selectEmployee="handleSelectEmployee" @showFilterModal="showFilterModal = true" />
+    <timesheet-details-filter-dialog v-model:show="showFilterModal" />
   </div>
 </template>
 
@@ -141,7 +139,7 @@ import TimesheetDetailsSimplebar from "./components/TimesheetDetailsSimplebar.vu
 import TimesheetDetailsTable from "./components/TimesheetDetailsTable.vue";
 import TimesheetDetailsDrawer from "./components/mobile/TimesheetDetailsDrawer.vue";
 import TimesheetDetailsMobileTab from "./components/mobile/TimesheetDetailsMobileTab.vue";
-import TimesheetDetailsFilterDrawer from "./components/mobile/TimesheetDetailsFilterDrawer.vue";
+import TimesheetDetailsFilterDialog from "./components/dialog/TimesheetDetailsFilterDialog.vue";
 import simplebar from "simplebar-vue";
 import { useRoute, useRouter } from "vue-router";
 
@@ -158,6 +156,7 @@ const periodChanged = ref({});
 const empid = ref(route.query.empid);
 const user = inject('user');
 const selectedEmployee = ref({});
+const showFilterModal = ref(false);
 
 // Methods
 const setActiveTab = (tab) => (activeTab.value = tab);
@@ -185,7 +184,7 @@ const handleSelectEmployee = async (employee) => {
     to: route.query.to,
   };
 
-  await timesheetStore.getTimesheetDetails({ ...routeParams, ...period });
+  await timesheetStore.fetchTimesheetDetails({ ...routeParams, ...period });
   router.push({
     path: "/timekeeping/timesheet-reports/timesheet-details",
     query: { ...routeParams },
@@ -196,7 +195,7 @@ const handleSelectEmployee = async (employee) => {
 
 const handleOnPeriodChange = async (routeParams, params) => {
   timesheetStore.isLoading.value = true;
-  await timesheetStore.getTimesheetDetails({ ...routeParams, ...params });
+  await timesheetStore.fetchTimesheetDetails({ ...routeParams, ...params });
   const updateRouteParams = {
     empid: empid.value,
     from: timesheetStore.timesheet.value.period.period_start,
