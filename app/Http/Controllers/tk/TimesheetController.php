@@ -17,18 +17,7 @@ class TimesheetController extends Controller
 {
     public function index(Request $request)
     {
-        $req = $request->all();
-        
-        $employees = AccountDetailVW::select(
-            'id', 'empid', 'fullname', 'fname', 'lname', 'mname', 'profile', 'pos_id', 'position'
-        )->where('status', 1)->get();
-        
-        if(!empty($employees)) {            
-            if(!isset($req['empid']) || !$req['empid']) {
-                $req['empid'] = [$employees[0]->empid];
-            }
-        }
-        
+        $req = $request->all();        
         $cutoff_period = HandlePayPeriodQuery::handlePeriod($req);
         $filter['positions'] = HandleGlobal::getFilterPosition();
                 
@@ -38,7 +27,6 @@ class TimesheetController extends Controller
        
         return response()->json([
             'period' => $cutoff_period,
-            'employees' => $employees ?? [],
             'timesheets' => $timesheets ?? [],
         ], 200);
     }

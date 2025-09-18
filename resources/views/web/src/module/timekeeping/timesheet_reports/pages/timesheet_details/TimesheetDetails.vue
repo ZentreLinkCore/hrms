@@ -46,9 +46,9 @@
         <!-- Sidebar -->
         <div class="inbox_people">
           <div class="headind_srch p-2">
-            <input v-model="searchQuery" type="text" class="form-control" placeholder="Search employee..." />
+            <input v-model="timesheetStore.searchQuery.value" type="text" class="form-control" placeholder="Search employee..." />
           </div>
-          <timesheet-details-simplebar :timesheet="timesheetStore.timesheet" @selectEmployee="handleSelectEmployee" />
+          <timesheet-details-simplebar :timesheet="timesheetStore.filteredEmployees.value" @selectEmployee="handleSelectEmployee" />
         </div>
 
         <!-- Timesheet Details -->
@@ -57,23 +57,23 @@
             <Loading :isVisible="timesheetStore.isLoading.value" />
 
             <!-- Tabs -->
-            <div v-if="timesheetStore.timesheet.value.timesheets?.timesheet_records?.length">
               <div class="sticky-header border-bottom">
                 <div class="card-header bg-body-tertiary py-2 px-3 mx-0">
                   <div class="d-flex flex-md-row align-items-center justify-content-between">
-                    <div class="d-flex align-items-center gap-3">
-                      <div class="avatar avatar-2xl status-online flex-shrink-0">
-                        <img class="rounded-circle"
-                          :src="`${ timesheetStore.selectedEmployee.value.profile ? timesheetStore.selectedEmployee.value.profile : '/assets/images/profile/default.webp' }`"
-                          alt="">
-                      </div>
-                      <div class="d-flex flex-column justify-content-center">
-                        <span class="fw-semi-bold chat-contact-content pe-3">{{
-                          timesheetStore.selectedEmployee.value.empid }}</span>
-                        <h6 class="mb-0 fw-semi-bold">
-                          <span class="text-900">{{ timesheetStore.selectedEmployee.value.fullname }} </span>
-                        </h6>
-                        <p class="text-500 fs-11 mb-0">{{ timesheetStore.selectedEmployee.value.position }}</p>
+                    <div>
+                      <div class="d-flex align-items-center gap-3" v-if="timesheetStore.timesheet.value.timesheets?.timesheet_records?.length">
+                        <div class="avatar avatar-2xl status-online flex-shrink-0">
+                          <img class="rounded-circle"
+                            :src="`${ timesheetStore.selectedEmployee.value.profile ? timesheetStore.selectedEmployee.value.profile : '/assets/images/profile/default.webp' }`"
+                            alt="">
+                        </div>
+                        <div class="d-flex flex-column justify-content-center">
+                          <span class="fw-semi-bold chat-contact-content pe-3">{{ timesheetStore.selectedEmployee.value.empid }}</span>
+                          <h6 class="mb-0 fw-semi-bold">
+                            <span class="text-900">{{ timesheetStore.selectedEmployee.value.fullname }} </span>
+                          </h6>
+                          <p class="text-500 fs-11 mb-0">{{ timesheetStore.selectedEmployee.value.position }}</p>
+                        </div>
                       </div>
                     </div>
 
@@ -114,16 +114,23 @@
               <timesheet-details-mobile-tab class="d-none mobile-tab" @tabChanged="setActiveTab" />
 
               <!-- Table -->
-              <simplebar style="max-height: 31.2rem;">
-                <timesheet-details-table :timesheet="timesheetStore.timesheet.value" :show-columns="activeTab" />
-              </simplebar>
-            </div>
+              <div v-if="timesheetStore.timesheet.value.timesheets?.timesheet_records?.length">
+                <simplebar style="max-height: 31.2rem;">
+                  <timesheet-details-table :timesheet="timesheetStore.timesheet.value" :show-columns="activeTab" />
+                </simplebar>
+              </div>
+              <div v-else>
+                <div class="d-flex flex-column align-items-center justify-content-center py-5 text-muted" style="height: 31.2rem">
+                  <img src="/public/assets/images/illustrations/empty.png" alt="No Data" style="width: 120px; opacity: 0.7;" class="mb-3" />
+                  <h5 class="mb-3 text-center">No Timesheet Data</h5>
+                  <p class="mx-3 text-center">There are no timesheet records available for the selected employee and period.</p>
+                </div>
+              </div>
           </div>
         </div>
       </div>
     </div>
-
-    <timesheet-details-drawer :timesheet="timesheetStore.timesheet" @selectEmployee="handleSelectEmployee" @showFilterModal="showFilterModal = true" />
+    <timesheet-details-drawer :timesheet="timesheetStore" @selectEmployee="handleSelectEmployee" @showFilterModal="showFilterModal = true" />
     <timesheet-details-filter-dialog v-model:show="showFilterModal" />
   </div>
 </template>
@@ -151,11 +158,9 @@ const route = useRoute();
 // State
 const toast = useToast();
 const activeTab = ref(1);
-const searchQuery = ref("");
 const periodChanged = ref({});
 const empid = ref(route.query.empid);
 const user = inject('user');
-const selectedEmployee = ref({});
 const showFilterModal = ref(false);
 
 // Methods
@@ -189,8 +194,6 @@ const handleSelectEmployee = async (employee) => {
     path: "/timekeeping/timesheet-reports/timesheet-details",
     query: { ...routeParams },
   });
-  
-  selectedEmployee.value = employee;
 };
 
 const handleOnPeriodChange = async (routeParams, params) => {

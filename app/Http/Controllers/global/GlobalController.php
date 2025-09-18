@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\global;
 
 use App\Models\Account;
+use App\Models\AccessType;
+use Illuminate\Http\Request;
+use App\Models\AccountDetailVW;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
-use App\Models\AccessType;
 use Illuminate\Support\Facades\Auth;
+use App\Domain\Handlers\HandleGlobal;
 
 class GlobalController extends Controller
 {
@@ -51,5 +54,13 @@ class GlobalController extends Controller
         }
 
         return response()->json($portal_access);
+    }
+    
+    public function employees() {
+        $employees = AccountDetailVW::select(
+            'id', 'empid', 'fullname', 'fname', 'lname', 'mname', 'profile', 'pos_id', 'position'
+        )->get();
+        
+        return response()->json($employees);
     }
 }

@@ -33,7 +33,7 @@
         <div class="offcanvas-body scrollbar-overlay p-0 h-100" id="themeController">
             <div class="search-box p-3">
                 <form class="position-relative w-100">
-                    <input class="form-control search-input fuzzy-search" type="search" placeholder="Search..." aria-label="Search">
+                    <input class="form-control search-input fuzzy-search" v-model="timesheet.searchQuery.value" type="search" placeholder="Search..." aria-label="Search">
                     <span class="fas fa-search search-box-icon"></span>
                 </form>
                 <button class="btn btn-falcon-default btn-sm ms-2"
@@ -43,7 +43,7 @@
                 </button>
             </div>
             <div class="btn-group d-block w-100 btn-group-navbar-style">
-                <div class="d-flex align-items-center position-relative p-3" v-for="(item, index) in props.timesheet.value.employees" :key="index" @click.prevent="selectEmployee(item)">
+                <div class="d-flex align-items-center position-relative p-3" v-for="(item, index) in timesheet.filteredEmployees.value" :key="index" @click.prevent="selectEmployee(item)">
                     <div class="avatar avatar-2xl status-online">
                         <img class="rounded-circle" :src="`${ item.profile && item.profile !== undefined ? item.profile : '/assets/images/profile/default.webp' }`" alt="">
                     </div>

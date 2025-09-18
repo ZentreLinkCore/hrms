@@ -1,6 +1,7 @@
-import { onMounted, ref } from "vue";
+import { onMounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { useApiRequest } from "./useApiRequest";
+import { useDebounce } from "@vueuse/core";
 
 export function useTimesheetDetails() {
     
@@ -10,7 +11,16 @@ export function useTimesheetDetails() {
     const selectedCutoffPeriod = ref([]);
     const isLoading = ref(false);
     const route = useRoute();
-    const selectedEmployee = ref({});
+    const employees = ref([]);
+    const selectedEmployee = ref(null);
+    const searchQuery = ref("");
+    const debouncedQuery = useDebounce(searchQuery, 500);
+
+    async function fetchEmployeesList() {
+        await apiRequest.getEmployeesList().then((res) => {
+            employees.value = res;
+        });
+    }
 
     async function fetchTimesheetDetails(params = {}) {
         await apiRequest.getTimesheetDetails(params).then((res) => {
@@ -37,13 +47,34 @@ export function useTimesheetDetails() {
         }
 
         fetchTimesheetDetails({ ...routeParams });
+        fetchEmployeesList();
     });
+    
+    const filteredEmployees = ref([]);
+    
+    watch([employees, debouncedQuery], ([emps, q]) => {
+        if (!q) {
+            filteredEmployees.value = emps;
+        } else {
+            const s = q.toLowerCase();
+            filteredEmployees.value = emps.filter(
+            (emp) =>
+                emp.fullname.toLowerCase().includes(s) ||
+                emp.empid.toLowerCase().includes(s) ||
+                emp.position.toLowerCase().includes(s)
+            );
+        }
+    }, { immediate: true });
 
     return {
         timesheet,
         selectedCutoffPeriod,
         fetchTimesheetDetails,
         isLoading,
-        selectedEmployee
+        employees,
+        fetchEmployeesList,
+        selectedEmployee,
+        searchQuery,
+        filteredEmployees
     };
 }

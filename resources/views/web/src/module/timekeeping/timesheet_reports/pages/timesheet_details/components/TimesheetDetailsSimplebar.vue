@@ -1,10 +1,9 @@
 <template>
     <simplebar class="app-sidebar-list" style="height: 550px; overflow: auto;">
         <div class="nav nav-tabs border-0 flex-column" role="tablist" aria-orientation="vertical">
-            <div 
-                class="hover-actions-trigger chat-contact nav-item" 
+            <div class="hover-actions-trigger chat-contact nav-item" 
                 :class="{ active: selectedEmpid === item.empid }"
-                v-for="(item, index) in props.timesheet.value.employees" :key="index" 
+                v-for="(item, index) in timesheet" :key="index" 
                 @click.prevent="selectEmployee(item)">
                 <div class="d-flex">
                     <a class="nav-link nav-link-tk d-flex align-items-center text-1000 py-2x2" href="#" type="button">
