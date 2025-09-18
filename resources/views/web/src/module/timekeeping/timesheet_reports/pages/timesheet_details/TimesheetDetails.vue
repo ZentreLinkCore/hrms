@@ -16,7 +16,7 @@
               Status <span class="badge rounded-pill badge-subtle-success">Active</span>
             </span>
             <span class="me-2">
-              Employees <span>(100)</span>
+              Employees <span>({{ timesheetStore.countEmployees.value }})</span>
             </span>
           </div>
 

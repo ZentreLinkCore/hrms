@@ -15,10 +15,12 @@ export function useTimesheetDetails() {
     const selectedEmployee = ref(null);
     const searchQuery = ref("");
     const debouncedQuery = useDebounce(searchQuery, 500);
+    const countEmployees = ref(0);
 
     async function fetchEmployeesList() {
         await apiRequest.getEmployeesList().then((res) => {
-            employees.value = res;
+            employees.value = res.employees;
+            countEmployees.value = res.count;
         });
     }
 
@@ -75,6 +77,7 @@ export function useTimesheetDetails() {
         fetchEmployeesList,
         selectedEmployee,
         searchQuery,
-        filteredEmployees
+        filteredEmployees,
+        countEmployees
     };
 }

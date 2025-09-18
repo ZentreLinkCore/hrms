@@ -61,6 +61,9 @@ class GlobalController extends Controller
             'id', 'empid', 'fullname', 'fname', 'lname', 'mname', 'profile', 'pos_id', 'position'
         )->get();
         
-        return response()->json($employees);
+        return response()->json([
+            'employees' => $employees,
+            'count' => count($employees)
+        ]);
     }
 }
