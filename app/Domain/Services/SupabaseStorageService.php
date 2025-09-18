@@ -14,7 +14,7 @@ class SupabaseStorageService extends Service
     {
         // If AWS credentials exist, use s3. Otherwise, fallback to public.
         
-        $appEnv = env('APP_ENV', 'local');
+        $appEnv = config('app.env');
         if ($appEnv === 'production' || $appEnv === 'staging') {
             $this->diskName = 's3';
         } else {
