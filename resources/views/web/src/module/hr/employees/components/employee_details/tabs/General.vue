@@ -7,7 +7,7 @@
                 </div>
                 <div>
                     <div class="d-flex align-items-center justify-content-between justify-content-lg-end">
-                        <button class="btn btn-falcon-default btn-sm" type="button">
+                        <button class="btn btn-falcon-default btn-sm" type="button" @click.prevent="showEditGeneralInformationModal = true">
                             <span class="far fa-edit" data-fa-transform="shrink-3"></span>
                             <span class="d-none d-sm-inline-block d-xl-none d-xxl-inline-block ms-1">Edit</span>
                         </button>
@@ -200,10 +200,16 @@
             </div>
         </div>
     </div>
+
+    <!-- Edit General Information Modal -->
+    <edit-general-information v-model:show="showEditGeneralInformationModal" />
 </template>
 
 <script setup>
-import { computed } from 'vue';
+import { ref, computed } from 'vue';
+
+// components
+import EditGeneralInformation from '../modals/EditGeneralInformation.vue';
 
 const props = defineProps({
     data: {
@@ -211,6 +217,8 @@ const props = defineProps({
         required: true
     }
 });
+
+const showEditGeneralInformationModal = ref(false);
 
 const general_form = computed(() => {
     const employee = props.data.employee || {};
