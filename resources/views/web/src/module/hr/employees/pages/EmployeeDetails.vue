@@ -52,6 +52,7 @@ const fetchEmployeeDetails = async (params = {}) => {
     };
     await apiRequest.getEmployeeDetails(params).then((res) => {
         data.value = res;
+        data.value.addr_flag = data.value.employee.addr_flag === 1 ? true : false;
         options.value = res.options;
         isSpinner.value = false;
         isLoading.value = {

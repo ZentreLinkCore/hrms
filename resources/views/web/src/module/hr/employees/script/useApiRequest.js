@@ -40,5 +40,10 @@ export function useApiRequest() {
       const response = await http.delete(`api/hr/employeeDetails/deleteRow/${id}`, { data: params });
       return response.data;
     },
+
+    updateEmployeeDetails: async (id, params = {}) => {
+      const response = await http.put(`api/hr/employeeDetails/updateEmployeesDetails/${id}`, params);
+      return response.data;
+    },
   }
 }

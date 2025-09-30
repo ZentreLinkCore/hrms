@@ -202,7 +202,7 @@
     </div>
 
     <!-- Edit General Information Modal -->
-    <edit-general-information v-model:show="showEditGeneralInformationModal" />
+    <edit-general-information v-model:show="showEditGeneralInformationModal" :options="data.options" :employee-details="data.employee" />
 </template>
 
 <script setup>
