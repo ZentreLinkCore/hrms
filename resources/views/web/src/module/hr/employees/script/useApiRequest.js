@@ -41,8 +41,8 @@ export function useApiRequest() {
       return response.data;
     },
 
-    updateEmployeeDetails: async (id, params = {}) => {
-      const response = await http.put(`api/hr/employeeDetails/updateEmployeesDetails/${id}`, params);
+    updateEmployeeDetails: async (params = {}) => {
+      const response = await http.post("api/hr/employeeDetails/updateEmployeesDetails", params);
       return response.data;
     },
   }

@@ -25,6 +25,7 @@
 <script setup>
 import { ref, computed } from 'vue';
 import { useToast } from "primevue/usetoast";
+import { useApiRequest } from '../../../script/useApiRequest';
 
 import Modal from '@/src/components/Modal.vue';
 import GeneralInformationForm from '../forms/GeneralInformationForm.vue';
@@ -51,6 +52,7 @@ const props = defineProps({
 });
 
 const toast = useToast();
+const apiRequest = useApiRequest();
 
 const updatedDetails = ref(props.employeeDetails);
 const error = ref({});
@@ -65,42 +67,7 @@ function onFormUpdate(details) {
   updatedDetails.value = details;
 }
 
-const validateForm = (type, formData) => {
-    const newErrors = {};
-    if(type == 'general'){
-        if (!formData.empid) newErrors.empid = true;
-        if (!formData.fname) newErrors.fname = true;
-        if (!formData.lname) newErrors.lname = true;
-        if (!formData.bdate) newErrors.bdate = true;
-        if (!formData.addr_street) newErrors.addr_street = true;
-        if (!formData.addr_area) newErrors.addr_area = true;
-        if (!formData.addr_city) newErrors.addr_city = true;
-        if (!formData.addr_prov) newErrors.addr_prov = true;
-        if (!formData.addr_code) newErrors.addr_code = true;
-        if (!formData.contact_number) newErrors.contact_number = true;
-        if (!updatedDetails.value.addr_flag) {
-            if (!formData.per_street) newErrors.per_street = true;
-            if (!formData.per_area) newErrors.per_area = true;
-            if (!formData.per_city) newErrors.per_city = true;
-            if (!formData.per_prov) newErrors.per_prov = true;
-            if (!formData.per_code) newErrors.per_code = true;
-        }
-
-        if (!formData.email) newErrors.email = 'Email is required';
-        else if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(formData.email)) newErrors.email = 'Email is invalid';
-
-        if (!formData.status) newErrors.status = 'Employee Status is required';
-        if (!formData.salutation) newErrors.salutation = 'Salutation is required';
-        if (!formData.access_type_id) newErrors.access_type_id = 'Account Type is required';
-        if (!formData.gender) newErrors.gender = 'Gender is required';
-        if (!formData.civil_status) newErrors.civil_status = 'Civil Status is required';
-        if (!formData.nationality) newErrors.nationality = 'Nationality is required';
-        if (!formData.religion) newErrors.religion = 'Religion is required';
-    }
-    return newErrors;
-}
-
-function handleUpdate() {
+async function handleUpdate() {
     const result = generalFormRef.value.validateForm();
     if (result !== true) {
         toast.add({ 
@@ -112,8 +79,26 @@ function handleUpdate() {
         error.value = result;
         return;
     }
+    
+    const res = await Swal.fire({
+        title: "Are you sure",
+        text: 'You really want to update the employee details?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes, update it!',
+        cancelButtonText: 'Cancel',
+    });
+    
+    if (res.isConfirmed) {
+        await apiRequest.updateEmployeeDetails(updatedDetails.value).then((res) => {
+            toast.add({ severity: 'success', summary: 'Success', detail: res.message, life: 3000 });
+            showEditGeneralInformationModal.value = false;
+        }).catch((err) => {
+            toast.add({ severity: 'error', summary: 'Error', detail: 'Failed to update employee details', life: 3000 });
+        });
+    }
 }
-
-defineExpose({ validateForm, error });
 
 </script>

@@ -257,7 +257,7 @@
             </div>
             <div class="col-md-12">
                 <div class="form-check my-2">
-                    <input class="form-check-input" type="checkbox" id="address" v-model="employeeDetails.addr_flag" />
+                    <input class="form-check-input" type="checkbox" id="address" v-model="employeeDetails.addr_flag" @click="togglePermanentAddress(employeeDetails.addr_flag)" />
                     <label class="form-check-label m-0"> Same With Permanent Address </label>
                 </div>
             </div>
@@ -437,7 +437,7 @@
 </template>
 
 <script setup>
-import { ref, computed, watch } from 'vue';
+import { ref, computed, watch, reactive } from 'vue';
 
 const emit = defineEmits(['updateDetails']);
 
@@ -531,18 +531,27 @@ function validateForm() {
   return Object.keys(newErrors).length === 0 ? true : newErrors;
 }
 
+function togglePermanentAddress(isChecked) {
+    if (isChecked) {
+        ['per_street', 'per_area', 'per_city', 'per_code', 'per_prov'].forEach(f => {
+            clearError(f);
+            props.employeeDetails[f] = '';
+        });
+    }
+}
+
 defineExpose({ validateForm, error });
 
 watch(() => props.employeeDetails, (newVal) => {
     props.employeeDetails.addr_flag = newVal.addr_flag ? true : false;
+
     if (!newVal.addr_flag) {
-        props.employeeDetails.per_street = '';
-        props.employeeDetails.per_area = '';
-        props.employeeDetails.per_city = '';
-        props.employeeDetails.per_code = '';
-        props.employeeDetails.per_prov = '';
+        ['per_street', 'per_area', 'per_city', 'per_code', 'per_prov'].forEach(f => {
+            clearError(f);
+            props.employeeDetails[f] = '';
+        });
     }
-    
+
     emit('updateDetails', { ...newVal });
 }, { deep: true });
 
