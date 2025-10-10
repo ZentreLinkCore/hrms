@@ -26,11 +26,12 @@
 import { ref, computed } from 'vue';
 import { useToast } from "primevue/usetoast";
 import { useApiRequest } from '../../../script/useApiRequest';
+import { useRoute, useRouter } from "vue-router";
 
 import Modal from '@/src/components/Modal.vue';
 import GeneralInformationForm from '../forms/GeneralInformationForm.vue';
 
-const emit = defineEmits(['update:show']);
+const emit = defineEmits(['update:show', 'details-updated']);
 
 const props = defineProps({
     options: {
@@ -53,6 +54,8 @@ const props = defineProps({
 
 const toast = useToast();
 const apiRequest = useApiRequest();
+const route = useRoute();
+const router = useRouter();
 
 const updatedDetails = ref(props.employeeDetails);
 const error = ref({});
@@ -95,6 +98,10 @@ async function handleUpdate() {
         await apiRequest.updateEmployeeDetails(updatedDetails.value).then((res) => {
             toast.add({ severity: 'success', summary: 'Success', detail: res.message, life: 3000 });
             showEditGeneralInformationModal.value = false;
+            if (route.query.empid && route.query.empid !== updatedDetails.value.empid) {
+                router.push({ name: 'hr_employee_details', query: { empid: updatedDetails.value.empid } });
+            }
+            emit('details-updated', updatedDetails.value);
         }).catch((err) => {
             toast.add({ severity: 'error', summary: 'Error', detail: 'Failed to update employee details', life: 3000 });
         });

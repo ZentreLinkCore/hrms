@@ -4,7 +4,7 @@
         <div class="row mb-3">
             <div class="col-md-6 mb-3">
                 <label class="form-label" for="basic-form-employment-type">Employee Status</label>
-                <select class="form-select inline-bottom" id="basic-form-employment-type" v-model="employeeDetails.status" @change="clearError('status')">
+                <select class="form-select inline-bottom" id="basic-form-employment-type" v-model="editEmployeeDetails.status" @change="clearError('status')">
                     <option selected value="">Select Employee Status</option>
                     <option value="1">Active</option>
                     <option value="2">Inactive</option>
@@ -14,7 +14,7 @@
             </div>
             <div class="col-md-6 mb-3">
                 <label class="form-label" for="account-type">Account Type</label>
-                <select class="form-select inline-bottom" id="account-type" v-model="employeeDetails.access_type_id" @change="clearError('access_type_id')">
+                <select class="form-select inline-bottom" id="account-type" v-model="editEmployeeDetails.access_type_id" @change="clearError('access_type_id')">
                     <option selected value="">Select Account Type</option>
                     <option value="2">Manager</option>
                     <option value="3">Employee</option>
@@ -63,12 +63,12 @@
         <div class="row mb-3">
             <div class="col-md-6 mb-3">
                 <label class="form-label" for="empid">Empid</label>
-                <input class="form-control inline-bottom" v-model="employeeDetails.empid" @input="clearError('empid')" id="empid" type="text" placeholder="Enter Empid" />
+                <input class="form-control inline-bottom" v-model="editEmployeeDetails.empid" @input="clearError('empid')" id="empid" type="text" placeholder="Enter Empid" />
                 <span v-if="error.empid" class="text-danger">{{ error.empid }}</span>
             </div>
             <div class="col-md-6 mb-3">
                 <label class="form-label" for="salutation">Salutation</label>
-                <select class="form-select inline-bottom" id="salutation" v-model="employeeDetails.salutation" @change="clearError('salutation')">
+                <select class="form-select inline-bottom" id="salutation" v-model="editEmployeeDetails.salutation" @change="clearError('salutation')">
                     <option selected value="">Select Salutation</option>
                     <option value="Mr.">Mr.</option>
                     <option value="Ms.">Ms.</option>
@@ -82,25 +82,25 @@
             </div>
             <div class="col-md-4 mb-3">
                 <label class="form-label" for="firstname">Firstname</label>
-                <input class="form-control inline-bottom" v-model="employeeDetails.fname" @input="clearError('fname')" id="firstname" type="text" placeholder="Enter Firstname" />
+                <input class="form-control inline-bottom" v-model="editEmployeeDetails.fname" @input="clearError('fname')" id="firstname" type="text" placeholder="Enter Firstname" />
                 <span v-if="error.fname" class="text-danger">{{ error.fname }}</span>
             </div>
             <div class="col-md-4 mb-3">
                 <label class="form-label" for="lastname">Lastname</label>
-                <input class="form-control inline-bottom" v-model="employeeDetails.lname" @input="clearError('lname')" id="lastname" type="text" placeholder="Enter Lastname" />
+                <input class="form-control inline-bottom" v-model="editEmployeeDetails.lname" @input="clearError('lname')" id="lastname" type="text" placeholder="Enter Lastname" />
                 <span v-if="error.lname" class="text-danger">{{ error.lname }}</span>
             </div>
             <div class="col-md-4 mb-3">
                 <label class="form-label" for="middlename">Middlename</label>
-                <input class="form-control inline-bottom" v-model="employeeDetails.mname" id="middlename" type="text" placeholder="Enter Middlename" />
+                <input class="form-control inline-bottom" v-model="editEmployeeDetails.mname" id="middlename" type="text" placeholder="Enter Middlename" />
             </div>
             <div class="col-md-6 mb-3">
                 <label class="form-label" for="nickname">Nickname</label>
-                <input class="form-control inline-bottom" v-model="employeeDetails.nickname" id="nickname" type="text" placeholder="Enter Nickname" />
+                <input class="form-control inline-bottom" v-model="editEmployeeDetails.nickname" id="nickname" type="text" placeholder="Enter Nickname" />
             </div>
             <div class="col-md-6 mb-3">
                 <label class="form-label" for="gender">Gender</label>
-                <select class="form-select inline-bottom" id="gender" v-model="employeeDetails.gender" @input="clearError('gender')">
+                <select class="form-select inline-bottom" id="gender" v-model="editEmployeeDetails.gender" @input="clearError('gender')">
                     <option selected value="">Select Gender</option>
                     <option value="Male">Male</option>
                     <option value="Female">Female</option>
@@ -109,12 +109,12 @@
             </div>
             <div class="col-md-12 mb-3">
                 <label class="form-label" for="birthplace">Birth Place</label>
-                <input class="form-control inline-bottom" v-model="employeeDetails.birth_place" id="birthplace" type="text" placeholder="Enter Birth Place" />
+                <input class="form-control inline-bottom" v-model="editEmployeeDetails.birth_place" id="birthplace" type="text" placeholder="Enter Birth Place" />
             </div>
             <div class="col-md-6 mb-3">
                 <label class="form-label" for="birthday">Birthday</label>
                 <v-date-picker style="width: 100% !important;"
-                    v-model:value="employeeDetails.bdate"
+                    v-model:value="editEmployeeDetails.bdate"
                     format="YYYY-MM-DD"
                     valueType="format"
                     placeholder="Select From"
@@ -129,7 +129,7 @@
             </div>
             <div class="col-md-6 mb-3">
                 <label class="form-label" for="civil-status">Civil Status</label>
-                <select class="form-select inline-bottom" id="civil-status" v-model="employeeDetails.civil_status" @change="clearError('civil_status')">
+                <select class="form-select inline-bottom" id="civil-status" v-model="editEmployeeDetails.civil_status" @change="clearError('civil_status')">
                     <option selected value="">Select Civil Status</option>
                     <option value="Single">Single</option>
                     <option value="Married">Married</option>
@@ -142,11 +142,11 @@
             </div>
             <div class="col-md-6 mb-3">
                 <label class="form-label" for="spouse">Spouse</label>
-                <input class="form-control inline-bottom" v-model="employeeDetails.spouse" id="spouse" type="text" placeholder="Enter Spouse" />
+                <input class="form-control inline-bottom" v-model="editEmployeeDetails.spouse" id="spouse" type="text" placeholder="Enter Spouse" />
             </div>
             <div class="col-md-6 mb-3">
                 <label class="form-label" for="dependents">Dependents</label>
-                <select class="form-select inline-bottom" id="dependents" v-model="employeeDetails.dependents">
+                <select class="form-select inline-bottom" id="dependents" v-model="editEmployeeDetails.dependents">
                     <option selected value="">Select Dependents</option>
                     <option value="0">None</option>
                     <option value="1">One</option>
@@ -163,7 +163,7 @@
             </div>
             <div class="col-md-6 mb-3">
                 <label class="form-label" for="nationality">Nationality</label>
-                <select class="form-select inline-bottom" id="nationality" v-model="employeeDetails.nationality" @change="clearError('nationality')">
+                <select class="form-select inline-bottom" id="nationality" v-model="editEmployeeDetails.nationality" @change="clearError('nationality')">
                     <option selected value="">Select Nationality</option>
                     <option v-for="(nationality, index) in options.nationality" :key="index" :value="nationality.id">{{ nationality.text }}</option>
                 </select>
@@ -171,7 +171,7 @@
             </div>
             <div class="col-md-6 mb-3">
                 <label class="form-label" for="religion">Religion</label>
-                <select class="form-select inline-bottom" id="religion" v-model="employeeDetails.religion" @change="clearError('religion')">
+                <select class="form-select inline-bottom" id="religion" v-model="editEmployeeDetails.religion" @change="clearError('religion')">
                     <option selected value="">Select Religion</option>
                     <option value="Aglipayan">Aglipayan</option>
                     <option value="Born Again Christian">Born Again Christian</option>
@@ -190,7 +190,7 @@
             </div>
             <div class="col-md-6 mb-3">
                 <label class="form-label" for="blood-type">Blood Type</label>
-                <select class="form-select inline-bottom" id="blood-type" v-model="employeeDetails.bloodtype">
+                <select class="form-select inline-bottom" id="blood-type" v-model="editEmployeeDetails.bloodtype">
                     <option selected value="">Select Blood Type</option>
                     <option value="A">A</option>
                     <option value="A+">A+</option>
@@ -209,7 +209,7 @@
             <div class="col-md-6 mb-3">
                 <label class="form-label" for="height">Height</label>
                 <div class="d-flex">
-                    <select class="form-select inline-bottom" id="height" v-model="employeeDetails.height_ft">
+                    <select class="form-select inline-bottom" id="height" v-model="editEmployeeDetails.height_ft">
                         <option selected="selected">--Ft--</option>
                         <option value="1ft">1ft</option>
                         <option value="2ft">2ft</option>
@@ -221,7 +221,7 @@
                         <option value="8ft">8ft</option>
                         <option value="9ft">9ft</option>
                     </select>
-                    <select class="form-select inline-bottom" id="weight" v-model="employeeDetails.height_inch">
+                    <select class="form-select inline-bottom" id="weight" v-model="editEmployeeDetails.height_inch">
                         <option selected="selected">--In--</option>
                         <option value="0inch">0inch</option>
                         <option value="1inch">1inch</option>
@@ -240,7 +240,7 @@
             </div>
             <div class="col-md-6 mb-3">
                 <label class="form-label" for="weight">Weight</label>
-                <input class="form-control inline-bottom" v-model="employeeDetails.weight" id="weight" type="text" placeholder="Enter Weight" />
+                <input class="form-control inline-bottom" v-model="editEmployeeDetails.weight" id="weight" type="text" placeholder="Enter Weight" />
             </div>
         </div>
         <h4 class="fs-9 fw-bold mb-2">Contact Information</h4>
@@ -250,43 +250,43 @@
                 <div class="row">
                     <div :class="[field.class, 'mb-2']" v-for="(field, index) in current_address" :key="index">
                         <label class="form-label" :for="field.model">{{ field.label }}</label>
-                        <input class="form-control inline-bottom" v-model="employeeDetails[field.model]" @input="clearError(field.model)" :id="field.model" type="text" :placeholder="field.placeholder" />
+                        <input class="form-control inline-bottom" v-model="editEmployeeDetails[field.model]" @input="clearError(field.model)" :id="field.model" type="text" :placeholder="field.placeholder" />
                         <span v-if="error[field.model]" class="text-danger">{{ error[field.model] }}</span>
                     </div>
                 </div>
             </div>
             <div class="col-md-12">
                 <div class="form-check my-2">
-                    <input class="form-check-input" type="checkbox" id="address" v-model="employeeDetails.addr_flag" @click="togglePermanentAddress(employeeDetails.addr_flag)" />
+                    <input class="form-check-input" type="checkbox" id="address" v-model="editEmployeeDetails.addr_flag" @click="togglePermanentAddress(editEmployeeDetails.addr_flag)" />
                     <label class="form-check-label m-0"> Same With Permanent Address </label>
                 </div>
             </div>
-            <div class="col-md-12" v-if="!employeeDetails.addr_flag">
+            <div class="col-md-12" v-if="!editEmployeeDetails.addr_flag">
                 <p class="fw-bold mb-2">Permanent Address</p>
                 <div class="row">
                     <div :class="[field.class, 'mb-2']" v-for="(field, index) in permanent_address" :key="index">
                         <label class="form-label" :for="field.model">{{ field.label }}</label>
-                        <input class="form-control inline-bottom" v-model="employeeDetails[field.model]" @input="clearError(field.model)" :id="field.model" type="text" :placeholder="field.placeholder" />
+                        <input class="form-control inline-bottom" v-model="editEmployeeDetails[field.model]" @input="clearError(field.model)" :id="field.model" type="text" :placeholder="field.placeholder" />
                         <span v-if="error[field.model]" class="text-danger">{{ error[field.model] }}</span>
                     </div>
                 </div>
             </div>
             <div class="col-md-6 mb-3">
                 <label class="form-label" for="email">Email</label>
-                <input class="form-control inline-bottom" v-model="employeeDetails.email" @input="clearError('email')" id="email" type="text" placeholder="Enter Email" />
+                <input class="form-control inline-bottom" v-model="editEmployeeDetails.email" @input="clearError('email')" id="email" type="text" placeholder="Enter Email" />
                 <span v-if="error.email" class="text-danger">{{ error.email }}</span>
             </div>
             <div class="col-md-6 mb-3">
                 <label class="form-label" for="contact">Contact #</label>
-                <input class="form-control inline-bottom" v-model="employeeDetails.contact_number" id="contact" type="text" placeholder="Enter Contact #" />
+                <input class="form-control inline-bottom" v-model="editEmployeeDetails.contact_number" id="contact" type="text" placeholder="Enter Contact #" />
             </div>
             <div class="col-md-6 mb-3">
                 <label class="form-label" for="contact-person">Contact Person</label>
-                <input class="form-control inline-bottom" v-model="employeeDetails.emergency_name" id="contact-person" type="text" placeholder="Enter Contact Person" />
+                <input class="form-control inline-bottom" v-model="editEmployeeDetails.emergency_name" id="contact-person" type="text" placeholder="Enter Contact Person" />
             </div>
             <div class="col-md-6 mb-3">
                 <label class="form-label" for="emergency-contact">Emergency Contact #</label>
-                <input class="form-control inline-bottom" v-model="employeeDetails.emergency_number" id="emergency-contact" type="text" placeholder="Enter Emergency Contact #" />
+                <input class="form-control inline-bottom" v-model="editEmployeeDetails.emergency_number" id="emergency-contact" type="text" placeholder="Enter Emergency Contact #" />
             </div>
             <div class="col-md-12">
                 <p class="fw-bold mb-2">ID Numbers</p>
@@ -296,7 +296,7 @@
                         <InputMask
                             id="tin"
                             mask="999-999-999"
-                            v-model= "employeeDetails.tin_no"
+                            v-model= "editEmployeeDetails.tin_no"
                             placeholder="123-456-789"
                             :class="'form-control inline-bottom'"
                              @complete="clearError('tin_no')" 
@@ -306,7 +306,7 @@
                     <div class="col-md-6 mb-3">
                         <label class="form-label" for="tin-member-since">Member Since</label>
                         <v-date-picker style="width: 100% !important;"
-                           v-model:value="employeeDetails.tin_date"
+                           v-model:value="editEmployeeDetails.tin_date"
                             format="YYYY-MM-DD"
                             valueType="format"
                             placeholder="Select From"
@@ -316,7 +316,7 @@
                     <div class="col-md-6 mb-3">
                         <label class="form-label" for="sss">SSS</label>
                         <InputMask
-                            v-model="employeeDetails.sss_no"
+                            v-model="editEmployeeDetails.sss_no"
                             id="sss"
                             mask="99-9999999-9" 
                             placeholder="12-3456789-1"
@@ -328,7 +328,7 @@
                     <div class="col-md-6 mb-3">
                         <label class="form-label" for="sss-member-since">Member Since</label>
                         <v-date-picker style="width: 100% !important;"
-                            v-model:value="employeeDetails.sss_date"
+                            v-model:value="editEmployeeDetails.sss_date"
                             format="YYYY-MM-DD"
                             valueType="format"
                             placeholder="Select From"
@@ -338,7 +338,7 @@
                     <div class="col-md-6 mb-3">
                         <label class="form-label" for="pag-ibig">Pag-Ibig</label>
                         <InputMask
-                            v-model="employeeDetails.hdmf_no"
+                            v-model="editEmployeeDetails.hdmf_no"
                             id="pag-ibig"
                             mask="9999-9999-9999" 
                             placeholder="1234-1234-1234"
@@ -350,7 +350,7 @@
                     <div class="col-md-6 mb-3">
                         <label class="form-label" for="pag-ibig-member-since">Member Since</label>
                         <v-date-picker style="width: 100% !important;"
-                            v-model:value="employeeDetails.pag_ibig_date"
+                            v-model:value="editEmployeeDetails.pag_ibig_date"
                             format="YYYY-MM-DD"
                             valueType="format"
                             placeholder="Select From"
@@ -360,7 +360,7 @@
                     <div class="col-md-6 mb-3">
                         <label class="form-label" for="philhealth">Philhealth</label>
                         <InputMask
-                            v-model="employeeDetails.philhealth_no" 
+                            v-model="editEmployeeDetails.philhealth_no" 
                             id="philhealth"
                             mask="9999-9999-9999" 
                             placeholder="1234-1234-1234" 
@@ -372,7 +372,7 @@
                     <div class="col-md-6 mb-3">
                         <label class="form-label" for="philhealth-member-since">Member Since</label>
                         <v-date-picker style="width: 100% !important;"
-                            v-model:value="employeeDetails.philhealth_date"
+                            v-model:value="editEmployeeDetails.philhealth_date"
                             format="YYYY-MM-DD"
                             valueType="format"
                             placeholder="Select From"
@@ -381,7 +381,7 @@
                     </div>
                     <div class="col-md-6 mb-3">
                         <label class="form-label" for="bank">Bank</label>
-                        <select class="form-select inline-bottom" id="weight" v-model="employeeDetails.bankid" @change="clearError('bankid')">
+                        <select class="form-select inline-bottom" id="weight" v-model="editEmployeeDetails.bankid" @change="clearError('bankid')">
                             <option selected value="">Select Bank Type</option>
                             <option value="1">Security Bank</option>
                             <option value="2">BDO</option>
@@ -391,7 +391,7 @@
                     <div class="col-md-6 mb-3">
                         <label class="form-label" for="bank-account-no">Bank Account No</label>
                         <InputMask
-                            v-model="employeeDetails.bank_acc_no"
+                            v-model="editEmployeeDetails.bank_acc_no"
                             id="bank-account-no"
                             mask="9999-9999-99" 
                             placeholder="1234-1234-12" 
@@ -403,7 +403,7 @@
                     <div class="col-md-4 mb-3">
                         <label class="form-label" for="prc-license">PRC License</label>
                         <InputMask
-                            v-model="employeeDetails.prc_licence"
+                            v-model="editEmployeeDetails.prc_licence"
                             id="prc-license"
                             mask="9999999" 
                             placeholder="1234567"
@@ -413,7 +413,7 @@
                     <div class="col-md-4 mb-3">
                         <label class="form-label" for="drivers-license">Driver's License</label>
                         <InputMask
-                            v-model="employeeDetails.driver_licence"
+                            v-model="editEmployeeDetails.driver_licence"
                             id="drivers-license"
                             mask="aaaa-9999999" 
                             placeholder="AABB-CCDDDDD"
@@ -423,7 +423,7 @@
                     <div class="col-md-4 mb-3">
                         <label class="form-label" for="passport-number">Passport Number</label>
                         <InputMask
-                            v-model="employeeDetails.passport"
+                            v-model="editEmployeeDetails.passport"
                             id="passport-number"
                             mask="a99999999" 
                             placeholder="L12345678"
@@ -452,6 +452,7 @@ const props = defineProps({
     }
 });
 
+const editEmployeeDetails = ref({ ...props.employeeDetails });
 const error = ref({});
 
 const current_address = [
@@ -552,6 +553,10 @@ watch(() => props.employeeDetails, (newVal) => {
         });
     }
 
+    editEmployeeDetails.value = { ...newVal };
+}, { immediate: true, deep: true });
+
+watch(() => editEmployeeDetails.value, (newVal) => {
     emit('updateDetails', { ...newVal });
 }, { deep: true });
 

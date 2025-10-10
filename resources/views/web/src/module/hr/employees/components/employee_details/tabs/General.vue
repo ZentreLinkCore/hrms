@@ -202,7 +202,7 @@
     </div>
 
     <!-- Edit General Information Modal -->
-    <edit-general-information v-model:show="showEditGeneralInformationModal" :options="data.options" :employee-details="data.employee" />
+    <edit-general-information v-model:show="showEditGeneralInformationModal" :options="data.options" :employee-details="data.employee" @details-updated="onDetailsUpdated" />
 </template>
 
 <script setup>
@@ -315,5 +315,9 @@ const general_form = computed(() => {
     };
     return details;
 });
+
+function onDetailsUpdated(newDetails) {
+  props.data.employee = { ...newDetails };
+}
 
 </script>
