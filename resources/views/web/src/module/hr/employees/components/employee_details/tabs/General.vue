@@ -3,11 +3,11 @@
         <div class="card-header pb-0 m-0 pt-3">
             <div class="d-flex align-items-center justify-content-between">
                 <div class="d-flex align-items-center">
-                    <h5 class="mb-0">General Information</h5>
+                    <h5 class="mb-0">Personal Information</h5>
                 </div>
                 <div>
                     <div class="d-flex align-items-center justify-content-between justify-content-lg-end">
-                        <button class="btn btn-falcon-default btn-sm" type="button" @click.prevent="showEditGeneralInformationModal = true">
+                        <button class="btn btn-falcon-default btn-sm" type="button" @click.prevent="showGeneralInformationModalFunc('personal')">
                             <span class="far fa-edit" data-fa-transform="shrink-3"></span>
                             <span class="d-none d-sm-inline-block d-xl-none d-xxl-inline-block ms-1">Edit</span>
                         </button>
@@ -160,7 +160,7 @@
                 </div>
                 <div>
                     <div class="d-flex align-items-center justify-content-between justify-content-lg-end">
-                        <button class="btn btn-falcon-default btn-sm me-2" type="button">
+                        <button class="btn btn-falcon-default btn-sm me-2" type="button" @click.prevent="showGeneralInformationModalFunc('assignment')">
                             <span class="far fa-edit" data-fa-transform="shrink-3"></span>
                             <span class="d-none d-sm-inline-block d-xl-none d-xxl-inline-block ms-1">Edit</span>
                         </button>
@@ -202,7 +202,7 @@
     </div>
 
     <!-- Edit General Information Modal -->
-    <edit-general-information v-model:show="showEditGeneralInformationModal" :options="data.options" :employee-details="data.employee" @details-updated="onDetailsUpdated" />
+    <edit-general-information v-model:show="showEditGeneralInformationModal" :options="data.options" :employee-details="data.employee" :modal-type="modalType" @details-updated="onDetailsUpdated" />
 </template>
 
 <script setup>
@@ -219,6 +219,12 @@ const props = defineProps({
 });
 
 const showEditGeneralInformationModal = ref(false);
+const modalType = ref('personal');
+
+function showGeneralInformationModalFunc(type) {
+    showEditGeneralInformationModal.value = true;
+    modalType.value = type;
+}
 
 const general_form = computed(() => {
     const employee = props.data.employee || {};

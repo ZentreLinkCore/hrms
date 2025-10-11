@@ -12,7 +12,8 @@
         <button type="button" class="btn-close" @click="showEditGeneralInformationModal = false"></button>
     </div>
     <div class="modal-body scrollbar">
-        <general-information-form ref="generalFormRef" :employee-details="employeeDetails" :options="options" @updateDetails="onFormUpdate" />
+        <personal-information-form v-if="modalType === 'personal'" ref="generalFormRef" :employee-details="employeeDetails" :options="options" @updateDetails="onFormUpdate" />
+        <assignment-form v-if="modalType === 'assignment'" ref="assignmentFormRef" :employee-details="employeeDetails" :options="options" @updateDetails="onFormUpdate" />
     </div>
     <div class="modal-footer">
         <button type="button" class="btn btn-primary btn-icon-text" @click="handleUpdate">
@@ -29,11 +30,16 @@ import { useApiRequest } from '../../../script/useApiRequest';
 import { useRoute, useRouter } from "vue-router";
 
 import Modal from '@/src/components/Modal.vue';
-import GeneralInformationForm from '../forms/GeneralInformationForm.vue';
+import PersonalInformationForm from '../forms/PersonalInformationForm.vue';
+import AssignmentForm from '../forms/AssignmentForm.vue';
 
 const emit = defineEmits(['update:show', 'details-updated']);
 
 const props = defineProps({
+    modalType: {
+        type: String,
+        default: 'personal'
+    },
     options: {
         type: Object,
         default: () => ({})
