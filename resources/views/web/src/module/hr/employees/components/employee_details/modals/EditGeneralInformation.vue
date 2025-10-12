@@ -13,7 +13,7 @@
     </div>
     <div class="modal-body scrollbar">
         <personal-information-form v-if="modalType === 'personal'" ref="generalFormRef" :employee-details="employeeDetails" :options="options" @updateDetails="onFormUpdate" />
-        <assignment-form v-if="modalType === 'assignment'" ref="assignmentFormRef" :employee-details="employeeDetails" :options="options" @updateDetails="onFormUpdate" />
+        <assignment-form v-if="modalType === 'assignment'" ref="generalFormRef" :employee-details="employeeDetails" :options="options" @updateDetails="onFormUpdate" />
     </div>
     <div class="modal-footer">
         <button type="button" class="btn btn-primary btn-icon-text" @click="handleUpdate">
@@ -101,7 +101,8 @@ async function handleUpdate() {
     });
     
     if (res.isConfirmed) {
-        await apiRequest.updateEmployeeDetails(updatedDetails.value).then((res) => {
+        const params = { ...updatedDetails.value, type: props.modalType };
+        await apiRequest.updateEmployeeDetails(params).then((res) => {
             toast.add({ severity: 'success', summary: 'Success', detail: res.message, life: 3000 });
             showEditGeneralInformationModal.value = false;
             if (route.query.empid && route.query.empid !== updatedDetails.value.empid) {

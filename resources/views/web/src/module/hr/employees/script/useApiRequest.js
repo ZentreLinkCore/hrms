@@ -45,5 +45,10 @@ export function useApiRequest() {
       const response = await http.post("api/hr/employeeDetails/updateEmployeesDetails", params);
       return response.data;
     },
+
+    changeRequest: async (params = {}, type) => {
+      const response = await http.post(`api/hr/employeeDetails/${type}`, params);
+      return response.data;
+    },
   }
 }

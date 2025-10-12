@@ -215,6 +215,10 @@ const props = defineProps({
     data: {
         type: Object,
         required: true
+    },
+    fetchEmployeeDetails: {
+        type: Function,
+        required: true
     }
 });
 
@@ -323,7 +327,7 @@ const general_form = computed(() => {
 });
 
 function onDetailsUpdated(newDetails) {
-  props.data.employee = { ...newDetails };
+  props.fetchEmployeeDetails({ empid: newDetails.empid });
 }
 
 </script>

@@ -10,6 +10,7 @@ use App\Models\Position;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use App\Models\AccountDetailVW;
+use App\Models\Unit;
 
 class HandleGlobal extends Handler
 {
@@ -58,7 +59,7 @@ class HandleGlobal extends Handler
         if(!empty($position)){
             foreach($position as $pos){
                 $filterPosition[] = array(
-                    'id' => $pos->name,
+                    'id' => $pos->id,
                     'text' => $pos->name
                 );
             }
@@ -68,13 +69,13 @@ class HandleGlobal extends Handler
     }
 
     public static function getFilterUnits(){
-        $units = DB::table('units')->select('id', 'name')->where('id', '<>', 1)->get();
+        $units = Unit::select('id', 'name')->where('id', '<>', 1)->get();
 
         $filterUnits = [];
         if(!empty($units)){
             foreach($units as $unit){
                 $filterUnits[] = array(
-                    'id' => $unit->name,
+                    'id' => $unit->id,
                     'text' => $unit->name
                 );
             }

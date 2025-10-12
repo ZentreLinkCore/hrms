@@ -1,7 +1,7 @@
 <template>
     <div class="col-xl-9">
         <div class="form-group" v-if="currentTab === 'general'">
-            <general :data="data" />
+            <general :data="data" :fetchEmployeeDetails="fetchEmployeeDetails" />
         </div>
         <div class="form-group" v-if="currentTab === 'remuneration'">
             <remuneration :data="data" :isLoading="isLoading" :options="options" />
@@ -26,6 +26,10 @@ const route = useRoute();
 const props = defineProps({
     data: {
         type: Object,
+        required: true
+    },
+    fetchEmployeeDetails: {
+        type: Function,
         required: true
     },
     isLoading: {

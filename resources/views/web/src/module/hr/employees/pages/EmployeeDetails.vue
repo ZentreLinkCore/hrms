@@ -10,7 +10,7 @@
         <div class="view-account fs-10">
             <div class="row">
                 <employee-details-body :data="data" />
-                <employee-details-tabs :data="data" :isLoading="isLoading" :options="options" />
+                <employee-details-tabs :data="data" :fetchEmployeeDetails="fetchEmployeeDetails" :isLoading="isLoading" :options="options" />
             </div>
         </div>
     </div>
