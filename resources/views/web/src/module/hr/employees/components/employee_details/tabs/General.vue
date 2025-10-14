@@ -202,7 +202,9 @@
     </div>
 
     <!-- Edit General Information Modal -->
-    <edit-general-information v-model:show="showEditGeneralInformationModal" :options="data.options" :employee-details="data.employee" :modal-type="modalType" @details-updated="onDetailsUpdated" />
+    <edit-general-information v-if="!isMobile" v-model:show="showEditGeneralInformationModal" :options="data.options" :employee-details="data.employee" :modal-type="modalType" @details-updated="onDetailsUpdated" />
+    <!-- General Information Drawer for Mobile -->
+    <general-information-drawer v-else v-model:show="showEditGeneralInformationModal" />
 </template>
 
 <script setup>
@@ -210,6 +212,7 @@ import { ref, computed } from 'vue';
 
 // components
 import EditGeneralInformation from '../modals/EditGeneralInformation.vue';
+import GeneralInformationDrawer from '../mobile/GeneralInformationDrawer.vue';
 
 const props = defineProps({
     data: {
@@ -224,6 +227,11 @@ const props = defineProps({
 
 const showEditGeneralInformationModal = ref(false);
 const modalType = ref('personal');
+const isMobile = ref(window.innerWidth <= 768);
+
+window.addEventListener('resize', () => {
+  isMobile.value = window.innerWidth <= 768
+});
 
 function showGeneralInformationModalFunc(type) {
     showEditGeneralInformationModal.value = true;
