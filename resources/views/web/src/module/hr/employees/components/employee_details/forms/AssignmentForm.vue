@@ -11,16 +11,16 @@
                 <span v-if="error.unit_id" class="text-danger">{{ error.unit_id }}</span>
             </div>
             <div class="col-md-6 mb-3">
+                <label class="form-label" for="head">Head</label>
+                <input class="form-control inline-bottom" v-model="editEmployeeDetails.head" id="head" type="text" placeholder="Enter Head" disabled />
+            </div>
+            <div class="col-md-6 mb-3">
                 <label class="form-label" for="position">Position</label>
                 <select class="form-select inline-bottom" id="position" v-model="editEmployeeDetails.pos_id" @change="clearError('unit_id')">
                     <option selected value="">Select Position</option>
                     <option v-for="(position, index) in options.position" :key="index" :value="position.id">{{ position.text }}</option>
                 </select>
                 <span v-if="error.pos_id" class="text-danger">{{ error.pos_id }}</span>
-            </div>
-            <div class="col-md-6 mb-3">
-                <label class="form-label" for="head">Head</label>
-                <input class="form-control inline-bottom" v-model="editEmployeeDetails.head" id="head" type="text" placeholder="Enter Head" disabled />
             </div>
             <div class="col-md-6 mb-3">
                 <label class="form-label" for="employmentType">Employment Type</label>
