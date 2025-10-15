@@ -494,7 +494,7 @@ function clearError(field) {
 }
 
 function validateForm() {
-  const formData = props.employeeDetails;
+  const formData = editEmployeeDetails.value;
   const newErrors = {};
   if (!formData.empid) newErrors.empid = 'Empid is required';
   if (!formData.fname) newErrors.fname = 'Firstname is required';

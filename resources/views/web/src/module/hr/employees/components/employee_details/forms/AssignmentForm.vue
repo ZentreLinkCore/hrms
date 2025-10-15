@@ -167,7 +167,7 @@ function clearError(field) {
 }
 
 function validateForm() {
-  const formData = props.employeeDetails;
+  const formData = editEmployeeDetails.value;
   const newErrors = {};
   if (!formData.unit_id) newErrors.unit_id = 'Classification is required';
   if (!formData.pos_id) newErrors.pos_id = 'Position is required';
