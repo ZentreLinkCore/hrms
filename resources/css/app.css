@@ -1,8 +1,6 @@
 @import '/public/assets/css/style.css';
 @import '@mdi/font/css/materialdesignicons.css';
-/* @import 'flatpickr/dist/flatpickr.css'; */
-/* @import 'jquery-ui/themes/base/all.css'; */
-/* @import 'vue3-perfect-scrollbar/style.css'; */
+@import "vue-toastification/dist/index.css";
 @import 'vue-datepicker-next/index.css';
 @import '/public/assets/css/hr/action_button.css';
 @import 'boxicons/css/boxicons.min.css';

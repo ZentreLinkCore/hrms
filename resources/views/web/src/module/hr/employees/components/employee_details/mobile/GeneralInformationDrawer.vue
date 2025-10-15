@@ -24,9 +24,9 @@
   
 <script setup>
 import { ref, computed } from 'vue';
-import { useToast } from "primevue/usetoast";
 import { useApiRequest } from '../../../script/useApiRequest';
 import { useRoute, useRouter } from "vue-router";
+import { useToast } from "vue-toastification";
 
 import Drawer from '@/src/components/Drawer.vue'
 import PersonalInformationForm from '../forms/PersonalInformationForm.vue';
@@ -102,14 +102,14 @@ async function handleUpdate() {
     if (res.isConfirmed) {
         const params = { ...updatedDetails.value, type: props.modalType };
         await apiRequest.updateEmployeeDetails(params).then((res) => {
-            toast.add({ severity: 'success', summary: 'Success', detail: res.message, life: 3000 });
-            showEditGeneralInformationModal.value = false;
+            toast.success(res.message, { timeout: 3000});
+            showGeneralInfoDrawer.value = false;
             if (route.query.empid && route.query.empid !== updatedDetails.value.empid) {
                 router.push({ name: 'hr_employee_details', query: { empid: updatedDetails.value.empid } });
             }
             emit('details-updated', updatedDetails.value);
         }).catch((err) => {
-            toast.add({ severity: 'error', summary: 'Error', detail: 'Failed to update employee details', life: 3000 });
+            toast.error("Failed to update employee details", { timeout: 3000 });
         });
     }
 }

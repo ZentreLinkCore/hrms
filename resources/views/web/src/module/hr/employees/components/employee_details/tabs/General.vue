@@ -204,7 +204,7 @@
     <!-- Edit General Information Modal -->
     <edit-general-information v-if="!isMobile" v-model:show="showEditGeneralInformationModal" :options="data.options" :employee-details="data.employee" :modal-type="modalType" @details-updated="onDetailsUpdated" />
     <!-- General Information Drawer for Mobile -->
-    <general-information-drawer v-else v-model:show="showEditGeneralInformationModal" :options="data.options" :employee-details="data.employee" :modal-type="modalType" />
+    <general-information-drawer v-else v-model:show="showEditGeneralInformationModal" :options="data.options" :employee-details="data.employee" :modal-type="modalType" @details-updated="onDetailsUpdated" />
 </template>
 
 <script setup>
