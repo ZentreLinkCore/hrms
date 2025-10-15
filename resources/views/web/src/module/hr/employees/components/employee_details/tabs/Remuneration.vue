@@ -7,7 +7,7 @@
                 </div>
                 <div>
                     <div class="d-flex align-items-center justify-content-between justify-content-lg-end">
-                        <button class="btn btn-falcon-default btn-sm me-2" type="button">
+                        <button class="btn btn-falcon-default btn-sm me-2" type="button" @click.prevent="showRenumerationModalFunc('remuneration')">
                             <span class="far fa-edit" data-fa-transform="shrink-3"></span>
                             <span class="d-none d-sm-inline-block d-xl-none d-xxl-inline-block ms-1">Edit</span>
                         </button>
@@ -172,17 +172,20 @@
                 </div>
             </div>
         </div>
+        
+        <!-- Edit Renumeration Modal -->
+        <edit-remuneration v-model:show="showEditRenumerationModal" :modal-type="modalType" :employee-details="data.employee" :options="data.options" />
 
         <!-- Salary Modal -->
         <ShowSalary v-model:show="showSalaryModal" :idacct="data.employee?.id" :data="salhis" />
         
         <!-- Allowance Modal -->
-        <allowance v-model:show="employeesDetailsStore.showAllowanceModal.value" :data="allowanceData" :idacct="data.employee?.id" :options="options" @submit="handleSubmitTableRow" />
-        <allowance v-model:show="employeesDetailsStore.showUpdateAllowanceModal.value" :data="allowanceData" :idacct="data.employee?.id" :options="options" @submit="handleUpdateTableRow" :button-text="'Update'" />
+        <allowance v-model:show="employeesDetailsStore.showAllowanceModal.value" :data="allowanceData" :idacct="data.employee?.id" :options="data.options" @submit="handleSubmitTableRow" />
+        <allowance v-model:show="employeesDetailsStore.showUpdateAllowanceModal.value" :data="allowanceData" :idacct="data.employee?.id" :options="data.options" @submit="handleUpdateTableRow" :button-text="'Update'" />
         
         <!-- Leaves Modal -->
-        <leaves v-model:show="employeesDetailsStore.showLeaveModal.value" :data="leavesData" :idacct="data.employee?.id" :options="options" @submit="handleSubmitTableRow" />
-        <leaves v-model:show="employeesDetailsStore.showUpdateLeaveModal.value" :data="leavesData" :idacct="data.employee?.id" :options="options" @submit="handleUpdateTableRow" :button-text="'Update'" />
+        <leaves v-model:show="employeesDetailsStore.showLeaveModal.value" :data="leavesData" :idacct="data.employee?.id" :options="data.options" @submit="handleSubmitTableRow" />
+        <leaves v-model:show="employeesDetailsStore.showUpdateLeaveModal.value" :data="leavesData" :idacct="data.employee?.id" :options="data.options" @submit="handleUpdateTableRow" :button-text="'Update'" />
     </div>
 </template>
 
@@ -198,6 +201,7 @@ import TableComponent from '@/src/components/custom/TableComponent.vue';
 import ShowSalary from '../modals/ShowSalary.vue';
 import Allowance from '../modals/Allowance.vue';
 import Leaves from '../modals/Leaves.vue';
+import EditRemuneration from '../modals/EditRemuneration.vue';
 
 const employeesDetailsStore = useEmployeesDetails();
 const apiRequest = useApiRequest();
@@ -212,8 +216,8 @@ const props = defineProps({
         type: Object,
         required: true
     },
-    options: {
-        type: Object,
+    fetchEmployeeDetails: {
+        type: Function,
         required: true
     }
 });
@@ -229,6 +233,13 @@ const salhis = ref({
 });
 const allowanceData = ref({ amount: 0.00, period_arr: [] });
 const leavesData = ref({ entitle: 0 });
+const showEditRenumerationModal = ref(false);
+const modalType = ref('personal');
+
+function showRenumerationModalFunc(type) {
+    showEditRenumerationModal.value = true;
+    modalType.value = type;
+}
 
 const compensation_form = computed(() => {
     employee.value = props.data.employee;

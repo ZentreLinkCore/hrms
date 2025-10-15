@@ -10,7 +10,7 @@
         <div class="view-account fs-10">
             <div class="row">
                 <employee-details-body :data="data" />
-                <employee-details-tabs :data="data" :fetchEmployeeDetails="fetchEmployeeDetails" :isLoading="isLoading" :options="options" />
+                <employee-details-tabs :data="data" :fetchEmployeeDetails="fetchEmployeeDetails" :isLoading="isLoading" />
             </div>
         </div>
     </div>
@@ -34,8 +34,6 @@ const apiRequest = useApiRequest();
 
 const isSpinner = ref(false);
 const data = ref({});
-const options = ref({});
-
 const isLoading = ref({
     'allowances': true,
     'leave': true,
@@ -53,7 +51,6 @@ const fetchEmployeeDetails = async (params = {}) => {
     await apiRequest.getEmployeeDetails(params).then((res) => {
         data.value = res;
         data.value.addr_flag = data.value.employee.addr_flag === 1 ? true : false;
-        options.value = res.options;
         isSpinner.value = false;
         isLoading.value = {
             'allowances': false,

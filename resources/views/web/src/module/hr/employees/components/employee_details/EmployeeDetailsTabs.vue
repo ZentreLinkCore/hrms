@@ -4,7 +4,7 @@
             <general :data="data" :fetchEmployeeDetails="fetchEmployeeDetails" />
         </div>
         <div class="form-group" v-if="currentTab === 'remuneration'">
-            <remuneration :data="data" :isLoading="isLoading" :options="options" />
+            <remuneration :data="data" :isLoading="isLoading" :fetchEmployeeDetails="fetchEmployeeDetails" />
         </div>
         <div class="form-group" v-if="currentTab === 'documents'">
             <documents :data="data" :isLoading="isLoading" />
@@ -36,10 +36,6 @@ const props = defineProps({
         type: Object,
         required: true
     },
-    options: {
-        type: Object,
-        required: true
-    }
 });
 
 const currentTab = ref(route.query.tab || 'general');

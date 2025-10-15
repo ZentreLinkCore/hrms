@@ -209,6 +209,7 @@
 
 <script setup>
 import { ref, computed } from 'vue';
+import { isMobile } from '@/src/utils/useDevice';
 
 // components
 import EditGeneralInformation from '../modals/EditGeneralInformation.vue';
@@ -227,11 +228,6 @@ const props = defineProps({
 
 const showEditGeneralInformationModal = ref(false);
 const modalType = ref('personal');
-const isMobile = ref(window.innerWidth <= 768);
-
-window.addEventListener('resize', () => {
-  isMobile.value = window.innerWidth <= 768
-});
 
 function showGeneralInformationModalFunc(type) {
     showEditGeneralInformationModal.value = true;
