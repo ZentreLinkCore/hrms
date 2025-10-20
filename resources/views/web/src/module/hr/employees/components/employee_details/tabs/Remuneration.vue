@@ -77,8 +77,18 @@
                                     <p class="text-muted fw-medium mb-0"><i
                                             class="mdi mdi-calendar-blank me-2"></i>Period: <span
                                             class="text-secondary">{{ data.employee?.internal_revenue_period_type ? data.employee?.internal_revenue_period_type : 'Is Deducted' }}</span></p>
-                                    <p class="text-muted fw-medium mb-0"><i class="bx bx-user me-2"></i>With
-                                        Previous Employer: <span class="text-secondary">{{ data.employee?.prev_employer == 1 ? 'Yes' : 'No' }}</span></p>
+                                    <p class="text-muted fw-medium mb-0 me-2">
+                                        <i class="bx bx-user me-2"></i>With Previous Employer:
+                                    </p>
+                                    <div class="d-flex gap-4 align-items-start">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" v-model="employee.prev_employer" :true-value="1" :false-value="0"/>
+                                            <label class="form-check-label mb-0" for="yes">Yes</label>
+                                        </div>
+                                        <a type="button" class="badge bg-success text-decoration-none" v-if="employee.prev_employer === 1" style="margin: 2px;" @click="showModal('prevEmployer')">
+                                            {{ updatePrevEmployerText }}
+                                        </a>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -190,7 +200,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, watch  } from 'vue';
 import { format } from 'date-fns';
 import { useEmployeesDetails } from '@/src/module/hr/employees/script/useEmployeesDetails';
 import { useApiRequest } from '../../../script/useApiRequest';
@@ -222,9 +232,20 @@ const props = defineProps({
     }
 });
 
-const allowances = ref([]);
+const updatePrevEmployerText = ref('Show Previous Employer');
 const leaves = ref([]);
-const employee = ref({});
+const employee = ref({
+    prev_employer: 0
+});
+const prev = ref({
+    gross: 0.00,
+    taxable: 0.00,
+    nontax: 0.00,
+    additional: 0.00,
+    month13th: 0.00,
+    deminimis: 0.00,
+    taxwithheld: 0.00,
+});
 const showSalaryModal = ref(false);
 const salhis = ref({
     salary: 0,
@@ -241,8 +262,14 @@ function showRenumerationModalFunc(type) {
     modalType.value = type;
 }
 
+watch(() => props.data.employee, (employeeDetails) => {
+    if (employeeDetails) {
+      employee.value = employeeDetails
+    }
+  }, { immediate: true }
+)
+
 const compensation_form = computed(() => {
-    employee.value = props.data.employee;
     const details = {
         compensation: [
             {
@@ -292,6 +319,25 @@ const showModal = (type, field = {}) => {
     if (type == 'updateleaves'){
         employeesDetailsStore.showUpdateLeaveModal.value = true;
         leavesData.value = response;
+    };
+    if (type == 'prevEmployer'){
+        if (employee.value.prev_employer === 0) return;
+
+        apiRequest.showPrevEmployer({ idacct: employee.value.id }).then((res) => {
+             prev.value = {
+                employer: res.prev_employername,
+                tin: res.prev_tin,
+                registered_address: res.prev_regaddr,
+                zip_code: res.prev_code,
+                gross: res.prev_gross_amount,
+                taxable: res.prev_taxincome,
+                nontax: res.prev_nontaxincome,
+                additional: res.prev_additional_exclusion,
+                month13th: res.prev_13th_month_pay,
+                deminimis: res.prev_deminimis,
+                taxwithheld: res.prev_wtax,
+            };
+        });
     };
 };
 

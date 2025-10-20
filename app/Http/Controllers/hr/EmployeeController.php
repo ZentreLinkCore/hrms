@@ -657,8 +657,7 @@ class EmployeeController extends Controller
     public function showprevEmployer(Request $request){
         $prevEmployer = [];
         if($request->idacct){
-            $prevEmployer = DB::table('ytd_details')
-                ->select('prev_employername', 'prev_regaddr', 
+            $prevEmployer = YtdDetail::select('prev_employername', 'prev_regaddr', 
                     'prev_tin', 'prev_code', 'prev_gross_amount', 
                     'prev_taxincome', 'prev_nontaxincome', 'prev_additional_exclusion',
                     'prev_13th_month_pay', 'prev_deminimis', 'prev_wtax')

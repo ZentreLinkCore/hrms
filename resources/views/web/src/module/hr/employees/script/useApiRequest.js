@@ -50,5 +50,10 @@ export function useApiRequest() {
       const response = await http.post(`api/hr/employeeDetails/${type}`, params);
       return response.data;
     },
+
+    showPrevEmployer: async (params = {}) => {
+      const response = await http.post("api/hr/employeeDetails/showprevEmployer", params);
+      return response.data;
+    },
   }
 }

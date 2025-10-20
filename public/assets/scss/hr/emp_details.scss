@@ -490,6 +490,10 @@ $margin-bottom: 15px;
     padding: 5px;
 }
 
+.form-check-label {
+    line-height: 0;
+}
+
 // Media queries
 @media (max-width: 767px) {
     .view-account .content-panel {

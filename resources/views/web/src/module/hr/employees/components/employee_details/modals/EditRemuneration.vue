@@ -12,6 +12,7 @@
         <button type="button" class="btn-close" @click="showEditGeneralInformationModal = false"></button>
     </div>
     <div class="modal-body scrollbar">
+        <remuneration-form ref="generalFormRef" :employee-details="employeeDetails" :options="options" @updateDetails="onFormUpdate" />
     </div>
     <div class="modal-footer">
         <button type="button" class="btn btn-primary btn-icon-text">
@@ -25,6 +26,7 @@
 import { ref, computed } from 'vue';
 
 import Modal from '@/src/components/Modal.vue';
+import RemunerationForm from '../forms/RemunerationForm.vue';
 
 const emit = defineEmits(['update:show']);
 
@@ -52,10 +54,15 @@ const props = defineProps({
 });
 
 const generalFormRef = ref();
+const updatedDetails = ref(props.employeeDetails);
 
 const showEditGeneralInformationModal = computed({
   get: () => props.showEditGeneralInformation,
   set: (value) => emit('update:show', value)
 });
+
+function onFormUpdate(details) {
+  updatedDetails.value = details;
+}
 
 </script>
