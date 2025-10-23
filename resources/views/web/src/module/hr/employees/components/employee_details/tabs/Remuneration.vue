@@ -196,6 +196,9 @@
         <!-- Leaves Modal -->
         <leaves v-model:show="employeesDetailsStore.showLeaveModal.value" :data="leavesData" :idacct="data.employee?.id" :options="data.options" @submit="handleSubmitTableRow" />
         <leaves v-model:show="employeesDetailsStore.showUpdateLeaveModal.value" :data="leavesData" :idacct="data.employee?.id" :options="data.options" @submit="handleUpdateTableRow" :button-text="'Update'" />
+
+        <!-- Previous Employer Modal -->
+        <previous-employer v-model:show="showPrevEmployerModal" :data="prev" />
     </div>
 </template>
 
@@ -212,6 +215,7 @@ import ShowSalary from '../modals/ShowSalary.vue';
 import Allowance from '../modals/Allowance.vue';
 import Leaves from '../modals/Leaves.vue';
 import EditRemuneration from '../modals/EditRemuneration.vue';
+import PreviousEmployer from '../modals/PreviousEmployer.vue';
 
 const employeesDetailsStore = useEmployeesDetails();
 const apiRequest = useApiRequest();
@@ -256,6 +260,7 @@ const allowanceData = ref({ amount: 0.00, period_arr: [] });
 const leavesData = ref({ entitle: 0 });
 const showEditRenumerationModal = ref(false);
 const modalType = ref('personal');
+const showPrevEmployerModal = ref(false);
 
 function showRenumerationModalFunc(type) {
     showEditRenumerationModal.value = true;
@@ -322,6 +327,8 @@ const showModal = (type, field = {}) => {
     };
     if (type == 'prevEmployer'){
         if (employee.value.prev_employer === 0) return;
+        
+        showPrevEmployerModal.value = true;
 
         apiRequest.showPrevEmployer({ idacct: employee.value.id }).then((res) => {
              prev.value = {
