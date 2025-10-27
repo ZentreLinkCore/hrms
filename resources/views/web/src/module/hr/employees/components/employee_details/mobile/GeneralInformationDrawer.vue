@@ -7,7 +7,7 @@
                     <span class="fas fa-user-edit me-2 fs-9"></span>Edit General Information
                 </h5>
             </div>
-            <p class="mb-0 fs-10 text-white opacity-75">Update and manage the employee's general information.</p>
+            <p class="mb-0 fs-10 text-white opacity-75 pb-3">Update and manage the employee's general information.</p>
         </div>
     </template>
     <template #body>

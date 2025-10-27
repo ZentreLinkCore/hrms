@@ -83,6 +83,35 @@
         </div>
         <h4 class="fs-9 fw-bold mb-2">Manual Compensation</h4>
         <div class="row">
+            <div class="col-md-12 mb-3">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="d-flex justify-content-between gap-3">
+                            <div class="flex-grow-1">
+                                <label class="form-label" for="internalRevenue">Internal Revenue</label>
+                                <select class="form-select inline-bottom" id="internalRevenue" v-model="editEmployeeDetails.internal_revenue">
+                                    <option selected value="">Select Internal Revenue</option>
+                                    <option value="Table-Based">Table-Based</option>
+                                    <option value="Annualized">Annualized</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="form-label">Period</label>
+                                <div class="d-flex gap-3 mt-3">
+                                    <div class="form-check">
+                                        <input type="checkbox" v-model="editEmployeeDetails.internal_revenue_type_arr" class="form-check-input" id="check1HInternalRevenue" value="1">
+                                        <label class="form-check-label" for="check1HInternalRevenue">1H</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input type="checkbox" v-model="editEmployeeDetails.internal_revenue_type_arr" class="form-check-input" id="check2HInternalRevenue" value="2">
+                                        <label class="form-check-label" for="check2HInternalRevenue">2H</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
             <div class="col-md-6 mb-3">
                 <div class="d-flex justify-content-between gap-3">
                     <div class="flex-grow-1">

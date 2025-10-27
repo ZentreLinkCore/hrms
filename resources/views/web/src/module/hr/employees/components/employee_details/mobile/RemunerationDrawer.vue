@@ -4,10 +4,10 @@
         <div class="z-1 py-1">
             <div class="d-flex justify-content-between align-items-center mb-1">
                 <h5 class="text-white mb-0 me-2">
-                    <span class="ffa-solid fa-circle-dollar-to-slot me-2 fs-9"></span>Edit Renumeration
+                    <span class="fa-solid fa-circle-dollar-to-slot me-2 fs-9"></span>Edit Renumeration
                 </h5>
             </div>
-            <p class="mb-0 fs-10 text-white opacity-75">Update and manage the employee's renumeration information.</p>
+            <p class="mb-0 fs-10 text-white opacity-75 pb-3">Update and manage the employee's renumeration information.</p>
         </div>
     </template>
     <template #body>

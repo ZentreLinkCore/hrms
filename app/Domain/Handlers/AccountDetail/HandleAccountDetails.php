@@ -139,6 +139,7 @@ class HandleAccountDetails extends Handler
                     'sss_amount'                    => isset($req['sss_amount']) ? $req['sss_amount'] : null,
                     'ibig_amount'                   => isset($req['ibig_amount']) ? $req['ibig_amount'] : null,
                     'philhealth_amount'             => isset($req['philhealth_amount']) ? $req['philhealth_amount'] : null,
+                    'prev_employer'                 => isset($req['prev_employer']) && $req['prev_employer'] ? 1 : 0,
                 ]
             );
         }

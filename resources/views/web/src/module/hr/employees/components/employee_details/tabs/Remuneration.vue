@@ -82,7 +82,7 @@
                                     </p>
                                     <div class="d-flex gap-4 align-items-start">
                                         <div class="form-check">
-                                            <input class="form-check-input" type="checkbox" v-model="employee.prev_employer" :true-value="1" :false-value="0"/>
+                                            <input class="form-check-input" type="checkbox" v-model="employee.prev_employer" :true-value="1" :false-value="0" @change="changePrevEmployer"/>
                                             <label class="form-check-label mb-0" for="yes">Yes</label>
                                         </div>
                                         <a type="button" class="badge bg-success text-decoration-none" v-if="employee.prev_employer === 1" style="margin: 2px;" @click="showModal('prevEmployer')">
@@ -209,7 +209,7 @@ import { ref, computed, watch  } from 'vue';
 import { format } from 'date-fns';
 import { useEmployeesDetails } from '@/src/module/hr/employees/script/useEmployeesDetails';
 import { useApiRequest } from '../../../script/useApiRequest';
-import { useToast } from "primevue/usetoast";
+import { useToast } from "vue-toastification";
 import { isMobile } from '@/src/utils/useDevice';
 
 // Components
@@ -383,6 +383,34 @@ const showSalaryVisibility = async () => {
             });
         }
     });
+}
+
+const changePrevEmployer = async() => {
+    if (employee.value.prev_employer === 0) {
+        const result = await Swal.fire({
+            title: 'Reset Previous Employer?',
+            text: 'Unchecking this will reset the Previous Employer information for this employee. Do you want to continue?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, reset it!',
+            cancelButtonText: 'Cancel',
+        });
+
+        if (result.isConfirmed) {
+            employee.value.prev_employer = 0;
+            const params = {
+                ...employee.value,
+                type: 'remuneration',
+            }
+            apiRequest.updateEmployeeDetails(params).then(() => {
+                toast.success('Previous Employer information has been reset.', { timeout: 3000});
+            });
+        } else {
+            employee.value.prev_employer = 1;
+        }
+    }
 }
 
 const handleSubmitTableRow = (type, field, idacct) => {
