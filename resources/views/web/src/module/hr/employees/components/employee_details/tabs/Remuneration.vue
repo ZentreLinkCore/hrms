@@ -7,7 +7,7 @@
                 </div>
                 <div>
                     <div class="d-flex align-items-center justify-content-between justify-content-lg-end">
-                        <button class="btn btn-falcon-default btn-sm me-2" type="button" @click.prevent="showRenumerationModalFunc('remuneration')">
+                        <button class="btn btn-falcon-default btn-sm me-2" type="button" @click="showModal('renumeration')">
                             <span class="far fa-edit" data-fa-transform="shrink-3"></span>
                             <span class="d-none d-sm-inline-block d-xl-none d-xxl-inline-block ms-1">Edit</span>
                         </button>
@@ -184,7 +184,9 @@
         </div>
         
         <!-- Edit Renumeration Modal -->
-        <edit-remuneration v-model:show="showEditRenumerationModal" :modal-type="modalType" :employee-details="data.employee" :options="data.options" />
+        <edit-remuneration v-if="!isMobile" v-model:show="showEditRenumerationModal" :modal-type="modalType" :employee-details="data.employee" :options="data.options" @details-updated="onDetailsUpdated" />
+        <!-- General Information Drawer for Mobile -->
+        <remuneration-drawer v-else v-model:show="showEditRenumerationModal" :modal-type="modalType" :employee-details="data.employee" :options="data.options" @details-updated="onDetailsUpdated" />
 
         <!-- Salary Modal -->
         <ShowSalary v-model:show="showSalaryModal" :idacct="data.employee?.id" :data="salhis" />
@@ -198,7 +200,7 @@
         <leaves v-model:show="employeesDetailsStore.showUpdateLeaveModal.value" :data="leavesData" :idacct="data.employee?.id" :options="data.options" @submit="handleUpdateTableRow" :button-text="'Update'" />
 
         <!-- Previous Employer Modal -->
-        <previous-employer v-model:show="showPrevEmployerModal" :data="prev" />
+        <previous-employer v-model:show="showPrevEmployerModal" :prev="prev" />
     </div>
 </template>
 
@@ -208,6 +210,7 @@ import { format } from 'date-fns';
 import { useEmployeesDetails } from '@/src/module/hr/employees/script/useEmployeesDetails';
 import { useApiRequest } from '../../../script/useApiRequest';
 import { useToast } from "primevue/usetoast";
+import { isMobile } from '@/src/utils/useDevice';
 
 // Components
 import TableComponent from '@/src/components/custom/TableComponent.vue';
@@ -215,6 +218,7 @@ import ShowSalary from '../modals/ShowSalary.vue';
 import Allowance from '../modals/Allowance.vue';
 import Leaves from '../modals/Leaves.vue';
 import EditRemuneration from '../modals/EditRemuneration.vue';
+import RemunerationDrawer from '../mobile/RemunerationDrawer.vue';
 import PreviousEmployer from '../modals/PreviousEmployer.vue';
 
 const employeesDetailsStore = useEmployeesDetails();
@@ -259,13 +263,8 @@ const salhis = ref({
 const allowanceData = ref({ amount: 0.00, period_arr: [] });
 const leavesData = ref({ entitle: 0 });
 const showEditRenumerationModal = ref(false);
-const modalType = ref('personal');
+const modalType = ref('remuneration');
 const showPrevEmployerModal = ref(false);
-
-function showRenumerationModalFunc(type) {
-    showEditRenumerationModal.value = true;
-    modalType.value = type;
-}
 
 watch(() => props.data.employee, (employeeDetails) => {
     if (employeeDetails) {
@@ -325,9 +324,10 @@ const showModal = (type, field = {}) => {
         employeesDetailsStore.showUpdateLeaveModal.value = true;
         leavesData.value = response;
     };
+    if (type == 'renumeration'){
+        showEditRenumerationModal.value = true;
+    };
     if (type == 'prevEmployer'){
-        if (employee.value.prev_employer === 0) return;
-        
         showPrevEmployerModal.value = true;
 
         apiRequest.showPrevEmployer({ idacct: employee.value.id }).then((res) => {
@@ -336,13 +336,13 @@ const showModal = (type, field = {}) => {
                 tin: res.prev_tin,
                 registered_address: res.prev_regaddr,
                 zip_code: res.prev_code,
-                gross: res.prev_gross_amount,
-                taxable: res.prev_taxincome,
-                nontax: res.prev_nontaxincome,
-                additional: res.prev_additional_exclusion,
-                month13th: res.prev_13th_month_pay,
-                deminimis: res.prev_deminimis,
-                taxwithheld: res.prev_wtax,
+                gross: res.prev_gross_amount ?? 0.00,
+                taxable: res.prev_taxincome ?? 0.00,
+                nontax: res.prev_nontaxincome ?? 0.00,
+                additional: res.prev_additional_exclusion ?? 0.00,
+                month13th: res.prev_13th_month_pay ?? 0.00,
+                deminimis: res.prev_deminimis ?? 0.00,
+                taxwithheld: res.prev_wtax ?? 0.00,
             };
         });
     };
@@ -495,6 +495,10 @@ const filterDataTable = async (filter, filterType, type) => {
             props.isLoading[type] = false;
         }, 500);
     });
+}
+
+function onDetailsUpdated(newDetails) {
+  props.fetchEmployeeDetails({ empid: newDetails.empid });
 }
 
 </script>

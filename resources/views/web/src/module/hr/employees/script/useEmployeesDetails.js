@@ -1,11 +1,12 @@
 import { ref, onMounted } from "vue";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { useApiRequest } from "./useApiRequest";
-import { useToast } from "primevue/usetoast";
+import { useToast } from "vue-toastification";
 
 export function useEmployeesDetails() {
     
     const route = useRoute();
+    const router = useRouter();
     const apiRequest = useApiRequest();
     const toast = useToast();
     const showAllowanceModal = ref(false);
@@ -74,7 +75,7 @@ export function useEmployeesDetails() {
 
             if (res) {
                 const response = await fetchTableData({ idacct, type });
-                toast.add({ severity: 'success', summary: 'Success', detail: res.message, life: 3000 });
+                toast.success(res.message, { timeout: 3000});
                 return response;
             }
         }
@@ -107,7 +108,7 @@ export function useEmployeesDetails() {
             
              if (res) {
                 const response = await fetchTableData({ idacct, type });
-                toast.add({ severity: 'success', summary: 'Success', detail: res.message, life: 3000 });
+                toast.success(res.message, { timeout: 3000});
                 return response;
             }
         }
@@ -145,7 +146,7 @@ export function useEmployeesDetails() {
             
             if (res) {
                 const response = await fetchTableData({ idacct, type });
-                toast.add({ severity: 'success', summary: 'Success', detail: res.message, life: 3000 });
+                toast.success(res.message, { timeout: 3000});
                 return response;
             }
         }
@@ -154,6 +155,40 @@ export function useEmployeesDetails() {
     const changePage = async (page, type, idacct) => {
         const response = await fetchTableData({ page, idacct, type });
         return response;
+    }
+    
+    const handleUpdateDetails = async (form, params) => {
+        const result = await form.validateForm();
+        if (result !== true) {
+            toast.warning('Please complete all required fields before updating', { timeout: 3000});
+            const res = {
+                'errors': result,
+            }
+            return res;
+        }
+        
+        const res = await Swal.fire({
+            title: "Are you sure",
+            text: 'You really want to update the employee details?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, update it!',
+            cancelButtonText: 'Cancel',
+        });
+        
+        if (res.isConfirmed) {
+            await apiRequest.updateEmployeeDetails(params).then((res) => {
+                toast.success(res.message, { timeout: 3000});
+                if (route.query.empid && route.query.empid !== params.empid) {
+                    router.push({ name: 'hr_employee_details', query: { empid: params.empid } });
+                }
+            }).catch((err) => {
+                console.log(err);
+                toast.error("Failed to update employee details", { timeout: 3000 });
+            });
+        }
     }
 
     return {
@@ -174,6 +209,7 @@ export function useEmployeesDetails() {
         showEducationalModal,
         showUpdateEducationalModal,
         showEmploymentModal,
-        showUpdateEmploymentModal
+        showUpdateEmploymentModal,
+        handleUpdateDetails,
     };
 }

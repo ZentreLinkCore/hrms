@@ -34,11 +34,21 @@
                 </select>
             </div>
             <div class="col-md-6 mb-3">
+                <label class="form-label" for="daysmonth">Days in a Month</label>
+                <InputNumber 
+                    inputClass="form-control inline-bottom"
+                    v-model="editEmployeeDetails.daysmonth" 
+                    :maxFractionDigits="5" 
+                    fluid
+                />
+                <span v-if="error.daysmonth" class="text-danger">{{ error.daysmonth }}</span>
+            </div>
+            <div class="col-md-6 mb-3">
                 <label class="form-label" for="payrelease">Release Through</label>
                 <select class="form-select inline-bottom" id="payrelease" v-model="editEmployeeDetails.payrelease" @change="clearError('payrelease')">
                     <option selected value="">Select Pay Release</option>
-                    <option value="Non Member">Bank</option>
-                    <option value="Member">Cash</option>
+                    <option value="Bank">Bank</option>
+                    <option value="Cash">Cash</option>
                 </select>
                 <span v-if="error.payrelease" class="text-danger">{{ error.payrelease }}</span>
             </div>
@@ -49,21 +59,21 @@
                     <option v-for="(paytype, index) in options.paytypes" :key="index" :value="paytype.id">{{ paytype.text }}</option>
                 </select>
             </div>
-            <div class="col-md-6 mb-3">
+            <div class="col-md-4 mb-3">
                 <label class="form-label" for="absences">Absences</label>
                 <select class="form-select inline-bottom" id="absences" v-model="editEmployeeDetails.idabsences">
                     <option selected value="">Select Absences</option>
                     <option v-for="(paytype, index) in options.paytypes" :key="index" :value="paytype.id">{{ paytype.text }}</option>
                 </select>
             </div>
-            <div class="col-md-6 mb-3">
+            <div class="col-md-4 mb-3">
                 <label class="form-label" for="lates">Lates</label>
                 <select class="form-select inline-bottom" id="lates" v-model="editEmployeeDetails.idlates">
                     <option selected value="">Select Lates</option>
                     <option v-for="(paytype, index) in options.paytypes" :key="index" :value="paytype.id">{{ paytype.text }}</option>
                 </select>
             </div>
-            <div class="col-md-6 mb-3">
+            <div class="col-md-4 mb-3">
                 <label class="form-label" for="undertime">Undertime</label>
                 <select class="form-select inline-bottom" id="undertime" v-model="editEmployeeDetails.idundertime">
                     <option selected value="">Select Undertime</option>
@@ -178,122 +188,12 @@
                     fluid
                 />
             </div>
-            <div class="col-md-6 mb-3">
-                <label class="form-label">With Previous Employer</label>
-                <div class="d-flex gap-4 align-items-start">
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" v-model="editEmployeeDetails.prev_employer" :true-value="1" :false-value="0" @change="showPrevEmployer('prevEmployer')"/>
-                        <label class="form-check-label mb-0" for="yes">Yes</label>
-                    </div>
-                    <a type="button" class="badge bg-success text-decoration-none" v-if="editEmployeeDetails.prev_employer === 1">
-                        <span class="badge bg-success cursor-pointer" @click="showPrevEmployer('updatePrevEmployer')">{{ updatePrevEmployerText }}</span>
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <div v-if="prevEmployer">
-            <h4 class="fs-9 fw-bold mb-2">Previous Employer Info</h4>
-            <div class="row mb-3">
-                <div class="col-md-6 mb-3">
-                    <label class="form-label" for="employerName">Employer Name</label>
-                    <input class="form-control inline-bottom" v-model="prev.employer" id="employerName" type="text" placeholder="Enter Employer Name" />
-                </div>
-                <div class="col-md-6 mb-3">
-                    <label class="form-label" for="tinId">TIN ID</label>
-                    <InputMask class="form-control inline-bottom" v-model="prev.tin" id="tinId"  mask="999-999-999" placeholder="123-456-789" />
-                </div>
-                <div class="col-md-6 mb-3">
-                    <label class="form-label" for="registeredAddress">Registered Address</label>
-                    <input class="form-control inline-bottom" v-model="prev.registered_address" id="registeredAddress" type="text" placeholder="Enter Registered Address" />
-                </div>
-                <div class="col-md-6 mb-3">
-                    <label class="form-label" for="zipCode">Zip Code</label>
-                    <input class="form-control inline-bottom" v-model="prev.zip_code" id="zipCode" type="text" placeholder="Enter Zip Code" />
-                </div>
-            </div>
-            <div class="table-responsive mt-3">
-                <table class="table table-compressed">
-                    <thead class="table-bg-200">
-                        <tr>
-                            <th class="text-center align-middle text-800 border"> Gross<br>Income </th>
-                            <th class="text-center align-middle text-800 border"> Taxable<br>Income </th>
-                            <th class="text-center align-middle text-800 border"> Non-Taxable<br>Income </th>
-                            <th class="text-center align-middle text-800 border"> Additional<br>Exclusion </th>
-                            <th class="text-center align-middle text-800 border"> 13th Month<br>Pay </th>
-                            <th class="text-center align-middle text-800 border"> De Minimis<br>Benefits </th>
-                            <th class="text-center align-middle text-800 border"> Tax<br>Withheld </th>
-                        </tr>
-                    </thead>
-                    <tbody class="table-group-divider">
-                        <tr>
-                            <td class="text-center text-800 align-middle border-start border-end border-bottom">
-                                <InputNumber
-                                    v-model="prev.gross"
-                                    inputClass="form-control inline-bottom"
-                                    :minFractionDigits="2" 
-                                    :maxFractionDigits="5" fluid
-                                />
-                            </td>
-                            <td class="text-center text-800 align-middle border-start border-end border-bottom">
-                                <InputNumber
-                                    v-model="prev.taxable"
-                                    inputClass="form-control inline-bottom"
-                                    :minFractionDigits="2" 
-                                    :maxFractionDigits="5" fluid
-                                />
-                            </td>
-                            <td class="text-center text-800 align-middle border-start border-end border-bottom">
-                                <InputNumber
-                                    v-model="prev.nontax"
-                                    inputClass="form-control inline-bottom"
-                                    :minFractionDigits="2" 
-                                    :maxFractionDigits="5" fluid
-                                />
-                            </td>
-                            <td class="text-center text-800 align-middle border-start border-end border-bottom">
-                                <InputNumber
-                                    v-model="prev.additional"
-                                    inputClass="form-control inline-bottom"
-                                    :minFractionDigits="2" 
-                                    :maxFractionDigits="5" fluid
-                                />
-                            </td>
-                            <td class="text-center text-800 align-middle border-start border-end border-bottom">
-                                <InputNumber
-                                    v-model="prev.month13th"
-                                    inputClass="form-control inline-bottom"
-                                    :minFractionDigits="2" 
-                                    :maxFractionDigits="5" fluid
-                                />
-                            </td>
-                            <td class="text-center text-800 align-middle border-start border-end border-bottom">
-                                <InputNumber
-                                    v-model="prev.deminimis"
-                                    inputClass="form-control inline-bottom"
-                                    :minFractionDigits="2" 
-                                    :maxFractionDigits="5" fluid
-                                />
-                            </td>
-                            <td class="text-center text-800 align-middle border-start border-end border-bottom">
-                                <InputNumber
-                                    v-model="prev.taxwithheld"
-                                    inputClass="form-control inline-bottom"
-                                    :minFractionDigits="2" 
-                                    :maxFractionDigits="5" fluid
-                                />
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
         </div>
     </form>
 </template>
 
 <script setup>
 import { ref, computed, watch, reactive } from 'vue';
-import { useApiRequest } from '../../../script/useApiRequest';
 
 const emit = defineEmits(['updateDetails']);
 
@@ -308,21 +208,8 @@ const props = defineProps({
     }
 });
 
-const apiRequest = useApiRequest();
-
 const editEmployeeDetails = ref({ ...props.employeeDetails });
 const error = ref({});
-const prevEmployer = ref(false);
-const updatePrevEmployerText = ref('Show Previous Employer');
-const prev = ref({
-    gross: 0.00,
-    taxable: 0.00,
-    nontax: 0.00,
-    additional: 0.00,
-    month13th: 0.00,
-    deminimis: 0.00,
-    taxwithheld: 0.00,
-});
 
 function clearError(field) {
     if(error.value[field]){
@@ -334,51 +221,13 @@ function validateForm() {
     const formData = editEmployeeDetails.value;
     const newErrors = {};
     if (!formData.idpaygrp) newErrors.idpaygrp = 'Paygroup is required';
+    if (!formData.daysmonth) newErrors.daysmonth = 'Days in a Month is required';
     if (!formData.payrelease) newErrors.payrelease = 'Pay Release is required';
     error.value = newErrors;
     return Object.keys(newErrors).length === 0 ? true : newErrors;
 }
 
 defineExpose({ validateForm, error });
-
-function showPrevEmployer(type) {
-    prevEmployer.value = !prevEmployer.value;
-    editEmployeeDetails.value.prev_employer = prevEmployer.value ? 1 : 0;
-    if (type === 'prevEmployer') {
-        prev.value = {
-            gross: 0.00,
-            taxable: 0.00,
-            nontax: 0.00,
-            additional: 0.00,
-            month13th: 0.00,
-            deminimis: 0.00,
-            taxwithheld: 0.00,
-        };
-    }
-    if (type === 'updatePrevEmployer') {
-        updatePrevEmployerText.value = (prevEmployer.value ? 'Show' : 'Hide') + ' Previous Employer';
-
-        if (!prevEmployer.value) {
-            return;
-        }
-
-        apiRequest.showPrevEmployer({ idacct: editEmployeeDetails.value.id }).then((res) => {
-             prev.value = {
-                employer: res.prev_employername,
-                tin: res.prev_tin,
-                registered_address: res.prev_regaddr,
-                zip_code: res.prev_code,
-                gross: res.prev_gross_amount,
-                taxable: res.prev_taxincome,
-                nontax: res.prev_nontaxincome,
-                additional: res.prev_additional_exclusion,
-                month13th: res.prev_13th_month_pay,
-                deminimis: res.prev_deminimis,
-                taxwithheld: res.prev_wtax,
-            };
-        });
-    }
-}
 
 watch(() => props.employeeDetails, (newVal) => {
     editEmployeeDetails.value = { ...newVal };

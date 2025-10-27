@@ -18,19 +18,19 @@
         <div class="row mb-3">
             <div class="col-md-6 mb-3">
                 <label class="form-label" for="employerName">Employer Name</label>
-                <input class="form-control inline-bottom" v-model="props.data.employer" id="employerName" type="text" placeholder="Enter Employer Name" />
+                <input class="form-control inline-bottom" v-model="prev.employer" id="employerName" type="text" placeholder="Enter Employer Name" />
             </div>
             <div class="col-md-6 mb-3">
                 <label class="form-label" for="tinId">TIN ID</label>
-                <InputMask class="form-control inline-bottom" v-model="props.data.tin" id="tinId"  mask="999-999-999" placeholder="123-456-789" />
+                <InputMask class="form-control inline-bottom" v-model="prev.tin" id="tinId"  mask="999-999-999" placeholder="123-456-789" />
             </div>
             <div class="col-md-6 mb-3">
                 <label class="form-label" for="registeredAddress">Registered Address</label>
-                <input class="form-control inline-bottom" v-model="props.data.registered_address" id="registeredAddress" type="text" placeholder="Enter Registered Address" />
+                <input class="form-control inline-bottom" v-model="prev.registered_address" id="registeredAddress" type="text" placeholder="Enter Registered Address" />
             </div>
             <div class="col-md-6 mb-3">
                 <label class="form-label" for="zipCode">Zip Code</label>
-                <input class="form-control inline-bottom" v-model="props.data.zip_code" id="zipCode" type="text" placeholder="Enter Zip Code" />
+                <input class="form-control inline-bottom" v-model="prev.zip_code" id="zipCode" type="text" placeholder="Enter Zip Code" />
             </div>
         </div>
         <div class="table-responsive mt-3">
@@ -50,7 +50,7 @@
                     <tr>
                         <td class="text-center text-800 align-middle border-start border-end border-bottom">
                             <InputNumber
-                                v-model="props.data.gross"
+                                v-model="prev.gross"
                                 inputClass="form-control inline-bottom"
                                 :minFractionDigits="2" 
                                 :maxFractionDigits="5" fluid
@@ -58,7 +58,7 @@
                         </td>
                         <td class="text-center text-800 align-middle border-start border-end border-bottom">
                             <InputNumber
-                                v-model="props.data.taxable"
+                                v-model="prev.taxable"
                                 inputClass="form-control inline-bottom"
                                 :minFractionDigits="2" 
                                 :maxFractionDigits="5" fluid
@@ -66,7 +66,7 @@
                         </td>
                         <td class="text-center text-800 align-middle border-start border-end border-bottom">
                             <InputNumber
-                                v-model="props.data.nontax"
+                                v-model="prev.nontax"
                                 inputClass="form-control inline-bottom"
                                 :minFractionDigits="2" 
                                 :maxFractionDigits="5" fluid
@@ -74,7 +74,7 @@
                         </td>
                         <td class="text-center text-800 align-middle border-start border-end border-bottom">
                             <InputNumber
-                                v-model="props.data.additional"
+                                v-model="prev.additional"
                                 inputClass="form-control inline-bottom"
                                 :minFractionDigits="2" 
                                 :maxFractionDigits="5" fluid
@@ -82,7 +82,7 @@
                         </td>
                         <td class="text-center text-800 align-middle border-start border-end border-bottom">
                             <InputNumber
-                                v-model="props.data.month13th"
+                                v-model="prev.month13th"
                                 inputClass="form-control inline-bottom"
                                 :minFractionDigits="2" 
                                 :maxFractionDigits="5" fluid
@@ -90,7 +90,7 @@
                         </td>
                         <td class="text-center text-800 align-middle border-start border-end border-bottom">
                             <InputNumber
-                                v-model="props.data.deminimis"
+                                v-model="prev.deminimis"
                                 inputClass="form-control inline-bottom"
                                 :minFractionDigits="2" 
                                 :maxFractionDigits="5" fluid
@@ -98,7 +98,7 @@
                         </td>
                         <td class="text-center text-800 align-middle border-start border-end border-bottom">
                             <InputNumber
-                                v-model="props.data.taxwithheld"
+                                v-model="prev.taxwithheld"
                                 inputClass="form-control inline-bottom"
                                 :minFractionDigits="2" 
                                 :maxFractionDigits="5" fluid
@@ -129,7 +129,7 @@ const props = defineProps({
         type: Boolean,
         default: false
     },
-    data: {
+    prev: {
         type: Object,
         default: () => ({})
     },
@@ -142,7 +142,7 @@ const props = defineProps({
 const error = ref({});
 
 const showPrevEmployerModal = computed({
-  get: () => props.data.showPrevEmployer,
+  get: () => props.prev.showPrevEmployer,
   set: (value) => emit('update:show', value)
 });
 

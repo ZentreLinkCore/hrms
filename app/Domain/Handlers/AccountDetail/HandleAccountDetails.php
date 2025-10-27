@@ -116,6 +116,33 @@ class HandleAccountDetails extends Handler
             );
         }
         
+        if(isset($req['type']) && $req['type'] == 'remuneration'){
+            AccountJob::where('idacct', $req['id'])->update(
+                [
+                    'paygrpid'                      => isset($req['idpaygrp']) ? $req['idpaygrp'] : null,
+                    'sc_stat'                       => isset($req['sc_stat']) ? $req['sc_stat'] : null,
+                    'cba'                           => isset($req['cba']) ? $req['cba'] : null,
+                    'daysmonth'                     => isset($req['daysmonth']) ? $req['daysmonth'] : null,
+                    'payrelease'                    => isset($req['payrelease']) ? $req['payrelease'] : null,
+                    'basicpay'                      => isset($req['idbasicpay']) ? $req['idbasicpay'] : null,
+                    'absences'                      => isset($req['idabsences']) ? $req['idabsences'] : null,
+                    'lates'                         => isset($req['idlates']) ? $req['idlates'] : null,
+                    'undertime'                     => isset($req['idundertime']) ? $req['idundertime'] : null,
+                    'sss_type'                      => isset($req['sss_type_id']) ? $req['sss_type_id'] : null,
+                    'ibig_type'                     => isset($req['ibig_type_id']) ? $req['ibig_type_id'] : null,
+                    'internal_revenue'              => isset($req['internal_revenue']) ? $req['internal_revenue'] : null,
+                    'philhealth_type'               => isset($req['philhealth_type_id']) ? $req['philhealth_type_id'] : null,
+                    'sss_period_type'               => !empty($req['sss_type_arr']) && is_array($req['sss_type_arr']) ? json_encode($req['sss_type_arr']) : null,
+                    'ibig_period_type'              => !empty($req['ibig_type_arr']) && is_array($req['ibig_type_arr']) ? json_encode($req['ibig_type_arr']) : null,
+                    'philhealth_period_type'        => !empty($req['philhealth_type_arr']) && is_array($req['philhealth_type_arr']) ? json_encode($req['philhealth_type_arr']) : null,
+                    'internal_revenue_period_type'  => !empty($req['internal_revenue_type_arr']) && is_array($req['internal_revenue_type_arr']) ? json_encode($req['internal_revenue_type_arr']) : null,
+                    'sss_amount'                    => isset($req['sss_amount']) ? $req['sss_amount'] : null,
+                    'ibig_amount'                   => isset($req['ibig_amount']) ? $req['ibig_amount'] : null,
+                    'philhealth_amount'             => isset($req['philhealth_amount']) ? $req['philhealth_amount'] : null,
+                ]
+            );
+        }
+        
         return array(
             'status' => 'success',
             'message' => 'Employee details updated successfully.'
