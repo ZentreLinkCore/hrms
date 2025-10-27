@@ -14,10 +14,12 @@
       <div class="form-group p-3">
         <personal-information-form v-if="modalType === 'personal'" ref="generalFormRef" :employee-details="employeeDetails" :options="options" @updateDetails="onFormUpdate" />
         <assignment-form v-if="modalType === 'assignment'" ref="generalFormRef" :employee-details="employeeDetails" :options="options" @updateDetails="onFormUpdate" />
-        <div class="d-grid">
-          <button class="btn btn-primary" type="button" @click="handleUpdate">{{ buttonText }}</button>
-        </div>
       </div>
+    </template>
+    <template #footer>
+        <div class="d-grid p-3">
+            <button class="btn btn-primary" type="button" @click="handleUpdate">{{ buttonText }}</button>
+        </div>
     </template>
   </drawer>
 </template>

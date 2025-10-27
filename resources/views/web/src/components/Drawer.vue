@@ -25,6 +25,9 @@
         <div class="offcanvas-body scrollbar-overlay p-0 h-100" id="themeController">
             <slot name="body"></slot>
         </div>
+        <div class="offcanvas-footer">
+            <slot name="footer"></slot>
+        </div>
     </div>
 </template>
 

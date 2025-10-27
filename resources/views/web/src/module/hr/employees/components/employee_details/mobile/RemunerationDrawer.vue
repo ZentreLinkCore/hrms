@@ -13,10 +13,12 @@
     <template #body>
       <div class="form-group p-3">
         <remuneration-form ref="remunerationFormRef" v-if="modalType === 'remuneration'" :employee-details="employeeDetails" :options="options" @updateDetails="onFormUpdate" />
-        <div class="d-grid">
-          <button class="btn btn-primary" type="button" @click="handleUpdate">{{ buttonText }}</button>
-        </div>
       </div>
+    </template>
+    <template #footer>
+        <div class="d-grid p-3">
+            <button class="btn btn-primary" type="button" @click="handleUpdate">{{ buttonText }}</button>
+        </div>
     </template>
   </drawer>
 </template>

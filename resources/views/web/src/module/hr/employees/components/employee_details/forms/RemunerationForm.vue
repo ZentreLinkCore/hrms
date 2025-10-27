@@ -82,7 +82,7 @@
             </div>
         </div>
         <h4 class="fs-9 fw-bold mb-2">Manual Compensation</h4>
-        <div class="row mb-3">
+        <div class="row">
             <div class="col-md-6 mb-3">
                 <div class="d-flex justify-content-between gap-3">
                     <div class="flex-grow-1">
@@ -177,7 +177,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-6 mb-3">
+            <div class="col-md-6">
                 <label class="form-label" for="philhealthAmount">Philhealth Amount</label>
                 <InputNumber 
                     :disabled="editEmployeeDetails.philhealth_type_id !== 4"
