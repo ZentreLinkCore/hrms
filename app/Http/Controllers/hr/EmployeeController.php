@@ -371,20 +371,22 @@ class EmployeeController extends Controller
             return response()->json(['error' => 'Employee ID is required'], 400);
         }
         
-        $validator = Validator::make($req, [
-            'email' => ['required', 'email', Rule::unique('accounts', 'email')->ignore($req['id'])],
-            'empid' => ['required', 'string', Rule::unique('accounts', 'empid')->ignore($req['id'])],
-        ]);
+        if(isset($req['type']) && $req['type'] !== 'previous_employer') {
+            $validator = Validator::make($req, [
+                'email' => ['required', 'email', Rule::unique('accounts', 'email')->ignore($req['id'])],
+                'empid' => ['required', 'string', Rule::unique('accounts', 'empid')->ignore($req['id'])],
+            ]);
 
-        if($validator->fails()){
-            return response()->json([
-                'validation_errors'=>$validator->messages(),
-            ], 422);
+            if($validator->fails()){
+                return response()->json([
+                    'validation_errors'=>$validator->messages(),
+                ], 422);
+            }
         }
 
         $updateEmpDetails = HandleAccountDetails::updateEmployeeDetails($req);
         
-        return response()->json($updateEmpDetails, 200);
+        return response()->json($updateEmpDetails, $updateEmpDetails['status']);
 
         // if(isset($request->status) && $request->status == 3){
         //    $status = Account::where('id', $id)->update(['status' => $request->status]);

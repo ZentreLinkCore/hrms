@@ -82,10 +82,10 @@
                                     </p>
                                     <div class="d-flex gap-4 align-items-start">
                                         <div class="form-check">
-                                            <input class="form-check-input" type="checkbox" v-model="employee.prev_employer" :true-value="1" :false-value="0" @change="changePrevEmployer"/>
+                                            <input class="form-check-input" type="checkbox" v-model="prev_employer" :true-value="1" :false-value="0" @change="changePrevEmployer"/>
                                             <label class="form-check-label mb-0" for="yes">Yes</label>
                                         </div>
-                                        <a type="button" class="badge bg-success text-decoration-none" v-if="employee.prev_employer === 1" style="margin: 2px;" @click="showModal('prevEmployer')">
+                                        <a type="button" class="badge bg-success text-decoration-none" v-if="prev_employer === 1" style="margin: 2px;" @click="showModal('prevEmployer')">
                                             {{ updatePrevEmployerText }}
                                         </a>
                                     </div>
@@ -200,7 +200,7 @@
         <leaves v-model:show="employeesDetailsStore.showUpdateLeaveModal.value" :data="leavesData" :idacct="data.employee?.id" :options="data.options" @submit="handleUpdateTableRow" :button-text="'Update'" />
 
         <!-- Previous Employer Modal -->
-        <previous-employer v-model:show="showPrevEmployerModal" :prev="prev" />
+        <previous-employer v-model:show="showPrevEmployerModal" :prev="prev" :button-text="'Confirm'" />
     </div>
 </template>
 
@@ -265,10 +265,12 @@ const leavesData = ref({ entitle: 0 });
 const showEditRenumerationModal = ref(false);
 const modalType = ref('remuneration');
 const showPrevEmployerModal = ref(false);
+const prev_employer = ref(false);
 
 watch(() => props.data.employee, (employeeDetails) => {
     if (employeeDetails) {
       employee.value = employeeDetails
+        prev_employer.value = employeeDetails.prev_employer;
     }
   }, { immediate: true }
 )
@@ -332,6 +334,9 @@ const showModal = (type, field = {}) => {
 
         apiRequest.showPrevEmployer({ idacct: employee.value.id }).then((res) => {
              prev.value = {
+                id: employee.value.id,
+                idpaygrp: employee.value.idpaygrp,
+                prev_employer: 1,
                 employer: res.prev_employername,
                 tin: res.prev_tin,
                 registered_address: res.prev_regaddr,
@@ -343,6 +348,7 @@ const showModal = (type, field = {}) => {
                 month13th: res.prev_13th_month_pay ?? 0.00,
                 deminimis: res.prev_deminimis ?? 0.00,
                 taxwithheld: res.prev_wtax ?? 0.00,
+                type: 'previous_employer',
             };
         });
     };
@@ -386,7 +392,7 @@ const showSalaryVisibility = async () => {
 }
 
 const changePrevEmployer = async() => {
-    if (employee.value.prev_employer === 0) {
+    if (employee.value.prev_employer === 1) {
         const result = await Swal.fire({
             title: 'Reset Previous Employer?',
             text: 'Unchecking this will reset the Previous Employer information for this employee. Do you want to continue?',
@@ -401,14 +407,15 @@ const changePrevEmployer = async() => {
         if (result.isConfirmed) {
             employee.value.prev_employer = 0;
             const params = {
-                ...employee.value,
-                type: 'remuneration',
+                id: employee.value.id,
+                prev_employer: 0,
+                type: 'previous_employer',
             }
             apiRequest.updateEmployeeDetails(params).then(() => {
                 toast.success('Previous Employer information has been reset.', { timeout: 3000});
             });
         } else {
-            employee.value.prev_employer = 1;
+            prev_employer.value = 1;
         }
     }
 }
