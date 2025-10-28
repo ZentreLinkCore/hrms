@@ -2,14 +2,17 @@
 
 namespace App\Domain\Handlers\AccountDetail;
 
+use Carbon\Carbon;
 use App\Models\Account;
+use App\Models\YtdDetail;
 use App\Models\AccountJob;
+use App\Models\Attachment;
 use App\Models\AccountDetailVW;
 use App\Domain\Handlers\Handler;
+use Illuminate\Support\Facades\DB;
 use App\Domain\Handlers\HandleGlobal;
 use App\Domain\Queries\AccountDetail\HandleAccountDetailsQuery;
-use App\Models\Attachment;
-use App\Models\YtdDetail;
+use App\Models\SalaryHistory;
 
 class HandleAccountDetails extends Handler
 {
@@ -206,6 +209,49 @@ class HandleAccountDetails extends Handler
                 'status' => 200,
                 'message' => 'Employee previous employer details updated successfully.',
             );
+        }
+        
+        if(isset($req['type']) && $req['type'] == 'salhis'){
+            $checkCurrentSalary = AccountJob::select('salary', 'hdate')->where('idacct', $req['id'])->first();            
+            $effectiveDate = Carbon::parse($req['effective_date']);
+            $status = $effectiveDate->lessThan(now()) ? 1 : 2;
+
+            if ($checkCurrentSalary->salary !== $req['amount']) {
+                DB::transaction(function () use ($req, $checkCurrentSalary, $effectiveDate, $status) {
+                    // Check if salary history exists
+                    $checksalhis = SalaryHistory::where('idacct', $req['id'])->exists();
+
+                    // Insert the current salary into history if no previous record exists
+                    if (!$checksalhis) {
+                        SalaryHistory::create([
+                            'idacct' => $req['id'],
+                            'amount' => $checkCurrentSalary->salary,
+                            'effective_date' => $checkCurrentSalary->hdate,
+                            'status' => $status == 2 ? 1 : 0,
+                        ]);
+                    }
+            
+                    // Insert new salary into history
+                    $lastInsertedId = SalaryHistory::create([
+                        'idacct' => $req['id'],
+                        'amount' => $req['amount'],
+                        'effective_date' => $req['effective_date'],
+                        'status' => $status,
+                    ])->id;
+            
+                    // Update previous salary history records to status 0 if the new record is active
+                    if ($status == 1) {
+                        SalaryHistory::where('idacct', $req['id'])
+                            ->where('id', '<>', $lastInsertedId)
+                            ->update(['status' => 0]);
+                    }
+                });
+                
+                return array(
+                    'status' => 200,
+                    'message' => 'Employee salary details updated successfully.'
+                );
+            }
         }
         
         return array(

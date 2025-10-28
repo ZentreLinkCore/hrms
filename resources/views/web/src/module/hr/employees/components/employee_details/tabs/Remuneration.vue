@@ -200,7 +200,8 @@
         <leaves v-model:show="employeesDetailsStore.showUpdateLeaveModal.value" :data="leavesData" :idacct="data.employee?.id" :options="data.options" @submit="handleUpdateTableRow" :button-text="'Update'" />
 
         <!-- Previous Employer Modal -->
-        <previous-employer v-model:show="showPrevEmployerModal" :prev="prev" :button-text="'Confirm'" />
+        <previous-employer-drawer v-if="isMobile" v-model:show="showPrevEmployerModal" :prev="prev" :button-text="'Confirm'" />
+        <previous-employer v-else v-model:show="showPrevEmployerModal" :prev="prev" :button-text="'Confirm'" />
     </div>
 </template>
 
@@ -220,6 +221,7 @@ import Leaves from '../modals/Leaves.vue';
 import EditRemuneration from '../modals/EditRemuneration.vue';
 import RemunerationDrawer from '../mobile/RemunerationDrawer.vue';
 import PreviousEmployer from '../modals/PreviousEmployer.vue';
+import PreviousEmployerDrawer from '../mobile/PreviousEmployerDrawer.vue';
 
 const employeesDetailsStore = useEmployeesDetails();
 const apiRequest = useApiRequest();

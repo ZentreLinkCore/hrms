@@ -370,10 +370,10 @@ class EmployeeController extends Controller
         if(!isset($req['id'])){
             return response()->json(['error' => 'Employee ID is required'], 400);
         }
-        
-        if(isset($req['type']) && $req['type'] !== 'previous_employer') {
+
+        if(isset($req['type']) && !in_array($req['type'], ['previous_employer', 'salhis'])) {
             $validator = Validator::make($req, [
-                'email' => ['required', 'email', Rule::unique('accounts', 'email')->ignore($req['id'])],
+                'email' => ['required', 'email', Rule::unique('previous_employeraccounts', 'email')->ignore($req['id'])],
                 'empid' => ['required', 'string', Rule::unique('accounts', 'empid')->ignore($req['id'])],
             ]);
 
