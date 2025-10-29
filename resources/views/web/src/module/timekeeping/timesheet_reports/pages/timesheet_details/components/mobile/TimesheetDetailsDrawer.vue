@@ -16,8 +16,8 @@
 </style>
 
 <template>
-    <div class="offcanvas offcanvas-end border-0 w-100" id="timesheet-mobile-drawer" tabindex="-1" v-offcanvas-back aria-labelledby="timesheet-mobile-drawer">
-        <div class="offcanvas-header settings-panel-header justify-content-between bg-shape">
+    <drawer v-model:show="showTimesheetDetailsDrawer">
+        <template #header>
             <div class="z-1 py-1">
                 <div class="d-flex justify-content-between align-items-center mb-1">
                     <h5 class="text-white mb-0 me-2">
@@ -26,11 +26,8 @@
                 </div>
                 <p class="mb-0 fs-10 text-white opacity-75">Choose an employee to view their timesheet details</p>
             </div>
-            <div class="z-1" data-bs-theme="dark">
-                <button class="btn-close z-1 mt-0" type="button" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-            </div>
-        </div>
-        <div class="offcanvas-body scrollbar-overlay p-0 h-100" id="themeController">
+        </template>
+        <template #body>
             <div class="search-box p-3">
                 <form class="position-relative w-100">
                     <input class="form-control search-input fuzzy-search" v-model="timesheet.searchQuery.value" type="search" placeholder="Search..." aria-label="Search">
@@ -55,16 +52,23 @@
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
+        </template>
+    </drawer>
 </template>
 
 <script setup>
 import { ref, computed } from 'vue';
 import { useRoute } from "vue-router";
-const emits = defineEmits([ 'selectEmployee', 'showFilterModal' ]);
+
+import Drawer from '@/src/components/Drawer.vue';
+
+const emits = defineEmits(['update:show', 'selectEmployee', 'showFilterModal']);
 
 const props = defineProps({
+    showTimesheetDetails: {
+        type: Boolean,
+        default: false
+    },
     timesheet: {
         type: Object,
         required: true
@@ -73,6 +77,11 @@ const props = defineProps({
 
 const route = useRoute();
 const selectedEmpid = computed(() => route.query.empid || null);
+
+const showTimesheetDetailsDrawer = computed({
+  get: () => props.showTimesheetDetails,
+  set: (value) => emits('update:show', value)
+});
 
 function selectEmployee(item) {
     emits('selectEmployee', item);

@@ -77,12 +77,7 @@
                       </div>
                     </div>
 
-                    <a class="btn btn-sm btn-falcon-default d-none filter-button" 
-                        type="button"
-                        data-bs-toggle="offcanvas"
-                        data-bs-target="#timesheet-mobile-drawer"
-                        aria-controls="timesheet-mobile-drawer"
-                    >
+                    <a class="btn btn-sm btn-falcon-default d-none filter-button" type="button" @click="showTimesheetDetailsDrawer = true">
                       <span class="fas fa-chevron-down"></span>
                     </a>
 
@@ -130,7 +125,7 @@
         </div>
       </div>
     </div>
-    <timesheet-details-drawer :timesheet="timesheetStore" @selectEmployee="handleSelectEmployee" @showFilterModal="showFilterModal = true" />
+    <timesheet-details-drawer v-model:show="showTimesheetDetailsDrawer" :timesheet="timesheetStore" @selectEmployee="handleSelectEmployee" @showFilterModal="showFilterModal = true" />
     <timesheet-details-filter-dialog v-model:show="showFilterModal" />
   </div>
 </template>
@@ -162,6 +157,7 @@ const periodChanged = ref({});
 const empid = ref(route.query.empid);
 const user = inject('user');
 const showFilterModal = ref(false);
+const showTimesheetDetailsDrawer = ref(false);
 
 // Methods
 const setActiveTab = (tab) => (activeTab.value = tab);
