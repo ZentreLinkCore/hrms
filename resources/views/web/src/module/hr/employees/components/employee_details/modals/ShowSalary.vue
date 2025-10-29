@@ -18,6 +18,7 @@
         <button type="button" class="btn-close" @click="showSalaryModal = false"></button>
     </div>
     <div class="modal-body pb-0">
+        <Loading :isVisible="isLoading" />
         <div class="row" v-if="showSalary">
             <div class="col-md-12 mb-2">
                 <div class="d-flex justify-content-between align-items-center">
@@ -54,7 +55,7 @@
             </div> -->
         </div>
         <div class="row" v-if="showUpdateSalary">
-            <div class="col-md-6 mb-3">
+            <div class="col-md-12 mb-3">
                 <label class="form-label" for="newSalary">New Salary</label>
                 <InputNumber 
                     inputClass="form-control inline-bottom"
@@ -64,7 +65,7 @@
                     fluid
                 />
             </div>
-            <div class="col-md-6 mb-3">
+            <div class="col-md-12 mb-3">
                 <label class="form-label">Effective Date</label>
                 <v-date-picker style="width: 100% !important;"
                     v-model:value="newSalary.salaryEffectiveDate"
@@ -74,7 +75,6 @@
                     :inputClass="'form-control inline-bottom'"
                 />
             </div>
-            <!-- Update Salary Form can go here -->
         </div>
         <div v-if="showHistory">
             <form @submit.prevent="filterDataTable(filter.search, 'search', 'salhis')" @mousedown.stop>
@@ -138,7 +138,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { useApiRequest } from '../../../script/useApiRequest';
 import { useToast } from "vue-toastification";
 
@@ -181,14 +181,27 @@ const newSalary = ref({
     salaryAmount: 0.00,
 });
 const showUpdateSalary = ref(false);
+const isLoading = ref(false);
 
 const showSalaryModal = computed({
   get: () => props.showSalary,
   set: (value) => emit('update:show', value)
 });
 
+const resetState = () => {
+  showSalary.value = true;
+  showUpdateSalary.value = false;
+  showHistory.value = false;
+}
+
+defineExpose({ resetState });
+
 const handleSalaryFormControl = async (type) => {
+    isLoading.value = true;
     if(type === 'update_salary'){
+        newSalary.value = {
+            salaryAmount: 0.00,
+        };
         showSalary.value = false;
         showUpdateSalary.value = true;
         showHistory.value = false;
@@ -204,13 +217,7 @@ const handleSalaryFormControl = async (type) => {
         showHistory.value = false;
     }
     if (type === 'submit'){
-        const params = {
-            id: props.idacct,
-            amount: newSalary.value.salaryAmount,
-            effective_date: newSalary.value.salaryEffectiveDate,
-            type: 'salhis'
-        };
-        
+        isLoading.value = false;
         const result = await Swal.fire({
             title: 'Are you sure',
             text: 'You want to update the Salary?',
@@ -223,6 +230,13 @@ const handleSalaryFormControl = async (type) => {
         });
 
         if (result.isConfirmed) {
+            const params = {
+                id: props.idacct,
+                amount: newSalary.value.salaryAmount,
+                effective_date: newSalary.value.salaryEffectiveDate,
+                type: 'salhis'
+            };
+            isLoading.value = true;
             await apiRequest.updateEmployeeDetails(params).then((res) => {
                 showUpdateSalary.value = false;
                 showHistory.value = true;
@@ -232,6 +246,9 @@ const handleSalaryFormControl = async (type) => {
             });
         }
     }
+    setTimeout(() => {
+        isLoading.value = false;
+    }, 500);
 };
 
 async function changePage(page, type) {

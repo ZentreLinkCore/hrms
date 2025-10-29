@@ -189,7 +189,7 @@
         <remuneration-drawer v-else v-model:show="showEditRenumerationModal" :modal-type="modalType" :employee-details="data.employee" :options="data.options" @details-updated="onDetailsUpdated" />
 
         <!-- Salary Modal -->
-        <ShowSalary v-model:show="showSalaryModal" :idacct="data.employee?.id" :data="salhis" />
+        <ShowSalary ref="showSalaryRef" v-model:show="showSalaryModal" :idacct="data.employee?.id" :data="salhis" />
         
         <!-- Allowance Modal -->
         <allowance v-model:show="employeesDetailsStore.showAllowanceModal.value" :data="allowanceData" :idacct="data.employee?.id" :options="data.options" @submit="handleSubmitTableRow" />
@@ -268,6 +268,7 @@ const showEditRenumerationModal = ref(false);
 const modalType = ref('remuneration');
 const showPrevEmployerModal = ref(false);
 const prev_employer = ref(false);
+const showSalaryRef = ref(null)
 
 watch(() => props.data.employee, (employeeDetails) => {
     if (employeeDetails) {
@@ -382,6 +383,7 @@ const showSalaryVisibility = async () => {
             }
 
             await apiRequest.showSalary(data).then((res) => {
+                showSalaryRef.value?.resetState();
                 showSalaryModal.value = true;
                 salhis.value.salary_history = res.salary_history;
                 salhis.value.salary = res.salary;
