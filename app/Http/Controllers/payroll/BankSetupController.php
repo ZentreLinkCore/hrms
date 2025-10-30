@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Maatwebsite\Excel\Facades\Excel;
-use App\Domain\Services\GlobalService;
+use App\Domain\Handlers\HandleGlobal;
 use Illuminate\Support\Facades\Validator;
 
 class BankSetupController extends Controller
@@ -51,7 +51,7 @@ class BankSetupController extends Controller
         
         $blist = $query->paginate($entries);
 
-        $filter['flr_bnklist'] = GlobalService::getFilterBankList();
+        $filter['flr_bnklist'] = HandleGlobal::getFilterBankList();
 
         foreach ($blist as $banklist) {
             $banklist->statname = $banklist->status == 1 ? 'Active' : 'Disable';
@@ -94,7 +94,7 @@ class BankSetupController extends Controller
 
         $newbanksetup = BankSetup::find($bankListID);
 
-        GlobalService::insertTransLog('Payroll Access',
+        HandleGlobal::insertTransLog('Payroll Access',
         'Added bank list.', '',
       'Acronym: ' . $request->input('acronym') . '| Bank: ' .  $request->input('bank'),
     $this->createdBy,
@@ -138,7 +138,7 @@ class BankSetupController extends Controller
 
         foreach ($fieldsToCheck as $field => $details) {
             if ($request->has($field) && (string) $details['new'] !== (string) $details['current']) {
-                GlobalService::insertTransLog(
+                HandleGlobal::insertTransLog(
                     'Payroll Access',
                     $details['action'],
                     $details['current'],
@@ -174,7 +174,7 @@ class BankSetupController extends Controller
             ]);
         }
 
-        GlobalService::insertTransLog('Payroll Access',
+        HandleGlobal::insertTransLog('Payroll Access',
             'The Bank "' . $bankList->bank . '" Deleted.',
             '', '', $this->createdBy, $this->ipAddress
         );
@@ -239,7 +239,7 @@ class BankSetupController extends Controller
         BankSetup::insert($import->getValidRows());
 
         foreach ($import->getValidRows() as $banks) {
-            GlobalService::insertTransLog(
+            HandleGlobal::insertTransLog(
                 'Payroll Access',
                 'The Bank with Description of "' . $banks['bank'] . '" was imported using file uploader.',
                 '',

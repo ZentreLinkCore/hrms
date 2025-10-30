@@ -1,5 +1,5 @@
 <template>
-    <nav class="navbar navbar-light navbar-vertical navbar-expand-xl" v-if="isNav == 'vertical'">
+    <nav class="navbar navbar-light navbar-vertical navbar-expand-xl m-0" style="padding-left: 0 !important;" v-if="isNav == 'vertical'">
         <div class="navbar-top-header d-flex align-items-center">
             <div class="toggle-icon-wrapper">
                 <button class="btn navbar-toggler-humburger-icon navbar-vertical-toggle" id="nav-toggle-btn" data-bs-toggle="tooltip" data-bs-placement="left" title="Toggle Navigation">
@@ -69,7 +69,7 @@
             </a>
         </div>
         <div class="collapse navbar-collapse" id="navbarVerticalCollapse">
-            <div class="navbar-vertical-content scrollbar">
+            <div class="navbar-vertical-content scrollbar p-3">
                 <ul class="navbar-nav flex-column mb-3" id="navbarVerticalNav">
                     <li class="nav-item mb-3">
                         <div class="row navbar-vertical-label-wrapper">

@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Domain\Services\Shift;
+namespace App\Domain\Handlers\Shift;
 
 use App\Domain\Queries\AccountJob\HandleAccountJobQuery;
-use App\Domain\Services\Service;
+use App\Domain\Handlers\Handler;
 
-class ShiftScheduleService extends Service
+class HandleShiftSchedule extends Handler
 {
     public static function shiftSchedule($idacct) {
         $shiftSched = HandleAccountJobQuery::getEmployeeShift($idacct);

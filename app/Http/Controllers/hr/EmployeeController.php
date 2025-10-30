@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\hr;
 
 use App\Models\Unit;
-use App\Models\Leave;
 use App\Models\Account;
 use App\Models\Allowance;
 use App\Models\PayPeriod;
@@ -15,71 +14,32 @@ use Illuminate\Http\Request;
 use App\Models\SalaryHistory;
 use App\Models\WorkExperience;
 use Illuminate\Support\Carbon;
+use App\Models\AccountDetailVW;
 use Illuminate\Validation\Rule;
 use App\Models\SchoolBackground;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Hash;
-use App\Domain\Services\GlobalService;
-use App\Models\AccountDetailVW;
+use App\Domain\Handlers\HandleGlobal;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
-use Spatie\Backup\Events\DumpingDatabase;
+use App\Domain\Services\SupabaseStorageService;
+use App\Domain\Handlers\Allowance\HandleAllowance;
+use App\Domain\Handlers\Attachment\HandleAttachment;
+use App\Domain\Handlers\AccountLeave\HandleAccountLeave;
+use App\Domain\Handlers\SalaryHistory\HandleSalaryHistory;
+use App\Domain\Handlers\AccountDetail\HandleAccountDetails;
+use App\Domain\Handlers\WorkExperience\HandleWorkExperience;
+use App\Domain\Handlers\SchoolBackground\HandleSchoolBackground;
 
 class EmployeeController extends Controller
 {
     public function index(Request $request){
-        $id = $request->input('id');
-        $position = $request->input('position');
-        $unit = $request->input('unit');
-        $sort = $request['sort'];
-
-        $accesstype = !empty($request->input('accesstype')) ? $request->input('accesstype') : 1;
-
-        $query = AccountDetailVW::select('access_type', 'profile', 'empid', 'fullname', 'email', 'pos_id', 'contact_number', 'gender', 'status')
-                  ->where('id', '!=', 1)
-                  ->where('status', $accesstype);
-
-        if (isset($id)) {
-            $query->where('id', $id);
-        }
-        if (isset($position)) {
-            $query->where('pos_id', $position);
-        }
-        if (isset($unit)) {
-            $query->where('unit_id', $unit);
-        }
-        if(!is_null($sort)){
-            $query->orderBy('lname', $sort);
-        }
-
-        $employees = $query->paginate(9);
         
-        $filter['employees'] = GlobalService::getFilterEmployees();
-        $filter['positions'] = GlobalService::getFilterPosition();
-        $filter['units'] = GlobalService::getFilterUnits();
-
-        foreach ($employees as $employee) {
-            if (isset($employee->pos_id)) {
-                $values = array_column($filter['positions'], 'id');
-                $index = array_search($employee->pos_id, $values);
-                $employee->position = $filter['positions'][$index]['text'];
-            }
-
-            if ($employee->status === 1) {
-                $employee->status_str = 'active';
-            } elseif ($employee->status === 2) {
-                $employee->status_str = 'inactive';
-            } else {
-                $employee->status_str = 'resign';
-            }
-        }
-                
-        return response()->json([
-            'list' => $employees->total(),
-            'employees' => $employees,
-            'filter' => $filter,
-        ], 200);
+        $req = $request->all();
+        $employees = HandleAccountDetails::accountDetails($req);
+        
+        return response()->json($employees, 200);
     }
 
     public function getEmployeeDetails(Request $request){
@@ -102,25 +62,25 @@ class EmployeeController extends Controller
         }
 
         if(isset($employee->id)){
-            $education = new Request(['type' => 'educational_background', 'idacct' => $employee->id]);
-            $experience = new Request(['type' => 'employment_history', 'idacct' => $employee->id]);
+            $education = new Request(['type' => 'education', 'idacct' => $employee->id]);
+            $experience = new Request(['type' => 'employment', 'idacct' => $employee->id]);
             
             $background['education'] = $this->fetchTableData($education)->original['dataTable'];
             $background['experience'] = $this->fetchTableData($experience)->original['dataTable'];
         }
 
         // Filter
-        $positions = GlobalService::getFilterPosition();
-        $classifications = GlobalService::getFilterUnits();
-        $empstatus = GlobalService::getFilterEmployeeStatus();
-        $joblvl = GlobalService::getFilterJoblvl();
-        $wshift = GlobalService::getFilterShift();
-        $site = GlobalService::getFilterSite();
-        $nationality = GlobalService::getFilterNationality();
-        $acctype = GlobalService::getFilterAccType();
-        $paygrp = GlobalService::getFilterPayGroup();
-        $allowances = GlobalService::getAllowancesType();
-        $leaves = GlobalService::getLeavesType();
+        $positions = HandleGlobal::getFilterPosition();
+        $classifications = HandleGlobal::getFilterUnits();
+        $empstatus = HandleGlobal::getFilterEmployeeStatus();
+        $joblvl = HandleGlobal::getFilterJoblvl();
+        $wshift = HandleGlobal::getFilterShift();
+        $site = HandleGlobal::getFilterSite();
+        $nationality = HandleGlobal::getFilterNationality();
+        $acctype = HandleGlobal::getFilterAccType();
+        $paygrp = HandleGlobal::getFilterPayGroup();
+        $allowances = HandleGlobal::getAllowancesType();
+        $leaves = HandleGlobal::getLeavesType();
         $laborTypes = config('const.labor_type');
         $shiftTypes = config('const.shift_type');
         $bankTypes = config('const.bank_type');
@@ -308,15 +268,15 @@ class EmployeeController extends Controller
             'leaves' => $leaves,
         );
 
-        $getallowances = Allowance::getAllowances($employee->id, $allowance_method);
-        $attachments = Attachment::getAttachments(array('idacct' => $employee->id, 'page' => 1));
+        $getallowances = HandleAllowance::getAllowances($employee->id, $allowance_method);
+        $attachments = HandleAttachment::getAttachments(array('idacct' => $employee->id, 'page' => 1));
 
         return response()->json([
             'employee' => $employee,
             'options' => $options ?? [], 
             'background' => $background,
             'allowances' => $getallowances,
-            'leaves' => AccountLeave::getLeaves($employee->id, 'leaves_entitlement'),
+            'leaves' => HandleAccountLeave::getLeaves($employee->id, 'leaves_entitlement'),
             'attachments' => $attachments,
         ]);
     }
@@ -325,19 +285,19 @@ class EmployeeController extends Controller
         $dataTable = [];
         switch ($request->type) {
             case 'allowances':
-                $dataTable = Allowance::getAllowances($request->idacct, config('const.allowance_method'), $request);
+                $dataTable = HandleAllowance::getAllowances($request->idacct, config('const.allowance_method'), $request);
                 break;
-            case 'leaves_entitlement':
-                $dataTable = AccountLeave::getLeaves($request->idacct, $request->type, $request);
+            case 'leaves':
+                $dataTable = HandleAccountLeave::getLeaves($request->idacct, $request->type, $request);
                 break;
-            case 'attachments':
-                $dataTable = Attachment::getAttachments($request);
+            case 'attachment':
+                $dataTable = HandleAttachment::getAttachments($request);
                 break;
-            case 'educational_background':
-                $dataTable = SchoolBackground::education($request);
+            case 'education':
+                $dataTable = HandleSchoolBackground::education($request);
                 break;
-            case 'employment_history':
-                $dataTable = WorkExperience::experience($request);
+            case 'employment':
+                $dataTable = HandleWorkExperience::experience($request);
                 break;
             case 'salhis':
                 $dataTable = $this->showSalary($request)->original;
@@ -362,7 +322,8 @@ class EmployeeController extends Controller
         return response()->json($site);
     }
 
-    public function updateProfile(Request $request){
+    public function updateProfile(Request $request, SupabaseStorageService $supabase)
+    {
         $request->validate([
             'empid' => 'required|string',
             'profile_image' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
@@ -370,332 +331,74 @@ class EmployeeController extends Controller
 
         if ($request->hasFile('profile_image')) {
             $empid = $request->empid;
-
             $file = $request->file('profile_image');
 
-            $path = 'assets/images/profile/';
-
             $filename = $empid . '.' . $file->getClientOriginalExtension();
+            $path = "profile/{$filename}";
 
-            $file->move(public_path($path), $filename);
+            // upload via the service
+            $publicUrl = $supabase->upload($file, $path);
 
             $account = Account::where('empid', $empid)->first();
 
             if ($account) {
-                $account->pic = $filename;
+                $account->pic = $publicUrl; // saves full URL
                 $account->save();
-                
-                return response()->json(['success' => true, 'filename' => $filename], 200);
+
+                return response()->json([
+                    'success' => true,
+                    'filename' => $filename,
+                    'url' => $publicUrl
+                ], 200);
             } else {
-                return response()->json(['success' => false, 'message' => 'Employee not found'], 404);
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Employee not found'
+                ], 404);
             }
         }
 
-        return response()->json(['success' => false, 'message' => 'No file uploaded'], 400);
+        return response()->json([
+            'success' => false,
+            'message' => 'No file uploaded'
+        ], 400);
     }
 
     public function updateEmployee(Request $request){
-        if(isset($request->status) && $request->status == 3){
-           $status = Account::where('id', $request->id)->update(['status' => $request->status]);
-           if($status){
-                AccountJob::where('idacct', $request->id)->update(['sdate' => $request->sdate]);
-           }
-           
-           return response()->json([
-               'status' => 200,
-               'message' => 'Status Updated Successfully',
-           ], 200);
+        $req = $request->all();
+        
+        if(!isset($req['id'])){
+            return response()->json(['error' => 'Employee ID is required'], 400);
         }
 
-        if($request->data['currentTab'] === 'personal'){
-            $validator = Validator::make($request->data, [
-                'email' => ['required', 'email', Rule::unique('accounts', 'email')->ignore($request->data['id'])],
-                'empid' => ['required', 'string', Rule::unique('accounts', 'empid')->ignore($request->data['id'])],
+        if(isset($req['type']) && !in_array($req['type'], ['previous_employer', 'salhis'])) {
+            $validator = Validator::make($req, [
+                'email' => ['required', 'email', Rule::unique('accounts', 'email')->ignore($req['id'])],
+                'empid' => ['required', 'string', Rule::unique('accounts', 'empid')->ignore($req['id'])],
             ]);
 
             if($validator->fails()){
                 return response()->json([
                     'validation_errors'=>$validator->messages(),
                 ], 422);
-            }else{
-                Account::where('id', $request->data['id'])->update(
-                    [
-                        'empid'             => isset($request->data['empid']) ? $request->data['empid'] : null, 
-                        'fname'             => isset($request->data['fname']) ? $request->data['fname'] : null, 
-                        'lname'             => isset($request->data['lname']) ? $request->data['lname'] : null,
-                        'mname'             => isset($request->data['mname']) ? $request->data['mname'] : null,
-                        'suffix'            => isset($request->data['suffix']) ? $request->data['suffix'] : null,
-                        'nickname'          => isset($request->data['nickname']) ? $request->data['nickname'] : null,
-                        'salutation'        => isset($request->data['salutation']) ? $request->data['salutation'] : null,
-                        'gender'            => isset($request->data['gender']) ? $request->data['gender'] : null,
-                        'bdate'             => isset($request->data['bdate']) ? $request->data['bdate'] : null,
-                        'birth_place'       => isset($request->data['birth_place']) ? $request->data['birth_place'] : null,
-                        'civil_status'      => isset($request->data['civil_status']) ? $request->data['civil_status'] : null,
-                        'dependents'        => isset($request->data['dependents']) ? $request->data['dependents'] : null,
-                        'spouse'            => isset($request->data['spouse']) ? $request->data['spouse'] : null,
-                        'nationality'       => isset($request->data['nationality']) ? $request->data['nationality'] : null,
-                        'religion'          => isset($request->data['religion']) ? $request->data['religion'] : null,
-                        'bloodtype'         => isset($request->data['bloodtype']) ? $request->data['bloodtype'] : null,
-                        'height_ft'         => isset($request->data['height_ft']) ? $request->data['height_ft'] : null,
-                        'height_inch'       => isset($request->data['height_inch']) ? $request->data['height_inch'] : null,
-                        'weight'            => isset($request->data['weight']) ? $request->data['weight'] : null,
-                        'addr_street'       => isset($request->data['addr_street']) ? $request->data['addr_street'] : null,
-                        'addr_area'         => isset($request->data['addr_area']) ? $request->data['addr_area'] : null,
-                        'addr_city'         => isset($request->data['addr_city']) ? $request->data['addr_city'] : null,
-                        'addr_prov'         => isset($request->data['addr_prov']) ? $request->data['addr_prov'] : null,
-                        'addr_code'         => isset($request->data['addr_code']) ? $request->data['addr_code'] : null,
-                        'addr_flag'         => isset($request->data['addr_flag']) ? $request->data['addr_flag'] : null,
-                        'per_street'        => $request->data['addr_flag'] ? $request->data['addr_street'] : $request->data['per_street'],
-                        'per_area'          => $request->data['addr_flag'] ? $request->data['addr_area'] : $request->data['per_area'],
-                        'per_city'          => $request->data['addr_flag'] ? $request->data['addr_city'] : $request->data['per_city'],
-                        'per_prov'          => $request->data['addr_flag'] ? $request->data['addr_prov'] : $request->data['per_prov'],
-                        'per_code'          => $request->data['addr_flag'] ? $request->data['addr_code'] : $request->data['per_code'],
-                        'email'             => isset($request->data['email']) ? $request->data['email'] : null,
-                        'cnumber'           => isset($request->data['contact_number']) ? $request->data['contact_number'] : null,
-                        'emergency_number'  => isset($request->data['emergency_number']) ? $request->data['emergency_number'] : null,
-                        'emergency_name'    => isset($request->data['emergency_name']) ? $request->data['emergency_name'] : null,
-                        'status'            => isset($request->data['status']) ? $request->data['status'] : null,
-                        'role_access'       => isset($request->data['access_type_id']) ? $request->data['access_type_id'] : null,
-                    ]
-                );
-
-                if($request->data['status'] !== 3){
-                    AccountJob::where('idacct', $request->data['id'])->update(['sdate' => null]);
-                }
-
-                $response = array(
-                    'status' => 200,
-                    'tab' => $request->data['currentTab'],
-                    'message' => 'Updated Successfully',
-                );
             }
         }
 
-        if($request->data['currentTab'] === 'assignment'){
-            AccountJob::where('idacct', $request->data['id'])->update(
-                [
-                    'unitid'            => isset($request->data['unit_id']) ? $request->data['unit_id'] : null,
-                    'posid'             => isset($request->data['pos_id']) ? $request->data['pos_id'] : null,
-                    'empstat'           => isset($request->data['emptype_id']) ? $request->data['emptype_id'] : null,
-                    'joblvlid'          => isset($request->data['idlvl']) ? $request->data['idlvl'] : null,
-                    'wshift'            => isset($request->data['wshift_id']) ? $request->data['wshift_id'] : null,
-                    'laborid'           => isset($request->data['laborid']) ? $request->data['laborid'] : null,
-                    'wshifttype'        => isset($request->data['wshifttype_id']) ? $request->data['wshifttype_id'] : null,
-                    'hdate'             => isset($request->data['hire_date']) ? $request->data['hire_date'] : null,
-                    'rdate'             => isset($request->data['regular_date']) ? $request->data['regular_date'] : null,
-                    'sdate'             => isset($request->data['separation_date']) ? $request->data['separation_date'] : null,
-                    'site'              => isset($request->data['site']) ? $request->data['site'] : null,
-                ]
-            );
-
-            $response = array(
-                'status' => 200,
-                'tab' => $request->data['currentTab'],
-                'message' => 'Updated Successfully',
-            );
-        }
-
-        if($request->data['currentTab'] === 'id_numbers'){
-            Account::where('id', $request->data['id'])->update(
-                [
-                    'tin'               => isset($request->data['tin_no']) ? $request->data['tin_no'] : null,
-                    'sss'               => isset($request->data['sss_no']) ? $request->data['sss_no'] : null,
-                    'philhealth'        => isset($request->data['philhealth_no']) ? $request->data['philhealth_no'] : null,
-                    'pag_ibig'          => isset($request->data['hdmf_no']) ? $request->data['hdmf_no'] : null,
-                    'tin_date'          => isset($request->data['tin_date']) ? $request->data['tin_date'] : null,
-                    'sss_date'          => isset($request->data['sss_date']) ? $request->data['sss_date'] : null,
-                    'philhealth_date'   => isset($request->data['philhealth_date']) ? $request->data['philhealth_date'] : null,
-                    'pag_ibig_date'     => isset($request->data['pag_ibig_date']) ? $request->data['pag_ibig_date'] : null,
-                    'bankid'            => isset($request->data['bankid']) ? $request->data['bankid'] : null,
-                    'bank_account'      => isset($request->data['bank_acc_no']) ? $request->data['bank_acc_no'] : null,
-                    'passport'          => isset($request->data['passport']) ? $request->data['passport'] : null,
-                    'driver_licence'    => isset($request->data['driver_licence']) ? $request->data['driver_licence'] : null,
-                    'prc_licence'       => isset($request->data['prc_licence']) ? $request->data['prc_licence'] : null,
-                ]
-            );
-
-            $response = array(
-                'status' => 200,
-                'tab' => $request->data['currentTab'],
-                'message' => 'Updated Successfully',
-            );
-        }
+        $updateEmpDetails = HandleAccountDetails::updateEmployeeDetails($req);
         
-        if($request->data['currentTab'] === 'compensation'){
-            $checkCurrentSalary = AccountJob::select('salary', 'hdate')->where('idacct', $request->data['id'])->first();            
-            $effectiveDate = Carbon::parse($request->data['salary_effective_date']);
-            $status = $effectiveDate->lessThan(now()) ? 1 : 2;
-
-            if ($checkCurrentSalary->salary !== $request->data['salary'] && $request->data['salary'] !== '••••••••••') {            
-                DB::transaction(function () use ($request, $checkCurrentSalary, $effectiveDate, $status) {
-                    // Check if salary history exists
-                    $checksalhis = SalaryHistory::where('idacct', $request->data['id'])->exists();
-            
-                    // Insert the current salary into history if no previous record exists
-                    if (!$checksalhis) {
-                        SalaryHistory::create([
-                            'idacct' => $request->data['id'],
-                            'amount' => $checkCurrentSalary->salary,
-                            'effective_date' => $checkCurrentSalary->hdate,
-                            'status' => $status == 2 ? 1 : 0,
-                        ]);
-                    }
-            
-                    // Insert new salary into history
-                    $lastInsertedId = SalaryHistory::create([
-                        'idacct' => $request->data['id'],
-                        'amount' => $request->data['salary'],
-                        'effective_date' => $request->data['salary_effective_date'],
-                        'status' => $status,
-                    ])->id;
-            
-                    // Update previous salary history records to status 0 if the new record is active
-                    if ($status == 1) {
-                        SalaryHistory::where('idacct', $request->data['id'])
-                            ->where('id', '<>', $lastInsertedId)
-                            ->update(['status' => 0]);
-                    }
-                });
-            }
-            
-            $updatingCompesation = AccountJob::where('idacct', $request->data['id'])->update(
-                [
-                    'salary'                        => isset($request->data['salary']) && $request->data['salary'] !== '••••••••••' && $status === 1 ? $request->data['salary'] : $checkCurrentSalary->salary,
-                    'paygrpid'                      => isset($request->data['idpaygrp']) ? $request->data['idpaygrp'] : null,
-                    'sc_stat'                       => isset($request->data['sc_stat']) ? $request->data['sc_stat'] : null,
-                    'cba'                           => isset($request->data['cba']) ? $request->data['cba'] : null,
-                    'payrelease'                    => isset($request->data['payrelease']) ? $request->data['payrelease'] : null,
-                    'basicpay'                      => isset($request->data['idbasicpay']) ? $request->data['idbasicpay'] : null,
-                    'absences'                      => isset($request->data['idabsences']) ? $request->data['idabsences'] : null,
-                    'lates'                         => isset($request->data['idlates']) ? $request->data['idlates'] : null,
-                    'undertime'                     => isset($request->data['idundertime']) ? $request->data['idundertime'] : null,
-                    'sss_type'                      => isset($request->data['sss_type_id']) ? $request->data['sss_type_id'] : null,
-                    'ibig_type'                     => isset($request->data['ibig_type_id']) ? $request->data['ibig_type_id'] : null,
-                    'internal_revenue'              => isset($request->data['internal_revenue']) ? $request->data['internal_revenue'] : null,
-                    'philhealth_type'               => isset($request->data['philhealth_type_id']) ? $request->data['philhealth_type_id'] : null,
-                    'sss_period_type'               => isset($request->data['sss_type_arr']) && is_array($request->data['sss_type_arr']) ? json_encode($request->data['sss_type_arr']) : null,
-                    'ibig_period_type'              => isset($request->data['ibig_type_arr']) && is_array($request->data['ibig_type_arr']) ? json_encode($request->data['ibig_type_arr']) : null,
-                    'philhealth_period_type'        => isset($request->data['philhealth_type_arr']) && is_array($request->data['philhealth_type_arr']) ? json_encode($request->data['philhealth_type_arr']) : null,
-                    'internal_revenue_period_type'  => isset($request->data['internal_revenue_type_arr']) && is_array($request->data['internal_revenue_type_arr']) ? json_encode($request->data['internal_revenue_type_arr']) : null,
-                    'sss_amount'                    => isset($request->data['sss_amount']) ? $request->data['sss_amount'] : null,
-                    'ibig_amount'                   => isset($request->data['ibig_amount']) ? $request->data['ibig_amount'] : null,
-                    'philhealth_amount'             => isset($request->data['philhealth_amount']) ? $request->data['philhealth_amount'] : null,
-                    'prev_employer'                 => isset($request->data['prev_employer']) && $request->data['prev_employer'] ? 1 : 0,
-                ]
-            );
-
-            if($updatingCompesation){
-                $response = array(
-                    'status' => 200,
-                    'tab' => $request->data['currentTab'],
-                    'message' => 'Updated Successfully',
-                );
-
-                if(isset($request->data['prev_employer']) && $request->data['prev_employer']){
-                    $checkBIRAttachment = DB::table('attachments')
-                            ->where('idacct', $request->data['id'])
-                            ->where('doc_type', 'BIR 2316')->first();
-
-                    if(isset($checkBIRAttachment) && $checkBIRAttachment){
-
-                        $checkytddetail = YtdDetail::where('idacct', $request->data['id'])->exists();
-
-                        if($checkytddetail){
-                            YtdDetail::where('idacct', $request->data['id'])->update([
-                                'prev_employername'         => isset($request->prev['employer']) ? $request->prev['employer'] : null,
-                                'prev_regaddr'              => isset($request->prev['registered_address']) ? $request->prev['registered_address'] : null,
-                                'prev_tin'                  => isset($request->prev['tin']) ? $request->prev['tin'] : null,
-                                'prev_code'                 => isset($request->prev['zip_code']) ? $request->prev['zip_code'] : null,
-                                'prev_gross_amount'         => isset($request->prev['gross']) ? $request->prev['gross'] : 0.00000,
-                                'prev_taxincome'            => isset($request->prev['taxable']) ? $request->prev['taxable'] : 0.00000,
-                                'prev_nontaxincome'         => isset($request->prev['nontax']) ? $request->prev['nontax'] : 0.00000,
-                                'prev_additional_exclusion' => isset($request->prev['additional']) ? $request->prev['additional'] : 0.00000,
-                                'prev_13th_month_pay'       => isset($request->prev['month13th']) ? $request->prev['month13th'] : 0.00000,
-                                'prev_deminimis'            => isset($request->prev['deminimis']) ? $request->prev['deminimis'] : 0.00000,
-                                'prev_wtax'                 => isset($request->prev['taxwithheld']) ? $request->prev['taxwithheld'] : 0.00000,
-                            ]);
-                        }else{
-                            YtdDetail::create([
-                                'idacct'                    =>$request->data['id'],
-                                'idpaygrp'                  =>$request->data['idpaygrp'],
-                                'type'                      =>'Local Employee',
-                                'prev_employername'         => isset($request->prev['employer']) ? $request->prev['employer'] : null,
-                                'prev_regaddr'              => isset($request->prev['registered_address']) ? $request->prev['registered_address'] : null,
-                                'prev_tin'                  => isset($request->prev['tin']) ? $request->prev['tin'] : null,
-                                'prev_code'                 => isset($request->prev['zip_code']) ? $request->prev['zip_code'] : null,
-                                'prev_gross_amount'         => isset($request->prev['gross']) ? $request->prev['gross'] : 0.00000,
-                                'prev_taxincome'            => isset($request->prev['taxable']) ? $request->prev['taxable'] : 0.00000,
-                                'prev_nontaxincome'         => isset($request->prev['nontax']) ? $request->prev['nontax'] : 0.00000,
-                                'prev_additional_exclusion' => isset($request->prev['additional']) ? $request->prev['additional'] : 0.00000,
-                                'prev_13th_month_pay'       => isset($request->prev['month13th']) ? $request->prev['month13th'] : 0.00000,
-                                'prev_deminimis'            => isset($request->prev['deminimis']) ? $request->prev['deminimis'] : 0.00000,
-                                'prev_wtax'                 => isset($request->prev['taxwithheld']) ? $request->prev['taxwithheld'] : 0.00000,
-                            ]);
-                        }
-                    }else{
-                        $response['attachment_flag'] = 0;
-                        $response['tab'] = 'attachment';
-                    }
-                }else{
-                    YtdDetail::where('idacct', $request->data['id'])->update([
-                        'prev_employername'=> null,
-                        'prev_regaddr' => null,
-                        'prev_tin' => null,
-                        'prev_code' => null,
-                        'prev_gross_amount' => 0.00000,
-                        'prev_taxincome' => 0.00000,
-                        'prev_nontaxincome' => 0.00000,
-                        'prev_additional_exclusion' => 0.00000,
-                        'prev_13th_month_pay' => 0.00000,
-                        'prev_deminimis' => 0.00000,
-                        'prev_wtax' => 0.00000,
-                    ]);
-                }
-            }
-        }
-
-        return response()->json($response, 200);
+        return response()->json($updateEmpDetails, $updateEmpDetails['status']);
     }
 
     public function showSalary(Request $request){
-        $account = AccountJob::select('salary', 'hdate')->where('idacct', $request->idacct)->first();
-
-        if (empty($account->salary)) {
-            return response()->json([
-                'status' => 422,
-                'message' => 'Salary is empty',
-            ], 422);
-        }
-
-        $hashedSalary = Hash::make('admin123');
-        if(isset($account->salary) && !Hash::check($request->password, $hashedSalary) && empty($request->type)){
-            $response = response()->json([
-                'message' => 'Unauthorized Access',
-            ], 422);
-        }else{
-            $getSalaryHistory = SalaryHistory::getSalaryHistory($request);
-            foreach ($getSalaryHistory['data'] as $value) {
-                if( $value['status'] == 1){
-                    $effectiveDate = $value['effective_date'];
-                };
-            }
-
-            $response = response()->json([
-                'salary_history' => $getSalaryHistory,
-                'salary' => number_format((float)$account->salary, 2, '.', ','),
-                'effective_date' => date("F j, Y", strtotime($effectiveDate ?? $account->hdate)),
-                'message' => 'Access granted.',
-            ], 200);
-        }
-
-        return $response;
+        $req = $request->all();
+        $response = HandleSalaryHistory::showSalary($req);
+        return response()->json($response, $response['status']);
     }
 
     public function showprevEmployer(Request $request){
         $prevEmployer = [];
         if($request->idacct){
-            $prevEmployer = DB::table('ytd_details')
-                ->select('prev_employername', 'prev_regaddr', 
+            $prevEmployer = YtdDetail::select('prev_employername', 'prev_regaddr', 
                     'prev_tin', 'prev_code', 'prev_gross_amount', 
                     'prev_taxincome', 'prev_nontaxincome', 'prev_additional_exclusion',
                     'prev_13th_month_pay', 'prev_deminimis', 'prev_wtax')
@@ -714,7 +417,7 @@ class EmployeeController extends Controller
         ], 422);
 
         if(!empty($request['data']) && is_array($request['data']) && isset($request['idacct']) && isset($request['type'])){
-            if($request['type'] == 'allowance'){                
+            if($request['type'] == 'allowances'){
                 $existingAllowance = Allowance::where('idacct', $request['idacct'])
                     ->where('idtype', $request['data']['idtype'] ?? 0)
                     ->where('idmethod', $request['data']['idmethod'] ?? 0)
@@ -740,7 +443,7 @@ class EmployeeController extends Controller
                 });
             }
             
-            if($request['type'] == 'leave'){
+            if($request['type'] == 'leaves'){
                 $existingLeaves = AccountLeave::where('idacct', $request['idacct'])
                     ->where('idleave', $request['data']['idleave'] ?? 0)
                     ->first();
@@ -775,7 +478,7 @@ class EmployeeController extends Controller
                 $request['type'] = 'Educational Background';
             }
 
-            if($request['type'] == 'experience'){
+            if($request['type'] == 'employment'){
                 DB::transaction(function () use ($request) {
                     WorkExperience::create([
                         'idacct'=>$request['idacct'],
@@ -835,23 +538,23 @@ class EmployeeController extends Controller
         return $response;
     }
 
-    public function deleteRow(Request $request){
+    public function deleteRow($id, Request $request){
         $response = response()->json([
             'status' => 422,
             'message' => 'Item not found',
         ], 422);
 
-        if(!empty($request['type']) && isset($request['id'])){
-            if($request['type'] == 'allowance'){
-                Allowance::where('id', $request['id'])->delete();
+        if(!empty($request['type']) && isset($id)){
+            if($request['type'] == 'allowances'){
+                Allowance::where('id', $id)->delete();
             }
             
-            if($request['type'] == 'leave'){
-                AccountLeave::where('id', $request['id'])->delete();
+            if($request['type'] == 'leaves'){
+                AccountLeave::where('id', $id)->delete();
             }
 
             if($request['type'] == 'attachment'){
-                $attachment = Attachment::find($request['id']);
+                $attachment = Attachment::find($id);
 
                 if ($attachment) {
                     Storage::disk('public')->delete('attachments/' . $attachment['filename']);
@@ -860,12 +563,12 @@ class EmployeeController extends Controller
             }
 
             if($request['type'] == 'education'){
-                SchoolBackground::where('id', $request['id'])->delete();
+                SchoolBackground::where('id', $id)->delete();
                 $request['type'] = 'Educational Background';
             } 
 
-            if($request['type'] == 'experience'){
-                WorkExperience::where('id', $request['id'])->delete();
+            if($request['type'] == 'employment'){
+                WorkExperience::where('id', $id)->delete();
                 $request['type'] = 'Employment History';
             }
 
@@ -900,7 +603,7 @@ class EmployeeController extends Controller
         ], 200);
     }
 
-    public function updateTableRowData(Request $request){
+    public function updateTableRowData($id, Request $request){
 
         $response = response()->json([
             'status' => 422,
@@ -908,8 +611,8 @@ class EmployeeController extends Controller
         ], 422);
 
         if(!empty($request['data']) && is_array($request['data'])){
-            if($request['type'] == 'allowance'){
-                Allowance::where('id', $request['data']['id'])->update([
+            if($request['type'] == 'allowances'){
+                Allowance::where('id', $id)->update([
                     'idtype'    => $request['data']['idtype'] ?? 0 ,
                     'idmethod'  => $request['data']['idmethod'] ?? 0 ,
                     'amount'    => $request['data']['amount'] ?? 0.00 ,
@@ -919,15 +622,15 @@ class EmployeeController extends Controller
                 ]);
             }
 
-            if($request['type'] == 'leave'){
-                AccountLeave::where('id', $request['data']['id'])->update([
+            if($request['type'] == 'leaves'){
+                AccountLeave::where('id', $id)->update([
                     'idleave'    => $request['data']['idleave'] ?? 0,
                     'entitle'    => $request['data']['entitle'] ?? 0,
                 ]);
             }
 
             if($request['type'] == 'education'){
-                SchoolBackground::where('id', $request['data']['id'])->update([
+                SchoolBackground::where('id', $id)->update([
                     'from'      => $request['data']['from'],
                     'to'        => $request['data']['to'],
                     'lvl'       => $request['data']['lvl'],
@@ -937,8 +640,8 @@ class EmployeeController extends Controller
                 $request['type'] = 'Educational Background';
             }
 
-            if($request['type'] == 'experience'){
-                WorkExperience::where('id', $request['data']['id'])->update([
+            if($request['type'] == 'employment'){
+                WorkExperience::where('id', $id)->update([
                     'from'      => $request['data']['from'],
                     'to'        => $request['data']['to'],
                     'company'   => $request['data']['company'],

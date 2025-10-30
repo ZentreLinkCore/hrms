@@ -5,7 +5,7 @@ namespace App\Http\Controllers\hr;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
-use App\Domain\Services\GlobalService;
+use App\Domain\Handlers\HandleGlobal;
 
 class HiredDateController extends Controller
 {
@@ -39,10 +39,10 @@ class HiredDateController extends Controller
 
         $hireddates = $query->paginate($entries);
 
-        $joblvl = GlobalService::getFilterJoblvl();
-        $filter['units'] = GlobalService::getFilterUnits();
-        $filter['positions'] = GlobalService::getFilterPosition();
-        $filter['employees'] = GlobalService::getFilterEmployees();
+        $joblvl = HandleGlobal::getFilterJoblvl();
+        $filter['units'] = HandleGlobal::getFilterUnits();
+        $filter['positions'] = HandleGlobal::getFilterPosition();
+        $filter['employees'] = HandleGlobal::getFilterEmployees();
 
         foreach ($hireddates as $hireddate) {
             if (isset($hireddate->idlvl)) {

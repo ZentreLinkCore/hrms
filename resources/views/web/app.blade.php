@@ -14,7 +14,7 @@
         <!-- Styles -->
         @vite('resources/css/app.css')
     </head>
-    <body>
+    <body class="scrollbar">
         <div id="app"></div>
         @vite('resources/views/web/main.js')
     </body>

@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Maatwebsite\Excel\Facades\Excel;
-use App\Domain\Services\GlobalService;
+use App\Domain\Handlers\HandleGlobal;
 use Illuminate\Support\Facades\Validator;
 
 class TransactionTypesController extends Controller
@@ -61,9 +61,9 @@ class TransactionTypesController extends Controller
         
         $ttypes = $query->paginate($entries);
 
-        $filter['tclassdesc'] = GlobalService::getFilterTransClassDesc();
-        $filter['coa_desc'] = GlobalService::getFilterChartofAccount();
-        $filter['ttype_code'] = GlobalService::getFilterTransTypesCode();
+        $filter['tclassdesc'] = HandleGlobal::getFilterTransClassDesc();
+        $filter['coa_desc'] = HandleGlobal::getFilterChartofAccount();
+        $filter['ttype_code'] = HandleGlobal::getFilterTransTypesCode();
 
         foreach ($ttypes as $transtypes) {
             if (isset($transtypes->idclass)) {
@@ -146,7 +146,7 @@ class TransactionTypesController extends Controller
             $entryTypeString = $this->entryTypeMapping[$entryTypes] ?? $entryTypes;
         }
 
-        GlobalService::insertTransLog('Payroll Access',
+        HandleGlobal::insertTransLog('Payroll Access',
         'Added new transaction type.', '',
       'Name: ' . $request->input('ttype_desc') . '| Code: ' .  $request->input('code') .
                 '| Transaction Class: ' . $tclassName  . '| Entry Type: ' . $entryTypeString . 
@@ -224,7 +224,7 @@ class TransactionTypesController extends Controller
 
         foreach ($fieldsToCheck as $field => $details) {
             if ($request->has($field) && (string) $details['new'] !== (string) $details['current']) {
-                GlobalService::insertTransLog(
+                HandleGlobal::insertTransLog(
                     'Payroll Access',
                     $details['action'],
                     $details['current'],
@@ -263,7 +263,7 @@ class TransactionTypesController extends Controller
             ]);
         }
 
-        GlobalService::insertTransLog(
+        HandleGlobal::insertTransLog(
             'Payroll Access',
             'The Transaction Type with Description of "' . $transactionType->desc . '" Deleted.',
             '', '', $this->createdBy, $this->ipAddress
@@ -332,7 +332,7 @@ class TransactionTypesController extends Controller
         TransactionTypes::insert($import->getValidRows());
 
         foreach ($import->getValidRows() as $otRate) {
-            GlobalService::insertTransLog(
+            HandleGlobal::insertTransLog(
                 'Payroll Access',
                 'The Transaction Type with Description of "' . $otRate['desc'] . '" was imported using file uploader.',
                 '',

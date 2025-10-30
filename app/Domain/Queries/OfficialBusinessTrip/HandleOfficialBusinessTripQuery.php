@@ -5,7 +5,7 @@ namespace App\Domain\Queries\OfficialBusinessTrip;
 use App\Domain\Queries\Query;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
-use App\Domain\Services\GlobalService;
+use App\Domain\Handlers\HandleGlobal;
 use App\Models\AppOfficialBusinessTrip;
 
 class HandleOfficialBusinessTripQuery extends Query
@@ -40,7 +40,7 @@ class HandleOfficialBusinessTripQuery extends Query
          $obt = $paginate ? $obt->paginate(3) : $obt->get();
             
         foreach ($obt as $item) {
-            $item->approver = GlobalService::getApproverName($item->approvers);
+            $item->approver = HandleGlobal::getApproverName($item->approvers);
             $statusStr = $item->status == 1 ? 'Approved' : ($item->status == 2 ? 'Disapproved' : 'Pending');
             $item->statusStr = $statusStr;
             unset($item->approvers);
@@ -79,7 +79,7 @@ class HandleOfficialBusinessTripQuery extends Query
             ->first();
             
         if ($obt_details) {
-            $obt_details->approver = GlobalService::getApproverName($obt_details->approvers);
+            $obt_details->approver = HandleGlobal::getApproverName($obt_details->approvers);
         }
 
         unset($obt_details->approvers);

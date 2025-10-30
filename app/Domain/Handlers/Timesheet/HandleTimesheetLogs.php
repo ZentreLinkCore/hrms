@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Domain\Services\Timesheet;
+namespace App\Domain\Handlers\Timesheet;
 
-use App\Domain\Services\Service;
+use App\Domain\Handlers\Handler;
 use App\Models\Timesheet;
 
-class TimesheetLogsService extends Service
+class HandleTimesheetLogs extends Handler
 {
     public static function getTimeLogs($idacct) {
         $timesheet = Timesheet::where('idacct', $idacct)->get();

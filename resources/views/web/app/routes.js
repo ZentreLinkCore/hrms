@@ -7,6 +7,7 @@ import employeesRoutes from '@/src/module/employee/useApiWebRoute.js';
 import hrRoutes from '@/src/module/hr/useApiWebRoute.js';
 import managerRoutes from '@/src/module/manager/useApiWebRoute.js';
 import payrollRoutes from '@/src/module/payroll/useApiWebRoute.js';
+import { Collapse } from "bootstrap";
 
 const router = createRouter({
   history: createWebHistory(),
@@ -167,6 +168,16 @@ router.beforeEach(async (to, from, next) => {
 
   document.title = prefix + ' | ' + (to.meta.title || 'SUB | HRMS');
   return next();
+});
+
+router.afterEach(() => {
+  if (window.innerWidth < 992) {
+    const sidebar = document.getElementById("navbarVerticalCollapse");
+    if (sidebar) {
+      const bsCollapse = Collapse.getInstance(sidebar) || new Collapse(sidebar, { toggle: false });
+      bsCollapse.hide();
+    }
+  }
 });
 
 export default router;

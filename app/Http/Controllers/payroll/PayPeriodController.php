@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Maatwebsite\Excel\Facades\Excel;
-use App\Domain\Services\GlobalService;
+use App\Domain\Handlers\HandleGlobal;
 use Illuminate\Support\Facades\Validator;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
 
@@ -104,7 +104,7 @@ class PayPeriodController extends Controller
 
         $newpayperiod = PayPeriod::find($payPeriodID);
 
-        GlobalService::insertTransLog('Payroll Access',
+        HandleGlobal::insertTransLog('Payroll Access',
             'Added pay period.', '',
             'Cut-off Start: ' . $request->input('startdate') . '| Cut-off End: ' .  $request->input('enddate') . '| Pay Date: ' . $request->input('paydate'),
             $this->createdBy, $this->ipAddress
@@ -187,7 +187,7 @@ class PayPeriodController extends Controller
 
         foreach ($fieldsToCheck as $field => $details) {
             if ($request->has($field) && (string) $details['new'] !== (string) $details['current']) {
-                GlobalService::insertTransLog(
+                HandleGlobal::insertTransLog(
                     'Payroll Access',
                     $details['action'],
                     $details['current'],
@@ -230,7 +230,7 @@ class PayPeriodController extends Controller
             ]);
         }
 
-        GlobalService::insertTransLog('Payroll Access',
+        HandleGlobal::insertTransLog('Payroll Access',
             'The Payroll Period with Pay Date of "' . $payPeriod->paydate . '" Deleted.',
             '', '', $this->createdBy, $this->ipAddress
         );
@@ -307,7 +307,7 @@ class PayPeriodController extends Controller
         PayPeriod::insert($import->getValidRows());
 
         foreach ($import->getValidRows() as $pPeriod) {
-            GlobalService::insertTransLog(
+            HandleGlobal::insertTransLog(
                 'Payroll Access',
                 'The Payroll Period with Paydate of "' . $pPeriod['paydate'] . '" was imported using file uploader.',
                 '',

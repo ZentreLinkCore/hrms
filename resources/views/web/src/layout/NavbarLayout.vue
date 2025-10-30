@@ -3,12 +3,8 @@
     <div class="d-flex align-items-center">
       <button 
         class="btn navbar-toggler-humburger-icon navbar-toggler me-1" 
-        type="button" 
-        data-bs-toggle="collapse" 
-        data-bs-target="#navbarVerticalCollapse" 
-        aria-controls="navbarVerticalCollapse" 
-        aria-expanded="false" 
-        aria-label="Toggle Navigation">
+        type="button"
+        @click="toggleSidebar">
         <span class="navbar-toggle-icon">
           <span class="toggle-line"></span>
         </span>
@@ -100,12 +96,25 @@ import { ref, onMounted } from 'vue';
 import HeaderComponents from '@/src/components/custom/Navbar/HeaderComponents.vue'
 import LogoComponents from '@/src/components/custom/Navbar/LogoComponents.vue'
 import HeaderBarComponets from '@/src/components/custom/Navbar/HeaderBarComponets.vue'
+import { Collapse } from "bootstrap";
 
 const props = defineProps({
     user: Object
 });
 
 const isNav = ref('vertical');
+
+const toggleSidebar = () => {
+  const sidebar = document.getElementById("navbarVerticalCollapse");
+  if (!sidebar) return;
+
+  const bsCollapse = Collapse.getInstance(sidebar) || new Collapse(sidebar, { toggle: false });
+  if (sidebar.classList.contains("show")) {
+    bsCollapse.hide();
+  } else {
+    bsCollapse.show();
+  }
+};
 
 onMounted(() => {
     const getIsNav = localStorage.getItem('isNavPosition');

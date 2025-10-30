@@ -1,0 +1,59 @@
+export function useApiRequest() {
+
+  return {
+    getEmployees: async (params = {}) => {
+      const response = await http.get("api/hr/employees", { params });
+      return response.data;
+    },
+
+    getEmployeeDetails: async (params = {}) => {
+      const response = await http.get("api/hr/getEmployeeDetails", { params });
+      return response.data;
+    },
+
+    updateProfile: async (params = {}) => {
+      const response = await http.post("api/hr/employeeDetails/updateProfile", params);
+      return response.data;
+    },
+
+    showSalary: async (params = {}) => {
+      const response = await http.post("api/hr/employeeDetails/showSalary", params);
+      return response.data;
+    },
+
+    getTableData: async (params = {}) => {
+      const response = await http.post("api/hr/employeeDetails/fetchTableData", params);
+      return response.data;
+    },
+
+    submitData: async (params = {}) => {
+      const response = await http.post("api/hr/employeeDetails/addTableRow", params);
+      return response.data;
+    },
+    
+    updateData: async (id, params = {}) => {
+      const response = await http.put(`api/hr/employeeDetails/updateTableRowData/${id}`, params);
+      return response.data;
+    },
+
+    deleteData: async (id, params = {}) => {
+      const response = await http.delete(`api/hr/employeeDetails/deleteRow/${id}`, { data: params });
+      return response.data;
+    },
+
+    updateEmployeeDetails: async (params = {}) => {
+      const response = await http.post("api/hr/employeeDetails/updateEmployeesDetails", params);
+      return response.data;
+    },
+
+    changeRequest: async (params = {}, type) => {
+      const response = await http.post(`api/hr/employeeDetails/${type}`, params);
+      return response.data;
+    },
+
+    showPrevEmployer: async (params = {}) => {
+      const response = await http.post("api/hr/employeeDetails/showprevEmployer", params);
+      return response.data;
+    },
+  }
+}

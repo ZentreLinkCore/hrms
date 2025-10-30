@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Maatwebsite\Excel\Facades\Excel;
-use App\Domain\Services\GlobalService;
+use App\Domain\Handlers\HandleGlobal;
 use Illuminate\Support\Facades\Validator;
 
 class OvertimeRateController extends Controller
@@ -50,8 +50,8 @@ class OvertimeRateController extends Controller
         
         $otrates = $query->paginate($entries);
 
-        $filter['tclassdesc'] = GlobalService::getFilterTransClassDesc();
-        $filter['coadesc'] = GlobalService::getFilterChartofAccount();
+        $filter['tclassdesc'] = HandleGlobal::getFilterTransClassDesc();
+        $filter['coadesc'] = HandleGlobal::getFilterChartofAccount();
 
         foreach ($otrates as $overtimerates) {
             if (isset($overtimerates->idclass)) {
@@ -116,7 +116,7 @@ class OvertimeRateController extends Controller
 
         $newotrate = OvertimeRate::find($otRateID);
 
-        GlobalService::insertTransLog('Payroll Access',
+        HandleGlobal::insertTransLog('Payroll Access',
         'Added overtime rate.', '',
       'Code: ' . $request->input('code') . '| Description: ' .  $request->input('desc') . '| Rate: ' . $request->input('rate'),
         $this->createdBy, $this->ipAddress
@@ -180,7 +180,7 @@ class OvertimeRateController extends Controller
 
         foreach ($fieldsToCheck as $field => $details) {
             if ($request->has($field) && (string) $details['new'] !== (string) $details['current']) {
-                GlobalService::insertTransLog(
+                HandleGlobal::insertTransLog(
                     'Payroll Access',
                     $details['action'],
                     $details['current'],
@@ -219,7 +219,7 @@ class OvertimeRateController extends Controller
             ]);
         }
 
-        GlobalService::insertTransLog(
+        HandleGlobal::insertTransLog(
             'Payroll Access',
             'The Overtime Rate with Description of "' . $overtimeRate->desc . '" Deleted.',
             '', '', $this->createdBy, $this->ipAddress
@@ -288,7 +288,7 @@ class OvertimeRateController extends Controller
         OvertimeRate::insert($import->getValidRows());
 
         foreach ($import->getValidRows() as $otRate) {
-            GlobalService::insertTransLog(
+            HandleGlobal::insertTransLog(
                 'Payroll Access',
                 'The Overtime with Description of "' . $otRate['desc'] . '" was imported using file uploader.',
                 '',

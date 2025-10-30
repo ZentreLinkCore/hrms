@@ -6,7 +6,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
-use App\Domain\Services\GlobalService;
+use App\Domain\Handlers\HandleGlobal;
 
 class DailyTemperatureController extends Controller
 {
@@ -45,10 +45,10 @@ class DailyTemperatureController extends Controller
         $dailytemp = $query->paginate($entries);
 
         $filter = [
-            'employees' => GlobalService::getFilterEmployees(),
-            'joblvl' => GlobalService::getFilterJoblvl(),
-            'positions' => GlobalService::getFilterPosition(),
-            'units' => GlobalService::getFilterUnits(),
+            'employees' => HandleGlobal::getFilterEmployees(),
+            'joblvl' => HandleGlobal::getFilterJoblvl(),
+            'positions' => HandleGlobal::getFilterPosition(),
+            'units' => HandleGlobal::getFilterUnits(),
         ];
 
         return response()->json([

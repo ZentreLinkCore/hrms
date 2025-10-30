@@ -1,17 +1,18 @@
 <?php
 
-namespace App\Domain\Services;
+namespace App\Domain\Handlers;
 
 use Carbon\Carbon;
 use App\Models\Leave;
 use App\Models\Account;
-use App\Domain\Services\Service;
+use App\Domain\Handlers\Handler;
 use App\Models\Position;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use App\Models\AccountDetailVW;
+use App\Models\Unit;
 
-class GlobalService extends Service
+class HandleGlobal extends Handler
 {
     // For Search/Filtering
     public static function getFilterEmployees() {
@@ -23,7 +24,7 @@ class GlobalService extends Service
         if(!empty($employees)){
             foreach($employees as $emp){
                 $filterEmployees[] = array(
-                    'id'=>$emp->id,
+                    'id'=>$emp->empid,
                     'text'=>$emp->empid.' '.$emp->fullname
                 );
             }
@@ -68,7 +69,7 @@ class GlobalService extends Service
     }
 
     public static function getFilterUnits(){
-        $units = DB::table('units')->select('id', 'name')->where('id', '<>', 1)->get();
+        $units = Unit::select('id', 'name')->where('id', '<>', 1)->get();
 
         $filterUnits = [];
         if(!empty($units)){

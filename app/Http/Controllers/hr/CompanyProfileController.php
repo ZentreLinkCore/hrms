@@ -10,7 +10,7 @@ use App\Models\CompanyAttachment;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\File;
-use App\Domain\Services\GlobalService;
+use App\Domain\Handlers\HandleGlobal;
 use Illuminate\Support\Facades\Validator;
 
 class CompanyProfileController extends Controller
@@ -23,7 +23,7 @@ class CompanyProfileController extends Controller
                         'addr_city', 'addr_prov', 'addr_code', 'mission', 'vision')
                 ->first();
 
-        $filter['industry'] = GlobalService::getFilterCompanyIndustry();
+        $filter['industry'] = HandleGlobal::getFilterCompanyIndustry();
 
         if ($query) {
             if (isset($query->idind)) {
@@ -162,7 +162,7 @@ class CompanyProfileController extends Controller
             'vision' => 'Company Vision Updated',
         ];
     
-        $industryMap = GlobalService::getFilterCompanyIndustry();
+        $industryMap = HandleGlobal::getFilterCompanyIndustry();
         $sizeMap = [
             1 => '1-49',
             2 => '50-99',

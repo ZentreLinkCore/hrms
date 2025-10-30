@@ -15,6 +15,8 @@ import makeDraggable from '@/src/utils/draggable.js';
 import { printContent } from '@/src/utils/print-content.js';
 import { exportTable } from '@/src/components/js/exportExcel.js';
 import ToastService from 'primevue/toastservice';
+import offcanvasBack from "@/src/directives/offcanvasBack";
+import Toast from "vue-toastification";
 
 const app = createApp(App);
 
@@ -34,7 +36,22 @@ app.use(PrimeVue, {
     }
 });
 
+app.directive("offcanvas-back", offcanvasBack);
 app.use(ToastService);
+app.use(Toast, {
+    position: "top-right",
+    timeout: 3000,
+    closeOnClick: true,
+    pauseOnFocusLoss: true,
+    pauseOnHover: true,
+    draggable: true,
+    draggablePercent: 0.6,
+    showCloseButtonOnHover: false,
+    hideProgressBar: false,
+    closeButton: "button",
+    icon: true,
+    rtl: false
+});
 app.use(router);
 app.use(store);
 app.mount('#app');
