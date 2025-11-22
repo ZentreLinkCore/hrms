@@ -2,12 +2,17 @@
 
 namespace App\Domain\Handlers\AccountDetail;
 
+use Carbon\Carbon;
 use App\Models\Account;
+use App\Models\YtdDetail;
 use App\Models\AccountJob;
+use App\Models\Attachment;
 use App\Models\AccountDetailVW;
 use App\Domain\Handlers\Handler;
+use Illuminate\Support\Facades\DB;
 use App\Domain\Handlers\HandleGlobal;
 use App\Domain\Queries\AccountDetail\HandleAccountDetailsQuery;
+use App\Models\SalaryHistory;
 
 class HandleAccountDetails extends Handler
 {
@@ -139,13 +144,117 @@ class HandleAccountDetails extends Handler
                     'sss_amount'                    => isset($req['sss_amount']) ? $req['sss_amount'] : null,
                     'ibig_amount'                   => isset($req['ibig_amount']) ? $req['ibig_amount'] : null,
                     'philhealth_amount'             => isset($req['philhealth_amount']) ? $req['philhealth_amount'] : null,
-                    'prev_employer'                 => isset($req['prev_employer']) && $req['prev_employer'] ? 1 : 0,
                 ]
             );
         }
+
+        if(isset($req['type']) && $req['type'] == 'previous_employer') {
+            
+            if(isset($req['prev_employer']) && $req['prev_employer'] == 1){
+                $checkBIRAttachment = Attachment::where('idacct', $req['id'])->where('doc_type', 'BIR 2316')->first();
+
+                if(isset($checkBIRAttachment) && $checkBIRAttachment){
+                    AccountJob::where('idacct', $req['id'])->update([ 'prev_employer' => 1 ]);
+                    
+                    $checkytddetail = YtdDetail::where('idacct', $req['id'])->exists();
+
+                    if($checkytddetail){
+                        YtdDetail::where('idacct', $req['id'])->update([
+                            'prev_employername'         => isset($req['employer']) ? $req['employer'] : null,
+                            'prev_regaddr'              => isset($req['registered_address']) ? $req['registered_address'] : null,
+                            'prev_tin'                  => isset($req['tin']) ? $req['tin'] : null,
+                            'prev_code'                 => isset($req['zip_code']) ? $req['zip_code'] : null,
+                            'prev_gross_amount'         => isset($req['gross']) ? $req['gross'] : 0.00000,
+                            'prev_taxincome'            => isset($req['taxable']) ? $req['taxable'] : 0.00000,
+                            'prev_nontaxincome'         => isset($req['nontax']) ? $req['nontax'] : 0.00000,
+                            'prev_additional_exclusion' => isset($req['additional']) ? $req['additional'] : 0.00000,
+                            'prev_13th_month_pay'       => isset($req['month13th']) ? $req['month13th'] : 0.00000,
+                            'prev_deminimis'            => isset($req['deminimis']) ? $req['deminimis'] : 0.00000,
+                            'prev_wtax'                 => isset($req['taxwithheld']) ? $req['taxwithheld'] : 0.00000,
+                        ]);
+                    }else{
+                        YtdDetail::create([
+                            'idacct'                    =>$req['id'],
+                            'idpaygrp'                  =>$req['idpaygrp'],
+                            'type'                      =>'Local Employee',
+                            'prev_employername'         => isset($req['employer']) ? $req['employer'] : null,
+                            'prev_regaddr'              => isset($req['registered_address']) ? $req['registered_address'] : null,
+                            'prev_tin'                  => isset($req['tin']) ? $req['tin'] : null,
+                            'prev_code'                 => isset($req['zip_code']) ? $req['zip_code'] : null,
+                            'prev_gross_amount'         => isset($req['gross']) ? $req['gross'] : 0.00000,
+                            'prev_taxincome'            => isset($req['taxable']) ? $req['taxable'] : 0.00000,
+                            'prev_nontaxincome'         => isset($req['nontax']) ? $req['nontax'] : 0.00000,
+                            'prev_additional_exclusion' => isset($req['additional']) ? $req['additional'] : 0.00000,
+                            'prev_13th_month_pay'       => isset($req['month13th']) ? $req['month13th'] : 0.00000,
+                            'prev_deminimis'            => isset($req['deminimis']) ? $req['deminimis'] : 0.00000,
+                            'prev_wtax'                 => isset($req['taxwithheld']) ? $req['taxwithheld'] : 0.00000,
+                        ]);
+                    }
+                } else{
+                    return array(
+                        'status' => 400,
+                        'error' => 'BIR 2316 document not found',
+                        'button' => 'Upload Now',
+                        'button_action' => 'upload_bir_2316',
+                        'message' => 'Please upload BIR 2316 document in attachments before adding previous employer details.',
+                    );
+                }
+            }else{
+                AccountJob::where('idacct', $req['id'])->update([ 'prev_employer' => 0 ]);
+                YtdDetail::where('idacct', $req['id'])->delete();
+            }
+            
+            return array(
+                'status' => 200,
+                'message' => 'Employee previous employer details updated successfully.',
+            );
+        }
+        
+        if(isset($req['type']) && $req['type'] == 'salhis'){
+            $checkCurrentSalary = AccountJob::select('salary', 'hdate')->where('idacct', $req['id'])->first();            
+            $effectiveDate = Carbon::parse($req['effective_date']);
+            $status = $effectiveDate->lessThan(now()) ? 1 : 2;
+
+            if ($checkCurrentSalary->salary !== $req['amount']) {
+                DB::transaction(function () use ($req, $checkCurrentSalary, $effectiveDate, $status) {
+                    // Check if salary history exists
+                    $checksalhis = SalaryHistory::where('idacct', $req['id'])->exists();
+
+                    // Insert the current salary into history if no previous record exists
+                    if (!$checksalhis) {
+                        SalaryHistory::create([
+                            'idacct' => $req['id'],
+                            'amount' => $checkCurrentSalary->salary,
+                            'effective_date' => $checkCurrentSalary->hdate,
+                            'status' => $status == 2 ? 1 : 0,
+                        ]);
+                    }
+            
+                    // Insert new salary into history
+                    $lastInsertedId = SalaryHistory::create([
+                        'idacct' => $req['id'],
+                        'amount' => $req['amount'],
+                        'effective_date' => $req['effective_date'],
+                        'status' => $status,
+                    ])->id;
+            
+                    // Update previous salary history records to status 0 if the new record is active
+                    if ($status == 1) {
+                        SalaryHistory::where('idacct', $req['id'])
+                            ->where('id', '<>', $lastInsertedId)
+                            ->update(['status' => 0]);
+                    }
+                });
+                
+                return array(
+                    'status' => 200,
+                    'message' => 'Employee salary details updated successfully.'
+                );
+            }
+        }
         
         return array(
-            'status' => 'success',
+            'status' => 200,
             'message' => 'Employee details updated successfully.'
         );
     }

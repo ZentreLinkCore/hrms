@@ -18,19 +18,26 @@
         <button type="button" class="btn-close" @click="showSalaryModal = false"></button>
     </div>
     <div class="modal-body pb-0">
-        <div class="row" v-if="!showHistory">
+        <Loading :isVisible="isLoading" />
+        <div class="row" v-if="showSalary">
             <div class="col-md-12 mb-2">
                 <div class="d-flex justify-content-between align-items-center">
                     <div class="fw-medium">
                         <div class="fs-10">Salary</div>
-                        <span class="fs-md-6 text-warning mb-0 fw-bolder">{{ data.salary }}</span>
+                        <span class="text-warning fs-8 fw-bolder">{{ data.salary }}</span>
+                    </div>
+                    <div class="fw-medium">
+                        <button class="btn btn-outline-success btn-sm" type="button" @click="handleSalaryFormControl('update_salary')">
+                            <span class="d-none d-sm-inline-block d-xl-none d-xxl-inline-block">Update Salary</span>
+                            <span class="far fa-edit ms-1" data-fa-transform="shrink-3"></span>
+                        </button>
                     </div>
                 </div>
             </div>
             <div class="col-md-12 mb-2">
                 <div class="fw-medium">
                     <div class="fs-10">Effective Date</div>
-                    <span class="fs-md-7 text-success fs-4 fw-bolder">{{ data.effective_date }}</span>
+                    <span class="fs-md-7 text-success fs-5 fw-bolder">{{ data.effective_date }}</span>
                 </div>
             </div>
             <div class="col-md-12">
@@ -47,7 +54,29 @@
                 </div>
             </div> -->
         </div>
-        <div v-else>
+        <div class="row" v-if="showUpdateSalary">
+            <div class="col-md-12 mb-3">
+                <label class="form-label" for="newSalary">New Salary</label>
+                <InputNumber 
+                    inputClass="form-control inline-bottom"
+                    v-model="newSalary.salaryAmount" 
+                    :minFractionDigits="2" 
+                    :maxFractionDigits="5" 
+                    fluid
+                />
+            </div>
+            <div class="col-md-12 mb-3">
+                <label class="form-label">Effective Date</label>
+                <v-date-picker style="width: 100% !important;"
+                    v-model:value="newSalary.salaryEffectiveDate"
+                    format="YYYY-MM-DD"
+                    valueType="format"
+                    placeholder="Select Effective Date"
+                    :inputClass="'form-control inline-bottom'"
+                />
+            </div>
+        </div>
+        <div v-if="showHistory">
             <form @submit.prevent="filterDataTable(filter.search, 'search', 'salhis')" @mousedown.stop>
                 <div class="input-group mb-2">
                     <input class="form-control" type="text" placeholder="Search..." v-model="filter.search">
@@ -99,17 +128,19 @@
     </div>
     <div class="modal-footer">
         <div class="d-flex justify-content-between w-100">
-            <button v-if="showHistory" class="btn btn-primary" type="button" @click="showHistory = false">Back</button>
-            <button v-if="!showHistory" type="button" class="btn btn-success" @click="showHistory = true">History</button>
-            <button class="btn btn-secondary" type="button" @click="showSalaryModal = false" :class="{'ms-auto': !showHistory}">Close</button>
+            <button v-if="showHistory || showUpdateSalary" class="btn btn-primary" type="button" @click="handleSalaryFormControl('salary')">Back</button>
+            <button v-if="showSalary" type="button" class="btn btn-success" @click="handleSalaryFormControl('history')">History</button>
+            <button v-if="showUpdateSalary" type="button" class="btn btn-success" @click="handleSalaryFormControl('submit')">Submit</button>
+            <button v-if="!showUpdateSalary" class="btn btn-secondary" type="button" @click="showSalaryModal = false" :class="{'ms-auto': !showHistory}">Close</button>
         </div>
     </div>
   </modal>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { useApiRequest } from '../../../script/useApiRequest';
+import { useToast } from "vue-toastification";
 
 // components
 import Modal from '@/src/components/Modal.vue';
@@ -139,15 +170,86 @@ const props = defineProps({
 
 const emit = defineEmits(['update:show']);
 
+const toast = useToast();
+
 const showHistory = ref(false);
+const showSalary = ref(true);
 const filter = ref({
     search: ''
 });
+const newSalary = ref({
+    salaryAmount: 0.00,
+});
+const showUpdateSalary = ref(false);
+const isLoading = ref(false);
 
 const showSalaryModal = computed({
   get: () => props.showSalary,
   set: (value) => emit('update:show', value)
 });
+
+const resetState = () => {
+  showSalary.value = true;
+  showUpdateSalary.value = false;
+  showHistory.value = false;
+}
+
+defineExpose({ resetState });
+
+const handleSalaryFormControl = async (type) => {
+    isLoading.value = true;
+    if(type === 'update_salary'){
+        newSalary.value = {
+            salaryAmount: 0.00,
+        };
+        showSalary.value = false;
+        showUpdateSalary.value = true;
+        showHistory.value = false;
+    }
+    if (type === 'history'){
+        showHistory.value = true;
+        showSalary.value = false;
+        showUpdateSalary.value = false;
+    }
+    if (type === 'salary'){
+        showSalary.value = true;
+        showUpdateSalary.value = false;
+        showHistory.value = false;
+    }
+    if (type === 'submit'){
+        isLoading.value = false;
+        const result = await Swal.fire({
+            title: 'Are you sure',
+            text: 'You want to update the Salary?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, update it!',
+            cancelButtonText: 'Cancel',
+        });
+
+        if (result.isConfirmed) {
+            const params = {
+                id: props.idacct,
+                amount: newSalary.value.salaryAmount,
+                effective_date: newSalary.value.salaryEffectiveDate,
+                type: 'salhis'
+            };
+            isLoading.value = true;
+            await apiRequest.updateEmployeeDetails(params).then((res) => {
+                showUpdateSalary.value = false;
+                showHistory.value = true;
+                toast.success(res.message, { timeout: 3000 });
+                params['idacct'] = props.idacct;
+                fetchTableData(params);
+            });
+        }
+    }
+    setTimeout(() => {
+        isLoading.value = false;
+    }, 500);
+};
 
 async function changePage(page, type) {
     const idacct = props.idacct;

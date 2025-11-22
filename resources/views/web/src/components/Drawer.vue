@@ -32,7 +32,7 @@
 </template>
 
 <script setup>
-import { ref, watch, nextTick } from 'vue';
+import { ref, watch, nextTick, onUnmounted } from 'vue';
 
 const emit = defineEmits(['update:show']);
 
@@ -53,10 +53,16 @@ watch(
         if (val) {
             await nextTick();
             requestAnimationFrame(() => (isOpen.value = true));
+            document.body.style.overflow = 'hidden';
         } else {
             isOpen.value = false;
+            document.body.style.overflow = '';
         }
     },
     { immediate: true }
 );
+
+onUnmounted(() => {
+    document.body.style.overflow = '';
+});
 </script>

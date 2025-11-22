@@ -5,14 +5,6 @@
                 <div class="d-flex align-items-center">
                     <h5 class="mb-0">Documents</h5>
                 </div>
-                <div>
-                    <div class="d-flex align-items-center justify-content-between justify-content-lg-end">
-                        <button class="btn btn-falcon-default btn-sm me-2" type="button">
-                            <span class="far fa-edit" data-fa-transform="shrink-3"></span>
-                            <span class="d-none d-sm-inline-block d-xl-none d-xxl-inline-block ms-1">Edit</span>
-                        </button>
-                    </div>
-                </div>
             </div>
         </div>
         <hr>

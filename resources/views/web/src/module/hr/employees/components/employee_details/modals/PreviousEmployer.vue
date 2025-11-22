@@ -110,7 +110,7 @@
         </div>
     </div>
     <div class="modal-footer">
-        <button type="button" class="btn btn-primary btn-icon-text">
+        <button type="button" class="btn btn-primary btn-icon-text" @click.prevent="handleSubmitPreviousEmployer(prev)">
             {{ buttonText }}
         </button>
     </div>
@@ -119,9 +119,13 @@
 
 <script setup>
 import { ref, computed } from 'vue';
+import { useApiRequest } from '../../../script/useApiRequest';
+import { useRoute, useRouter } from 'vue-router';
+import { useToast } from "vue-toastification";
 
 // components
 import Modal from '@/src/components/Modal.vue';
+import Swal from 'sweetalert2';
 
 const emit = defineEmits(['update:show', 'submit']);
 const props = defineProps({
@@ -139,6 +143,11 @@ const props = defineProps({
     }
 });
 
+const apiRequest = useApiRequest();
+const route = useRoute();
+const router = useRouter();
+const toast = useToast();
+
 const error = ref({});
 
 const showPrevEmployerModal = computed({
@@ -146,4 +155,30 @@ const showPrevEmployerModal = computed({
   set: (value) => emit('update:show', value)
 });
 
+const handleSubmitPreviousEmployer = (prev) => {
+    apiRequest.updateEmployeeDetails(prev).then((res) => {
+        showPrevEmployerModal.value = false;
+        toast.success(res.message, { timeout: 3000 });
+    }).catch((error) => {
+        Swal.fire({
+            icon: 'error',
+            title: error.original.response.data.error || 'Error',
+            text: error.message,
+            confirmButtonText: error.original.response.data.button || 'OK',
+        }).then((result) => {
+            if (result.isConfirmed) {
+                if (error.original.response.data.button_action === 'upload_bir_2316') {
+                    router.push({
+                        name: 'hr_employee_details',
+                        query: {
+                            ...route.query,
+                            tab: 'documents'
+                        }
+                    });
+                }
+            }
+        });
+    });
+};
+    
 </script>
