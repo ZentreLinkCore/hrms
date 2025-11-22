@@ -13,7 +13,6 @@ use App\Models\PayPeriod;
 use App\Models\Timesheet;
 use App\Models\AccountJob;
 use App\Models\AppOvertime;
-use App\Models\AccountLeave;
 use Illuminate\Http\Request;
 use App\Models\AppAdjustment;
 use App\Models\AppChangeShift;
@@ -37,6 +36,7 @@ use App\Domain\Queries\AttendanceAdjustment\HandleAttendanceAdjustmentQuery;
 use App\Domain\Queries\OfficialBusinessTrip\HandleOfficialBusinessTripQuery;
 use App\Domain\Queries\PayPeriod\HandlePayPeriodQuery;
 use App\Models\AccountDetailVW;
+use App\Domain\Handlers\AccountLeave\HandleAccountLeave;
 
 class TKApplicationController extends Controller
 {
@@ -56,7 +56,7 @@ class TKApplicationController extends Controller
             'application' => $this->getApplication(),
             'options' => $options,
             'app_stat' => $this->appStatus(),
-            'leaves' => AccountLeave::getLeaves(Auth::id()),
+            'leaves' => HandleAccountLeave::getLeaves(Auth::id()),
             'holidays' => HandleHolidayQuery::getHolidaysOfTheMonth(),
             'cutoff_period' => HandlePayPeriodQuery::current_payperiod(),
         );
@@ -66,7 +66,7 @@ class TKApplicationController extends Controller
 
     public function leave_page(Request $request){
         return response()->json([
-            'leaves' => AccountLeave::getLeaves(Auth::id(), $request['page']),
+            'leaves' => HandleAccountLeave::getLeaves(Auth::id(), $request['page']),
         ]);
     }
     
@@ -883,7 +883,7 @@ class TKApplicationController extends Controller
     }
 
     public function leavesCredit(){
-        $leave_credit = AccountLeave::getLeaves(Auth::id(), true);
+        $leave_credit = HandleAccountLeave::getLeaves(Auth::id(), true);
         return response()->json($leave_credit, 200);
     }
 
