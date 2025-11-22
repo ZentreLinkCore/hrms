@@ -226,7 +226,7 @@
                                         <div class="nav nav-tabs border-0 flex-column" role="tablist" aria-orientation="vertical">
                                             <div class="d-flex p-3 border-bottom">
                                                 <div class="avatar avatar-xl status-online">
-                                                    <img class="rounded-circle" :src="`${ acc_details.profile && acc_details.profile !== undefined ? '/assets/images/profile/'+acc_details.profile : '/assets/images/profile/default.webp' }`" alt="" />
+                                                    <img class="rounded-circle" :src="`${ user.profile && user.profile !== undefined ? user.profile : '/assets/images/profile/default.webp' }`" alt="" />
                                                 </div>
                                                 <div class="flex-1 chat-contact-body ms-2 d-md-none d-lg-block">
                                                     <div class="d-flex justify-content-between">
@@ -1328,7 +1328,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onBeforeUnmount, computed } from "vue";
+import { ref, inject, onMounted, onBeforeUnmount, computed } from "vue";
 import FullCalendar from "@fullcalendar/vue3";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import timeGridPlugin from "@fullcalendar/timegrid";
@@ -1344,6 +1344,8 @@ const toast = useToast();
 const isLoading = ref(false);
 const isLoadingFormSetup = ref(null);
 const leaveinfo = ref({});
+
+const user = inject('user');
 
 const calendarRef = ref(null);
 const currentTitle = ref("");
