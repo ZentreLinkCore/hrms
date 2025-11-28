@@ -2,7 +2,7 @@ import '@/app/axios/axiosInterceptors';
 import Swal from 'sweetalert2';
 import $ from 'jquery';
 import * as XLSX from "xlsx";
-import { startInactivityTimer, resetInactivityTimer } from '@/app/security/inactivity.js';
+import { startInactivityTimer, resetInactivityTimer, stopInactivityTimer } from '@/app/security/inactivity.js';
 
 const appElement = document.getElementById('app');
 if (appElement) {
@@ -17,8 +17,30 @@ window.XLSX = XLSX;
 // Start the inactivity timer when the app loads
 startInactivityTimer();
 
-// Listen to user actions to reset the timer
-window.addEventListener('mousemove', () => resetInactivityTimer());
-window.addEventListener('keypress', () => resetInactivityTimer());
-window.addEventListener('click', () => resetInactivityTimer());
-window.addEventListener('scroll', () => resetInactivityTimer());
+// Throttle function to prevent excessive timer resets
+let throttleTimeout;
+function throttledResetTimer() {
+    if (!throttleTimeout) {
+        throttleTimeout = setTimeout(() => {
+            resetInactivityTimer();
+            throttleTimeout = null;
+        }, 1000); // Throttle to max once per second
+    }
+}
+
+// Listen to comprehensive user actions to reset the timer
+const userActivityEvents = [
+    'mousemove', 'mousedown', 'click', 
+    'keypress', 'keydown', 'keyup',
+    'scroll', 'touchstart', 'touchmove', 'touchend',
+    'focus', 'blur', 'resize'
+];
+
+userActivityEvents.forEach(eventType => {
+    window.addEventListener(eventType, throttledResetTimer, { passive: true });
+});
+
+// Cleanup when page is about to unload
+window.addEventListener('beforeunload', () => {
+    stopInactivityTimer();
+});
