@@ -137,13 +137,11 @@
             </div>
         </div>
         
-        <div class="modal fade" id="modalAppMatrix" tabindex="-1" data-bs-focus="false">
-            <div class="modal-dialog modal-lg">
-                <div class="modal-content">
-                    <div class="modal-header bg-primary text-white">
-                        <h5 class="modal-title fw-bold">Approver Setup</h5>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
+        <Modal v-model:show="showModalDialog" dialogClass="modal-lg">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title fw-bold">Approver Setup</h5>
+                <button type="button" class="btn-close btn-close-white" @click="showModalDialog = false" aria-label="Close"></button>
+            </div>
                     <div class="modal-body fs-9">
                         <form>
                             <div class="row">
@@ -331,13 +329,11 @@
                             </div>
                         </form>
                     </div>
-                    <div class="modal-footer d-flex justify-content-between">
-                        <button type="button" class="btn btn-primary px-4" @click.prevent="saveAppmatrix">Save</button>
-                        <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Close</button>
-                    </div>
-                </div>
+            <div class="modal-footer d-flex justify-content-between">
+                <button type="button" class="btn btn-primary px-4" @click.prevent="saveAppmatrix">Save</button>
+                <button type="button" class="btn btn-secondary px-4" @click="showModalDialog = false">Close</button>
             </div>
-        </div>
+        </Modal>
     </div>
 </template>
 
@@ -347,6 +343,7 @@ import { useRoute, useRouter } from "vue-router";
 import { useToast } from "primevue/usetoast";
 const toast = useToast();
 import TableComponent from '@/src/components/custom/TableComponent.vue';
+import Modal from '@/src/components/Modal.vue';
 
 
 const route = useRoute();
@@ -367,6 +364,7 @@ const filter = ref({});
 const text = ref([]);
 const newapprover = ref({});
 const deleteIds = ref([]);
+const showModalDialog = ref(false);
 
 const getApproverMatrix = async (params = {}) => {
     params = {
@@ -379,7 +377,7 @@ const getApproverMatrix = async (params = {}) => {
 };
 
 const showModal = (type, row) => {
-    $('#modalAppMatrix').modal('show');
+    showModalDialog.value = true;
     http.post("api/hr/showFilter").then((res) => {
         filter.value = res.data;
         
@@ -642,7 +640,7 @@ const saveAppmatrix = async () => {
     }
 
     await http.post("api/hr/saveAppMatrix", params).then(() => {
-        $('#modalAppMatrix').modal('hide');
+        showModalDialog.value = false;
         getApproverMatrix().then(() => {
             toast.add({ 
                 severity: 'success', 
