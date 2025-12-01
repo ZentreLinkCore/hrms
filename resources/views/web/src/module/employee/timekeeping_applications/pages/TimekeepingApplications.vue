@@ -142,7 +142,7 @@
                     <CalendarComponent
                         ref="calendarRef"
                         calendar-id="appCalendar"
-                        :loading="isLoadingFormSetup === 'calendar'"
+                        :loading="isLoading"
                         :event-sources="eventSources || []"
                         :height="800"
                         :day-max-events="3"
@@ -1346,9 +1346,7 @@ const eventsInfo = ref({});
 const eventDetails = ref({});
 const viewApp = ref(false);
 const getShiftSchedule = async () => {
-    isLoading.value = true;
     isLoadingFormSetup.value = 'calendar';
-    
     try {
         console.log('Loading shift schedule...');
         
@@ -1378,6 +1376,7 @@ const getShiftSchedule = async () => {
         let responseData = fallbackData;
         
         try {
+            isLoading.value = true;
             const response = await http.get("api/employee/shift_schedule");
             responseData = response.data;
             console.log('API response received:', responseData);
@@ -1410,8 +1409,7 @@ const getShiftSchedule = async () => {
     } catch (error) {
         console.error('Error loading schedule:', error);
     } finally {
-        isLoading.value = false;
-        isLoadingFormSetup.value = null;
+        isLoading.value = false;       
     }
 }
 
@@ -1419,6 +1417,8 @@ const getShiftSchedule = async () => {
 const handleDateSelect = (info) => {
     currentTab.value = 'cs';
     currentText.value = 'Change Shift';
+    
+     console.log('Event clicked:', info);
 
     if(cutoff_period.value.period_start > info.startStr && cutoff_period.value.status === 0){
         toast.add({ 
@@ -1436,6 +1436,8 @@ const handleDateSelect = (info) => {
 };
 
 const handleEventClick = ({ event }) => {
+    console.log('Event clicked:', event);
+    
     if (event.extendedProps && event.extendedProps.isApplication) {
         viewApplication(event, 1, 'eventClick');
         eventsInfo.value = event;
@@ -1521,7 +1523,7 @@ const viewApplication = (info, page = 1, event) => {
     isNewRequest.value[currentTab.value] = false;
     showGeneratedData.value = false;
 
-    isModalOpen.value.show();
+    // isModalOpen.value.show();
 
     const params = {
         'cutoff' : cutoff_period.value,

@@ -1,12 +1,8 @@
 <template>
   <div class="card sticky-top">
-    <div v-if="loading" class="d-flex justify-content-center align-items-center" style="height: 400px;">
-      <div class="spinner-border text-primary" role="status">
-        <span class="visually-hidden">Loading...</span>
-      </div>
-    </div>
+    <Loading :isVisible="loading" />
     
-    <div v-else class="card-body scrollbar">
+    <div class="card-body scrollbar">
       <!-- Calendar Header -->
       <div class="row gx-0 align-items-center mb-3">
         <div class="col-auto d-flex justify-content-end order-md-1">
@@ -272,6 +268,8 @@ const computedCalendarOptions = computed(() => {
     },
     
     eventClick: (info) => {
+      console.log('Event clicked:', info.event)
+      
       const popover = document.querySelector('.fc-theme-standard .fc-popover')
       if (popover) {
         popover.style.display = 'none'
