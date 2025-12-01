@@ -62,7 +62,7 @@
     right: 35px;
     cursor: pointer;
     color: #888;
-    font-size: 10px
+    font-size: 10px;
 }
 
 .clear-icon:hover {
@@ -155,37 +155,43 @@
 </style>
 
 <template>
-    <div :class="[props.class, $attrs.class]" v-bind="$attrs">
-        <div class="dropdown" :class="{ 'is-disabled': disabled }" @click="handleClick" ref="dropdown">
-            <div :class="['select-input scrollbar', { 'border-radius': !isOpen }, { 'd-flex flex-between-center': !multiple }, validate ? 'is-invalid-value' : '']" :style="[{ 'padding-right': multiple ? '0.8rem !important' : '' }]">
+    <div>
+        <div 
+            class="dropdown" 
+            :class="[{ 'is-disabled': disabled }, attrs.class]" 
+            @click.stop="handleClick" 
+            ref="dropdown"
+            v-bind="{ ...attrs, class: undefined }"
+        >
+            <div :class="['select-input scrollbar', { 'border-radius': !state.isOpen }, { 'd-flex flex-between-center': !multiple }, validate ? 'is-invalid-value' : '']" :style="[{ 'padding-right': multiple ? '0.8rem !important' : '' }]">
                 <span v-if="multiple" class="placeholder-select">
-                    <span v-if="selectedLabels?.length > 0" class="selected-tags fs-9">
-                        <span v-for="(label, index) in selectedLabels" :key="index" class="badge badge-subtle-info">
+                    <span v-if="state.selectedLabels?.length > 0" class="selected-tags fs-9">
+                        <span v-for="(label, index) in state.selectedLabels" :key="index" class="badge badge-subtle-info">
                             {{ label }}
                             <i class="mdi mdi-close tag-remove" @click.stop="removeSelection(index)"></i>
                         </span>
                     </span>
                     <span class="text-400" v-else>{{ placeholder }}</span>
                 </span>
-                <span v-else :class="`placeholder-select ${!selectedLabel ? 'text-400' : 'text-700'}`">
-                    {{ selectedLabel ?? placeholder }}
+                <span v-else :class="['placeholder-select', !state.selectedLabel ? 'text-400' : 'text-700']">
+                    {{ state.selectedLabel ?? placeholder }}
                 </span>
-                <i v-if="selectedLabel" class="mdi mdi-close clear-icon text-700" @click.stop="clearSelection($event)"></i>
-                <i v-if="!multiple" class="icon-lg mdi mdi-chevron-down arrow text-700" :class="{ 'open': isOpen }"></i>
+                <i v-if="state.selectedLabel" class="mdi mdi-close clear-icon text-700" @click.stop="clearSelection"></i>
+                <i v-if="!multiple" class="icon-lg mdi mdi-chevron-down arrow text-700" :class="{ 'open': state.isOpen }"></i>
             </div>   
 
             <!-- Use teleport to render options outside -->
             <teleport to="body">
-                <div v-if="isOpen" :style="dropdownStyles" class="options" ref="optionsContainer">
+                <div v-if="state.isOpen" :style="state.dropdownStyles" class="options" :class="instanceId" ref="optionsContainer">
                     <div class="search-box-input" v-if="searchable" @click.stop>
-                        <input ref="selectInput" id="search" type="text" v-model="searchQuery" class="search-field-input" placeholder="Search..." @click.stop="isOpen = true" />
+                        <input ref="selectInput" id="search" type="text" v-model="state.searchQuery" class="search-field-input" placeholder="Search..." @click.stop="state.isOpen = true" />
                     </div>
                     <simplebar class="scrollbar-option">
                         <ul class="options-list">
                             <li class="option" v-for="option in filteredOptions" :key="option[valueField]" @click.stop="selectOption(option)"
-                                :class="{ 'selected-option': isSelected(option.id) }">
+                                :class="{ 'selected-option': isSelected(option[valueField]) }">
                                 {{ option[textField] }}
-                                <i v-if="isSelected(option.id)" class="text-success fas fa-check check-icon"></i>
+                                <i v-if="isSelected(option[valueField])" class="text-success fas fa-check check-icon"></i>
                             </li>
                         </ul>
                     </simplebar>
@@ -197,13 +203,15 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount, nextTick, watch } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount, nextTick, watch, useAttrs } from 'vue';
 import simplebar from 'simplebar-vue';
 
-// Disable automatic attribute inheritance
+// Disable automatic attribute inheritance since we want to control where they go
 defineOptions({
     inheritAttrs: false
 });
+
+const attrs = useAttrs();
 
 const props = defineProps({
     options: {
@@ -242,51 +250,40 @@ const props = defineProps({
         type: [String, Boolean],
         default: '',
     },
-    class: {
-        type: [String, Object, Array],
-        default: '',
-    },
 });
 
 const emit = defineEmits(['update:modelValue', 'change', 'clear-error']);
 
-// Reactive refs
-const isOpen = ref(false);
-const searchQuery = ref(null);
+// Generate unique instance ID to prevent conflicts between multiple selects
+const instanceId = `cselect-${Math.random().toString(36).substr(2, 9)}`;
+
+const state = ref({
+    isOpen: false,
+    searchQuery: null,
+    dropdownStyles: {},
+    selectedLabels: [],
+    selectedLabel: null
+});
+
 const dropdown = ref(null);
-const selectedLabels = ref([]);
-const selectedLabel = ref(null);
 const selectInput = ref(null);
 const optionsContainer = ref(null);
-const dropdownStyles = ref({});
 
-// Handle main click to open/close dropdown
-const handleClick = (event) => {
+const handleClick = () => {
     if (props.disabled) return;
-    
-    // Prevent the event from bubbling up immediately
-    event.stopPropagation();
-    
-    const wasOpen = isOpen.value;
-    isOpen.value = !isOpen.value;
-    
-    if (!wasOpen && isOpen.value) {
-        // Opening the dropdown
+    state.value.isOpen = !state.value.isOpen;
+    if (state.value.isOpen) {
         nextTick(() => {
             updateDropdownPosition();
-            if (props.searchable && selectInput.value) {
-                selectInput.value.focus();
-            }
+            selectInput.value?.focus();
         });
     }
 };
 
-// Update dropdown position
 const updateDropdownPosition = () => {
     if (!dropdown.value) return;
-    
     const rect = dropdown.value.getBoundingClientRect();
-    dropdownStyles.value = {
+    state.value.dropdownStyles = {
         position: 'absolute',
         top: `${rect.bottom + window.scrollY}px`,
         left: `${rect.left + window.scrollX}px`,
@@ -296,143 +293,120 @@ const updateDropdownPosition = () => {
     };
 };
 
-// Handle clicks outside the dropdown
-const handleGlobalClick = (event) => {
-    if (!isOpen.value) return;
+const handleOutsideEvent = (event) => {
+    // Only close if this specific instance is open and the click is truly outside
+    if (!state.value.isOpen) return;
     
-    // Check if click is inside dropdown or options
-    const isClickInDropdown = dropdown.value?.contains(event.target);
-    const isClickInOptions = optionsContainer.value?.contains(event.target);
-    
-    if (!isClickInDropdown && !isClickInOptions) {
-        isOpen.value = false;
+    const isOutside = !dropdown.value?.contains(event.target) && 
+                     !optionsContainer.value?.contains(event.target);
+    if (isOutside) {
+        state.value.isOpen = false;
     }
 };
 
-// Handle scroll outside dropdown
-const handleOutsideScroll = (event) => {
-    if (!isOpen.value) return;
-    
-    const isScrollInDropdown = dropdown.value?.contains(event.target);
-    const isScrollInOptions = optionsContainer.value?.contains(event.target);
-    
-    if (!isScrollInDropdown && !isScrollInOptions) {
-        isOpen.value = false;
-    }
-};
-
-// Watch for model value changes
 watch(() => props.modelValue, (newValue) => {
     if (props.multiple && Array.isArray(newValue)) {
-        selectedLabels.value = newValue.map(val => {
-            const option = props.options.find(opt => opt.id == (val.id ?? val));
-            return option ? option[props.textField] : (val.id ?? val);
-        }).filter(label => label !== null);
+        state.value.selectedLabels = newValue
+            .map(val => {            
+                const option = props.options.find(opt => opt[props.valueField] == (val[props.valueField] ?? val));
+                return option?.[props.textField] || (val[props.valueField] ?? val);
+            })
+            .filter(Boolean);
     } else {
-        const option = normalizedOptions.value.find(option => String(option.id) === String(newValue));
-        selectedLabel.value = option ? option[props.textField] : null;
-    }
+        const option = normalizedOptions.value.find(opt => 
+            String(opt[props.valueField]) === String(newValue)
+        );
+        state.value.selectedLabel = option?.[props.textField] || null;
+    }  
 });
 
-// Select an option
 const selectOption = (option) => {
+    const optionValue = option[props.valueField];
     if (props.multiple) {
-        const newValue = Array.isArray(props.modelValue) ? [...props.modelValue] : [];
-        const exists = newValue.includes(option.id);
-        if (exists) {
-            emit('update:modelValue', newValue.filter(id => id !== option.id));
-        } else {
-            emit('update:modelValue', [...newValue, option.id]);
-        }
+        const current = Array.isArray(props.modelValue) ? props.modelValue : [];
+        const newValue = current.includes(optionValue) 
+            ? current.filter(id => id !== optionValue)
+            : [...current, optionValue];
+        emit('update:modelValue', newValue);
     } else {
-        emit('update:modelValue', option.id);
-        selectedLabel.value = option[props.textField];
-        isOpen.value = false;
+        emit('update:modelValue', optionValue);
+        state.value.selectedLabel = option[props.textField];
+        state.value.isOpen = false;
     }
-    
     emit('clear-error');
     emit('change', props.modelValue);
 };
 
-// Check if option is selected
-const isSelected = (value) => {
-    if (props.multiple) {
-        return Array.isArray(props.modelValue) && props.modelValue.includes(value);
-    }
-    return String(props.modelValue) === String(value);
-};
+const isSelected = (value) => 
+    props.multiple 
+        ? Array.isArray(props.modelValue) && props.modelValue.includes(value)
+        : String(props.modelValue) === String(value);
 
-// Remove selection from multiple select
 const removeSelection = (index) => {
     const newValue = [...props.modelValue];
     newValue.splice(index, 1);
     emit('update:modelValue', newValue);
 };
 
-// Clear selection
-const clearSelection = (event) => {
-    if (event) {
-        event.stopPropagation();
-    }
-    
+const clearSelection = () => {
     emit('update:modelValue', null);
-    selectedLabel.value = null;
-    searchQuery.value = null;
-    isOpen.value = true;
-    
+    Object.assign(state.value, {
+        selectedLabel: null,
+        searchQuery: null,
+        isOpen: true
+    });
     nextTick(() => {
         updateDropdownPosition();
-        if (props.searchable && selectInput.value) {
-            selectInput.value.focus();
-        }
+        selectInput.value?.focus();
     });
 };
 
-// Computed properties
-const normalizedOptions = computed(() => {
-    return props.options.map(option => {
-        if (typeof option === 'object') {
-            return option;
-        }
-        return {
+const normalizedOptions = computed(() => 
+    props.options.map(option => 
+        typeof option === 'object' ? option : {
             [props.valueField]: option,
             [props.textField]: option
-        };
-    });
-});
-
-const selectedOptionText = computed(() => {
-    const selected = normalizedOptions.value.find(
-        (option) => option[props.valueField] === props.modelValue
-    );
-    return selected ? selected[props.textField] : '';
-});
+        }
+    )
+);
 
 const filteredOptions = computed(() => {
-    if (!props.searchable || !searchQuery.value) return normalizedOptions.value;
-    return normalizedOptions.value.filter((option) =>
-        option[props.textField]
-            .toLowerCase()
-            .includes(searchQuery.value.toLowerCase())
+    const options = normalizedOptions.value;
+    if (!props.searchable || !state.value.searchQuery) return options;
+    const query = state.value.searchQuery.toLowerCase();
+    return options.filter(option => 
+        option[props.textField].toLowerCase().includes(query)
     );
 });
 
-// Lifecycle hooks
+// Manage dropdown state and event listeners
+watch(() => state.value.isOpen, (isOpen) => {
+    if (isOpen) {
+        updateDropdownPosition();
+        // Use capture phase to handle events before other dropdowns
+        document.addEventListener('click', handleOutsideEvent, true);
+        document.addEventListener('scroll', handleOutsideEvent, true);
+    } else {
+        document.removeEventListener('click', handleOutsideEvent, true);
+        document.removeEventListener('scroll', handleOutsideEvent, true);
+    }
+}, { immediate: true });
+
 onMounted(() => {
-    const option = normalizedOptions.value.find(option => String(option.id) === String(props.modelValue));
-    selectedLabel.value = option ? option[props.textField] : null;
+    // Initialize selected label
+    const option = normalizedOptions.value.find(opt => 
+        String(opt[props.valueField]) === String(props.modelValue)
+    );
+    state.value.selectedLabel = option?.[props.textField] || null;
     
-    // Add global click handler with capture to handle all clicks
-    document.addEventListener('click', handleGlobalClick, true);
+    // Add global event listeners for position updates
     window.addEventListener('resize', updateDropdownPosition);
     window.addEventListener('scroll', updateDropdownPosition);
-    document.addEventListener('scroll', handleOutsideScroll, true);
 });
 
 onBeforeUnmount(() => {
-    document.removeEventListener('click', handleGlobalClick, true);
+    // Cleanup all event listeners
     window.removeEventListener('resize', updateDropdownPosition);
     window.removeEventListener('scroll', updateDropdownPosition);
-    document.removeEventListener('scroll', handleOutsideScroll, true);
 });
 </script>

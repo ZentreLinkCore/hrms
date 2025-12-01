@@ -154,10 +154,6 @@
                         @date-select="handleDateSelect"
                         @event-click="handleEventClick"
                         @event-drop="handleEventDrop"
-                        @prev="handlePrev"
-                        @next="handleNext"
-                        @today="handleToday"
-                        @view-change="handleViewChange"
                     />
                 </div>
             </div>
@@ -1448,22 +1444,6 @@ const handleEventClick = ({ event }) => {
 
 const handleEventDrop = (info) => {
     info.revert();
-};
-
-const handlePrev = () => {
-    // Calendar navigation handled by component
-};
-
-const handleNext = () => {
-    // Calendar navigation handled by component
-};
-
-const handleToday = () => {
-    // Calendar navigation handled by component
-};
-
-const handleViewChange = (view) => {
-    // Handle view change if needed
 };
 
 // Create date validator for the calendar
