@@ -157,7 +157,7 @@ class TKApplicationController extends Controller
         return response()->json($response, 200);
     }
 
-    public function submit_application(Request $request){
+    public function submit_application(Request $request){        
         $items = $request->data;
         $additional = $request->additional;
         $userdetails = AccountDetailVW::where('id', Auth::id())->first();
