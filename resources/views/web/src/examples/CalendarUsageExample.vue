@@ -179,7 +179,6 @@ const onDateSelect = (info) => {
 }
 
 const onEventClick = ({ event }) => {
-  console.log('Event clicked:', event)
   selectedEvent.value = event
   eventModal.value.show()
 }

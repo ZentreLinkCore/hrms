@@ -83,7 +83,7 @@
                     <div class="app-content-body">
                         <Loading :isVisible="isLoading"/>
                         <div class="fs-9 tab-content app-tab-content p-3 pt-0">
-                            <change-shift v-if="currentTab === 'cs'" :app-view="appView" :selected-date="selectedDate" :option="option" @app-submitted="appSubmitted" />
+                            <change-shift v-if="currentTab === 'cs'" :app-view="appView" :selected-date="selectedDate" :option="option" :new-request-form="newRequestForm" :app-details="appDetails" :event-details="eventDetails" @app-submitted="appSubmitted" />
                             <attendance-adjustment v-if="currentTab === 'aa'" :app-view="appView" :selected-date="selectedDate" :option="option" />
                             <overtime v-if="currentTab === 'ot'" :app-view="appView" :selected-date="selectedDate" :option="option" />
                             <official-business-trip v-if="currentTab === 'obt'" :app-view="appView" :selected-date="selectedDate" :option="option" />
@@ -134,6 +134,18 @@ const props = defineProps({
         default: () => ({})
     },
     option: {
+        type: Object,
+        default: () => ({})
+    },
+    newRequestForm: {
+        type: Boolean,
+        default: false
+    },
+    appDetails: {
+        type: Boolean,
+        default: false
+    },
+    eventDetails: {
         type: Object,
         default: () => ({})
     }

@@ -159,11 +159,14 @@
             </div>
         </div>
         <ApplicationModal 
-            v-model:show="showApplicationModal" 
-            :app-view="appview" 
+            v-model:show="timekeepingApplicationStore.showApplicationModal.value" 
+            :app-view="timekeepingApplicationStore.appview.value" 
             :period="period" 
-            :selected-date="selectedDate"
+            :selected-date="timekeepingApplicationStore.selectedDate.value"
             :option="option"
+            :new-request-form="timekeepingApplicationStore.showNewRequestForm.value"
+            :app-details="timekeepingApplicationStore.appDetails.value"
+            :event-details="timekeepingApplicationStore.eventDetails.value"
             @refresh-schedule="getShiftSchedule"
         />
     </div>
@@ -212,10 +215,15 @@ const tabCollapseRef = ref(null);
 
 const showApplicationModal = ref(false);
 
-const changeTab = (tab, text) => {
+const changeTab = async (tab, text) => {
     currentTab.value = tab;
     currentText.value = text;
-    viewApplication(eventsInfo.value);
+    timekeepingApplicationStore.currentTab.value = tab;
+    
+    if (eventsInfo.value && Object.keys(eventsInfo.value).length > 0) {
+        await timekeepingApplicationStore.viewApplication(eventsInfo.value, 1, 'selectDate', cutoff_period.value);
+    }
+    
     tabCollapse.value = 'hide';
     document.removeEventListener('click', handleClickOutside);
 }
@@ -235,8 +243,6 @@ const handleClickOutside = (event) => {
   }
 };
 
-const appview = ref([]);
-const acc_details = ref({});
 const applicationEvents = ref([]);
 const option = ref([]);
 const cutoff_period = ref({});
@@ -245,7 +251,6 @@ const app_status = ref([]);
 const leave_credits = ref([]);
 const period = ref('');
 const eventsInfo = ref({});
-const eventDetails = ref({});
 const viewApp = ref(false);
 const getShiftSchedule = async () => {
     isLoadingFormSetup.value = 'calendar';
@@ -316,43 +321,12 @@ const getShiftSchedule = async () => {
 }
 
 // Calendar event handlers
-const handleDateSelect = (info) => {
-    showApplicationModal.value = true;
-
-    const startDate = new Date(info.startStr);
-    const endDate = new Date(info.end ?? info.startStr);
-
-    selectedDate.value = { 
-        startDate: startDate.toISOString().split("T")[0],
-        endDate: endDate.toISOString().split("T")[0]
-    };
-    
-    const params = {
-        'cutoff' : cutoff_period.value,
-        'type' : currentTab.value,
-        'page' : 1,
-    };
-    
-    apiRequest.viewApplication(params).then((res) => {
-        appview.value = res.data;
-    });
+const handleDateSelect = async (info) => {
+    await timekeepingApplicationStore.viewApplication(info, 1, 'selectDate', cutoff_period.value);
 };
 
-const handleEventClick = ({ event }) => {
-    const params = {
-        'cutoff' : cutoff_period.value,
-        'type' : event.extendedProps.type,
-        'page' : 1,
-        'app_id' : event.extendedProps.id,
-        
-    }
-    console.log('Fetching application details with params:', params);
-    return;
-    
-    if (event.extendedProps && event.extendedProps.isApplication) {
-        viewApplication(event, 1, 'eventClick');
-        eventsInfo.value = event;
-    }
+const handleEventClick = async ({ event }) => {
+    await timekeepingApplicationStore.viewApplication(event, 1, 'eventClick', cutoff_period.value);
 };
 
 const handleEventDrop = (info) => {
@@ -386,9 +360,9 @@ const eventContentRenderer = (arg) => {
 
 const disableDate = (date) => {
     if(currentTab.value == 'ot') {
-        if (!selectedDate.value.startDate) return true;
+        if (!timekeepingApplicationStore.selectedDate.value.startDate) return true;
 
-        const startDate = new Date(selectedDate.value.startDate);
+        const startDate = new Date(timekeepingApplicationStore.selectedDate.value.startDate);
         startDate.setHours(0, 0, 0, 0);
 
         const currentDate = new Date(date);
@@ -409,10 +383,6 @@ const disableDate = (date) => {
 
 const showGeneratedData = ref(false);
 const generated_events = ref({});
-const selectedDate = ref({
-    startDate: null,
-    endDate: null
-});
 
 const isNewRequest = ref({
     cs: false,
@@ -422,115 +392,103 @@ const isNewRequest = ref({
     leave: false
 });
 
-const appDetails = ref({
-    cs :false,
-    aa :false,
-    ot :false,
-    obt:false,
-});
+const appDetails = ref(false);
 
-const viewApplication = (info, page = 1, event) => {    
-    generated_events.value = {};
-    isNewRequest.value[currentTab.value] = false;
-    showGeneratedData.value = false;
+// const viewApplication = (info, page = 1, event) => {    
+//     showApplicationModal.value = true;
 
-    showApplicationModal.value = true;
-
-    const params = {
-        'cutoff' : cutoff_period.value,
-        'type' : currentTab.value,
-        'page' : page,
-    }
+//     const params = {
+//         'cutoff' : cutoff_period.value,
+//         'type' : currentTab.value,
+//         'page' : page,
+//     }
     
-    if (event === 'eventClick') {
-        params['type'] = info.extendedProps.type;
-        params['app_id'] = info.extendedProps.id;
-    }
+//     if (event === 'eventClick') {
+//         params['type'] = info.extendedProps.type;
+//         params['app_id'] = info.extendedProps.id;
+//     }
     
-    const startDate = new Date(info.startStr);
-    const endDate = new Date(info.end ?? info.startStr);
+//     const startDate = new Date(info.startStr);
+//     const endDate = new Date(info.end ?? info.startStr);
 
-    selectedDate.value = { 
-        startDate: startDate.toISOString().split("T")[0],
-        endDate: endDate.toISOString().split("T")[0]
-    };
+//     selectedDate.value = { 
+//         startDate: startDate.toISOString().split("T")[0],
+//         endDate: endDate.toISOString().split("T")[0]
+//     };
     
-    isLoading.value = true;
-    isLoadingFormSetup.value = 'app';
+//     isLoading.value = true;
+    
+//     appview.value.from = 0;
+//     appview.value.to = 0;
+//     appview.value.total = 0;
 
-    appview.value.from = 0;
-    appview.value.to = 0;
-    appview.value.total = 0;
+//     apiRequest.viewApplication(params).then((res) => {
+//         appview.value = res.data;
 
-    http.post("api/employee/view_application", params).then((res) => {
-        appview.value = res.data.data;
-        acc_details.value = res.data.account_details;
-
-        if(appview.value.from === null && appview.value.to === null){
-            appview.value.from = 0;
-            appview.value.to = 0;
-        }
+//         if(appview.value.from === null && appview.value.to === null){
+//             appview.value.from = 0;
+//             appview.value.to = 0;
+//         }
         
-        if (event === 'eventClick') {
-            const app_details = res.data.app_details;
+//         if (event === 'eventClick') {
+//             const app_details = res.app_details;
+
+//             eventDetails.value = {
+//                 'id': app_details.id,
+//                 'docnumber': app_details.docnumber,
+//                 'date': app_details.date ? format(new Date(app_details.date), "MMMM d, yyyy") : null,
+//                 'remarks': app_details.remarks,
+//                 'status': app_details.status,
+//                 'approver': app_details.approver,
+//                 'cancel_at': app_details.cancel_at ? format(new Date(app_details.cancel_at), "MMMM d, yyyy hh:mm a") : null,
+//                 'date_approve': app_details.date_approve ? format(new Date(app_details.date_approve), "MMMM d, yyyy hh:mm a") : null,
+//             };
             
-            isNewRequest.value[info.extendedProps.type] = true;
-            appDetails.value[info.extendedProps.type] = true;
-            currentTab.value = info.extendedProps.type;
-
-            eventDetails.value = {
-                'id': app_details.id,
-                'docnumber': app_details.docnumber,
-                'date': app_details.date ? format(new Date(app_details.date), "MMMM d, yyyy") : null,
-                'remarks': app_details.remarks,
-                'status': app_details.status,
-                'approver': app_details.approver,
-                'cancel_at': app_details.cancel_at ? format(new Date(app_details.cancel_at), "MMMM d, yyyy hh:mm a") : null,
-                'date_approve': app_details.date_approve ? format(new Date(app_details.date_approve), "MMMM d, yyyy hh:mm a") : null,
-            };
+//             if(info.extendedProps.type === 'cs'){
+//                 eventDetails.value['old_shift'] = app_details.oldshift_str;
+//                 eventDetails.value['new_shift'] = app_details.newshift_str;
+//                 currentText.value = 'Change Shift';
+//             }
             
-            if(info.extendedProps.type === 'cs'){
-                eventDetails.value['old_shift'] = app_details.oldshift_str;
-                eventDetails.value['new_shift'] = app_details.newshift_str;
-                currentText.value = 'Change Shift';
-            }
-            
-            if(info.extendedProps.type === 'aa'){     
-                eventDetails.value['timein'] = app_details.stime ? format(parse(app_details.stime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
-                eventDetails.value['timeout'] = app_details.etime ? format(parse(app_details.etime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
-                eventDetails.value['hrs'] = app_details.hrs;
-                currentText.value = 'Missed Logs';
-            }   
+//             if(info.extendedProps.type === 'aa'){     
+//                 eventDetails.value['timein'] = app_details.stime ? format(parse(app_details.stime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
+//                 eventDetails.value['timeout'] = app_details.etime ? format(parse(app_details.etime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
+//                 eventDetails.value['hrs'] = app_details.hrs;
+//                 currentText.value = 'Missed Logs';
+//             }   
 
-            if(info.extendedProps.type === 'ot'){    
-                eventDetails.value['stime'] = app_details.stime ? format(parse(app_details.stime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
-                eventDetails.value['etime'] = app_details.etime ? format(parse(app_details.etime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
-                eventDetails.value['planhrs'] = app_details.planhrs;
-                currentText.value = 'Overtime';
-            }
+//             if(info.extendedProps.type === 'ot'){    
+//                 eventDetails.value['stime'] = app_details.stime ? format(parse(app_details.stime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
+//                 eventDetails.value['etime'] = app_details.etime ? format(parse(app_details.etime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
+//                 eventDetails.value['planhrs'] = app_details.planhrs;
+//                 currentText.value = 'Overtime';
+//             }
 
-            if(info.extendedProps.type === 'obt'){    
-                eventDetails.value['obt_type'] = app_details.obt_type;
-                eventDetails.value['hrs'] = app_details.hrs;
-                currentText.value = 'Official Business Trip';
-            }
+//             if(info.extendedProps.type === 'obt'){    
+//                 eventDetails.value['obt_type'] = app_details.obt_type;
+//                 eventDetails.value['hrs'] = app_details.hrs;
+//                 currentText.value = 'Official Business Trip';
+//             }
 
-            if(info.extendedProps.type === 'leave'){    
-                eventDetails.value['shift'] = app_details.shift_str;
-                eventDetails.value['stime'] = app_details.stime ? format(parse(app_details.stime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
-                eventDetails.value['etime'] = app_details.etime ? format(parse(app_details.etime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
-                eventDetails.value['hrs'] = app_details.hrs;
-                eventDetails.value['type'] = app_details.type;
-                currentText.value = 'Leave Application';
-            }
-        }
+//             if(info.extendedProps.type === 'leave'){    
+//                 eventDetails.value['shift'] = app_details.shift_str;
+//                 eventDetails.value['stime'] = app_details.stime ? format(parse(app_details.stime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
+//                 eventDetails.value['etime'] = app_details.etime ? format(parse(app_details.etime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
+//                 eventDetails.value['hrs'] = app_details.hrs;
+//                 eventDetails.value['type'] = app_details.type;
+//                 currentText.value = 'Leave Application';
+//             }
+//         }
 
-        isLoading.value = false;
-    });
-}
+//         isLoading.value = false;
+//     });
+// }
 
-const changePage = (page) => {
-    viewApplication(eventsInfo.value, page);
+const changePage = async (page) => {
+    if (eventsInfo.value && Object.keys(eventsInfo.value).length > 0) {
+        timekeepingApplicationStore.currentTab.value = currentTab.value;
+        await timekeepingApplicationStore.viewApplication(eventsInfo.value, page, 'selectDate', cutoff_period.value);
+    }
 }
 
 const availableLeaves = ref(false);
@@ -544,8 +502,8 @@ const addNewRequest = (type) => {
     }
     
     if(type === 'ot'){
-        const startDate = new Date(selectedDate.value.startDate);
-        const endDate = new Date(selectedDate.value.endDate);
+        const startDate = new Date(timekeepingApplicationStore.selectedDate.value.startDate);
+        const endDate = new Date(timekeepingApplicationStore.selectedDate.value.endDate);
         
         const diffInTime = endDate.getTime() - startDate.getTime();
         const diffInDays = diffInTime / (1000 * 3600 * 24);
@@ -561,7 +519,7 @@ const addNewRequest = (type) => {
         }
         
         const params = {
-            'date' : selectedDate.value,
+            'date' : timekeepingApplicationStore.selectedDate.value,
             'type' : 'ot',
         }
         
@@ -585,7 +543,7 @@ const addNewRequest = (type) => {
         selectedFile.value = null;
         
         const params = {
-            'date' : selectedDate.value,
+            'date' : timekeepingApplicationStore.selectedDate.value,
             'type' : 'aa',
         }
 
@@ -837,7 +795,7 @@ const changePeriod = (data, type) => {
 }
 
 const cancelApplication = (type) => {
-    if(eventDetails.value.status === 0){
+    if(timekeepingApplicationStore.eventDetails.value.status === 0){
         Swal.fire({
             title: 'Are you sure?',
             text: 'you want to cancel this Application?',
@@ -854,7 +812,7 @@ const cancelApplication = (type) => {
                 isLoadingFormSetup.value = 'calendar';
 
                 const params = {
-                    'id' : eventDetails.value.id,
+                    'id' : timekeepingApplicationStore.eventDetails.value.id,
                     'type' : type,
                 }
 
@@ -878,7 +836,7 @@ const showAppDetails = (data, type) => {
     appDetails.value[type] = true;
     isNewRequest.value[type] = true;
 
-    eventDetails.value = {
+    timekeepingApplicationStore.eventDetails.value = {
         'id': data.id,
         'docnumber': data.docnumber,
         'date': data.date,
@@ -888,33 +846,33 @@ const showAppDetails = (data, type) => {
     }
     
     if(type === 'cs'){
-        eventDetails.value['old_shift'] = data.oldshift_str;
-        eventDetails.value['new_shift'] = data.newshift_str;
+        timekeepingApplicationStore.eventDetails.value['old_shift'] = data.oldshift_str;
+        timekeepingApplicationStore.eventDetails.value['new_shift'] = data.newshift_str;
     }
     
     if(type === 'aa'){
-        eventDetails.value['timein'] = data.stime;
-        eventDetails.value['timeout'] = data.etime;
-        eventDetails.value['hrs'] = data.hrs;
+        timekeepingApplicationStore.eventDetails.value['timein'] = data.stime;
+        timekeepingApplicationStore.eventDetails.value['timeout'] = data.etime;
+        timekeepingApplicationStore.eventDetails.value['hrs'] = data.hrs;
     }
 
     if(type === 'ot'){
-        eventDetails.value['stime'] = data.stime;
-        eventDetails.value['etime'] = data.etime;
-        eventDetails.value['planhrs'] = data.planhrs;
+        timekeepingApplicationStore.eventDetails.value['stime'] = data.stime;
+        timekeepingApplicationStore.eventDetails.value['etime'] = data.etime;
+        timekeepingApplicationStore.eventDetails.value['planhrs'] = data.planhrs;
     }
 
     if(type === 'obt'){    
-        eventDetails.value['obt_type'] = data.obt_type;
-        eventDetails.value['hrs'] = data.hrs;
+        timekeepingApplicationStore.eventDetails.value['obt_type'] = data.obt_type;
+        timekeepingApplicationStore.eventDetails.value['hrs'] = data.hrs;
     }
 
     if(type === 'leave'){    
-        eventDetails.value['shift'] = data.shift_str;
-        eventDetails.value['stime'] = data.stime;
-        eventDetails.value['etime'] = data.etime;
-        eventDetails.value['hrs'] = data.hrs;
-        eventDetails.value['type'] = data.type;
+        timekeepingApplicationStore.eventDetails.value['shift'] = data.shift_str;
+        timekeepingApplicationStore.eventDetails.value['stime'] = data.stime;
+        timekeepingApplicationStore.eventDetails.value['etime'] = data.etime;
+        timekeepingApplicationStore.eventDetails.value['hrs'] = data.hrs;
+        timekeepingApplicationStore.eventDetails.value['type'] = data.type;
     }
 }
 

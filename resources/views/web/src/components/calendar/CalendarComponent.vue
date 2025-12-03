@@ -268,8 +268,6 @@ const computedCalendarOptions = computed(() => {
     },
     
     eventClick: (info) => {
-      console.log('Event clicked:', info.event)
-      
       const popover = document.querySelector('.fc-theme-standard .fc-popover')
       if (popover) {
         popover.style.display = 'none'

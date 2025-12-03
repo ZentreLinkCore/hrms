@@ -1,5 +1,5 @@
 <template>
-    <div v-if="!showNewRequestForm">
+    <div v-if="!timekeepingApplicationStore.showNewRequestForm.value" class="app-list-container">
         <div class="p-2 border-bottom d-flex align-items-center justify-content-between flex-wrap app-content-header">
             <div class="d-flex align-items-center flex-wrap">
                 <div class="search-box" style="width: 100% !important;">
@@ -68,9 +68,9 @@
             </div>
         </div>
     </div>
-    <!-- <div v-else-if="appDetails.cs">
+    <div v-else-if="timekeepingApplicationStore.appDetails.value">
         <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
-            <button class="btn btn-falcon-default btn-sm" type="button" @click="isNewRequest.cs = false">
+            <button class="btn btn-falcon-default btn-sm" type="button" @click="backToList">
                 <span class="fas fa-arrow-left"></span>
             </button>
             <button class="btn btn-falcon-default btn-sm" type="button" @click="cancelApplication('cs')">
@@ -130,7 +130,7 @@
                 </div>
             </div>
         </div>
-    </div> -->
+    </div>
     <div v-else>
         <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
             <button class="btn btn-falcon-default btn-sm" type="button" @click="goBackToList">
@@ -205,6 +205,7 @@ import { onMounted, ref, inject, computed, watch } from 'vue';
 import { format } from 'date-fns';
 import { useApiRequest } from '../../script/useApiRequest';
 import simplebar from 'simplebar-vue';
+import { useTimekeepingApplication } from '../../script/useTimekeepingApplication';
 
 // Components
 import SmallSpinner from "@/src/components/Preloader/SmallSpinner.vue";
@@ -221,15 +222,34 @@ const props = defineProps({
     option: {
         type: Object,
         default: () => ({})
+    },
+    newRequestForm: {
+        type: Boolean,
+        default: false
+    },
+    appDetails: {
+        type: Boolean,
+        default: false
+    },
+    eventDetails: {
+        type: Object,
+        default: () => ({})
     }
 });
 
-const emit = defineEmits(['application-selected', 'page-changed', 'app-submitted']);
+const emit = defineEmits(['application-selected', 'page-changed', 'app-submitted', 'reset-details']);
 
 const apiRequest = useApiRequest();
+const timekeepingApplicationStore = useTimekeepingApplication();
 
 // Local reactive state for showing/hiding views
-const showNewRequestForm = ref(false);
+const showNewRequestForm = ref(props.newRequestForm);
+const showAppDetailsForm = ref(false);
+
+// Watch for prop changes
+watch(() => props.appDetails, (newVal) => {
+    showAppDetailsForm.value = newVal;
+});
 const accountDetails = ref({});
 const isLoading = ref(false);
 const currentPage = ref(1);
@@ -292,6 +312,11 @@ const submitApplication = async () => {
     };
     
     emit('app-submitted', params);
+}
+
+const backToList = () => {
+    showNewRequestForm.value = false;
+    showAppDetailsForm.value = false;
 }
 
 </script>
