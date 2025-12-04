@@ -266,6 +266,29 @@ const generateSchedule = async (dateRange) => {
     });
 }
 
+const planhrs = computed(() => {
+    if (!generated_events.value.stime || !generated_events.value.etime) {
+    return 0;
+    }
+    
+    const [startHours, startMinutes] = generated_events.value.stime.split(":").map(Number);
+    const [endHours, endMinutes] = generated_events.value.etime.split(":").map(Number);
+
+    const startDate = new Date(0, 0, 0, startHours, startMinutes, 0);
+    const endDate = new Date(0, 0, 0, endHours, endMinutes, 0);
+    
+    const diff = endDate - startDate;
+
+    if (diff < 0) {
+        return 0;
+    }
+    
+    const diffHours = Math.floor(diff / (1000 * 60 * 60));
+    const diffMinutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+
+    return diffHours;
+});
+
 const submitApplication = async () => {
     if (isSubmitDisabled.value) return;
     
