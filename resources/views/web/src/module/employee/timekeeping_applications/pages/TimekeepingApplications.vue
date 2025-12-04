@@ -167,7 +167,14 @@
             :new-request-form="timekeepingApplicationStore.showNewRequestForm.value"
             :app-details="timekeepingApplicationStore.appDetails.value"
             :event-details="timekeepingApplicationStore.eventDetails.value"
+            :tab="currentTab"
+            :current-text="timekeepingApplicationStore.currentText.value"
             @refresh-schedule="getShiftSchedule"
+            @add-new-request="handleAddNewRequest"
+            @back-to-list="handleBackToList"
+            @application-selected="handleAppSelected"
+            @cancel-application="handleCancelApplication"
+            @change-tab="handleChangeTab"
         />
     </div>
 </template>
@@ -177,7 +184,7 @@ import { ref, inject, onMounted, onBeforeUnmount, computed } from "vue";
 import { useCalendar } from "@/src/composables/useCalendar.js";
 import simplebar from 'simplebar-vue';
 import SmallSpinner from "@/src/components/Preloader/SmallSpinner.vue";
-import { useToast } from "primevue/usetoast";
+import { useToast } from "vue-toastification";
 import { format, parse, parseISO } from 'date-fns';
 import { useTimekeepingApplication } from "../script/useTimekeepingApplication";
 import { useApiRequest } from '../script/useApiRequest';
@@ -322,15 +329,103 @@ const getShiftSchedule = async () => {
 
 // Calendar event handlers
 const handleDateSelect = async (info) => {
-    await timekeepingApplicationStore.viewApplication(info, 1, 'selectDate', cutoff_period.value);
+    await timekeepingApplicationStore.viewApplication(info, currentTab.value, 1, cutoff_period.value, 'selectDate');
+    eventsInfo.value = info;
 };
 
 const handleEventClick = async ({ event }) => {
-    await timekeepingApplicationStore.viewApplication(event, 1, 'eventClick', cutoff_period.value);
+    if (event.extendedProps && event.extendedProps.isApplication) {
+        currentTab.value = event.extendedProps.type;
+        await timekeepingApplicationStore.viewApplication(event, currentTab.value, 1, cutoff_period.value, 'eventClick');
+        eventsInfo.value = event;
+    }
 };
 
 const handleEventDrop = (info) => {
     info.revert();
+};
+
+const handleAddNewRequest = (type) => {
+    timekeepingApplicationStore.checkExistingApplication(type);
+
+    if(type === 'leave'){
+        availableLeaves.value = true;
+        timekeepingApplicationStore.showNewRequestForm.value = true;
+        timekeepingApplicationStore.appDetails.value = false;
+        isLoading.value = true;
+        isLoadingFormSetup.value = 'app';
+        http.post("api/employee/getLeavesCredit").then((res) => {
+            appleaves.value = res.data;
+            isLoading.value = false;
+        });
+    }
+};
+
+const handleBackToList = (type) => {
+    timekeepingApplicationStore.showNewRequestForm.value = false;
+    timekeepingApplicationStore.appDetails.value = false;
+};
+
+const handleAppSelected = async (application) => {
+    timekeepingApplicationStore.appDetails.value = true;
+    timekeepingApplicationStore.showNewRequestForm.value = true;
+
+    timekeepingApplicationStore.eventDetails.value = {
+        'id': application.id,
+        'docnumber': application.docnumber,
+        'date': application.date,
+        'remarks': application.remarks,
+        'status': application.status,
+        'approver': application.approver,
+    }
+    
+    if(currentTab.value === 'cs'){
+        timekeepingApplicationStore.eventDetails.value['old_shift'] = application.oldshift_str;
+        timekeepingApplicationStore.eventDetails.value['new_shift'] = application.newshift_str;
+    }
+    
+    if(currentTab.value === 'aa'){
+        timekeepingApplicationStore.eventDetails.value['timein'] = application.stime;
+        timekeepingApplicationStore.eventDetails.value['timeout'] = application.etime;
+        timekeepingApplicationStore.eventDetails.value['hrs'] = application.hrs;
+    }
+
+    if(currentTab.value === 'ot'){
+        timekeepingApplicationStore.eventDetails.value['stime'] = application.stime;
+        timekeepingApplicationStore.eventDetails.value['etime'] = application.etime;
+        timekeepingApplicationStore.eventDetails.value['planhrs'] = application.planhrs;
+    }
+
+    if(currentTab.value === 'obt'){    
+        timekeepingApplicationStore.eventDetails.value['obt_type'] = application.obt_type;
+        timekeepingApplicationStore.eventDetails.value['hrs'] = application.hrs;
+    }
+
+    if(currentTab.value === 'leave'){    
+        timekeepingApplicationStore.eventDetails.value['shift'] = application.shift_str;
+        timekeepingApplicationStore.eventDetails.value['stime'] = application.stime;
+        timekeepingApplicationStore.eventDetails.value['etime'] = application.etime;
+        timekeepingApplicationStore.eventDetails.value['hrs'] = application.hrs;
+        timekeepingApplicationStore.eventDetails.value['type'] = application.type;
+    }
+};
+
+const handleCancelApplication = (type) => {
+    timekeepingApplicationStore.cancelApplication(type).then((res) => {
+        getShiftSchedule().then(() => {
+            toast.success(res.message, { timeout: 3000 });
+        })
+    }).catch((error) => {
+        toast.error(error.message, { timeout: 3000 });
+    });
+};
+
+const handleChangeTab = async (tab, title) => {
+    currentTab.value = tab;
+    timekeepingApplicationStore.currentText.value = title;  
+    timekeepingApplicationStore.showNewRequestForm.value = false;
+    timekeepingApplicationStore.appDetails.value = false;
+    await timekeepingApplicationStore.viewApplication(eventsInfo.value, currentTab.value, 1, cutoff_period.value);
 };
 
 // Create date validator for the calendar
@@ -393,96 +488,6 @@ const isNewRequest = ref({
 });
 
 const appDetails = ref(false);
-
-// const viewApplication = (info, page = 1, event) => {    
-//     showApplicationModal.value = true;
-
-//     const params = {
-//         'cutoff' : cutoff_period.value,
-//         'type' : currentTab.value,
-//         'page' : page,
-//     }
-    
-//     if (event === 'eventClick') {
-//         params['type'] = info.extendedProps.type;
-//         params['app_id'] = info.extendedProps.id;
-//     }
-    
-//     const startDate = new Date(info.startStr);
-//     const endDate = new Date(info.end ?? info.startStr);
-
-//     selectedDate.value = { 
-//         startDate: startDate.toISOString().split("T")[0],
-//         endDate: endDate.toISOString().split("T")[0]
-//     };
-    
-//     isLoading.value = true;
-    
-//     appview.value.from = 0;
-//     appview.value.to = 0;
-//     appview.value.total = 0;
-
-//     apiRequest.viewApplication(params).then((res) => {
-//         appview.value = res.data;
-
-//         if(appview.value.from === null && appview.value.to === null){
-//             appview.value.from = 0;
-//             appview.value.to = 0;
-//         }
-        
-//         if (event === 'eventClick') {
-//             const app_details = res.app_details;
-
-//             eventDetails.value = {
-//                 'id': app_details.id,
-//                 'docnumber': app_details.docnumber,
-//                 'date': app_details.date ? format(new Date(app_details.date), "MMMM d, yyyy") : null,
-//                 'remarks': app_details.remarks,
-//                 'status': app_details.status,
-//                 'approver': app_details.approver,
-//                 'cancel_at': app_details.cancel_at ? format(new Date(app_details.cancel_at), "MMMM d, yyyy hh:mm a") : null,
-//                 'date_approve': app_details.date_approve ? format(new Date(app_details.date_approve), "MMMM d, yyyy hh:mm a") : null,
-//             };
-            
-//             if(info.extendedProps.type === 'cs'){
-//                 eventDetails.value['old_shift'] = app_details.oldshift_str;
-//                 eventDetails.value['new_shift'] = app_details.newshift_str;
-//                 currentText.value = 'Change Shift';
-//             }
-            
-//             if(info.extendedProps.type === 'aa'){     
-//                 eventDetails.value['timein'] = app_details.stime ? format(parse(app_details.stime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
-//                 eventDetails.value['timeout'] = app_details.etime ? format(parse(app_details.etime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
-//                 eventDetails.value['hrs'] = app_details.hrs;
-//                 currentText.value = 'Missed Logs';
-//             }   
-
-//             if(info.extendedProps.type === 'ot'){    
-//                 eventDetails.value['stime'] = app_details.stime ? format(parse(app_details.stime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
-//                 eventDetails.value['etime'] = app_details.etime ? format(parse(app_details.etime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
-//                 eventDetails.value['planhrs'] = app_details.planhrs;
-//                 currentText.value = 'Overtime';
-//             }
-
-//             if(info.extendedProps.type === 'obt'){    
-//                 eventDetails.value['obt_type'] = app_details.obt_type;
-//                 eventDetails.value['hrs'] = app_details.hrs;
-//                 currentText.value = 'Official Business Trip';
-//             }
-
-//             if(info.extendedProps.type === 'leave'){    
-//                 eventDetails.value['shift'] = app_details.shift_str;
-//                 eventDetails.value['stime'] = app_details.stime ? format(parse(app_details.stime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
-//                 eventDetails.value['etime'] = app_details.etime ? format(parse(app_details.etime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
-//                 eventDetails.value['hrs'] = app_details.hrs;
-//                 eventDetails.value['type'] = app_details.type;
-//                 currentText.value = 'Leave Application';
-//             }
-//         }
-
-//         isLoading.value = false;
-//     });
-// }
 
 const changePage = async (page) => {
     if (eventsInfo.value && Object.keys(eventsInfo.value).length > 0) {

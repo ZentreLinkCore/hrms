@@ -1,5 +1,5 @@
 <template>
-    <div v-if="!timekeepingApplicationStore.showNewRequestForm.value" class="app-list-container">
+    <div v-if="!newRequestForm && !appDetails" class="app-list-container">
         <div class="p-2 border-bottom d-flex align-items-center justify-content-between flex-wrap app-content-header">
             <div class="d-flex align-items-center flex-wrap">
                 <div class="search-box" style="width: 100% !important;">
@@ -14,20 +14,14 @@
                 </div>
             </div>
             <div class="d-flex align-items-center">
-                <button class="btn btn-falcon-primary btn-sm" type="button" @click.prevent="addNewRequest">
+                <button class="btn btn-falcon-primary btn-sm" type="button" @click.prevent="$emit('add-new-request', 'cs')">
                     <span class="fas fa-plus me-1" data-fa-transform="shrink-3"></span>Add Request
                 </button>
             </div>
         </div>
         <div class="app-list">
-            <div v-if="isLoading" class="text-center py-3">
-                <div class="spinner-border spinner-border-sm text-primary" role="status">
-                    <span class="visually-hidden">Loading...</span>
-                </div>
-                <p class="mt-2 mb-0 text-muted">Loading applications...</p>
-            </div>
-            <div v-else-if="appView.data && appView.data.length > 0">
-                <div class="app-list-item border-bottom" v-for="(cs, index) in appView.data" :key="index" @click="showAppDetails(cs)">
+            <div v-if="appView.data && appView.data.length > 0">
+                <div class="app-list-item border-bottom" v-for="(cs, index) in appView.data" :key="index" @click="$emit('application-selected', cs)">
                     <div class="app-list-actions">
                         <i :class="`${cs.status == 1 ? 'text-success' : cs.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
                     </div>
@@ -68,12 +62,12 @@
             </div>
         </div>
     </div>
-    <div v-else-if="timekeepingApplicationStore.appDetails.value">
+    <div v-else-if="appDetails">
         <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
-            <button class="btn btn-falcon-default btn-sm" type="button" @click="backToList">
+            <button class="btn btn-falcon-default btn-sm" type="button" @click="$emit('back-to-list', 'cs')">
                 <span class="fas fa-arrow-left"></span>
             </button>
-            <button class="btn btn-falcon-default btn-sm" type="button" @click="cancelApplication('cs')">
+            <button class="btn btn-falcon-default btn-sm" type="button" @click="emit('cancel-application', 'cs')">
                 <span class="fas fa-trash" data-fa-transform="shrink-3"></span>
                 <span class="d-none d-sm-inline-block d-xl-none d-xxl-inline-block ms-1">Cancel</span>
             </button>
@@ -133,7 +127,7 @@
     </div>
     <div v-else>
         <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
-            <button class="btn btn-falcon-default btn-sm" type="button" @click="goBackToList">
+            <button class="btn btn-falcon-default btn-sm" type="button" @click="$emit('back-to-list', 'cs')">
                 <span class="fas fa-arrow-left"></span>
             </button>
             <button :class="`btn ${ isSubmitDisabled ? 'btn-secondary' : 'btn-warning' } btn-sm`" type="button" :disabled="isSubmitDisabled" @click="submitApplication()">
@@ -205,7 +199,6 @@ import { onMounted, ref, inject, computed, watch } from 'vue';
 import { format } from 'date-fns';
 import { useApiRequest } from '../../script/useApiRequest';
 import simplebar from 'simplebar-vue';
-import { useTimekeepingApplication } from '../../script/useTimekeepingApplication';
 
 // Components
 import SmallSpinner from "@/src/components/Preloader/SmallSpinner.vue";
@@ -237,41 +230,16 @@ const props = defineProps({
     }
 });
 
-const emit = defineEmits(['application-selected', 'page-changed', 'app-submitted', 'reset-details']);
+const emit = defineEmits(['application-selected', 'page-changed', 'app-submitted', 'reset-details', 'add-new-request', 'back-to-list', 'cancel-application']);
 
 const apiRequest = useApiRequest();
-const timekeepingApplicationStore = useTimekeepingApplication();
 
-// Local reactive state for showing/hiding views
-const showNewRequestForm = ref(props.newRequestForm);
-const showAppDetailsForm = ref(false);
-
-// Watch for prop changes
-watch(() => props.appDetails, (newVal) => {
-    showAppDetailsForm.value = newVal;
-});
 const accountDetails = ref({});
 const isLoading = ref(false);
 const currentPage = ref(1);
 const showGeneratedData = ref(false);
 const isSmallSpinner = ref(false);
 const generated_events = ref([]);
-
-// Method to add new request
-const addNewRequest = () => {
-    showNewRequestForm.value = true;
-};
-
-// Method to go back to list
-const goBackToList = () => {
-    showNewRequestForm.value = false;
-};
-
-// Method to show application details
-const showAppDetails = (application) => {
-    console.log('Showing details for application:', application);
-    emit('application-selected', application);
-};
 
 // Method to handle page changes
 const changePage = (page) => {
@@ -312,11 +280,6 @@ const submitApplication = async () => {
     };
     
     emit('app-submitted', params);
-}
-
-const backToList = () => {
-    showNewRequestForm.value = false;
-    showAppDetailsForm.value = false;
 }
 
 </script>

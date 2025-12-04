@@ -14,6 +14,14 @@ export function useApiRequest() {
     submitApplication: async (params = {}) => {
       const response = await http.post("api/employee/submit_application", params);
       return response.data;
+    },
+    cancelApplication: async (params = {}) => {
+      const response = await http.post("api/employee/cancel_application", params);
+      return response.data;
+    },
+    checkExistingLogs: async (params = {}) => {
+      const response = await http.post("api/employee/checkExistingLogs", params);
+      return response.data;
     }
   }
 }

@@ -1,10 +1,12 @@
 import { ref } from "vue";
 import { useApiRequest } from "./useApiRequest";
 import { format, parse, parseISO } from 'date-fns';
+import { useToast } from "vue-toastification";
 
 export function useTimekeepingApplication() {
     
     const apiRequest = useApiRequest();
+    const toast = useToast();
     
     const currentTab = ref('cs');
     const showApplicationModal = ref(false);
@@ -14,20 +16,23 @@ export function useTimekeepingApplication() {
     const selectedDate = ref({ startDate: null, endDate: null });
     const appview = ref({ from: 0, to: 0, total: 0, data: [] });
     const eventDetails = ref({});
-    const currentText = ref('');
+    const currentText = ref('Change Shift');
     const appDetails = ref(false);
+    const fileInput = ref(null);
+    const selectedFile = ref(null);
     
     const addNewRequest = (type) => {
         console.log('Adding new request for type:', type);
     };
     
-    const viewApplication = async (info, page = 1, event, cutoff) => {    
+    const viewApplication = async (info, tab, page = 1, cutoff, event) => {    
         showApplicationModal.value = true;
         showNewRequestForm.value = false;
+        appDetails.value = false;
 
         const params = {
             'cutoff' : cutoff,
-            'type' : currentTab.value,
+            'type' : tab,
             'page' : page,
         }
         
@@ -109,10 +114,107 @@ export function useTimekeepingApplication() {
         }
     }
     
+    const cancelApplication = async (type) => {
+        if (eventDetails.value.status !== 0) {
+            return;
+        }
+        
+        const result = await Swal.fire({
+            title: 'Are you sure?',
+            text: 'you want to cancel this Application?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, cancel it!',
+            cancelButtonText: 'Cancel',
+        });
+        
+        if (result.isConfirmed) {
+            showApplicationModal.value = false;
+            isLoading.value = true;
+            const params = {
+                'id': eventDetails.value.id,
+                'type': type,
+            };
+            
+            const result = await apiRequest.cancelApplication(params);
+            return result;
+        }
+    };
+    
+    const calculateHours = (breakDuration, timein, timeout) => {
+        if (!timein || !timeout) return "0.00";
+
+        const parseTime = (time) => {
+            const [hour, minute, period] = time.match(/(\d+):(\d+)\s*(AM|PM)/i).slice(1);
+            let hours = parseInt(hour, 10);
+            if (period.toUpperCase() === "PM" && hours !== 12) hours += 12;
+            if (period.toUpperCase() === "AM" && hours === 12) hours = 0;
+            return { hours, minutes: parseInt(minute, 10) };
+        };
+
+        const timeIn = parseTime(timein);
+        const timeOut = parseTime(timeout);
+
+        // Convert to minutes
+        const timeInMinutes = timeIn.hours * 60 + timeIn.minutes;
+        const timeOutMinutes = timeOut.hours * 60 + timeOut.minutes;
+
+        // Calculate duration in minutes
+        let totalMinutes = timeOutMinutes - timeInMinutes;
+        if (totalMinutes < 0) totalMinutes += 24 * 60;
+
+        // Convert back to hours and subtract break duration
+        const totalHours = totalMinutes / 60 - breakDuration;
+
+        return totalHours > 0 ? totalHours.toFixed(2) : "0.00";
+    }
+    
+    const checkExistingApplication = async (type) => {
+        
+        if(type === 'cs' || type === 'obt'){
+            showNewRequestForm.value = true;
+            return;
+        }
+        
+        if(type === 'aa'){ 
+            if (fileInput.value) fileInput.value.value = '';
+            selectedFile.value = null;
+        }
+        
+        if(type === 'ot'){
+            const startDate = new Date(selectedDate.value.startDate);
+            const endDate = new Date(selectedDate.value.endDate);
+            
+            const diffInTime = endDate.getTime() - startDate.getTime();
+            const diffInDays = diffInTime / (1000 * 3600 * 24);
+            
+            if (diffInDays > 2) {
+                toast.warning('Not allowed to file more than 2 days', { timeout: 3000 });
+                return;
+            }
+        }
+        
+        const params = {
+            'date' : selectedDate.value,
+            'type' : type,
+        }
+        
+        const res = await apiRequest.checkExistingLogs(params);
+        if(res.status){
+            toast.warning(res.message, { timeout: 3000 });
+        }else{
+            showNewRequestForm.value = true;
+            appDetails.value = false;
+        }
+    }
+    
     return {
         addNewRequest,
         currentTab,
         viewApplication,
+        cancelApplication,
         showApplicationModal,
         showNewRequestForm,
         isLoading,
@@ -121,6 +223,8 @@ export function useTimekeepingApplication() {
         appview,
         eventDetails,
         currentText,
-        appDetails
+        appDetails,
+        calculateHours,
+        checkExistingApplication
     };
 }

@@ -23,7 +23,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="hover-actions-trigger chat-contact nav-item" :class="{ 'active': currentTab === 'cs' }" @click="changeTab('cs', 'Change Shift')">
+                        <div class="hover-actions-trigger chat-contact nav-item" :class="{ 'active': tab === 'cs' }" @click="changeTab('cs', 'Change Shift')">
                             <div class="d-flex ms-2">
                                 <a class="nav-link nav-link-tk d-flex align-items-center text-1000 py-2x2" type="button">
                                     <i class="fas fa-sync-alt me-2"></i>
@@ -31,7 +31,7 @@
                                 </a>
                             </div>
                         </div>
-                        <div class="hover-actions-trigger chat-contact nav-item" :class="{ 'active': currentTab === 'aa' }" @click="changeTab('aa', 'Missed Logs')">
+                        <div class="hover-actions-trigger chat-contact nav-item" :class="{ 'active': tab === 'aa' }" @click="changeTab('aa', 'Missed Logs')">
                             <div class="d-flex ms-2">
                                 <a class="nav-link nav-link-tk d-flex align-items-center text-1000 py-2x2" type="button">
                                     <i class="fas fa-user-check me-2"></i>
@@ -39,7 +39,7 @@
                                 </a>
                             </div>
                         </div>
-                        <div class="hover-actions-trigger chat-contact nav-item" :class="{ 'active': currentTab === 'ot' }" @click="changeTab('ot', 'Overtime')">
+                        <div class="hover-actions-trigger chat-contact nav-item" :class="{ 'active': tab === 'ot' }" @click="changeTab('ot', 'Overtime')">
                             <div class="d-flex ms-2">
                                 <a class="nav-link nav-link-tk d-flex align-items-center text-1000 py-2x2" type="button">
                                     <i class="fas fa-user-clock me-2"></i>
@@ -47,7 +47,7 @@
                                 </a>
                             </div>
                         </div>
-                        <div class="hover-actions-trigger chat-contact nav-item" :class="{ 'active': currentTab === 'obt' }" @click="changeTab('obt', 'Official Business Trip')">
+                        <div class="hover-actions-trigger chat-contact nav-item" :class="{ 'active': tab === 'obt' }" @click="changeTab('obt', 'Official Business Trip')">
                             <div class="d-flex ms-2">
                                 <a class="nav-link nav-link-tk d-flex align-items-center text-1000 py-2x2" type="button">
                                     <i class="fas fa-business-time me-2"></i>
@@ -55,7 +55,7 @@
                                 </a>
                             </div>
                         </div>
-                        <div class="hover-actions-trigger chat-contact nav-item" :class="{ 'active': currentTab === 'leave' }" @click="changeTab('leave', 'Leaves Application')">
+                        <div class="hover-actions-trigger chat-contact nav-item" :class="{ 'active': tab === 'leave' }" @click="changeTab('leave', 'Leaves Application')">
                             <div class="d-flex ms-2">
                                 <a class="nav-link nav-link-tk d-flex align-items-center text-1000 py-2x2" type="button">
                                     <i class="fas fa-house-user me-2"></i>
@@ -83,11 +83,45 @@
                     <div class="app-content-body">
                         <Loading :isVisible="isLoading"/>
                         <div class="fs-9 tab-content app-tab-content p-3 pt-0">
-                            <change-shift v-if="currentTab === 'cs'" :app-view="appView" :selected-date="selectedDate" :option="option" :new-request-form="newRequestForm" :app-details="appDetails" :event-details="eventDetails" @app-submitted="appSubmitted" />
-                            <attendance-adjustment v-if="currentTab === 'aa'" :app-view="appView" :selected-date="selectedDate" :option="option" />
-                            <overtime v-if="currentTab === 'ot'" :app-view="appView" :selected-date="selectedDate" :option="option" />
-                            <official-business-trip v-if="currentTab === 'obt'" :app-view="appView" :selected-date="selectedDate" :option="option" />
-                            <leaves v-if="currentTab === 'leave'" :app-view="appView" :selected-date="selectedDate" :option="option" />
+                            <change-shift 
+                                v-if="tab === 'cs'" 
+                                :app-view="appView" 
+                                :selected-date="selectedDate" 
+                                :option="option" 
+                                :new-request-form="newRequestForm" 
+                                :app-details="appDetails" 
+                                :event-details="eventDetails" 
+                                @app-submitted="appSubmitted" 
+                                @cancel-application="$emit('cancel-application', $event)" 
+                                @back-to-list="$emit('back-to-list', $event)" 
+                                @add-new-request="$emit('add-new-request', $event)"
+                                @application-selected="$emit('application-selected', $event)" />
+                            <attendance-adjustment 
+                                v-if="tab === 'aa'" 
+                                :app-view="appView" 
+                                :selected-date="selectedDate" 
+                                :new-request-form="newRequestForm" 
+                                :app-details="appDetails" 
+                                :event-details="eventDetails" 
+                                @app-submitted="appSubmitted" 
+                                @cancel-application="$emit('cancel-application', $event)" 
+                                @back-to-list="$emit('back-to-list', $event)" 
+                                @add-new-request="$emit('add-new-request', $event)"
+                                @application-selected="$emit('application-selected', $event)" />
+                            <overtime 
+                                v-if="tab === 'ot'" 
+                                :app-view="appView" 
+                                :selected-date="selectedDate" 
+                                :new-request-form="newRequestForm" 
+                                :app-details="appDetails" 
+                                :event-details="eventDetails" 
+                                @app-submitted="appSubmitted" 
+                                @cancel-application="$emit('cancel-application', $event)" 
+                                @back-to-list="$emit('back-to-list', $event)" 
+                                @add-new-request="$emit('add-new-request', $event)"
+                                @application-selected="$emit('application-selected', $event)" />
+                            <official-business-trip v-if="tab === 'obt'" :app-view="appView" :selected-date="selectedDate" :option="option" />
+                            <leaves v-if="tab === 'leave'" :app-view="appView" :selected-date="selectedDate" :option="option" />
                         </div>
                     </div>
                 </div>
@@ -100,9 +134,10 @@
 </template>
 
 <script setup>
-import { ref, inject } from 'vue';
+import { ref, inject, watch } from 'vue';
 import { useApiRequest } from '../../script/useApiRequest';
 import { useToast } from "vue-toastification";
+import { useTimekeepingApplication } from '../../script/useTimekeepingApplication';
 
 // Components
 import Modal from '@/src/components/Modal.vue';
@@ -113,6 +148,7 @@ import OfficialBusinessTrip from '../tabs/OfficialBusinessTrip.vue';
 import Leaves from '../tabs/Leaves.vue';
 
 const apiRequest = useApiRequest();
+const timekeepingApplicationStore = useTimekeepingApplication();
 const toast = useToast();
 
 const props = defineProps({
@@ -128,6 +164,10 @@ const props = defineProps({
     period: {
         type: String,
         default: ''
+    },
+    tab: {
+        type: String,
+        default: 'cs'
     },
     selectedDate: {
         type: Object,
@@ -148,21 +188,23 @@ const props = defineProps({
     eventDetails: {
         type: Object,
         default: () => ({})
+    },
+    currentText: {
+        type: String,
+        default: 'Change Shift'
     }
 });
 
-const emit = defineEmits(['update:show', 'refresh-schedule']);
+const emit = defineEmits(['update:show', 'refresh-schedule', 'cancel-application', 'back-to-list', 'add-new-request', 'change-tab', 'application-selected']);
 
 const user = inject('user');
 
 const tabCollapse = ref('hide');
 const tabCollapseRef = ref(null);
 const currentTab = ref('cs');
-const currentText = ref('Change Shift');
 
 const changeTab = (tab, title) => {
-  currentTab.value = tab;
-  currentText.value = title;
+  emit('change-tab', tab, title);
 };
 
 const openTabCollapse = () => {

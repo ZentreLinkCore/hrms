@@ -798,9 +798,9 @@ class TKApplicationController extends Controller
     public function cancel_application(Request $request){
         if(empty($request['id'])){
             return response()->json([
-                'status' => 404,
-                'message' => 'Something Went Wrong!!',
-            ], 404);
+                'status' => 400,
+                'message' => 'Missing application ID',
+            ], 400);
         }
 
         if($request['type'] == 'cs'){

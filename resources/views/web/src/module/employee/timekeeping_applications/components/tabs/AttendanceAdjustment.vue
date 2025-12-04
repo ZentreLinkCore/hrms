@@ -1,5 +1,5 @@
 <template>
-    <div v-if="!isNewRequest">
+    <div v-if="!newRequestForm && !appDetails" class="app-list-container">
         <div class="p-2 border-bottom d-flex align-items-center justify-content-between flex-wrap app-content-header">
             <div class="d-flex align-items-center flex-wrap">
                 <div class="search-box" style="width: 100% !important;">
@@ -14,46 +14,60 @@
                 </div>
             </div>
             <div class="d-flex align-items-center">
-                <button class="btn btn-falcon-primary btn-sm" type="button" @click.prevent="timekeepingApplicationStore.addNewRequest('aa')">
+                <button class="btn btn-falcon-primary btn-sm" type="button" @click.prevent="$emit('add-new-request', 'aa')">
                     <span class="fas fa-plus me-1" data-fa-transform="shrink-3"></span>Add Request
                 </button>
             </div>
         </div>
-        <!-- <div class="app-list">
-            <div class="app-list-item border-bottom" v-for="(cs, index) in appview.data" :key="index" @click="showAppDetails(cs, 'cs')">
-                <div class="app-list-actions">
-                    <i :class="`${cs.status == 1 ? 'text-success' : cs.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
-                </div>
-                <a type="button" class="app-list-detail">
-                    <div class="app-content">
-                        <span class="from text-1000">{{ cs.status == 1 ? 'Approved' : cs.status == 2 ? 'Dissapprove' : 'Pending' }}</span>
-                        <p class="msg">{{ cs.status == 2 ? 'Dissapproved By' : cs.status == 1 ? 'Approved By' : 'Approver' }}: {{ cs.approver }}</p>
+        <div class="app-list">
+            <div v-if="appView.data && appView.data.length > 0">
+                <div class="app-list-item border-bottom" v-for="(aa, index) in appView.data" :key="index" @click="showAppDetails(aa)">
+                    <div class="app-list-actions">
+                        <i :class="`${aa.status == 1 ? 'text-success' : aa.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
                     </div>
-                    <span class="date">{{ format(cs.date, "d MMM") }}</span>
-                </a>
+                    <a type="button" class="app-list-detail">
+                        <div class="app-content">
+                            <span class="from text-1000">{{ aa.status == 1 ? 'Approved' : aa.status == 2 ? 'Dissapprove' : 'Pending' }}</span>
+                            <p class="msg">{{ aa.status == 2 ? 'Dissapproved By' : aa.status == 1 ? 'Approved By' : 'Approver' }}: {{ aa.approver }}</p>
+                        </div>
+                        <span class="date">{{ format(aa.date, "d MMM") }}</span>
+                    </a>
+                </div>
+            </div>
+            
+            <div v-else class="text-center py-7 border-bottom">
+                <i class="mdi mdi-account-switch text-muted" style="font-size: 48px;"></i>
+                <p class="mb-0 text-muted">No Missed Logs applications found.</p>
+                <small class="text-muted">Click "Add Request" to create a new application.</small>
+            </div>
+            
+            <div v-if="appView.data && appView.data.length > 0" class="text-center app-list-footer">
+                <small>{{ appView.from }}-{{ appView.to }} of {{ appView.total }}</small>
+                <div class="d-flex justify-content-center mt-1">
+                    <button class="btn btn-sm btn-falcon-default me-1" 
+                            type="button" 
+                            title="Previous" 
+                            @click.prevent="changePage(appView.current_page - 1)" 
+                            :disabled="appView.current_page === 1 || isLoading">
+                        <span class="fas fa-chevron-left"></span>
+                    </button>
+                    <button class="btn btn-sm btn-falcon-default ms-1" 
+                            type="button" 
+                            title="Next" 
+                            @click.prevent="changePage(appView.current_page + 1)" 
+                            :disabled="appView.last_page === appView.current_page || isLoading">
+                        <span class="fas fa-chevron-right"></span>
+                    </button>
+                </div>
             </div>
         </div>
-        <div v-if="appview.data?.length === 0" class="text-center py-7 border-bottom">
-            <p class="mb-0">No application found.</p>
-        </div>
-        <div class="text-center app-list-footer">
-            <small>{{ appview.from+'-'+appview.to+' of '+appview.total }}</small>
-            <div class="d-flex justify-content-center mt-1">
-                <button class="btn btn-sm btn-falcon-default me-1" type="button" title="Previous" @click.prevent="changePage(appview.current_page - 1)" :disabled="appview.current_page === 1">
-                    <span class="fas fa-chevron-left"></span>
-                </button>
-                <button class="btn btn-sm btn-falcon-default ms-1" type="button" title="Next" @click.prevent="changePage(appview.current_page + 1)" :disabled="appview.last_page === appview.current_page">
-                    <span class="fas fa-chevron-right"></span>
-                </button>
-            </div>
-        </div> -->
     </div>
-    <!-- <div v-else-if="appDetails.cs">
+    <div v-else-if="appDetails">
         <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
-            <button class="btn btn-falcon-default btn-sm" type="button" @click="isNewRequest.cs = false">
+            <button class="btn btn-falcon-default btn-sm" type="button" @click="$emit('back-to-list', 'aa')">
                 <span class="fas fa-arrow-left"></span>
             </button>
-            <button class="btn btn-falcon-default btn-sm" type="button" @click="cancelApplication('cs')">
+            <button class="btn btn-falcon-default btn-sm" type="button" @click="$emit('cancel-application', 'aa')">
                 <span class="fas fa-trash" data-fa-transform="shrink-3"></span>
                 <span class="d-none d-sm-inline-block d-xl-none d-xxl-inline-block ms-1">Cancel</span>
             </button>
@@ -74,20 +88,26 @@
                 </div>
                 <div class="col-md-4">
                     <div class="mb-3">
-                        <h6 class="false false">Old Shift</h6>
-                        <p class="mb-0 text-700 fs-10">{{ eventDetails.old_shift }}</p>
+                        <h6 class="false false">Timein</h6>
+                        <p class="mb-0 text-700 fs-10">{{ eventDetails.timein }}</p>
                     </div>
                 </div>
                 <div class="col-md-4">
                     <div class="mb-3">
-                        <h6 class="false false">New Shift</h6>
-                        <p class="mb-0 text-700 fs-10">{{ eventDetails.new_shift }}</p>
+                        <h6 class="false false">Timeout</h6>
+                        <p class="mb-0 text-700 fs-10">{{ eventDetails.timeout }}</p>
                     </div>
                 </div>
                 <div class="col-md-4">
                     <div class="mb-3">
                         <h6 class="false false">Remarks</h6>
                         <p class="mb-0 text-700 fs-10">{{ eventDetails.remarks }}</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <h6 class="false false">Hours</h6>
+                        <p class="mb-0 text-700 fs-10">{{ eventDetails.hrs }}</p>
                     </div>
                 </div>
                 <div class="col-md-4">
@@ -105,7 +125,7 @@
                 <div class="col-md-4" v-if="eventDetails.status != 0">
                     <div class="mb-3">
                         <h6 class="false false">Date {{ eventDetails.status == 1 ? 'Approved' : 'Dissapprove' }}</h6>
-                        <p class="mb-0 text-700 fs-10">{{ eventDetails.status == 1 ? eventDetails.date_approve : eventDetails.cancel_at }}</p>
+                        <p class="mb-0 text-700 fs-10">{{ eventDetails.cancel_at }}</p>
                     </div>
                 </div>
             </div>
@@ -113,7 +133,7 @@
     </div>
     <div v-else>
         <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
-            <button class="btn btn-falcon-default btn-sm" type="button" @click="isNewRequest.cs = false">
+            <button class="btn btn-falcon-default btn-sm" type="button" @click="$emit('back-to-list', 'aa')">
                 <span class="fas fa-arrow-left"></span>
             </button>
             <button :class="`btn ${ isSubmitDisabled ? 'btn-secondary' : 'btn-warning' } btn-sm`" type="button" :disabled="isSubmitDisabled" @click="submitApplication()">
@@ -142,32 +162,47 @@
                     />  
                 </div>
                 <div class="col-12 mb-3 d-flex justify-content-between">
-                    <button type="button" class="btn btn-cs btn-sm">Reset</button>
-                    <button type="button" class="btn btn-cs btn-sm" @click="generateSchedule(selectedDate)">Generate</button>
+                    <button type="button" class="btn btn-aa btn-sm">Reset</button>
+                    <button type="button" class="btn btn-aa btn-sm" @click="generateSchedule(selectedDate)">Generate</button>
                 </div>
                 <simplebar class="col-12" v-if="showGeneratedData" style="max-height: calc(30vh); overflow: auto;">
                     <ul class="responsive-table">
-                        <li class="table-header table-header-cs">
-                            <div class="col col-date-cs text-center">Date</div>
-                            <div class="col col-shift-cs text-center">Shift</div>
-                            <div class="col col-action-cs text-center">Action</div>
+                        <li class="table-header table-header-aa">
+                            <div class="col col-date-aa text-center">Date</div>
+                            <div class="col col-shift-aa text-center">Shift</div>
+                            <div class="col col-time-aa text-center">In</div>
+                            <div class="col col-time-aa text-center">Out</div>
+                            <div class="col text-center">Hours</div>
                         </li>
                         <li class="table-row" v-if="isSmallSpinner">
                             <div class="loader-container">
-                                <SmallSpinner :isVisible="isSmallSpinner" style="color: #40e0d0;" />
+                                <SmallSpinner :isVisible="isSmallSpinner" style="color: #8a2be2;" />
                             </div>
                         </li>
-                        <li class="table-row" v-else v-for="(cs, index) in generated_events" :key="index">
-                            <div class="col col-date-cs text-center" data-label="Date:"><span class="col-text">{{ cs.start }}</span></div>
-                            <div class="col col-shift-cs text-center" data-label="Shift:"><span class="col-text">{{ cs.title }}</span></div>
-                            <div class="col col-action-cs text-center" data-label="Action:">
-                                <c-select class="w-100"
-                                    v-model="cs.newshift"
-                                    :options="option.shift"
-                                    :placeholder="'Select Shift'"
-                                    searchable
-                                ></c-select>
+                        <li class="table-row" v-else v-for="(aa, index) in generated_events" :key="index">
+                            <div class="col col-date-aa text-center" data-label="Date:"><span class="col-text">{{ aa.start }}</span></div>
+                            <div class="col col-shift-aa text-center" data-label="Shift:"><span class="col-text">{{ aa.title }}</span></div>
+                            <div class="col col-time-aa text-center" data-label="In:">
+                                <v-date-picker style="width: 100% !important;"
+                                    v-model:value="aa.timein"
+                                    format="hh:mm a"
+                                    value-type="format"
+                                    type="time"
+                                    placeholder="time in"
+                                    inputClass="form-control font-size-aa"
+                                ></v-date-picker>
                             </div>
+                            <div class="col col-time-aa text-center" data-label="Out:">
+                                <v-date-picker style="width: 100% !important;"
+                                    v-model:value="aa.timeout"
+                                    format="hh:mm a"
+                                    value-type="format"
+                                    type="time"
+                                    placeholder="time out"
+                                    inputClass="form-control font-size-aa"
+                                ></v-date-picker>
+                            </div>
+                            <div class="col text-center" data-label="Hours:"><span class="col-text">{{ timekeepingApplicationStore.calculateHours(aa.break, aa.timein, aa.timeout) }}</span></div>
                         </li>
                     </ul>
                 </simplebar>
@@ -177,20 +212,93 @@
                 </div>
             </div>
         </div>
-    </div> -->
+    </div>
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
+import { format } from 'date-fns';
 import { useTimekeepingApplication } from '../../script/useTimekeepingApplication';
+import simplebar from 'simplebar-vue';
+import { useApiRequest } from '../../script/useApiRequest';
 
 const timekeepingApplicationStore = useTimekeepingApplication();
     
+// Components
+import SmallSpinner from "@/src/components/Preloader/SmallSpinner.vue";
+
 const props = defineProps({
-    isNewRequest: {
+    appView: {
+        type: Object,
+        default: () => ({})
+    },
+    selectedDate: {
+        type: Object,
+        default: () => ({})
+    },
+    newRequestForm: {
         type: Boolean,
         default: false
+    },
+    appDetails: {
+        type: Boolean,
+        default: false
+    },
+    eventDetails: {
+        type: Object,
+        default: () => ({})
     }
 });
+
+const emit = defineEmits(['application-selected', 'page-changed', 'app-submitted', 'reset-details', 'add-new-request', 'back-to-list', 'cancel-application']);
+
+const apiRequest = useApiRequest();
+
+const showGeneratedData = ref(false);
+const isSmallSpinner = ref(false);
+const generated_events = ref([]);
+
+const isSubmitDisabled = computed(() => {
+    return !generated_events.value.length || !generated_events.value.remarks ||
+        generated_events.value.some(aa => !aa.timein || !aa.timeout); 
+});
+
+// Method to show application details
+const showAppDetails = (application) => {
+    emit('application-selected', application);
+};
+
+const generateSchedule = async (dateRange) => {
+    showGeneratedData.value = true;
+    isSmallSpinner.value = true;
+
+    const params = {
+        'type' : 'aa',
+        'date' : dateRange,
+    }
+    
+    apiRequest.generateSchedule(params).then((res) => {
+        generated_events.value = res.generated_events;
+        isSmallSpinner.value = false;
+    });
+}
+
+const submitApplication = async () => {
+    if (isSubmitDisabled.value) return;
+    
+    generated_events.value.forEach((aa) => {
+        aa.hrs = timekeepingApplicationStore.calculateHours(aa.break, aa.timein, aa.timeout);
+    });
+    
+    const params = {
+        'additional' : {
+            'type' : 'aa',
+            'remarks' : generated_events.value.remarks,
+        },
+        'data' : generated_events.value,
+    };
+    
+    emit('app-submitted', params);
+}
 
 </script>
