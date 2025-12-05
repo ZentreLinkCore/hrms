@@ -169,6 +169,8 @@
             :event-details="timekeepingApplicationStore.eventDetails.value"
             :tab="currentTab"
             :current-text="timekeepingApplicationStore.currentText.value"
+            :available-leaves="timekeepingApplicationStore.availableLeaves.value"
+            :leaves-credit="timekeepingApplicationStore.appleaves.value"
             @refresh-schedule="getShiftSchedule"
             @add-new-request="handleAddNewRequest"
             @back-to-list="handleBackToList"
@@ -176,6 +178,7 @@
             @cancel-application="handleCancelApplication"
             @change-tab="handleChangeTab"
             @page-changed="handlePageChanged"
+            @leave-selected="handleLeaveSelected"
         />
     </div>
 </template>
@@ -308,11 +311,9 @@ const getShiftSchedule = async () => {
         app_status.value = responseData.app_stat || [];
         leave_credits.value = responseData.leaves || { data: [] };
 
-        let formattedPeriod = cutoff_period.value.period_start + ' - ' + cutoff_period.value.period_end;
-        const [startDate, endDate] = formattedPeriod.split(' - ').map(parseISO);
-
-        const getFormattedDate = (date) => format(date, "MMM d, yyyy");
-        period.value = `${getFormattedDate(startDate)} to ${getFormattedDate(endDate)}`;
+        const startDate = cutoff_period.value.period_start;
+        const endDate = cutoff_period.value.period_end;
+        period.value = `${timekeepingApplicationStore.setFormattedDate(startDate)} to ${timekeepingApplicationStore.setFormattedDate(endDate)}`;
         
         // Use eventSources only - this prevents duplication
         setEventSources([
@@ -348,18 +349,6 @@ const handleEventDrop = (info) => {
 
 const handleAddNewRequest = (type) => {
     timekeepingApplicationStore.checkExistingApplication(type);
-
-    if(type === 'leave'){
-        availableLeaves.value = true;
-        timekeepingApplicationStore.showNewRequestForm.value = true;
-        timekeepingApplicationStore.appDetails.value = false;
-        isLoading.value = true;
-        isLoadingFormSetup.value = 'app';
-        http.post("api/employee/getLeavesCredit").then((res) => {
-            appleaves.value = res.data;
-            isLoading.value = false;
-        });
-    }
 };
 
 const handleBackToList = (type) => {
@@ -436,6 +425,12 @@ const handlePageChanged = async (page) => {
         await timekeepingApplicationStore.viewApplication(eventsInfo.value, currentTab.value, page, cutoff_period.value);
     }
 }
+
+const handleLeaveSelected = async (leave) => {
+    timekeepingApplicationStore.eventDetails.value = leave;
+    timekeepingApplicationStore.appDetails.value = true;
+    timekeepingApplicationStore.showNewRequestForm.value = true;
+};
 
 // Create date validator for the calendar
 const dateValidator = computed(() => {

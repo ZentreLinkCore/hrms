@@ -143,6 +143,12 @@ class TKApplicationController extends Controller
         
         if($request->type === 'ot'){
             $events = $this->overtimeApp($calendarEvents, $payperiod, $request);
+            if(!empty($events['status'])){
+                return response()->json([
+                    'message' => $events['message'],
+                ], 400);
+                
+            }
         }
 
         if($request->type === 'leave'){
@@ -685,6 +691,14 @@ class TKApplicationController extends Controller
             }
         }else{
             $checkTimeLogs = HandleTimesheetLogs::checkTimeLogs($request['date']['startDate'], Auth::id(), 'ot');
+            
+            if(empty($checkTimeLogs)){
+                return array(
+                    'message' => 'Cannot file Overtime Application. No time logs found for the selected date.',
+                    'status' => 400,
+                );
+            }
+            
             if(($shiftIds[0] != 1)){
                 if($account['joblvlid'] < 8 && $calendar[0]['h_flag'] == 1){
                     $stime = $checkTimeLogs['timelogs']['stime'];

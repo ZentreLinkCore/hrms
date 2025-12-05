@@ -251,6 +251,7 @@ const emit = defineEmits(['application-selected', 'page-changed', 'app-submitted
 
 const apiRequest = useApiRequest();
 
+const isLoading = ref(false);
 const showGeneratedData = ref(false);
 const isSmallSpinner = ref(false);
 const generated_events = ref([]);

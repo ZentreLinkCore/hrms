@@ -73,9 +73,15 @@
                             <div class="col-6 col-sm-8 d-flex align-items-center"><a class="pe-3 text-700 d-md-none contacts-list-show" type="button" @click="openTabCollapse">
                                 <div class="fas fa-chevron-left"></div>
                                 </a>
-                                <div class="min-w-0">
-                                <h5 class="mb-0 text-truncate fs-9">{{ currentText }}</h5>
-                                <div class="fs-11 text-400">{{ period }}</div>
+                                <div class="min-w-0 d-flex align-items-center justify-content-between w-100">
+                                    <div v-if="selectedDate.startDate && selectedDate.endDate">
+                                        <h5 class="mb-0 text-truncate fs-9">Selected Date</h5>
+                                        <div class="fs-11 text-400">{{ timekeepingApplicationStore.setFormattedDate(selectedDate.startDate) }} to {{ timekeepingApplicationStore.setFormattedDate(selectedDate.endDate) }}</div>
+                                    </div>
+                                    <div class="text-center">
+                                        <h5 class="mb-0 text-truncate fs-9">{{ currentText }}</h5>
+                                        <div class="fs-11 text-400">{{ period }}</div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -121,8 +127,31 @@
                                 @back-to-list="$emit('back-to-list', $event)" 
                                 @add-new-request="$emit('add-new-request', $event)"
                                 @application-selected="$emit('application-selected', $event)" />
-                            <official-business-trip v-if="tab === 'obt'" :app-view="appView" :selected-date="selectedDate" :option="option" />
-                            <leaves v-if="tab === 'leave'" :app-view="appView" :selected-date="selectedDate" :option="option" />
+                            <official-business-trip v-if="tab === 'obt'" 
+                                :app-view="appView" 
+                                :selected-date="selectedDate" 
+                                :new-request-form="newRequestForm" 
+                                :app-details="appDetails" 
+                                :event-details="eventDetails" 
+                                @app-submitted="appSubmitted" 
+                                @cancel-application="$emit('cancel-application', $event)" 
+                                @back-to-list="$emit('back-to-list', $event)" 
+                                @add-new-request="$emit('add-new-request', $event)"
+                                @application-selected="$emit('application-selected', $event)" />
+                            <leaves v-if="tab === 'leave'" 
+                                :app-view="appView" 
+                                :selected-date="selectedDate" 
+                                :new-request-form="newRequestForm" 
+                                :app-details="appDetails" 
+                                :event-details="eventDetails"
+                                :available-leaves="availableLeaves"
+                                :leaves-credit="leavesCredit"
+                                @app-submitted="appSubmitted" 
+                                @cancel-application="$emit('cancel-application', $event)" 
+                                @back-to-list="$emit('back-to-list', $event)" 
+                                @add-new-request="$emit('add-new-request', $event)"
+                                @application-selected="$emit('application-selected', $event)"
+                                @leave-selected="$emit('leave-selected', $event)" />
                         </div>
                     </div>
                 </div>
@@ -193,10 +222,18 @@ const props = defineProps({
     currentText: {
         type: String,
         default: 'Change Shift'
+    },
+    availableLeaves: {
+        type: Boolean,
+        default: false
+    },
+    leavesCredit: {
+        type: Object,
+        default: () => ({})
     }
 });
 
-const emit = defineEmits(['update:show', 'refresh-schedule', 'cancel-application', 'back-to-list', 'add-new-request', 'change-tab', 'application-selected', 'page-changed']);
+const emit = defineEmits(['update:show', 'refresh-schedule', 'cancel-application', 'back-to-list', 'add-new-request', 'change-tab', 'application-selected', 'page-changed', 'leave-selected']);
 
 const user = inject('user');
 

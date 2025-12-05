@@ -22,6 +22,10 @@ export function useApiRequest() {
     checkExistingLogs: async (params = {}) => {
       const response = await http.post("api/employee/checkExistingLogs", params);
       return response.data;
-    }
+    },
+    leavesCredit: async (params = {}) => {
+      const response = await http.post("api/employee/getLeavesCredit", params);
+      return response.data;
+    },
   }
 }

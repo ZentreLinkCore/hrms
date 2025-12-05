@@ -182,9 +182,9 @@
                                 <input type="time" v-model="generated_events.stime" class="form-control font-size-aa" disabled/>
                             </div>
                             <div class="col text-center" data-label="End Time:">
-                                <input type="time" v-model="generated_events.etime" class="form-control font-size-aa"/>
+                                <input type="time" v-model="generated_events.etime" class="form-control font-size-aa" disabled/>
                             </div>
-                            <div class="col text-center" data-label="Planhours:"><span class="col-text">{{ planhrs }} hrs</span></div>
+                            <div class="col text-center" data-label="Planhours:"><span class="col-text">{{ planhrs }}</span></div>
                         </li>
                     </ul>
                 </simplebar>
@@ -238,6 +238,7 @@ const emit = defineEmits(['application-selected', 'page-changed', 'app-submitted
 
 const apiRequest = useApiRequest();
 
+const isLoading = ref(false);
 const showGeneratedData = ref(false);
 const isSmallSpinner = ref(false);
 const generated_events = ref([]);
@@ -306,9 +307,12 @@ const generateSchedule = async (dateRange) => {
     apiRequest.generateSchedule(params).then((res) => {
         generated_events.value = res.generated_events;
         isSmallSpinner.value = false;
+    }).catch((error) => {
+        emit('back-to-list', 'ot');
+        toast.error(error.message || 'An error occurred while generating schedule', { timeout: 3000 });
     });
 }
-
+    
 const planhrs = computed(() => {
     if (!generated_events.value.stime || !generated_events.value.etime) {
     return 0;
@@ -329,7 +333,7 @@ const planhrs = computed(() => {
     const diffHours = Math.floor(diff / (1000 * 60 * 60));
     const diffMinutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
 
-    return diffHours;
+    return `${diffHours}h ${diffMinutes ? diffMinutes + 'm' : ''}`;
 });
 
 const submitApplication = async () => {

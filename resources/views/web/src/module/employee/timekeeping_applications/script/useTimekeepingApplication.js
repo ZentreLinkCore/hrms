@@ -20,6 +20,8 @@ export function useTimekeepingApplication() {
     const appDetails = ref(false);
     const fileInput = ref(null);
     const selectedFile = ref(null);
+    const appleaves = ref([]);
+    const availableLeaves = ref(false);
     
     const addNewRequest = (type) => {
         console.log('Adding new request for type:', type);
@@ -172,7 +174,15 @@ export function useTimekeepingApplication() {
         return totalHours > 0 ? totalHours.toFixed(2) : "0.00";
     }
     
-    const checkExistingApplication = async (type) => {
+    const checkExistingApplication = async (type) => {        
+        if(type === 'leave'){
+            availableLeaves.value = true;
+            showNewRequestForm.value = true;
+            apiRequest.leavesCredit().then((res) => {
+                appleaves.value = res;
+            });
+            return;
+        }
         
         if(type === 'cs' || type === 'obt'){
             showNewRequestForm.value = true;
@@ -211,6 +221,10 @@ export function useTimekeepingApplication() {
         }
     }
     
+    const setFormattedDate = (dateStr) => {
+        return format(parseISO(dateStr), 'MMM d, yyyy');
+    }
+    
     return {
         addNewRequest,
         currentTab,
@@ -226,6 +240,9 @@ export function useTimekeepingApplication() {
         currentText,
         appDetails,
         calculateHours,
-        checkExistingApplication
+        checkExistingApplication,
+        setFormattedDate,
+        appleaves,
+        availableLeaves,
     };
 }
