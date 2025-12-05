@@ -116,6 +116,7 @@ export function useTimekeepingApplication() {
     
     const cancelApplication = async (type) => {
         if (eventDetails.value.status !== 0) {
+            toast.warning('Only pending applications can be cancelled.', { timeout: 3000 });
             return;
         }
         
@@ -190,7 +191,7 @@ export function useTimekeepingApplication() {
             const diffInTime = endDate.getTime() - startDate.getTime();
             const diffInDays = diffInTime / (1000 * 3600 * 24);
             
-            if (diffInDays > 2) {
+            if (diffInDays >= 2) {
                 toast.warning('Not allowed to file more than 2 days', { timeout: 3000 });
                 return;
             }

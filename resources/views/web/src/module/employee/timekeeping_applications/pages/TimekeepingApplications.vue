@@ -175,6 +175,7 @@
             @application-selected="handleAppSelected"
             @cancel-application="handleCancelApplication"
             @change-tab="handleChangeTab"
+            @page-changed="handlePageChanged"
         />
     </div>
 </template>
@@ -412,9 +413,11 @@ const handleAppSelected = async (application) => {
 
 const handleCancelApplication = (type) => {
     timekeepingApplicationStore.cancelApplication(type).then((res) => {
-        getShiftSchedule().then(() => {
-            toast.success(res.message, { timeout: 3000 });
-        })
+        if(timekeepingApplicationStore.eventDetails.value.status === 0){
+            getShiftSchedule().then(() => {
+                toast.success(res.message, { timeout: 3000 });
+            })
+        }
     }).catch((error) => {
         toast.error(error.message, { timeout: 3000 });
     });
@@ -427,6 +430,12 @@ const handleChangeTab = async (tab, title) => {
     timekeepingApplicationStore.appDetails.value = false;
     await timekeepingApplicationStore.viewApplication(eventsInfo.value, currentTab.value, 1, cutoff_period.value);
 };
+
+const handlePageChanged = async (page) => {
+    if (eventsInfo.value && Object.keys(eventsInfo.value).length > 0) {
+        await timekeepingApplicationStore.viewApplication(eventsInfo.value, currentTab.value, page, cutoff_period.value);
+    }
+}
 
 // Create date validator for the calendar
 const dateValidator = computed(() => {

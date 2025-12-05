@@ -95,7 +95,8 @@
                                 @cancel-application="$emit('cancel-application', $event)" 
                                 @back-to-list="$emit('back-to-list', $event)" 
                                 @add-new-request="$emit('add-new-request', $event)"
-                                @application-selected="$emit('application-selected', $event)" />
+                                @application-selected="$emit('application-selected', $event)"
+                                @page-changed="$emit('page-changed', $event)" />
                             <attendance-adjustment 
                                 v-if="tab === 'aa'" 
                                 :app-view="appView" 
@@ -195,7 +196,7 @@ const props = defineProps({
     }
 });
 
-const emit = defineEmits(['update:show', 'refresh-schedule', 'cancel-application', 'back-to-list', 'add-new-request', 'change-tab', 'application-selected']);
+const emit = defineEmits(['update:show', 'refresh-schedule', 'cancel-application', 'back-to-list', 'add-new-request', 'change-tab', 'application-selected', 'page-changed']);
 
 const user = inject('user');
 

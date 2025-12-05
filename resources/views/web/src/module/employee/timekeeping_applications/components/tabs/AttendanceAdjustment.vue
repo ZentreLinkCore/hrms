@@ -14,34 +14,26 @@
                 </div>
             </div>
             <div class="d-flex align-items-center">
-                <button class="btn btn-falcon-primary btn-sm" type="button" @click.prevent="$emit('add-new-request', 'aa')">
+                <button class="btn btn-falcon-primary btn-sm" type="button" @click.prevent="addNewRequest">
                     <span class="fas fa-plus me-1" data-fa-transform="shrink-3"></span>Add Request
                 </button>
             </div>
         </div>
-        <div class="app-list">
-            <div v-if="appView.data && appView.data.length > 0">
-                <div class="app-list-item border-bottom" v-for="(aa, index) in appView.data" :key="index" @click="showAppDetails(aa)">
-                    <div class="app-list-actions">
-                        <i :class="`${aa.status == 1 ? 'text-success' : aa.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
-                    </div>
-                    <a type="button" class="app-list-detail">
-                        <div class="app-content">
-                            <span class="from text-1000">{{ aa.status == 1 ? 'Approved' : aa.status == 2 ? 'Dissapprove' : 'Pending' }}</span>
-                            <p class="msg">{{ aa.status == 2 ? 'Dissapproved By' : aa.status == 1 ? 'Approved By' : 'Approver' }}: {{ aa.approver }}</p>
-                        </div>
-                        <span class="date">{{ format(aa.date, "d MMM") }}</span>
-                    </a>
+        <div class="app-list" v-if="appView.data && appView.data.length > 0">
+            <div class="app-list-item border-bottom" v-for="(aa, index) in appView.data" :key="index" @click="showAppDetails(aa)">
+                <div class="app-list-actions">
+                    <i :class="`${aa.status == 1 ? 'text-success' : aa.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
                 </div>
+                <a type="button" class="app-list-detail">
+                    <div class="app-content">
+                        <span class="from text-1000">{{ aa.status == 1 ? 'Approved' : aa.status == 2 ? 'Dissapprove' : 'Pending' }}</span>
+                        <p class="msg">{{ aa.status == 2 ? 'Dissapproved By' : aa.status == 1 ? 'Approved By' : 'Approver' }}: {{ aa.approver }}</p>
+                    </div>
+                    <span class="date">{{ format(aa.date, "d MMM") }}</span>
+                </a>
             </div>
             
-            <div v-else class="text-center py-7 border-bottom">
-                <i class="mdi mdi-account-switch text-muted" style="font-size: 48px;"></i>
-                <p class="mb-0 text-muted">No Missed Logs applications found.</p>
-                <small class="text-muted">Click "Add Request" to create a new application.</small>
-            </div>
-            
-            <div v-if="appView.data && appView.data.length > 0" class="text-center app-list-footer">
+            <div class="text-center app-list-footer">
                 <small>{{ appView.from }}-{{ appView.to }} of {{ appView.total }}</small>
                 <div class="d-flex justify-content-center mt-1">
                     <button class="btn btn-sm btn-falcon-default me-1" 
@@ -60,6 +52,11 @@
                     </button>
                 </div>
             </div>
+        </div>
+        <div v-else class="text-center py-6 border-bottom">
+            <i class="mdi mdi-clock-alert-outline text-muted" style="font-size: 48px;"></i>
+            <p class="mb-0 text-muted">No Missed Logs applications found.</p>
+            <small class="text-muted">Click "Add Request" to create a new application.</small>
         </div>
     </div>
     <div v-else-if="appDetails">
@@ -258,10 +255,22 @@ const showGeneratedData = ref(false);
 const isSmallSpinner = ref(false);
 const generated_events = ref([]);
 
+// Method to handle page changes
+const changePage = (page) => {
+    if (page >= 1 && page <= (props.appView.last_page || 1)) {
+        emit('page-changed', page);
+    }
+};
+
 const isSubmitDisabled = computed(() => {
     return !generated_events.value.length || !generated_events.value.remarks ||
         generated_events.value.some(aa => !aa.timein || !aa.timeout); 
 });
+
+const addNewRequest = () => {
+    emit('add-new-request', 'aa');
+    showGeneratedData.value = false;
+};
 
 // Method to show application details
 const showAppDetails = (application) => {

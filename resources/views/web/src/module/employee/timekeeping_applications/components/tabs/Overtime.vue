@@ -14,34 +14,25 @@
                 </div>
             </div>
             <div class="d-flex align-items-center">
-                <button class="btn btn-falcon-primary btn-sm" type="button" @click.prevent="$emit('add-new-request', 'ot')">
+                <button class="btn btn-falcon-primary btn-sm" type="button" @click.prevent="addNewRequest">
                     <span class="fas fa-plus me-1" data-fa-transform="shrink-3"></span>Add Request
                 </button>
             </div>
         </div>
-        <div class="app-list">
-            <div v-if="appView.data && appView.data.length > 0">
-                <div class="app-list-item border-bottom" v-for="(ot, index) in appView.data" :key="index" @click="showAppDetails(ot)">
-                    <div class="app-list-actions">
-                        <i :class="`${ot.status == 1 ? 'text-success' : ot.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
-                    </div>
-                    <a type="button" class="app-list-detail">
-                        <div class="app-content">
-                            <span class="from text-1000">{{ ot.status == 1 ? 'Approved' : ot.status == 2 ? 'Dissapprove' : 'Pending' }}</span>
-                            <p class="msg">{{ ot.status == 2 ? 'Dissapproved By' : ot.status == 1 ? 'Approved By' : 'Approver' }}: {{ ot.approver }}</p>
-                        </div>
-                        <span class="date">{{ format(ot.date, "d MMM") }}</span>
-                    </a>
+        <div class="app-list" v-if="appView.data && appView.data.length > 0">
+            <div class="app-list-item border-bottom" v-for="(ot, index) in appView.data" :key="index" @click="showAppDetails(ot)">
+                <div class="app-list-actions">
+                    <i :class="`${ot.status == 1 ? 'text-success' : ot.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
                 </div>
+                <a type="button" class="app-list-detail">
+                    <div class="app-content">
+                        <span class="from text-1000">{{ ot.status == 1 ? 'Approved' : ot.status == 2 ? 'Dissapprove' : 'Pending' }}</span>
+                        <p class="msg">{{ ot.status == 2 ? 'Dissapproved By' : ot.status == 1 ? 'Approved By' : 'Approver' }}: {{ ot.approver }}</p>
+                    </div>
+                    <span class="date">{{ format(ot.date, "d MMM") }}</span>
+                </a>
             </div>
-            
-            <div v-else class="text-center py-7 border-bottom">
-                <i class="mdi mdi-account-switch text-muted" style="font-size: 48px;"></i>
-                <p class="mb-0 text-muted">No Overtime applications found.</p>
-                <small class="text-muted">Click "Add Request" to create a new application.</small>
-            </div>
-            
-            <div v-if="appView.data && appView.data.length > 0" class="text-center app-list-footer">
+            <div class="text-center app-list-footer">
                 <small>{{ appView.from }}-{{ appView.to }} of {{ appView.total }}</small>
                 <div class="d-flex justify-content-center mt-1">
                     <button class="btn btn-sm btn-falcon-default me-1" 
@@ -61,13 +52,18 @@
                 </div>
             </div>
         </div>
+        <div v-else class="text-center py-6 border-bottom">
+            <i class="mdi mdi-clock-time-eight-outline text-muted" style="font-size: 48px;"></i>
+            <p class="mb-0 text-muted">No Overtime applications found.</p>
+            <small class="text-muted">Click "Add Request" to create a new application.</small>
+        </div>
     </div>
     <div v-else-if="appDetails">
         <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
-            <button class="btn btn-falcon-default btn-sm" type="button" @click="$emit('back-to-list', 'aa')">
+            <button class="btn btn-falcon-default btn-sm" type="button" @click="$emit('back-to-list', 'ot')">
                 <span class="fas fa-arrow-left"></span>
             </button>
-            <button class="btn btn-falcon-default btn-sm" type="button" @click="$emit('cancel-application', 'aa')">
+            <button class="btn btn-falcon-default btn-sm" type="button" @click="$emit('cancel-application', 'ot')">
                 <span class="fas fa-trash" data-fa-transform="shrink-3"></span>
                 <span class="d-none d-sm-inline-block d-xl-none d-xxl-inline-block ms-1">Cancel</span>
             </button>
@@ -88,26 +84,26 @@
                 </div>
                 <div class="col-md-4">
                     <div class="mb-3">
-                        <h6 class="false false">Timein</h6>
-                        <p class="mb-0 text-700 fs-10">{{ eventDetails.timein }}</p>
+                        <h6 class="false false">Start Time</h6>
+                        <p class="mb-0 text-700 fs-10">{{ eventDetails.stime }}</p>
                     </div>
                 </div>
                 <div class="col-md-4">
                     <div class="mb-3">
-                        <h6 class="false false">Timeout</h6>
-                        <p class="mb-0 text-700 fs-10">{{ eventDetails.timeout }}</p>
+                        <h6 class="false false">End Time</h6>
+                        <p class="mb-0 text-700 fs-10">{{ eventDetails.etime }}</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <h6 class="false false">Plan Hours</h6>
+                        <p class="mb-0 text-700 fs-10">{{ eventDetails.planhrs }}hrs</p>
                     </div>
                 </div>
                 <div class="col-md-4">
                     <div class="mb-3">
                         <h6 class="false false">Remarks</h6>
                         <p class="mb-0 text-700 fs-10">{{ eventDetails.remarks }}</p>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="mb-3">
-                        <h6 class="false false">Hours</h6>
-                        <p class="mb-0 text-700 fs-10">{{ eventDetails.hrs }}</p>
                     </div>
                 </div>
                 <div class="col-md-4">
@@ -150,6 +146,7 @@
                         valueType="format"
                         placeholder="Date From"
                         inputClass="form-control inline-bottom"
+                        :disabled-date="disableDate"
                     />  
                 </div>
                 <div class="col-6 mb-3">
@@ -159,6 +156,7 @@
                         valueType="format"
                         placeholder="Date To"
                         inputClass="form-control inline-bottom"
+                        :disabled-date="disableDate"
                     />  
                 </div>
                 <div class="col-12 mb-3 d-flex justify-content-between">
@@ -205,8 +203,10 @@ import { format } from 'date-fns';
 import { useTimekeepingApplication } from '../../script/useTimekeepingApplication';
 import simplebar from 'simplebar-vue';
 import { useApiRequest } from '../../script/useApiRequest';
+import { useToast } from "vue-toastification";
 
 const timekeepingApplicationStore = useTimekeepingApplication();
+const toast = useToast();
     
 // Components
 import SmallSpinner from "@/src/components/Preloader/SmallSpinner.vue";
@@ -242,9 +242,37 @@ const showGeneratedData = ref(false);
 const isSmallSpinner = ref(false);
 const generated_events = ref([]);
 
+const disableDate = (date) => {
+    
+    if (!props.selectedDate.startDate) return true;
+
+    const startDate = new Date(props.selectedDate.startDate);
+    startDate.setHours(0, 0, 0, 0);
+
+    const currentDate = new Date(date);
+    currentDate.setHours(0, 0, 0, 0);
+    
+    const diffInTime = currentDate.getTime() - startDate.getTime();
+    const diffInDays = diffInTime / (1000 * 3600 * 24);
+
+    return diffInDays < 0 || diffInDays > 1;
+};
+
+// Method to handle page changes
+const changePage = (page) => {
+    if (page >= 1 && page <= (props.appView.last_page || 1)) {
+        emit('page-changed', page);
+    }
+};
+
 const isSubmitDisabled = computed(() => {
     return !generated_events.value || !generated_events.value.remarks; 
 });
+
+const addNewRequest = () => {
+    emit('add-new-request', 'ot');
+    showGeneratedData.value = false;
+};
 
 // Method to show application details
 const showAppDetails = (application) => {
@@ -252,6 +280,21 @@ const showAppDetails = (application) => {
 };
 
 const generateSchedule = async (dateRange) => {
+    // Validate that both dates are selected
+    if (!dateRange.startDate || !dateRange.endDate) {
+        toast.warning('Please select both start and end dates', { timeout: 3000 });
+        return;
+    }
+    
+    // Validate that end date is not less than start date
+    const startDate = new Date(dateRange.startDate);
+    const endDate = new Date(dateRange.endDate);
+    
+    if (endDate < startDate) {
+        toast.warning('End date cannot be less than start date', { timeout: 3000 });
+        return;
+    }
+    
     showGeneratedData.value = true;
     isSmallSpinner.value = true;
 
@@ -292,9 +335,12 @@ const planhrs = computed(() => {
 const submitApplication = async () => {
     if (isSubmitDisabled.value) return;
     
-    generated_events.value.forEach((aa) => {
-        aa.hrs = timekeepingApplicationStore.calculateHours(aa.break, aa.timein, aa.timeout);
-    });
+    if (planhrs.value < 1) {
+        toast.warning('Plan hours must be at least 1 hour', { timeout: 3000 });
+        return;
+    }
+    
+    generated_events.value.planhrs = planhrs.value;
     
     const params = {
         'additional' : {

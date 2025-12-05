@@ -14,52 +14,48 @@
                 </div>
             </div>
             <div class="d-flex align-items-center">
-                <button class="btn btn-falcon-primary btn-sm" type="button" @click.prevent="$emit('add-new-request', 'cs')">
+                <button class="btn btn-falcon-primary btn-sm" type="button" @click.prevent="addNewRequest">
                     <span class="fas fa-plus me-1" data-fa-transform="shrink-3"></span>Add Request
                 </button>
             </div>
         </div>
-        <div class="app-list">
-            <div v-if="appView.data && appView.data.length > 0">
-                <div class="app-list-item border-bottom" v-for="(cs, index) in appView.data" :key="index" @click="$emit('application-selected', cs)">
-                    <div class="app-list-actions">
-                        <i :class="`${cs.status == 1 ? 'text-success' : cs.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
+        <div class="app-list" v-if="appView.data && appView.data.length > 0">
+            <div class="app-list-item border-bottom" v-for="(cs, index) in appView.data" :key="index" @click="$emit('application-selected', cs)">
+                <div class="app-list-actions">
+                    <i :class="`${cs.status == 1 ? 'text-success' : cs.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
+                </div>
+                <a type="button" class="app-list-detail">
+                    <div class="app-content">
+                        <span class="from text-1000">{{ cs.status == 1 ? 'Approved' : cs.status == 2 ? 'Dissapprove' : 'Pending' }}</span>
+                        <p class="msg">{{ cs.status == 2 ? 'Dissapproved By' : cs.status == 1 ? 'Approved By' : 'Approver' }}: {{ cs.approver }}</p>
                     </div>
-                    <a type="button" class="app-list-detail">
-                        <div class="app-content">
-                            <span class="from text-1000">{{ cs.status == 1 ? 'Approved' : cs.status == 2 ? 'Dissapprove' : 'Pending' }}</span>
-                            <p class="msg">{{ cs.status == 2 ? 'Dissapproved By' : cs.status == 1 ? 'Approved By' : 'Approver' }}: {{ cs.approver }}</p>
-                        </div>
-                        <span class="date">{{ format(cs.date, "d MMM") }}</span>
-                    </a>
+                    <span class="date">{{ format(cs.date, "d MMM") }}</span>
+                </a>
+            </div>
+            <div class="text-center app-list-footer">
+                <small>{{ appView.from }}-{{ appView.to }} of {{ appView.total }}</small>
+                <div class="d-flex justify-content-center mt-1">
+                    <button class="btn btn-sm btn-falcon-default me-1" 
+                            type="button" 
+                            title="Previous" 
+                            @click.prevent="changePage(appView.current_page - 1)" 
+                            :disabled="appView.current_page === 1 || isLoading">
+                        <span class="fas fa-chevron-left"></span>
+                    </button>
+                    <button class="btn btn-sm btn-falcon-default ms-1" 
+                            type="button" 
+                            title="Next" 
+                            @click.prevent="changePage(appView.current_page + 1)" 
+                            :disabled="appView.last_page === appView.current_page || isLoading">
+                        <span class="fas fa-chevron-right"></span>
+                    </button>
                 </div>
             </div>
-            
-            <div v-else class="text-center py-7 border-bottom">
-                <i class="mdi mdi-account-switch text-muted" style="font-size: 48px;"></i>
-                <p class="mb-0 text-muted">No change shift applications found.</p>
-                <small class="text-muted">Click "Add Request" to create a new application.</small>
-            </div>
         </div>
-        
-        <div v-if="appView.data && appView.data.length > 0" class="text-center app-list-footer">
-            <small>{{ appView.from }}-{{ appView.to }} of {{ appView.total }}</small>
-            <div class="d-flex justify-content-center mt-1">
-                <button class="btn btn-sm btn-falcon-default me-1" 
-                        type="button" 
-                        title="Previous" 
-                        @click.prevent="changePage(appView.current_page - 1)" 
-                        :disabled="appView.current_page === 1 || isLoading">
-                    <span class="fas fa-chevron-left"></span>
-                </button>
-                <button class="btn btn-sm btn-falcon-default ms-1" 
-                        type="button" 
-                        title="Next" 
-                        @click.prevent="changePage(appView.current_page + 1)" 
-                        :disabled="appView.last_page === appView.current_page || isLoading">
-                    <span class="fas fa-chevron-right"></span>
-                </button>
-            </div>
+        <div v-else class="text-center py-6 border-bottom">
+            <i class="mdi mdi-account-switch text-muted" style="font-size: 48px;"></i>
+            <p class="mb-0 text-muted">No change shift applications found.</p>
+            <small class="text-muted">Click "Add Request" to create a new application.</small>
         </div>
     </div>
     <div v-else-if="appDetails">
@@ -252,6 +248,11 @@ const isSubmitDisabled = computed(() => {
     return !generated_events.value.length || !generated_events.value.remarks ||
     generated_events.value.some(cs => !cs.newshift);
 });
+
+const addNewRequest = () => {
+    emit('add-new-request', 'cs');
+    showGeneratedData.value = false;
+};
 
 const generateSchedule = async (dateRange) => {
     showGeneratedData.value = true;

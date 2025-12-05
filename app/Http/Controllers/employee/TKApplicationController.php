@@ -290,7 +290,44 @@ class TKApplicationController extends Controller
                 ], 409);
             }
             
-            DB::transaction(function () use ($additional, $items, $approverList) {
+            $getTimeLogs = HandleTimesheetLogs::checkTimeLogs($items['dfrom'], Auth::id(), 'ot');
+            if(empty($getTimeLogs) || !$getTimeLogs['timelogs']){
+                $getTimeLogs['timelogs'] = HandleAttendanceAdjustmentQuery::checkAdjustmentLogs($items['dfrom'], Auth::id());
+            }
+            
+            if (!$getTimeLogs) {
+                return response()->json([
+                    'message' => 'Cannot file Overtime Application. No time logs found for the selected date.',
+                ], 400);
+            }
+            
+            // Calculate planhrs based on shift ftime and submitted etime
+            $planhrs = 0;
+            
+            if ($getTimeLogs['timelogs']['ftime'] && $getTimeLogs['timelogs']['timeout']) {
+                $shiftEndTime = new DateTime($getTimeLogs['timelogs']['ftime']);
+                $submittedEndTime = new DateTime($getTimeLogs['timelogs']['timeout']);
+                
+                // If submitted end time is before shift end time, add a day (for overnight shifts)
+                if ($submittedEndTime < $shiftEndTime) {
+                    $submittedEndTime->modify('+1 day');
+                }
+                
+                $interval = $shiftEndTime->diff($submittedEndTime);
+                $planhrs = $interval->h + ($interval->i / 60);
+                
+                // Round to 2 decimal places
+                $planhrs = round($planhrs, 2);
+            }
+            
+            // Validate that planhrs is at least 1 hour
+            if ($planhrs < 1) {
+                return response()->json([
+                    'message' => 'Overtime hours must be at least 1 hour.',
+                ], 400);
+            }
+            
+            DB::transaction(function () use ($additional, $items, $approverList, $planhrs) {
                 $docnumber = "OT" . Auth::id() . strtotime(now());
     
                 AppOvertime::create([
@@ -302,7 +339,7 @@ class TKApplicationController extends Controller
                     'date_to' => $items['dto'] ?? null,
                     'stime' => $items['stime'] ?? null,
                     'etime' => $items['etime'] ?? null,
-                    'planhrs' => $items['planhrs'] ?? 0.00,
+                    'planhrs' => $planhrs,
                     'hrs' => $items['reghrs'] ?? 0.00,
                     'remarks' => $additional['remarks'] ?? null,
                     'idpayperiod' => $items['idpayperiod'] ?? 0,
