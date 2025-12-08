@@ -31,8 +31,9 @@ class DeployController extends Controller
         $changedFiles = [];
         $deploymentLogs = [];
         $githubLogs = null;
+        $hasChanges = ($local !== $remote);
 
-        if ($local !== $remote) {
+        if ($hasChanges) {
             // New commits
             $commitLines = explode("\n", trim(shell_exec("git log $local..$remote --oneline")));
             $newCommits = $commitLines;
@@ -55,8 +56,10 @@ class DeployController extends Controller
             $deploymentLogs[] = shell_exec("php artisan config:cache 2>&1");
             $deploymentLogs[] = shell_exec("php artisan route:cache 2>&1");
             $deploymentLogs[] = shell_exec("php artisan view:cache 2>&1");
+        }
 
-            // --- GitHub Action Trigger Section ---
+        // --- GitHub Action Trigger Section (Always run if there were changes) ---
+        if ($hasChanges) {
             $token       = config('deploy.github_token'); // store your PAT in .env
             $owner       = 'SUBuilder';
             $repo        = 'hrms';
@@ -91,6 +94,8 @@ class DeployController extends Controller
                 $errorMsg = $response ?: $curlError;
                 $githubLogs = "❌ Failed to trigger GitHub Action (HTTP $httpCode). Branch: $branch, Error: $errorMsg";
             }
+        } else {
+            $githubLogs = "ℹ️ No changes detected. GitHub Action not triggered.";
         }
 
         return view('deployer.deploy', compact('newCommits', 'changedFiles', 'local', 'remote', 'deploymentLogs', 'githubLogs'));
