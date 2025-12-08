@@ -143,6 +143,12 @@ class TKApplicationController extends Controller
         
         if($request->type === 'ot'){
             $events = $this->overtimeApp($calendarEvents, $payperiod, $request);
+            if(!empty($events['status'])){
+                return response()->json([
+                    'message' => $events['message'],
+                ], 400);
+                
+            }
         }
 
         if($request->type === 'leave'){
@@ -157,15 +163,16 @@ class TKApplicationController extends Controller
         return response()->json($response, 200);
     }
 
-    public function submit_application(Request $request){
-        $items = $request->data;
-        $additional = $request->additional;
+    public function submit_application(Request $request){        
+        // Decode JSON strings if sent via FormData
+        $items = is_string($request->data) ? json_decode($request->data, true) : $request->data;
+        $additional = is_string($request->additional) ? json_decode($request->additional, true) : $request->additional;
         $userdetails = AccountDetailVW::where('id', Auth::id())->first();
         
         $getApprovers = ApproverMatrix::getApprovers($userdetails);        
         if (empty($getApprovers) || empty($getApprovers->approverList)) {
             return response()->json([
-            'message' => 'Approval process cannot proceed. No approvers have been configured for your account',
+            'message' => 'No approvers configured for your account. Please contact HR.',
             ], 400);
         }
 
@@ -185,7 +192,7 @@ class TKApplicationController extends Controller
         
                 if ($exists) {
                     return response()->json([
-                        'message' => 'Change Shift Application on this date already exists',
+                        'message' => 'Change shift request already exists for this date.',
                     ], 409);
                 }
             }
@@ -203,7 +210,7 @@ class TKApplicationController extends Controller
                     
                     if($exists){                        
                         return response()->json([
-                            'message' => 'Change Shift Application Already Exists',
+                            'message' => 'Change shift request already exists for this date.',
                         ], 409);
                     }
 
@@ -223,7 +230,7 @@ class TKApplicationController extends Controller
             });
 
             $response = array(
-                'message' => 'Change Shift Application Submitted Successfully',
+                'message' => 'Change shift request submitted successfully.',
             );
         }
 
@@ -236,7 +243,7 @@ class TKApplicationController extends Controller
         
                 if ($exists) {
                     return response()->json([
-                        'message' => 'Cannot file an Attendance Adjustment. Please Cancel the pending request to file new request.',
+                        'message' => 'Attendance adjustment already exists for this date. Cancel existing request first.',
                     ], 409);
                 }
             }
@@ -274,7 +281,7 @@ class TKApplicationController extends Controller
             });
 
             $response = array(
-                'message' => 'Attendance Adjustment Application Submitted Successfully',
+                'message' => 'Attendance adjustment submitted successfully.',
             );
         }
         
@@ -286,11 +293,48 @@ class TKApplicationController extends Controller
     
             if ($exists) {
                 return response()->json([
-                    'message' => 'Overtime Application on this date already exists',
+                    'message' => 'Overtime request already exists for this date.',
                 ], 409);
             }
             
-            DB::transaction(function () use ($additional, $items, $approverList) {
+            $getTimeLogs = HandleTimesheetLogs::checkTimeLogs($items['dfrom'], Auth::id(), 'ot');
+            if(empty($getTimeLogs) || !$getTimeLogs['timelogs']){
+                $getTimeLogs['timelogs'] = HandleAttendanceAdjustmentQuery::checkAdjustmentLogs($items['dfrom'], Auth::id());
+            }
+            
+            if (!$getTimeLogs) {
+                return response()->json([
+                    'message' => 'No attendance records found. Please log your time first.',
+                ], 400);
+            }
+            
+            // Calculate planhrs based on shift ftime and submitted etime
+            $planhrs = 0;
+            
+            if ($getTimeLogs['timelogs']['ftime'] && $getTimeLogs['timelogs']['timeout']) {
+                $shiftEndTime = new DateTime($getTimeLogs['timelogs']['ftime']);
+                $submittedEndTime = new DateTime($getTimeLogs['timelogs']['timeout']);
+                
+                // If submitted end time is before shift end time, add a day (for overnight shifts)
+                if ($submittedEndTime < $shiftEndTime) {
+                    $submittedEndTime->modify('+1 day');
+                }
+                
+                $interval = $shiftEndTime->diff($submittedEndTime);
+                $planhrs = $interval->h + ($interval->i / 60);
+                
+                // Round to 2 decimal places
+                $planhrs = round($planhrs, 2);
+            }
+            
+            // Validate that planhrs is at least 1 hour
+            if ($planhrs < 1) {
+                return response()->json([
+                    'message' => 'Overtime must be at least 1 hour.',
+                ], 400);
+            }
+            
+            DB::transaction(function () use ($additional, $items, $approverList, $planhrs) {
                 $docnumber = "OT" . Auth::id() . strtotime(now());
     
                 AppOvertime::create([
@@ -302,7 +346,7 @@ class TKApplicationController extends Controller
                     'date_to' => $items['dto'] ?? null,
                     'stime' => $items['stime'] ?? null,
                     'etime' => $items['etime'] ?? null,
-                    'planhrs' => $items['planhrs'] ?? 0.00,
+                    'planhrs' => $planhrs,
                     'hrs' => $items['reghrs'] ?? 0.00,
                     'remarks' => $additional['remarks'] ?? null,
                     'idpayperiod' => $items['idpayperiod'] ?? 0,
@@ -311,7 +355,7 @@ class TKApplicationController extends Controller
             });
 
             $response = array(
-                'message' => 'Overtime Application Submitted Successfully',
+                'message' => 'Overtime request submitted successfully.',
             );
         }
         
@@ -324,7 +368,7 @@ class TKApplicationController extends Controller
         
                 if ($exists) {
                     return response()->json([
-                        'message' => 'Official Business Trip Application on this date already exists',
+                        'message' => 'Official business trip request already exists for this date.',
                     ], 409);
                 }
             }
@@ -352,7 +396,7 @@ class TKApplicationController extends Controller
             });
 
             $response = array(
-                'message' => 'Official Business Trip Application Submitted Successfully',
+                'message' => 'Official business trip submitted successfully.',
             );
         }
 
@@ -365,7 +409,7 @@ class TKApplicationController extends Controller
         
                 if ($exists) {
                     return response()->json([
-                        'message' => 'A Leave Application is already recorded for the selected date.',
+                        'message' => 'Leave application already exists for this date.',
                     ], 409);
                 }
             }
@@ -402,7 +446,7 @@ class TKApplicationController extends Controller
             });
 
             $response = array(
-                'message' => 'Leave Application Application Submitted Successfully',
+                'message' => 'Leave application submitted successfully.',
             );
         }
 
@@ -648,6 +692,14 @@ class TKApplicationController extends Controller
             }
         }else{
             $checkTimeLogs = HandleTimesheetLogs::checkTimeLogs($request['date']['startDate'], Auth::id(), 'ot');
+            
+            if(empty($checkTimelogs)){
+                return array(
+                    'message' => 'No attendance records available for this date.',
+                    'status' => 400,
+                );
+            }
+            
             if(($shiftIds[0] != 1)){
                 if($account['joblvlid'] < 8 && $calendar[0]['h_flag'] == 1){
                     $stime = $checkTimeLogs['timelogs']['stime'];
@@ -752,7 +804,7 @@ class TKApplicationController extends Controller
             if($request['type'] == 'aa'){
                 return response()->json([
                     'status' => true,
-                    'message' => 'Attendance Adjustment already exists on this date',
+                    'message' => 'Attendance adjustment already filed for this date.',
                 ]);  
             };            
         }else if((isset($checkTimelogs['logs']) && $checkTimelogs['logs'])){
@@ -760,12 +812,12 @@ class TKApplicationController extends Controller
                 if(isset($checkTimelogs['logs']['timelogs']) && $checkTimelogs['logs']['timelogs']){
                     return response()->json([
                         'status' => true,
-                        'message' => 'Incomplete / No Logs',
+                        'message' => 'Attendance records are incomplete for this date.',
                     ]);
                 } else if(isset($checkTimelogs['logs']['plahrs']) && $checkTimelogs['logs']['plahrs']){
                     return response()->json([
                         'status' => true,
-                        'message' => 'Cannot Procceed to file OT. Plan Hrs is 0',
+                        'message' => 'Calculated overtime hours are zero.',
                     ]);
                 } else {
                     return response()->json([
@@ -777,14 +829,14 @@ class TKApplicationController extends Controller
             if($request['type'] == 'aa'){
                 return response()->json([
                     'status' => $checkTimelogs['logs']['timelogs'],
-                    'message' => 'Cannot Procceed with complete logs',
+                    'message' => 'Time logs are already complete for this date.',
                 ]);
             }
         }else{
             if($request['type'] == 'ot'){
                 return response()->json([
                     'status' => true,
-                    'message' => 'Incomplete / No Logs',
+                    'message' => 'No attendance records found for this date.',
                 ]);
             }
             if($request['type'] == 'aa'){
@@ -798,44 +850,44 @@ class TKApplicationController extends Controller
     public function cancel_application(Request $request){
         if(empty($request['id'])){
             return response()->json([
-                'status' => 404,
-                'message' => 'Something Went Wrong!!',
-            ], 404);
+                'status' => 400,
+                'message' => 'Application ID is required.',
+            ], 400);
         }
 
         if($request['type'] == 'cs'){
             AppChangeShift::where('id', $request['id'])->delete();
 
             $response = array(
-                'message' => 'Change Shift Successfully Cancelled',
+                'message' => 'Change shift request cancelled successfully.',
             );
         }
         if($request['type'] == 'aa'){
             AppAdjustment::where('id', $request['id'])->delete();
 
             $response = array(
-                'message' => 'Attendance Adjustment Successfully Cancelled',
+                'message' => 'Attendance adjustment cancelled successfully.',
             );
         }
         if($request['type'] == 'ot'){
             AppOvertime::where('id', $request['id'])->delete();
 
             $response = array(
-                'message' => 'Overtime Successfully Cancelled',
+                'message' => 'Overtime request cancelled successfully.',
             );
         }
         if($request['type'] == 'obt'){
             AppOfficialBusinessTrip::where('id', $request['id'])->delete();
 
             $response = array(
-                'message' => 'Official Business Trip Successfully Cancelled',
+                'message' => 'Official business trip cancelled successfully.',
             );
         }
         if($request['type'] == 'leave'){
             AppLeave::where('id', $request['id'])->delete();
 
             $response = array(
-                'message' => 'Leave Application Successfully Cancelled',
+                'message' => 'Leave application cancelled successfully.',
             );
         }
 

@@ -84,6 +84,41 @@
                             </div>
                         </router-link>
                     </li>
+                    
+                    <!-- Development Tools Section -->
+                    <li class="nav-item mb-3">
+                        <div class="row navbar-vertical-label-wrapper">
+                            <div class="col-auto navbar-vertical-label">Development</div>
+                        </div>
+                        
+                        <!-- Components Examples -->
+                        <a class="nav-link dropdown-indicator" href="#componentsMenu" role="button" data-bs-toggle="collapse" :aria-expanded="$route.path.startsWith('/admin/examples')" aria-controls="componentsMenu">
+                            <div class="d-flex align-items-center">
+                                <span class="nav-link-icon">
+                                    <span class="fas fa-code"></span>
+                                </span>
+                                <span class="nav-link-text ps-1">Components</span>
+                            </div>
+                        </a>
+                        
+                        <ul class="nav collapse" :class="{ 'show': $route.path.startsWith('/admin/examples') }" id="componentsMenu">
+                            <li class="nav-item">
+                                <router-link class="nav-link" active-class="active" to="/admin/examples">
+                                    <div class="d-flex align-items-center">
+                                        <span class="nav-link-text">Showcase</span>
+                                        <span class="badge bg-primary ms-auto">Overview</span>
+                                    </div>
+                                </router-link>
+                            </li>
+                            <li class="nav-item">
+                                <router-link class="nav-link" active-class="active" to="/admin/examples/calendar">
+                                    <div class="d-flex align-items-center">
+                                        <span class="nav-link-text">Calendar Component</span>
+                                    </div>
+                                </router-link>
+                            </li>
+                        </ul>
+                    </li>
                 </ul>
             </div>
         </div>

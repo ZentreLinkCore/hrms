@@ -87,6 +87,13 @@ const router = createRouter({
         },
       ],
     },
+    // Quick Test Route (No auth required for testing)
+    {
+      path: '/test-calendar',
+      name: 'test_calendar',
+      component: () => import('@/src/examples/CalendarUsageExample.vue'),
+      meta: { title: 'Calendar Test' }
+    },
     {
       path: '/:pathMatch(.*)*',
       name: '404',

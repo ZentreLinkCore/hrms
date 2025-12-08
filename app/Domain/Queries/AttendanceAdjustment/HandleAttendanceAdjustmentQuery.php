@@ -194,4 +194,21 @@ class HandleAttendanceAdjustmentQuery extends Query
 
         return $pendingAdjustment;
     }
+    
+    public static function checkAdjustmentLogs($date, $idacct) {
+        $adjustmentLogs = AppAdjustment::select(
+                'app_adjustment.idacct',
+                'app_adjustment.date',
+                'app_adjustment.stime as timein',
+                'app_adjustment.etime as timeout',
+                'shift.stime',
+                'shift.ftime',
+                'shift.break',
+                'shift.reghrs')
+            ->where('idacct', $idacct)->where('date', $date)->where('app_adjustment.status', 1)
+            ->leftJoin('shift', 'app_adjustment.idshift', '=', 'shift.id')
+            ->first();
+
+        return $adjustmentLogs ?? [];
+    }
 }
