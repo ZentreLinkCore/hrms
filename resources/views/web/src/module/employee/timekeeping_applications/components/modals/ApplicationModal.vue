@@ -87,71 +87,82 @@
                         </div>
                     </div>
                     <div class="app-content-body">
-                        <Loading :isVisible="isLoading"/>
                         <div class="fs-9 tab-content app-tab-content p-3 pt-0">
-                            <change-shift 
-                                v-if="tab === 'cs'" 
+                            <change-shift v-if="tab === 'cs'" 
+                                :is-loading="isLoading"
                                 :app-view="appView" 
                                 :selected-date="selectedDate" 
                                 :option="option" 
                                 :new-request-form="newRequestForm" 
                                 :app-details="appDetails" 
-                                :event-details="eventDetails" 
+                                :event-details="eventDetails"
+                                :tab-title="tabTitle"
                                 @app-submitted="appSubmitted" 
                                 @cancel-application="$emit('cancel-application', $event)" 
                                 @back-to-list="$emit('back-to-list', $event)" 
                                 @add-new-request="$emit('add-new-request', $event)"
                                 @application-selected="$emit('application-selected', $event)"
                                 @page-changed="$emit('page-changed', $event)" />
-                            <attendance-adjustment 
-                                v-if="tab === 'aa'" 
+                            <attendance-adjustment v-if="tab === 'aa'" 
+                                :is-loading="isLoading"
                                 :app-view="appView" 
                                 :selected-date="selectedDate" 
                                 :new-request-form="newRequestForm" 
                                 :app-details="appDetails" 
                                 :event-details="eventDetails" 
+                                :tab-title="tabTitle"
                                 @app-submitted="appSubmitted" 
                                 @cancel-application="$emit('cancel-application', $event)" 
                                 @back-to-list="$emit('back-to-list', $event)" 
                                 @add-new-request="$emit('add-new-request', $event)"
                                 @application-selected="$emit('application-selected', $event)" />
-                            <overtime 
-                                v-if="tab === 'ot'" 
+                            <overtime v-if="tab === 'ot'" 
+                                :is-loading="isLoading"
                                 :app-view="appView" 
                                 :selected-date="selectedDate" 
                                 :new-request-form="newRequestForm" 
                                 :app-details="appDetails" 
                                 :event-details="eventDetails" 
+                                :tab-title="tabTitle"
                                 @app-submitted="appSubmitted" 
                                 @cancel-application="$emit('cancel-application', $event)" 
                                 @back-to-list="$emit('back-to-list', $event)" 
                                 @add-new-request="$emit('add-new-request', $event)"
                                 @application-selected="$emit('application-selected', $event)" />
                             <official-business-trip v-if="tab === 'obt'" 
+                                :is-loading="isLoading"
                                 :app-view="appView" 
                                 :selected-date="selectedDate" 
                                 :new-request-form="newRequestForm" 
                                 :app-details="appDetails" 
                                 :event-details="eventDetails" 
+                                :tab-title="tabTitle"
                                 @app-submitted="appSubmitted" 
                                 @cancel-application="$emit('cancel-application', $event)" 
                                 @back-to-list="$emit('back-to-list', $event)" 
                                 @add-new-request="$emit('add-new-request', $event)"
                                 @application-selected="$emit('application-selected', $event)" />
                             <leaves v-if="tab === 'leave'" 
+                                :is-loading="isLoading"
+                                :cutoff-period="cutoffPeriod"
                                 :app-view="appView" 
-                                :selected-date="selectedDate" 
+                                :selected-date="selectedDate"
+                                :selected-file="selectedFile"
                                 :new-request-form="newRequestForm" 
                                 :app-details="appDetails" 
                                 :event-details="eventDetails"
+                                :tab-title="tabTitle"
                                 :available-leaves="availableLeaves"
                                 :leaves-credit="leavesCredit"
+                                :leave-info="leaveInfo"
+                                :disable-date="disableDate"
                                 @app-submitted="appSubmitted" 
                                 @cancel-application="$emit('cancel-application', $event)" 
                                 @back-to-list="$emit('back-to-list', $event)" 
                                 @add-new-request="$emit('add-new-request', $event)"
                                 @application-selected="$emit('application-selected', $event)"
-                                @leave-selected="$emit('leave-selected', $event)" />
+                                @leave-selected="$emit('leave-selected', $event)"
+                                @file-upload="$emit('file-upload', $event)" />
                         </div>
                     </div>
                 </div>
@@ -195,6 +206,10 @@ const props = defineProps({
         type: String,
         default: ''
     },
+    cutoffPeriod: {
+        type: Object,
+        default: () => ({})
+    },
     tab: {
         type: String,
         default: 'cs'
@@ -202,6 +217,10 @@ const props = defineProps({
     selectedDate: {
         type: Object,
         default: () => ({})
+    },
+    selectedFile: {
+        type: Object,
+        default: () => (null)
     },
     option: {
         type: Object,
@@ -230,18 +249,38 @@ const props = defineProps({
     leavesCredit: {
         type: Object,
         default: () => ({})
+    },
+    leaveInfo: {
+        type: Object,
+        default: () => ({})
+    },
+    disableDate: {
+        type: Function,
+        default: null
     }
 });
 
-const emit = defineEmits(['update:show', 'refresh-schedule', 'cancel-application', 'back-to-list', 'add-new-request', 'change-tab', 'application-selected', 'page-changed', 'leave-selected']);
+const emit = defineEmits([
+    'update:show', 
+    'refresh-schedule', 
+    'cancel-application', 
+    'back-to-list', 
+    'add-new-request', 
+    'change-tab', 
+    'application-selected', 
+    'page-changed', 
+    'leave-selected', 
+    'file-upload'
+]);
 
 const user = inject('user');
 
 const tabCollapse = ref('hide');
 const tabCollapseRef = ref(null);
-const currentTab = ref('cs');
+const tabTitle = ref('Change Shift');
 
 const changeTab = (tab, title) => {
+  tabTitle.value = title;
   emit('change-tab', tab, title);
 };
 

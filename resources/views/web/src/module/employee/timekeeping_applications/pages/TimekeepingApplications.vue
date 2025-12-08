@@ -3,7 +3,6 @@
 </style>
 <template>
     <div class="page-content">
-        <Toast />
         <div class="row">
             <div class="col-xl-3 mb-3 order-2 order-md-1 pe-xl-0">
                 <div class="card fs-10">
@@ -160,9 +159,12 @@
         </div>
         <ApplicationModal 
             v-model:show="timekeepingApplicationStore.showApplicationModal.value" 
+            :is-loading="timekeepingApplicationStore.isLoading.value"
             :app-view="timekeepingApplicationStore.appview.value" 
             :period="period" 
+            :cutoff-period="cutoff_period"
             :selected-date="timekeepingApplicationStore.selectedDate.value"
+            :selected-file="selectedFile"
             :option="option"
             :new-request-form="timekeepingApplicationStore.showNewRequestForm.value"
             :app-details="timekeepingApplicationStore.appDetails.value"
@@ -171,6 +173,8 @@
             :current-text="timekeepingApplicationStore.currentText.value"
             :available-leaves="timekeepingApplicationStore.availableLeaves.value"
             :leaves-credit="timekeepingApplicationStore.appleaves.value"
+            :leave-info="leaveinfo"
+            :disable-date="handleDisableDate"
             @refresh-schedule="getShiftSchedule"
             @add-new-request="handleAddNewRequest"
             @back-to-list="handleBackToList"
@@ -179,30 +183,24 @@
             @change-tab="handleChangeTab"
             @page-changed="handlePageChanged"
             @leave-selected="handleLeaveSelected"
+            @file-upload="handleFileUpload"
         />
     </div>
 </template>
 
 <script setup>
-import { ref, inject, onMounted, onBeforeUnmount, computed } from "vue";
+import { ref, inject, onMounted, computed } from "vue";
 import { useCalendar } from "@/src/composables/useCalendar.js";
-import simplebar from 'simplebar-vue';
-import SmallSpinner from "@/src/components/Preloader/SmallSpinner.vue";
 import { useToast } from "vue-toastification";
-import { format, parse, parseISO } from 'date-fns';
 import { useTimekeepingApplication } from "../script/useTimekeepingApplication";
 import { useApiRequest } from '../script/useApiRequest';
+import simplebar from 'simplebar-vue';
 
 // components
 import CalendarComponent from "@/src/components/calendar/CalendarComponent.vue";
 import ApplicationModal from '../components/modals/ApplicationModal.vue';
 
 const toast = useToast();
-const isLoading = ref(false);
-const isLoadingFormSetup = ref(null);
-const leaveinfo = ref({});
-
-const user = inject('user');
 
 const timekeepingApplicationStore = useTimekeepingApplication();
 const apiRequest = useApiRequest();
@@ -217,43 +215,10 @@ const {
     createEventContentRenderer
 } = useCalendar();
 
+const isLoading = ref(false);
+const leaveinfo = ref({});
 const calendarRef = ref(null);
-
 const currentTab = ref('cs');
-const currentText = ref('Change Shift');
-const tabCollapse = ref('hide');
-const tabCollapseRef = ref(null);
-
-const showApplicationModal = ref(false);
-
-const changeTab = async (tab, text) => {
-    currentTab.value = tab;
-    currentText.value = text;
-    timekeepingApplicationStore.currentTab.value = tab;
-    
-    if (eventsInfo.value && Object.keys(eventsInfo.value).length > 0) {
-        await timekeepingApplicationStore.viewApplication(eventsInfo.value, 1, 'selectDate', cutoff_period.value);
-    }
-    
-    tabCollapse.value = 'hide';
-    document.removeEventListener('click', handleClickOutside);
-}
-
-const openTabCollapse = () => {
-  tabCollapse.value = 'show';
-  setTimeout(() => {
-    document.addEventListener('click', handleClickOutside);
-  }, 0);
-};
-
-const handleClickOutside = (event) => {
-  const nav = tabCollapseRef.value;
-  if (nav && !nav.contains(event.target)) {
-    tabCollapse.value = 'hide';
-    document.removeEventListener('click', handleClickOutside);
-  }
-};
-
 const applicationEvents = ref([]);
 const option = ref([]);
 const cutoff_period = ref({});
@@ -262,11 +227,8 @@ const app_status = ref([]);
 const leave_credits = ref([]);
 const period = ref('');
 const eventsInfo = ref({});
-const viewApp = ref(false);
 const getShiftSchedule = async () => {
-    isLoadingFormSetup.value = 'calendar';
     try {
-        console.log('Loading shift schedule...');
         
         // Fallback data if API fails
         const fallbackData = {
@@ -295,9 +257,7 @@ const getShiftSchedule = async () => {
         
         try {
             isLoading.value = true;
-            const response = await http.get("api/employee/shift_schedule");
-            responseData = response.data;
-            console.log('API response received:', responseData);
+            responseData = await apiRequest.getShiftSchedule();
         } catch (apiError) {
             console.warn('API call failed, using fallback data:', apiError);
         }
@@ -321,7 +281,6 @@ const getShiftSchedule = async () => {
             { events: applicationEvents.value, color: '#28a745' }
         ]);
         
-        console.log('Calendar data loaded successfully');
     } catch (error) {
         console.error('Error loading schedule:', error);
     } finally {
@@ -331,15 +290,23 @@ const getShiftSchedule = async () => {
 
 // Calendar event handlers
 const handleDateSelect = async (info) => {
-    await timekeepingApplicationStore.viewApplication(info, currentTab.value, 1, cutoff_period.value, 'selectDate');
-    eventsInfo.value = info;
+    await timekeepingApplicationStore.viewApplication(info, currentTab.value, 1, cutoff_period.value, 'selectDate').then(() => {
+        setTimeout(() => {
+           timekeepingApplicationStore.isLoading.value = false;
+        }, 300);
+        eventsInfo.value = info;
+    });
 };
 
 const handleEventClick = async ({ event }) => {
     if (event.extendedProps && event.extendedProps.isApplication) {
         currentTab.value = event.extendedProps.type;
-        await timekeepingApplicationStore.viewApplication(event, currentTab.value, 1, cutoff_period.value, 'eventClick');
-        eventsInfo.value = event;
+        await timekeepingApplicationStore.viewApplication(event, currentTab.value, 1, cutoff_period.value, 'eventClick').then(() => {
+            setTimeout(() => {
+                timekeepingApplicationStore.isLoading.value = false;
+            }, 300);
+            eventsInfo.value = event;
+        });
     }
 };
 
@@ -348,56 +315,27 @@ const handleEventDrop = (info) => {
 };
 
 const handleAddNewRequest = (type) => {
-    timekeepingApplicationStore.checkExistingApplication(type);
+    timekeepingApplicationStore.checkExistingApplication(type).then(() => {
+        setTimeout(() => {
+            timekeepingApplicationStore.isLoading.value = false;
+        }, 300);
+    });
 };
 
 const handleBackToList = (type) => {
     timekeepingApplicationStore.showNewRequestForm.value = false;
     timekeepingApplicationStore.appDetails.value = false;
+    timekeepingApplicationStore.isLoading.value = true;
+    setTimeout(() => {
+        timekeepingApplicationStore.isLoading.value = false;
+    }, 300);
 };
 
-const handleAppSelected = async (application) => {
-    timekeepingApplicationStore.appDetails.value = true;
-    timekeepingApplicationStore.showNewRequestForm.value = true;
-
-    timekeepingApplicationStore.eventDetails.value = {
-        'id': application.id,
-        'docnumber': application.docnumber,
-        'date': application.date,
-        'remarks': application.remarks,
-        'status': application.status,
-        'approver': application.approver,
-    }
-    
-    if(currentTab.value === 'cs'){
-        timekeepingApplicationStore.eventDetails.value['old_shift'] = application.oldshift_str;
-        timekeepingApplicationStore.eventDetails.value['new_shift'] = application.newshift_str;
-    }
-    
-    if(currentTab.value === 'aa'){
-        timekeepingApplicationStore.eventDetails.value['timein'] = application.stime;
-        timekeepingApplicationStore.eventDetails.value['timeout'] = application.etime;
-        timekeepingApplicationStore.eventDetails.value['hrs'] = application.hrs;
-    }
-
-    if(currentTab.value === 'ot'){
-        timekeepingApplicationStore.eventDetails.value['stime'] = application.stime;
-        timekeepingApplicationStore.eventDetails.value['etime'] = application.etime;
-        timekeepingApplicationStore.eventDetails.value['planhrs'] = application.planhrs;
-    }
-
-    if(currentTab.value === 'obt'){    
-        timekeepingApplicationStore.eventDetails.value['obt_type'] = application.obt_type;
-        timekeepingApplicationStore.eventDetails.value['hrs'] = application.hrs;
-    }
-
-    if(currentTab.value === 'leave'){    
-        timekeepingApplicationStore.eventDetails.value['shift'] = application.shift_str;
-        timekeepingApplicationStore.eventDetails.value['stime'] = application.stime;
-        timekeepingApplicationStore.eventDetails.value['etime'] = application.etime;
-        timekeepingApplicationStore.eventDetails.value['hrs'] = application.hrs;
-        timekeepingApplicationStore.eventDetails.value['type'] = application.type;
-    }
+const handleAppSelected = (app) => {
+    timekeepingApplicationStore.setAppSelected(app, currentTab.value);
+    setTimeout(() => {
+        timekeepingApplicationStore.isLoading.value = false;
+    }, 300);
 };
 
 const handleCancelApplication = (type) => {
@@ -417,19 +355,51 @@ const handleChangeTab = async (tab, title) => {
     timekeepingApplicationStore.currentText.value = title;  
     timekeepingApplicationStore.showNewRequestForm.value = false;
     timekeepingApplicationStore.appDetails.value = false;
-    await timekeepingApplicationStore.viewApplication(eventsInfo.value, currentTab.value, 1, cutoff_period.value);
+    await timekeepingApplicationStore.viewApplication(eventsInfo.value, currentTab.value, 1, cutoff_period.value).then(() => {
+        setTimeout(() => {
+           timekeepingApplicationStore.isLoading.value = false;
+        }, 300);
+    });
 };
 
 const handlePageChanged = async (page) => {
     if (eventsInfo.value && Object.keys(eventsInfo.value).length > 0) {
-        await timekeepingApplicationStore.viewApplication(eventsInfo.value, currentTab.value, page, cutoff_period.value);
+        await timekeepingApplicationStore.viewApplication(eventsInfo.value, currentTab.value, page, cutoff_period.value).then(() => {
+            setTimeout(() => {
+                timekeepingApplicationStore.isLoading.value = false;
+            }, 300);
+        });
     }
 }
 
 const handleLeaveSelected = async (leave) => {
-    timekeepingApplicationStore.eventDetails.value = leave;
-    timekeepingApplicationStore.appDetails.value = true;
-    timekeepingApplicationStore.showNewRequestForm.value = true;
+    timekeepingApplicationStore.isLoading.value = true;
+    if(leave.balance == 0){
+        toast.warning('You have no available leave credit for this leave type.', { timeout: 3000 });
+        setTimeout(() => {
+            timekeepingApplicationStore.isLoading.value = false;
+        }, 300);
+        return;
+    }
+    
+    leaveinfo.value = {
+        idleave : leave.idleave,
+        color : leave.color,
+        title : leave.leavetype,
+    };
+
+    timekeepingApplicationStore.availableLeaves.value = false;
+    setTimeout(() => {
+        timekeepingApplicationStore.isLoading.value = false;
+    }, 300);
+};
+
+const handleDisableDate = (date) => {
+    const cutoffDate = new Date(cutoff_period.value.period_start);
+    cutoffDate.setDate(cutoffDate.getDate() - 1);
+
+    const currentDate = new Date(date);
+    return currentDate <= cutoffDate;
 };
 
 // Create date validator for the calendar
@@ -457,472 +427,17 @@ const eventContentRenderer = (arg) => {
     return { html: `<div class="fc-event-title fc-sticky">${arg.event.title}</div>` };
 };
 
-const disableDate = (date) => {
-    if(currentTab.value == 'ot') {
-        if (!timekeepingApplicationStore.selectedDate.value.startDate) return true;
-
-        const startDate = new Date(timekeepingApplicationStore.selectedDate.value.startDate);
-        startDate.setHours(0, 0, 0, 0);
-
-        const currentDate = new Date(date);
-        currentDate.setHours(0, 0, 0, 0);
-        
-        const diffInTime = currentDate.getTime() - startDate.getTime();
-        const diffInDays = diffInTime / (1000 * 3600 * 24);
-
-        return diffInDays < 0 || diffInDays > 1;
-    } else { 
-        const cutoffDate = new Date(cutoff_period.value.period_start);
-        cutoffDate.setDate(cutoffDate.getDate() - 1);
-
-        const currentDate = new Date(date);
-        return currentDate <= cutoffDate;
-    }
-}
-
-const showGeneratedData = ref(false);
-const generated_events = ref({});
-
-const isNewRequest = ref({
-    cs: false,
-    aa: false,
-    ot: false,
-    obt: false,
-    leave: false
-});
-
-const appDetails = ref(false);
-
-const changePage = async (page) => {
-    if (eventsInfo.value && Object.keys(eventsInfo.value).length > 0) {
-        timekeepingApplicationStore.currentTab.value = currentTab.value;
-        await timekeepingApplicationStore.viewApplication(eventsInfo.value, page, 'selectDate', cutoff_period.value);
-    }
-}
-
-const availableLeaves = ref(false);
-const appleaves = ref([]);
-const addNewRequest = (type) => {
-    generated_events.value = {};
-
-    if(type === 'cs'){
-        isNewRequest.value[type] = true;
-        appDetails.value[type] = false;
-    }
-    
-    if(type === 'ot'){
-        const startDate = new Date(timekeepingApplicationStore.selectedDate.value.startDate);
-        const endDate = new Date(timekeepingApplicationStore.selectedDate.value.endDate);
-        
-        const diffInTime = endDate.getTime() - startDate.getTime();
-        const diffInDays = diffInTime / (1000 * 3600 * 24);
-        
-        if (diffInDays > 2) {
-            toast.add({ 
-                severity: 'warn', 
-                summary: 'Warning', 
-                detail: 'Not allowed to file more than 2 days', 
-                life: 3000 
-            });
-            return;
-        }
-        
-        const params = {
-            'date' : timekeepingApplicationStore.selectedDate.value,
-            'type' : 'ot',
-        }
-        
-        http.post("api/employee/checkExistingLogs", params).then((res) => {
-            if(res.data.status){
-                toast.add({ 
-                    severity: 'warn', 
-                    summary: 'Warning', 
-                    detail: res.data.message, 
-                    life: 3000 
-                });
-            }else{
-                isNewRequest.value[type] = true;
-                appDetails.value[type] = false;
-            }
-        });
-    }
-    
-    if(type === 'aa'){
-        if (fileInput.value) fileInput.value.value = '';
-        selectedFile.value = null;
-        
-        const params = {
-            'date' : timekeepingApplicationStore.selectedDate.value,
-            'type' : 'aa',
-        }
-
-        http.post("api/employee/checkExistingLogs", params).then((res) => {
-            if(res.data.status){
-                toast.add({ 
-                    severity: 'warn', 
-                    summary: 'Warning', 
-                    detail: res.data.message, 
-                    life: 3000 
-                });
-            }else{
-                isNewRequest.value[type] = true;
-                appDetails.value[type] = false;
-            }
-        });
-    }
-
-    if(type === 'obt'){
-        isNewRequest.value[type] = true;
-        appDetails.value[type] = false;
-    }
-
-    if(type === 'leave'){
-        availableLeaves.value = true;
-        isNewRequest.value[type] = true;
-        appDetails.value[type] = false;
-        isLoading.value = true;
-        isLoadingFormSetup.value = 'app';
-        http.post("api/employee/getLeavesCredit").then((res) => {
-            appleaves.value = res.data;
-            isLoading.value = false;
-        });
-    }
-}
-
 const selectedFile = ref(null);
-const fileInput = ref(null);
-const handleFileChange = (event) => {
+const handleFileUpload = (event) => {
     const file = event.target.files[0];
     if (file) {
         selectedFile.value = file;
+    } else {
+        selectedFile.value = null;
     }
-}
-
-const isSmallSpinner = ref(false);
-const generateSchedule = async (date) => {
-    showGeneratedData.value = true;
-    isSmallSpinner.value = true;
-
-    const params = {
-        'type' : currentTab.value,
-        'date' : date,
-    }
-
-    await http.post("api/employee/generate_schedule", params).then((res) => {
-        generated_events.value = res.data.generated_events;
-        isSmallSpinner.value = false;
-        if(currentTab.value == 'obt'){
-            generated_events.value.forEach((obt) => {
-                obt.period = 1;
-                obt.origstime = obt.stime;
-                obt.origftime = obt.ftime;
-                obt.origreghrs = obt.reghrs;
-            });
-        }
-        if(currentTab.value == 'ot'){
-            generated_events.value = res.data.generated_events;
-        }
-        if(currentTab.value == 'leave'){
-            generated_events.value.forEach((leave) => {
-                leave.period = 1;
-                leave.origreghrs = leave.reghrs;
-                leave.origdays = leave.days;
-                leave.origstime = leave.stime;
-                leave.origetime = leave.etime;
-            });
-        }
-    });
-}
-
-const planhrs = computed(() => {
-    if (!generated_events.value.stime || !generated_events.value.etime) {
-    return 0;
-    }
-    
-    const [startHours, startMinutes] = generated_events.value.stime.split(":").map(Number);
-    const [endHours, endMinutes] = generated_events.value.etime.split(":").map(Number);
-
-    const startDate = new Date(0, 0, 0, startHours, startMinutes, 0);
-    const endDate = new Date(0, 0, 0, endHours, endMinutes, 0);
-    
-    const diff = endDate - startDate;
-
-    if (diff < 0) {
-        return 0;
-    }
-    
-    const diffHours = Math.floor(diff / (1000 * 60 * 60));
-    const diffMinutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-
-    return diffHours;
-});
-
-const resetGeneratedData = () => {
-    showGeneratedData.value = false;
-}
-
-const isSubmitDisabled = computed(() => {
-    if(currentTab.value == 'cs'){        
-        return !generated_events.value.length || !generated_events.value.remarks ||
-        generated_events.value.some(cs => !cs.newshift);
-    }
-    if(currentTab.value == 'aa'){
-        return !generated_events.value.length || !generated_events.value.remarks ||
-            generated_events.value.some(aa => !aa.timein || !aa.timeout);   
-    }
-    if(currentTab.value == 'ot'){
-        return !generated_events.value || !generated_events.value.remarks;   
-    }
-    if(currentTab.value == 'obt'){
-        return !generated_events.value.length || !generated_events.value.remarks || 
-            !generated_events.value.type || generated_events.value.some(obt => !obt.period);   
-    }
-    if(currentTab.value == 'leave'){
-        return !generated_events.value.length || !generated_events.value.remarks;   
-    }
-});
-
-const submitApplication = () => {
-    isModalOpen.value.hide();
-    isLoading.value = true;
-    
-    isLoadingFormSetup.value = 'calendar';
-    const additional = {
-        'type' : currentTab.value,
-        'remarks' : generated_events.value.remarks,
-    };
-    
-    if(currentTab.value == 'aa') {
-        generated_events.value.forEach((aa) => {
-            aa.hrs = calculateHours(aa.break, aa.timein, aa.timeout);
-        });
-    }
-    
-    if(currentTab.value == 'ot') {
-        generated_events.value.planhrs = planhrs.value;
-    }
-    
-    if(currentTab.value == 'obt'){
-        additional['obt_type'] = generated_events.value.type;
-    }
-
-    if(currentTab.value == 'leave') {
-        generated_events.value.forEach((leave) => {
-            leave.idleave = leaveinfo.value.idleave;
-        });
-    }
-
-    const params = {
-        'additional' : additional,
-        'data' : generated_events.value,
-        'file' : selectedFile.value,
-    }
-    
-    http.post("api/employee/submit_application", params).then((res) => {
-        getShiftSchedule().then(() => {
-            isLoading.value = false;
-            toast.add({ 
-                severity: 'success', 
-                summary: 'Success Message', 
-                detail: res.data.message, 
-                life: 3000 
-            });
-        });
-    }).catch((e) => {
-        isLoading.value = false;
-        toast.add({ 
-            severity: 'warn', 
-            summary: 'Warning', 
-            detail: e.original.response.data.message, 
-            life: 3000 
-        });
-    });
-}
-
-const calculateHours = (breakDuration, timein, timeout) => {
-    if (!timein || !timeout) return "0.00";
-
-    const parseTime = (time) => {
-        const [hour, minute, period] = time.match(/(\d+):(\d+)\s*(AM|PM)/i).slice(1);
-        let hours = parseInt(hour, 10);
-        if (period.toUpperCase() === "PM" && hours !== 12) hours += 12;
-        if (period.toUpperCase() === "AM" && hours === 12) hours = 0;
-        return { hours, minutes: parseInt(minute, 10) };
-    };
-
-    const timeIn = parseTime(timein);
-    const timeOut = parseTime(timeout);
-
-    // Convert to minutes
-    const timeInMinutes = timeIn.hours * 60 + timeIn.minutes;
-    const timeOutMinutes = timeOut.hours * 60 + timeOut.minutes;
-
-    // Calculate duration in minutes
-    let totalMinutes = timeOutMinutes - timeInMinutes;
-    if (totalMinutes < 0) totalMinutes += 24 * 60;
-
-    // Convert back to hours and subtract break duration
-    const totalHours = totalMinutes / 60 - breakDuration;
-
-    return totalHours > 0 ? totalHours.toFixed(2) : "0.00";
-}
-
-const changePeriod = (data, type) => {
-    if(type == 'obt'){
-        if(data.period == 2){
-            data.reghrs = data.origreghrs / 2;
-            data.ftime = data.breakin;
-            data.stime = data.origstime;
-        }else if(data.period == 3){
-            data.reghrs = data.origreghrs / 2;
-            data.stime = data.breakout;
-            data.ftime = data.origftime;
-        }else{
-            data.reghrs = data.origreghrs;
-            data.stime = data.origstime;
-            data.ftime = data.origftime;
-        }
-    }
-
-    if(type == 'leave'){
-        if(data.period == 2){
-            data.reghrs = data.origreghrs / 2;
-            data.days = data.origdays / 2;
-            data.etime = data.breakin;
-            data.stime = data.origstime;
-        }else if(data.period == 3){
-            data.reghrs = data.origreghrs / 2;
-            data.days = data.origdays / 2;
-            data.stime = data.breakout;
-            data.etime = data.origetime;
-        }else{
-            data.days = data.origdays;
-            data.stime = data.origstime;
-            data.etime = data.origetime;
-        }
-    }
-}
-
-const cancelApplication = (type) => {
-    if(timekeepingApplicationStore.eventDetails.value.status === 0){
-        Swal.fire({
-            title: 'Are you sure?',
-            text: 'you want to cancel this Application?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, cancel it!',
-            cancelButtonText: 'Cancel',
-        }).then( async (result) => {
-            if (result.isConfirmed) {
-                showApplicationModal.value = false;
-                isLoading.value = true;
-                isLoadingFormSetup.value = 'calendar';
-
-                const params = {
-                    'id' : timekeepingApplicationStore.eventDetails.value.id,
-                    'type' : type,
-                }
-
-                http.post("api/employee/cancel_application", params).then((res) => {
-                    getShiftSchedule().then(() => {
-                        isLoading.value = false;
-                        toast.add({ 
-                            severity: 'success', 
-                            summary: 'Success Message', 
-                            detail: res.data.message, 
-                            life: 3000 
-                        });
-                    })
-                });
-            }
-        });
-    }
-}
-
-const showAppDetails = (data, type) => {
-    appDetails.value[type] = true;
-    isNewRequest.value[type] = true;
-
-    timekeepingApplicationStore.eventDetails.value = {
-        'id': data.id,
-        'docnumber': data.docnumber,
-        'date': data.date,
-        'remarks': data.remarks,
-        'status': data.status,
-        'approver': data.approver,
-    }
-    
-    if(type === 'cs'){
-        timekeepingApplicationStore.eventDetails.value['old_shift'] = data.oldshift_str;
-        timekeepingApplicationStore.eventDetails.value['new_shift'] = data.newshift_str;
-    }
-    
-    if(type === 'aa'){
-        timekeepingApplicationStore.eventDetails.value['timein'] = data.stime;
-        timekeepingApplicationStore.eventDetails.value['timeout'] = data.etime;
-        timekeepingApplicationStore.eventDetails.value['hrs'] = data.hrs;
-    }
-
-    if(type === 'ot'){
-        timekeepingApplicationStore.eventDetails.value['stime'] = data.stime;
-        timekeepingApplicationStore.eventDetails.value['etime'] = data.etime;
-        timekeepingApplicationStore.eventDetails.value['planhrs'] = data.planhrs;
-    }
-
-    if(type === 'obt'){    
-        timekeepingApplicationStore.eventDetails.value['obt_type'] = data.obt_type;
-        timekeepingApplicationStore.eventDetails.value['hrs'] = data.hrs;
-    }
-
-    if(type === 'leave'){    
-        timekeepingApplicationStore.eventDetails.value['shift'] = data.shift_str;
-        timekeepingApplicationStore.eventDetails.value['stime'] = data.stime;
-        timekeepingApplicationStore.eventDetails.value['etime'] = data.etime;
-        timekeepingApplicationStore.eventDetails.value['hrs'] = data.hrs;
-        timekeepingApplicationStore.eventDetails.value['type'] = data.type;
-    }
-}
-
-const showLeaveApp = (leave) => {
-    if(leave.balance == 0){
-        toast.add({ 
-            severity: 'warn', 
-            summary: 'Warning', 
-            detail: 'Insufficient '+leave.leavetype, 
-            life: 3000 
-        });
-        return;
-    }
-
-    leaveinfo.value = {
-        idleave : leave.idleave,
-        color : leave.color,
-        title : leave.leavetype,
-    };
-
-    availableLeaves.value = false;
 }
 
 onMounted(async () => {
     await getShiftSchedule();
 });
-
-onBeforeUnmount(() => {
-  document.removeEventListener('click', handleClickOutside);
-});
-</script>
-
-<script>
-export default {
-    components: {
-        CalendarComponent,
-        simplebar,
-        SmallSpinner,
-        Loading: SmallSpinner,
-        ApplicationModal,
-        Toast: () => import('primevue/toast')
-    }
-}
 </script>

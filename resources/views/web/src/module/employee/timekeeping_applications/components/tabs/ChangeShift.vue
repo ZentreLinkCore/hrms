@@ -19,7 +19,8 @@
                 </button>
             </div>
         </div>
-        <div class="app-list" v-if="appView.data && appView.data.length > 0">
+        <LoadingState :is-visible="isLoading" :message="`Loading ${tabTitle} applications...`" />
+        <div class="app-list" v-if="!isLoading && appView.data && appView.data.length > 0">
             <div class="app-list-item border-bottom" v-for="(cs, index) in appView.data" :key="index" @click="$emit('application-selected', cs)">
                 <div class="app-list-actions">
                     <i :class="`${cs.status == 1 ? 'text-success' : cs.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
@@ -52,7 +53,7 @@
                 </div>
             </div>
         </div>
-        <div v-else class="text-center py-6 border-bottom">
+        <div v-if="!isLoading && (!appView.data || appView.data.length === 0)" class="text-center py-6 border-bottom">
             <i class="mdi mdi-account-switch text-muted" style="font-size: 48px;"></i>
             <p class="mb-0 text-muted">No change shift applications found.</p>
             <small class="text-muted">Click "Add Request" to create a new application.</small>
@@ -69,7 +70,8 @@
             </button>
         </div>
         <div class="p-3">
-            <div class="row">
+            <LoadingState :is-visible="isLoading" :message="`Loading ${tabTitle} applications...`" />
+            <div v-if="!isLoading" class="row">
                 <div class="col-md-4">
                     <div class="mb-3">
                         <h6 class="false false">Docnumber</h6>
@@ -132,7 +134,8 @@
             </button>
         </div>
         <div class="pt-3">
-            <div class="row">
+            <LoadingState :is-visible="isLoading" :message="`Loading ${tabTitle} applications...`" />
+            <div v-if="!isLoading" class="row">
                 <div class="col-6 mb-3">
                     <v-date-picker style="width: 100% !important;"
                         v-model:value="selectedDate.startDate"
@@ -198,8 +201,17 @@ import simplebar from 'simplebar-vue';
 
 // Components
 import SmallSpinner from "@/src/components/Preloader/SmallSpinner.vue";
+import LoadingState from "@/src/components/LoadingState.vue";
 
 const props = defineProps({
+    isLoading: {
+        type: Boolean,
+        default: false
+    },
+    tabTitle: {
+        type: String,
+        default: 'Change Shift'
+    },
     appView: {
         type: Object,
         default: () => ({})
@@ -226,13 +238,18 @@ const props = defineProps({
     }
 });
 
-const emit = defineEmits(['application-selected', 'page-changed', 'app-submitted', 'reset-details', 'add-new-request', 'back-to-list', 'cancel-application']);
+const emit = defineEmits([
+    'application-selected', 
+    'page-changed', 
+    'app-submitted', 
+    'reset-details', 
+    'add-new-request', 
+    'back-to-list', 
+    'cancel-application'
+]);
 
 const apiRequest = useApiRequest();
 
-const accountDetails = ref({});
-const isLoading = ref(false);
-const currentPage = ref(1);
 const showGeneratedData = ref(false);
 const isSmallSpinner = ref(false);
 const generated_events = ref([]);

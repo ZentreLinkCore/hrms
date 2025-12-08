@@ -1,8 +1,13 @@
 import { sub } from "date-fns";
+import { prepareRequestData } from '@/src/utils/useFileUpload';
 
 export function useApiRequest() {
 
   return {
+    getShiftSchedule: async () => {
+      const response = await http.get("api/employee/shift_schedule");
+      return response.data;
+    },
     viewApplication: async (params = {}) => {
       const response = await http.post("api/employee/view_application", params);
       return response.data;
@@ -12,7 +17,8 @@ export function useApiRequest() {
       return response.data;
     },
     submitApplication: async (params = {}) => {
-      const response = await http.post("api/employee/submit_application", params);
+      const requestData = prepareRequestData(params);
+      const response = await http.post("api/employee/submit_application", requestData);
       return response.data;
     },
     cancelApplication: async (params = {}) => {

@@ -42,6 +42,10 @@
 <script setup>
 import { watch, ref, nextTick, onMounted, onBeforeUnmount } from 'vue';
 
+defineOptions({
+  inheritAttrs: false
+});
+
 const props = defineProps({
   show: Boolean,
   dialogClass: String,

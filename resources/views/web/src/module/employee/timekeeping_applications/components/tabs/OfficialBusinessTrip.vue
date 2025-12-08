@@ -19,7 +19,8 @@
                 </button>
             </div>
         </div>
-        <div class="app-list" v-if="appView.data && appView.data.length > 0">
+        <LoadingState :is-visible="isLoading" :message="`Loading ${tabTitle} applications...`" />
+        <div class="app-list" v-if="!isLoading && appView.data && appView.data.length > 0">
             <div class="app-list-item border-bottom" v-for="(obt, index) in appView.data" :key="index" @click="showAppDetails(obt)">
                 <div class="app-list-actions">
                     <i :class="`${obt.status == 1 ? 'text-success' : obt.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
@@ -53,7 +54,7 @@
                 </div>
             </div>
         </div>
-        <div v-else class="text-center py-6 border-bottom">
+        <div v-if="!isLoading && (!appView.data || appView.data.length === 0)" class="text-center py-6 border-bottom">
             <i class="mdi mdi-briefcase-outline text-muted" style="font-size: 48px;"></i>
             <p class="mb-0 text-muted">No Official Business Trip applications found.</p>
             <small class="text-muted">Click "Add Request" to create a new application.</small>
@@ -69,8 +70,9 @@
                 <span class="d-none d-sm-inline-block d-xl-none d-xxl-inline-block ms-1">Cancel</span>
             </button>
         </div>
-        <div class="p-3">                                                    
-            <div class="row">
+        <div class="p-3">
+            <LoadingState :is-visible="isLoading" :message="`Loading ${tabTitle} applications...`" />                                               
+            <div v-if="!isLoading" class="row">
                 <div class="col-md-4">
                     <div class="mb-3">
                         <h6 class="false false">Docnumber</h6>
@@ -92,7 +94,7 @@
                 <div class="col-md-4">
                     <div class="mb-3">
                         <h6 class="false false">Hours</h6>
-                        <p class="mb-0 text-700 fs-10">{{ eventDetails.hrs }}h</p>
+                        <p class="mb-0 text-700 fs-10">{{ eventDetails.hrs }}</p>
                     </div>
                 </div>
                 <div class="col-md-4">
@@ -133,7 +135,8 @@
             </button>
         </div>
         <div class="pt-3">
-            <div class="row">
+            <LoadingState :is-visible="isLoading" :message="`Loading ${tabTitle} applications...`" />
+            <div v-if="!isLoading" class="row">
                 <div class="col-6 mb-3">
                     <v-date-picker style="width: 100% !important;"
                         v-model:value="selectedDate.startDate"
@@ -213,16 +216,22 @@
 <script setup>
 import { ref, computed } from 'vue';
 import { format } from 'date-fns';
-import { useTimekeepingApplication } from '../../script/useTimekeepingApplication';
 import simplebar from 'simplebar-vue';
 import { useApiRequest } from '../../script/useApiRequest';
-
-const timekeepingApplicationStore = useTimekeepingApplication();
     
 // Components
 import SmallSpinner from "@/src/components/Preloader/SmallSpinner.vue";
+import LoadingState from "@/src/components/LoadingState.vue";
 
 const props = defineProps({
+    isLoading: {
+        type: Boolean,
+        default: false
+    },
+    tabTitle: {
+        type: String,
+        default: 'Official Business Trip'
+    },
     appView: {
         type: Object,
         default: () => ({})
@@ -245,11 +254,18 @@ const props = defineProps({
     }
 });
 
-const emit = defineEmits(['application-selected', 'page-changed', 'app-submitted', 'reset-details', 'add-new-request', 'back-to-list', 'cancel-application']);
+const emit = defineEmits([
+    'application-selected', 
+    'page-changed', 
+    'app-submitted', 
+    'reset-details', 
+    'add-new-request', 
+    'back-to-list', 
+    'cancel-application'
+]);
 
 const apiRequest = useApiRequest();
 
-const isLoading = ref(false);
 const showGeneratedData = ref(false);
 const isSmallSpinner = ref(false);
 const generated_events = ref([]);

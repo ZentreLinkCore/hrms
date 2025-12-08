@@ -8,6 +8,16 @@ export function useTimekeepingApplication() {
     const apiRequest = useApiRequest();
     const toast = useToast();
     
+    const formatHours = (hours) => {
+        if (!hours || hours === 0) return "0h";
+        
+        const totalHours = parseFloat(hours);
+        const h = Math.floor(totalHours);
+        const m = Math.round((totalHours - h) * 60);
+        
+        return m === 0 ? `${h}h` : `${h}h ${m}m`;
+    };
+    
     const currentTab = ref('cs');
     const showApplicationModal = ref(false);
     const showNewRequestForm = ref(false);
@@ -20,17 +30,19 @@ export function useTimekeepingApplication() {
     const appDetails = ref(false);
     const fileInput = ref(null);
     const selectedFile = ref(null);
-    const appleaves = ref([]);
     const availableLeaves = ref(false);
-    
-    const addNewRequest = (type) => {
-        console.log('Adding new request for type:', type);
-    };
+    const appleaves = ref({
+        from: 0,
+        to: 0,
+        total: 0,
+        data: []
+    });
     
     const viewApplication = async (info, tab, page = 1, cutoff, event) => {    
         showApplicationModal.value = true;
         showNewRequestForm.value = false;
         appDetails.value = false;
+        isLoading.value = true;
 
         const params = {
             'cutoff' : cutoff,
@@ -88,20 +100,20 @@ export function useTimekeepingApplication() {
             if(info.extendedProps.type === 'aa'){     
                 eventDetails.value['timein'] = app_details.stime ? format(parse(app_details.stime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
                 eventDetails.value['timeout'] = app_details.etime ? format(parse(app_details.etime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
-                eventDetails.value['hrs'] = app_details.hrs;
+                eventDetails.value['hrs'] = formatHours(app_details.hrs);
                 currentText.value = 'Missed Logs';
             }   
 
             if(info.extendedProps.type === 'ot'){    
                 eventDetails.value['stime'] = app_details.stime ? format(parse(app_details.stime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
                 eventDetails.value['etime'] = app_details.etime ? format(parse(app_details.etime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
-                eventDetails.value['planhrs'] = app_details.planhrs;
+                eventDetails.value['planhrs'] = formatHours(app_details.planhrs);
                 currentText.value = 'Overtime';
             }
 
             if(info.extendedProps.type === 'obt'){    
                 eventDetails.value['obt_type'] = app_details.obt_type;
-                eventDetails.value['hrs'] = app_details.hrs;
+                eventDetails.value['hrs'] = formatHours(app_details.hrs);
                 currentText.value = 'Official Business Trip';
             }
 
@@ -109,7 +121,7 @@ export function useTimekeepingApplication() {
                 eventDetails.value['shift'] = app_details.shift_str;
                 eventDetails.value['stime'] = app_details.stime ? format(parse(app_details.stime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
                 eventDetails.value['etime'] = app_details.etime ? format(parse(app_details.etime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
-                eventDetails.value['hrs'] = app_details.hrs;
+                eventDetails.value['hrs'] = formatHours(app_details.hrs);
                 eventDetails.value['type'] = app_details.type;
                 currentText.value = 'Leave Application';
             }
@@ -174,7 +186,8 @@ export function useTimekeepingApplication() {
         return totalHours > 0 ? totalHours.toFixed(2) : "0.00";
     }
     
-    const checkExistingApplication = async (type) => {        
+    const checkExistingApplication = async (type) => {
+        isLoading.value = true;
         if(type === 'leave'){
             availableLeaves.value = true;
             showNewRequestForm.value = true;
@@ -225,8 +238,52 @@ export function useTimekeepingApplication() {
         return format(parseISO(dateStr), 'MMM d, yyyy');
     }
     
+    const setAppSelected = (app, tab) => {
+        appDetails.value = true;
+        showNewRequestForm.value = true;
+        isLoading.value = true;
+
+        eventDetails.value = {
+            'id': app.id,
+            'docnumber': app.docnumber,
+            'date': app.date,
+            'remarks': app.remarks,
+            'status': app.status,
+            'approver': app.approver,
+        }
+        
+        if(tab === 'cs'){
+            eventDetails.value['old_shift'] = app.oldshift_str;
+            eventDetails.value['new_shift'] = app.newshift_str;
+        }
+        
+        if(tab === 'aa'){
+            eventDetails.value['timein'] = app.stime ? format(parse(app.stime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
+            eventDetails.value['timeout'] = app.etime ? format(parse(app.etime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
+            eventDetails.value['hrs'] = formatHours(app.hrs);
+        }
+
+        if(tab === 'ot'){
+            eventDetails.value['stime'] = app.stime ? format(parse(app.stime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
+            eventDetails.value['etime'] = app.etime ? format(parse(app.etime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
+            eventDetails.value['planhrs'] = formatHours(app.planhrs);
+        }
+
+        if(tab === 'obt'){    
+            eventDetails.value['obt_type'] = app.obt_type;
+            eventDetails.value['hrs'] = formatHours(app.hrs);
+        }
+
+        if(tab === 'leave'){    
+            eventDetails.value['shift'] = app.shift_str;
+            eventDetails.value['stime'] = app.stime ? format(parse(app.stime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
+            eventDetails.value['etime'] = app.etime ? format(parse(app.etime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
+            eventDetails.value['hrs'] = formatHours(app.hrs);
+            eventDetails.value['type'] = app.type;
+        }
+    }
+    
     return {
-        addNewRequest,
         currentTab,
         viewApplication,
         cancelApplication,
@@ -244,5 +301,6 @@ export function useTimekeepingApplication() {
         setFormattedDate,
         appleaves,
         availableLeaves,
+        setAppSelected,
     };
 }
