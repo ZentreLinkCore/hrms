@@ -55,7 +55,7 @@
             </div>
         </div>
         <div v-if="!isLoading && (!appView.data || appView.data.length === 0)" class="text-center py-6 border-bottom">
-            <i class="mdi mdi-clock-alert-outline text-muted" style="font-size: 48px;"></i>
+            <i class="fas fa-clock text-muted" style="font-size: 48px;"></i>
             <p class="mb-0 text-muted">No Missed Logs applications found.</p>
             <small class="text-muted">Click "Add Request" to create a new application.</small>
         </div>

@@ -26,7 +26,7 @@
                         <div class="hover-actions-trigger chat-contact nav-item" :class="{ 'active': tab === 'cs' }" @click="changeTab('cs', 'Change Shift')">
                             <div class="d-flex ms-2">
                                 <a class="nav-link nav-link-tk d-flex align-items-center text-1000 py-2x2" type="button">
-                                    <i class="fas fa-sync-alt me-2"></i>
+                                    <i class="fas fa-exchange-alt me-2"></i>
                                     <span class="d-md-none d-lg-block">Change Shift</span>
                                 </a>
                             </div>
@@ -34,7 +34,7 @@
                         <div class="hover-actions-trigger chat-contact nav-item" :class="{ 'active': tab === 'aa' }" @click="changeTab('aa', 'Missed Logs')">
                             <div class="d-flex ms-2">
                                 <a class="nav-link nav-link-tk d-flex align-items-center text-1000 py-2x2" type="button">
-                                    <i class="fas fa-user-check me-2"></i>
+                                    <i class="fas fa-clock me-2"></i>
                                     <span class="d-md-none d-lg-block">Missed Logs</span>
                                 </a>
                             </div>
@@ -50,7 +50,7 @@
                         <div class="hover-actions-trigger chat-contact nav-item" :class="{ 'active': tab === 'obt' }" @click="changeTab('obt', 'Official Business Trip')">
                             <div class="d-flex ms-2">
                                 <a class="nav-link nav-link-tk d-flex align-items-center text-1000 py-2x2" type="button">
-                                    <i class="fas fa-business-time me-2"></i>
+                                    <i class="fas fa-briefcase me-2"></i>
                                     <span class="d-md-none d-lg-block">OBT</span>
                                 </a>
                             </div>
@@ -58,7 +58,7 @@
                         <div class="hover-actions-trigger chat-contact nav-item" :class="{ 'active': tab === 'leave' }" @click="changeTab('leave', 'Leaves Application')">
                             <div class="d-flex ms-2">
                                 <a class="nav-link nav-link-tk d-flex align-items-center text-1000 py-2x2" type="button">
-                                    <i class="fas fa-house-user me-2"></i>
+                                    <i class="fas fa-calendar-minus me-2"></i>
                                     <span class="d-md-none d-lg-block">Leave</span>
                                 </a>
                             </div>
