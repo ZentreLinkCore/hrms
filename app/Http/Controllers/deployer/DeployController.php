@@ -67,9 +67,11 @@ class DeployController extends Controller
             curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
             curl_setopt($ch, CURLOPT_POST, 1);
             curl_setopt($ch, CURLOPT_HTTPHEADER, [
-                "Authorization: token $token",
+                "Authorization: Bearer $token",
                 "User-Agent: Laravel",
                 "Content-Type: application/json",
+                "Accept: application/vnd.github+json",
+                "X-GitHub-Api-Version: 2022-11-28",
             ]);
             curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode([
                 "ref" => $branch,
@@ -80,12 +82,14 @@ class DeployController extends Controller
 
             $response = curl_exec($ch);
             $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $curlError = curl_error($ch);
             curl_close($ch);
 
             if ($httpCode == 204) {
                 $githubLogs = "✅ GitHub Action triggered successfully on branch: $branch";
             } else {
-                $githubLogs = "❌ Failed to trigger GitHub Action. Response: $response";
+                $errorMsg = $response ?: $curlError;
+                $githubLogs = "❌ Failed to trigger GitHub Action (HTTP $httpCode). Branch: $branch, Error: $errorMsg";
             }
         }
 
