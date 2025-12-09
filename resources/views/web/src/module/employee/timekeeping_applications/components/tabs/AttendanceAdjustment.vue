@@ -15,7 +15,8 @@
             </div>
             <div class="d-flex align-items-center">
                 <button class="btn btn-falcon-primary btn-sm" type="button" @click.prevent="addNewRequest">
-                    <span class="fas fa-plus me-1" data-fa-transform="shrink-3"></span>Add Request
+                    <span class="fas fa-plus me-1" data-fa-transform="shrink-3"></span>
+                    <span class="d-none d-xl-inline-block ms-1">Add Request</span>
                 </button>
             </div>
         </div>

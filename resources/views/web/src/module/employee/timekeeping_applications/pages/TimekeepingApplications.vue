@@ -157,8 +157,41 @@
                 </div>
             </div>
         </div>
+        <!-- Desktop: Regular Modal -->
         <ApplicationModal 
+            v-if="!isMobile()"
             v-model:show="timekeepingApplicationStore.showApplicationModal.value" 
+            :is-loading="timekeepingApplicationStore.isLoading.value"
+            :app-view="timekeepingApplicationStore.appview.value" 
+            :period="period" 
+            :cutoff-period="cutoff_period"
+            :selected-date="timekeepingApplicationStore.selectedDate.value"
+            :selected-file="selectedFile"
+            :option="option"
+            :new-request-form="timekeepingApplicationStore.showNewRequestForm.value"
+            :app-details="timekeepingApplicationStore.appDetails.value"
+            :event-details="timekeepingApplicationStore.eventDetails.value"
+            :tab="currentTab"
+            :current-text="timekeepingApplicationStore.currentText.value"
+            :available-leaves="timekeepingApplicationStore.availableLeaves.value"
+            :leaves-credit="timekeepingApplicationStore.appleaves.value"
+            :leave-info="leaveinfo"
+            :disable-date="handleDisableDate"
+            @refresh-schedule="getShiftSchedule"
+            @add-new-request="handleAddNewRequest"
+            @back-to-list="handleBackToList"
+            @application-selected="handleAppSelected"
+            @cancel-application="handleCancelApplication"
+            @change-tab="handleChangeTab"
+            @page-changed="handlePageChanged"
+            @leave-selected="handleLeaveSelected"
+            @file-upload="handleFileUpload"
+        />
+        
+        <!-- Mobile: Sheet Modal (Drawer) -->
+        <ApplicationMobileDrawer 
+            v-if="isMobile()"
+            v-model:show="timekeepingApplicationStore.showApplicationModal.value"
             :is-loading="timekeepingApplicationStore.isLoading.value"
             :app-view="timekeepingApplicationStore.appview.value" 
             :period="period" 
@@ -191,6 +224,7 @@
 <script setup>
 import { ref, inject, onMounted, computed } from "vue";
 import { useCalendar } from "@/src/composables/useCalendar.js";
+import { useResponsive } from "@/src/composables/useResponsive.js";
 import { useToast } from "vue-toastification";
 import { useTimekeepingApplication } from "../script/useTimekeepingApplication";
 import { useApiRequest } from '../script/useApiRequest';
@@ -199,11 +233,13 @@ import simplebar from 'simplebar-vue';
 // components
 import CalendarComponent from "@/src/components/calendar/CalendarComponent.vue";
 import ApplicationModal from '../components/modals/ApplicationModal.vue';
+import ApplicationMobileDrawer from '../components/mobile/ApplicationMobileDrawer.vue';
 
 const toast = useToast();
 
 const timekeepingApplicationStore = useTimekeepingApplication();
 const apiRequest = useApiRequest();
+const { isMobile } = useResponsive();
         
 // Initialize calendar composable
 const { 
