@@ -293,7 +293,7 @@ const handleDateSelect = async (info) => {
     await timekeepingApplicationStore.viewApplication(info, currentTab.value, 1, cutoff_period.value, 'selectDate').then(() => {
         setTimeout(() => {
            timekeepingApplicationStore.isLoading.value = false;
-        }, 300);
+        }, 200);
         eventsInfo.value = info;
     });
 };
@@ -304,7 +304,7 @@ const handleEventClick = async ({ event }) => {
         await timekeepingApplicationStore.viewApplication(event, currentTab.value, 1, cutoff_period.value, 'eventClick').then(() => {
             setTimeout(() => {
                 timekeepingApplicationStore.isLoading.value = false;
-            }, 300);
+            }, 200);
             eventsInfo.value = event;
         });
     }
@@ -318,7 +318,7 @@ const handleAddNewRequest = (type) => {
     timekeepingApplicationStore.checkExistingApplication(type).then(() => {
         setTimeout(() => {
             timekeepingApplicationStore.isLoading.value = false;
-        }, 300);
+        }, 200);
     });
 };
 
@@ -328,14 +328,14 @@ const handleBackToList = (type) => {
     timekeepingApplicationStore.isLoading.value = true;
     setTimeout(() => {
         timekeepingApplicationStore.isLoading.value = false;
-    }, 300);
+    }, 200);
 };
 
 const handleAppSelected = (app) => {
     timekeepingApplicationStore.setAppSelected(app, currentTab.value);
     setTimeout(() => {
         timekeepingApplicationStore.isLoading.value = false;
-    }, 300);
+    }, 200);
 };
 
 const handleCancelApplication = (type) => {
@@ -358,7 +358,7 @@ const handleChangeTab = async (tab, title) => {
     await timekeepingApplicationStore.viewApplication(eventsInfo.value, currentTab.value, 1, cutoff_period.value).then(() => {
         setTimeout(() => {
            timekeepingApplicationStore.isLoading.value = false;
-        }, 300);
+        }, 200);
     });
 };
 
@@ -367,7 +367,7 @@ const handlePageChanged = async (page) => {
         await timekeepingApplicationStore.viewApplication(eventsInfo.value, currentTab.value, page, cutoff_period.value).then(() => {
             setTimeout(() => {
                 timekeepingApplicationStore.isLoading.value = false;
-            }, 300);
+            }, 200);
         });
     }
 }
@@ -378,7 +378,7 @@ const handleLeaveSelected = async (leave) => {
         toast.warning('You have no available leave credit for this leave type.', { timeout: 3000 });
         setTimeout(() => {
             timekeepingApplicationStore.isLoading.value = false;
-        }, 300);
+        }, 200);
         return;
     }
     
@@ -391,7 +391,7 @@ const handleLeaveSelected = async (leave) => {
     timekeepingApplicationStore.availableLeaves.value = false;
     setTimeout(() => {
         timekeepingApplicationStore.isLoading.value = false;
-    }, 300);
+    }, 200);
 };
 
 const handleDisableDate = (date) => {
