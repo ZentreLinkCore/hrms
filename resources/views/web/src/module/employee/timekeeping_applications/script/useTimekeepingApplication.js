@@ -197,14 +197,9 @@ export function useTimekeepingApplication() {
             return;
         }
         
-        if(type === 'cs' || type === 'obt'){
+        if(type === 'cs' || type === 'obt' || type === 'aa'){
             showNewRequestForm.value = true;
             return;
-        }
-        
-        if(type === 'aa'){ 
-            if (fileInput.value) fileInput.value.value = '';
-            selectedFile.value = null;
         }
         
         if(type === 'ot'){
