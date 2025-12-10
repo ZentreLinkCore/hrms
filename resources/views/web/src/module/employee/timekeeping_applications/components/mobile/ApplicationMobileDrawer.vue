@@ -14,86 +14,28 @@
     >
         <div class="application-modal-content">
             <div class="mobile-drawer-wrapper">
+                <!-- Show menu list only when no tab is selected -->
                 <application-list 
+                    v-if="!currentTab"
                     v-model="currentTab"
                     @tab-changed="handleTabChange" />
-                                <!-- <div class="fs-9 tab-content app-tab-content p-3 pt-0">
-                                    <change-shift v-if="tab === 'cs'" 
-                                        :is-loading="isLoading"
-                                        :app-view="appView" 
-                                        :selected-date="selectedDate" 
-                                        :option="option" 
-                                        :new-request-form="newRequestForm" 
-                                        :app-details="appDetails" 
-                                        :event-details="eventDetails"
-                                        :tab-title="tabTitle"
-                                        @app-submitted="appSubmitted" 
-                                        @cancel-application="$emit('cancel-application', $event)" 
-                                        @back-to-list="$emit('back-to-list', $event)" 
-                                        @add-new-request="$emit('add-new-request', $event)"
-                                        @application-selected="$emit('application-selected', $event)"
-                                        @page-changed="$emit('page-changed', $event)" />
-                                    <attendance-adjustment v-if="tab === 'aa'" 
-                                        :is-loading="isLoading"
-                                        :app-view="appView" 
-                                        :selected-date="selectedDate" 
-                                        :new-request-form="newRequestForm" 
-                                        :app-details="appDetails" 
-                                        :event-details="eventDetails" 
-                                        :tab-title="tabTitle"
-                                        @app-submitted="appSubmitted" 
-                                        @cancel-application="$emit('cancel-application', $event)" 
-                                        @back-to-list="$emit('back-to-list', $event)" 
-                                        @add-new-request="$emit('add-new-request', $event)"
-                                        @application-selected="$emit('application-selected', $event)" />
-                                    <overtime v-if="tab === 'ot'" 
-                                        :is-loading="isLoading"
-                                        :app-view="appView" 
-                                        :selected-date="selectedDate" 
-                                        :new-request-form="newRequestForm" 
-                                        :app-details="appDetails" 
-                                        :event-details="eventDetails" 
-                                        :tab-title="tabTitle"
-                                        @app-submitted="appSubmitted" 
-                                        @cancel-application="$emit('cancel-application', $event)" 
-                                        @back-to-list="$emit('back-to-list', $event)" 
-                                        @add-new-request="$emit('add-new-request', $event)"
-                                        @application-selected="$emit('application-selected', $event)" />
-                                    <official-business-trip v-if="tab === 'obt'" 
-                                        :is-loading="isLoading"
-                                        :app-view="appView" 
-                                        :selected-date="selectedDate" 
-                                        :new-request-form="newRequestForm" 
-                                        :app-details="appDetails" 
-                                        :event-details="eventDetails" 
-                                        :tab-title="tabTitle"
-                                        @app-submitted="appSubmitted" 
-                                        @cancel-application="$emit('cancel-application', $event)" 
-                                        @back-to-list="$emit('back-to-list', $event)" 
-                                        @add-new-request="$emit('add-new-request', $event)"
-                                        @application-selected="$emit('application-selected', $event)" />
-                                    <leaves v-if="tab === 'leave'" 
-                                        :is-loading="isLoading"
-                                        :cutoff-period="cutoffPeriod"
-                                        :app-view="appView" 
-                                        :selected-date="selectedDate"
-                                        :selected-file="selectedFile"
-                                        :new-request-form="newRequestForm" 
-                                        :app-details="appDetails" 
-                                        :event-details="eventDetails"
-                                        :tab-title="tabTitle"
-                                        :available-leaves="availableLeaves"
-                                        :leaves-credit="leavesCredit"
-                                        :leave-info="leaveInfo"
-                                        :disable-date="disableDate"
-                                        @app-submitted="appSubmitted" 
-                                        @cancel-application="$emit('cancel-application', $event)" 
-                                        @back-to-list="$emit('back-to-list', $event)" 
-                                        @add-new-request="$emit('add-new-request', $event)"
-                                        @application-selected="$emit('application-selected', $event)"
-                                        @leave-selected="$emit('leave-selected', $event)"
-                        @file-upload="$emit('file-upload', $event)" />
-                </div> -->
+                    
+                <!-- Show Change Shift content when cs tab is active -->
+                <change-shift-mobile v-if="currentTab === 'cs'" 
+                    :is-loading="isLoading"
+                    :app-view="appView" 
+                    :selected-date="selectedDate" 
+                    :option="option" 
+                    :new-request-form="newRequestForm" 
+                    :app-details="appDetails" 
+                    :event-details="eventDetails"
+                    :tab-title="tabTitle"
+                    @app-submitted="appSubmitted" 
+                    @cancel-application="$emit('cancel-application', $event)" 
+                    @back-to-list="handleBackToList" 
+                    @add-new-request="$emit('add-new-request', $event)"
+                    @application-selected="$emit('application-selected', $event)"
+                    @page-changed="$emit('page-changed', $event)" />
             </div>
         </div>
     </SheetModal>
@@ -107,11 +49,7 @@ import { useTimekeepingApplication } from '../../script/useTimekeepingApplicatio
 
 // components
 import SheetModal from '@/src/components/SheetModal.vue';
-import ChangeShift from '../tabs/ChangeShift.vue';
-import AttendanceAdjustment from '../tabs/AttendanceAdjustment.vue';
-import Overtime from '../tabs/Overtime.vue';
-import OfficialBusinessTrip from '../tabs/OfficialBusinessTrip.vue';
-import Leaves from '../tabs/Leaves.vue';
+import ChangeShiftMobile from './ChangeShiftMobile.vue';
 import ApplicationList from './ApplicationList.vue';
 
 const apiRequest = useApiRequest();
@@ -201,21 +139,32 @@ const emit = defineEmits([
 
 const user = inject('user');
 
-const currentTab = ref(props.tab);
+const currentTab = ref(null); // Start with null to show menu
 const tabTitle = ref('Change Shift');
 
 const handleUpdateShow = (val) => {
   emit('update:show', val);
+  // Reset to menu when closing
+  if (!val) {
+    currentTab.value = null;
+  }
 };
 
 const handleClose = () => {
   emit('update:show', false);
+  currentTab.value = null;
 };
 
 const handleTabChange = (tab, title) => {
   currentTab.value = tab;
   tabTitle.value = title;
   emit('change-tab', tab, title);
+};
+
+const handleBackToList = (tab) => {
+  // Go back to menu instead of just the list
+  currentTab.value = null;
+  emit('back-to-list', tab);
 };
 
 const appSubmitted = (data) => {

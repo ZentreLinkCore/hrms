@@ -73,18 +73,20 @@ const calculateContentHeight = () => {
     if (!props.autoHeight || !isMobile.value) return;
     
     nextTick(() => {
-        if (contentRef.value) {
-            const contentHeight = contentRef.value.scrollHeight;
-            const headerHeight = props.hideHeader ? 0 : 57; // Approximate header height
-            const dragHandleHeight = props.draggable ? 32 : 0;
-            const totalHeight = contentHeight + headerHeight + dragHandleHeight;
-            
-            const minHeight = window.innerHeight * 0.2;
-            const maxHeight = window.innerHeight * 0.95;
-            const calculatedHeight = Math.max(minHeight, Math.min(totalHeight, maxHeight));
-            
-            sheetHeight.value = calculatedHeight;
-        }
+        setTimeout(() => {
+            if (contentRef.value) {
+                const contentHeight = contentRef.value.scrollHeight;
+                const headerHeight = props.hideHeader ? 0 : 57;
+                const dragHandleHeight = props.draggable ? 32 : 0;
+                const totalHeight = contentHeight + headerHeight + dragHandleHeight;
+                
+                const minHeight = window.innerHeight * 0.2;
+                const maxHeight = window.innerHeight * 0.95;
+                const calculatedHeight = Math.max(minHeight, Math.min(totalHeight, maxHeight));
+                
+                sheetHeight.value = calculatedHeight;
+            }
+        }, 50);
     });
 };
 
@@ -244,6 +246,10 @@ watch(
                     // Calculate content height after content is rendered
                     nextTick(() => {
                         calculateContentHeight();
+                        // Recalculate after a delay for dynamic content
+                        setTimeout(() => {
+                            calculateContentHeight();
+                        }, 200);
                     });
                 } else {
                     sheetHeight.value = window.innerHeight * props.defaultHeight;
