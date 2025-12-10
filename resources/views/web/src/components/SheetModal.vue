@@ -23,7 +23,7 @@
                 </div>
 
             <!-- Content -->
-            <div class="sheet-modal-content">
+            <div class="sheet-modal-content" ref="contentRef">
                 <slot></slot>
             </div>
         </div>
@@ -38,7 +38,8 @@ const props = defineProps({
     draggable: { type: Boolean, default: true },
     hideHeader: { type: Boolean, default: false },
     mobileBreakpoint: { type: Number, default: 768 },
-    defaultHeight: { type: Number, default: 0.7 }
+    defaultHeight: { type: Number, default: 0.7 },
+    autoHeight: { type: Boolean, default: true } // New prop for auto height
 });
 
 const emit = defineEmits(["update:show"]);
@@ -55,6 +56,8 @@ const lastTime = ref(0);
 const velocity = ref(0);
 const animationFrameId = ref(null);
 const justOpened = ref(false);
+const contentRef = ref(null);
+const sheetRef = ref(null);
 
 const isMobile = computed(() => windowWidth.value < props.mobileBreakpoint);
 
@@ -65,9 +68,32 @@ const computedStyle = computed(() => {
     return {};
 });
 
+// Calculate content height
+const calculateContentHeight = () => {
+    if (!props.autoHeight || !isMobile.value) return;
+    
+    nextTick(() => {
+        if (contentRef.value) {
+            const contentHeight = contentRef.value.scrollHeight;
+            const headerHeight = props.hideHeader ? 0 : 57; // Approximate header height
+            const dragHandleHeight = props.draggable ? 32 : 0;
+            const totalHeight = contentHeight + headerHeight + dragHandleHeight;
+            
+            const minHeight = window.innerHeight * 0.2;
+            const maxHeight = window.innerHeight * 0.95;
+            const calculatedHeight = Math.max(minHeight, Math.min(totalHeight, maxHeight));
+            
+            sheetHeight.value = calculatedHeight;
+        }
+    });
+};
+
 // Resize handler
 const handleResize = () => {
     windowWidth.value = window.innerWidth;
+    if (props.autoHeight) {
+        calculateContentHeight();
+    }
 };
 
 // Drag start
@@ -214,7 +240,14 @@ watch(
             justOpened.value = true;
             
             if (isMobile.value) {
-                sheetHeight.value = window.innerHeight * props.defaultHeight;
+                if (props.autoHeight) {
+                    // Calculate content height after content is rendered
+                    nextTick(() => {
+                        calculateContentHeight();
+                    });
+                } else {
+                    sheetHeight.value = window.innerHeight * props.defaultHeight;
+                }
             }
 
             // Double RAF for reliable transition with teleport
@@ -347,7 +380,7 @@ onUnmounted(() => {
 /* Content */
 .sheet-modal-content {
     flex: 1;
-    overflow: hidden;
+    overflow-y: auto;
     display: flex;
     flex-direction: column;
 }

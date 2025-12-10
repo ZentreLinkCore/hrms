@@ -10,14 +10,13 @@
         @update:show="handleUpdateShow"
         :draggable="true"
         :hide-header="true"
+        :auto-height="true"
     >
         <div class="application-modal-content">
-            <div class="card card-chat overflow-hidden h-100 border-top rounded-0">
-                <div class="card-body d-flex p-0 h-100">
-                    <div class="tab-content card-app-content">
-                        <div class="tab-pane card-app-pane active" id="chat-0" role="tabpanel" aria-labelledby="chat-link-0" style="height: 100%;">
-                            <div class="app-content-body">
-                                <application-list />
+            <div class="mobile-drawer-wrapper">
+                <application-list 
+                    v-model="currentTab"
+                    @tab-changed="handleTabChange" />
                                 <!-- <div class="fs-9 tab-content app-tab-content p-3 pt-0">
                                     <change-shift v-if="tab === 'cs'" 
                                         :is-loading="isLoading"
@@ -93,13 +92,8 @@
                                         @add-new-request="$emit('add-new-request', $event)"
                                         @application-selected="$emit('application-selected', $event)"
                                         @leave-selected="$emit('leave-selected', $event)"
-                                        @file-upload="$emit('file-upload', $event)" />
-                                </div> -->
-                            </div>
-                        </div>
-                    </div>
-                    <slot></slot>
-                </div>
+                        @file-upload="$emit('file-upload', $event)" />
+                </div> -->
             </div>
         </div>
     </SheetModal>
@@ -207,8 +201,7 @@ const emit = defineEmits([
 
 const user = inject('user');
 
-const tabCollapse = ref('hide');
-const tabCollapseRef = ref(null);
+const currentTab = ref(props.tab);
 const tabTitle = ref('Change Shift');
 
 const handleUpdateShow = (val) => {
@@ -219,24 +212,10 @@ const handleClose = () => {
   emit('update:show', false);
 };
 
-const changeTab = (tab, title) => {
+const handleTabChange = (tab, title) => {
+  currentTab.value = tab;
   tabTitle.value = title;
   emit('change-tab', tab, title);
-};
-
-const openTabCollapse = () => {
-  tabCollapse.value = 'show';
-  setTimeout(() => {
-    document.addEventListener('click', handleClickOutside);
-  }, 0);
-};
-
-const handleClickOutside = (event) => {
-  const nav = tabCollapseRef.value;
-  if (nav && !nav.contains(event.target)) {
-    tabCollapse.value = 'hide';
-    document.removeEventListener('click', handleClickOutside);
-  }
 };
 
 const appSubmitted = (data) => {
@@ -251,21 +230,14 @@ const appSubmitted = (data) => {
 </script>
 
 <style scoped>
-.button-close-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
+.application-modal-content {
+  width: 100%;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  position: absolute;
-  top: -15px;
-  right: -15px;
-  z-index: 1000;
+  flex-direction: column;
 }
 
-.application-modal-content {
-  position: relative;
-  height: 100%;
+.mobile-drawer-wrapper {
+  width: 100%;
+  background: white;
 }
 </style>
