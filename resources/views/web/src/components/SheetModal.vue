@@ -110,7 +110,7 @@ const calculateContentHeight = (animate = false) => {
         }
         
         const headerHeight = props.hideHeader ? 0 : 57;
-        const dragHandleHeight = props.draggable ? 40 : 0;
+        const dragHandleHeight = props.draggable ? 32 : 0;
         const totalHeight = contentHeight + headerHeight + dragHandleHeight;
         
         const minHeight = window.innerHeight * 0.2;
@@ -372,7 +372,7 @@ const handleDragEnd = () => {
              contentHeight = contentRef.value.scrollHeight;
          }
 
-         const contentH = contentHeight + (props.hideHeader ? 0 : 57) + (props.draggable ? 40 : 0);
+         const contentH = contentHeight + (props.hideHeader ? 0 : 57) + (props.draggable ? 32 : 0);
          
          // Always allow snapping to top if resizable
          snapPoints = [contentH, vh * 0.9];
@@ -574,15 +574,14 @@ onUnmounted(() => {
 
 /* Drag handle */
 .sheet-drag-handle {
-    height: 40px;
+    height: 32px;
     display: flex;
     justify-content: center;
     align-items: center;
     cursor: grab;
     user-select: none;
     -webkit-user-select: none;
-    -webkit-touch-callout: none;
-    touch-action: pan-x;
+    touch-action: none;
 }
 
 .sheet-drag-handle:active {
@@ -595,7 +594,6 @@ onUnmounted(() => {
     background: #ccc;
     border-radius: 10px;
     transition: background 0.2s ease;
-    pointer-events: none;
 }
 
 .sheet-drag-handle:hover .sheet-drag-indicator {
@@ -614,7 +612,6 @@ onUnmounted(() => {
 .sheet-modal-header {
     padding: 16px;
     border-bottom: 1px solid #eee;
-    touch-action: pan-x;
 }
 
 /* Content */
@@ -622,10 +619,8 @@ onUnmounted(() => {
     flex: 1;
     display: flex;
     flex-direction: column;
-    overflow-y: auto;
-    overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
-    touch-action: pan-y;
+    touch-action: pan-y pinch-zoom;
     overscroll-behavior: contain;
     min-height: 0;
 }
