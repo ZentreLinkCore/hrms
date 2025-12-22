@@ -12,14 +12,14 @@
         }" :style="computedStyle">
                 <!-- Drag handle -->
                 <div v-if="isMobile && draggable" class="sheet-drag-handle" 
-                    @touchstart="handleDragHandleStart"
+                    ref="dragHandleRef"
                     @mousedown="handleDragHandleStart">
                     <div class="sheet-drag-indicator"></div>
                 </div>
 
                 <!-- Header -->
                 <div class="sheet-modal-header" v-if="!hideHeader" 
-                    @touchstart="handleSheetDragStart" 
+                    ref="headerRef"
                     @mousedown="handleSheetDragStart">
                     <slot name="header">
                     </slot>
@@ -30,9 +30,6 @@
                 class="sheet-modal-content bg-body" 
                 ref="contentRef" 
                 @scroll="handleContentScroll"
-                @touchstart.stop="handleContentTouchStart"
-                @touchmove.stop="handleContentTouchMove"
-                @touchend="handleContentTouchEnd"
             >
                 <slot></slot>
             </div>
@@ -81,6 +78,8 @@ const animationFrameId = ref(null);
 const justOpened = ref(false);
 const contentRef = ref(null);
 const sheetRef = ref(null);
+const dragHandleRef = ref(null);
+const headerRef = ref(null);
 const observer = ref(null);
 const userHasResized = ref(false);
 const isAtScrollTop = ref(true);
@@ -478,6 +477,9 @@ watch(
 
             // Double RAF for reliable transition with teleport
             nextTick(() => {
+                // Re-attach touch listeners after elements are rendered
+                attachTouchListeners();
+                
                 requestAnimationFrame(() => {
                     requestAnimationFrame(() => {
                         isActive.value = true;
@@ -507,13 +509,46 @@ watch(
     }
 );
 
+// Attach touch event listeners with passive: false for Chrome
+const attachTouchListeners = () => {
+    if (dragHandleRef.value) {
+        dragHandleRef.value.addEventListener('touchstart', handleDragHandleStart, { passive: false });
+    }
+    if (headerRef.value) {
+        headerRef.value.addEventListener('touchstart', handleSheetDragStart, { passive: false });
+    }
+    if (contentRef.value) {
+        contentRef.value.addEventListener('touchstart', handleContentTouchStart, { passive: false });
+        contentRef.value.addEventListener('touchmove', handleContentTouchMove, { passive: false });
+        contentRef.value.addEventListener('touchend', handleContentTouchEnd, { passive: true });
+    }
+};
+
+const detachTouchListeners = () => {
+    if (dragHandleRef.value) {
+        dragHandleRef.value.removeEventListener('touchstart', handleDragHandleStart);
+    }
+    if (headerRef.value) {
+        headerRef.value.removeEventListener('touchstart', handleSheetDragStart);
+    }
+    if (contentRef.value) {
+        contentRef.value.removeEventListener('touchstart', handleContentTouchStart);
+        contentRef.value.removeEventListener('touchmove', handleContentTouchMove);
+        contentRef.value.removeEventListener('touchend', handleContentTouchEnd);
+    }
+};
+
 // Lifecycle
 onMounted(() => {
     window.addEventListener("resize", handleResize);
+    nextTick(() => {
+        attachTouchListeners();
+    });
 });
 
 onUnmounted(() => {
     window.removeEventListener("resize", handleResize);
+    detachTouchListeners();
 });
 </script>
 
