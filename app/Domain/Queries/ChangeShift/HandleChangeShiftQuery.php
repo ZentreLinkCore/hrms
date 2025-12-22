@@ -44,7 +44,7 @@ class HandleChangeShiftQuery extends Query
         ->leftJoin('shift as new_shift', 'app_shift.newshiftid', '=', 'new_shift.id')
         ->leftJoin('shift as old_shift', 'app_shift.oldshiftid', '=', 'old_shift.id');
 
-    $shift = $paginate ? $query->paginate(3) : $query->get();
+    $shift = $paginate ? $query->paginate(5) : $query->get();
 
     foreach ($shift as $item) {
         $item->approver = HandleGlobal::getApproverName($item->approvers);
