@@ -210,6 +210,8 @@ const computedCalendarOptions = computed(() => {
     plugins: [dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin],
     initialView: props.initialView,
     editable: props.editable,
+    eventStartEditable: false, // Prevent dragging events
+    eventDurationEditable: false, // Prevent resizing/stretching events
     droppable: props.droppable,
     selectable: props.selectable,
     selectMirror: true,
@@ -498,4 +500,10 @@ defineExpose({
     color: #495057;
   }
 }
+
+// Pointer cursor for calendar events
+:deep(.fc-event) {
+  cursor: pointer;
+}
+
 </style>

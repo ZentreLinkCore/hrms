@@ -6,10 +6,12 @@
 
 <template>
     <SheetModal 
+        ref="sheetModalRef"
         :show="show"
         @update:show="handleUpdateShow"
         :draggable="true"
-        :hide-header="true"
+        :resizable="isResizable"
+        :hide-header="autoHeight"
         :auto-height="true"
     >
         <div class="application-modal-content">
@@ -18,6 +20,7 @@
                 <application-list 
                     v-if="!currentTab"
                     v-model="currentTab"
+                    @resizable="updateResizable"
                     @tab-changed="handleTabChange" />
                     
                 <!-- Show Change Shift content when cs tab is active -->
@@ -30,6 +33,7 @@
                     :app-details="appDetails" 
                     :event-details="eventDetails"
                     :tab-title="tabTitle"
+                    :period="period"
                     @app-submitted="appSubmitted" 
                     @cancel-application="$emit('cancel-application', $event)" 
                     @back-to-list="handleBackToList" 
@@ -42,7 +46,7 @@
 </template>
 
 <script setup>
-import { ref, inject } from 'vue';
+import { ref, inject, computed, watch, nextTick } from 'vue';
 import { useApiRequest } from '../../script/useApiRequest';
 import { useToast } from "vue-toastification";
 import { useTimekeepingApplication } from '../../script/useTimekeepingApplication';
@@ -141,6 +145,24 @@ const user = inject('user');
 
 const currentTab = ref(null); // Start with null to show menu
 const tabTitle = ref('Change Shift');
+const sheetModalRef = ref(null);
+
+// Dynamic resizable state
+const isResizable = ref(false);
+
+const autoHeight = ref(true);
+
+watch(() => props.isLoading, (newVal) => {
+  if (!newVal) {
+    nextTick(() => {
+      sheetModalRef.value?.recalculateHeight();
+    });
+  }
+});
+
+const updateResizable = (value) => {
+  isResizable.value = value;
+};
 
 const handleUpdateShow = (val) => {
   emit('update:show', val);
@@ -156,7 +178,15 @@ const handleClose = () => {
 };
 
 const handleTabChange = (tab, title) => {
-  currentTab.value = tab;
+  autoHeight.value = false;
+  if(props.appView){
+    nextTick(() => {
+      sheetModalRef.value.recalculateHeight();
+      autoHeight.value = true;
+    });
+  }
+
+  console.log('Tab changed to:', props.appView);
   tabTitle.value = title;
   emit('change-tab', tab, title);
 };
@@ -164,7 +194,13 @@ const handleTabChange = (tab, title) => {
 const handleBackToList = (tab) => {
   // Go back to menu instead of just the list
   currentTab.value = null;
-  emit('back-to-list', tab);
+  isResizable.value = true; // Re-enable resizable when going back to menu
+  
+  // Recalculate height for menu
+  nextTick(() => {
+    sheetModalRef.value.recalculateHeight();
+    emit('back-to-list', tab);
+  });
 };
 
 const appSubmitted = (data) => {

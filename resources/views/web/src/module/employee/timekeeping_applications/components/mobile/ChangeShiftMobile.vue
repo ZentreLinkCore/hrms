@@ -1,25 +1,32 @@
+<style lang="scss">
+@use '/resources/views/web/assets/scss/components/mobile/sheet-modal.scss';
+</style>
+
 <template>
     <!-- List View -->
-    <div v-if="!newRequestForm && !appDetails" class="mobile-app-list">
+    <div v-if="!newRequestForm && !appDetails" class="mobile-app-list bg-body">
         <!-- Header with Title -->
-        <div class="offcanvas-header settings-panel-header justify-content-between bg-shape p-3">
-            <!-- <h2 class="page-title"></h2> -->
-            <div class="z-1 py-1">
-                <div class="d-flex justify-content-between align-items-center mb-1">
-                    <h5 class="text-white mb-0 me-2">
+        <div class="offcanvas-header settings-panel-header bg-shape p-3 d-flex align-items-center justify-content-between">
+            <button class="btn btn-link text-white p-0 position-relative z-1" @click="$emit('back-to-list', 'cs')">
+                <i class="fas fa-arrow-left fs-5"></i>
+            </button>
+            <div class="z-1 py-1 flex-grow-1 text-center">
+                <div class="d-flex justify-content-center align-items-center mb-1">
+                    <h5 class="text-white mb-0">
                         {{ tabTitle }}
                     </h5>
                 </div>
-                <p class="mb-0 fs-10 text-white opacity-75">{{ tabTitle }}</p>
+                <p class="mb-0 fs-10 text-white opacity-75">{{ period }}</p>
             </div>
+            <div style="width: 40px;"></div>
         </div>
 
         <!-- Search Header -->
-        <div class="mobile-search-header border-bottom">
+        <div class="mobile-search-header border-bottom bg-body">
             <div class="search-wrapper">
                 <i class="fas fa-search search-icon"></i>
                 <input
-                    class="search-input"
+                    class="search-input bg-body-tertiary border"
                     type="search"
                     placeholder="Search applications..."
                     aria-label="Search"
@@ -33,53 +40,21 @@
         <LoadingState :is-visible="isLoading" :message="`Loading ${tabTitle}...`" />
 
         <!-- Application List -->
-        <div class="mobile-list-content" v-if="!isLoading && appView.data && appView.data.length > 0">
-            <div 
-                class="mobile-app-card" 
-                v-for="(cs, index) in appView.data" 
-                :key="index"
-                @click="$emit('application-selected', cs)"
-            >
-                <div class="card-status-bar" :class="{
-                    'status-approved': cs.status == 1,
-                    'status-disapproved': cs.status == 2,
-                    'status-pending': cs.status == 0
-                }"></div>
-                
-                <div class="card-content">
-                    <div class="card-header-row">
-                        <div class="status-badge" :class="{
-                            'badge-approved': cs.status == 1,
-                            'badge-disapproved': cs.status == 2,
-                            'badge-pending': cs.status == 0
-                        }">
-                            <span>{{ cs.status == 1 ? 'Approved' : cs.status == 2 ? 'Disapproved' : 'Pending' }}</span>
-                        </div>
-                        <span class="card-date">{{ format(cs.date, "MMM d, yyyy") }}</span>
-                    </div>
-                    
-                    <div class="card-info">
-                        <span class="info-label">{{ cs.status == 2 ? 'Disapproved By' : cs.status == 1 ? 'Approved By' : 'Approver' }}</span>
-                        <span class="info-value">{{ cs.approver }}</span>
-                    </div>
-                </div>
-                
-                <i class="fas fa-chevron-right card-arrow"></i>
-            </div>
-
+        <div class="px-3 pb-3 bg-body scrollbar" v-if="!isLoading && appView.data && appView.data.length > 0" style="max-height: 60vh;">
+            
             <!-- Pagination -->
-            <div class="mobile-pagination">
-                <span class="pagination-info">{{ appView.from }}-{{ appView.to }} of {{ appView.total }}</span>
-                <div class="pagination-buttons">
+            <div class="d-flex justify-content-between align-items-center p-3 bg-body position-sticky top-0 z-1">
+                <span class="text-muted small">{{ appView.from }}-{{ appView.to }} of {{ appView.total }}</span>
+                <div class="btn-group" role="group">
                     <button 
-                        class="btn-page" 
+                        class="btn btn-sm btn-outline-secondary" 
                         @click.prevent="changePage(appView.current_page - 1)" 
                         :disabled="appView.current_page === 1 || isLoading"
                     >
                         <i class="fas fa-chevron-left"></i>
                     </button>
                     <button 
-                        class="btn-page" 
+                        class="btn btn-sm btn-outline-secondary" 
                         @click.prevent="changePage(appView.current_page + 1)" 
                         :disabled="appView.last_page === appView.current_page || isLoading"
                     >
@@ -87,16 +62,51 @@
                     </button>
                 </div>
             </div>
+
+            <div class="card border shadow-sm bg-body-tertiary" 
+                :class="{ 'mb-3': index < appView.data.length - 1 }"
+                v-for="(cs, index) in appView.data" 
+                :key="index"
+                @click="$emit('application-selected', cs)"
+                role="button"
+            >
+                <div class="position-absolute top-0 start-0 bottom-0 rounded-start" style="width: 4px;" :class="{
+                    'bg-success': cs.status == 1,
+                    'bg-danger': cs.status == 2,
+                    'bg-warning': cs.status == 0
+                }"></div>
+                
+                <div class="card-body ps-4 text-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge" :class="{
+                            'bg-success-subtle text-success': cs.status == 1,
+                            'bg-danger-subtle text-danger': cs.status == 2,
+                            'bg-warning-subtle text-warning': cs.status == 0
+                        }">
+                            {{ cs.status == 1 ? 'Approved' : cs.status == 2 ? 'Disapproved' : 'Pending' }}
+                        </span>
+                        <span class="text-body-secondary small">{{ format(cs.date, "MMM d, yyyy") }}</span>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="text-body-secondary small">{{ cs.status == 2 ? 'Disapproved By' : cs.status == 1 ? 'Approved By' : 'Approver' }}</div>
+                            <div class="fw-medium text-body">{{ cs.approver }}</div>
+                        </div>
+                        <i class="fas fa-chevron-right text-body-secondary"></i>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- Empty State -->
-        <div v-if="!isLoading && (!appView.data || appView.data.length === 0)" class="mobile-empty-state">
-            <div class="empty-icon">
-                <i class="fas fa-exchange-alt"></i>
+        <div v-if="!isLoading && (!appView.data || appView.data.length === 0)" class="d-flex flex-column align-items-center justify-content-center p-5 text-center bg-body">
+            <div class="rounded-circle bg-primary-subtle d-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                <i class="fas fa-exchange-alt fa-2x text-primary"></i>
             </div>
-            <h3 class="empty-title">No Applications</h3>
-            <p class="empty-text">You don't have any change shift applications yet.</p>
-            <button class="btn-primary-mobile" @click.prevent="addNewRequest">
+            <h3 class="h5 mb-2">No Applications</h3>
+            <p class="text-muted mb-4">You don't have any change shift applications yet.</p>
+            <button class="btn btn-primary" @click.prevent="addNewRequest">
                 <i class="fas fa-plus me-2"></i>
                 Create Request
             </button>
@@ -104,94 +114,106 @@
     </div>
 
     <!-- Details View -->
-    <div v-else-if="appDetails" class="mobile-details-view">
+    <div v-else-if="appDetails" class="bg-body">
         <!-- Header with Title -->
-        <div class="mobile-page-header">
-            <h2 class="page-title">Application Details</h2>
+        <div class="offcanvas-header settings-panel-header bg-shape p-3 d-flex align-items-center justify-content-between">
+            <button class="btn btn-link text-white p-0 position-relative z-1" @click="$emit('back-to-list', 'cs')">
+                <i class="fas fa-arrow-left fs-5"></i>
+            </button>
+            <h5 class="text-white mb-0 position-relative z-1">Application Details</h5>
+            <div style="width: 40px;"></div>
         </div>
 
-        <div class="mobile-action-bar">
-            <button class="btn-action-secondary" @click="$emit('back-to-list', 'cs')">
-                <i class="fas fa-arrow-left"></i>
+        <div class="p-3 d-flex gap-2 border-bottom bg-body">
+            <button class="btn btn-outline-secondary flex-grow-1" @click="$emit('back-to-list', 'cs')">
+                <i class="fas fa-arrow-left me-2"></i>
                 <span>Back</span>
             </button>
-            <button class="btn-action-danger" @click="emit('cancel-application', 'cs')">
-                <i class="fas fa-trash"></i>
+            <button class="btn btn-outline-danger flex-grow-1" @click="emit('cancel-application', 'cs')">
+                <i class="fas fa-trash me-2"></i>
                 <span>Cancel</span>
             </button>
         </div>
 
         <LoadingState :is-visible="isLoading" :message="`Loading details...`" />
 
-        <div v-if="!isLoading" class="mobile-details-content">
-            <div class="detail-card">
-                <div class="detail-item">
-                    <span class="detail-label">Doc Number</span>
-                    <span class="detail-value">{{ eventDetails.docnumber }}</span>
-                </div>
-                <div class="detail-item">
-                    <span class="detail-label">Date</span>
-                    <span class="detail-value">{{ eventDetails.date }}</span>
-                </div>
-                <div class="detail-item">
-                    <span class="detail-label">Old Shift</span>
-                    <span class="detail-value">{{ eventDetails.old_shift }}</span>
-                </div>
-                <div class="detail-item">
-                    <span class="detail-label">New Shift</span>
-                    <span class="detail-value">{{ eventDetails.new_shift }}</span>
-                </div>
-                <div class="detail-item full-width">
-                    <span class="detail-label">Remarks</span>
-                    <span class="detail-value">{{ eventDetails.remarks }}</span>
-                </div>
-                <div class="detail-item">
-                    <span class="detail-label">Status</span>
-                    <span class="detail-value" :class="{
-                        'text-success': eventDetails.status == 1,
-                        'text-danger': eventDetails.status == 2,
-                        'text-warning': eventDetails.status == 0
-                    }">
-                        {{ eventDetails.status == 0 ? 'Pending' : eventDetails.status == 1 ? 'Approved' : 'Disapproved' }}
-                    </span>
-                </div>
-                <div class="detail-item">
-                    <span class="detail-label">{{ eventDetails.status == 2 ? 'Disapproved By' : eventDetails.status == 1 ? 'Approved By' : 'Approver' }}</span>
-                    <span class="detail-value">{{ eventDetails.approver }}</span>
-                </div>
-                <div class="detail-item" v-if="eventDetails.status != 0">
-                    <span class="detail-label">Date {{ eventDetails.status == 1 ? 'Approved' : 'Disapproved' }}</span>
-                    <span class="detail-value">{{ eventDetails.status == 1 ? eventDetails.date_approve : eventDetails.cancel_at }}</span>
+        <div v-if="!isLoading" class="p-3 bg-body">
+            <div class="card border-0 shadow-sm bg-body">
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <div class="text-muted small">Doc Number</div>
+                            <div class="fw-medium">{{ eventDetails.docnumber }}</div>
+                        </div>
+                        <div class="col-12">
+                            <div class="text-muted small">Date</div>
+                            <div class="fw-medium">{{ eventDetails.date }}</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-muted small">Old Shift</div>
+                            <div class="fw-medium">{{ eventDetails.old_shift }}</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-muted small">New Shift</div>
+                            <div class="fw-medium">{{ eventDetails.new_shift }}</div>
+                        </div>
+                        <div class="col-12">
+                            <div class="text-muted small">Remarks</div>
+                            <div class="fw-medium">{{ eventDetails.remarks }}</div>
+                        </div>
+                        <div class="col-12">
+                            <div class="text-muted small">Status</div>
+                            <div class="fw-medium">
+                                <span class="badge" :class="{
+                                    'bg-success': eventDetails.status == 1,
+                                    'bg-danger': eventDetails.status == 2,
+                                    'bg-warning': eventDetails.status == 0
+                                }">
+                                    {{ eventDetails.status == 0 ? 'Pending' : eventDetails.status == 1 ? 'Approved' : 'Disapproved' }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="text-muted small">{{ eventDetails.status == 2 ? 'Disapproved By' : eventDetails.status == 1 ? 'Approved By' : 'Approver' }}</div>
+                            <div class="fw-medium">{{ eventDetails.approver }}</div>
+                        </div>
+                        <div class="col-12" v-if="eventDetails.status != 0">
+                            <div class="text-muted small">Date {{ eventDetails.status == 1 ? 'Approved' : 'Disapproved' }}</div>
+                            <div class="fw-medium">{{ eventDetails.status == 1 ? eventDetails.date_approve : eventDetails.cancel_at }}</div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- New Request Form -->
-    <div v-else class="mobile-form-view">
+    <div v-else class="bg-body">
         <!-- Header with Title -->
-        <div class="mobile-page-header">
-            <div class="header-content">
-                <h2 class="page-title">New Request</h2>
-                <div v-if="selectedDate.startDate && selectedDate.endDate" class="selected-date-info">
-                    <span class="date-label">Selected Date</span>
-                    <span class="date-value">{{ formatDateRange(selectedDate.startDate, selectedDate.endDate) }}</span>
+        <div class="offcanvas-header settings-panel-header bg-shape p-3">
+            <button class="btn btn-link text-white p-0 position-relative z-1" @click="$emit('back-to-list', 'cs')">
+                <i class="fas fa-arrow-left fs-5"></i>
+            </button>
+            <div class="flex-grow-1 text-center position-relative z-1">
+                <h5 class="text-white mb-0">New Request</h5>
+                <div v-if="selectedDate.startDate && selectedDate.endDate" class="mt-1">
+                    <span class="badge bg-white text-primary">{{ formatDateRange(selectedDate.startDate, selectedDate.endDate) }}</span>
                 </div>
             </div>
+            <div style="width: 40px;"></div>
         </div>
 
-        <div class="mobile-action-bar">
-            <button class="btn-action-secondary" @click="$emit('back-to-list', 'cs')">
-                <i class="fas fa-arrow-left"></i>
+        <div class="p-3 d-flex gap-2 border-bottom bg-body">
+            <button class="btn btn-outline-secondary flex-grow-1" @click="$emit('back-to-list', 'cs')">
+                <i class="fas fa-arrow-left me-2"></i>
                 <span>Back</span>
             </button>
             <button 
-                class="btn-action-primary" 
-                :class="{ 'disabled': isSubmitDisabled }"
+                class="btn btn-primary flex-grow-1" 
                 :disabled="isSubmitDisabled" 
                 @click="submitApplication()"
             >
-                <i class="fas fa-paper-plane"></i>
+                <i class="fas fa-paper-plane me-2"></i>
                 <span>Submit</span>
             </button>
         </div>
@@ -320,6 +342,10 @@ const props = defineProps({
     eventDetails: {
         type: Object,
         default: () => ({})
+    },
+    period: {
+        type: String,
+        default: ''
     }
 });
 
@@ -416,583 +442,3 @@ const submitApplication = async () => {
     emit('app-submitted', params);
 }
 </script>
-
-<style scoped lang="scss">
-// Common mobile styles
-.mobile-app-list,
-.mobile-details-view,
-.mobile-form-view {
-    background: #f8f9fa;
-    min-height: 100%;
-}
-
-// Page Header
-.mobile-page-header {
-    padding: 16px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.header-content {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 12px;
-}
-
-.page-title {
-    font-size: 20px;
-    font-weight: 700;
-    margin: 0;
-    color: white;
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    flex-shrink: 0;
-}
-
-.selected-date-info {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 4px;
-    text-align: right;
-    flex-shrink: 1;
-    min-width: 0;
-}
-
-.date-label {
-    font-size: 10px;
-    color: rgba(255, 255, 255, 0.85);
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    white-space: nowrap;
-}
-
-.date-value {
-    font-size: 12px;
-    color: white;
-    font-weight: 600;
-    line-height: 1.3;
-}
-
-// Search Header
-.mobile-search-header {
-    display: flex;
-    gap: 12px;
-    padding: 16px;
-    background-color: var(--falcon-emphasis-bg);
-}
-
-.search-wrapper {
-    flex: 1;
-    position: relative;
-}
-
-.search-icon {
-    position: absolute;
-    left: 14px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: #adb5bd;
-    font-size: 16px;
-}
-
-.search-input {
-    width: 100%;
-    padding: 12px 16px 12px 42px;
-    border: 1px solid #dee2e6;
-    border-radius: 12px;
-    font-size: 15px;
-    background: #f8f9fa;
-
-    &:focus {
-        outline: none;
-        border-color: #667eea;
-        background: white;
-    }
-
-    &::placeholder {
-        color: #adb5bd;
-    }
-}
-
-.btn-add-mobile {
-    width: 48px;
-    height: 48px;
-    border: none;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    border-radius: 12px;
-    font-size: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: transform 0.2s ease;
-
-    &:active {
-        transform: scale(0.95);
-    }
-}
-
-// Application Cards
-.mobile-list-content {
-    padding: 12px;
-    background-color: var(--falcon-body-bg);
-}
-
-.mobile-app-card {
-    background-color: var(--falcon-emphasis-bg);
-    border-radius: 12px;
-    margin-bottom: 12px;
-    overflow: hidden;
-    position: relative;
-    display: flex;
-    align-items: center;
-    padding: 16px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-
-    &:active {
-        transform: scale(0.98);
-        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-    }
-}
-
-.card-status-bar {
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 4px;
-
-    &.status-approved {
-        background: #28a745;
-    }
-
-    &.status-disapproved {
-        background: #dc3545;
-    }
-
-    &.status-pending {
-        background: #ffc107;
-    }
-}
-
-.card-content {
-    flex: 1;
-    padding-left: 12px;
-}
-
-.card-header-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 8px;
-}
-
-.status-badge {
-    display: inline-flex;
-    align-items: center;
-    padding: 4px 12px;
-    border-radius: 20px;
-    font-size: 13px;
-    font-weight: 600;
-
-    i {
-        font-size: 20px;
-        margin-right: -4px;
-    }
-
-    &.badge-approved {
-        background: #d4edda;
-        color: #155724;
-    }
-
-    &.badge-disapproved {
-        background: #f8d7da;
-        color: #721c24;
-    }
-
-    &.badge-pending {
-        background: #fff3cd;
-        color: #856404;
-    }
-}
-
-.card-date {
-    font-size: 13px;
-    color: #6c757d;
-    font-weight: 500;
-}
-
-.card-info {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-.info-label {
-    font-size: 12px;
-    // color: #6c757d;
-}
-
-.info-value {
-    font-size: 14px;
-    font-weight: 500;
-}
-
-.card-arrow {
-    color: #adb5bd;
-    font-size: 14px;
-    margin-left: 12px;
-}
-
-// Pagination
-.mobile-pagination {
-    background-color: var(--falcon-emphasis-bg);
-    padding: 16px;
-    border-radius: 12px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 12px;
-}
-
-.pagination-info {
-    font-size: 14px;
-    color: #6c757d;
-}
-
-.pagination-buttons {
-    display: flex;
-    gap: 8px;
-}
-
-.btn-page {
-    width: 40px;
-    height: 40px;
-    border: 1px solid #dee2e6;
-    background: white;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    color: #495057;
-    transition: all 0.2s ease;
-
-    &:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-    }
-
-    &:not(:disabled):active {
-        background: #f8f9fa;
-        transform: scale(0.95);
-    }
-}
-
-// Empty State
-.mobile-empty-state {
-    padding: 60px 32px;
-    text-align: center;
-}
-
-.empty-icon {
-    width: 80px;
-    height: 80px;
-    margin: 0 auto 24px;
-    background: linear-gradient(135deg, #667eea20 0%, #764ba220 100%);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    i {
-        font-size: 36px;
-        color: #667eea;
-    }
-}
-
-.empty-title {
-    font-size: 20px;
-    font-weight: 600;
-    color: #212529;
-    margin-bottom: 8px;
-}
-
-.empty-text {
-    font-size: 15px;
-    color: #6c757d;
-    margin-bottom: 24px;
-}
-
-// Action Bar
-.mobile-action-bar {
-    display: flex;
-    justify-content: space-between;
-    padding: 12px 16px;
-    background: white;
-    border-bottom: 1px solid #e9ecef;
-    gap: 12px;
-}
-
-.btn-action-secondary,
-.btn-action-danger,
-.btn-action-primary {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 16px;
-    border: none;
-    border-radius: 10px;
-    font-size: 15px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.2s ease;
-
-    i {
-        font-size: 16px;
-    }
-
-    &:active {
-        transform: scale(0.95);
-    }
-}
-
-.btn-action-secondary {
-    background: #f8f9fa;
-    color: #495057;
-    border: 1px solid #dee2e6;
-}
-
-.btn-action-danger {
-    background: #dc3545;
-    color: white;
-}
-
-.btn-action-primary {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-
-    &.disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-    }
-}
-
-.btn-primary-mobile,
-.btn-secondary-mobile {
-    padding: 12px 24px;
-    border: none;
-    border-radius: 10px;
-    font-size: 15px;
-    font-weight: 500;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-
-    &:active {
-        transform: scale(0.95);
-    }
-}
-
-.btn-primary-mobile {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-}
-
-.btn-secondary-mobile {
-    background: #f8f9fa;
-    color: #495057;
-    border: 1px solid #dee2e6;
-}
-
-// Details View
-.mobile-details-content {
-    padding: 16px;
-}
-
-.detail-card {
-    background: white;
-    border-radius: 12px;
-    padding: 16px;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-}
-
-.detail-item {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-
-    &.full-width {
-        grid-column: 1 / -1;
-    }
-}
-
-.detail-label {
-    font-size: 13px;
-    color: #6c757d;
-    font-weight: 500;
-}
-
-.detail-value {
-    font-size: 15px;
-    color: #212529;
-    font-weight: 500;
-
-    &.text-success {
-        color: #28a745;
-    }
-
-    &.text-danger {
-        color: #dc3545;
-    }
-
-    &.text-warning {
-        color: #ffc107;
-    }
-}
-
-// Form View
-.mobile-form-content {
-    padding: 16px;
-}
-
-.form-section {
-    background: white;
-    border-radius: 12px;
-    padding: 20px;
-    margin-bottom: 16px;
-}
-
-.section-title {
-    font-size: 18px;
-    font-weight: 600;
-    color: #212529;
-    margin-bottom: 16px;
-}
-
-.date-picker-item {
-    margin-bottom: 16px;
-
-    label {
-        display: block;
-        font-size: 14px;
-        color: #495057;
-        font-weight: 500;
-        margin-bottom: 8px;
-    }
-}
-
-.form-control-mobile {
-    width: 100%;
-    padding: 12px;
-    border: 1px solid #dee2e6;
-    border-radius: 8px;
-    font-size: 14px;
-
-    &:focus {
-        outline: none;
-        border-color: #667eea;
-    }
-}
-
-.button-group {
-    display: flex;
-    gap: 12px;
-    margin-top: 20px;
-}
-
-// Schedule List
-.schedule-list {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin-bottom: 20px;
-}
-
-.schedule-card {
-    background: #f8f9fa;
-    border-radius: 10px;
-    padding: 14px;
-    border: 1px solid #e9ecef;
-}
-
-.schedule-date {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 12px;
-    color: #667eea;
-    font-weight: 600;
-    font-size: 14px;
-
-    i {
-        font-size: 16px;
-    }
-}
-
-.schedule-info {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.schedule-row {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.schedule-label {
-    font-size: 12px;
-    color: #6c757d;
-    font-weight: 500;
-}
-
-.schedule-value {
-    font-size: 14px;
-    color: #212529;
-    font-weight: 500;
-}
-
-// Form Group
-.form-group {
-    margin-top: 20px;
-}
-
-.form-label {
-    display: block;
-    font-size: 14px;
-    color: #495057;
-    font-weight: 500;
-    margin-bottom: 8px;
-}
-
-.form-textarea-mobile {
-    width: 100%;
-    padding: 12px;
-    border: 1px solid #dee2e6;
-    border-radius: 8px;
-    font-size: 14px;
-    resize: vertical;
-    font-family: inherit;
-
-    &:focus {
-        outline: none;
-        border-color: #667eea;
-    }
-
-    &::placeholder {
-        color: #adb5bd;
-    }
-}
-</style>

@@ -9,10 +9,9 @@
             'sheet-modal-mobile': isMobile,
             'sheet-modal-desktop': !isMobile,
             'is-dragging': isDragging
-        }" :style="computedStyle">
+        }" :style="computedStyle" @touchstart="handleSheetDragStart" @mousedown="handleSheetDragStart">
                 <!-- Drag handle -->
-                <div v-if="isMobile && draggable" class="sheet-drag-handle" @touchstart="handleDragStart"
-                    @mousedown="handleDragStart">
+                <div v-if="isMobile && draggable" class="sheet-drag-handle">
                     <div class="sheet-drag-indicator"></div>
                 </div>
 
@@ -23,7 +22,13 @@
                 </div>
 
             <!-- Content -->
-            <div class="sheet-modal-content" ref="contentRef">
+            <div 
+                class="sheet-modal-content bg-body" 
+                ref="contentRef" 
+                @scroll="handleContentScroll"
+                @touchstart="handleContentTouchStart"
+                @touchmove="handleContentTouchMove"
+            >
                 <slot></slot>
             </div>
         </div>
@@ -39,11 +44,24 @@ const props = defineProps({
     hideHeader: { type: Boolean, default: false },
     mobileBreakpoint: { type: Number, default: 768 },
     defaultHeight: { type: Number, default: 0.7 },
-    autoHeight: { type: Boolean, default: true } // New prop for auto height
+    autoHeight: { type: Boolean, default: true }, // New prop for auto height
+    resizable: { type: Boolean, default: false },
+    maximized: { type: Boolean, default: false } // Expand to max height
 });
 
 const emit = defineEmits(["update:show"]);
 
+// Expose calculateContentHeight for parent components
+defineExpose({
+    recalculateHeight: () => {
+        if (props.autoHeight && visible.value) {
+            userHasResized.value = false;
+            nextTick(() => {
+                calculateContentHeight(true); // Enable smooth animation
+            });
+        }
+    }
+});
 const windowWidth = ref(window.innerWidth);
 const sheetHeight = ref(window.innerHeight * props.defaultHeight);
 const isDragging = ref(false);
@@ -58,6 +76,9 @@ const animationFrameId = ref(null);
 const justOpened = ref(false);
 const contentRef = ref(null);
 const sheetRef = ref(null);
+const observer = ref(null);
+const userHasResized = ref(false);
+const isAtScrollTop = ref(true);
 
 const isMobile = computed(() => windowWidth.value < props.mobileBreakpoint);
 
@@ -69,25 +90,36 @@ const computedStyle = computed(() => {
 });
 
 // Calculate content height
-const calculateContentHeight = () => {
-    if (!props.autoHeight || !isMobile.value) return;
+const calculateContentHeight = (animate = false) => {
+    if (!props.autoHeight || !isMobile.value || userHasResized.value) return;
     
-    nextTick(() => {
-        setTimeout(() => {
-            if (contentRef.value) {
-                const contentHeight = contentRef.value.scrollHeight;
-                const headerHeight = props.hideHeader ? 0 : 57;
-                const dragHandleHeight = props.draggable ? 32 : 0;
-                const totalHeight = contentHeight + headerHeight + dragHandleHeight;
-                
-                const minHeight = window.innerHeight * 0.2;
-                const maxHeight = window.innerHeight * 0.95;
-                const calculatedHeight = Math.max(minHeight, Math.min(totalHeight, maxHeight));
-                
-                sheetHeight.value = calculatedHeight;
-            }
-        }, 50);
-    });
+    if (contentRef.value) {
+        // Calculate actual content height from children for more accurate measurement
+        let contentHeight = 0;
+        if (contentRef.value.children.length > 0) {
+            Array.from(contentRef.value.children).forEach(child => {
+                contentHeight += child.offsetHeight;
+            });
+        } else {
+            contentHeight = contentRef.value.scrollHeight;
+        }
+
+        console.log(contentHeight);
+        
+        const headerHeight = props.hideHeader ? 0 : 57;
+        const dragHandleHeight = props.draggable ? 32 : 0;
+        const totalHeight = contentHeight + headerHeight + dragHandleHeight;
+        
+        const minHeight = window.innerHeight * 0.2;
+        const maxHeight = window.innerHeight * 0.9;
+        const calculatedHeight = Math.max(minHeight, Math.min(totalHeight, maxHeight));
+        
+        if (animate) {
+            animateHeight(calculatedHeight);
+        } else {
+            sheetHeight.value = calculatedHeight;
+        }
+    }
 };
 
 // Resize handler
@@ -96,6 +128,105 @@ const handleResize = () => {
     if (props.autoHeight) {
         calculateContentHeight();
     }
+};
+
+// Content scroll handler
+const handleContentScroll = () => {
+    if (contentRef.value) {
+        isAtScrollTop.value = contentRef.value.scrollTop <= 5;
+    }
+};
+
+// Touch tracking for distinguishing tap vs drag
+const touchStartY = ref(0);
+const touchStartTime = ref(0);
+const isTouchDrag = ref(false);
+
+// Handle touch start on content - detect if it's a drag or tap
+const handleContentTouchStart = (e) => {
+    if (!isMobile.value || !props.draggable) return;
+    if (!isAtScrollTop.value) return;
+    
+    const touch = e.touches[0];
+    touchStartY.value = touch.clientY;
+    touchStartTime.value = Date.now();
+    isTouchDrag.value = false;
+};
+
+// Handle touch move - if moved enough, start dragging
+const handleContentTouchMove = (e) => {
+    if (!isMobile.value || !props.draggable) return;
+    if (!isAtScrollTop.value) return;
+    if (isDragging.value) return;
+    
+    const touch = e.touches[0];
+    const deltaY = touchStartY.value - touch.clientY;
+    
+    // If moved more than 10px in any direction, start drag
+    if (Math.abs(deltaY) > 10 && !isTouchDrag.value) {
+        isTouchDrag.value = true;
+        
+        // Check if touch started on form elements (not buttons/links - those should allow drag)
+        const target = e.target;
+        const formElements = ['INPUT', 'TEXTAREA', 'SELECT'];
+        if (formElements.includes(target.tagName) || target.closest('input, textarea, select')) {
+            return;
+        }
+        
+        e.preventDefault();
+        e.stopPropagation();
+        
+        // Start drag from current position
+        isDragging.value = true;
+        startY.value = touch.clientY;
+        lastY.value = touch.clientY;
+        lastTime.value = Date.now();
+        startHeight.value = sheetHeight.value;
+        velocity.value = 0;
+        
+        document.addEventListener("touchmove", handleDragMove, { passive: false });
+        document.addEventListener("touchend", handleDragEnd);
+    }
+};
+
+// Drag start from sheet modal (checks if content is scrolled to top)
+const handleSheetDragStart = (e) => {
+    if (!isMobile.value || !props.draggable) return;
+    
+    // Check if touch/click started on an interactive element
+    const target = e.target;
+    const interactiveElements = ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'A'];
+    if (interactiveElements.includes(target.tagName) || target.closest('button, a, input, textarea, select')) {
+        return;
+    }
+    
+    // Only allow drag if content is scrolled to top (to avoid interfering with scrolling)
+    if (contentRef.value && contentRef.value.scrollTop > 0) {
+        return;
+    }
+    
+    handleDragStart(e);
+};
+
+// Drag start from content area
+const handleContentDragStart = (e) => {
+    if (!isMobile.value || !props.draggable) return;
+    
+    // Check if touch/click started on an interactive element
+    const target = e.target;
+    const interactiveElements = ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'A'];
+    if (interactiveElements.includes(target.tagName) || target.closest('button, a, input, textarea, select')) {
+        return;
+    }
+    
+    // Only allow drag if content is scrolled to top
+    if (contentRef.value && contentRef.value.scrollTop > 0) {
+        return;
+    }
+    
+    // Prevent default to stop scrolling behavior when initiating drag
+    e.preventDefault();
+    handleDragStart(e);
 };
 
 // Drag start
@@ -143,7 +274,8 @@ const handleDragMove = (e) => {
 
     animationFrameId.value = requestAnimationFrame(() => {
         const deltaY = startY.value - currentY;
-        const newHeight = startHeight.value + deltaY;
+        let newHeight = startHeight.value + deltaY;
+
         const minHeight = window.innerHeight * 0.3;
         const maxHeight = window.innerHeight * 0.95;
 
@@ -165,8 +297,39 @@ const handleDragEnd = () => {
         animationFrameId.value = null;
     }
 
+    // If not resizable, snap back to original height or close
+    if (!props.resizable) {
+        if (velocity.value > 0.5 || sheetHeight.value < startHeight.value * 0.8) {
+            close();
+        } else {
+            animateHeight(startHeight.value);
+        }
+        return;
+    }
+
+    userHasResized.value = true;
+
     const vh = window.innerHeight;
-    const snapPoints = [vh * 0.3, vh * 0.5, vh * 0.7, vh * 0.9];
+    let snapPoints = [vh * 0.3, vh * 0.5, vh * 0.7, vh * 0.9];
+    let maxPoint = vh * 0.9;
+
+    if (props.autoHeight && contentRef.value) {
+         // Calculate actual content height from children to avoid scrollHeight=clientHeight issue when expanded
+         let contentHeight = 0;
+         if (contentRef.value.children.length > 0) {
+             Array.from(contentRef.value.children).forEach(child => {
+                 contentHeight += child.offsetHeight;
+             });
+         } else {
+             contentHeight = contentRef.value.scrollHeight;
+         }
+
+         const contentH = contentHeight + (props.hideHeader ? 0 : 57) + (props.draggable ? 32 : 0);
+         
+         // Always allow snapping to top if resizable
+         snapPoints = [contentH, vh * 0.9];
+         maxPoint = vh * 0.9;
+    }
 
     // Check if velocity is high enough to trigger close
     if (velocity.value > 0.5) {
@@ -174,13 +337,17 @@ const handleDragEnd = () => {
         close();
         return;
     } else if (velocity.value < -0.5) {
-        // Fast swipe up - maximize
-        animateHeight(vh * 0.9);
+        // Fast swipe up - maximize to allowed max
+        animateHeight(maxPoint);
         return;
     }
 
     // Snap to nearest point or close if too low
-    if (sheetHeight.value < vh * 0.35) {
+    // Use a dynamic threshold based on the smallest snap point
+    const minSnap = Math.min(...snapPoints);
+    const closeThreshold = Math.min(vh * 0.35, minSnap * 0.75);
+
+    if (sheetHeight.value < closeThreshold) {
         close();
     } else {
         // Find nearest snap point
@@ -240,16 +407,21 @@ watch(
         if (val) {
             visible.value = true;
             justOpened.value = true;
+            userHasResized.value = false;
+            isAtScrollTop.value = true;
             
             if (isMobile.value) {
                 if (props.autoHeight) {
                     // Calculate content height after content is rendered
                     nextTick(() => {
                         calculateContentHeight();
-                        // Recalculate after a delay for dynamic content
+                        // Recalculate after delays for dynamic content on different devices
                         setTimeout(() => {
                             calculateContentHeight();
                         }, 200);
+                        setTimeout(() => {
+                            calculateContentHeight();
+                        }, 500);
                     });
                 } else {
                     sheetHeight.value = window.innerHeight * props.defaultHeight;
@@ -272,6 +444,17 @@ watch(
             });
         } else {
             close();
+        }
+    }
+);
+
+// Watcher for maximized prop
+watch(
+    () => props.maximized,
+    (val) => {
+        if (val && isMobile.value && visible.value) {
+            const maxHeight = window.innerHeight * 0.9;
+            animateHeight(maxHeight);
         }
     }
 );
@@ -320,7 +503,7 @@ onUnmounted(() => {
     left: 0;
     right: 0;
     bottom: 0;
-    border-radius: 12px 12px 0 0;
+    border-radius: 15px 15px 0 0;
     transform: translateY(100%);
 }
 
@@ -386,9 +569,10 @@ onUnmounted(() => {
 /* Content */
 .sheet-modal-content {
     flex: 1;
-    overflow-y: auto;
     display: flex;
     flex-direction: column;
+    -webkit-overflow-scrolling: touch;
+    min-height: 0;
 }
 
 /* Visual feedback during drag */
