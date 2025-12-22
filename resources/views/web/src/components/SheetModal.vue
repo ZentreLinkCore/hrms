@@ -26,8 +26,9 @@
                 class="sheet-modal-content bg-body" 
                 ref="contentRef" 
                 @scroll="handleContentScroll"
-                @touchstart="handleContentTouchStart"
-                @touchmove="handleContentTouchMove"
+                @touchstart.stop="handleContentTouchStart"
+                @touchmove.stop="handleContentTouchMove"
+                @touchend="handleContentTouchEnd"
             >
                 <slot></slot>
             </div>
@@ -103,8 +104,6 @@ const calculateContentHeight = (animate = false) => {
         } else {
             contentHeight = contentRef.value.scrollHeight;
         }
-
-        console.log(contentHeight);
         
         const headerHeight = props.hideHeader ? 0 : 57;
         const dragHandleHeight = props.draggable ? 32 : 0;
@@ -133,7 +132,8 @@ const handleResize = () => {
 // Content scroll handler
 const handleContentScroll = () => {
     if (contentRef.value) {
-        isAtScrollTop.value = contentRef.value.scrollTop <= 5;
+        const { scrollTop, scrollHeight, clientHeight } = contentRef.value;
+        isAtScrollTop.value = scrollTop <= 5;
     }
 };
 
@@ -141,51 +141,86 @@ const handleContentScroll = () => {
 const touchStartY = ref(0);
 const touchStartTime = ref(0);
 const isTouchDrag = ref(false);
+const contentTouchActive = ref(false);
 
 // Handle touch start on content - detect if it's a drag or tap
 const handleContentTouchStart = (e) => {
     if (!isMobile.value || !props.draggable) return;
-    if (!isAtScrollTop.value) return;
     
     const touch = e.touches[0];
     touchStartY.value = touch.clientY;
     touchStartTime.value = Date.now();
+    isTouchDrag.value = false;
+    contentTouchActive.value = true;
+    
+    // Update scroll position
+    if (contentRef.value) {
+        isAtScrollTop.value = contentRef.value.scrollTop <= 5;
+    }
+};
+
+// Handle touch end on content - check final scroll position
+const handleContentTouchEnd = () => {
+    // If dragging, forward to drag end handler
+    if (isDragging.value) {
+        handleDragEnd();
+    }
+    contentTouchActive.value = false;
     isTouchDrag.value = false;
 };
 
 // Handle touch move - if moved enough, start dragging
 const handleContentTouchMove = (e) => {
     if (!isMobile.value || !props.draggable) return;
+    
+    // If already dragging, forward to drag handler
+    if (isDragging.value) {
+        handleDragMove(e);
+        return;
+    }
+    
+    // Only allow drag-to-close when at scroll top
     if (!isAtScrollTop.value) return;
-    if (isDragging.value) return;
     
     const touch = e.touches[0];
-    const deltaY = touchStartY.value - touch.clientY;
+    const deltaY = touch.clientY - touchStartY.value; // positive = swiping down
     
-    // If moved more than 10px in any direction, start drag
-    if (Math.abs(deltaY) > 10 && !isTouchDrag.value) {
-        isTouchDrag.value = true;
-        
-        // Check if touch started on form elements (not buttons/links - those should allow drag)
+    // Only start drag if swiping DOWN (to close) when at scroll top
+    // Allow normal scrolling when swiping up (negative deltaY)
+    if (deltaY > 10 && !isTouchDrag.value) {
+        // Check if touch started on form elements
         const target = e.target;
         const formElements = ['INPUT', 'TEXTAREA', 'SELECT'];
         if (formElements.includes(target.tagName) || target.closest('input, textarea, select')) {
             return;
         }
         
-        e.preventDefault();
-        e.stopPropagation();
-        
-        // Start drag from current position
-        isDragging.value = true;
-        startY.value = touch.clientY;
-        lastY.value = touch.clientY;
-        lastTime.value = Date.now();
-        startHeight.value = sheetHeight.value;
-        velocity.value = 0;
-        
-        document.addEventListener("touchmove", handleDragMove, { passive: false });
-        document.addEventListener("touchend", handleDragEnd);
+        // Only prevent default if the event is cancelable
+        if (e.cancelable) {
+            isTouchDrag.value = true;
+            e.preventDefault();
+            e.stopPropagation();
+            
+            // Start drag manually with correct initial values
+            isDragging.value = true;
+            // Use the original touch start position for smooth drag
+            startY.value = touchStartY.value;
+            lastY.value = touch.clientY;
+            lastTime.value = Date.now();
+            startHeight.value = sheetHeight.value;
+            velocity.value = 0;
+            
+            // Add document-level listeners
+            document.addEventListener("touchmove", handleDragMove, { passive: false });
+            document.addEventListener("touchend", handleDragEnd);
+            
+            // Immediately update height based on current drag position
+            const currentDeltaY = startY.value - touch.clientY;
+            const newHeight = startHeight.value + currentDeltaY;
+            const minHeight = window.innerHeight * 0.3;
+            const maxHeight = window.innerHeight * 0.95;
+            sheetHeight.value = Math.max(minHeight, Math.min(newHeight, maxHeight));
+        }
     }
 };
 
@@ -225,7 +260,7 @@ const handleContentDragStart = (e) => {
     }
     
     // Prevent default to stop scrolling behavior when initiating drag
-    e.preventDefault();
+    if (e.cancelable) e.preventDefault();
     handleDragStart(e);
 };
 
@@ -234,14 +269,14 @@ const handleDragStart = (e) => {
     if (!isMobile.value || !props.draggable) return;
 
     isDragging.value = true;
-    const currentY = e.type === "touchstart" ? e.touches[0].clientY : e.clientY;
+    const currentY = e.touches ? e.touches[0].clientY : e.clientY;
     startY.value = currentY;
     lastY.value = currentY;
     lastTime.value = Date.now();
     startHeight.value = sheetHeight.value;
     velocity.value = 0;
 
-    if (e.type === "touchstart") {
+    if (e.touches) {
         document.addEventListener("touchmove", handleDragMove, { passive: false });
         document.addEventListener("touchend", handleDragEnd);
     } else {
@@ -253,7 +288,7 @@ const handleDragStart = (e) => {
 // Drag move
 const handleDragMove = (e) => {
     if (!isDragging.value) return;
-    e.preventDefault();
+    if (e.cancelable) e.preventDefault();
 
     const currentY = e.type === "touchmove" ? e.touches[0].clientY : e.clientY;
     const currentTime = Date.now();
@@ -572,6 +607,8 @@ onUnmounted(() => {
     display: flex;
     flex-direction: column;
     -webkit-overflow-scrolling: touch;
+    touch-action: pan-y pinch-zoom;
+    overscroll-behavior: contain;
     min-height: 0;
 }
 
