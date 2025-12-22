@@ -184,10 +184,13 @@ const handleContentTouchMove = (e) => {
     
     const touch = e.touches[0];
     const deltaY = touch.clientY - touchStartY.value; // positive = swiping down
+    const timeSinceStart = Date.now() - touchStartTime.value;
     
-    // Only start drag if swiping DOWN (to close) when at scroll top
-    // Allow normal scrolling when swiping up (negative deltaY)
-    if (deltaY > 10 && !isTouchDrag.value) {
+    // Only start drag if:
+    // 1. Swiping DOWN with enough distance (25px threshold)
+    // 2. Enough time has passed (100ms) to ensure it's intentional
+    // 3. Not already marked as drag
+    if (deltaY > 25 && timeSinceStart > 100 && !isTouchDrag.value) {
         // Check if touch started on form elements
         const target = e.target;
         const formElements = ['INPUT', 'TEXTAREA', 'SELECT'];
