@@ -9,14 +9,18 @@
             'sheet-modal-mobile': isMobile,
             'sheet-modal-desktop': !isMobile,
             'is-dragging': isDragging
-        }" :style="computedStyle" @touchstart="handleSheetDragStart" @mousedown="handleSheetDragStart">
+        }" :style="computedStyle">
                 <!-- Drag handle -->
-                <div v-if="isMobile && draggable" class="sheet-drag-handle">
+                <div v-if="isMobile && draggable" class="sheet-drag-handle" 
+                    @touchstart="handleDragHandleStart"
+                    @mousedown="handleDragHandleStart">
                     <div class="sheet-drag-indicator"></div>
                 </div>
 
                 <!-- Header -->
-                <div class="sheet-modal-header" v-if="!hideHeader">
+                <div class="sheet-modal-header" v-if="!hideHeader" 
+                    @touchstart="handleSheetDragStart" 
+                    @mousedown="handleSheetDragStart">
                     <slot name="header">
                     </slot>
                 </div>
@@ -187,10 +191,10 @@ const handleContentTouchMove = (e) => {
     const timeSinceStart = Date.now() - touchStartTime.value;
     
     // Only start drag if:
-    // 1. Swiping DOWN with enough distance (25px threshold)
-    // 2. Enough time has passed (100ms) to ensure it's intentional
+    // 1. Swiping DOWN with enough distance (15px threshold)
+    // 2. Enough time has passed (50ms) to ensure it's intentional
     // 3. Not already marked as drag
-    if (deltaY > 25 && timeSinceStart > 100 && !isTouchDrag.value) {
+    if (deltaY > 15 && timeSinceStart > 50 && !isTouchDrag.value) {
         // Check if touch started on form elements
         const target = e.target;
         const formElements = ['INPUT', 'TEXTAREA', 'SELECT'];
@@ -225,6 +229,12 @@ const handleContentTouchMove = (e) => {
             sheetHeight.value = Math.max(minHeight, Math.min(newHeight, maxHeight));
         }
     }
+};
+
+// Drag start from drag handle - always allow drag
+const handleDragHandleStart = (e) => {
+    if (!isMobile.value || !props.draggable) return;
+    handleDragStart(e);
 };
 
 // Drag start from sheet modal (checks if content is scrolled to top)
