@@ -63,11 +63,6 @@ class Unit extends Model
         }
         
         $units = $query->paginate($entries);
-        
-        // Apply model casting to paginated items
-        $units->getCollection()->transform(function ($item) {
-            return (new Unit())->forceFill((array) $item);
-        });
                     
         return $units;
     }

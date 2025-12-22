@@ -54,8 +54,8 @@
                             { 
                                 type: 'custom',
                                 custom: function(row) {
-                                    let color = row.status === 1 ? 'badge-subtle-success' : 'badge-subtle-danger';
-                                    let text = row.status === 1 ? 'Active' : 'Inactive';
+                                    let color = row.status == 1 ? 'badge-subtle-success' : 'badge-subtle-danger';
+                                    let text = row.status == 1 ? 'Active' : 'Inactive';
                                     return `<span class='badge fs-10 ${color}'>${text}</span>`;
                                 }
                             },
