@@ -190,14 +190,12 @@ const handleTabChange = (tab, title) => {
 };
 
 const handleBackToList = (tab) => {
-  // Go back to menu instead of just the list
-  currentTab.value = null;
-  isResizable.value = true; // Re-enable resizable when going back to menu
+  // Emit event first to reset appDetails/newRequestForm in parent
+  emit('back-to-list', tab);
   
-  // Recalculate height for menu
+  // Recalculate height after state change
   nextTick(() => {
-    sheetModalRef.value.recalculateHeight();
-    emit('back-to-list', tab);
+    sheetModalRef.value?.recalculateHeight();
   });
 };
 

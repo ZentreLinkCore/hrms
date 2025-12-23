@@ -266,6 +266,7 @@ export function useTimekeepingApplication() {
             'remarks': app.remarks,
             'status': app.status,
             'approver': app.approver,
+            'date_approve': app.date_approve ? format(new Date(app.date_approve), "MMM d, yyyy hh:mm a") : null,
         }
         
         if(tab === 'cs'){

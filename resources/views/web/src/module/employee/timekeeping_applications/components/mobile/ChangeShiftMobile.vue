@@ -112,75 +112,190 @@
     </div>
 
     <!-- Details View -->
-    <div v-else-if="appDetails" class="bg-body">
-        <!-- Header with Title -->
-        <div class="offcanvas-header settings-panel-header bg-shape p-3 d-flex align-items-center justify-content-between">
-            <button class="btn btn-link text-white p-0 position-relative z-1" @click="$emit('back-to-list', 'cs')">
-                <i class="fas fa-arrow-left fs-5"></i>
-            </button>
-            <h5 class="text-white mb-0 position-relative z-1">Application Details</h5>
-            <div style="width: 40px;"></div>
-        </div>
-
-        <div class="p-3 d-flex gap-2 border-bottom bg-body">
-            <button class="btn btn-outline-secondary flex-grow-1" @click="$emit('back-to-list', 'cs')">
-                <i class="fas fa-arrow-left me-2"></i>
-                <span>Back</span>
-            </button>
-            <button class="btn btn-outline-danger flex-grow-1" @click="emit('cancel-application', 'cs')">
-                <i class="fas fa-trash me-2"></i>
-                <span>Cancel</span>
-            </button>
-        </div>
-
+    <div v-else-if="appDetails" class="mobile-app-list bg-body">
         <LoadingState :is-visible="isLoading" :message="`Loading details...`" />
 
-        <div v-if="!isLoading" class="p-3 bg-body">
-            <div class="card border-0 shadow-sm bg-body">
-                <div class="card-body">
-                    <div class="row g-3">
-                        <div class="col-12">
-                            <div class="text-muted small">Doc Number</div>
-                            <div class="fw-medium">{{ eventDetails.docnumber }}</div>
-                        </div>
-                        <div class="col-12">
-                            <div class="text-muted small">Date</div>
-                            <div class="fw-medium">{{ eventDetails.date }}</div>
-                        </div>
-                        <div class="col-6">
-                            <div class="text-muted small">Old Shift</div>
-                            <div class="fw-medium">{{ eventDetails.old_shift }}</div>
-                        </div>
-                        <div class="col-6">
-                            <div class="text-muted small">New Shift</div>
-                            <div class="fw-medium">{{ eventDetails.new_shift }}</div>
-                        </div>
-                        <div class="col-12">
-                            <div class="text-muted small">Remarks</div>
-                            <div class="fw-medium">{{ eventDetails.remarks }}</div>
-                        </div>
-                        <div class="col-12">
-                            <div class="text-muted small">Status</div>
-                            <div class="fw-medium">
-                                <span class="badge" :class="{
-                                    'bg-success': eventDetails.status == 1,
-                                    'bg-danger': eventDetails.status == 2,
-                                    'bg-warning': eventDetails.status == 0
-                                }">
-                                    {{ eventDetails.status == 0 ? 'Pending' : eventDetails.status == 1 ? 'Approved' : 'Disapproved' }}
-                                </span>
+        <!-- Fixed Title Header -->
+        <div v-if="!isLoading" class="details-title-header border-top">
+            <span class="details-title-text">Application Details</span>
+            <span class="details-period-text text-body-secondary">{{ period }}</span>
+        </div>
+
+        <!-- Scrollable Content -->
+        <div v-if="!isLoading" class="details-scrollable-content bg-body-secondary">
+
+            <!-- Status Hero Section -->
+            <div class="status-hero" :class="{
+                'status-approved': eventDetails.status == 1,
+                'status-disapproved': eventDetails.status == 2,
+                'status-pending': eventDetails.status == 0
+            }">
+                <!-- Decorative circles -->
+                <div class="position-absolute status-hero-circle-lg"></div>
+                <div class="position-absolute status-hero-circle-sm"></div>
+                
+                <div class="p-3 text-center text-white position-relative">
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-2 status-icon-wrapper">
+                        <i class="fas fa-lg" :class="{
+                            'fa-check': eventDetails.status == 1,
+                            'fa-times': eventDetails.status == 2,
+                            'fa-hourglass-half': eventDetails.status == 0
+                        }"></i>
+                    </div>
+                    <h5 class="mb-1 fw-bold status-title">
+                        {{ eventDetails.status == 0 ? 'Pending Approval' : eventDetails.status == 1 ? 'Approved' : 'Disapproved' }}
+                    </h5>
+                    <div class="d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill status-docnumber">
+                        <i class="fas fa-hashtag status-docnumber-icon"></i>
+                        <span>{{ eventDetails.docnumber }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content Cards -->
+            <div class="p-2 bg-body">
+                
+                <!-- Date Card -->
+                <div class="details-card card">
+                    <div class="bg-card bg-holder position-relative" style="background-image:url('/assets/images/illustrations/corner-1.png');">
+                        <div class="card-body d-flex align-items-center p-3">
+                            <div class="date-card-icon-wrapper me-3 bg-primary bg-opacity-10">
+                                <i class="fas fa-calendar-day text-primary"></i>
                             </div>
-                        </div>
-                        <div class="col-12">
-                            <div class="text-muted small">{{ eventDetails.status == 2 ? 'Disapproved By' : eventDetails.status == 1 ? 'Approved By' : 'Approver' }}</div>
-                            <div class="fw-medium">{{ eventDetails.approver }}</div>
-                        </div>
-                        <div class="col-12" v-if="eventDetails.status != 0">
-                            <div class="text-muted small">Date {{ eventDetails.status == 1 ? 'Approved' : 'Disapproved' }}</div>
-                            <div class="fw-medium">{{ eventDetails.status == 1 ? eventDetails.date_approve : eventDetails.cancel_at }}</div>
+                            <div class="flex-grow-1">
+                                <div class="text-body-secondary small text-uppercase date-card-label">Scheduled Date</div>
+                                <div class="fw-bold text-body date-card-value">{{ eventDetails.date }}</div>
+                            </div>
                         </div>
                     </div>
                 </div>
+
+                <!-- Shift Change Card -->
+                <div class="details-card card">
+                    <div class="details-card-header bg-body-tertiary">
+                        <i class="fas fa-exchange-alt text-primary details-card-header-icon"></i>
+                        <span class="details-card-header-title text-body">Shift Change</span>
+                    </div>
+                    <div class="card-body p-3">
+                        <div class="d-flex align-items-stretch gap-2">
+                            <!-- Old Shift -->
+                            <div class="shift-box shift-old">
+                                <div class="shift-box-accent accent-danger"></div>
+                                <div class="text-danger mb-1 shift-box-label">
+                                    <i class="fas fa-arrow-left me-1 shift-box-label-icon"></i>PREVIOUS
+                                </div>
+                                <div class="fw-bold text-body small lh-sm">{{ eventDetails.old_shift }}</div>
+                            </div>
+                            
+                            <!-- Arrow Indicator -->
+                            <div class="d-flex align-items-center justify-content-center flex-shrink-0 mx-1">
+                                <i class="fas fa-long-arrow-alt-right text-primary"></i>
+                            </div>
+                            
+                            <!-- New Shift -->
+                            <div class="shift-box shift-new">
+                                <div class="shift-box-accent accent-success"></div>
+                                <div class="text-success mb-1 shift-box-label">
+                                    NEW<i class="fas fa-arrow-right ms-1 shift-box-label-icon"></i>
+                                </div>
+                                <div class="fw-bold text-body small lh-sm">{{ eventDetails.new_shift }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Remarks Card -->
+                <div class="details-card card">
+                    <div class="details-card-header bg-body-tertiary">
+                        <i class="fas fa-quote-left text-info details-card-header-icon"></i>
+                        <span class="details-card-header-title text-body">Remarks</span>
+                    </div>
+                    <div class="card-body p-3">
+                        <div class="d-flex">
+                            <div class="border-start border-3 border-info ps-3">
+                                <p class="mb-0 text-body-secondary small fst-italic remarks-text">
+                                    "{{ eventDetails.remarks || 'No remarks provided.' }}"
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Approval Timeline Card -->
+                <div class="details-card card">
+                    <div class="details-card-header bg-body-tertiary">
+                        <i class="fas fa-user-shield text-warning details-card-header-icon"></i>
+                        <span class="details-card-header-title text-body">Approval Details</span>
+                    </div>
+                    <div class="card-body p-3">
+                        <!-- Timeline -->
+                        <div class="position-relative">
+                            <!-- Vertical Line -->
+                            <div class="position-absolute timeline-line" 
+                                :style="{ bottom: eventDetails.status != 0 ? '24px' : '0' }"></div>
+                            
+                            <!-- Approver -->
+                            <div class="d-flex align-items-start mb-3 position-relative">
+                                <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 shadow-sm timeline-icon-wrapper" 
+                                    :class="{
+                                        'bg-success text-white': eventDetails.status == 1,
+                                        'bg-danger text-white': eventDetails.status == 2,
+                                        'bg-warning text-dark': eventDetails.status == 0
+                                    }">
+                                    <i class="fas fa-user timeline-icon"></i>
+                                </div>
+                                <div class="ms-3 flex-grow-1">
+                                    <div class="text-body-secondary text-uppercase timeline-label">
+                                        {{ eventDetails.status == 2 ? 'Disapproved By' : eventDetails.status == 1 ? 'Approved By' : 'Assigned Approver' }}
+                                    </div>
+                                    <div class="fw-semibold text-body">{{ eventDetails.approver }}</div>
+                                </div>
+                            </div>
+
+                            <!-- Action Date (if not pending) -->
+                            <div v-if="eventDetails.status != 0" class="d-flex align-items-start position-relative">
+                                <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 shadow-sm timeline-icon-wrapper"
+                                    :class="{
+                                        'bg-success text-white': eventDetails.status == 1,
+                                        'bg-danger text-white': eventDetails.status == 2
+                                    }">
+                                    <i class="fas fa-calendar-check timeline-icon"></i>
+                                </div>
+                                <div class="ms-3 flex-grow-1">
+                                    <div class="text-body-secondary text-uppercase timeline-label">
+                                        {{ eventDetails.status == 1 ? 'Date Approved' : 'Date Disapproved' }}
+                                    </div>
+                                    <div class="fw-semibold text-body">
+                                        {{ eventDetails.status == 1 ? eventDetails.date_approve : eventDetails.cancel_at }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Pending Status -->
+                            <div v-else class="d-flex align-items-center rounded-3 p-2 mt-2 pending-status-box">
+                                <div class="spinner-grow spinner-grow-sm text-warning me-2" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <span class="text-warning small fw-medium">Waiting for approval...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div v-if="!isLoading" ref="detailsFooterRef" class="details-footer bg-body border-top">
+            <button class="btn btn-light border w-100" @click="$emit('back-to-list', 'cs')" v-if="eventDetails.status != 0">
+                <i class="fas fa-arrow-left me-2 text-body-secondary"></i>
+                <span class="text-body">Back to List</span>
+            </button>
+            <div v-else class="d-flex gap-2 w-100">
+                <button class="btn btn-outline-secondary flex-fill" @click="$emit('back-to-list', 'cs')">
+                    <i class="fas fa-arrow-left me-1"></i> Back
+                </button>
+                <button v-if="eventDetails.status == 0" class="btn btn-danger flex-fill" @click="$emit('cancel-application', 'cs')">
+                    <i class="fas fa-times me-1"></i> Cancel
+                </button>
             </div>
         </div>
     </div>
@@ -300,7 +415,7 @@
 </template>
 
 <script setup>
-import { ref, computed, nextTick, watch } from 'vue';
+import { ref, computed, nextTick, watch, onMounted, onUnmounted } from 'vue';
 import { format } from 'date-fns';
 import { useApiRequest } from '../../script/useApiRequest';
 
@@ -365,7 +480,37 @@ const apiRequest = useApiRequest();
 
 // Refs
 const listContainerRef = ref(null);
+const detailsFooterRef = ref(null);
 const isEmitting = ref(false);
+const footerHeight = ref(60); // Default footer height
+
+// Calculate footer height dynamically
+const updateFooterHeight = () => {
+    if (detailsFooterRef.value) {
+        footerHeight.value = detailsFooterRef.value.offsetHeight + 16; // Add extra padding
+    }
+};
+
+// Watch for appDetails changes to recalculate footer height
+watch(() => props.appDetails, (newVal) => {
+    if (newVal) {
+        nextTick(() => {
+            updateFooterHeight();
+        });
+    }
+}, { immediate: true });
+
+// Handle resize events
+onMounted(() => {
+    window.addEventListener('resize', updateFooterHeight);
+    nextTick(() => {
+        updateFooterHeight();
+    });
+});
+
+onUnmounted(() => {
+    window.removeEventListener('resize', updateFooterHeight);
+});
 
 // Computed
 const hasMore = computed(() => {
