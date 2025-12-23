@@ -22,6 +22,7 @@ export function useTimekeepingApplication() {
     const showApplicationModal = ref(false);
     const showNewRequestForm = ref(false);
     const isLoading = ref(false);
+    const isLoadingMore = ref(false);
     const cutoff_period = ref(null);
     const selectedDate = ref({ startDate: null, endDate: null });
     const appview = ref({ from: 0, to: 0, total: 0, data: [] });
@@ -38,11 +39,17 @@ export function useTimekeepingApplication() {
         data: []
     });
     
-    const viewApplication = async (info, tab, page = 1, cutoff, event) => {    
+    const viewApplication = async (info, tab, page = 1, cutoff, event, append = false) => {    
         showApplicationModal.value = true;
         showNewRequestForm.value = false;
         appDetails.value = false;
-        isLoading.value = true;
+        
+        // Use different loading states for initial load vs infinite scroll
+        if (append) {
+            isLoadingMore.value = true;
+        } else {
+            isLoading.value = true;
+        }
 
         const params = {
             'cutoff' : cutoff,
@@ -63,12 +70,26 @@ export function useTimekeepingApplication() {
             endDate: endDate.toISOString().split("T")[0]
         };
         
-        appview.value.from = 0;
-        appview.value.to = 0;
-        appview.value.total = 0;
+        if (!append) {
+            appview.value.from = 0;
+            appview.value.to = 0;
+            appview.value.total = 0;
+        }
 
         const res = await apiRequest.viewApplication(params);
-        appview.value = res.data;
+        
+        if (append && appview.value.data) {
+            // Append new data for infinite scroll
+            appview.value.data.push(...res.data.data);
+            appview.value.current_page = res.data.current_page;
+            appview.value.last_page = res.data.last_page;
+            appview.value.to = res.data.to;
+            appview.value.total = res.data.total;
+            isLoadingMore.value = false;
+        } else {
+            appview.value = res.data;
+            isLoading.value = false;
+        }
 
         if(appview.value.from === null && appview.value.to === null){
             appview.value.from = 0;
@@ -285,6 +306,7 @@ export function useTimekeepingApplication() {
         showApplicationModal,
         showNewRequestForm,
         isLoading,
+        isLoadingMore,
         cutoff_period,
         selectedDate,
         appview,

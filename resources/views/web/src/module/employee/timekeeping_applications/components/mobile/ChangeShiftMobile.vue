@@ -1,5 +1,5 @@
 <style lang="scss">
-@use '/resources/views/web/assets/scss/components/mobile/sheet-modal.scss';
+@use '../../scss/change-shift-mobile.scss';
 </style>
 
 <template>
@@ -40,28 +40,13 @@
         <LoadingState :is-visible="isLoading" :message="`Loading ${tabTitle}...`" />
 
         <!-- Application List -->
-        <div class="px-3 pb-3 bg-body scrollbar" v-if="!isLoading && appView.data && appView.data.length > 0" style="max-height: 60vh;">
-            
-            <!-- Pagination -->
-            <div class="d-flex justify-content-between align-items-center p-3 bg-body position-sticky top-0 z-1">
-                <span class="text-muted small">{{ appView.from }}-{{ appView.to }} of {{ appView.total }}</span>
-                <div class="btn-group" role="group">
-                    <button 
-                        class="btn btn-sm btn-outline-secondary" 
-                        @click.prevent="changePage(appView.current_page - 1)" 
-                        :disabled="appView.current_page === 1 || isLoading"
-                    >
-                        <i class="fas fa-chevron-left"></i>
-                    </button>
-                    <button 
-                        class="btn btn-sm btn-outline-secondary" 
-                        @click.prevent="changePage(appView.current_page + 1)" 
-                        :disabled="appView.last_page === appView.current_page || isLoading"
-                    >
-                        <i class="fas fa-chevron-right"></i>
-                    </button>
-                </div>
-            </div>
+        <div 
+            ref="listContainerRef"
+            class="p-3 bg-body scrollbar" 
+            v-if="!isLoading && appView.data && appView.data.length > 0" 
+            style="max-height: 60vh;"
+            @scroll="onListScroll"
+        >
 
             <div class="card border shadow-sm bg-body-tertiary" 
                 :class="{ 'mb-3': index < appView.data.length - 1 }"
@@ -96,6 +81,19 @@
                         <i class="fas fa-chevron-right text-body-secondary"></i>
                     </div>
                 </div>
+            </div>
+            
+            <!-- Load More Indicator -->
+            <div v-if="props.isLoadingMore" class="d-flex flex-column align-items-center justify-content-center py-4">
+                <div class="spinner-border text-primary mb-2" style="width: 2.5rem; height: 2.5rem;" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <span class="text-body-secondary">Loading {{ tabTitle }}...</span>
+            </div>
+            
+            <!-- End of List -->
+            <div v-else-if="!hasMore" class="text-center py-3">
+                <small class="text-muted">No more applications</small>
             </div>
         </div>
 
@@ -302,7 +300,7 @@
 </template>
 
 <script setup>
-import { ref, computed, nextTick } from 'vue';
+import { ref, computed, nextTick, watch } from 'vue';
 import { format } from 'date-fns';
 import { useApiRequest } from '../../script/useApiRequest';
 
@@ -312,6 +310,10 @@ import LoadingState from "@/src/components/LoadingState.vue";
 
 const props = defineProps({
     isLoading: {
+        type: Boolean,
+        default: false
+    },
+    isLoadingMore: {
         type: Boolean,
         default: false
     },
@@ -351,7 +353,8 @@ const props = defineProps({
 
 const emit = defineEmits([
     'application-selected', 
-    'page-changed', 
+    'load-more',
+    'page-changed',
     'app-submitted', 
     'add-new-request', 
     'back-to-list', 
@@ -359,6 +362,37 @@ const emit = defineEmits([
 ]);
 
 const apiRequest = useApiRequest();
+
+// Refs
+const listContainerRef = ref(null);
+const isEmitting = ref(false);
+
+// Computed
+const hasMore = computed(() => {
+    const current = props.appView?.current_page || 1;
+    const last = props.appView?.last_page || 1;
+    return current < last;
+});
+
+// Reset emitting flag when loading completes
+watch(() => props.isLoadingMore, (newVal) => {
+    if (!newVal) {
+        isEmitting.value = false;
+    }
+});
+
+// Infinite Scroll Handler
+const onListScroll = (e) => {
+    const container = e.target;
+    const scrollBottom = container.scrollHeight - container.scrollTop - container.clientHeight;
+    
+    // When near bottom (within 100px), load more
+    if (scrollBottom < 100 && hasMore.value && !props.isLoadingMore && !props.isLoading && !isEmitting.value) {
+        isEmitting.value = true;
+        const nextPage = (props.appView?.current_page || 1) + 1;
+        emit('load-more', nextPage);
+    }
+};
 
 const showGeneratedData = ref(false);
 const isSmallSpinner = ref(false);
@@ -380,12 +414,6 @@ const formatDateRange = (startDate, endDate) => {
     }
     
     return `${start} - ${end}`;
-};
-
-const changePage = (page) => {
-    if (page >= 1 && page <= (props.appView.last_page || 1)) {
-        emit('page-changed', page);
-    }
 };
 
 const isSubmitDisabled = computed(() => {

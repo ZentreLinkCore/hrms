@@ -26,6 +26,7 @@
                 <!-- Show Change Shift content when cs tab is active -->
                 <change-shift-mobile v-if="currentTab === 'cs'" 
                     :is-loading="isLoading"
+                    :is-loading-more="isLoadingMore"
                     :app-view="appView" 
                     :selected-date="selectedDate" 
                     :option="option" 
@@ -39,7 +40,8 @@
                     @back-to-list="handleBackToList" 
                     @add-new-request="$emit('add-new-request', $event)"
                     @application-selected="$emit('application-selected', $event)"
-                    @page-changed="$emit('page-changed', $event)" />
+                    @page-changed="$emit('page-changed', $event)"
+                    @load-more="$emit('load-more', $event)" />
             </div>
         </div>
     </SheetModal>
@@ -63,6 +65,10 @@ const toast = useToast();
 const props = defineProps({
   show: Boolean,
   isLoading: {
+    type: Boolean,
+    default: false
+  },
+  isLoadingMore: {
     type: Boolean,
     default: false
   },
@@ -136,7 +142,8 @@ const emit = defineEmits([
   'add-new-request', 
   'change-tab', 
   'application-selected', 
-  'page-changed', 
+  'page-changed',
+  'load-more',
   'leave-selected', 
   'file-upload'
 ]);
@@ -178,15 +185,6 @@ const handleClose = () => {
 };
 
 const handleTabChange = (tab, title) => {
-  autoHeight.value = false;
-  if(props.appView){
-    nextTick(() => {
-      sheetModalRef.value.recalculateHeight();
-      autoHeight.value = true;
-    });
-  }
-
-  console.log('Tab changed to:', props.appView);
   tabTitle.value = title;
   emit('change-tab', tab, title);
 };

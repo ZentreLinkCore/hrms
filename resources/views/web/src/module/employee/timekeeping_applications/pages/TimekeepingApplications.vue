@@ -193,6 +193,7 @@
             v-if="isMobile()"
             v-model:show="timekeepingApplicationStore.showApplicationModal.value"
             :is-loading="timekeepingApplicationStore.isLoading.value"
+            :is-loading-more="timekeepingApplicationStore.isLoadingMore.value"
             :app-view="timekeepingApplicationStore.appview.value" 
             :period="period" 
             :cutoff-period="cutoff_period"
@@ -215,6 +216,7 @@
             @cancel-application="handleCancelApplication"
             @change-tab="handleChangeTab"
             @page-changed="handlePageChanged"
+            @load-more="handleLoadMore"
             @leave-selected="handleLeaveSelected"
             @file-upload="handleFileUpload"
         />
@@ -326,11 +328,28 @@ const getShiftSchedule = async () => {
 
 // Calendar event handlers
 const handleDateSelect = async (info) => {
+    eventsInfo.value = info;
+    
+    // On mobile, just open the drawer and show the menu first
+    // The API call will be triggered when the user selects a tab
+    if (isMobile()) {
+        timekeepingApplicationStore.showApplicationModal.value = true;
+        
+        // Store the selected date info for later use
+        const startDate = new Date(info.startStr);
+        const endDate = new Date(info.end ?? info.startStr);
+        timekeepingApplicationStore.selectedDate.value = { 
+            startDate: startDate.toISOString().split("T")[0],
+            endDate: endDate.toISOString().split("T")[0]
+        };
+        return;
+    }
+    
+    // Desktop: call viewApplication immediately
     await timekeepingApplicationStore.viewApplication(info, currentTab.value, 1, cutoff_period.value, 'selectDate').then(() => {
         setTimeout(() => {
            timekeepingApplicationStore.isLoading.value = false;
         }, 200);
-        eventsInfo.value = info;
     });
 };
 
@@ -401,6 +420,17 @@ const handleChangeTab = async (tab, title) => {
 const handlePageChanged = async (page) => {
     if (eventsInfo.value && Object.keys(eventsInfo.value).length > 0) {
         await timekeepingApplicationStore.viewApplication(eventsInfo.value, currentTab.value, page, cutoff_period.value).then(() => {
+            setTimeout(() => {
+                timekeepingApplicationStore.isLoading.value = false;
+            }, 200);
+        });
+    }
+}
+
+// For mobile infinite scroll - appends data instead of replacing
+const handleLoadMore = async (page) => {
+    if (eventsInfo.value && Object.keys(eventsInfo.value).length > 0) {
+        await timekeepingApplicationStore.viewApplication(eventsInfo.value, currentTab.value, page, cutoff_period.value, undefined, true).then(() => {
             setTimeout(() => {
                 timekeepingApplicationStore.isLoading.value = false;
             }, 200);
