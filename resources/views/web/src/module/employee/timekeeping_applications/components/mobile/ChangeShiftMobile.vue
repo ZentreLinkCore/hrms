@@ -21,79 +21,99 @@
             <div style="width: 40px;"></div>
         </div>
 
-        <!-- Search Header -->
-        <div class="mobile-search-header border-bottom bg-body">
-            <div class="search-wrapper">
-                <i class="fas fa-search search-icon"></i>
-                <input
-                    class="search-input bg-body-tertiary border"
-                    type="search"
-                    placeholder="Search applications..."
-                    aria-label="Search"
-                />
-            </div>
-            <button class="btn-add-mobile" @click.prevent="addNewRequest">
-                <i class="fas fa-plus"></i>
-            </button>
-        </div>
-
         <LoadingState :is-visible="isLoading" :message="`Loading ${tabTitle}...`" />
 
         <!-- Application List -->
-        <div 
-            ref="listContainerRef"
-            class="p-3 bg-body scrollbar" 
+        <div ref="listContainerRef" class="p-3 bg-body scrollable-content" 
             v-if="!isLoading && appView.data && appView.data.length > 0" 
             style="max-height: 60vh;"
             @scroll="onListScroll"
         >
-
-            <div class="card border shadow-sm bg-body-tertiary" 
-                :class="{ 'mb-3': index < appView.data.length - 1 }"
+            <div class="app-list-card card"
+                :class="{ 'mb-2': index < appView.data.length - 1 }"
                 v-for="(cs, index) in appView.data" 
                 :key="index"
                 @click="$emit('application-selected', cs)"
                 role="button"
             >
-                <div class="position-absolute top-0 start-0 bottom-0 rounded-start" style="width: 4px;" :class="{
-                    'bg-success': cs.status == 1,
-                    'bg-danger': cs.status == 2,
-                    'bg-warning': cs.status == 0
+                <!-- Status Accent Bar -->
+                <div class="app-list-accent" :class="{
+                    'accent-success': cs.status == 1,
+                    'accent-danger': cs.status == 2,
+                    'accent-warning': cs.status == 0
                 }"></div>
                 
-                <div class="card-body ps-4 text-body">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="badge" :class="{
-                            'bg-success-subtle text-success': cs.status == 1,
-                            'bg-danger-subtle text-danger': cs.status == 2,
-                            'bg-warning-subtle text-warning': cs.status == 0
+                <div class="card-body app-list-content">
+                    <!-- Top Row: Date & Status Badge -->
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="app-list-date">
+                            <i class="fas fa-calendar-alt me-2 text-primary"></i>
+                            <span class="fw-semibold">{{ format(cs.date, "MMM d, yyyy") }}</span>
+                        </div>
+                        <span class="app-list-badge" :class="{
+                            'badge-success': cs.status == 1,
+                            'badge-danger': cs.status == 2,
+                            'badge-warning': cs.status == 0
                         }">
+                            <i class="fas me-1" :class="{
+                                'fa-check-circle': cs.status == 1,
+                                'fa-times-circle': cs.status == 2,
+                                'fa-clock': cs.status == 0
+                            }"></i>
                             {{ cs.status == 1 ? 'Approved' : cs.status == 2 ? 'Disapproved' : 'Pending' }}
                         </span>
-                        <span class="text-body-secondary small">{{ format(cs.date, "MMM d, yyyy") }}</span>
                     </div>
                     
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <div class="text-body-secondary small">{{ cs.status == 2 ? 'Disapproved By' : cs.status == 1 ? 'Approved By' : 'Approver' }}</div>
-                            <div class="fw-medium text-body">{{ cs.approver }}</div>
+                    <!-- Approver Section with Profile -->
+                    <div class="d-flex align-items-center">
+                        <!-- Approver Avatar -->
+                        <div class="app-list-avatar me-3" :class="{
+                            'avatar-success': cs.status == 1,
+                            'avatar-danger': cs.status == 2,
+                            'avatar-warning': cs.status == 0
+                        }">
+                            <img 
+                                v-if="cs.approver_photo" 
+                                :src="cs.approver_photo" 
+                                :alt="cs.approver"
+                                class="app-list-avatar-img"
+                            />
+                            <span v-else class="app-list-avatar-initials">
+                                {{ getInitials(cs.approver) }}
+                            </span>
+                            <!-- Status Indicator Dot -->
+                            <span class="app-list-status-dot" :class="{
+                                'dot-success': cs.status == 1,
+                                'dot-danger': cs.status == 2,
+                                'dot-warning': cs.status == 0
+                            }"></span>
                         </div>
-                        <i class="fas fa-chevron-right text-body-secondary"></i>
+                        
+                        <!-- Approver Info -->
+                        <div class="flex-grow-1 min-width-0">
+                            <div class="app-list-label text-body-secondary">
+                                <i class="fas fa-user-shield me-1"></i>
+                                {{ cs.status == 2 ? 'Disapproved By' : cs.status == 1 ? 'Approved By' : 'Awaiting Approval' }}
+                            </div>
+                            <div class="app-list-approver-name text-truncate">
+                                {{ cs.approver }}
+                            </div>
+                        </div>
+                        
+                        <!-- Arrow Icon -->
+                        <button class="btn icon-item icon-item-sm shadow-none p-0 me-1" type="button">
+                            <span class="fas fa-chevron-right"></span>
+                        </button>
                     </div>
                 </div>
             </div>
             
             <!-- Load More Indicator -->
             <div v-if="props.isLoadingMore" class="d-flex flex-column align-items-center justify-content-center py-4">
-                <div class="spinner-border text-primary mb-2" style="width: 2.5rem; height: 2.5rem;" role="status">
+                <div class="spinner-border text-primary mb-2" style="width: 2rem; height: 2rem;" role="status">
                     <span class="visually-hidden">Loading...</span>
                 </div>
-                <span class="text-body-secondary">Loading {{ tabTitle }}...</span>
-            </div>
-            
-            <!-- End of List -->
-            <div v-else-if="!hasMore" class="text-center py-3">
-                <small class="text-muted">No more applications</small>
+                <span class="text-body-secondary small">Loading more...</span>
             </div>
         </div>
 
@@ -109,6 +129,23 @@
                 Create Request
             </button>
         </div>
+
+        <!-- Search Header Footer -->
+        <div v-if="!isLoading" class="details-footer gap-2 bg-body border-top">
+            <div class="search-wrapper w-100">
+                <i class="fas fa-search search-icon"></i>
+                <input
+                    class="search-input bg-body-tertiary"
+                    type="search"
+                    placeholder="Search applications..."
+                    aria-label="Search"
+                />
+            </div>
+            
+            <button class="btn-soft-add" @click.prevent="addNewRequest">
+                <i class="fas fa-plus"></i>
+            </button>
+        </div>
     </div>
 
     <!-- Details View -->
@@ -122,7 +159,7 @@
         </div>
 
         <!-- Scrollable Content -->
-        <div v-if="!isLoading" class="details-scrollable-content bg-body-secondary">
+        <div v-if="!isLoading" class="scrollable-content bg-body-secondary">
 
             <!-- Status Hero Section -->
             <div class="status-hero" :class="{
@@ -154,24 +191,25 @@
 
             <!-- Main Content Cards -->
             <div class="p-2 bg-body">
-                
-                <!-- Date Card -->
-                <div class="details-card card">
-                    <div class="bg-card bg-holder position-relative" style="background-image:url('/assets/images/illustrations/corner-1.png');">
-                        <div class="card-body d-flex align-items-center p-3">
-                            <div class="date-card-icon-wrapper me-3 bg-primary bg-opacity-10">
-                                <i class="fas fa-calendar-day text-primary"></i>
-                            </div>
-                            <div class="flex-grow-1">
-                                <div class="text-body-secondary small text-uppercase date-card-label">Scheduled Date</div>
-                                <div class="fw-bold text-body date-card-value">{{ eventDetails.date }}</div>
+                <div class="details-card card mb-2">
+                    <div class="bg-holder bg-card details-card-holder"></div>
+                    <div class="card-body z-1 m-0 p-3">
+                        <div class="row flex-between-center gx-0">
+                            <div class="col-lg-auto d-flex align-items-center">
+                               <div class="date-card-icon-wrapper me-3 bg-primary bg-opacity-10">
+                                    <i class="fas fa-calendar-day text-primary"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="text-body-secondary small text-uppercase date-card-label">Scheduled Date</div>
+                                    <div class="fw-bold text-body date-card-value">{{ eventDetails.date }}</div>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Shift Change Card -->
-                <div class="details-card card">
+                <div class="details-card card mb-2">
                     <div class="details-card-header bg-body-tertiary">
                         <i class="fas fa-exchange-alt text-primary details-card-header-icon"></i>
                         <span class="details-card-header-title text-body">Shift Change</span>
@@ -205,7 +243,7 @@
                 </div>
 
                 <!-- Remarks Card -->
-                <div class="details-card card">
+                <div class="details-card card mb-2">
                     <div class="details-card-header bg-body-tertiary">
                         <i class="fas fa-quote-left text-info details-card-header-icon"></i>
                         <span class="details-card-header-title text-body">Remarks</span>
@@ -284,6 +322,7 @@
             </div>
         </div>
 
+        <!-- Details Footer -->
         <div v-if="!isLoading" ref="detailsFooterRef" class="details-footer bg-body border-top">
             <button class="btn btn-light border w-100" @click="$emit('back-to-list', 'cs')" v-if="eventDetails.status != 0">
                 <i class="fas fa-arrow-left me-2 text-body-secondary"></i>
@@ -542,6 +581,16 @@ const onListScroll = (e) => {
 const showGeneratedData = ref(false);
 const isSmallSpinner = ref(false);
 const generated_events = ref([]);
+
+// Helper function to get initials from name
+const getInitials = (name) => {
+    if (!name) return '??';
+    const parts = name.trim().split(/\s+/);
+    if (parts.length === 1) {
+        return parts[0].substring(0, 2).toUpperCase();
+    }
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+};
 
 const formatDateRange = (startDate, endDate) => {
     if (!startDate || !endDate) return '';
