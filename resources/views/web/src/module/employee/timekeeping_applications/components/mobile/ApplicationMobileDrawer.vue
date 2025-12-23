@@ -35,13 +35,14 @@
                     :event-details="eventDetails"
                     :tab-title="tabTitle"
                     :period="period"
+                    @back-button-handler="handleBackButton"
                     @app-submitted="appSubmitted" 
                     @cancel-application="$emit('cancel-application', $event)" 
-                    @back-to-list="handleBackToList" 
-                    @add-new-request="$emit('add-new-request', $event)"
-                    @application-selected="$emit('application-selected', $event)"
+                    @add-new-request="handleNewRequest"
+                    @application-selected="handleApplicationSelected"
                     @page-changed="$emit('page-changed', $event)"
-                    @load-more="$emit('load-more', $event)" />
+                    @load-more="$emit('load-more', $event)"
+                    @recalculate-height="sheetModalRef?.recalculateHeight()" />
             </div>
         </div>
     </SheetModal>
@@ -100,14 +101,6 @@ const props = defineProps({
     type: Object,
     default: () => ({})
   },
-  newRequestForm: {
-    type: Boolean,
-    default: false
-  },
-  appDetails: {
-    type: Boolean,
-    default: false
-  },
   eventDetails: {
     type: Object,
     default: () => ({})
@@ -138,7 +131,6 @@ const emit = defineEmits([
   'update:show',
   'refresh-schedule', 
   'cancel-application', 
-  'back-to-list', 
   'add-new-request', 
   'change-tab', 
   'application-selected', 
@@ -150,14 +142,13 @@ const emit = defineEmits([
 
 const user = inject('user');
 
-const currentTab = ref(null); // Start with null to show menu
+const currentTab = ref(null);
 const tabTitle = ref('Change Shift');
 const sheetModalRef = ref(null);
-
-// Dynamic resizable state
 const isResizable = ref(false);
-
 const autoHeight = ref(true);
+const newRequestForm = ref(false);
+const appDetails = ref(false);
 
 watch(() => props.isLoading, (newVal) => {
   if (!newVal) {
@@ -189,11 +180,34 @@ const handleTabChange = (tab, title) => {
   emit('change-tab', tab, title);
 };
 
-const handleBackToList = (tab) => {
-  // Emit event first to reset appDetails/newRequestForm in parent
-  emit('back-to-list', tab);
+const handleBackButton = (tab, returnTab) => {
+  if(returnTab === 'app-menu') {
+    currentTab.value = null;
+  }
+
+  if(returnTab === 'app-list') {
+    newRequestForm.value = false;
+    appDetails.value = false;
+    handleTabChange(tab, tabTitle.value);
+  }
+
+  nextTick(() => {
+    sheetModalRef.value?.recalculateHeight();
+  });
+  // console.log('handleBackButton called with tab:', tab, 'returnTab:', returnTab);
+};
+
+const handleApplicationSelected = (app) => {
+  newRequestForm.value = true;
+  appDetails.value = true;
+  emit('application-selected', app);
+};
+
+const handleNewRequest = (tab) => {
+  newRequestForm.value = true;
+  appDetails.value = false;
+  emit('add-new-request', tab);
   
-  // Recalculate height after state change
   nextTick(() => {
     sheetModalRef.value?.recalculateHeight();
   });

@@ -7,7 +7,7 @@
     <div v-if="!newRequestForm && !appDetails" class="mobile-app-list bg-body">
         <!-- Header with Title -->
         <div class="offcanvas-header settings-panel-header bg-shape p-3 d-flex align-items-center justify-content-between">
-            <button class="btn btn-link text-white p-0 position-relative z-1" @click="$emit('back-to-list', 'cs')">
+            <button class="btn btn-link text-white p-0 position-relative z-1" @click="backButtonHandler('app-menu')">
                 <i class="fas fa-arrow-left fs-5"></i>
             </button>
             <div class="z-1 py-1 flex-grow-1 text-center">
@@ -131,7 +131,7 @@
         </div>
 
         <!-- Search Header Footer -->
-        <div v-if="!isLoading" class="details-footer gap-2 bg-body border-top">
+        <div v-if="!isLoading" ref="detailsFooterRef" class="details-footer gap-2 bg-body border-top">
             <div class="search-wrapper w-100">
                 <i class="fas fa-search search-icon"></i>
                 <input
@@ -324,12 +324,12 @@
 
         <!-- Details Footer -->
         <div v-if="!isLoading" ref="detailsFooterRef" class="details-footer bg-body border-top">
-            <button class="btn btn-light border w-100" @click="$emit('back-to-list', 'cs')" v-if="eventDetails.status != 0">
+            <button class="btn btn-light border w-100" @click="backButtonHandler('app-list')" v-if="eventDetails.status != 0">
                 <i class="fas fa-arrow-left me-2 text-body-secondary"></i>
                 <span class="text-body">Back to List</span>
             </button>
             <div v-else class="d-flex gap-2 w-100">
-                <button class="btn btn-outline-secondary flex-fill" @click="$emit('back-to-list', 'cs')">
+                <button class="btn btn-outline-secondary flex-fill" @click="backButtonHandler('app-list')">
                     <i class="fas fa-arrow-left me-1"></i> Back
                 </button>
                 <button v-if="eventDetails.status == 0" class="btn btn-danger flex-fill" @click="$emit('cancel-application', 'cs')">
@@ -340,115 +340,221 @@
     </div>
 
     <!-- New Request Form -->
-    <div v-else class="bg-body">
-        <!-- Header with Title -->
-        <div class="offcanvas-header settings-panel-header bg-shape p-3">
-            <button class="btn btn-link text-white p-0 position-relative z-1" @click="$emit('back-to-list', 'cs')">
-                <i class="fas fa-arrow-left fs-5"></i>
-            </button>
-            <div class="flex-grow-1 text-center position-relative z-1">
-                <h5 class="text-white mb-0">New Request</h5>
-                <div v-if="selectedDate.startDate && selectedDate.endDate" class="mt-1">
-                    <span class="badge bg-white text-primary">{{ formatDateRange(selectedDate.startDate, selectedDate.endDate) }}</span>
+    <div v-else class="mobile-app-list bg-body" style="display: flex; flex-direction: column; height: 100%;">
+        <!-- Modern Gradient Header -->
+        <div class="new-request-header bg-body" style="flex-shrink: 0;">
+            <div class="header-gradient"></div>
+            <div class="header-content">
+                <button class="header-back-btn" @click="backButtonHandler('app-list')">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <div class="header-title-section">
+                    <div class="header-icon-wrapper">
+                        <i class="fas fa-exchange-alt"></i>
+                    </div>
+                    <div class="header-text">
+                        <h5 class="header-title">New Change Shift</h5>
+                        <p class="header-subtitle">Create your request</p>
+                    </div>
                 </div>
+                <div class="header-spacer"></div>
             </div>
-            <div style="width: 40px;"></div>
-        </div>
-
-        <div class="p-3 d-flex gap-2 border-bottom bg-body">
-            <button class="btn btn-outline-secondary flex-grow-1" @click="$emit('back-to-list', 'cs')">
-                <i class="fas fa-arrow-left me-2"></i>
-                <span>Back</span>
-            </button>
-            <button 
-                class="btn btn-primary flex-grow-1" 
-                :disabled="isSubmitDisabled" 
-                @click="submitApplication()"
-            >
-                <i class="fas fa-paper-plane me-2"></i>
-                <span>Submit</span>
-            </button>
+            <!-- Selected Date Badge -->
+            <div v-if="selectedDate.startDate && selectedDate.endDate" class="selected-date-badge">
+                <i class="fas fa-calendar-check me-2"></i>
+                <span>{{ formatDateRange(selectedDate.startDate, selectedDate.endDate) }}</span>
+            </div>
         </div>
 
         <LoadingState :is-visible="isLoading" :message="`Loading form...`" />
 
-        <div v-if="!isLoading" class="mobile-form-content">
-            <!-- Date Range -->
-            <div class="form-section">
-                <h3 class="section-title">Select Date Range</h3>
-                <div class="date-picker-item">
-                    <label>From</label>
-                    <v-date-picker
-                        v-model:value="selectedDate.startDate"
-                        format="YYYY-MM-DD"
-                        valueType="format"
-                        placeholder="Select start date"
-                        inputClass="form-control-mobile"
-                    />
+        <!-- Scrollable Form Content -->
+        <div v-if="!isLoading" class="scrollable-content p-3 bg-body" style="flex: 1; overflow-y: auto; max-height: 55vh;">
+            <!-- Step Indicator -->
+            <div class="step-indicator">
+                <div class="step" :class="{ 'active': true, 'completed': showGeneratedData }">
+                    <div class="step-circle">
+                        <i v-if="showGeneratedData" class="fas fa-check"></i>
+                        <span v-else>1</span>
+                    </div>
+                    <span class="step-label">Select Dates</span>
                 </div>
-                <div class="date-picker-item">
-                    <label>To</label>
-                    <v-date-picker
-                        v-model:value="selectedDate.endDate"
-                        format="YYYY-MM-DD"
-                        valueType="format"
-                        placeholder="Select end date"
-                        inputClass="form-control-mobile"
-                    />
-                </div>
-                <div class="button-group">
-                    <button type="button" class="btn-secondary-mobile" @click="resetForm">
-                        <i class="fas fa-redo"></i>
-                        Reset
-                    </button>
-                    <button type="button" class="btn-primary-mobile" @click="generateSchedule(selectedDate)">
-                        <i class="fas fa-calendar-check"></i>
-                        Generate
-                    </button>
+                <div class="step-line" :class="{ 'active': showGeneratedData }"></div>
+                <div class="step" :class="{ 'active': showGeneratedData }">
+                    <div class="step-circle">
+                        <span>2</span>
+                    </div>
+                    <span class="step-label">Configure</span>
                 </div>
             </div>
 
-            <!-- Generated Schedule -->
-            <div class="form-section" v-if="showGeneratedData">
-                <h3 class="section-title">Schedule Changes</h3>
+            <!-- Date Selection Card -->
+            <div class="modern-card card date-selection-card" :class="{ 'mb-3': showGeneratedData }" >
+                <div class="card-header-modern bg-body-tertiary">
+                    <div class="card-icon bg-primary-subtle">
+                        <i class="fas fa-calendar-alt text-primary"></i>
+                    </div>
+                    <div class="card-header-text">
+                        <h6 class="card-title-modern">Select Date Range</h6>
+                        <p class="card-subtitle-modern">Choose the dates for your shift change</p>
+                    </div>
+                </div>
                 
-                <SmallSpinner v-if="isSmallSpinner" :isVisible="isSmallSpinner" />
-                
-                <div v-else class="schedule-list">
-                    <div class="schedule-card" v-for="(cs, index) in generated_events" :key="index">
-                        <div class="schedule-date">
-                            <i class="fas fa-calendar"></i>
-                            <span>{{ cs.start }}</span>
-                        </div>
-                        <div class="schedule-info">
-                            <div class="schedule-row">
-                                <span class="schedule-label">Current Shift</span>
-                                <span class="schedule-value">{{ cs.title }}</span>
+                <div class="card-body-modern">
+                    <div class="date-inputs-grid">
+                        <div class="date-input-wrapper">
+                            <div class="date-input-label">
+                                <i class="fas fa-play text-success"></i>
+                                <span>Start Date</span>
                             </div>
-                            <div class="schedule-row">
-                                <span class="schedule-label">New Shift</span>
-                                <c-select
-                                    v-model="cs.newshift"
-                                    :options="option.shift"
-                                    :placeholder="'Select new shift'"
-                                    searchable
-                                ></c-select>
+                            <div class="date-input-field">
+                                <v-date-picker
+                                    v-model:value="selectedDate.startDate"
+                                    format="YYYY-MM-DD"
+                                    valueType="format"
+                                    placeholder="Select start date"
+                                    inputClass="modern-date-input bg-body border-0"
+                                />
+                            </div>
+                        </div>
+                        
+                        <div class="date-separator">
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+                        
+                        <div class="date-input-wrapper">
+                            <div class="date-input-label">
+                                <i class="fas fa-stop text-danger"></i>
+                                <span>End Date</span>
+                            </div>
+                            <div class="date-input-field">
+                                <v-date-picker
+                                    v-model:value="selectedDate.endDate"
+                                    format="YYYY-MM-DD"
+                                    valueType="format"
+                                    placeholder="Select end date"
+                                    inputClass="modern-date-input bg-body border-0"
+                                />
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <!-- Remarks -->
-                <div class="form-group">
-                    <label class="form-label">Remarks</label>
-                    <textarea 
-                        class="form-textarea-mobile" 
-                        v-model="generated_events.remarks" 
-                        rows="4"
-                        placeholder="Enter your remarks here..."
-                    ></textarea>
+                    <div class="action-buttons-modern">
+                        <button type="button" class="btn-modern btn-modern-secondary" @click="resetForm">
+                            <i class="fas fa-undo-alt"></i>
+                            <span>Reset</span>
+                        </button>
+                        <button type="button" class="btn-modern btn-modern-primary" @click="generateSchedule(selectedDate)">
+                            <i class="fas fa-magic"></i>
+                            <span>Generate</span>
+                        </button>
+                    </div>
                 </div>
             </div>
+
+            <!-- Generated Schedule Section -->
+            <div v-if="showGeneratedData" class="schedule-section">
+                <div v-if="isSmallSpinner" class="d-flex justify-content-center align-items-center py-5">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+                
+                <template v-else>
+                    <!-- Schedule Cards -->
+                    <div class="modern-card card schedule-changes-card mb-3">
+                        <div class="card-header-modern bg-body-tertiary">
+                            <div class="card-icon bg-warning-subtle">
+                                <i class="fas fa-clock text-warning"></i>
+                            </div>
+                            <div class="card-header-text">
+                                <h6 class="card-title-modern">Schedule Changes</h6>
+                                <p class="card-subtitle-modern">{{ generated_events.length }} shift(s) to modify</p>
+                            </div>
+                        </div>
+                        
+                        <div class="card-body-modern p-0">
+                            <div class="schedule-items-list">
+                                <div 
+                                    class="schedule-item" 
+                                    v-for="(cs, index) in generated_events" 
+                                    :key="index"
+                                    :class="{ 'has-selection': cs.newshift }"
+                                >
+                                    <div class="schedule-item-header">
+                                        <div class="schedule-date-badge">
+                                            <i class="fas fa-calendar-day"></i>
+                                            <span>{{ cs.start }}</span>
+                                        </div>
+                                        <div class="schedule-status" :class="{ 'completed': cs.newshift }">
+                                            <i class="fas" :class="cs.newshift ? 'fa-check-circle' : 'fa-circle'"></i>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="schedule-shift-comparison">
+                                        <div class="shift-block current-shift">
+                                            <span class="shift-type-label">Current</span>
+                                            <div class="shift-value">
+                                                <i class="fas fa-clock"></i>
+                                                <span>{{ cs.title }}</span>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="shift-arrow">
+                                            <i class="fas fa-long-arrow-alt-right"></i>
+                                        </div>
+                                        
+                                        <div class="shift-block new-shift">
+                                            <span class="shift-type-label">New Shift</span>
+                                            <div class="shift-select-wrapper">
+                                                <c-select
+                                                    v-model="cs.newshift"
+                                                    :options="option.shift"
+                                                    :placeholder="'Select shift'"
+                                                    searchable
+                                                    class="modern-select"
+                                                ></c-select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Remarks Card -->
+                    <div class="modern-card card remarks-card">
+                        <div class="card-header-compact bg-body-tertiary">
+                            <div class="card-icon-sm bg-info-subtle">
+                                <i class="fas fa-comment-alt text-info"></i>
+                            </div>
+                            <span class="card-title-compact">Remarks</span>
+                            <span class="text-muted small ms-auto">Required</span>
+                        </div>
+                        
+                        <div class="card-body-compact">
+                            <textarea 
+                                class="modern-textarea-sm bg-body border-0" 
+                                v-model="generated_events.remarks" 
+                                rows="2"
+                                placeholder="Enter reason for shift change..."
+                            ></textarea>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div v-if="!isLoading" ref="detailsFooterRef" class="details-footer bg-body border-top" style="flex-shrink: 0;">
+            <button 
+                class="btn btn-primary w-100" 
+                :disabled="isSubmitDisabled" 
+                @click="submitApplication()"
+            >
+                <i class="fas fa-paper-plane me-2"></i>
+                <span>Submit Request</span>
+            </button>
         </div>
     </div>
 </template>
@@ -512,7 +618,9 @@ const emit = defineEmits([
     'app-submitted', 
     'add-new-request', 
     'back-to-list', 
-    'cancel-application'
+    'back-button-handler',
+    'cancel-application',
+    'recalculate-height'
 ]);
 
 const apiRequest = useApiRequest();
@@ -615,6 +723,10 @@ const isSubmitDisabled = computed(() => {
     generated_events.value.some(cs => !cs.newshift);
 });
 
+const backButtonHandler = (tab) => {
+    emit('back-button-handler', 'cs', tab);
+};
+
 const addNewRequest = () => {
     emit('add-new-request', 'cs');
     showGeneratedData.value = false;
@@ -623,11 +735,19 @@ const addNewRequest = () => {
 const resetForm = () => {
     showGeneratedData.value = false;
     generated_events.value = [];
+    nextTick(() => {
+        emit('recalculate-height');
+    });
 };
 
 const generateSchedule = async (dateRange) => {
     showGeneratedData.value = true;
     isSmallSpinner.value = true;
+    
+    // Recalculate height when spinner appears
+    nextTick(() => {
+        emit('recalculate-height');
+    });
 
     const params = {
         'type': 'cs',
@@ -638,10 +758,11 @@ const generateSchedule = async (dateRange) => {
         generated_events.value = res.generated_events;
         isSmallSpinner.value = false;
         
-        // Scroll to schedule section after generation
+        // Recalculate height and scroll to schedule section after generation
         nextTick(() => {
+            emit('recalculate-height');
             setTimeout(() => {
-                const scheduleSection = document.querySelector('.schedule-list');
+                const scheduleSection = document.querySelector('.schedule-section');
                 if (scheduleSection) {
                     scheduleSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }
