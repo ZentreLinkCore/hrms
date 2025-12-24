@@ -5,26 +5,49 @@
 <template>
     <!-- List View -->
     <div v-if="!newRequestForm && !appDetails" class="mobile-app-list bg-body">
-        <!-- Header with Title -->
-        <div class="offcanvas-header settings-panel-header bg-shape p-3 d-flex align-items-center justify-content-between">
-            <button class="btn btn-link text-white p-0 position-relative z-1" @click="backButtonHandler('app-menu')">
-                <i class="fas fa-arrow-left fs-5"></i>
-            </button>
-            <div class="z-1 py-1 flex-grow-1 text-center">
-                <div class="d-flex justify-content-center align-items-center mb-1">
-                    <h5 class="text-white mb-0">
-                        {{ tabTitle }}
-                    </h5>
+        <!-- HRMS Professional Header -->
+        <div class="hrms-header" style="flex-shrink: 0;">
+            <!-- Top Bar -->
+            <div class="hrms-header-topbar">
+                <button class="hrms-back-btn" @click="backButtonHandler('app-menu')">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <div class="hrms-header-badge">
+                    <i class="fas fa-list-alt"></i>
+                    <span>My Applications</span>
                 </div>
-                <p class="mb-0 fs-10 text-white opacity-75">{{ period }}</p>
             </div>
-            <div style="width: 40px;"></div>
+            
+            <!-- Main Header Content -->
+            <div class="hrms-header-main">
+                <div class="hrms-header-icon">
+                    <i class="fas fa-exchange-alt"></i>
+                </div>
+                <div class="hrms-header-text">
+                    <span class="hrms-header-label">Application Type</span>
+                    <h2 class="hrms-header-title">{{ tabTitle }}</h2>
+                </div>
+            </div>
+            
+            <!-- Period Info Strip -->
+            <div v-if="period" class="hrms-date-strip">
+                <div class="hrms-date-item">
+                    <i class="fas fa-calendar-week"></i>
+                    <div class="hrms-date-info">
+                        <span class="hrms-date-label">Current Period</span>
+                        <span class="hrms-date-value">{{ period }}</span>
+                    </div>
+                </div>
+                <div class="hrms-date-badge-icon">
+                    <i class="fas fa-history"></i>
+                </div>
+            </div>
         </div>
 
         <LoadingState :is-visible="isLoading" :message="`Loading ${tabTitle}...`" />
 
         <!-- Application List -->
-        <div ref="listContainerRef" class="p-3 bg-body scrollable-content" 
+        <div ref="listContainerRef" class="px-3 pt-3 pb-2 bg-body scrollable-content" 
             v-if="!isLoading && appView.data && appView.data.length > 0" 
             style="max-height: 60vh;"
             @scroll="onListScroll"
@@ -101,9 +124,13 @@
                         </div>
                         
                         <!-- Arrow Icon -->
-                        <button class="btn icon-item icon-item-sm shadow-none p-0 me-1" type="button">
-                            <span class="fas fa-chevron-right"></span>
-                        </button>
+                        <div class="app-list-arrow" :class="{
+                            'arrow-success': cs.status == 1,
+                            'arrow-danger': cs.status == 2,
+                            'arrow-warning': cs.status == 0
+                        }">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -152,42 +179,63 @@
     <div v-else-if="appDetails" class="mobile-app-list bg-body">
         <LoadingState :is-visible="isLoading" :message="`Loading details...`" />
 
-        <!-- Fixed Title Header -->
-        <div v-if="!isLoading" class="details-title-header border-top">
-            <span class="details-title-text">Application Details</span>
-            <span class="details-period-text text-body-secondary">{{ period }}</span>
-        </div>
-
-        <!-- Scrollable Content -->
-        <div v-if="!isLoading" class="scrollable-content bg-body-secondary">
-
-            <!-- Status Hero Section -->
-            <div class="status-hero" :class="{
+        <!-- HRMS Professional Header -->
+        <div v-if="!isLoading" class="hrms-header" style="flex-shrink: 0;">
+            <!-- Top Bar -->
+            <div class="hrms-header-topbar">
+                <button class="hrms-back-btn" @click="backButtonHandler('app-list')">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <div class="hrms-header-badge">
+                    <i class="fas fa-file-invoice"></i>
+                    <span>Application Details</span>
+                </div>
+            </div>
+            
+            <!-- Main Header Content -->
+            <div class="hrms-header-main">
+                <div class="hrms-header-icon">
+                    <i class="fas fa-exchange-alt"></i>
+                </div>
+                <div class="hrms-header-text">
+                    <span class="hrms-header-label">Document Number</span>
+                    <h2 class="hrms-header-title">{{ eventDetails.docnumber || 'N/A' }}</h2>
+                </div>
+            </div>
+            
+            <!-- Status Strip -->
+            <div class="hrms-status-strip" :class="{
                 'status-approved': eventDetails.status == 1,
                 'status-disapproved': eventDetails.status == 2,
                 'status-pending': eventDetails.status == 0
             }">
-                <!-- Decorative circles -->
-                <div class="position-absolute status-hero-circle-lg"></div>
-                <div class="position-absolute status-hero-circle-sm"></div>
-                
-                <div class="p-3 text-center text-white position-relative">
-                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-2 status-icon-wrapper">
-                        <i class="fas fa-lg" :class="{
-                            'fa-check': eventDetails.status == 1,
-                            'fa-times': eventDetails.status == 2,
-                            'fa-hourglass-half': eventDetails.status == 0
+                <div class="hrms-status-item">
+                    <div class="hrms-status-icon">
+                        <i class="fas" :class="{
+                            'fa-check-circle': eventDetails.status == 1,
+                            'fa-times-circle': eventDetails.status == 2,
+                            'fa-clock': eventDetails.status == 0
                         }"></i>
                     </div>
-                    <h5 class="mb-1 fw-bold status-title">
-                        {{ eventDetails.status == 0 ? 'Pending Approval' : eventDetails.status == 1 ? 'Approved' : 'Disapproved' }}
-                    </h5>
-                    <div class="d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill status-docnumber">
-                        <i class="fas fa-hashtag status-docnumber-icon"></i>
-                        <span>{{ eventDetails.docnumber }}</span>
+                    <div class="hrms-status-info">
+                        <span class="hrms-status-label">Application Status</span>
+                        <span class="hrms-status-value">
+                            {{ eventDetails.status == 0 ? 'Pending Approval' : eventDetails.status == 1 ? 'Approved' : 'Disapproved' }}
+                        </span>
                     </div>
                 </div>
+                <div class="hrms-status-badge">
+                    <i class="fas" :class="{
+                        'fa-hourglass-half': eventDetails.status == 0,
+                        'fa-thumbs-up': eventDetails.status == 1,
+                        'fa-thumbs-down': eventDetails.status == 2
+                    }"></i>
+                </div>
             </div>
+        </div>
+
+        <!-- Scrollable Content -->
+        <div v-if="!isLoading" class="scrollable-content bg-body-secondary">
 
             <!-- Main Content Cards -->
             <div class="p-2 bg-body">
@@ -215,26 +263,26 @@
                         <span class="details-card-header-title text-body">Shift Change</span>
                     </div>
                     <div class="card-body p-3">
-                        <div class="d-flex align-items-stretch gap-2">
+                        <div class="d-flex align-items-center gap-2">
                             <!-- Old Shift -->
                             <div class="shift-box shift-old">
                                 <div class="shift-box-accent accent-danger"></div>
                                 <div class="text-danger mb-1 shift-box-label">
-                                    <i class="fas fa-arrow-left me-1 shift-box-label-icon"></i>PREVIOUS
+                                    <i class="fas fa-clock me-1 shift-box-label-icon"></i>CURRENT
                                 </div>
                                 <div class="fw-bold text-body small lh-sm">{{ eventDetails.old_shift }}</div>
                             </div>
                             
                             <!-- Arrow Indicator -->
-                            <div class="d-flex align-items-center justify-content-center flex-shrink-0 mx-1">
-                                <i class="fas fa-long-arrow-alt-right text-primary"></i>
+                            <div class="shift-arrow-center">
+                                <i class="fas fa-arrow-right"></i>
                             </div>
                             
                             <!-- New Shift -->
                             <div class="shift-box shift-new">
                                 <div class="shift-box-accent accent-success"></div>
                                 <div class="text-success mb-1 shift-box-label">
-                                    NEW<i class="fas fa-arrow-right ms-1 shift-box-label-icon"></i>
+                                    <i class="fas fa-exchange-alt me-1 shift-box-label-icon"></i>NEW
                                 </div>
                                 <div class="fw-bold text-body small lh-sm">{{ eventDetails.new_shift }}</div>
                             </div>
@@ -340,7 +388,7 @@
     </div>
 
     <!-- New Request Form -->
-    <div v-else class="mobile-app-list bg-body" style="display: flex; flex-direction: column; height: 100%;">
+    <div v-else class="mobile-app-list bg-body">
         <!-- HRMS Professional Header -->
         <div class="hrms-header" style="flex-shrink: 0;">
             <!-- Top Bar -->
@@ -349,8 +397,8 @@
                     <i class="fas fa-chevron-left"></i>
                 </button>
                 <div class="hrms-header-badge">
-                    <i class="fas fa-file-alt"></i>
-                    <span>Application Form</span>
+                    <i class="fas fa-plus-circle"></i>
+                    <span>New Request</span>
                 </div>
             </div>
             
@@ -360,22 +408,32 @@
                     <i class="fas fa-exchange-alt"></i>
                 </div>
                 <div class="hrms-header-text">
-                    <span class="hrms-header-label">Request Type</span>
+                    <span class="hrms-header-label">Application Type</span>
                     <h2 class="hrms-header-title">Change Shift</h2>
                 </div>
             </div>
             
-            <!-- Date Info Strip -->
-            <div v-if="selectedDate.startDate && selectedDate.endDate" class="hrms-date-strip">
-                <div class="hrms-date-item">
-                    <i class="fas fa-calendar"></i>
-                    <div class="hrms-date-info">
-                        <span class="hrms-date-label">Period</span>
-                        <span class="hrms-date-value">{{ formatDateRange(selectedDate.startDate, selectedDate.endDate) }}</span>
+            <!-- Progress Strip -->
+            <div class="hrms-progress-strip" :class="{
+                'step-dates': !showGeneratedData,
+                'step-configure': showGeneratedData
+            }">
+                <div class="hrms-progress-item">
+                    <div class="hrms-progress-icon">
+                        <i class="fas" :class="showGeneratedData ? 'fa-check-circle' : 'fa-calendar-alt'"></i>
+                    </div>
+                    <div class="hrms-progress-info">
+                        <span class="hrms-progress-label">{{ showGeneratedData ? 'Selected Period' : 'Step 1 of 2' }}</span>
+                        <span class="hrms-progress-value">
+                            {{ showGeneratedData && selectedDate.startDate && selectedDate.endDate 
+                                ? formatDateRange(selectedDate.startDate, selectedDate.endDate) 
+                                : 'Select Date Range' }}
+                        </span>
                     </div>
                 </div>
-                <div class="hrms-date-check">
-                    <i class="fas fa-check"></i>
+                <div class="hrms-progress-badge" :class="{ 'completed': showGeneratedData }">
+                    <span v-if="!showGeneratedData">1</span>
+                    <i v-else class="fas fa-cog"></i>
                 </div>
             </div>
         </div>
@@ -383,191 +441,218 @@
         <LoadingState :is-visible="isLoading" :message="`Loading form...`" />
 
         <!-- Scrollable Form Content -->
-        <div v-if="!isLoading" class="scrollable-content p-3 bg-body" style="flex: 1; overflow-y: auto; max-height: 55vh;">
-            <!-- Step Indicator -->
-            <div class="step-indicator">
-                <div class="step" :class="{ 'active': true, 'completed': showGeneratedData }">
-                    <div class="step-circle">
-                        <i v-if="showGeneratedData" class="fas fa-check"></i>
-                        <span v-else>1</span>
+        <div v-if="!isLoading" class="scrollable-content modern-form-content">
+            <!-- Form Content -->
+            <div class="p-3 d-flex flex-column" style="min-height: 100%;">
+                <!-- Form Cards Container -->
+                <div class="flex-grow-1">
+                    <!-- Date Selection Card -->
+                    <div class="modern-form-card mb-3">
+                    <div class="modern-form-card-header">
+                        <div class="modern-form-card-icon">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                        <div class="modern-form-card-title">
+                            <span>Select Date Range</span>
+                            <small>Choose your shift dates</small>
+                        </div>
+                        <div class="modern-form-card-badge" :class="showGeneratedData ? 'badge-success' : 'badge-step'">
+                            <i v-if="showGeneratedData" class="fas fa-check"></i>
+                            <span v-else>1</span>
+                        </div>
                     </div>
-                    <span class="step-label">Select Dates</span>
-                </div>
-                <div class="step-line" :class="{ 'active': showGeneratedData }"></div>
-                <div class="step" :class="{ 'active': showGeneratedData }">
-                    <div class="step-circle">
-                        <span>2</span>
-                    </div>
-                    <span class="step-label">Configure</span>
-                </div>
-            </div>
-
-            <!-- Date Selection Card -->
-            <div class="modern-card card date-selection-card" :class="{ 'mb-3': showGeneratedData }" >
-                <div class="card-header-modern bg-body-tertiary">
-                    <div class="card-icon bg-primary-subtle">
-                        <i class="fas fa-calendar-alt text-primary"></i>
-                    </div>
-                    <div class="card-header-text">
-                        <h6 class="card-title-modern">Select Date Range</h6>
-                        <p class="card-subtitle-modern">Choose the dates for your shift change</p>
-                    </div>
-                </div>
-                
-                <div class="card-body-modern">
-                    <div class="date-inputs-grid">
-                        <div class="date-input-wrapper">
-                            <div class="date-input-label">
-                                <i class="fas fa-play text-success"></i>
-                                <span>Start Date</span>
-                            </div>
-                            <div class="date-input-field">
+                    
+                    <div class="modern-form-card-body">
+                        <div class="modern-date-grid">
+                            <div class="modern-date-field">
+                                <div class="modern-date-label">
+                                    <div class="date-dot start"></div>
+                                    <span>Start Date</span>
+                                </div>
                                 <v-date-picker
                                     v-model:value="selectedDate.startDate"
                                     format="YYYY-MM-DD"
                                     valueType="format"
-                                    placeholder="Select start date"
-                                    inputClass="modern-date-input bg-body border-0"
+                                    placeholder="Select date"
+                                    inputClass="modern-date-input-dark"
                                 />
                             </div>
-                        </div>
-                        
-                        <div class="date-separator">
-                            <i class="fas fa-arrow-right"></i>
-                        </div>
-                        
-                        <div class="date-input-wrapper">
-                            <div class="date-input-label">
-                                <i class="fas fa-stop text-danger"></i>
-                                <span>End Date</span>
+                            
+                            <div class="modern-date-arrow">
+                                <i class="fas fa-arrow-right"></i>
                             </div>
-                            <div class="date-input-field">
+                            
+                            <div class="modern-date-field">
+                                <div class="modern-date-label">
+                                    <div class="date-dot end"></div>
+                                    <span>End Date</span>
+                                </div>
                                 <v-date-picker
                                     v-model:value="selectedDate.endDate"
                                     format="YYYY-MM-DD"
                                     valueType="format"
-                                    placeholder="Select end date"
-                                    inputClass="modern-date-input bg-body border-0"
+                                    placeholder="Select date"
+                                    inputClass="modern-date-input-dark"
                                 />
                             </div>
                         </div>
-                    </div>
-
-                    <div class="action-buttons-modern">
-                        <button type="button" class="btn-modern btn-modern-secondary" @click="resetForm">
-                            <i class="fas fa-undo-alt"></i>
-                            <span>Reset</span>
-                        </button>
-                        <button type="button" class="btn-modern btn-modern-primary" @click="generateSchedule(selectedDate)">
-                            <i class="fas fa-magic"></i>
-                            <span>Generate</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Generated Schedule Section -->
-            <div v-if="showGeneratedData" class="schedule-section">
-                <div v-if="isSmallSpinner" class="d-flex justify-content-center align-items-center py-5">
-                    <div class="spinner-border text-primary" role="status">
-                        <span class="visually-hidden">Loading...</span>
-                    </div>
-                </div>
-                
-                <template v-else>
-                    <!-- Schedule Cards -->
-                    <div class="modern-card card schedule-changes-card mb-3">
-                        <div class="card-header-modern bg-body-tertiary">
-                            <div class="card-icon bg-warning-subtle">
-                                <i class="fas fa-clock text-warning"></i>
-                            </div>
-                            <div class="card-header-text">
-                                <h6 class="card-title-modern">Schedule Changes</h6>
-                                <p class="card-subtitle-modern">{{ generated_events.length }} shift(s) to modify</p>
-                            </div>
-                        </div>
                         
-                        <div class="card-body-modern p-0">
-                            <div class="schedule-items-list">
+                        <div class="modern-action-buttons">
+                            <button type="button" class="modern-btn modern-btn-ghost" @click="resetForm">
+                                <i class="fas fa-undo-alt"></i>
+                                <span>Reset</span>
+                            </button>
+                            <button type="button" class="modern-btn modern-btn-gradient" @click="generateSchedule(selectedDate)">
+                                <i class="fas fa-magic"></i>
+                                <span>Generate</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Generated Schedule Section -->
+                <template v-if="showGeneratedData">
+                    <!-- Loading State -->
+                    <div v-if="isSmallSpinner" class="modern-form-card mb-3">
+                        <div class="modern-loading-state">
+                            <div class="modern-spinner"></div>
+                            <span>Generating schedule...</span>
+                        </div>
+                    </div>
+                    
+                    <template v-else>
+                        <!-- Schedule Changes Card -->
+                        <div class="modern-form-card mb-3" ref="scheduleCardRef" id="schedule-changes-card">
+                            <div class="modern-form-card-header">
+                                <div class="modern-form-card-icon warning">
+                                    <i class="fas fa-exchange-alt"></i>
+                                </div>
+                                <div class="modern-form-card-title">
+                                    <span>Schedule Changes</span>
+                                    <small>Configure your new shifts</small>
+                                </div>
+                                <div class="modern-form-card-count">
+                                    {{ generated_events.length }}
+                                </div>
+                            </div>
+                            
+                            <!-- Swipeable Container (when 2+ items) -->
+                            <div 
+                                class="modern-schedule-list" 
+                                :class="{ 'swipeable': generated_events.length >= 2 }"
+                                ref="scheduleListRef"
+                                @scroll="onScheduleScroll"
+                            >
                                 <div 
-                                    class="schedule-item" 
+                                    class="modern-schedule-item"
                                     v-for="(cs, index) in generated_events" 
                                     :key="index"
-                                    :class="{ 'has-selection': cs.newshift }"
+                                    :class="{ 'active': currentScheduleIndex === index }"
                                 >
-                                    <div class="schedule-item-header">
-                                        <div class="schedule-date-badge">
+                                    <!-- Date Chip -->
+                                    <div class="modern-schedule-date">
+                                        <div class="modern-schedule-date-icon">
                                             <i class="fas fa-calendar-day"></i>
-                                            <span>{{ cs.start }}</span>
                                         </div>
-                                        <div class="schedule-status" :class="{ 'completed': cs.newshift }">
-                                            <i class="fas" :class="cs.newshift ? 'fa-check-circle' : 'fa-circle'"></i>
+                                        <span>{{ cs.start }}</span>
+                                        <div class="modern-schedule-check" :class="{ 'active': cs.newshift }">
+                                            <i class="fas fa-check"></i>
                                         </div>
                                     </div>
                                     
-                                    <div class="schedule-shift-comparison">
-                                        <div class="shift-block current-shift">
-                                            <span class="shift-type-label">Current</span>
-                                            <div class="shift-value">
+                                    <!-- Shift Comparison -->
+                                    <div class="modern-shift-compare">
+                                        <div class="modern-shift-box previous">
+                                            <div class="modern-shift-tag">
                                                 <i class="fas fa-clock"></i>
-                                                <span>{{ cs.title }}</span>
+                                                <span>CURRENT</span>
                                             </div>
+                                            <div class="modern-shift-value">{{ cs.title }}</div>
                                         </div>
                                         
-                                        <div class="shift-arrow">
-                                            <i class="fas fa-long-arrow-alt-right"></i>
+                                        <div class="modern-shift-arrow">
+                                            <i class="fas fa-arrow-right"></i>
                                         </div>
                                         
-                                        <div class="shift-block new-shift">
-                                            <span class="shift-type-label">New Shift</span>
-                                            <div class="shift-select-wrapper">
-                                                <c-select
-                                                    v-model="cs.newshift"
-                                                    :options="option.shift"
-                                                    :placeholder="'Select shift'"
-                                                    searchable
-                                                    class="modern-select"
-                                                ></c-select>
+                                        <div class="modern-shift-box new">
+                                            <div class="modern-shift-tag">
+                                                <i class="fas fa-exchange-alt"></i>
+                                                <span>NEW</span>
                                             </div>
+                                            <c-select
+                                                v-model="cs.newshift"
+                                                :options="option.shift"
+                                                :placeholder="'Select shift'"
+                                                searchable
+                                                class="modern-shift-select"
+                                            ></c-select>
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                    </div>
-
-                    <!-- Remarks Card -->
-                    <div class="modern-card card remarks-card">
-                        <div class="card-header-compact bg-body-tertiary">
-                            <div class="card-icon-sm bg-info-subtle">
-                                <i class="fas fa-comment-alt text-info"></i>
+                            
+                            <!-- Pagination Dots (when 2+ items) -->
+                            <div v-if="generated_events.length >= 2" class="modern-schedule-pagination">
+                                <button 
+                                    v-for="(cs, index) in generated_events" 
+                                    :key="'dot-' + index"
+                                    class="modern-schedule-dot"
+                                    :class="{ 'active': currentScheduleIndex === index }"
+                                    @click="scrollToSchedule(index)"
+                                >
+                                    <span class="visually-hidden">Go to schedule {{ index + 1 }}</span>
+                                </button>
                             </div>
-                            <span class="card-title-compact">Remarks</span>
-                            <span class="text-muted small ms-auto">Required</span>
                         </div>
-                        
-                        <div class="card-body-compact">
-                            <textarea 
-                                class="modern-textarea-sm bg-body border-0" 
-                                v-model="generated_events.remarks" 
-                                rows="2"
-                                placeholder="Enter reason for shift change..."
-                            ></textarea>
+
+                        <!-- Remarks Card -->
+                        <div class="modern-form-card mb-3">
+                            <div class="modern-form-card-header compact">
+                                <div class="modern-form-card-icon info">
+                                    <i class="fas fa-comment-dots"></i>
+                                </div>
+                                <div class="modern-form-card-title">
+                                    <span>Remarks</span>
+                                </div>
+                                <div class="modern-required-tag">
+                                    <i class="fas fa-asterisk"></i>
+                                    Required
+                                </div>
+                            </div>
+                            
+                            <div class="modern-remarks-body">
+                                <textarea 
+                                    class="modern-textarea" 
+                                    v-model="generated_events.remarks" 
+                                    rows="3"
+                                    placeholder="Why do you need this shift change?"
+                                ></textarea>
+                            </div>
                         </div>
-                    </div>
+                    </template>
                 </template>
+                </div>
             </div>
         </div>
 
-        <!-- Footer -->
-        <div v-if="!isLoading" ref="detailsFooterRef" class="details-footer bg-body border-top" style="flex-shrink: 0;">
+        <!-- Submit Button Fixed Footer -->
+        <div class="submit-footer border-top">
             <button 
-                class="btn btn-primary w-100" 
+                class="btn submit-btn w-100 py-3 d-flex align-items-center justify-content-between" 
+                style="border-radius: 14px;"
                 :disabled="isSubmitDisabled" 
                 @click="submitApplication()"
             >
-                <i class="fas fa-paper-plane me-2"></i>
-                <span>Submit Request</span>
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; background: rgba(255,255,255,0.15);">
+                        <i class="fas fa-paper-plane"></i>
+                    </div>
+                    <div class="text-start">
+                        <div class="fw-semibold">Submit Request</div>
+                        <small class="opacity-75">Send for approval</small>
+                    </div>
+                </div>
+                <i class="fas fa-arrow-right"></i>
             </button>
         </div>
     </div>
@@ -622,6 +707,10 @@ const props = defineProps({
     period: {
         type: String,
         default: ''
+    },
+    showHeaderTopbar: {
+        type: Boolean,
+        default: true
     }
 });
 
@@ -642,8 +731,34 @@ const apiRequest = useApiRequest();
 // Refs
 const listContainerRef = ref(null);
 const detailsFooterRef = ref(null);
+const scheduleListRef = ref(null);
+const scheduleCardRef = ref(null);
 const isEmitting = ref(false);
 const footerHeight = ref(60); // Default footer height
+const currentScheduleIndex = ref(0);
+
+// Schedule swipe/scroll handling
+const onScheduleScroll = () => {
+    if (!scheduleListRef.value) return;
+    const container = scheduleListRef.value;
+    const scrollLeft = container.scrollLeft;
+    const itemWidth = container.offsetWidth;
+    const newIndex = Math.round(scrollLeft / itemWidth);
+    if (newIndex !== currentScheduleIndex.value) {
+        currentScheduleIndex.value = newIndex;
+    }
+};
+
+const scrollToSchedule = (index) => {
+    if (!scheduleListRef.value) return;
+    const container = scheduleListRef.value;
+    const itemWidth = container.offsetWidth;
+    container.scrollTo({
+        left: index * itemWidth,
+        behavior: 'smooth'
+    });
+    currentScheduleIndex.value = index;
+};
 
 // Calculate footer height dynamically
 const updateFooterHeight = () => {
@@ -661,11 +776,21 @@ watch(() => props.appDetails, (newVal) => {
     }
 }, { immediate: true });
 
+// Watch for newRequestForm changes to recalculate height
+watch(() => props.newRequestForm, (newVal) => {
+    if (newVal) {
+        nextTick(() => {
+            emit('recalculate-height');
+        });
+    }
+}, { immediate: true });
+
 // Handle resize events
 onMounted(() => {
     window.addEventListener('resize', updateFooterHeight);
     nextTick(() => {
         updateFooterHeight();
+        emit('recalculate-height');
     });
 });
 
@@ -757,6 +882,7 @@ const resetForm = () => {
 const generateSchedule = async (dateRange) => {
     showGeneratedData.value = true;
     isSmallSpinner.value = true;
+    currentScheduleIndex.value = 0; // Reset to first item
     
     // Recalculate height when spinner appears
     nextTick(() => {
@@ -772,15 +898,15 @@ const generateSchedule = async (dateRange) => {
         generated_events.value = res.generated_events;
         isSmallSpinner.value = false;
         
-        // Recalculate height and scroll to schedule section after generation
+        // Recalculate height and scroll to generated schedule section
         nextTick(() => {
             emit('recalculate-height');
             setTimeout(() => {
-                const scheduleSection = document.querySelector('.schedule-section');
+                const scheduleSection = document.getElementById('schedule-changes-card');
                 if (scheduleSection) {
                     scheduleSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }
-            }, 100);
+            }, 150);
         });
     });
 }

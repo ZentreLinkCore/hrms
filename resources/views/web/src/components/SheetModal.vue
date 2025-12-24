@@ -8,7 +8,7 @@
 
         <div v-show="visible" class="sheet-modal" :class="sheetClasses" :style="sheetStyle">
             <!-- Drag Handle -->
-            <div v-if="isMobile && props.draggable && !props.hideDragIndicator" class="sheet-drag-handle" @touchstart="onDragStart" @mousedown="onDragStart">
+            <div v-if="isMobile && draggable && !hideDragIndicator" class="sheet-drag-handle" @touchstart="onDragStart" @mousedown="onDragStart">
                 <div class="sheet-drag-indicator" />
             </div>
 
@@ -51,7 +51,8 @@ const props = defineProps({
     defaultHeight: { type: Number, default: 0.7 },
     autoHeight: { type: Boolean, default: true },
     resizable: { type: Boolean, default: false },
-    maximized: { type: Boolean, default: false }
+    maximized: { type: Boolean, default: false },
+    fullscreen: { type: Boolean, default: false }
 });
 
 const emit = defineEmits(["update:show"]);
@@ -84,7 +85,8 @@ const sheetClasses = computed(() => ({
     active: isActive.value,
     'sheet-modal-mobile': isMobile.value,
     'sheet-modal-desktop': !isMobile.value,
-    'is-dragging': isDragging.value
+    'is-dragging': isDragging.value,
+    'is-fullscreen': props.fullscreen
 }));
 
 const sheetStyle = computed(() => isMobile.value ? { height: `${sheetHeight.value}px` } : {});
@@ -92,7 +94,10 @@ const sheetStyle = computed(() => isMobile.value ? { height: `${sheetHeight.valu
 // ===== Helpers =====
 const clamp = (val, min, max) => Math.max(min, Math.min(val, max));
 
-const clampHeight = (h) => clamp(h, windowHeight.value * CONFIG.HEIGHT.MIN, windowHeight.value * CONFIG.HEIGHT.MAX);
+const clampHeight = (h) => {
+    const maxHeight = props.fullscreen ? 1 : CONFIG.HEIGHT.MAX;
+    return clamp(h, windowHeight.value * CONFIG.HEIGHT.MIN, windowHeight.value * maxHeight);
+};
 
 const getContentHeight = () => {
     if (!contentRef.value) return 0;
@@ -335,7 +340,10 @@ watch(() => props.show, (newVal) => {
 });
 
 watch(() => props.maximized, (val) => {
-    if (val && isMobile.value && visible.value) animateTo(windowHeight.value * CONFIG.HEIGHT.MAX);
+    if (val && isMobile.value && visible.value) {
+        const targetHeight = props.fullscreen ? 1 : CONFIG.HEIGHT.MAX;
+        animateTo(windowHeight.value * targetHeight);
+    }
 });
 
 // ===== Public API =====

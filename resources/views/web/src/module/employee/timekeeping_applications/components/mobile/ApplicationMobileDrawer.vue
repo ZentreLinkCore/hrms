@@ -2,6 +2,19 @@
     .sheet-modal {
         background: var(--falcon-emphasis-bg) !important;
     }
+    
+    /* Ensure content fills the modal only in fullscreen mode */
+    .sheet-modal.is-fullscreen .sheet-modal-content {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .sheet-modal.is-fullscreen .sheet-modal-content > * {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
 </style>
 
 <template>
@@ -11,22 +24,21 @@
         @update:show="handleUpdateShow"
         :draggable="true"
         :resizable="isResizable"
-        :hide-header="autoHeight"
-        :hide-drag-indicator="newRequestForm"
-        :auto-height="!newRequestForm"
-        :maximized="newRequestForm"
+        :hide-header="true"
+        :hide-drag-indicator="hideDragIndicator"
+        :auto-height="autoHeight"
+        :maximized="fullscreen"
+        :fullscreen="fullscreen"
     >
-        <div class="application-modal-content">
-            <div class="mobile-drawer-wrapper">
-                <!-- Show menu list only when no tab is selected -->
-                <application-list 
-                    v-if="!currentTab"
-                    v-model="currentTab"
-                    @resizable="updateResizable"
-                    @tab-changed="handleTabChange" />
-                    
-                <!-- Show Change Shift content when cs tab is active -->
-                <change-shift-mobile v-if="currentTab === 'cs'" 
+        <!-- Show menu list only when no tab is selected -->
+        <application-list 
+            v-if="!currentTab"
+            v-model="currentTab"
+            @resizable="updateResizable"
+            @tab-changed="handleTabChange" />
+            
+        <!-- Show Change Shift content when cs tab is active -->
+        <change-shift-mobile v-if="currentTab === 'cs'" 
                     :is-loading="isLoading"
                     :is-loading-more="isLoadingMore"
                     :app-view="appView" 
@@ -46,8 +58,6 @@
                     @page-changed="$emit('page-changed', $event)"
                     @load-more="$emit('load-more', $event)"
                     @recalculate-height="sheetModalRef?.recalculateHeight()" />
-            </div>
-        </div>
     </SheetModal>
 </template>
 
@@ -152,12 +162,22 @@ const isResizable = ref(false);
 const autoHeight = ref(true);
 const newRequestForm = ref(false);
 const appDetails = ref(false);
+const hideDragIndicator = ref(false);
+const fullscreen = ref(false);
 
-watch(() => props.isLoading, (newVal) => {
-  if (!newVal) {
-    nextTick(() => {
-      sheetModalRef.value?.recalculateHeight();
-    });
+// watch(() => props.isLoading, (newVal) => {
+//   if (!newVal) {
+//     nextTick(() => {
+//       sheetModalRef.value?.recalculateHeight();
+//     });
+//   }
+// });
+
+watch(() => props.show, (newVal) => {
+  if (newVal) {
+    autoHeight.value = true;
+    hideDragIndicator.value = false;
+    fullscreen.value = false;
   }
 });
 
@@ -180,35 +200,52 @@ const handleClose = () => {
 
 const handleTabChange = (tab, title) => {
   tabTitle.value = title;
+  autoHeight.value = false;
+  fullscreen.value = true;
+  hideDragIndicator.value = true;
+
   emit('change-tab', tab, title);
+
+  console.log(autoHeight.value, fullscreen.value, hideDragIndicator.value);
 };
 
 const handleBackButton = (tab, returnTab) => {
   if(returnTab === 'app-menu') {
+    autoHeight.value = true;
+    hideDragIndicator.value = false;
+    fullscreen.value = false;
     currentTab.value = null;
+
+    nextTick(() => {
+      sheetModalRef.value?.recalculateHeight();
+    });
   }
 
   if(returnTab === 'app-list') {
     newRequestForm.value = false;
     appDetails.value = false;
-    handleTabChange(tab, tabTitle.value);
+    autoHeight.value = false;
+    hideDragIndicator.value = true;
+    fullscreen.value = true;
+    // handleTabChange(tab, tabTitle.value);
   }
-
-  nextTick(() => {
-    sheetModalRef.value?.recalculateHeight();
-  });
-  // console.log('handleBackButton called with tab:', tab, 'returnTab:', returnTab);
 };
 
 const handleApplicationSelected = (app) => {
   newRequestForm.value = true;
   appDetails.value = true;
+  autoHeight.value = false;
+  hideDragIndicator.value = true;
+  fullscreen.value = true;
   emit('application-selected', app);
 };
 
 const handleNewRequest = (tab) => {
   newRequestForm.value = true;
   appDetails.value = false;
+  autoHeight.value = false;
+  hideDragIndicator.value = true;
+  fullscreen.value = true;
   emit('add-new-request', tab);
   
   nextTick(() => {
@@ -226,16 +263,3 @@ const appSubmitted = (data) => {
   });
 };
 </script>
-
-<style scoped>
-.application-modal-content {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-}
-
-.mobile-drawer-wrapper {
-  width: 100%;
-  background: white;
-}
-</style>
