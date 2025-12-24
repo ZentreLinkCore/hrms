@@ -321,12 +321,17 @@
                         <div class="modern-timeline">
                             <!-- Approver -->
                             <div class="modern-timeline-item">
-                                <div class="modern-timeline-dot" :class="{
-                                    'success': eventDetails.status == 1,
-                                    'danger': eventDetails.status == 2,
-                                    'warning': eventDetails.status == 0
+                                <div class="modern-list-avatar" :class="{
+                                    'avatar-success': eventDetails.status == 1,
+                                    'avatar-danger': eventDetails.status == 2,
+                                    'avatar-warning': eventDetails.status == 0
                                 }">
-                                    <i class="fas fa-user"></i>
+                                    <img 
+                                        v-if="eventDetails.approver_photo" 
+                                        :src="eventDetails.approver_photo" 
+                                        :alt="eventDetails.approver"
+                                    />
+                                    <span v-else>{{ getInitials(eventDetails.approver) }}</span>
                                 </div>
                                 <div class="modern-timeline-content">
                                     <div class="modern-timeline-label">
