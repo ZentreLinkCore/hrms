@@ -8,7 +8,7 @@
 
         <div v-show="visible" class="sheet-modal" :class="sheetClasses" :style="sheetStyle">
             <!-- Drag Handle -->
-            <div v-if="isMobile && draggable" class="sheet-drag-handle" @touchstart="onDragStart" @mousedown="onDragStart">
+            <div v-if="isMobile && props.draggable && !props.hideDragIndicator" class="sheet-drag-handle" @touchstart="onDragStart" @mousedown="onDragStart">
                 <div class="sheet-drag-indicator" />
             </div>
 
@@ -45,6 +45,7 @@ const CONFIG = {
 const props = defineProps({
     show: Boolean,
     draggable: { type: Boolean, default: true },
+    hideDragIndicator: { type: Boolean, default: false },
     hideHeader: { type: Boolean, default: false },
     mobileBreakpoint: { type: Number, default: 768 },
     defaultHeight: { type: Number, default: 0.7 },

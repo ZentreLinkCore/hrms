@@ -6,70 +6,6 @@
     min-height: 100%;
 }
 
-// =========================================
-// Clean Form Header
-// =========================================
-.clean-form-header {
-    background: var(--falcon-card-bg, #fff);
-    border-bottom: 1px solid var(--falcon-border-color, #e5e7eb);
-    
-    .clean-header-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 12px 16px;
-        gap: 12px;
-    }
-    
-    .clean-back-btn {
-        width: 32px;
-        height: 32px;
-        border: none;
-        background: transparent;
-        color: var(--falcon-body-color, #374151);
-        border-radius: 8px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: all 0.15s ease;
-        flex-shrink: 0;
-        
-        &:hover, &:active {
-            background: var(--falcon-body-highlight-bg, #f3f4f6);
-        }
-        
-        i {
-            font-size: 14px;
-        }
-    }
-    
-    .clean-header-center {
-        flex: 1;
-        text-align: center;
-        min-width: 0;
-    }
-    
-    .clean-header-title {
-        margin: 0;
-        font-size: 15px;
-        font-weight: 600;
-        color: var(--falcon-body-color, #1f2937);
-        line-height: 1.3;
-    }
-    
-    .clean-header-period {
-        display: block;
-        font-size: 11px;
-        color: var(--falcon-secondary-color, #6b7280);
-        margin-top: 2px;
-    }
-    
-    .clean-header-action {
-        width: 32px;
-        flex-shrink: 0;
-    }
-}
-
 // Page Header
 .mobile-page-header {
     padding: 16px;
@@ -1317,6 +1253,262 @@
         
         i {
             font-size: 14px;
+        }
+    }
+}
+
+// Simple Modern Header
+.simple-header {
+    position: relative;
+    overflow: hidden;
+    border-radius: 0 0 20px 20px;
+    
+    .simple-header-bg {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    }
+    
+    .simple-header-content {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 16px 20px;
+    }
+    
+    .simple-back-btn {
+        width: 38px;
+        height: 38px;
+        border: none;
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        flex-shrink: 0;
+        
+        &:active {
+            transform: scale(0.95);
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        i {
+            font-size: 15px;
+        }
+    }
+    
+    .simple-header-info {
+        flex: 1;
+        min-width: 0;
+    }
+    
+    .simple-header-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: white;
+        margin: 0;
+        line-height: 1.3;
+    }
+    
+    .simple-header-subtitle {
+        font-size: 13px;
+        color: rgba(255, 255, 255, 0.8);
+        margin: 2px 0 0;
+        font-weight: 500;
+    }
+    
+    .simple-date-badge {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 16px 12px;
+        padding: 10px 14px;
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 12px;
+        font-size: 13px;
+        font-weight: 600;
+        color: white;
+        
+        i {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.9);
+        }
+    }
+}
+
+// HRMS Professional Header
+.hrms-header {
+    background: linear-gradient(180deg, #1e3a5f 0%, #2d4a6f 100%);
+    position: relative;
+    overflow: hidden;
+    
+    // Subtle pattern overlay
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-image: 
+            radial-gradient(circle at 100% 0%, rgba(255,255,255,0.03) 0%, transparent 50%),
+            radial-gradient(circle at 0% 100%, rgba(255,255,255,0.02) 0%, transparent 50%);
+        pointer-events: none;
+    }
+    
+    .hrms-header-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    
+    .hrms-back-btn {
+        width: 36px;
+        height: 36px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        background: rgba(255, 255, 255, 0.08);
+        color: rgba(255, 255, 255, 0.9);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        
+        &:active {
+            background: rgba(255, 255, 255, 0.15);
+            transform: scale(0.95);
+        }
+        
+        i {
+            font-size: 14px;
+        }
+    }
+    
+    .hrms-header-badge {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        background: rgba(56, 189, 248, 0.15);
+        border: 1px solid rgba(56, 189, 248, 0.3);
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #7dd3fc;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        
+        i {
+            font-size: 10px;
+        }
+    }
+    
+    .hrms-header-main {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 16px;
+    }
+    
+    .hrms-header-icon {
+        width: 48px;
+        height: 48px;
+        background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+        flex-shrink: 0;
+        
+        i {
+            font-size: 18px;
+            color: white;
+        }
+    }
+    
+    .hrms-header-text {
+        flex: 1;
+        min-width: 0;
+    }
+    
+    .hrms-header-label {
+        display: block;
+        font-size: 11px;
+        font-weight: 500;
+        color: rgba(255, 255, 255, 0.6);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 2px;
+    }
+    
+    .hrms-header-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: white;
+        margin: 0;
+        line-height: 1.2;
+    }
+    
+    .hrms-date-strip {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 0 12px 12px;
+        padding: 12px 14px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+    }
+    
+    .hrms-date-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        
+        > i {
+            font-size: 16px;
+            color: #38bdf8;
+        }
+    }
+    
+    .hrms-date-info {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+    }
+    
+    .hrms-date-label {
+        font-size: 10px;
+        font-weight: 500;
+        color: rgba(255, 255, 255, 0.5);
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+    
+    .hrms-date-value {
+        font-size: 13px;
+        font-weight: 600;
+        color: white;
+    }
+    
+    .hrms-date-check {
+        width: 24px;
+        height: 24px;
+        background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        
+        i {
+            font-size: 10px;
+            color: white;
         }
     }
 }

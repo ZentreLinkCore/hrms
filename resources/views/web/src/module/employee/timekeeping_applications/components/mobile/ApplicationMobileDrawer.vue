@@ -12,7 +12,9 @@
         :draggable="true"
         :resizable="isResizable"
         :hide-header="autoHeight"
-        :auto-height="true"
+        :hide-drag-indicator="newRequestForm"
+        :auto-height="!newRequestForm"
+        :maximized="newRequestForm"
     >
         <div class="application-modal-content">
             <div class="mobile-drawer-wrapper">
@@ -35,6 +37,7 @@
                     :event-details="eventDetails"
                     :tab-title="tabTitle"
                     :period="period"
+                    :show-header-topbar="false"
                     @back-button-handler="handleBackButton"
                     @app-submitted="appSubmitted" 
                     @cancel-application="$emit('cancel-application', $event)" 

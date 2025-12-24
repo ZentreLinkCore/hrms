@@ -341,28 +341,42 @@
 
     <!-- New Request Form -->
     <div v-else class="mobile-app-list bg-body" style="display: flex; flex-direction: column; height: 100%;">
-        <!-- Modern Gradient Header -->
-        <div class="new-request-header bg-body" style="flex-shrink: 0;">
-            <div class="header-gradient"></div>
-            <div class="header-content">
-                <button class="header-back-btn" @click="backButtonHandler('app-list')">
+        <!-- HRMS Professional Header -->
+        <div class="hrms-header" style="flex-shrink: 0;">
+            <!-- Top Bar -->
+            <div class="hrms-header-topbar">
+                <button class="hrms-back-btn" @click="backButtonHandler('app-list')">
                     <i class="fas fa-chevron-left"></i>
                 </button>
-                <div class="header-title-section">
-                    <div class="header-icon-wrapper">
-                        <i class="fas fa-exchange-alt"></i>
-                    </div>
-                    <div class="header-text">
-                        <h5 class="header-title">New Change Shift</h5>
-                        <p class="header-subtitle">Create your request</p>
+                <div class="hrms-header-badge">
+                    <i class="fas fa-file-alt"></i>
+                    <span>Application Form</span>
+                </div>
+            </div>
+            
+            <!-- Main Header Content -->
+            <div class="hrms-header-main">
+                <div class="hrms-header-icon">
+                    <i class="fas fa-exchange-alt"></i>
+                </div>
+                <div class="hrms-header-text">
+                    <span class="hrms-header-label">Request Type</span>
+                    <h2 class="hrms-header-title">Change Shift</h2>
+                </div>
+            </div>
+            
+            <!-- Date Info Strip -->
+            <div v-if="selectedDate.startDate && selectedDate.endDate" class="hrms-date-strip">
+                <div class="hrms-date-item">
+                    <i class="fas fa-calendar"></i>
+                    <div class="hrms-date-info">
+                        <span class="hrms-date-label">Period</span>
+                        <span class="hrms-date-value">{{ formatDateRange(selectedDate.startDate, selectedDate.endDate) }}</span>
                     </div>
                 </div>
-                <div class="header-spacer"></div>
-            </div>
-            <!-- Selected Date Badge -->
-            <div v-if="selectedDate.startDate && selectedDate.endDate" class="selected-date-badge">
-                <i class="fas fa-calendar-check me-2"></i>
-                <span>{{ formatDateRange(selectedDate.startDate, selectedDate.endDate) }}</span>
+                <div class="hrms-date-check">
+                    <i class="fas fa-check"></i>
+                </div>
             </div>
         </div>
 
