@@ -1,3 +1,62 @@
+// View Transition Loading Overlay
+.view-transition-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.95);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    animation: fadeIn 0.15s ease-out;
+}
+
+[data-bs-theme="dark"] .view-transition-overlay {
+    background: rgba(15, 23, 42, 0.95);
+}
+
+.view-transition-loader {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    
+    span {
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: #64748b;
+    }
+}
+
+[data-bs-theme="dark"] .view-transition-loader span {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.view-transition-spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid #e2e8f0;
+    border-top-color: #3b82f6;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+[data-bs-theme="dark"] .view-transition-spinner {
+    border-color: rgba(255, 255, 255, 0.1);
+    border-top-color: #60a5fa;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
 // Theme Variables - Scoped to mobile app components
 .mobile-app-list {
     --falcon-card-bg: #ffffff;
@@ -813,7 +872,7 @@
     font-size: 0.6rem;
 }
 
-// Details Cards
+// Details Cards - Responsive
 .details-card {
     border-radius: 0.75rem;
     overflow: hidden;
@@ -824,7 +883,7 @@
 }
 
 .details-card-header {
-    padding: 0.5rem 0.75rem;
+    padding: clamp(0.4rem, 2vw, 0.6rem) clamp(0.5rem, 2.5vw, 0.85rem);
     border-bottom: 1px solid var(--falcon-border-color, var(--bs-border-color));
     display: flex;
     align-items: center;
@@ -832,42 +891,59 @@
 }
 
 .details-card-header-icon {
-    font-size: 0.8rem;
-    margin-right: 0.5rem;
+    font-size: clamp(0.7rem, 2vw, 0.85rem);
+    margin-right: clamp(0.35rem, 1.5vw, 0.55rem);
 }
 
 .details-card-header-title {
     font-weight: 600;
-    font-size: 0.8rem;
+    font-size: clamp(0.7rem, 2vw, 0.85rem);
 }
 
-// Date Card
+// Date Card - Responsive
 .date-card-icon-wrapper {
-    width: 44px;
-    height: 44px;
+    width: clamp(36px, 10vw, 48px);
+    height: clamp(36px, 10vw, 48px);
     border-radius: 0.75rem;
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
+    
+    i {
+        font-size: clamp(0.9rem, 3vw, 1.1rem);
+    }
 }
 
 .date-card-label {
-    font-size: 0.65rem;
+    font-size: clamp(0.55rem, 1.5vw, 0.7rem);
     letter-spacing: 0.5px;
 }
 
 .date-card-value {
-    font-size: 1.1rem;
+    font-size: clamp(0.9rem, 3vw, 1.15rem);
+}
+
+// Shift Change Container - Responsive
+.shift-change-container {
+    display: flex;
+    align-items: stretch;
+    gap: clamp(0.5rem, 2vw, 0.75rem);
+    width: 100%;
 }
 
 // Shift Change Card
 .shift-box {
     flex: 1;
+    min-width: 0; // Allow flex items to shrink below content size
     border-radius: 0.75rem;
-    padding: 0.5rem;
+    padding: clamp(0.5rem, 2vw, 0.75rem);
     text-align: center;
     position: relative;
     overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
 
     &.shift-old {
         background: linear-gradient(135deg, rgba(239, 68, 68, 0.08) 0%, rgba(239, 68, 68, 0.15) 100%);
@@ -897,13 +973,21 @@
 }
 
 .shift-box-label {
-    font-size: 0.6rem;
+    font-size: clamp(0.55rem, 1.5vw, 0.65rem);
     font-weight: 600;
     letter-spacing: 0.5px;
+    white-space: nowrap;
 }
 
 .shift-box-label-icon {
-    font-size: 0.5rem;
+    font-size: clamp(0.45rem, 1.2vw, 0.55rem);
+}
+
+.shift-box-value {
+    font-size: clamp(0.7rem, 2vw, 0.875rem);
+    line-height: 1.3;
+    word-break: break-word;
+    hyphens: auto;
 }
 
 // Shift arrow for Details View
@@ -913,10 +997,10 @@
     justify-content: center;
     align-self: center;
     flex-shrink: 0;
-    width: 28px;
+    width: clamp(20px, 5vw, 32px);
     
     i {
-        font-size: 14px;
+        font-size: clamp(12px, 3vw, 16px);
         color: var(--bs-primary);
     }
 }
@@ -935,26 +1019,26 @@
     line-height: 1.5;
 }
 
-// Approval Timeline
+// Approval Timeline - Responsive
 .timeline-line {
-    left: 15px;
-    top: 24px;
+    left: clamp(12px, 3vw, 16px);
+    top: clamp(20px, 5vw, 26px);
     width: 2px;
     background: linear-gradient(180deg, var(--bs-border-color) 0%, transparent 100%);
 }
 
 .timeline-icon-wrapper {
-    width: 32px;
-    height: 32px;
+    width: clamp(28px, 7vw, 36px);
+    height: clamp(28px, 7vw, 36px);
     z-index: 1;
 }
 
 .timeline-icon {
-    font-size: 0.7rem;
+    font-size: clamp(0.6rem, 1.8vw, 0.75rem);
 }
 
 .timeline-label {
-    font-size: 0.6rem;
+    font-size: clamp(0.55rem, 1.5vw, 0.65rem);
     letter-spacing: 0.5px;
 }
 
@@ -1429,7 +1513,7 @@
     }
 }
 
-// HRMS Professional Header
+// HRMS Professional Header - Responsive
 .hrms-header {
     background: linear-gradient(180deg, #1a2e4a 0%, #243b55 100%);
     position: relative;
@@ -1451,13 +1535,13 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 12px 16px;
+        padding: clamp(10px, 3vw, 14px) clamp(12px, 4vw, 18px);
         border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
     
     .hrms-back-btn {
-        width: 36px;
-        height: 36px;
+        width: clamp(32px, 9vw, 40px);
+        height: clamp(32px, 9vw, 40px);
         border: 1px solid rgba(255, 255, 255, 0.2);
         background: rgba(255, 255, 255, 0.08);
         color: rgba(255, 255, 255, 0.9);
@@ -1467,6 +1551,7 @@
         justify-content: center;
         cursor: pointer;
         transition: all 0.2s ease;
+        flex-shrink: 0;
         
         &:active {
             background: rgba(255, 255, 255, 0.15);
@@ -1474,41 +1559,98 @@
         }
         
         i {
-            font-size: 14px;
+            font-size: clamp(12px, 3vw, 15px);
+        }
+    }
+    
+    .hrms-header-actions {
+        display: flex;
+        align-items: center;
+        gap: clamp(8px, 2vw, 12px);
+    }
+    
+    .hrms-cancel-btn {
+        display: flex;
+        align-items: center;
+        gap: clamp(4px, 1vw, 6px);
+        padding: clamp(5px, 1.5vw, 7px) clamp(10px, 3vw, 14px);
+        background: rgba(239, 68, 68, 0.15);
+        border: 1px solid rgba(239, 68, 68, 0.4);
+        border-radius: 6px;
+        font-size: clamp(9px, 2.5vw, 12px);
+        font-weight: 600;
+        color: #fca5a5;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        
+        &:active {
+            background: rgba(239, 68, 68, 0.25);
+            transform: scale(0.95);
+        }
+        
+        i {
+            font-size: clamp(9px, 2vw, 11px);
         }
     }
     
     .hrms-header-badge {
         display: flex;
         align-items: center;
-        gap: 6px;
-        padding: 6px 12px;
+        gap: clamp(4px, 1.5vw, 8px);
+        padding: clamp(5px, 1.5vw, 7px) clamp(8px, 2.5vw, 14px);
         background: rgba(56, 189, 248, 0.15);
         border: 1px solid rgba(56, 189, 248, 0.3);
         border-radius: 6px;
-        font-size: 11px;
+        font-size: clamp(9px, 2.5vw, 12px);
         font-weight: 600;
         color: #7dd3fc;
         text-transform: uppercase;
         letter-spacing: 0.5px;
         
         i {
-            font-size: 10px;
+            font-size: clamp(8px, 2vw, 11px);
         }
     }
     
     .hrms-header-main {
         display: flex;
         align-items: center;
-        gap: 14px;
-        padding: 16px;
+        gap: clamp(10px, 3vw, 16px);
+        padding: clamp(12px, 4vw, 18px);
+    }
+    
+    .hrms-cancel-btn-main {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: clamp(42px, 11vw, 52px);
+        height: clamp(42px, 11vw, 52px);
+        background: #dc2626;
+        border: none;
+        border-radius: clamp(10px, 3vw, 14px);
+        cursor: pointer;
+        transition: all 0.2s ease;
+        flex-shrink: 0;
+        
+        i {
+            font-size: clamp(16px, 4.5vw, 20px);
+            color: #ffffff;
+        }
+        
+        &:active {
+            transform: scale(0.95);
+            background: #b91c1c;
+        }
     }
     
     .hrms-header-icon {
-        width: 48px;
-        height: 48px;
+        width: clamp(40px, 12vw, 52px);
+        height: clamp(40px, 12vw, 52px);
         background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
-        border-radius: 12px;
+        border-radius: clamp(10px, 3vw, 14px);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -1516,7 +1658,7 @@
         flex-shrink: 0;
         
         i {
-            font-size: 18px;
+            font-size: clamp(14px, 4vw, 20px);
             color: white;
         }
     }
@@ -1528,7 +1670,7 @@
     
     .hrms-header-label {
         display: block;
-        font-size: 11px;
+        font-size: clamp(9px, 2.5vw, 12px);
         font-weight: 500;
         color: rgba(255, 255, 255, 0.6);
         text-transform: uppercase;
@@ -1537,19 +1679,20 @@
     }
     
     .hrms-header-title {
-        font-size: 20px;
+        font-size: clamp(16px, 5vw, 22px);
         font-weight: 700;
         color: white;
         margin: 0;
         line-height: 1.2;
+        word-break: break-word;
     }
     
     .hrms-date-strip {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        margin: 0 12px 12px;
-        padding: 12px 14px;
+        margin: 0 clamp(10px, 3vw, 14px) clamp(10px, 3vw, 14px);
+        padding: clamp(10px, 3vw, 14px) clamp(12px, 3.5vw, 16px);
         background: linear-gradient(135deg, rgba(14, 165, 233, 0.15) 0%, rgba(6, 182, 212, 0.1) 100%);
         border: 1px solid rgba(56, 189, 248, 0.2);
         border-radius: 10px;
@@ -1559,11 +1702,14 @@
     .hrms-date-item {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: clamp(8px, 2.5vw, 12px);
+        min-width: 0;
+        flex: 1;
         
         > i {
-            font-size: 16px;
+            font-size: clamp(14px, 4vw, 18px);
             color: #38bdf8;
+            flex-shrink: 0;
         }
     }
     
@@ -1571,10 +1717,11 @@
         display: flex;
         flex-direction: column;
         gap: 1px;
+        min-width: 0;
     }
     
     .hrms-date-label {
-        font-size: 10px;
+        font-size: clamp(8px, 2vw, 11px);
         font-weight: 500;
         color: rgba(255, 255, 255, 0.5);
         text-transform: uppercase;
@@ -1582,38 +1729,41 @@
     }
     
     .hrms-date-value {
-        font-size: 13px;
+        font-size: clamp(11px, 3vw, 14px);
         font-weight: 600;
         color: white;
+        word-break: break-word;
     }
     
     .hrms-date-check {
-        width: 24px;
-        height: 24px;
+        width: clamp(20px, 6vw, 26px);
+        height: clamp(20px, 6vw, 26px);
         background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
         border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
+        flex-shrink: 0;
         
         i {
-            font-size: 10px;
+            font-size: clamp(8px, 2vw, 11px);
             color: white;
         }
     }
     
     .hrms-date-badge-icon {
-        width: 28px;
-        height: 28px;
+        width: clamp(24px, 7vw, 32px);
+        height: clamp(24px, 7vw, 32px);
         background: rgba(255, 255, 255, 0.15);
         border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
         border: 1px solid rgba(255, 255, 255, 0.25);
+        flex-shrink: 0;
         
         i {
-            font-size: 12px;
+            font-size: clamp(10px, 3vw, 14px);
             color: rgba(255, 255, 255, 0.9);
         }
     }
@@ -1623,8 +1773,8 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        margin: 0 12px 12px;
-        padding: 12px 14px;
+        margin: 0 clamp(10px, 3vw, 14px) clamp(10px, 3vw, 14px);
+        padding: clamp(10px, 3vw, 14px) clamp(12px, 3.5vw, 16px);
         border-radius: 10px;
         backdrop-filter: blur(4px);
         
@@ -1674,20 +1824,23 @@
     .hrms-status-item {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: clamp(8px, 2.5vw, 12px);
+        min-width: 0;
+        flex: 1;
     }
     
     .hrms-status-icon {
-        width: 36px;
-        height: 36px;
+        width: clamp(30px, 9vw, 40px);
+        height: clamp(30px, 9vw, 40px);
         background: rgba(255, 255, 255, 0.15);
         border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
+        flex-shrink: 0;
         
         i {
-            font-size: 16px;
+            font-size: clamp(13px, 4vw, 18px);
         }
     }
     
@@ -1695,10 +1848,11 @@
         display: flex;
         flex-direction: column;
         gap: 1px;
+        min-width: 0;
     }
     
     .hrms-status-label {
-        font-size: 10px;
+        font-size: clamp(8px, 2vw, 11px);
         font-weight: 500;
         color: rgba(255, 255, 255, 0.5);
         text-transform: uppercase;
@@ -1706,23 +1860,24 @@
     }
     
     .hrms-status-value {
-        font-size: 14px;
+        font-size: clamp(12px, 3.5vw, 16px);
         font-weight: 700;
         color: white;
         letter-spacing: 0.2px;
     }
     
     .hrms-status-badge {
-        width: 28px;
-        height: 28px;
+        width: clamp(24px, 7vw, 32px);
+        height: clamp(24px, 7vw, 32px);
         border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
         box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        flex-shrink: 0;
         
         i {
-            font-size: 11px;
+            font-size: clamp(9px, 2.5vw, 12px);
             color: white;
         }
     }
@@ -1732,8 +1887,8 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        margin: 0 12px 12px;
-        padding: 12px 14px;
+        margin: 0 clamp(10px, 3vw, 14px) clamp(10px, 3vw, 14px);
+        padding: clamp(10px, 3vw, 14px) clamp(12px, 3.5vw, 16px);
         border-radius: 10px;
         backdrop-filter: blur(4px);
         transition: all 0.3s ease;
@@ -1774,20 +1929,23 @@
     .hrms-progress-item {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: clamp(8px, 2.5vw, 12px);
+        min-width: 0;
+        flex: 1;
     }
     
     .hrms-progress-icon {
-        width: 36px;
-        height: 36px;
+        width: clamp(30px, 9vw, 40px);
+        height: clamp(30px, 9vw, 40px);
         background: rgba(255, 255, 255, 0.15);
         border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
+        flex-shrink: 0;
         
         i {
-            font-size: 16px;
+            font-size: clamp(13px, 4vw, 18px);
         }
     }
     
@@ -1795,10 +1953,11 @@
         display: flex;
         flex-direction: column;
         gap: 1px;
+        min-width: 0;
     }
     
     .hrms-progress-label {
-        font-size: 10px;
+        font-size: clamp(8px, 2vw, 11px);
         font-weight: 500;
         color: rgba(255, 255, 255, 0.5);
         text-transform: uppercase;
@@ -1806,26 +1965,28 @@
     }
     
     .hrms-progress-value {
-        font-size: 13px;
+        font-size: clamp(11px, 3vw, 14px);
         font-weight: 600;
         color: white;
         letter-spacing: 0.2px;
+        word-break: break-word;
     }
     
     .hrms-progress-badge {
-        width: 28px;
-        height: 28px;
+        width: clamp(24px, 7vw, 32px);
+        height: clamp(24px, 7vw, 32px);
         border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
         box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
-        font-size: 12px;
+        font-size: clamp(10px, 3vw, 13px);
         font-weight: 700;
         color: white;
+        flex-shrink: 0;
         
         i {
-            font-size: 11px;
+            font-size: clamp(9px, 2.5vw, 12px);
             color: white;
         }
     }
@@ -2643,6 +2804,14 @@
     &.info {
         background: #0ea5e9;
     }
+    
+    &.success {
+        background: #22c55e;
+    }
+    
+    &.danger {
+        background: #ef4444;
+    }
 }
 
 .modern-form-card-title {
@@ -2706,6 +2875,168 @@
 
 .modern-form-card-body {
     padding: 16px;
+}
+
+// Modern List Card Styles (Application List)
+.modern-list-card {
+    cursor: pointer;
+    transition: all 0.2s ease;
+    
+    &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 28px rgba(0, 0, 0, 0.15);
+    }
+    
+    &:active {
+        transform: translateY(0);
+    }
+}
+
+.modern-list-header {
+    display: flex;
+    align-items: center;
+    gap: clamp(10px, 3vw, 14px);
+    padding: clamp(12px, 3.5vw, 16px);
+    border-bottom: 1px solid var(--falcon-card-border);
+}
+
+.modern-list-status {
+    width: clamp(28px, 8vw, 34px);
+    height: clamp(28px, 8vw, 34px);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    
+    i {
+        font-size: clamp(10px, 3vw, 12px);
+    }
+    
+    &.status-success {
+        background: rgba(34, 197, 94, 0.15);
+        color: #22c55e;
+    }
+    
+    &.status-danger {
+        background: rgba(239, 68, 68, 0.15);
+        color: #ef4444;
+    }
+    
+    &.status-warning {
+        background: rgba(245, 158, 11, 0.15);
+        color: #f59e0b;
+    }
+}
+
+.modern-list-body {
+    display: flex;
+    align-items: center;
+    gap: clamp(10px, 3vw, 14px);
+    padding: clamp(12px, 3.5vw, 16px);
+}
+
+.modern-list-approver {
+    display: flex;
+    align-items: center;
+    gap: clamp(10px, 3vw, 14px);
+    flex: 1;
+    min-width: 0;
+}
+
+.modern-list-avatar {
+    width: clamp(40px, 11vw, 48px);
+    height: clamp(40px, 11vw, 48px);
+    border-radius: clamp(10px, 2.5vw, 12px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(12px, 3.5vw, 14px);
+    font-weight: 600;
+    color: white;
+    flex-shrink: 0;
+    overflow: hidden;
+    
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    &.avatar-success {
+        background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+    }
+    
+    &.avatar-danger {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    }
+    
+    &.avatar-warning {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    }
+}
+
+.modern-list-approver-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.modern-list-approver-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 2px;
+    
+    i {
+        font-size: clamp(9px, 2.5vw, 10px);
+        color: var(--falcon-card-text-secondary);
+    }
+    
+    span {
+        font-size: clamp(10px, 2.8vw, 11px);
+        color: var(--falcon-card-text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+}
+
+.modern-list-approver-name {
+    font-size: clamp(13px, 3.8vw, 15px);
+    font-weight: 600;
+    color: var(--falcon-card-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.modern-list-arrow {
+    width: clamp(28px, 8vw, 34px);
+    height: clamp(28px, 8vw, 34px);
+    border-radius: 50%;
+    background: rgba(99, 102, 241, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    
+    i {
+        font-size: clamp(10px, 3vw, 12px);
+        color: #6366f1;
+    }
+}
+
+.modern-loading-more {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: clamp(16px, 4vw, 24px);
+    
+    span {
+        font-size: clamp(12px, 3.2vw, 13px);
+        color: var(--falcon-card-text-secondary);
+    }
 }
 
 // Modern Date Grid
@@ -3261,6 +3592,195 @@
     padding: 16px;
 }
 
+.modern-remarks-display {
+    color: var(--falcon-card-text-secondary);
+    font-size: clamp(12px, 3.5vw, 14px);
+    font-style: italic;
+    line-height: 1.6;
+    padding: clamp(12px, 3vw, 16px);
+    background: var(--falcon-input-bg);
+    border-radius: 10px;
+    border-left: 3px solid #06b6d4;
+}
+
+// Simple Remarks Card (Details View)
+.modern-remarks-simple {
+    padding: clamp(14px, 4vw, 18px);
+    background: var(--falcon-card-bg);
+    border-radius: clamp(12px, 3vw, 14px);
+    border: 1px solid var(--falcon-card-border);
+}
+
+.modern-remarks-simple-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: clamp(10px, 2.5vw, 12px);
+    
+    i {
+        font-size: clamp(12px, 3.2vw, 14px);
+        color: #06b6d4;
+    }
+    
+    span {
+        font-size: clamp(11px, 3vw, 12px);
+        font-weight: 600;
+        color: var(--falcon-card-text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+}
+
+.modern-remarks-simple-text {
+    font-size: clamp(14px, 3.8vw, 16px);
+    line-height: 1.6;
+    color: var(--falcon-card-text);
+}
+
+.modern-remarks-quoted {
+    font-size: clamp(14px, 3.8vw, 16px);
+    line-height: 1.6;
+    color: #06b6d4;
+    font-style: italic;
+    font-weight: 500;
+    padding-left: clamp(12px, 3vw, 16px);
+    border-left: 3px solid #06b6d4;
+}
+
+.modern-detail-value {
+    font-size: clamp(16px, 4.5vw, 20px);
+    font-weight: 600;
+    color: var(--falcon-card-text);
+    padding: clamp(8px, 2vw, 12px) 0;
+}
+
+// Modern Timeline - New Card Style Design
+.modern-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(12px, 3vw, 16px);
+}
+
+.modern-timeline-item {
+    display: flex;
+    align-items: center;
+    gap: clamp(12px, 3.5vw, 16px);
+    padding: clamp(14px, 4vw, 18px);
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.08) 0%, rgba(139, 92, 246, 0.05) 100%);
+    border-radius: clamp(12px, 3vw, 16px);
+    border: 1px solid rgba(99, 102, 241, 0.15);
+    box-shadow: 0 2px 8px rgba(99, 102, 241, 0.08);
+    transition: all 0.3s ease;
+    
+    &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.12);
+    }
+}
+
+.modern-timeline-dot {
+    width: clamp(44px, 12vw, 52px);
+    height: clamp(44px, 12vw, 52px);
+    border-radius: clamp(12px, 3vw, 14px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    color: #ffffff;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+    
+    i {
+        font-size: clamp(16px, 4.5vw, 20px);
+    }
+    
+    &.success {
+        background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+        box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+    }
+    
+    &.danger {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+    }
+    
+    &.warning {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+    }
+}
+
+.modern-timeline-content {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.modern-timeline-label {
+    font-size: clamp(10px, 2.8vw, 11px);
+    color: var(--falcon-card-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    font-weight: 600;
+}
+
+.modern-timeline-value {
+    font-size: clamp(14px, 4vw, 17px);
+    font-weight: 700;
+    color: var(--falcon-card-text);
+    line-height: 1.3;
+}
+
+.modern-pending-status {
+    display: flex;
+    align-items: center;
+    gap: clamp(12px, 3.5vw, 16px);
+    padding: clamp(16px, 4.5vw, 20px);
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.12) 0%, rgba(234, 88, 12, 0.08) 100%);
+    border-radius: clamp(12px, 3vw, 16px);
+    border: 1px solid rgba(245, 158, 11, 0.25);
+    box-shadow: 0 2px 8px rgba(245, 158, 11, 0.1);
+}
+
+.modern-pending-spinner {
+    width: clamp(36px, 10vw, 44px);
+    height: clamp(36px, 10vw, 44px);
+    border: 3px solid rgba(245, 158, 11, 0.25);
+    border-top-color: #f59e0b;
+    border-radius: 50%;
+    animation: pendingSpin 1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    flex-shrink: 0;
+}
+
+.modern-pending-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    
+    .pending-title {
+        font-size: clamp(13px, 3.5vw, 15px);
+        font-weight: 700;
+        color: #f59e0b;
+    }
+    
+    .pending-subtitle {
+        font-size: clamp(11px, 3vw, 12px);
+        color: var(--falcon-card-text-secondary);
+    }
+}
+
+@keyframes pendingSpin {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
 .modern-textarea {
     width: 100%;
     padding: 14px;
@@ -3286,44 +3806,148 @@
 
 // Modern Submit Footer
 .modern-submit-footer {
-    padding: 16px;
+    padding: clamp(12px, 3.5vw, 16px);
     background: var(--falcon-card-bg);
     border-top: 1px solid var(--falcon-card-border);
     flex-shrink: 0;
 }
 
+// Modern Search Footer (based on Submit Footer)
+.modern-search-footer {
+    display: flex;
+    align-items: center;
+    gap: clamp(10px, 3vw, 14px);
+}
+
+.modern-search-wrapper {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: clamp(10px, 2.5vw, 12px);
+    padding: clamp(12px, 3.5vw, 16px) clamp(14px, 4vw, 18px);
+    background: var(--falcon-input-bg);
+    border: 1px solid var(--falcon-card-border);
+    border-radius: clamp(12px, 3vw, 14px);
+    transition: all 0.2s ease;
+    
+    &:focus-within {
+        border-color: #6366f1;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+    }
+    
+    i {
+        font-size: clamp(14px, 4vw, 16px);
+        color: var(--falcon-card-text-secondary);
+    }
+    
+    input {
+        flex: 1;
+        background: transparent;
+        border: none;
+        outline: none;
+        font-size: clamp(14px, 3.8vw, 15px);
+        color: var(--falcon-card-text);
+        
+        &::placeholder {
+            color: var(--falcon-card-text-secondary);
+        }
+    }
+}
+
+.modern-add-btn {
+    width: clamp(48px, 13vw, 56px);
+    height: clamp(48px, 13vw, 56px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    border: none;
+    border-radius: clamp(12px, 3vw, 14px);
+    color: white;
+    font-size: clamp(16px, 4.5vw, 18px);
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 16px rgba(99, 102, 241, 0.35);
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+    
+    // Ripple effect container
+    &::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        background: rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        transition: width 0.5s ease, height 0.5s ease, opacity 0.5s ease;
+        opacity: 0;
+    }
+    
+    &:hover {
+        transform: translateY(-2px) scale(1.02);
+        box-shadow: 0 6px 20px rgba(99, 102, 241, 0.45);
+    }
+    
+    &:active {
+        transform: translateY(0) scale(0.95);
+        box-shadow: 0 2px 10px rgba(99, 102, 241, 0.3);
+        
+        &::before {
+            width: 120px;
+            height: 120px;
+            opacity: 1;
+        }
+        
+        i {
+            transform: rotate(90deg);
+        }
+    }
+    
+    i {
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+}
+
 .modern-submit-btn {
     display: flex;
     align-items: center;
+    justify-content: center;
+    gap: clamp(10px, 2.5vw, 12px);
     width: 100%;
-    padding: 16px 20px;
+    padding: clamp(14px, 4vw, 18px) clamp(20px, 5vw, 24px);
     background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
     border: none;
-    border-radius: 14px;
+    border-radius: clamp(12px, 3vw, 14px);
     color: white;
+    font-size: clamp(14px, 4vw, 16px);
+    font-weight: 600;
     cursor: pointer;
-    position: relative;
-    overflow: hidden;
     transition: all 0.3s ease;
-    box-shadow: 0 8px 24px rgba(99, 102, 241, 0.4);
+    box-shadow: 0 4px 16px rgba(99, 102, 241, 0.35);
     
-    &:hover:not(.disabled) {
+    i {
+        font-size: clamp(14px, 4vw, 16px);
+    }
+    
+    &:hover:not(:disabled) {
         transform: translateY(-2px);
-        box-shadow: 0 12px 32px rgba(99, 102, 241, 0.5);
+        box-shadow: 0 6px 20px rgba(99, 102, 241, 0.45);
     }
     
-    &:active:not(.disabled) {
+    &:active:not(:disabled) {
         transform: translateY(0);
+        box-shadow: 0 2px 10px rgba(99, 102, 241, 0.3);
     }
     
-    &.disabled {
-        background: linear-gradient(135deg, #374151 0%, #4b5563 100%);
+    &:disabled {
+        background: linear-gradient(135deg, #4b5563 0%, #6b7280 100%);
         box-shadow: none;
         cursor: not-allowed;
-        
-        .modern-submit-glow {
-            display: none;
-        }
+        opacity: 0.7;
     }
 }
 

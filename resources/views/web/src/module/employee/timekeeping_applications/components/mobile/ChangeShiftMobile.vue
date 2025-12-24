@@ -1,8 +1,16 @@
 <style lang="scss">
-@use '../../scss/change-shift-mobile.scss';
+@use '../../scss/change-shift-mobile-optimized.scss';
 </style>
 
 <template>
+    <!-- View Transition Loading Overlay -->
+    <div v-if="viewTransitionLoading || isLoading" class="view-transition-overlay">
+        <div class="view-transition-loader">
+            <div class="view-transition-spinner"></div>
+            <span>{{ viewTransitionLoading ? viewTransitionMessage : `Loading ${tabTitle}...` }}</span>
+        </div>
+    </div>
+
     <!-- List View -->
     <div v-if="!newRequestForm && !appDetails" class="mobile-app-list bg-body">
         <!-- HRMS Professional Header -->
@@ -44,103 +52,79 @@
             </div>
         </div>
 
-        <LoadingState :is-visible="isLoading" :message="`Loading ${tabTitle}...`" />
-
         <!-- Application List -->
-        <div ref="listContainerRef" class="px-3 pt-3 pb-2 bg-body scrollable-content" 
+        <div class="scrollable-content modern-form-content" 
             v-if="!isLoading && appView.data && appView.data.length > 0" 
-            style="max-height: 60vh;"
             @scroll="onListScroll"
         >
-            <div class="app-list-card card"
-                :class="{ 'mb-2': index < appView.data.length - 1 }"
-                v-for="(cs, index) in appView.data" 
-                :key="index"
-                @click="$emit('application-selected', cs)"
-                role="button"
-            >
-                <!-- Status Accent Bar -->
-                <div class="app-list-accent" :class="{
-                    'accent-success': cs.status == 1,
-                    'accent-danger': cs.status == 2,
-                    'accent-warning': cs.status == 0
-                }"></div>
-                
-                <div class="card-body app-list-content">
-                    <!-- Top Row: Date & Status Badge -->
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <div class="app-list-date">
-                            <i class="fas fa-calendar-alt me-2 text-primary"></i>
-                            <span class="fw-semibold">{{ format(cs.date, "MMM d, yyyy") }}</span>
-                        </div>
-                        <span class="app-list-badge" :class="{
-                            'badge-success': cs.status == 1,
-                            'badge-danger': cs.status == 2,
-                            'badge-warning': cs.status == 0
+            <div class="p-3">
+                <div class="modern-form-card modern-list-card"
+                    :class="{ 'mb-3': index < appView.data.length - 1 }"
+                    v-for="(cs, index) in appView.data" 
+                    :key="index"
+                    @click="$emit('application-selected', cs)"
+                    role="button"
+                >
+                    <!-- Card Header with Date and Status -->
+                    <div class="modern-list-header">
+                        <div class="modern-form-card-icon" :class="{
+                            'success': cs.status == 1,
+                            'danger': cs.status == 2,
+                            'warning': cs.status == 0
                         }">
-                            <i class="fas me-1" :class="{
-                                'fa-check-circle': cs.status == 1,
-                                'fa-times-circle': cs.status == 2,
+                            <i class="fas fa-calendar-day"></i>
+                        </div>
+                        <div class="modern-form-card-title">
+                            <span>{{ format(cs.date, "MMM d, yyyy") }}</span>
+                            <small>{{ cs.status == 1 ? 'Approved' : cs.status == 2 ? 'Disapproved' : 'Pending Approval' }}</small>
+                        </div>
+                        <div class="modern-list-status" :class="{
+                            'status-success': cs.status == 1,
+                            'status-danger': cs.status == 2,
+                            'status-warning': cs.status == 0
+                        }">
+                            <i class="fas" :class="{
+                                'fa-check': cs.status == 1,
+                                'fa-times': cs.status == 2,
                                 'fa-clock': cs.status == 0
                             }"></i>
-                            {{ cs.status == 1 ? 'Approved' : cs.status == 2 ? 'Disapproved' : 'Pending' }}
-                        </span>
+                        </div>
                     </div>
                     
-                    <!-- Approver Section with Profile -->
-                    <div class="d-flex align-items-center">
-                        <!-- Approver Avatar -->
-                        <div class="app-list-avatar me-3" :class="{
-                            'avatar-success': cs.status == 1,
-                            'avatar-danger': cs.status == 2,
-                            'avatar-warning': cs.status == 0
-                        }">
-                            <img 
-                                v-if="cs.approver_photo" 
-                                :src="cs.approver_photo" 
-                                :alt="cs.approver"
-                                class="app-list-avatar-img"
-                            />
-                            <span v-else class="app-list-avatar-initials">
-                                {{ getInitials(cs.approver) }}
-                            </span>
-                            <!-- Status Indicator Dot -->
-                            <span class="app-list-status-dot" :class="{
-                                'dot-success': cs.status == 1,
-                                'dot-danger': cs.status == 2,
-                                'dot-warning': cs.status == 0
-                            }"></span>
-                        </div>
-                        
-                        <!-- Approver Info -->
-                        <div class="flex-grow-1 min-width-0">
-                            <div class="app-list-label text-body-secondary">
-                                <i class="fas fa-user-shield me-1"></i>
-                                {{ cs.status == 2 ? 'Disapproved By' : cs.status == 1 ? 'Approved By' : 'Awaiting Approval' }}
+                    <!-- Approver Info -->
+                    <div class="modern-list-body">
+                        <div class="modern-list-approver">
+                            <div class="modern-list-avatar" :class="{
+                                'avatar-success': cs.status == 1,
+                                'avatar-danger': cs.status == 2,
+                                'avatar-warning': cs.status == 0
+                            }">
+                                <img 
+                                    v-if="cs.approver_photo" 
+                                    :src="cs.approver_photo" 
+                                    :alt="cs.approver"
+                                />
+                                <span v-else>{{ getInitials(cs.approver) }}</span>
                             </div>
-                            <div class="app-list-approver-name text-truncate">
-                                {{ cs.approver }}
+                            <div class="modern-list-approver-info">
+                                <div class="modern-list-approver-label">
+                                    <i class="fas fa-user-shield"></i>
+                                    <span>{{ cs.status == 2 ? 'Disapproved By' : cs.status == 1 ? 'Approved By' : 'Assigned Approver' }}</span>
+                                </div>
+                                <div class="modern-list-approver-name">{{ cs.approver }}</div>
                             </div>
                         </div>
-                        
-                        <!-- Arrow Icon -->
-                        <div class="app-list-arrow" :class="{
-                            'arrow-success': cs.status == 1,
-                            'arrow-danger': cs.status == 2,
-                            'arrow-warning': cs.status == 0
-                        }">
+                        <div class="modern-list-arrow">
                             <i class="fas fa-chevron-right"></i>
                         </div>
                     </div>
                 </div>
-            </div>
-            
-            <!-- Load More Indicator -->
-            <div v-if="props.isLoadingMore" class="d-flex flex-column align-items-center justify-content-center py-4">
-                <div class="spinner-border text-primary mb-2" style="width: 2rem; height: 2rem;" role="status">
-                    <span class="visually-hidden">Loading...</span>
+                
+                <!-- Load More Indicator -->
+                <div v-if="props.isLoadingMore" class="modern-loading-more">
+                    <div class="modern-spinner"></div>
+                    <span>Loading more...</span>
                 </div>
-                <span class="text-body-secondary small">Loading more...</span>
             </div>
         </div>
 
@@ -158,18 +142,16 @@
         </div>
 
         <!-- Search Header Footer -->
-        <div v-if="!isLoading" ref="detailsFooterRef" class="details-footer gap-2 bg-body border-top">
-            <div class="search-wrapper w-100">
-                <i class="fas fa-search search-icon"></i>
+        <div v-if="!isLoading" class="modern-submit-footer modern-search-footer">
+            <div class="modern-search-wrapper">
+                <i class="fas fa-search"></i>
                 <input
-                    class="search-input bg-body-tertiary"
                     type="search"
                     placeholder="Search applications..."
                     aria-label="Search"
                 />
             </div>
-            
-            <button class="btn-soft-add" @click.prevent="addNewRequest">
+            <button class="modern-add-btn" @click.prevent="addNewRequest">
                 <i class="fas fa-plus"></i>
             </button>
         </div>
@@ -177,7 +159,6 @@
 
     <!-- Details View -->
     <div v-else-if="appDetails" class="mobile-app-list bg-body">
-        <LoadingState :is-visible="isLoading" :message="`Loading details...`" />
 
         <!-- HRMS Professional Header -->
         <div v-if="!isLoading" class="hrms-header" style="flex-shrink: 0;">
@@ -201,6 +182,13 @@
                     <span class="hrms-header-label">Document Number</span>
                     <h2 class="hrms-header-title">{{ eventDetails.docnumber || 'N/A' }}</h2>
                 </div>
+                <button 
+                    v-if="eventDetails.status == 0" 
+                    class="hrms-cancel-btn-main" 
+                    @click="$emit('cancel-application', 'cs')"
+                >
+                    <i class="fas fa-trash-alt"></i>
+                </button>
             </div>
             
             <!-- Status Strip -->
@@ -235,21 +223,24 @@
         </div>
 
         <!-- Scrollable Content -->
-        <div v-if="!isLoading" class="scrollable-content bg-body-secondary">
+        <div v-if="!isLoading" class="scrollable-content modern-form-content">
 
             <!-- Main Content Cards -->
-            <div class="p-2 bg-body">
-                <div class="details-card card mb-2">
+            <div class="p-3">
+                <!-- Date Card - Original Style -->
+                <div class="modern-form-card mb-3">
                     <div class="bg-holder bg-card details-card-holder"></div>
-                    <div class="card-body z-1 m-0 p-3">
+                    <div class="modern-form-card-body z-1 m-0 p-3">
                         <div class="row flex-between-center gx-0">
                             <div class="col-lg-auto d-flex align-items-center">
-                               <div class="date-card-icon-wrapper me-3 bg-primary bg-opacity-10">
-                                    <i class="fas fa-calendar-day text-primary"></i>
+                                <div class="modern-form-card-icon me-3 primary">
+                                    <i class="fas fa-calendar-day"></i>
                                 </div>
                                 <div class="flex-grow-1">
-                                    <div class="text-body-secondary small text-uppercase date-card-label">Scheduled Date</div>
-                                    <div class="fw-bold text-body date-card-value">{{ eventDetails.date }}</div>
+                                    <div class="modern-form-card-title">
+                                        <span>Scheduled Date</span>
+                                         <div class="fw-bold text-body date-card-value">{{ eventDetails.date }}</div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -257,112 +248,119 @@
                 </div>
 
                 <!-- Shift Change Card -->
-                <div class="details-card card mb-2">
-                    <div class="details-card-header bg-body-tertiary">
-                        <i class="fas fa-exchange-alt text-primary details-card-header-icon"></i>
-                        <span class="details-card-header-title text-body">Shift Change</span>
+                <div class="modern-form-card mb-3">
+                    <div class="modern-form-card-header">
+                        <div class="modern-form-card-icon warning">
+                            <i class="fas fa-exchange-alt"></i>
+                        </div>
+                        <div class="modern-form-card-title">
+                            <span>Shift Change</span>
+                            <small>Schedule modification</small>
+                        </div>
                     </div>
-                    <div class="card-body p-3">
-                        <div class="d-flex align-items-center gap-2">
-                            <!-- Old Shift -->
-                            <div class="shift-box shift-old">
-                                <div class="shift-box-accent accent-danger"></div>
-                                <div class="text-danger mb-1 shift-box-label">
-                                    <i class="fas fa-clock me-1 shift-box-label-icon"></i>CURRENT
+                    <div class="modern-form-card-body">
+                        <div class="modern-shift-compare">
+                            <div class="modern-shift-box previous">
+                                <div class="modern-shift-tag">
+                                    <i class="fas fa-clock"></i>
+                                    <span>CURRENT</span>
                                 </div>
-                                <div class="fw-bold text-body small lh-sm">{{ eventDetails.old_shift }}</div>
+                                <div class="modern-shift-value">{{ eventDetails.old_shift }}</div>
                             </div>
                             
-                            <!-- Arrow Indicator -->
-                            <div class="shift-arrow-center">
+                            <div class="modern-shift-arrow">
                                 <i class="fas fa-arrow-right"></i>
                             </div>
                             
-                            <!-- New Shift -->
-                            <div class="shift-box shift-new">
-                                <div class="shift-box-accent accent-success"></div>
-                                <div class="text-success mb-1 shift-box-label">
-                                    <i class="fas fa-exchange-alt me-1 shift-box-label-icon"></i>NEW
+                            <div class="modern-shift-box new">
+                                <div class="modern-shift-tag">
+                                    <i class="fas fa-exchange-alt"></i>
+                                    <span>NEW</span>
                                 </div>
-                                <div class="fw-bold text-body small lh-sm">{{ eventDetails.new_shift }}</div>
+                                <div class="modern-shift-value">{{ eventDetails.new_shift }}</div>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Remarks Card -->
-                <div class="details-card card mb-2">
-                    <div class="details-card-header bg-body-tertiary">
-                        <i class="fas fa-quote-left text-info details-card-header-icon"></i>
-                        <span class="details-card-header-title text-body">Remarks</span>
+                <div class="modern-form-card mb-3">
+                    <div class="modern-form-card-header">
+                        <div class="modern-form-card-icon info">
+                            <i class="fas fa-comment-dots"></i>
+                        </div>
+                        <div class="modern-form-card-title">
+                            <span>Remarks</span>
+                            <small>Applicant's note</small>
+                        </div>
                     </div>
-                    <div class="card-body p-3">
-                        <div class="d-flex">
-                            <div class="border-start border-3 border-info ps-3">
-                                <p class="mb-0 text-body-secondary small fst-italic remarks-text">
-                                    "{{ eventDetails.remarks || 'No remarks provided.' }}"
-                                </p>
-                            </div>
+                    <div class="modern-form-card-body">
+                        <div class="modern-remarks-quoted">
+                            "{{ eventDetails.remarks || 'No remarks provided.' }}"
                         </div>
                     </div>
                 </div>
 
                 <!-- Approval Timeline Card -->
-                <div class="details-card card">
-                    <div class="details-card-header bg-body-tertiary">
-                        <i class="fas fa-user-shield text-warning details-card-header-icon"></i>
-                        <span class="details-card-header-title text-body">Approval Details</span>
+                <div class="modern-form-card">
+                    <div class="modern-form-card-header">
+                        <div class="modern-form-card-icon" :class="{
+                            'success': eventDetails.status == 1,
+                            'danger': eventDetails.status == 2,
+                            'warning': eventDetails.status == 0
+                        }">
+                            <i class="fas fa-user-shield"></i>
+                        </div>
+                        <div class="modern-form-card-title">
+                            <span>Approval Details</span>
+                            <small>{{ eventDetails.status == 0 ? 'Awaiting response' : eventDetails.status == 1 ? 'Request approved' : 'Request declined' }}</small>
+                        </div>
                     </div>
-                    <div class="card-body p-3">
+                    <div class="modern-form-card-body">
                         <!-- Timeline -->
-                        <div class="position-relative">
-                            <!-- Vertical Line -->
-                            <div class="position-absolute timeline-line" 
-                                :style="{ bottom: eventDetails.status != 0 ? '24px' : '0' }"></div>
-                            
+                        <div class="modern-timeline">
                             <!-- Approver -->
-                            <div class="d-flex align-items-start mb-3 position-relative">
-                                <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 shadow-sm timeline-icon-wrapper" 
-                                    :class="{
-                                        'bg-success text-white': eventDetails.status == 1,
-                                        'bg-danger text-white': eventDetails.status == 2,
-                                        'bg-warning text-dark': eventDetails.status == 0
-                                    }">
-                                    <i class="fas fa-user timeline-icon"></i>
+                            <div class="modern-timeline-item">
+                                <div class="modern-timeline-dot" :class="{
+                                    'success': eventDetails.status == 1,
+                                    'danger': eventDetails.status == 2,
+                                    'warning': eventDetails.status == 0
+                                }">
+                                    <i class="fas fa-user"></i>
                                 </div>
-                                <div class="ms-3 flex-grow-1">
-                                    <div class="text-body-secondary text-uppercase timeline-label">
+                                <div class="modern-timeline-content">
+                                    <div class="modern-timeline-label">
                                         {{ eventDetails.status == 2 ? 'Disapproved By' : eventDetails.status == 1 ? 'Approved By' : 'Assigned Approver' }}
                                     </div>
-                                    <div class="fw-semibold text-body">{{ eventDetails.approver }}</div>
+                                    <div class="modern-timeline-value">{{ eventDetails.approver }}</div>
                                 </div>
                             </div>
 
                             <!-- Action Date (if not pending) -->
-                            <div v-if="eventDetails.status != 0" class="d-flex align-items-start position-relative">
-                                <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 shadow-sm timeline-icon-wrapper"
-                                    :class="{
-                                        'bg-success text-white': eventDetails.status == 1,
-                                        'bg-danger text-white': eventDetails.status == 2
-                                    }">
-                                    <i class="fas fa-calendar-check timeline-icon"></i>
+                            <div v-if="eventDetails.status != 0" class="modern-timeline-item">
+                                <div class="modern-timeline-dot" :class="{
+                                    'success': eventDetails.status == 1,
+                                    'danger': eventDetails.status == 2
+                                }">
+                                    <i class="fas fa-calendar-check"></i>
                                 </div>
-                                <div class="ms-3 flex-grow-1">
-                                    <div class="text-body-secondary text-uppercase timeline-label">
+                                <div class="modern-timeline-content">
+                                    <div class="modern-timeline-label">
                                         {{ eventDetails.status == 1 ? 'Date Approved' : 'Date Disapproved' }}
                                     </div>
-                                    <div class="fw-semibold text-body">
+                                    <div class="modern-timeline-value">
                                         {{ eventDetails.status == 1 ? eventDetails.date_approve : eventDetails.cancel_at }}
                                     </div>
                                 </div>
                             </div>
 
                             <!-- Pending Status -->
-                            <div v-else class="d-flex align-items-center rounded-3 p-2 mt-2 pending-status-box">
-                                <div class="spinner-grow spinner-grow-sm text-warning me-2" role="status">
-                                    <span class="visually-hidden">Loading...</span>
+                            <div v-else class="modern-pending-status">
+                                <div class="modern-pending-spinner"></div>
+                                <div class="modern-pending-text">
+                                    <span class="pending-title">Waiting for approval</span>
+                                    <span class="pending-subtitle">Request is being reviewed</span>
                                 </div>
-                                <span class="text-warning small fw-medium">Waiting for approval...</span>
                             </div>
                         </div>
                     </div>
@@ -370,21 +368,6 @@
             </div>
         </div>
 
-        <!-- Details Footer -->
-        <div v-if="!isLoading" ref="detailsFooterRef" class="details-footer bg-body border-top">
-            <button class="btn btn-light border w-100" @click="backButtonHandler('app-list')" v-if="eventDetails.status != 0">
-                <i class="fas fa-arrow-left me-2 text-body-secondary"></i>
-                <span class="text-body">Back to List</span>
-            </button>
-            <div v-else class="d-flex gap-2 w-100">
-                <button class="btn btn-outline-secondary flex-fill" @click="backButtonHandler('app-list')">
-                    <i class="fas fa-arrow-left me-1"></i> Back
-                </button>
-                <button v-if="eventDetails.status == 0" class="btn btn-danger flex-fill" @click="$emit('cancel-application', 'cs')">
-                    <i class="fas fa-times me-1"></i> Cancel
-                </button>
-            </div>
-        </div>
     </div>
 
     <!-- New Request Form -->
@@ -437,8 +420,6 @@
                 </div>
             </div>
         </div>
-
-        <LoadingState :is-visible="isLoading" :message="`Loading form...`" />
 
         <!-- Scrollable Form Content -->
         <div v-if="!isLoading" class="scrollable-content modern-form-content">
@@ -522,7 +503,7 @@
                     
                     <template v-else>
                         <!-- Schedule Changes Card -->
-                        <div class="modern-form-card mb-3" ref="scheduleCardRef" id="schedule-changes-card">
+                        <div class="modern-form-card mb-3" id="schedule-changes-card">
                             <div class="modern-form-card-header">
                                 <div class="modern-form-card-icon warning">
                                     <i class="fas fa-exchange-alt"></i>
@@ -636,23 +617,14 @@
         </div>
 
         <!-- Submit Button Fixed Footer -->
-        <div class="submit-footer border-top">
+        <div class="modern-submit-footer">
             <button 
-                class="btn submit-btn w-100 py-3 d-flex align-items-center justify-content-between" 
-                style="border-radius: 14px;"
+                class="modern-submit-btn"
                 :disabled="isSubmitDisabled" 
                 @click="submitApplication()"
             >
-                <div class="d-flex align-items-center gap-3">
-                    <div class="rounded-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; background: rgba(255,255,255,0.15);">
-                        <i class="fas fa-paper-plane"></i>
-                    </div>
-                    <div class="text-start">
-                        <div class="fw-semibold">Submit Request</div>
-                        <small class="opacity-75">Send for approval</small>
-                    </div>
-                </div>
-                <i class="fas fa-arrow-right"></i>
+                <i class="fas fa-paper-plane"></i>
+                <span>Submit Request</span>
             </button>
         </div>
     </div>
@@ -662,10 +634,6 @@
 import { ref, computed, nextTick, watch, onMounted, onUnmounted } from 'vue';
 import { format } from 'date-fns';
 import { useApiRequest } from '../../script/useApiRequest';
-
-// Components
-import SmallSpinner from "@/src/components/Preloader/SmallSpinner.vue";
-import LoadingState from "@/src/components/LoadingState.vue";
 
 const props = defineProps({
     isLoading: {
@@ -707,10 +675,6 @@ const props = defineProps({
     period: {
         type: String,
         default: ''
-    },
-    showHeaderTopbar: {
-        type: Boolean,
-        default: true
     }
 });
 
@@ -729,13 +693,11 @@ const emit = defineEmits([
 const apiRequest = useApiRequest();
 
 // Refs
-const listContainerRef = ref(null);
-const detailsFooterRef = ref(null);
 const scheduleListRef = ref(null);
-const scheduleCardRef = ref(null);
 const isEmitting = ref(false);
-const footerHeight = ref(60); // Default footer height
 const currentScheduleIndex = ref(0);
+const viewTransitionLoading = ref(false);
+const viewTransitionMessage = ref('');
 
 // Schedule swipe/scroll handling
 const onScheduleScroll = () => {
@@ -760,22 +722,6 @@ const scrollToSchedule = (index) => {
     currentScheduleIndex.value = index;
 };
 
-// Calculate footer height dynamically
-const updateFooterHeight = () => {
-    if (detailsFooterRef.value) {
-        footerHeight.value = detailsFooterRef.value.offsetHeight + 16; // Add extra padding
-    }
-};
-
-// Watch for appDetails changes to recalculate footer height
-watch(() => props.appDetails, (newVal) => {
-    if (newVal) {
-        nextTick(() => {
-            updateFooterHeight();
-        });
-    }
-}, { immediate: true });
-
 // Watch for newRequestForm changes to recalculate height
 watch(() => props.newRequestForm, (newVal) => {
     if (newVal) {
@@ -785,17 +731,61 @@ watch(() => props.newRequestForm, (newVal) => {
     }
 }, { immediate: true });
 
-// Handle resize events
+// Browser back button handling
+const getCurrentView = () => {
+    if (props.newRequestForm) return 'form';
+    if (props.appDetails) return 'details';
+    return 'list';
+};
+
+const pushHistoryState = (view) => {
+    history.pushState({ view, component: 'change-shift' }, '');
+};
+
+const handlePopState = (event) => {
+    // Only handle if this component pushed the state
+    if (event.state?.component !== 'change-shift') {
+        // If we're not on list view, go back to list
+        if (props.newRequestForm || props.appDetails) {
+            backButtonHandler('app-list');
+        } else {
+            backButtonHandler('app-menu');
+        }
+        return;
+    }
+    
+    const currentView = getCurrentView();
+    
+    if (currentView === 'form' || currentView === 'details') {
+        backButtonHandler('app-list');
+    } else {
+        backButtonHandler('app-menu');
+    }
+};
+
+// Watch for view changes to push history state
+watch([() => props.newRequestForm, () => props.appDetails], ([newForm, newDetails], [oldForm, oldDetails]) => {
+    // Push state when entering details or form view
+    if ((newForm && !oldForm) || (newDetails && !oldDetails)) {
+        pushHistoryState(newForm ? 'form' : 'details');
+    }
+}, { immediate: false });
+
+// Lifecycle hooks
 onMounted(() => {
-    window.addEventListener('resize', updateFooterHeight);
+    // Push initial state
+    pushHistoryState(getCurrentView());
+    
+    // Add popstate listener for browser back button
+    window.addEventListener('popstate', handlePopState);
+    
     nextTick(() => {
-        updateFooterHeight();
         emit('recalculate-height');
     });
 });
 
 onUnmounted(() => {
-    window.removeEventListener('resize', updateFooterHeight);
+    window.removeEventListener('popstate', handlePopState);
 });
 
 // Computed
@@ -863,12 +853,24 @@ const isSubmitDisabled = computed(() => {
 });
 
 const backButtonHandler = (tab) => {
-    emit('back-button-handler', 'cs', tab);
+    viewTransitionLoading.value = true;
+    viewTransitionMessage.value = tab === 'app-list' ? 'Loading applications...' : 'Loading...';
+    
+    setTimeout(() => {
+        emit('back-button-handler', 'cs', tab);
+        viewTransitionLoading.value = false;
+    }, 400);
 };
 
 const addNewRequest = () => {
-    emit('add-new-request', 'cs');
-    showGeneratedData.value = false;
+    viewTransitionLoading.value = true;
+    viewTransitionMessage.value = 'Loading form...';
+    
+    setTimeout(() => {
+        emit('add-new-request', 'cs');
+        showGeneratedData.value = false;
+        viewTransitionLoading.value = false;
+    }, 400);
 };
 
 const resetForm = () => {

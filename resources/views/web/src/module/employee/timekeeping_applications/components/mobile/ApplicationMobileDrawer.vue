@@ -49,7 +49,6 @@
                     :event-details="eventDetails"
                     :tab-title="tabTitle"
                     :period="period"
-                    :show-header-topbar="false"
                     @back-button-handler="handleBackButton"
                     @app-submitted="appSubmitted" 
                     @cancel-application="$emit('cancel-application', $event)" 
@@ -62,10 +61,9 @@
 </template>
 
 <script setup>
-import { ref, inject, computed, watch, nextTick } from 'vue';
+import { ref, watch, nextTick } from 'vue';
 import { useApiRequest } from '../../script/useApiRequest';
 import { useToast } from "vue-toastification";
-import { useTimekeepingApplication } from '../../script/useTimekeepingApplication';
 
 // components
 import SheetModal from '@/src/components/SheetModal.vue';
@@ -73,7 +71,6 @@ import ChangeShiftMobile from './ChangeShiftMobile.vue';
 import ApplicationList from './ApplicationList.vue';
 
 const apiRequest = useApiRequest();
-const timekeepingApplicationStore = useTimekeepingApplication();
 const toast = useToast();
 
 const props = defineProps({
@@ -94,21 +91,9 @@ const props = defineProps({
     type: String,
     default: ''
   },
-  cutoffPeriod: {
-    type: Object,
-    default: () => ({})
-  },
-  tab: {
-    type: String,
-    default: 'cs'
-  },
   selectedDate: {
     type: Object,
     default: () => ({})
-  },
-  selectedFile: {
-    type: Object,
-    default: () => (null)
   },
   option: {
     type: Object,
@@ -117,26 +102,6 @@ const props = defineProps({
   eventDetails: {
     type: Object,
     default: () => ({})
-  },
-  currentText: {
-    type: String,
-    default: 'Change Shift'
-  },
-  availableLeaves: {
-    type: Boolean,
-    default: false
-  },
-  leavesCredit: {
-    type: Object,
-    default: () => ({})
-  },
-  leaveInfo: {
-    type: Object,
-    default: () => ({})
-  },
-  disableDate: {
-    type: Function,
-    default: null
   }
 });
 
@@ -148,12 +113,8 @@ const emit = defineEmits([
   'change-tab', 
   'application-selected', 
   'page-changed',
-  'load-more',
-  'leave-selected', 
-  'file-upload'
+  'load-more'
 ]);
-
-const user = inject('user');
 
 const currentTab = ref(null);
 const tabTitle = ref('Change Shift');
@@ -164,14 +125,6 @@ const newRequestForm = ref(false);
 const appDetails = ref(false);
 const hideDragIndicator = ref(false);
 const fullscreen = ref(false);
-
-// watch(() => props.isLoading, (newVal) => {
-//   if (!newVal) {
-//     nextTick(() => {
-//       sheetModalRef.value?.recalculateHeight();
-//     });
-//   }
-// });
 
 watch(() => props.show, (newVal) => {
   if (newVal) {
@@ -191,11 +144,6 @@ const handleUpdateShow = (val) => {
   if (!val) {
     currentTab.value = null;
   }
-};
-
-const handleClose = () => {
-  emit('update:show', false);
-  currentTab.value = null;
 };
 
 const handleTabChange = (tab, title) => {
