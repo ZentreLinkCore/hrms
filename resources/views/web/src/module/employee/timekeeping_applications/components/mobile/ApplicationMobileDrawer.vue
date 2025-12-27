@@ -78,6 +78,75 @@
             @page-changed="$emit('page-changed', $event)"
             @load-more="$emit('load-more', $event)"
             @recalculate-height="sheetModalRef?.recalculateHeight()" />
+
+        <!-- Show Overtime content when ot tab is active -->
+        <overtime-mobile v-if="currentTab === 'ot'" 
+            :is-loading="isLoading"
+            :is-loading-more="isLoadingMore"
+            :app-view="appView" 
+            :selected-date="selectedDate" 
+            :option="option" 
+            :new-request-form="newRequestForm" 
+            :app-details="appDetails" 
+            :event-details="eventDetails"
+            :tab-title="tabTitle"
+            :period="period"
+            @back-button-handler="handleBackButton"
+            @app-submitted="appSubmitted" 
+            @cancel-application="$emit('cancel-application', $event)" 
+            @add-new-request="handleNewRequest"
+            @application-selected="handleApplicationSelected"
+            @page-changed="$emit('page-changed', $event)"
+            @load-more="$emit('load-more', $event)"
+            @recalculate-height="sheetModalRef?.recalculateHeight()" />
+
+        <!-- Show Official Business Trip content when obt tab is active -->
+        <official-business-trip-mobile v-if="currentTab === 'obt'" 
+            :is-loading="isLoading"
+            :is-loading-more="isLoadingMore"
+            :app-view="appView" 
+            :selected-date="selectedDate" 
+            :option="option" 
+            :new-request-form="newRequestForm" 
+            :app-details="appDetails" 
+            :event-details="eventDetails"
+            :tab-title="tabTitle"
+            :period="period"
+            @back-button-handler="handleBackButton"
+            @app-submitted="appSubmitted" 
+            @cancel-application="$emit('cancel-application', $event)" 
+            @add-new-request="handleNewRequest"
+            @application-selected="handleApplicationSelected"
+            @page-changed="$emit('page-changed', $event)"
+            @load-more="$emit('load-more', $event)"
+            @recalculate-height="sheetModalRef?.recalculateHeight()" />
+
+        <!-- Show Leaves content when leave tab is active -->
+        <leaves-mobile v-if="currentTab === 'leave'" 
+            :is-loading="isLoading"
+            :is-loading-more="isLoadingMore"
+            :app-view="appView" 
+            :selected-date="selectedDate" 
+            :new-request-form="newRequestForm" 
+            :app-details="appDetails" 
+            :available-leaves="availableLeaves"
+            :event-details="eventDetails"
+            :leaves-credit="leavesCredit"
+            :leave-info="leaveInfo"
+            :tab-title="tabTitle"
+            :period="period"
+            :disable-date="disableDate"
+            :selected-file="selectedFile"
+            @back-to-list="handleBackButton"
+            @app-submitted="appSubmitted" 
+            @cancel-application="$emit('cancel-application', $event)" 
+            @add-new-request="handleNewRequest"
+            @application-selected="handleApplicationSelected"
+            @leave-selected="handleLeaveSelected"
+            @file-upload="handleFileUpload"
+            @page-changed="$emit('page-changed', $event)"
+            @load-more="$emit('load-more', $event)"
+            @recalculate-height="sheetModalRef?.recalculateHeight()" />
     </SheetModal>
 </template>
 
@@ -90,6 +159,9 @@ import { useToast } from "vue-toastification";
 import SheetModal from '@/src/components/SheetModal.vue';
 import ChangeShiftMobile from './ChangeShiftMobile.vue';
 import AttendanceAdjustmentMobile from './AttendanceAdjustmentMobile.vue';
+import OvertimeMobile from './OvertimeMobile.vue';
+import OfficialBusinessTripMobile from './OfficialBusinessTripMobile.vue';
+import LeavesMobile from './LeavesMobile.vue';
 import ApplicationList from './ApplicationList.vue';
 
 // Prevent Vue from trying to pass extraneous attributes to SheetModal
@@ -270,5 +342,13 @@ const appSubmitted = (data) => {
   }).catch((error) => {
     toast.warning(error.original.response.data.message, { timeout: 3000 });
   });
+};
+
+const handleLeaveSelected = (leave) => {
+  emit('leave-selected', leave);
+};
+
+const handleFileUpload = (event) => {
+  emit('file-upload', event);
 };
 </script>

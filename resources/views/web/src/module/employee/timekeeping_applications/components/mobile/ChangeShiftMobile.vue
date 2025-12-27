@@ -427,7 +427,7 @@
         </div>
 
         <!-- Scrollable Form Content -->
-        <div v-if="!isLoading" class="scrollable-content modern-form-content">
+        <div v-if="!isLoading" class="scrollable-content modern-form-content" ref="formContentRef">
             <!-- Form Content -->
             <div class="p-3 d-flex flex-column" style="min-height: 100%;">
                 <!-- Form Cards Container -->
@@ -508,7 +508,7 @@
                     
                     <template v-else>
                         <!-- Schedule Changes Card -->
-                        <div class="modern-form-card mb-3" id="schedule-changes-card">
+                        <div class="modern-form-card mb-3" ref="scheduleCardRef">
                             <div class="modern-form-card-header">
                                 <div class="modern-form-card-icon warning">
                                     <i class="fas fa-exchange-alt"></i>
@@ -699,6 +699,8 @@ const apiRequest = useApiRequest();
 
 // Refs
 const scheduleListRef = ref(null);
+const formContentRef = ref(null);
+const scheduleCardRef = ref(null);
 const isEmitting = ref(false);
 const currentScheduleIndex = ref(0);
 const viewTransitionLoading = ref(false);
@@ -909,11 +911,17 @@ const generateSchedule = async (dateRange) => {
         nextTick(() => {
             emit('recalculate-height');
             setTimeout(() => {
-                const scheduleSection = document.getElementById('schedule-changes-card');
-                if (scheduleSection) {
-                    scheduleSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                if (scheduleCardRef.value && formContentRef.value) {
+                    const container = formContentRef.value;
+                    const card = scheduleCardRef.value;
+                    const cardTop = card.offsetTop;
+                    
+                    container.scrollTo({
+                        top: cardTop,
+                        behavior: 'smooth'
+                    });
                 }
-            }, 150);
+            }, 100);
         });
     });
 }

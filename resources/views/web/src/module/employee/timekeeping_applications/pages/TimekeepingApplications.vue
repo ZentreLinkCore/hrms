@@ -208,6 +208,7 @@
             :leave-info="leaveinfo"
             :disable-date="handleDisableDate"
             @refresh-schedule="getShiftSchedule"
+            @add-new-request="handleAddNewRequest"
             @application-selected="handleAppSelected"
             @cancel-application="handleCancelApplication"
             @change-tab="handleChangeTab"

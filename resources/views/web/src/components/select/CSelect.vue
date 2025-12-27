@@ -148,6 +148,22 @@
     margin-top: 5px;
 }
 
+.option-icon {
+    width: 20px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.option-content {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.selected-icon {
+    margin-right: 6px;
+}
+
 .is-disabled {
     pointer-events: none;
     opacity: 0.6;
@@ -174,7 +190,7 @@
                     <span class="text-400" v-else>{{ placeholder }}</span>
                 </span>
                 <span v-else :class="['placeholder-select', !state.selectedLabel ? 'text-400' : 'text-700']">
-                    {{ state.selectedLabel ?? placeholder }}
+                    <i v-if="state.selectedIcon && iconField" :class="['selected-icon', state.selectedIcon]"></i>{{ state.selectedLabel ?? placeholder }}
                 </span>
                 <i v-if="state.selectedLabel" class="mdi mdi-close clear-icon text-700" @click.stop="clearSelection"></i>
                 <i v-if="!multiple" class="icon-lg mdi mdi-chevron-down arrow text-700" :class="{ 'open': state.isOpen }"></i>
@@ -190,7 +206,10 @@
                         <ul class="options-list">
                             <li class="option" v-for="option in filteredOptions" :key="option[valueField]" @click.stop="selectOption(option)"
                                 :class="{ 'selected-option': isSelected(option[valueField]) }">
-                                {{ option[textField] }}
+                                <span class="option-content">
+                                    <i v-if="iconField && option[iconField]" :class="['option-icon', option[iconField]]"></i>
+                                    <span>{{ option[textField] }}</span>
+                                </span>
                                 <i v-if="isSelected(option[valueField])" class="text-success fas fa-check check-icon"></i>
                             </li>
                         </ul>
@@ -238,6 +257,10 @@ const props = defineProps({
         type: String,
         default: 'id',
     },
+    iconField: {
+        type: String,
+        default: null,
+    },
     searchable: {
         type: Boolean,
         default: false,
@@ -262,7 +285,8 @@ const state = ref({
     searchQuery: null,
     dropdownStyles: {},
     selectedLabels: [],
-    selectedLabel: null
+    selectedLabel: null,
+    selectedIcon: null
 });
 
 const dropdown = ref(null);
@@ -317,6 +341,7 @@ watch(() => props.modelValue, (newValue) => {
             String(opt[props.valueField]) === String(newValue)
         );
         state.value.selectedLabel = option?.[props.textField] || null;
+        state.value.selectedIcon = props.iconField ? option?.[props.iconField] || null : null;
     }  
 });
 
@@ -331,6 +356,7 @@ const selectOption = (option) => {
     } else {
         emit('update:modelValue', optionValue);
         state.value.selectedLabel = option[props.textField];
+        state.value.selectedIcon = props.iconField ? option[props.iconField] || null : null;
         state.value.isOpen = false;
     }
     emit('clear-error');
@@ -352,6 +378,7 @@ const clearSelection = () => {
     emit('update:modelValue', null);
     Object.assign(state.value, {
         selectedLabel: null,
+        selectedIcon: null,
         searchQuery: null,
         isOpen: true
     });
@@ -393,11 +420,12 @@ watch(() => state.value.isOpen, (isOpen) => {
 }, { immediate: true });
 
 onMounted(() => {
-    // Initialize selected label
+    // Initialize selected label and icon
     const option = normalizedOptions.value.find(opt => 
         String(opt[props.valueField]) === String(props.modelValue)
     );
     state.value.selectedLabel = option?.[props.textField] || null;
+    state.value.selectedIcon = props.iconField ? option?.[props.iconField] || null : null;
     
     // Add global event listeners for position updates
     window.addEventListener('resize', updateDropdownPosition);
