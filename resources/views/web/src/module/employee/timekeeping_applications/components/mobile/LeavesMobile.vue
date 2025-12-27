@@ -1019,6 +1019,7 @@ const formatDateRange = (start, end) => {
 const addNewRequest = () => {
     viewTransitionLoading.value = true;
     viewTransitionMessage.value = 'Loading leave types...';
+    history.pushState({ view: 'leave-selection' }, '');
     
     setTimeout(() => {
         // Show leave type selection first
@@ -1040,6 +1041,7 @@ const handleLeaveTypeSelected = (leave) => {
     
     viewTransitionLoading.value = true;
     viewTransitionMessage.value = 'Loading form...';
+    history.pushState({ view: 'leave-form' }, '');
     
     setTimeout(() => {
         selectedLeaveInfo.value = {
@@ -1219,12 +1221,12 @@ const backButtonHandler = (target) => {
 
 // Browser back button handling
 const handlePopState = () => {
-    if (props.appDetails) {
-        emit('back-to-list', 'leave');
-    } else if (props.newRequestForm) {
-        emit('add-new-request', 'leave');
-    } else if (props.availableLeaves) {
-        emit('back-to-list', 'leave');
+    if (showLeaveForm.value) {
+        backButtonHandler('leave-select');
+    } else if (showLeaveSelection.value) {
+        backButtonHandler('app-list');
+    } else if (props.appDetails) {
+        backButtonHandler('app-list');
     }
 };
 
