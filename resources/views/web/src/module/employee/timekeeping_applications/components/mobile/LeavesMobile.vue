@@ -1227,10 +1227,14 @@ const handlePopState = () => {
         backButtonHandler('app-list');
     } else if (props.appDetails) {
         backButtonHandler('app-list');
+    } else {
+        backButtonHandler('app-menu');
     }
 };
 
 onMounted(() => {
+    // Push initial state so back gesture works from list view
+    history.pushState({ view: 'leave-list' }, '');
     window.addEventListener('popstate', handlePopState);
 });
 
