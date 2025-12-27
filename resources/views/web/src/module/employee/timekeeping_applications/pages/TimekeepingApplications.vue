@@ -391,7 +391,7 @@ const handleAppSelected = (app) => {
 
 const handleCancelApplication = (type) => {
     timekeepingApplicationStore.cancelApplication(type).then((res) => {
-        if(timekeepingApplicationStore.eventDetails.value.status === 0){
+        if(timekeepingApplicationStore.eventDetails.value.status == 0){
             getShiftSchedule().then(() => {
                 toast.success(res.message, { timeout: 3000 });
             })
