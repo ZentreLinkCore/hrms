@@ -1,5 +1,5 @@
 <style lang="scss">
-@use '../../scss/change-shift-mobile-optimized.scss';
+@use '../../scss/application-mobile.scss';
 </style>
 
 <template>
@@ -129,7 +129,7 @@
         </div>
 
         <!-- Empty State -->
-        <div v-if="!isLoading && (!appView.data || appView.data.length === 0)" class="d-flex flex-column align-items-center justify-content-center p-5 text-center bg-body">
+        <div v-if="!isLoading && (!appView.data || appView.data.length === 0)" class="d-flex flex-column align-items-center justify-content-center p-5 text-center bg-body" style="flex: 1;">
             <div class="rounded-circle bg-primary-subtle d-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
                 <i class="fas fa-exchange-alt fa-2x text-primary"></i>
             </div>
@@ -142,7 +142,7 @@
         </div>
 
         <!-- Search Header Footer -->
-        <div v-if="!isLoading" class="modern-submit-footer modern-search-footer">
+        <div v-if="!isLoading && appView.data && appView.data.length > 0" class="modern-submit-footer modern-search-footer">
             <div class="modern-search-wrapper">
                 <i class="fas fa-search"></i>
                 <input

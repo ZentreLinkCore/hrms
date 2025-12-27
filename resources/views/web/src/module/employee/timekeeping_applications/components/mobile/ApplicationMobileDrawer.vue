@@ -28,8 +28,8 @@
         :hide-drag-indicator="hideDragIndicator"
         :auto-height="autoHeight"
         :maximized="fullscreen"
-        :fullscreen="fullscreen"
-    >
+        :fullscreen="fullscreen">
+
         <!-- Show menu list only when no tab is selected -->
         <application-list 
             v-if="!currentTab"
@@ -39,24 +39,45 @@
             
         <!-- Show Change Shift content when cs tab is active -->
         <change-shift-mobile v-if="currentTab === 'cs'" 
-                    :is-loading="isLoading"
-                    :is-loading-more="isLoadingMore"
-                    :app-view="appView" 
-                    :selected-date="selectedDate" 
-                    :option="option" 
-                    :new-request-form="newRequestForm" 
-                    :app-details="appDetails" 
-                    :event-details="eventDetails"
-                    :tab-title="tabTitle"
-                    :period="period"
-                    @back-button-handler="handleBackButton"
-                    @app-submitted="appSubmitted" 
-                    @cancel-application="$emit('cancel-application', $event)" 
-                    @add-new-request="handleNewRequest"
-                    @application-selected="handleApplicationSelected"
-                    @page-changed="$emit('page-changed', $event)"
-                    @load-more="$emit('load-more', $event)"
-                    @recalculate-height="sheetModalRef?.recalculateHeight()" />
+            :is-loading="isLoading"
+            :is-loading-more="isLoadingMore"
+            :app-view="appView" 
+            :selected-date="selectedDate" 
+            :option="option" 
+            :new-request-form="newRequestForm" 
+            :app-details="appDetails" 
+            :event-details="eventDetails"
+            :tab-title="tabTitle"
+            :period="period"
+            @back-button-handler="handleBackButton"
+            @app-submitted="appSubmitted" 
+            @cancel-application="$emit('cancel-application', $event)" 
+            @add-new-request="handleNewRequest"
+            @application-selected="handleApplicationSelected"
+            @page-changed="$emit('page-changed', $event)"
+            @load-more="$emit('load-more', $event)"
+            @recalculate-height="sheetModalRef?.recalculateHeight()" />
+
+        <!-- Show Attendance Adjustment content when aa tab is active -->
+        <attendance-adjustment-mobile v-if="currentTab === 'aa'" 
+            :is-loading="isLoading"
+            :is-loading-more="isLoadingMore"
+            :app-view="appView" 
+            :selected-date="selectedDate" 
+            :option="option" 
+            :new-request-form="newRequestForm" 
+            :app-details="appDetails" 
+            :event-details="eventDetails"
+            :tab-title="tabTitle"
+            :period="period"
+            @back-button-handler="handleBackButton"
+            @app-submitted="appSubmitted" 
+            @cancel-application="$emit('cancel-application', $event)" 
+            @add-new-request="handleNewRequest"
+            @application-selected="handleApplicationSelected"
+            @page-changed="$emit('page-changed', $event)"
+            @load-more="$emit('load-more', $event)"
+            @recalculate-height="sheetModalRef?.recalculateHeight()" />
     </SheetModal>
 </template>
 
@@ -68,7 +89,13 @@ import { useToast } from "vue-toastification";
 // components
 import SheetModal from '@/src/components/SheetModal.vue';
 import ChangeShiftMobile from './ChangeShiftMobile.vue';
+import AttendanceAdjustmentMobile from './AttendanceAdjustmentMobile.vue';
 import ApplicationList from './ApplicationList.vue';
+
+// Prevent Vue from trying to pass extraneous attributes to SheetModal
+defineOptions({
+  inheritAttrs: false
+});
 
 const apiRequest = useApiRequest();
 const toast = useToast();
@@ -102,6 +129,38 @@ const props = defineProps({
   eventDetails: {
     type: Object,
     default: () => ({})
+  },
+  cutoffPeriod: {
+    type: Object,
+    default: () => ({})
+  },
+  selectedFile: {
+    type: [Object, Array, null],
+    default: null
+  },
+  tab: {
+    type: String,
+    default: ''
+  },
+  currentText: {
+    type: String,
+    default: ''
+  },
+  availableLeaves: {
+    type: [Array, Object, Boolean],
+    default: () => []
+  },
+  leavesCredit: {
+    type: [Array, Object],
+    default: () => []
+  },
+  leaveInfo: {
+    type: Object,
+    default: () => ({})
+  },
+  disableDate: {
+    type: Function,
+    default: null
   }
 });
 
@@ -113,7 +172,9 @@ const emit = defineEmits([
   'change-tab', 
   'application-selected', 
   'page-changed',
-  'load-more'
+  'load-more',
+  'leave-selected',
+  'file-upload'
 ]);
 
 const currentTab = ref(null);
@@ -151,10 +212,10 @@ const handleTabChange = (tab, title) => {
   autoHeight.value = false;
   fullscreen.value = true;
   hideDragIndicator.value = true;
+  newRequestForm.value = false;
+  appDetails.value = false;
 
   emit('change-tab', tab, title);
-
-  console.log(autoHeight.value, fullscreen.value, hideDragIndicator.value);
 };
 
 const handleBackButton = (tab, returnTab) => {

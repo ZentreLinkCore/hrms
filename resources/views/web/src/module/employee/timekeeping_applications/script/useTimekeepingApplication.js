@@ -150,7 +150,7 @@ export function useTimekeepingApplication() {
     }
     
     const cancelApplication = async (type) => {
-        if (eventDetails.value.status !== 0) {
+        if (eventDetails.value.status != 0) {
             toast.warning('Only pending applications can be cancelled.', { timeout: 3000 });
             return;
         }

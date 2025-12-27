@@ -1431,3 +1431,96 @@
         justify-content: space-between;
     }
 }
+
+// ==========================================
+// ATTENDANCE ADJUSTMENT SPECIFIC STYLES
+// ==========================================
+
+// Info Row
+.modern-info-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    background: rgba(15, 23, 42, 0.3);
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    
+    .modern-info-label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.8rem;
+        color: rgba(255, 255, 255, 0.6);
+        
+        i {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.4);
+        }
+    }
+    
+    .modern-info-value {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #ffffff;
+        
+        &.highlight {
+            color: #60a5fa;
+        }
+    }
+}
+
+[data-bs-theme="light"] .modern-info-row {
+    background: rgba(0, 0, 0, 0.03);
+    border-color: rgba(0, 0, 0, 0.08);
+    
+    .modern-info-label {
+        color: #64748b;
+        
+        i {
+            color: #94a3b8;
+        }
+    }
+    
+    .modern-info-value {
+        color: #1e293b;
+        
+        &.highlight {
+            color: #3b82f6;
+        }
+    }
+}
+
+// Time Input Grid
+.modern-time-input-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    
+    .modern-time-field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .modern-time-label {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: rgba(255, 255, 255, 0.5);
+        
+        i {
+            font-size: 0.7rem;
+        }
+    }
+}
+
+[data-bs-theme="light"] .modern-time-input-grid {
+    .modern-time-label {
+        color: #64748b;
+    }
+}
