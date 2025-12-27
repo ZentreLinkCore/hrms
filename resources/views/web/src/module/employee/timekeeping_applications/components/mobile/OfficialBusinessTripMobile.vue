@@ -21,6 +21,10 @@
                     <i class="fas fa-chevron-left"></i>
                 </button>
                 <div class="hrms-header-badge">
+                    <i class="fas fa-calendar-check"></i>
+                    <span>{{ formatDateRange(selectedDate.startDate, selectedDate.endDate) }}</span>
+                </div>
+                <div class="hrms-header-badge">
                     <i class="fas fa-list-alt"></i>
                     <span>My Applications</span>
                 </div>
@@ -634,7 +638,7 @@
                                     </div>
                                 </div>
                                 
-                                <div class="modern-form-card-body obt-select-wrapper">
+                                <div class="modern-form-card-body modern-select-wrapper">
                                     <c-select 
                                         class="w-100"
                                         v-model="generated_events.type"
@@ -696,6 +700,7 @@
 import { ref, computed, nextTick, watch, onMounted, onUnmounted } from 'vue';
 import { format } from 'date-fns';
 import { useApiRequest } from '../../script/useApiRequest';
+import { useTimekeepingApplication } from '../../script/useTimekeepingApplication';
 
 const props = defineProps({
     isLoading: {
@@ -904,23 +909,7 @@ const getInitials = (name) => {
     return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 };
 
-const formatDateRange = (startDate, endDate) => {
-    if (!startDate || !endDate) return '';
-    const start = format(new Date(startDate), 'MMM d, yyyy');
-    const end = format(new Date(endDate), 'MMM d, yyyy');
-    
-    // If same year, show year only once
-    const startYear = new Date(startDate).getFullYear();
-    const endYear = new Date(endDate).getFullYear();
-    
-    if (startYear === endYear) {
-        const startFormatted = format(new Date(startDate), 'MMM d');
-        const endFormatted = format(new Date(endDate), 'MMM d, yyyy');
-        return `${startFormatted} - ${endFormatted}`;
-    }
-    
-    return `${start} - ${end}`;
-};
+const { formatDateRange } = useTimekeepingApplication();
 
 const isSubmitDisabled = computed(() => {
     return !generated_events.value.length || !generated_events.value.remarks || 

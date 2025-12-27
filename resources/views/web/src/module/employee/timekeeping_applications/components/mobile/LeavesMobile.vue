@@ -21,6 +21,10 @@
                     <i class="fas fa-chevron-left"></i>
                 </button>
                 <div class="hrms-header-badge">
+                    <i class="fas fa-calendar-check"></i>
+                    <span>{{ formatDateRange(selectedDate.startDate, selectedDate.endDate) }}</span>
+                </div>
+                <div class="hrms-header-badge">
                     <i class="fas fa-list-alt"></i>
                     <span>My Applications</span>
                 </div>
@@ -824,6 +828,7 @@
 import { ref, computed, nextTick, watch, onMounted, onUnmounted } from 'vue';
 import { format } from 'date-fns';
 import { useApiRequest } from '../../script/useApiRequest';
+import { useTimekeepingApplication } from '../../script/useTimekeepingApplication';
 import { useToast } from "vue-toastification";
 
 const props = defineProps({
@@ -1003,18 +1008,7 @@ const getInitials = (name) => {
     return name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
 };
 
-const formatDateRange = (start, end) => {
-    if (!start || !end) return '';
-    const startDate = new Date(start);
-    const endDate = new Date(end);
-    if (start === end) {
-        return format(startDate, 'MMM d, yyyy');
-    }
-    if (startDate.getMonth() === endDate.getMonth() && startDate.getFullYear() === endDate.getFullYear()) {
-        return `${format(startDate, 'MMM d')} - ${format(endDate, 'd, yyyy')}`;
-    }
-    return `${format(startDate, 'MMM d')} - ${format(endDate, 'MMM d, yyyy')}`;
-};
+const { formatDateRange } = useTimekeepingApplication();
 
 const addNewRequest = () => {
     viewTransitionLoading.value = true;

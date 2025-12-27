@@ -21,6 +21,10 @@
                     <i class="fas fa-chevron-left"></i>
                 </button>
                 <div class="hrms-header-badge">
+                    <i class="fas fa-calendar-check"></i>
+                    <span>{{ formatDateRange(selectedDate.startDate, selectedDate.endDate) }}</span>
+                </div>
+                <div class="hrms-header-badge">
                     <i class="fas fa-list-alt"></i>
                     <span>My Applications</span>
                 </div>
@@ -604,7 +608,7 @@
                                                 <span>Calculated Hours</span>
                                             </div>
                                             <div class="modern-info-value highlight">
-                                                {{ timekeepingApplicationStore.calculateHours(aa.break, aa.timein, aa.timeout) }} hrs
+                                                {{ calculateHours(aa.break, aa.timein, aa.timeout) }} hrs
                                             </div>
                                         </div>
                                     </div>
@@ -674,7 +678,7 @@ import { format } from 'date-fns';
 import { useApiRequest } from '../../script/useApiRequest';
 import { useTimekeepingApplication } from '../../script/useTimekeepingApplication';
 
-const timekeepingApplicationStore = useTimekeepingApplication();
+const { formatDateRange, calculateHours } = useTimekeepingApplication();
 
 const props = defineProps({
     isLoading: {
@@ -870,24 +874,6 @@ const getInitials = (name) => {
     return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 };
 
-const formatDateRange = (startDate, endDate) => {
-    if (!startDate || !endDate) return '';
-    const start = format(new Date(startDate), 'MMM d, yyyy');
-    const end = format(new Date(endDate), 'MMM d, yyyy');
-    
-    // If same year, show year only once
-    const startYear = new Date(startDate).getFullYear();
-    const endYear = new Date(endDate).getFullYear();
-    
-    if (startYear === endYear) {
-        const startFormatted = format(new Date(startDate), 'MMM d');
-        const endFormatted = format(new Date(endDate), 'MMM d, yyyy');
-        return `${startFormatted} - ${endFormatted}`;
-    }
-    
-    return `${start} - ${end}`;
-};
-
 const isSubmitDisabled = computed(() => {
     return !generated_events.value.length || !generated_events.value.remarks ||
         generated_events.value.some(aa => !aa.timein || !aa.timeout);
@@ -959,7 +945,7 @@ const submitApplication = async () => {
     
     // Calculate hours for each entry before submitting
     generated_events.value.forEach((aa) => {
-        aa.hrs = timekeepingApplicationStore.calculateHours(aa.break, aa.timein, aa.timeout);
+        aa.hrs = calculateHours(aa.break, aa.timein, aa.timeout);
     });
     
     const params = {

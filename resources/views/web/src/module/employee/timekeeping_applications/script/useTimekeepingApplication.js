@@ -18,6 +18,31 @@ export function useTimekeepingApplication() {
         return m === 0 ? `${h}h` : `${h}h ${m}m`;
     };
     
+    const formatDateRange = (startDate, endDate) => {
+        if (!startDate || !endDate) return '';
+        
+        const start = new Date(startDate);
+        const end = new Date(endDate);
+        
+        // If same date, show single date format
+        if (startDate === endDate || start.getTime() === end.getTime()) {
+            return format(start, 'MMM d, yyyy');
+        }
+        
+        // If same year, show year only once at the end
+        const startYear = start.getFullYear();
+        const endYear = end.getFullYear();
+        
+        if (startYear === endYear) {
+            const startFormatted = format(start, 'MMM d');
+            const endFormatted = format(end, 'MMM d, yyyy');
+            return `${startFormatted} - ${endFormatted}`;
+        }
+        
+        // Different years, show full dates
+        return `${format(start, 'MMM d, yyyy')} - ${format(end, 'MMM d, yyyy')}`;
+    };
+    
     const currentTab = ref('cs');
     const showApplicationModal = ref(false);
     const showNewRequestForm = ref(false);
@@ -207,7 +232,7 @@ export function useTimekeepingApplication() {
         return totalHours > 0 ? totalHours.toFixed(2) : "0.00";
     }
     
-    const checkExistingApplication = async (type) => {
+    const checkExistingApplication = async (type, selectedDate) => {
         isLoading.value = true;
         if(type === 'leave'){
             availableLeaves.value = true;
@@ -224,8 +249,8 @@ export function useTimekeepingApplication() {
         }
         
         if(type === 'ot'){
-            const startDate = new Date(selectedDate.value.startDate);
-            const endDate = new Date(selectedDate.value.endDate);
+            const startDate = new Date(selectedDate.startDate);
+            const endDate = new Date(selectedDate.endDate);
             
             const diffInTime = endDate.getTime() - startDate.getTime();
             const diffInDays = diffInTime / (1000 * 3600 * 24);
@@ -237,16 +262,19 @@ export function useTimekeepingApplication() {
         }
         
         const params = {
-            'date' : selectedDate.value,
+            'date' : selectedDate,
             'type' : type,
         }
         
         const res = await apiRequest.checkExistingLogs(params);
         if(res.status){
             toast.warning(res.message, { timeout: 3000 });
+            isLoading.value = false;
+            return { success: false };
         }else{
             showNewRequestForm.value = true;
             appDetails.value = false;
+            return { success: true };
         }
     }
     
@@ -317,6 +345,7 @@ export function useTimekeepingApplication() {
         calculateHours,
         checkExistingApplication,
         setFormattedDate,
+        formatDateRange,
         appleaves,
         availableLeaves,
         setAppSelected,

@@ -21,6 +21,10 @@
                     <i class="fas fa-chevron-left"></i>
                 </button>
                 <div class="hrms-header-badge">
+                    <i class="fas fa-calendar-check"></i>
+                    <span>{{ formatDateRange(selectedDate.startDate, selectedDate.endDate) }}</span>
+                </div>
+                <div class="hrms-header-badge">
                     <i class="fas fa-list-alt"></i>
                     <span>My Applications</span>
                 </div>
@@ -427,7 +431,7 @@
         </div>
 
         <!-- Scrollable Form Content -->
-        <div v-if="!isLoading" class="scrollable-content modern-form-content" ref="formContentRef">
+        <div v-if="!isLoading" class="scrollable-content modern-form-content">
             <!-- Form Content -->
             <div class="p-3 d-flex flex-column" style="min-height: 100%;">
                 <!-- Form Cards Container -->
@@ -508,17 +512,19 @@
                     
                     <template v-else>
                         <!-- Schedule Changes Card -->
-                        <div class="modern-form-card mb-3" ref="scheduleCardRef">
+                        <div class="modern-form-card mb-3" id="schedule-changes-card">
                             <div class="modern-form-card-header">
-                                <div class="modern-form-card-icon warning">
-                                    <i class="fas fa-exchange-alt"></i>
+                                <div class="modern-form-card-icon" :class="configuredShiftsCount === generated_events.length ? 'success' : 'warning'">
+                                    <i class="fas" :class="configuredShiftsCount === generated_events.length ? 'fa-check-circle' : 'fa-exchange-alt'"></i>
                                 </div>
                                 <div class="modern-form-card-title">
                                     <span>Schedule Changes</span>
-                                    <small>Configure your new shifts</small>
+                                    <small v-if="generated_events.length > 1">{{ configuredShiftsCount }}/{{ generated_events.length }} configured</small>
+                                    <small v-else>Configure your new shift</small>
                                 </div>
-                                <div class="modern-form-card-count">
-                                    {{ generated_events.length }}
+                                <div class="modern-form-card-count" :class="{ 'count-complete': configuredShiftsCount === generated_events.length }">
+                                    <template v-if="generated_events.length > 1">{{ configuredShiftsCount }}/{{ generated_events.length }}</template>
+                                    <template v-else>{{ generated_events.length }}</template>
                                 </div>
                             </div>
                             
@@ -560,18 +566,29 @@
                                             <i class="fas fa-arrow-right"></i>
                                         </div>
                                         
-                                        <div class="modern-shift-box new">
+                                        <div class="modern-shift-box new modern-select-wrapper">
                                             <div class="modern-shift-tag">
                                                 <i class="fas fa-exchange-alt"></i>
                                                 <span>NEW</span>
+                                                <button 
+                                                    v-if="cs.newshift" 
+                                                    type="button" 
+                                                    class="modern-shift-clear" 
+                                                    @click.stop="cs.newshift = null"
+                                                >
+                                                    <i class="fas fa-times"></i>
+                                                </button>
                                             </div>
-                                            <c-select
+                                            <c-select v-if="!cs.newshift"
+                                                class="w-100"
                                                 v-model="cs.newshift"
                                                 :options="option.shift"
                                                 :placeholder="'Select shift'"
+                                                text-field="text"
+                                                value-field="id"
                                                 searchable
-                                                class="modern-shift-select"
                                             ></c-select>
+                                            <div class="modern-shift-value" v-else>{{ option.shift[cs.newshift]['text'] }}</div>
                                         </div>
                                     </div>
                                 </div>
@@ -639,6 +656,7 @@
 import { ref, computed, nextTick, watch, onMounted, onUnmounted } from 'vue';
 import { format } from 'date-fns';
 import { useApiRequest } from '../../script/useApiRequest';
+import { useTimekeepingApplication } from '../../script/useTimekeepingApplication';
 
 const props = defineProps({
     isLoading: {
@@ -699,8 +717,6 @@ const apiRequest = useApiRequest();
 
 // Refs
 const scheduleListRef = ref(null);
-const formContentRef = ref(null);
-const scheduleCardRef = ref(null);
 const isEmitting = ref(false);
 const currentScheduleIndex = ref(0);
 const viewTransitionLoading = ref(false);
@@ -836,23 +852,11 @@ const getInitials = (name) => {
     return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 };
 
-const formatDateRange = (startDate, endDate) => {
-    if (!startDate || !endDate) return '';
-    const start = format(new Date(startDate), 'MMM d, yyyy');
-    const end = format(new Date(endDate), 'MMM d, yyyy');
-    
-    // If same year, show year only once
-    const startYear = new Date(startDate).getFullYear();
-    const endYear = new Date(endDate).getFullYear();
-    
-    if (startYear === endYear) {
-        const startFormatted = format(new Date(startDate), 'MMM d');
-        const endFormatted = format(new Date(endDate), 'MMM d, yyyy');
-        return `${startFormatted} - ${endFormatted}`;
-    }
-    
-    return `${start} - ${end}`;
-};
+const { formatDateRange } = useTimekeepingApplication();
+
+const configuredShiftsCount = computed(() => {
+    return generated_events.value.filter(cs => cs.newshift).length;
+});
 
 const isSubmitDisabled = computed(() => {
     return !generated_events.value.length || !generated_events.value.remarks ||
@@ -911,17 +915,11 @@ const generateSchedule = async (dateRange) => {
         nextTick(() => {
             emit('recalculate-height');
             setTimeout(() => {
-                if (scheduleCardRef.value && formContentRef.value) {
-                    const container = formContentRef.value;
-                    const card = scheduleCardRef.value;
-                    const cardTop = card.offsetTop;
-                    
-                    container.scrollTo({
-                        top: cardTop,
-                        behavior: 'smooth'
-                    });
+                const scheduleSection = document.getElementById('schedule-changes-card');
+                if (scheduleSection) {
+                    scheduleSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }
-            }, 100);
+            }, 150);
         });
     });
 }

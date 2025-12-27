@@ -21,6 +21,10 @@
                     <i class="fas fa-chevron-left"></i>
                 </button>
                 <div class="hrms-header-badge">
+                    <i class="fas fa-calendar-check"></i>
+                    <span>{{ formatDateRange(selectedDate.startDate, selectedDate.endDate) }}</span>
+                </div>
+                <div class="hrms-header-badge">
                     <i class="fas fa-list-alt"></i>
                     <span>My Applications</span>
                 </div>
@@ -621,6 +625,7 @@
 import { ref, computed, nextTick, watch, onMounted, onUnmounted } from 'vue';
 import { format } from 'date-fns';
 import { useApiRequest } from '../../script/useApiRequest';
+import { useTimekeepingApplication } from '../../script/useTimekeepingApplication';
 import { useToast } from "vue-toastification";
 
 const toast = useToast();
@@ -681,6 +686,7 @@ const emit = defineEmits([
 ]);
 
 const apiRequest = useApiRequest();
+const { formatDateRange, checkExistingApplication } = useTimekeepingApplication();
 
 // Refs
 const isEmitting = ref(false);
@@ -794,24 +800,6 @@ const getInitials = (name) => {
     return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 };
 
-const formatDateRange = (startDate, endDate) => {
-    if (!startDate || !endDate) return '';
-    const start = format(new Date(startDate), 'MMM d, yyyy');
-    const end = format(new Date(endDate), 'MMM d, yyyy');
-    
-    // If same year, show year only once
-    const startYear = new Date(startDate).getFullYear();
-    const endYear = new Date(endDate).getFullYear();
-    
-    if (startYear === endYear) {
-        const startFormatted = format(new Date(startDate), 'MMM d');
-        const endFormatted = format(new Date(endDate), 'MMM d, yyyy');
-        return `${startFormatted} - ${endFormatted}`;
-    }
-    
-    return `${start} - ${end}`;
-};
-
 // Disable dates that are more than 1 day after start date
 const disableDate = (date) => {
     if (!props.selectedDate.startDate) return true;
@@ -871,9 +859,18 @@ const addNewRequest = () => {
     viewTransitionMessage.value = 'Loading form...';
     
     setTimeout(() => {
-        emit('add-new-request', 'ot');
-        showGeneratedData.value = false;
-        viewTransitionLoading.value = false;
+        checkExistingApplication('ot', props.selectedDate).then((result) => {
+            console.log(result);
+            if (result && !result.success) {
+                // Check failed, go back to list
+                backButtonHandler('app-list');
+            } else {
+                // Existing application check complete
+                emit('add-new-request', 'ot');
+                showGeneratedData.value = false;
+            }
+            viewTransitionLoading.value = false;
+        });
     }, 400);
 };
 

@@ -614,6 +614,12 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    transition: all 0.3s ease;
+    
+    &.count-complete {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+    }
 }
 
 .modern-form-card-body { 
@@ -1084,6 +1090,40 @@
     
     i { font-size: 10px; opacity: 0.9; }
     span { font-size: 11px; font-weight: 600; letter-spacing: 0.3px; }
+    
+    .modern-shift-clear {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        margin-left: auto;
+        padding: 0;
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.2) 0%, rgba(139, 92, 246, 0.2) 100%);
+        border: 1px solid rgba(99, 102, 241, 0.3);
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        
+        i {
+            font-size: 10px;
+            color: #a5b4fc;
+            opacity: 1;
+        }
+        
+        &:hover {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2) 0%, rgba(248, 113, 113, 0.2) 100%);
+            border-color: rgba(239, 68, 68, 0.4);
+            
+            i {
+                color: #fca5a5;
+            }
+        }
+        
+        &:active {
+            transform: scale(0.9);
+        }
+    }
 }
 
 .modern-shift-value {
@@ -1318,8 +1358,8 @@
     &::placeholder { color: var(--falcon-card-text-secondary); }
 }
 
-// OBT Select Wrapper - Scoped CSelect Styles
-.obt-select-wrapper {
+// Modern Select Wrapper - Reusable CSelect Styles
+.modern-select-wrapper {
     // Main trigger input
     .dropdown .select-input {
         background: var(--falcon-input-bg);
@@ -1333,8 +1373,15 @@
             border-color: rgba(99, 102, 241, 0.4);
         }
         
-        &:not(.border-radius) {
+        // When dropdown is open (opening below - top corners rounded, bottom flat)
+        &:not(.border-radius):not(.dropup-open) {
             border-radius: 10px 10px 0 0;
+            border-color: #6366f1;
+        }
+        
+        // When dropdown is open (opening above - bottom corners rounded, top flat)
+        &.dropup-open {
+            border-radius: 0 0 10px 10px;
             border-color: #6366f1;
         }
     }
@@ -1368,7 +1415,8 @@
 
 // OBT Select Options - Teleported to body (Mobile only)
 @media (max-width: 768px) {
-    body > .options[class*="cselect-"] {
+    // Dropdown opening BELOW (default)
+    body > .options[class*="cselect-"]:not(.dropup) {
         background: var(--falcon-card-bg, #1e293b);
         border: 1px solid #6366f1;
         border-top: none;
@@ -1440,12 +1488,97 @@
             }
         }
     }
+    
+    // Dropdown opening ABOVE (dropup)
+    body > .options[class*="cselect-"].dropup {
+        background: var(--falcon-card-bg, #1e293b);
+        border: 1px solid #6366f1;
+        border-bottom: none;
+        border-radius: 10px 10px 0 0;
+        box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.25);
+        overflow: hidden;
+        animation: dropdownSlideUp 0.2s ease;
+        margin-bottom: -1px;
+        
+        .search-box-input {
+            padding: 10px;
+            background: transparent;
+            
+            .search-field-input {
+                background: var(--falcon-input-bg, rgba(15, 23, 42, 0.6));
+                border: 1px solid var(--falcon-input-border, rgba(255, 255, 255, 0.1));
+                border-radius: 8px;
+                padding: 10px 12px;
+                font-size: 13px;
+                color: var(--falcon-card-text, #ffffff);
+                
+                &:focus {
+                    border-color: #6366f1;
+                    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+                }
+                
+                &::placeholder {
+                    color: var(--falcon-card-text-secondary, rgba(255, 255, 255, 0.6));
+                }
+            }
+        }
+        
+        .scrollbar-option {
+            max-height: 280px;
+        }
+        
+        .options-list {
+            padding: 8px;
+            margin: 0;
+            
+            .option {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                padding: 12px 14px;
+                border-radius: 8px;
+                font-size: 13px;
+                color: var(--falcon-card-text, #ffffff);
+                transition: all 0.15s ease;
+                margin-bottom: 2px;
+                
+                &:last-child {
+                    margin-bottom: 0;
+                }
+                
+                &:hover {
+                    background: rgba(99, 102, 241, 0.15);
+                }
+                
+                &.selected-option {
+                    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+                    color: white;
+                    font-weight: 600;
+                    
+                    .check-icon {
+                        color: white;
+                    }
+                }
+            }
+        }
+    }
 }
 
 @keyframes dropdownSlide {
     from {
         opacity: 0;
         transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes dropdownSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
     }
     to {
         opacity: 1;

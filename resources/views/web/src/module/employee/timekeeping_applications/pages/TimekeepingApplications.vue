@@ -367,7 +367,7 @@ const handleEventDrop = (info) => {
 };
 
 const handleAddNewRequest = (type) => {
-    timekeepingApplicationStore.checkExistingApplication(type).then(() => {
+    timekeepingApplicationStore.checkExistingApplication(type, timekeepingApplicationStore.selectedDate.value).then(() => {
         setTimeout(() => {
             timekeepingApplicationStore.isLoading.value = false;
         }, 200);

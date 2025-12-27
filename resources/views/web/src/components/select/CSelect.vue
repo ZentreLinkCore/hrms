@@ -78,6 +78,16 @@
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
 }
 
+.options.dropup {
+    border-top-right-radius: var(--falcon-border-radius);
+    border-top-left-radius: var(--falcon-border-radius);
+    border-bottom-right-radius: 0;
+    border-bottom-left-radius: 0;
+    border-top: var(--falcon-border-width) solid var(--falcon-gray-300);
+    border-bottom: none;
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+}
+
 .search-box-input {
     display: block;
     padding: 8px;
@@ -174,12 +184,12 @@
     <div>
         <div 
             class="dropdown" 
-            :class="[{ 'is-disabled': disabled }, attrs.class]" 
+            :class="[{ 'is-disabled': disabled, 'is-dropup': state.isOpen && state.isDropup }, attrs.class]" 
             @click.stop="handleClick" 
             ref="dropdown"
             v-bind="{ ...attrs, class: undefined }"
         >
-            <div :class="['select-input scrollbar', { 'border-radius': !state.isOpen }, { 'd-flex flex-between-center': !multiple }, validate ? 'is-invalid-value' : '']" :style="[{ 'padding-right': multiple ? '0.8rem !important' : '' }]">
+            <div :class="['select-input scrollbar', { 'border-radius': !state.isOpen }, { 'dropup-open': state.isOpen && state.isDropup }, { 'd-flex flex-between-center': !multiple }, validate ? 'is-invalid-value' : '']" :style="[{ 'padding-right': multiple ? '0.8rem !important' : '' }]">
                 <span v-if="multiple" class="placeholder-select">
                     <span v-if="state.selectedLabels?.length > 0" class="selected-tags fs-9">
                         <span v-for="(label, index) in state.selectedLabels" :key="index" class="badge badge-subtle-info">
@@ -198,7 +208,7 @@
 
             <!-- Use teleport to render options outside -->
             <teleport to="body">
-                <div v-if="state.isOpen" :style="state.dropdownStyles" class="options" :class="instanceId" ref="optionsContainer">
+                <div v-if="state.isOpen" :style="state.dropdownStyles" class="options" :class="[instanceId, { 'dropup': state.isDropup }]" ref="optionsContainer">
                     <div class="search-box-input" v-if="searchable" @click.stop>
                         <input ref="selectInput" id="search" type="text" v-model="state.searchQuery" class="search-field-input" placeholder="Search..." @click.stop="state.isOpen = true" />
                     </div>
@@ -269,6 +279,10 @@ const props = defineProps({
         type: Boolean,
         default: false,
     },
+    dropup: {
+        type: Boolean,
+        default: false,
+    },
     validate: {
         type: [String, Boolean],
         default: '',
@@ -282,6 +296,7 @@ const instanceId = `cselect-${Math.random().toString(36).substr(2, 9)}`;
 
 const state = ref({
     isOpen: false,
+    isDropup: false,
     searchQuery: null,
     dropdownStyles: {},
     selectedLabels: [],
@@ -307,14 +322,38 @@ const handleClick = () => {
 const updateDropdownPosition = () => {
     if (!dropdown.value) return;
     const rect = dropdown.value.getBoundingClientRect();
-    state.value.dropdownStyles = {
-        position: 'absolute',
-        top: `${rect.bottom + window.scrollY}px`,
-        left: `${rect.left + window.scrollX}px`,
-        width: `${rect.width}px`,
-        zIndex: 9999,
-        pointerEvents: 'auto'
-    };
+    const estimatedDropdownHeight = 200;
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const spaceAbove = rect.top;
+    
+    // Auto-detect: flip to top if not enough space below AND enough space above
+    const shouldDropup = props.dropup || (spaceBelow < estimatedDropdownHeight && spaceAbove > spaceBelow);
+    
+    if (shouldDropup && spaceAbove > 50) {
+        // Position dropdown above the input
+        state.value.dropdownStyles = {
+            position: 'absolute',
+            top: `${rect.top + window.scrollY - Math.min(estimatedDropdownHeight, spaceAbove - 10)}px`,
+            left: `${rect.left + window.scrollX}px`,
+            width: `${rect.width}px`,
+            zIndex: 9999,
+            pointerEvents: 'auto',
+            maxHeight: `${Math.min(estimatedDropdownHeight, spaceAbove - 10)}px`
+        };
+        state.value.isDropup = true;
+    } else {
+        // Position dropdown below the input (default)
+        state.value.dropdownStyles = {
+            position: 'absolute',
+            top: `${rect.bottom + window.scrollY}px`,
+            left: `${rect.left + window.scrollX}px`,
+            width: `${rect.width}px`,
+            zIndex: 9999,
+            pointerEvents: 'auto',
+            maxHeight: `${Math.min(estimatedDropdownHeight, spaceBelow - 10)}px`
+        };
+        state.value.isDropup = false;
+    }
 };
 
 const handleOutsideEvent = (event) => {
