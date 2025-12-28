@@ -14,7 +14,7 @@
     <!-- List View -->
     <div v-if="!newRequestForm && !appDetails && !showLeaveSelection && !showLeaveForm" class="mobile-app-list bg-body">
         <!-- HRMS Professional Header -->
-        <div class="hrms-header" style="flex-shrink: 0;">
+        <div class="hrms-header hrms-header-danger" style="flex-shrink: 0;">
             <!-- Top Bar -->
             <div class="hrms-header-topbar">
                 <button class="hrms-back-btn" @click="backButtonHandler('app-menu')">
@@ -133,16 +133,21 @@
         </div>
 
         <!-- Empty State -->
-        <div v-if="!isLoading && (!appView.data || appView.data.length === 0)" class="d-flex flex-column align-items-center justify-content-center p-5 text-center bg-body" style="flex: 1;">
-            <div class="rounded-circle bg-primary-subtle d-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
-                <i class="fas fa-calendar-minus fa-2x text-primary"></i>
+        <div v-if="!isLoading && (!appView.data || appView.data.length === 0)" class="empty-state-container">
+            <div class="empty-state-content">
+                <div class="empty-state-icon-wrapper danger">
+                    <div class="empty-state-icon">
+                        <i class="fas fa-calendar-minus"></i>
+                    </div>
+                    <div class="empty-state-pulse"></div>
+                </div>
+                <h3 class="empty-state-title">No Applications</h3>
+                <p class="empty-state-text">You don't have any leave applications yet.</p>
+                <button class="empty-state-btn danger" @click.prevent="addNewRequest">
+                    <i class="fas fa-plus"></i>
+                    <span>Create Request</span>
+                </button>
             </div>
-            <h3 class="h5 mb-2">No Applications</h3>
-            <p class="text-muted mb-4">You don't have any leave applications yet.</p>
-            <button class="btn btn-primary" @click.prevent="addNewRequest">
-                <i class="fas fa-plus me-2"></i>
-                Create Request
-            </button>
         </div>
 
         <!-- Search Header Footer -->
@@ -155,7 +160,7 @@
                     aria-label="Search"
                 />
             </div>
-            <button class="modern-add-btn" @click.prevent="addNewRequest">
+            <button class="modern-add-btn btn-danger" @click.prevent="addNewRequest">
                 <i class="fas fa-plus"></i>
             </button>
         </div>
@@ -164,7 +169,7 @@
     <!-- Leave Type Selection View -->
     <div v-else-if="showLeaveSelection || (availableLeaves && !showLeaveForm)" class="mobile-app-list bg-body">
         <!-- HRMS Professional Header -->
-        <div class="hrms-header" style="flex-shrink: 0;">
+        <div class="hrms-header hrms-header-danger" style="flex-shrink: 0;">
             <!-- Top Bar -->
             <div class="hrms-header-topbar">
                 <button class="hrms-back-btn" @click="backButtonHandler('app-list')">
@@ -244,7 +249,7 @@
     <!-- Details View -->
     <div v-else-if="appDetails" class="mobile-app-list bg-body">
         <!-- HRMS Professional Header -->
-        <div v-if="!isLoading" class="hrms-header" style="flex-shrink: 0;">
+        <div v-if="!isLoading" class="hrms-header hrms-header-danger" style="flex-shrink: 0;">
             <!-- Top Bar -->
             <div class="hrms-header-topbar">
                 <button class="hrms-back-btn" @click="backButtonHandler('app-list')">
@@ -471,7 +476,7 @@
     <!-- New Request Form -->
     <div v-else-if="showLeaveForm || newRequestForm" class="mobile-app-list bg-body">
         <!-- HRMS Professional Header -->
-        <div class="hrms-header" style="flex-shrink: 0;">
+        <div class="hrms-header hrms-header-danger" style="flex-shrink: 0;">
             <!-- Top Bar -->
             <div class="hrms-header-topbar">
                 <button class="hrms-back-btn" @click="backButtonHandler('leave-select')">

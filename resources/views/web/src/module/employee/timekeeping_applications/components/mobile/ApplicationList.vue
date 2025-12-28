@@ -1,16 +1,37 @@
 <template>
     <div class="mobile-app-menu bg-body text-body">
         <!-- User Profile Header -->
-        <div class="offcanvas-header settings-panel-header mobile-profile-header p-3 d-flex align-items-center border-bottom bg-shape">
-            <div class="profile-avatar flex-shrink-0 me-3 position-relative z-1">
-                <img :src="`${ user.profile && user.profile !== undefined ? user.profile : '/assets/images/profile/default.webp' }`" 
-                     alt="Profile" 
-                     class="rounded-circle border border-3 border-white-50"
-                     style="width: 60px; height: 60px; object-fit: cover;" />
-            </div>
-            <div class="profile-info overflow-hidden position-relative z-1">
-                <h3 class="profile-name h5 mb-1 text-white text-truncate">{{ user.fullname }}</h3>
-                <p class="profile-position small mb-0 text-white-50 text-truncate">{{ user.position }}</p>
+        <div class="mobile-profile-header p-3 position-relative overflow-hidden">
+            <!-- Decorative Elements -->
+            <div class="decorative-circle decorative-circle--top position-absolute"></div>
+            <div class="decorative-circle decorative-circle--bottom position-absolute"></div>
+            
+            <div class="position-relative z-1">
+                <!-- Top Row: Avatar + Name -->
+                <div class="d-flex align-items-center mb-3">
+                    <img :src="`${ user.profile && user.profile !== undefined ? user.profile : '/assets/images/profile/default.webp' }`" 
+                         alt="Profile" 
+                         class="profile-avatar rounded-circle shadow" />
+                    <div class="ms-3 text-white flex-grow-1 min-w-0">
+                        <div class="fw-semibold text-truncate">{{ user.fullname }}</div>
+                        <div class="small opacity-75">{{ user.position }}</div>
+                    </div>
+                </div>
+                
+                <!-- Bottom Row: Info Cards -->
+                <div class="d-flex gap-2">
+                    <div class="info-card flex-fill rounded-3 px-3 py-2 text-white text-center">
+                        <div class="small opacity-75 mb-1">Employee ID</div>
+                        <div class="fw-bold small">{{ user.empid }}</div>
+                    </div>
+                    <div class="info-card flex-fill rounded-3 px-3 py-2 text-white text-center">
+                        <div class="small opacity-75 mb-1">Status</div>
+                        <div class="fw-bold small">
+                            <span class="status-dot bg-success rounded-circle d-inline-block me-1"></span>
+                            Active
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -23,8 +44,7 @@
                 :class="{ [`bg-${item.color}-subtle text-${item.color} border-${item.color}-subtle`]: activeTab === item.key, 'bg-body text-body': activeTab !== item.key }"
                 @click="changeTab(item.key, item.label)"
             >
-                <div class="menu-item-icon me-3 d-flex align-items-center justify-content-center rounded-circle" 
-                     style="width: 42px; height: 42px;"
+                <div class="menu-item-icon me-3 d-flex align-items-center justify-content-center rounded-circle"
                      :class="activeTab === item.key ? `bg-${item.color} text-white` : `bg-${item.color}-subtle text-${item.color}`">
                     <i :class="item.icon"></i>
                 </div>
