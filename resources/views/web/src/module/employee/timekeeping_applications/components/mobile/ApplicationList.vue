@@ -80,8 +80,8 @@ const activeTab = ref(props.modelValue);
 
 const menuItems = [
     { key: 'cs', label: 'Change Shift', icon: 'fas fa-exchange-alt', color: 'primary' },
-    { key: 'aa', label: 'Missed Logs', icon: 'fas fa-clock', color: 'warning' },
-    { key: 'ot', label: 'Overtime', icon: 'fas fa-user-clock', color: 'success' },
+    { key: 'aa', label: 'Missed Logs', icon: 'fas fa-clock', color: 'success' },
+    { key: 'ot', label: 'Overtime', icon: 'fas fa-user-clock', color: 'warning' },
     { key: 'obt', label: 'Official Business Trip', icon: 'fas fa-briefcase', color: 'info' },
     { key: 'leave', label: 'Leave Application', icon: 'fas fa-calendar-minus', color: 'danger' }
 ];

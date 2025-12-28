@@ -14,7 +14,7 @@
     <!-- List View -->
     <div v-if="!newRequestForm && !appDetails" class="mobile-app-list bg-body">
         <!-- HRMS Professional Header -->
-        <div class="hrms-header hrms-header-warning" style="flex-shrink: 0;">
+        <div class="hrms-header hrms-header-success" style="flex-shrink: 0;">
             <!-- Top Bar -->
             <div class="hrms-header-topbar">
                 <button class="hrms-back-btn" @click="backButtonHandler('app-menu')">
@@ -135,7 +135,7 @@
         <!-- Empty State -->
         <div v-if="!isLoading && (!appView.data || appView.data.length === 0)" class="empty-state-container">
             <div class="empty-state-content">
-                <div class="empty-state-icon-wrapper warning">
+                <div class="empty-state-icon-wrapper success">
                     <div class="empty-state-icon">
                         <i class="fas fa-clock"></i>
                     </div>
@@ -143,7 +143,7 @@
                 </div>
                 <h3 class="empty-state-title">No Applications</h3>
                 <p class="empty-state-text">You don't have any missed logs applications yet.</p>
-                <button class="empty-state-btn warning" @click.prevent="addNewRequest">
+                <button class="empty-state-btn success" @click.prevent="addNewRequest">
                     <i class="fas fa-plus"></i>
                     <span>Create Request</span>
                 </button>
@@ -170,7 +170,7 @@
     <div v-else-if="appDetails" class="mobile-app-list bg-body">
 
         <!-- HRMS Professional Header -->
-        <div v-if="!isLoading" class="hrms-header hrms-header-warning" style="flex-shrink: 0;">
+        <div v-if="!isLoading" class="hrms-header hrms-header-success" style="flex-shrink: 0;">
             <!-- Top Bar -->
             <div class="hrms-header-topbar">
                 <button class="hrms-back-btn" @click="backButtonHandler('app-list')">
@@ -396,7 +396,7 @@
     <!-- New Request Form -->
     <div v-else class="mobile-app-list bg-body">
         <!-- HRMS Professional Header -->
-        <div class="hrms-header hrms-header-warning" style="flex-shrink: 0;">
+        <div class="hrms-header hrms-header-success" style="flex-shrink: 0;">
             <!-- Top Bar -->
             <div class="hrms-header-topbar">
                 <button class="hrms-back-btn" @click="backButtonHandler('app-list')">
