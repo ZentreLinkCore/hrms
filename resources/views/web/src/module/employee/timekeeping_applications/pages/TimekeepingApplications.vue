@@ -1,31 +1,36 @@
 <style lang="scss">
 @use '/public/assets/scss/employee/tkapp.scss';
 </style>
+
 <template>
     <div class="page-content">
         <div class="row">
+            <!-- Sidebar -->
             <div class="col-xl-3 mb-3 order-2 order-md-1 pe-xl-0">
                 <div class="card fs-10">
                     <div class="row">
+                        <!-- Cutoff Period -->
                         <div class="col-md-12">
                             <div class="card-body pb-0">
                                 <div class="form-group">
                                     <div class="calendar_plan">
                                         <div class="cl_plan">
                                             <div class="cl_title">Cutoff Period</div>
-                                            <div class="cl_copy">{{ period }}</div>
+                                            <div class="cl_copy">{{ formattedPeriod }}</div>
                                         </div>
                                     </div>
                                 </div>
                                 <hr>
                             </div>
                         </div>
+
+                        <!-- Upcoming Holidays -->
                         <div class="col-md-12">
                             <simplebar class="card-body pt-0" style="max-height: calc(30vh); overflow: auto;">
                                 <div class="form-group">
                                     <h6>Upcoming Holiday</h6>
                                     <div class="row">
-                                        <div class="col-md-12 h-100" v-for="(holiday, index) in upcoming_holiday" :key="index">
+                                        <div class="col-md-12 h-100" v-for="(holiday, index) in scheduleData.holidays" :key="index">
                                             <div class="d-flex btn-reveal-trigger">
                                                 <div class="calendar">
                                                     <span class="calendar-month">{{ holiday.monthname }}</span>
@@ -37,7 +42,7 @@
                                                     </h6>
                                                     <p class="text-1000 mb-0">Day: {{ holiday.dayname }}</p>
                                                     <p class="text-1000 mb-0">Type: {{ holiday.type }}</p>
-                                                    <div v-if="index !== upcoming_holiday.length - 1" class="border-bottom border-dashed my-3"></div>
+                                                    <div v-if="index !== scheduleData.holidays.length - 1" class="border-bottom border-dashed my-3"></div>
                                                 </div>
                                             </div>
                                         </div>
@@ -45,13 +50,17 @@
                                 </div>
                             </simplebar>
                         </div>
+
+                        <!-- Application Status & Leave Credits -->
                         <div class="col-md-12">
                             <div class="card-body pt-0">
                                 <hr>
+                                <!-- Application Status Accordion -->
                                 <div class="form-group mb-2">
                                     <h6>Applications Status</h6>
                                     <div class="accordion border rounded overflow-hidden" id="accordionApplication">
-                                        <div class="card shadow-none rounded-bottom-0 border-bottom" v-for="(status, index) in app_status" :key="index">
+                                        <div class="card shadow-none rounded-bottom-0 border-bottom" 
+                                            v-for="(status, index) in scheduleData.appStatus" :key="index">
                                             <div class="accordion-item border-0">
                                                 <div class="card-header p-0" :id="`AppHeading${index}`">
                                                     <button class="accordion-button btn btn-link text-decoration-none d-block w-100 py-2 px-3 collapsed border-0 text-start rounded-0 shadow-none border-bottom" 
@@ -63,7 +72,10 @@
                                                         <span class="fw-medium font-sans-serif text-900">{{ status.text }}</span>
                                                     </button>
                                                 </div>
-                                                <div class="accordion-collapse collapse" :id="`collapseLeaveAccordion${index}`" :aria-labelledby="`AppHeading${index}`" data-parent="#accordionApplication">
+                                                <div class="accordion-collapse collapse" 
+                                                    :id="`collapseLeaveAccordion${index}`" 
+                                                    :aria-labelledby="`AppHeading${index}`" 
+                                                    data-parent="#accordionApplication">
                                                     <div class="accordion-body p-0">
                                                         <div class="card-body pt-2">
                                                             <div class="leave_item d-flex justify-content-between align-items-center py-2">
@@ -90,10 +102,12 @@
                                     </div>
                                 </div>
                                 <hr>
+                                <!-- Leave Credits Accordion -->
                                 <div class="form-group mb-2">
                                     <h6>Available Leaves</h6>
                                     <div class="accordion border rounded overflow-hidden" id="accordionLeave">
-                                        <div class="card shadow-none rounded-bottom-0 border-bottom" v-for="(credit, index) in leave_credits.data" :key="index">
+                                        <div class="card shadow-none rounded-bottom-0 border-bottom" 
+                                            v-for="(credit, index) in scheduleData.leaveCredits.data" :key="index">
                                             <div class="accordion-item border-0">
                                                 <div class="card-header p-0" :id="`LeaveHeading${index}`">
                                                     <button class="accordion-button btn btn-link text-decoration-none d-block w-100 py-2 px-3 collapsed border-0 text-start rounded-0 shadow-none border-bottom" 
@@ -105,7 +119,10 @@
                                                         <span class="fw-medium font-sans-serif text-900">{{ credit.leavetype }}</span>
                                                     </button>
                                                 </div>
-                                                <div class="accordion-collapse collapse" :id="`collapseAppAccordion${index}`" :aria-labelledby="`LeaveHeading${index}`" data-parent="#accordionLeave">
+                                                <div class="accordion-collapse collapse" 
+                                                    :id="`collapseAppAccordion${index}`" 
+                                                    :aria-labelledby="`LeaveHeading${index}`" 
+                                                    data-parent="#accordionLeave">
                                                     <div class="accordion-body p-0">
                                                         <div class="card-body pt-2">
                                                             <div class="leave_item d-flex justify-content-between align-items-center py-2">
@@ -136,6 +153,8 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Calendar -->
             <div class="col-xl-9 mb-3 order-1 order-md-2">
                 <div class="sticky-sidebar">
                     <CalendarComponent
@@ -157,27 +176,28 @@
                 </div>
             </div>
         </div>
+
         <!-- Desktop: Regular Modal -->
         <ApplicationModal 
             v-if="!isMobile()"
-            v-model:show="timekeepingApplicationStore.showApplicationModal.value" 
-            :is-loading="timekeepingApplicationStore.isLoading.value"
-            :app-view="timekeepingApplicationStore.appview.value" 
-            :period="period" 
-            :cutoff-period="cutoff_period"
-            :selected-date="timekeepingApplicationStore.selectedDate.value"
+            v-model:show="store.showApplicationModal.value" 
+            :is-loading="store.isLoading.value"
+            :app-view="store.appview.value" 
+            :period="formattedPeriod" 
+            :cutoff-period="scheduleData.cutoffPeriod"
+            :selected-date="store.selectedDate.value"
             :selected-file="selectedFile"
-            :option="option"
-            :new-request-form="timekeepingApplicationStore.showNewRequestForm.value"
-            :app-details="timekeepingApplicationStore.appDetails.value"
-            :event-details="timekeepingApplicationStore.eventDetails.value"
+            :option="scheduleData.options"
+            :new-request-form="store.showNewRequestForm.value"
+            :app-details="store.appDetails.value"
+            :event-details="store.eventDetails.value"
             :tab="currentTab"
-            :current-text="timekeepingApplicationStore.currentText.value"
-            :available-leaves="timekeepingApplicationStore.availableLeaves.value"
-            :leaves-credit="timekeepingApplicationStore.appleaves.value"
-            :leave-info="leaveinfo"
+            :current-text="store.currentText.value"
+            :available-leaves="store.availableLeaves.value"
+            :leaves-credit="store.appleaves.value"
+            :leave-info="leaveInfo"
             :disable-date="handleDisableDate"
-            @refresh-schedule="getShiftSchedule"
+            @refresh-schedule="loadSchedule"
             @add-new-request="handleAddNewRequest"
             @back-to-list="handleBackToList"
             @application-selected="handleAppSelected"
@@ -191,23 +211,24 @@
         <!-- Mobile: Sheet Modal (Drawer) -->
         <ApplicationMobileDrawer 
             v-if="isMobile()"
-            v-model:show="timekeepingApplicationStore.showApplicationModal.value"
-            :is-loading="timekeepingApplicationStore.isLoading.value"
-            :is-loading-more="timekeepingApplicationStore.isLoadingMore.value"
-            :app-view="timekeepingApplicationStore.appview.value" 
-            :period="period" 
-            :cutoff-period="cutoff_period"
-            :selected-date="timekeepingApplicationStore.selectedDate.value"
+            v-model:show="store.showApplicationModal.value"
+            :is-loading="store.isLoading.value"
+            :is-loading-more="store.isLoadingMore.value"
+            :app-view="store.appview.value" 
+            :period="formattedPeriod" 
+            :cutoff-period="scheduleData.cutoffPeriod"
+            :selected-date="store.selectedDate.value"
             :selected-file="selectedFile"
-            :option="option"
-            :event-details="timekeepingApplicationStore.eventDetails.value"
+            :option="scheduleData.options"
+            :event-details="eventState.details"
             :tab="currentTab"
-            :current-text="timekeepingApplicationStore.currentText.value"
-            :available-leaves="timekeepingApplicationStore.availableLeaves.value"
-            :leaves-credit="timekeepingApplicationStore.appleaves.value"
-            :leave-info="leaveinfo"
+            :current-text="store.currentText.value"
+            :available-leaves="store.availableLeaves.value"
+            :leaves-credit="store.appleaves.value"
+            :leave-info="leaveInfo"
             :disable-date="handleDisableDate"
-            @refresh-schedule="getShiftSchedule"
+            :event-click="eventState.isEventClick"
+            @refresh-schedule="loadSchedule"
             @add-new-request="handleAddNewRequest"
             @application-selected="handleAppSelected"
             @cancel-application="handleCancelApplication"
@@ -216,12 +237,13 @@
             @load-more="handleLoadMore"
             @leave-selected="handleLeaveSelected"
             @file-upload="handleFileUpload"
+            @reset-event-click="resetEventClick"
         />
     </div>
 </template>
 
 <script setup>
-import { ref, inject, onMounted, computed } from "vue";
+import { ref, reactive, computed, onMounted } from "vue";
 import { useCalendar } from "@/src/composables/useCalendar.js";
 import { useResponsive } from "@/src/composables/useResponsive.js";
 import { useToast } from "vue-toastification";
@@ -229,278 +251,237 @@ import { useTimekeepingApplication } from "../script/useTimekeepingApplication";
 import { useApiRequest } from '../script/useApiRequest';
 import simplebar from 'simplebar-vue';
 
-// components
+// Components
 import CalendarComponent from "@/src/components/calendar/CalendarComponent.vue";
 import ApplicationModal from '../components/modals/ApplicationModal.vue';
 import ApplicationMobileDrawer from '../components/mobile/ApplicationMobileDrawer.vue';
 
+// Composables & Utils
 const toast = useToast();
-
-const timekeepingApplicationStore = useTimekeepingApplication();
+const store = useTimekeepingApplication();
 const apiRequest = useApiRequest();
 const { isMobile } = useResponsive();
-        
-// Initialize calendar composable
-const { 
-    calendarEvents, 
-    eventSources, 
-    setEvents, 
-    setEventSources,
-    createDateValidator,
-    createEventContentRenderer
-} = useCalendar();
+const { eventSources, setEventSources } = useCalendar();
 
-const isLoading = ref(false);
-const leaveinfo = ref({});
+// Constants
+const LOADING_DELAY = 200;
+const TOAST_TIMEOUT = 3000;
+
+// Refs
 const calendarRef = ref(null);
 const currentTab = ref('cs');
-const applicationEvents = ref([]);
-const option = ref([]);
-const cutoff_period = ref({});
-const upcoming_holiday = ref([]);
-const app_status = ref([]);
-const leave_credits = ref([]);
-const period = ref('');
-const eventsInfo = ref({});
-const getShiftSchedule = async () => {
+const isLoading = ref(false);
+const selectedFile = ref(null);
+const leaveInfo = ref({});
+const currentEventInfo = ref({});
+
+// Consolidated schedule data
+const scheduleData = reactive({
+    options: {},
+    cutoffPeriod: {},
+    holidays: [],
+    appStatus: [],
+    leaveCredits: { data: [] },
+    applications: []
+});
+
+// Event click state
+const eventState = reactive({
+    isEventClick: false,
+    details: {}
+});
+
+// Computed
+const formattedPeriod = computed(() => {
+    const { period_start, period_end } = scheduleData.cutoffPeriod;
+    if (!period_start || !period_end) return '';
+    return `${store.setFormattedDate(period_start)} to ${store.setFormattedDate(period_end)}`;
+});
+
+const dateValidator = computed(() => (info) => {
+    if (!scheduleData.cutoffPeriod.period_start) return true;
+    const selectedDate = new Date(info.startStr);
+    const cutoffStart = new Date(scheduleData.cutoffPeriod.period_start);
+    return !(scheduleData.cutoffPeriod.status === 0 && selectedDate < cutoffStart);
+});
+
+// Helper: Stop loading after delay
+const stopLoading = (delay = LOADING_DELAY) => {
+    setTimeout(() => { store.isLoading.value = false; }, delay);
+};
+
+// Helper: Execute viewApplication with loading management
+const executeViewApplication = async (info, tab, page, mode, appendData = false) => {
+    const result = await store.viewApplication(info, tab, page, scheduleData.cutoffPeriod, mode, appendData);
+    stopLoading();
+    return result;
+};
+
+// API: Load shift schedule
+const loadSchedule = async () => {
+    const fallbackData = {
+        schedule: [{
+            id: '1',
+            title: 'Morning Shift',
+            start: `${new Date().toISOString().split('T')[0]}T08:00:00`,
+            end: `${new Date().toISOString().split('T')[0]}T17:00:00`,
+            backgroundColor: '#007bff'
+        }],
+        application: [],
+        options: {},
+        cutoff_period: {
+            period_start: new Date().toISOString().split('T')[0],
+            period_end: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+            status: 1
+        },
+        holidays: [],
+        app_stat: [],
+        leaves: { data: [] }
+    };
+
     try {
+        isLoading.value = true;
+        const response = await apiRequest.getShiftSchedule().catch(() => fallbackData);
         
-        // Fallback data if API fails
-        const fallbackData = {
-            schedule: [
-                {
-                    id: '1',
-                    title: 'Morning Shift',
-                    start: new Date().toISOString().split('T')[0] + 'T08:00:00',
-                    end: new Date().toISOString().split('T')[0] + 'T17:00:00',
-                    backgroundColor: '#007bff'
-                }
-            ],
-            application: [],
-            options: {},
-            cutoff_period: {
-                period_start: new Date().toISOString().split('T')[0],
-                period_end: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-                status: 1
-            },
-            holidays: [],
-            app_stat: [],
-            leaves: { data: [] }
-        };
+        // Update schedule data
+        Object.assign(scheduleData, {
+            applications: response.application || [],
+            options: response.options || {},
+            cutoffPeriod: response.cutoff_period || fallbackData.cutoff_period,
+            holidays: response.holidays || [],
+            appStatus: response.app_stat || [],
+            leaveCredits: response.leaves || { data: [] }
+        });
 
-        let responseData = fallbackData;
-        
-        try {
-            isLoading.value = true;
-            responseData = await apiRequest.getShiftSchedule();
-        } catch (apiError) {
-            console.warn('API call failed, using fallback data:', apiError);
-        }
-
-        // Don't use setEvents, only use eventSources to avoid duplication
-        // setEvents(responseData.schedule || []);
-        applicationEvents.value = responseData.application || [];
-        option.value = responseData.options || {};
-        cutoff_period.value = responseData.cutoff_period || fallbackData.cutoff_period;
-        upcoming_holiday.value = responseData.holidays || [];
-        app_status.value = responseData.app_stat || [];
-        leave_credits.value = responseData.leaves || { data: [] };
-
-        const startDate = cutoff_period.value.period_start;
-        const endDate = cutoff_period.value.period_end;
-        period.value = `${timekeepingApplicationStore.setFormattedDate(startDate)} to ${timekeepingApplicationStore.setFormattedDate(endDate)}`;
-        
-        // Use eventSources only - this prevents duplication
+        // Set calendar event sources
         setEventSources([
-            { events: responseData.schedule || [], color: '#007bff' },
-            { events: applicationEvents.value, color: '#28a745' }
+            { events: response.schedule || [], color: '#007bff' },
+            { events: scheduleData.applications, color: '#28a745' }
         ]);
-        
     } catch (error) {
         console.error('Error loading schedule:', error);
     } finally {
-        isLoading.value = false;       
+        isLoading.value = false;
     }
-}
+};
 
-// Calendar event handlers
+// Calendar Handlers
 const handleDateSelect = async (info) => {
-    eventsInfo.value = info;
+    currentEventInfo.value = info;
     
-    // On mobile, just open the drawer and show the menu first
-    // The API call will be triggered when the user selects a tab
     if (isMobile()) {
-        timekeepingApplicationStore.showApplicationModal.value = true;
-        
-        // Store the selected date info for later use
+        store.showApplicationModal.value = true;
         const startDate = new Date(info.startStr);
         const endDate = new Date(info.end ?? info.startStr);
-        timekeepingApplicationStore.selectedDate.value = { 
+        store.selectedDate.value = { 
             startDate: startDate.toISOString().split("T")[0],
             endDate: endDate.toISOString().split("T")[0]
         };
         return;
     }
     
-    // Desktop: call viewApplication immediately
-    await timekeepingApplicationStore.viewApplication(info, currentTab.value, 1, cutoff_period.value, 'selectDate').then(() => {
-        setTimeout(() => {
-           timekeepingApplicationStore.isLoading.value = false;
-        }, 200);
-    });
+    await executeViewApplication(info, currentTab.value, 1, 'selectDate');
 };
 
 const handleEventClick = async ({ event }) => {
-    if (event.extendedProps && event.extendedProps.isApplication) {
-        currentTab.value = event.extendedProps.type;
-        await timekeepingApplicationStore.viewApplication(event, currentTab.value, 1, cutoff_period.value, 'eventClick').then(() => {
-            setTimeout(() => {
-                timekeepingApplicationStore.isLoading.value = false;
-            }, 200);
-            eventsInfo.value = event;
-        });
-    }
+    if (!event.extendedProps?.isApplication) return;
+    
+    currentTab.value = event.extendedProps.type;
+    eventState.isEventClick = true;
+    
+    const result = await executeViewApplication(event, currentTab.value, 1, 'eventClick');
+    eventState.details = result;
+    currentEventInfo.value = event;
 };
 
-const handleEventDrop = (info) => {
-    info.revert();
-};
+const handleEventDrop = (info) => info.revert();
 
+// Application Handlers
 const handleAddNewRequest = (type) => {
-    timekeepingApplicationStore.checkExistingApplication(type, timekeepingApplicationStore.selectedDate.value).then(() => {
-        setTimeout(() => {
-            timekeepingApplicationStore.isLoading.value = false;
-        }, 200);
-    });
+    store.checkExistingApplication(type, store.selectedDate.value).then(stopLoading);
 };
 
-const handleBackToList = (type) => {
-    timekeepingApplicationStore.showNewRequestForm.value = false;
-    timekeepingApplicationStore.appDetails.value = false;
-    timekeepingApplicationStore.isLoading.value = true;
-    setTimeout(() => {
-        timekeepingApplicationStore.isLoading.value = false;
-    }, 200);
+const handleBackToList = () => {
+    store.showNewRequestForm.value = false;
+    store.appDetails.value = false;
+    store.isLoading.value = true;
+    stopLoading();
 };
 
 const handleAppSelected = (app) => {
-    timekeepingApplicationStore.setAppSelected(app, currentTab.value);
-    setTimeout(() => {
-        timekeepingApplicationStore.isLoading.value = false;
-    }, 200);
+    store.setAppSelected(app, currentTab.value);
+    eventState.details = store.eventDetails.value;
+    stopLoading();
 };
 
 const handleCancelApplication = (type) => {
-    timekeepingApplicationStore.cancelApplication(type).then((res) => {
-        if(timekeepingApplicationStore.eventDetails.value.status == 0){
-            getShiftSchedule().then(() => {
-                toast.success(res.message, { timeout: 3000 });
-            })
-        }
-    }).catch((error) => {
-        toast.error(error.message, { timeout: 3000 });
-    });
+    store.cancelApplication(type)
+        .then((res) => {
+            if (store.eventDetails.value.status === 0) {
+                loadSchedule().then(() => toast.success(res.message, { timeout: TOAST_TIMEOUT }));
+            }
+        })
+        .catch((error) => toast.error(error.message, { timeout: TOAST_TIMEOUT }));
 };
 
 const handleChangeTab = async (tab, title) => {
     currentTab.value = tab;
-    timekeepingApplicationStore.currentText.value = title;  
-    timekeepingApplicationStore.showNewRequestForm.value = false;
-    timekeepingApplicationStore.appDetails.value = false;
-    await timekeepingApplicationStore.viewApplication(eventsInfo.value, currentTab.value, 1, cutoff_period.value).then(() => {
-        setTimeout(() => {
-           timekeepingApplicationStore.isLoading.value = false;
-        }, 200);
-    });
+    store.currentText.value = title;
+    store.showNewRequestForm.value = false;
+    store.appDetails.value = false;
+    await executeViewApplication(currentEventInfo.value, tab, 1);
 };
 
 const handlePageChanged = async (page) => {
-    if (eventsInfo.value && Object.keys(eventsInfo.value).length > 0) {
-        await timekeepingApplicationStore.viewApplication(eventsInfo.value, currentTab.value, page, cutoff_period.value).then(() => {
-            setTimeout(() => {
-                timekeepingApplicationStore.isLoading.value = false;
-            }, 200);
-        });
-    }
-}
+    if (!currentEventInfo.value || !Object.keys(currentEventInfo.value).length) return;
+    await executeViewApplication(currentEventInfo.value, currentTab.value, page);
+};
 
-// For mobile infinite scroll - appends data instead of replacing
 const handleLoadMore = async (page) => {
-    if (eventsInfo.value && Object.keys(eventsInfo.value).length > 0) {
-        await timekeepingApplicationStore.viewApplication(eventsInfo.value, currentTab.value, page, cutoff_period.value, undefined, true).then(() => {
-            setTimeout(() => {
-                timekeepingApplicationStore.isLoading.value = false;
-            }, 200);
-        });
-    }
-}
+    if (!currentEventInfo.value || !Object.keys(currentEventInfo.value).length) return;
+    await executeViewApplication(currentEventInfo.value, currentTab.value, page, undefined, true);
+};
 
-const handleLeaveSelected = async (leave) => {
-    timekeepingApplicationStore.isLoading.value = true;
-    if(leave.balance == 0){
-        toast.warning('You have no available leave credit for this leave type.', { timeout: 3000 });
-        setTimeout(() => {
-            timekeepingApplicationStore.isLoading.value = false;
-        }, 200);
+const handleLeaveSelected = (leave) => {
+    store.isLoading.value = true;
+    
+    if (leave.balance === 0) {
+        toast.warning('You have no available leave credit for this leave type.', { timeout: TOAST_TIMEOUT });
+        stopLoading();
         return;
     }
     
-    leaveinfo.value = {
-        idleave : leave.idleave,
-        color : leave.color,
-        title : leave.leavetype,
+    leaveInfo.value = {
+        idleave: leave.idleave,
+        color: leave.color,
+        title: leave.leavetype
     };
-
-    timekeepingApplicationStore.availableLeaves.value = false;
-    setTimeout(() => {
-        timekeepingApplicationStore.isLoading.value = false;
-    }, 200);
+    store.availableLeaves.value = false;
+    stopLoading();
 };
 
 const handleDisableDate = (date) => {
-    const cutoffDate = new Date(cutoff_period.value.period_start);
+    const cutoffDate = new Date(scheduleData.cutoffPeriod.period_start);
     cutoffDate.setDate(cutoffDate.getDate() - 1);
-
-    const currentDate = new Date(date);
-    return currentDate <= cutoffDate;
+    return new Date(date) <= cutoffDate;
 };
 
-// Create date validator for the calendar
-const dateValidator = computed(() => {
-    return (info) => {
-        if (!cutoff_period.value.period_start) return true;
-        
-        const selectedDate = new Date(info.startStr);
-        const cutoffStart = new Date(cutoff_period.value.period_start);
-        
-        if (cutoff_period.value.status === 0 && selectedDate < cutoffStart) {
-            return false;
-        }
-        
-        return true;
-    };
-});
-
-// Create event content renderer
-const eventContentRenderer = (arg) => {
-    if (arg.event.extendedProps && arg.event.extendedProps.icon) {
-        const icon = arg.event.extendedProps.icon;
-        return { html: `<div class="fc-event-title fc-sticky">${icon} ${arg.event.title}</div>` };
-    }
-    return { html: `<div class="fc-event-title fc-sticky">${arg.event.title}</div>` };
+const resetEventClick = (value) => {
+    eventState.isEventClick = value;
+    eventState.details = {};
 };
 
-const selectedFile = ref(null);
 const handleFileUpload = (event) => {
-    const file = event.target.files[0];
-    if (file) {
-        selectedFile.value = file;
-    } else {
-        selectedFile.value = null;
-    }
-}
+    selectedFile.value = event.target.files[0] || null;
+};
 
-onMounted(async () => {
-    await getShiftSchedule();
-});
+// Event content renderer
+const eventContentRenderer = (arg) => {
+    const icon = arg.event.extendedProps?.icon || '';
+    const title = arg.event.title;
+    return { html: `<div class="fc-event-title fc-sticky">${icon ? `${icon} ` : ''}${title}</div>` };
+};
+
+// Lifecycle
+onMounted(loadSchedule);
 </script>

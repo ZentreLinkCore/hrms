@@ -40,43 +40,33 @@
             <button 
                 v-for="item in menuItems"
                 :key="item.key"
-                class="list-group-item list-group-item-action d-flex align-items-center p-3 border-bottom"
-                :class="{ [`bg-${item.color}-subtle text-${item.color} border-${item.color}-subtle`]: activeTab === item.key, 'bg-body text-body': activeTab !== item.key }"
+                class="list-group-item list-group-item-action d-flex align-items-center p-3 border-bottom bg-body text-body"
                 @click="changeTab(item.key, item.label)"
             >
                 <div class="menu-item-icon me-3 d-flex align-items-center justify-content-center rounded-circle"
-                     :class="activeTab === item.key ? `bg-${item.color} text-white` : `bg-${item.color}-subtle text-${item.color}`">
+                     :class="`bg-${item.color}-subtle text-${item.color}`">
                     <i :class="item.icon"></i>
                 </div>
                 <div class="menu-item-content flex-grow-1">
                     <span class="menu-item-title fw-medium">{{ item.label }}</span>
                 </div>
-                <i class="fas fa-chevron-right small" :class="activeTab === item.key ? `text-${item.color}` : 'text-muted'"></i>
+                <i class="fas fa-chevron-right small text-muted"></i>
             </button>
         </div>
     </div>
 </template>
 
 <script setup>
-import { ref, inject, onMounted } from 'vue';
+import { inject, onMounted } from 'vue';
 
 const user = inject('user');
 
-const props = defineProps({
-    modelValue: {
-        type: String,
-        default: 'cs'
-    }
-});
-
-const emit = defineEmits(['update:modelValue', 'resizable', 'tabChanged']);
+const emit = defineEmits(['resizable', 'tabChanged']);
 
 // Emit the initial resizable value on mount
 onMounted(() => {
     emit('resizable', false);
 });
-
-const activeTab = ref(props.modelValue);
 
 const menuItems = [
     { key: 'cs', label: 'Change Shift', icon: 'fas fa-exchange-alt', color: 'primary' },
@@ -87,8 +77,6 @@ const menuItems = [
 ];
 
 const changeTab = (tabKey, tabName) => {
-    activeTab.value = tabKey;
-    emit('update:modelValue', tabKey);
     emit('tabChanged', tabKey, tabName);
 };
 </script>

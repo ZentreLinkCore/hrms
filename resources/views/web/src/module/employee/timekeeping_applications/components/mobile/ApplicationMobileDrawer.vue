@@ -21,141 +21,36 @@
     <SheetModal 
         ref="sheetModalRef"
         :show="show"
-        @update:show="handleUpdateShow"
         :draggable="true"
         :resizable="isResizable"
         :hide-header="true"
-        :hide-drag-indicator="hideDragIndicator"
-        :auto-height="autoHeight"
-        :maximized="fullscreen"
-        :fullscreen="fullscreen">
+        :hide-drag-indicator="modalState.hideDragIndicator"
+        :auto-height="modalState.autoHeight"
+        :maximized="modalState.fullscreen"
+        :fullscreen="modalState.fullscreen"
+        @update:show="handleUpdateShow">
 
-        <!-- Show menu list only when no tab is selected -->
+        <!-- Application Menu List -->
         <application-list 
-            v-if="!currentTab"
-            v-model="currentTab"
-            @resizable="updateResizable"
+            v-if="showApplicationList"
+            @resizable="isResizable = $event"
             @tab-changed="handleTabChange" />
             
-        <!-- Show Change Shift content when cs tab is active -->
-        <change-shift-mobile v-if="currentTab === 'cs'" 
-            :is-loading="isLoading"
-            :is-loading-more="isLoadingMore"
-            :app-view="appView" 
-            :selected-date="selectedDate" 
-            :option="option" 
-            :new-request-form="newRequestForm" 
-            :app-details="appDetails" 
-            :event-details="eventDetails"
-            :tab-title="tabTitle"
-            :period="period"
-            @back-button-handler="handleBackButton"
-            @app-submitted="appSubmitted" 
-            @cancel-application="$emit('cancel-application', $event)" 
-            @add-new-request="handleNewRequest"
-            @application-selected="handleApplicationSelected"
-            @page-changed="$emit('page-changed', $event)"
-            @load-more="$emit('load-more', $event)"
-            @recalculate-height="sheetModalRef?.recalculateHeight()" />
-
-        <!-- Show Attendance Adjustment content when aa tab is active -->
-        <attendance-adjustment-mobile v-if="currentTab === 'aa'" 
-            :is-loading="isLoading"
-            :is-loading-more="isLoadingMore"
-            :app-view="appView" 
-            :selected-date="selectedDate" 
-            :option="option" 
-            :new-request-form="newRequestForm" 
-            :app-details="appDetails" 
-            :event-details="eventDetails"
-            :tab-title="tabTitle"
-            :period="period"
-            @back-button-handler="handleBackButton"
-            @app-submitted="appSubmitted" 
-            @cancel-application="$emit('cancel-application', $event)" 
-            @add-new-request="handleNewRequest"
-            @application-selected="handleApplicationSelected"
-            @page-changed="$emit('page-changed', $event)"
-            @load-more="$emit('load-more', $event)"
-            @recalculate-height="sheetModalRef?.recalculateHeight()" />
-
-        <!-- Show Overtime content when ot tab is active -->
-        <overtime-mobile v-if="currentTab === 'ot'" 
-            :is-loading="isLoading"
-            :is-loading-more="isLoadingMore"
-            :app-view="appView" 
-            :selected-date="selectedDate" 
-            :option="option" 
-            :new-request-form="newRequestForm" 
-            :app-details="appDetails" 
-            :event-details="eventDetails"
-            :tab-title="tabTitle"
-            :period="period"
-            @back-button-handler="handleBackButton"
-            @app-submitted="appSubmitted" 
-            @cancel-application="$emit('cancel-application', $event)" 
-            @add-new-request="handleNewRequest"
-            @application-selected="handleApplicationSelected"
-            @page-changed="$emit('page-changed', $event)"
-            @load-more="$emit('load-more', $event)"
-            @recalculate-height="sheetModalRef?.recalculateHeight()" />
-
-        <!-- Show Official Business Trip content when obt tab is active -->
-        <official-business-trip-mobile v-if="currentTab === 'obt'" 
-            :is-loading="isLoading"
-            :is-loading-more="isLoadingMore"
-            :app-view="appView" 
-            :selected-date="selectedDate" 
-            :option="option" 
-            :new-request-form="newRequestForm" 
-            :app-details="appDetails" 
-            :event-details="eventDetails"
-            :tab-title="tabTitle"
-            :period="period"
-            @back-button-handler="handleBackButton"
-            @app-submitted="appSubmitted" 
-            @cancel-application="$emit('cancel-application', $event)" 
-            @add-new-request="handleNewRequest"
-            @application-selected="handleApplicationSelected"
-            @page-changed="$emit('page-changed', $event)"
-            @load-more="$emit('load-more', $event)"
-            @recalculate-height="sheetModalRef?.recalculateHeight()" />
-
-        <!-- Show Leaves content when leave tab is active -->
-        <leaves-mobile v-if="currentTab === 'leave'" 
-            :is-loading="isLoading"
-            :is-loading-more="isLoadingMore"
-            :app-view="appView" 
-            :selected-date="selectedDate" 
-            :new-request-form="newRequestForm" 
-            :app-details="appDetails" 
-            :available-leaves="availableLeaves"
-            :event-details="eventDetails"
-            :leaves-credit="leavesCredit"
-            :leave-info="leaveInfo"
-            :tab-title="tabTitle"
-            :period="period"
-            :disable-date="disableDate"
-            :selected-file="selectedFile"
-            @back-to-list="handleBackButton"
-            @app-submitted="appSubmitted" 
-            @cancel-application="$emit('cancel-application', $event)" 
-            @add-new-request="handleNewRequest"
-            @application-selected="handleApplicationSelected"
-            @leave-selected="handleLeaveSelected"
-            @file-upload="handleFileUpload"
-            @page-changed="$emit('page-changed', $event)"
-            @load-more="$emit('load-more', $event)"
-            @recalculate-height="sheetModalRef?.recalculateHeight()" />
+        <!-- Dynamic Application Components -->
+        <component 
+            :is="activeComponent"
+            v-if="currentTab && activeComponent"
+            v-bind="componentProps"
+            v-on="componentEvents" />
     </SheetModal>
 </template>
 
 <script setup>
-import { ref, watch, nextTick } from 'vue';
+import { ref, reactive, computed, watch, nextTick, markRaw } from 'vue';
 import { useApiRequest } from '../../script/useApiRequest';
 import { useToast } from "vue-toastification";
 
-// components
+// Components
 import SheetModal from '@/src/components/SheetModal.vue';
 import ChangeShiftMobile from './ChangeShiftMobile.vue';
 import AttendanceAdjustmentMobile from './AttendanceAdjustmentMobile.vue';
@@ -164,78 +59,33 @@ import OfficialBusinessTripMobile from './OfficialBusinessTripMobile.vue';
 import LeavesMobile from './LeavesMobile.vue';
 import ApplicationList from './ApplicationList.vue';
 
-// Prevent Vue from trying to pass extraneous attributes to SheetModal
-defineOptions({
-  inheritAttrs: false
-});
+defineOptions({ inheritAttrs: false });
 
 const apiRequest = useApiRequest();
 const toast = useToast();
 
+// Props
 const props = defineProps({
   show: Boolean,
-  isLoading: {
-    type: Boolean,
-    default: false
-  },
-  isLoadingMore: {
-    type: Boolean,
-    default: false
-  },
-  appView: {
-    type: Object,
-    default: () => ({})
-  },
-  period: {
-    type: String,
-    default: ''
-  },
-  selectedDate: {
-    type: Object,
-    default: () => ({})
-  },
-  option: {
-    type: Object,
-    default: () => ({})
-  },
-  eventDetails: {
-    type: Object,
-    default: () => ({})
-  },
-  cutoffPeriod: {
-    type: Object,
-    default: () => ({})
-  },
-  selectedFile: {
-    type: [Object, Array, null],
-    default: null
-  },
-  tab: {
-    type: String,
-    default: ''
-  },
-  currentText: {
-    type: String,
-    default: ''
-  },
-  availableLeaves: {
-    type: [Array, Object, Boolean],
-    default: () => []
-  },
-  leavesCredit: {
-    type: [Array, Object],
-    default: () => []
-  },
-  leaveInfo: {
-    type: Object,
-    default: () => ({})
-  },
-  disableDate: {
-    type: Function,
-    default: null
-  }
+  isLoading: { type: Boolean, default: false },
+  isLoadingMore: { type: Boolean, default: false },
+  appView: { type: Object, default: () => ({}) },
+  period: { type: String, default: '' },
+  selectedDate: { type: Object, default: () => ({}) },
+  option: { type: Object, default: () => ({}) },
+  eventDetails: { type: Object, default: () => ({}) },
+  cutoffPeriod: { type: Object, default: () => ({}) },
+  selectedFile: { type: [Object, Array, null], default: null },
+  tab: { type: String, default: '' },
+  currentText: { type: String, default: '' },
+  availableLeaves: { type: [Array, Object, Boolean], default: () => [] },
+  leavesCredit: { type: [Array, Object], default: () => [] },
+  leaveInfo: { type: Object, default: () => ({}) },
+  disableDate: { type: Function, default: null },
+  eventClick: { type: Boolean, default: false }
 });
 
+// Emits
 const emit = defineEmits([
   'update:show',
   'refresh-schedule', 
@@ -246,109 +96,194 @@ const emit = defineEmits([
   'page-changed',
   'load-more',
   'leave-selected',
-  'file-upload'
+  'file-upload',
+  'reset-event-click'
 ]);
 
+// Component mapping
+const componentMap = {
+  cs: markRaw(ChangeShiftMobile),
+  aa: markRaw(AttendanceAdjustmentMobile),
+  ot: markRaw(OvertimeMobile),
+  obt: markRaw(OfficialBusinessTripMobile),
+  leave: markRaw(LeavesMobile)
+};
+
+// Refs
+const sheetModalRef = ref(null);
 const currentTab = ref(null);
 const tabTitle = ref('Change Shift');
-const sheetModalRef = ref(null);
 const isResizable = ref(false);
-const autoHeight = ref(true);
-const newRequestForm = ref(false);
-const appDetails = ref(false);
-const hideDragIndicator = ref(false);
-const fullscreen = ref(false);
+const localLoading = ref(false);
 
-watch(() => props.show, (newVal) => {
-  if (newVal) {
-    autoHeight.value = true;
-    hideDragIndicator.value = false;
-    fullscreen.value = false;
+// Modal state - consolidated into reactive object
+const modalState = reactive({
+  autoHeight: true,
+  fullscreen: false,
+  hideDragIndicator: false,
+  newRequestForm: false,
+  appDetails: false
+});
+
+// Computed
+const combinedLoading = computed(() => props.isLoading || localLoading.value);
+const showApplicationList = computed(() => !currentTab.value && !props.eventClick);
+const activeComponent = computed(() => componentMap[currentTab.value] || null);
+
+// Common props for all application components
+const componentProps = computed(() => {
+  const baseProps = {
+    'is-loading': combinedLoading.value,
+    'is-loading-more': props.isLoadingMore,
+    'app-view': props.appView,
+    'selected-date': props.selectedDate,
+    'new-request-form': modalState.newRequestForm,
+    'app-details': modalState.appDetails,
+    'event-details': props.eventDetails,
+    'tab-title': tabTitle.value,
+    'period': props.period
+  };
+
+  // Add component-specific props
+  if (currentTab.value === 'leave') {
+    return {
+      ...baseProps,
+      'available-leaves': props.availableLeaves,
+      'leaves-credit': props.leavesCredit,
+      'leave-info': props.leaveInfo,
+      'disable-date': props.disableDate,
+      'selected-file': props.selectedFile
+    };
+  }
+  
+  return { ...baseProps, option: props.option };
+});
+
+// Common events for all application components
+const componentEvents = computed(() => {
+  const baseEvents = {
+    'back-button-handler': handleBackButton,
+    'app-submitted': appSubmitted,
+    'cancel-application': (e) => emit('cancel-application', e),
+    'add-new-request': handleNewRequest,
+    'application-selected': handleApplicationSelected,
+    'page-changed': (e) => emit('page-changed', e),
+    'load-more': (e) => emit('load-more', e),
+    'recalculate-height': () => sheetModalRef.value?.recalculateHeight()
+  };
+
+  // Add leave-specific events
+  if (currentTab.value === 'leave') {
+    return {
+      ...baseEvents,
+      'back-to-list': handleBackButton,
+      'leave-selected': (e) => emit('leave-selected', e),
+      'file-upload': (e) => emit('file-upload', e)
+    };
+  }
+
+  return baseEvents;
+});
+
+// Helper functions for modal state
+const setFullscreenMode = () => {
+  modalState.autoHeight = false;
+  modalState.fullscreen = true;
+  modalState.hideDragIndicator = true;
+};
+
+const setMenuMode = () => {
+  modalState.autoHeight = true;
+  modalState.fullscreen = false;
+  modalState.hideDragIndicator = false;
+};
+
+const resetModalState = () => {
+  modalState.newRequestForm = false;
+  modalState.appDetails = false;
+  currentTab.value = null;
+  localLoading.value = false;
+};
+
+// Watchers
+watch(() => props.eventClick, (isEventClick) => {
+  if (isEventClick) {
+    localLoading.value = true;
+    setFullscreenMode();
+  }
+}, { flush: 'sync' });
+
+watch(() => props.show, (showVal, oldShowVal) => {
+  if (showVal && !oldShowVal && !props.eventClick) {
+    setMenuMode();
   }
 });
 
-const updateResizable = (value) => {
-  isResizable.value = value;
-};
+watch(() => props.eventDetails, (newVal) => {
+  if (newVal && Object.keys(newVal).length > 0 && props.eventClick) {
+    currentTab.value = props.tab;
+    handleApplicationSelected(newVal, true);
+    setTimeout(() => { localLoading.value = false; }, 200);
+  }
+});
 
+// Event Handlers
 const handleUpdateShow = (val) => {
   emit('update:show', val);
-  // Reset to menu when closing
   if (!val) {
-    currentTab.value = null;
+    resetModalState();
+    emit('reset-event-click');
   }
 };
 
 const handleTabChange = (tab, title) => {
+  currentTab.value = tab;
   tabTitle.value = title;
-  autoHeight.value = false;
-  fullscreen.value = true;
-  hideDragIndicator.value = true;
-  newRequestForm.value = false;
-  appDetails.value = false;
-
+  setFullscreenMode();
+  modalState.newRequestForm = false;
+  modalState.appDetails = false;
   emit('change-tab', tab, title);
 };
 
 const handleBackButton = (tab, returnTab) => {
-  if(returnTab === 'app-menu') {
-    autoHeight.value = true;
-    hideDragIndicator.value = false;
-    fullscreen.value = false;
-    currentTab.value = null;
-
-    nextTick(() => {
-      sheetModalRef.value?.recalculateHeight();
-    });
-  }
-
-  if(returnTab === 'app-list') {
-    newRequestForm.value = false;
-    appDetails.value = false;
-    autoHeight.value = false;
-    hideDragIndicator.value = true;
-    fullscreen.value = true;
-    // handleTabChange(tab, tabTitle.value);
+  if (returnTab === 'app-menu') {
+    setMenuMode();
+    resetModalState();
+    emit('reset-event-click');
+    nextTick(() => sheetModalRef.value?.recalculateHeight());
+  } else if (returnTab === 'app-list') {
+    modalState.newRequestForm = false;
+    modalState.appDetails = false;
+    setFullscreenMode();
   }
 };
 
-const handleApplicationSelected = (app) => {
-  newRequestForm.value = true;
-  appDetails.value = true;
-  autoHeight.value = false;
-  hideDragIndicator.value = true;
-  fullscreen.value = true;
-  emit('application-selected', app);
+const handleApplicationSelected = (app, skipEmit = false) => {
+  modalState.newRequestForm = true;
+  modalState.appDetails = true;
+  setFullscreenMode();
+  if (!skipEmit) {
+    emit('application-selected', app);
+  }
 };
 
 const handleNewRequest = (tab) => {
-  newRequestForm.value = true;
-  appDetails.value = false;
-  autoHeight.value = false;
-  hideDragIndicator.value = true;
-  fullscreen.value = true;
+  modalState.newRequestForm = true;
+  modalState.appDetails = false;
+  setFullscreenMode();
   emit('add-new-request', tab);
-  
-  nextTick(() => {
-    sheetModalRef.value?.recalculateHeight();
-  });
+  nextTick(() => sheetModalRef.value?.recalculateHeight());
 };
 
 const appSubmitted = (data) => {
-  apiRequest.submitApplication(data).then((res) => {
-    toast.success(res.message, { timeout: 3000 });
-    emit('update:show', false);
-    emit('refresh-schedule');
-  }).catch((error) => {
-    toast.warning(error.original.response.data.message, { timeout: 3000 });
-  });
-};
-
-const handleLeaveSelected = (leave) => {
-  emit('leave-selected', leave);
-};
-
-const handleFileUpload = (event) => {
-  emit('file-upload', event);
+  apiRequest.submitApplication(data)
+    .then((res) => {
+      toast.success(res.message, { timeout: 3000 });
+      emit('update:show', false);
+      emit('refresh-schedule');
+    })
+    .catch((error) => {
+      toast.warning(error.original?.response?.data?.message || 'An error occurred', { timeout: 3000 });
+    });
 };
 </script>

@@ -157,7 +157,10 @@ const open = () => {
     drag.isAtTop = true;
     
     if (isMobile.value) {
-        if (props.autoHeight) {
+        if (props.fullscreen) {
+            // If fullscreen, set to full window height
+            sheetHeight.value = windowHeight.value;
+        } else if (props.autoHeight) {
             nextTick(() => { calculateHeight(); setTimeout(calculateHeight, 200); });
         } else {
             sheetHeight.value = windowHeight.value * props.defaultHeight;
@@ -345,6 +348,13 @@ watch(() => props.maximized, (val) => {
         animateTo(windowHeight.value * targetHeight);
     }
 });
+
+// Watch fullscreen prop - when it becomes true, animate to full height
+watch(() => props.fullscreen, (val) => {
+    if (val && isMobile.value && visible.value) {
+        animateTo(windowHeight.value);
+    }
+}, { flush: 'sync' });
 
 // ===== Public API =====
 defineExpose({

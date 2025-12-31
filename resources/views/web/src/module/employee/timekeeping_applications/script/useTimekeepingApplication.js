@@ -171,6 +171,8 @@ export function useTimekeepingApplication() {
                 eventDetails.value['type'] = app_details.type;
                 currentText.value = 'Leave Application';
             }
+
+            return eventDetails.value;
         }
     }
     
