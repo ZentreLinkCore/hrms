@@ -40,7 +40,10 @@ userActivityEvents.forEach(eventType => {
     window.addEventListener(eventType, throttledResetTimer, { passive: true });
 });
 
-// Cleanup when page is about to unload
-window.addEventListener('beforeunload', () => {
-    stopInactivityTimer();
+// Listen for storage changes (handles logout from other tabs)
+window.addEventListener('storage', (event) => {
+    if (event.key === 'access' && !event.newValue) {
+        // access was removed in another tab, redirect to login
+        window.location.href = '/login';
+    }
 });

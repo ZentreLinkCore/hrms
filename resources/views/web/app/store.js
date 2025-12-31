@@ -85,13 +85,16 @@ const store = createStore({
             });
         },
         async logout(context) {
-            await http.post("api/logout").then((res) => {
-                if (res.status === 200) {
-                    localStorage.removeItem("access");
-                    context.commit("authenticate", false);
-                    window.location.href = router.resolve({ name: 'login' }).href;
-                }
-            });
+            try {
+                await http.post("api/logout");
+            } catch (error) {
+                // API call failed (session may already be expired), continue with logout
+                console.warn('Logout API call failed:', error);
+            }
+            // Always clear local state and redirect, regardless of API result
+            localStorage.removeItem("access");
+            context.commit("authenticate", false);
+            window.location.href = router.resolve({ name: 'login' }).href;
         },
         async portalAccess(context) {            
             const res = await http.get('api/portalAccess');
