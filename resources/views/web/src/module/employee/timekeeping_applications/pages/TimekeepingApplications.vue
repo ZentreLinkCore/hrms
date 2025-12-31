@@ -415,13 +415,11 @@ const handleAppSelected = (app) => {
 };
 
 const handleCancelApplication = (type) => {
-    store.cancelApplication(type)
-        .then((res) => {
-            if (store.eventDetails.value.status === 0) {
-                loadSchedule().then(() => toast.success(res.message, { timeout: TOAST_TIMEOUT }));
-            }
-        })
-        .catch((error) => toast.error(error.message, { timeout: TOAST_TIMEOUT }));
+    store.cancelApplication(type).then((res) => {
+        if (store.eventDetails.value.status == 0) {
+            loadSchedule().then(() => toast.success(res.message, { timeout: TOAST_TIMEOUT }));
+        }
+    }).catch((error) => toast.error(error.message, { timeout: TOAST_TIMEOUT }));
 };
 
 const handleChangeTab = async (tab, title) => {

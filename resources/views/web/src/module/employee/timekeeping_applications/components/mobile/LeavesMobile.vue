@@ -356,7 +356,7 @@
                                 </div>
                                 <div class="modern-timeline-content">
                                     <div class="modern-timeline-label">{{ eventDetails.status == 1 ? 'Date Approved' : 'Date Disapproved' }}</div>
-                                    <div class="modern-timeline-value">{{ eventDetails.cancel_at }}</div>
+                                    <div class="modern-timeline-value">{{ eventDetails.status == 1 ? eventDetails.date_approve : eventDetails.cancel_at }}</div>
                                 </div>
                             </div>
 

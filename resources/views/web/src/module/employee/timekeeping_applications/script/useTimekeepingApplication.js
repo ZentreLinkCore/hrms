@@ -3,47 +3,31 @@ import { useApiRequest } from "./useApiRequest";
 import { format, parse, parseISO } from 'date-fns';
 import { useToast } from "vue-toastification";
 
+// Constants
+const APP_TYPES = {
+    CS: 'cs',
+    AA: 'aa',
+    OT: 'ot',
+    OBT: 'obt',
+    LEAVE: 'leave'
+};
+
+const TYPE_LABELS = {
+    [APP_TYPES.CS]: 'Change Shift',
+    [APP_TYPES.AA]: 'Missed Logs',
+    [APP_TYPES.OT]: 'Overtime',
+    [APP_TYPES.OBT]: 'Official Business Trip',
+    [APP_TYPES.LEAVE]: 'Leave Application'
+};
+
+const STATUS_PENDING = 0;
+
 export function useTimekeepingApplication() {
-    
     const apiRequest = useApiRequest();
     const toast = useToast();
     
-    const formatHours = (hours) => {
-        if (!hours || hours === 0) return "0h";
-        
-        const totalHours = parseFloat(hours);
-        const h = Math.floor(totalHours);
-        const m = Math.round((totalHours - h) * 60);
-        
-        return m === 0 ? `${h}h` : `${h}h ${m}m`;
-    };
-    
-    const formatDateRange = (startDate, endDate) => {
-        if (!startDate || !endDate) return '';
-        
-        const start = new Date(startDate);
-        const end = new Date(endDate);
-        
-        // If same date, show single date format
-        if (startDate === endDate || start.getTime() === end.getTime()) {
-            return format(start, 'MMM d, yyyy');
-        }
-        
-        // If same year, show year only once at the end
-        const startYear = start.getFullYear();
-        const endYear = end.getFullYear();
-        
-        if (startYear === endYear) {
-            const startFormatted = format(start, 'MMM d');
-            const endFormatted = format(end, 'MMM d, yyyy');
-            return `${startFormatted} - ${endFormatted}`;
-        }
-        
-        // Different years, show full dates
-        return `${format(start, 'MMM d, yyyy')} - ${format(end, 'MMM d, yyyy')}`;
-    };
-    
-    const currentTab = ref('cs');
+    // State
+    const currentTab = ref(APP_TYPES.CS);
     const showApplicationModal = ref(false);
     const showNewRequestForm = ref(false);
     const isLoading = ref(false);
@@ -52,40 +36,137 @@ export function useTimekeepingApplication() {
     const selectedDate = ref({ startDate: null, endDate: null });
     const appview = ref({ from: 0, to: 0, total: 0, data: [] });
     const eventDetails = ref({});
-    const currentText = ref('Change Shift');
+    const currentText = ref(TYPE_LABELS[APP_TYPES.CS]);
     const appDetails = ref(false);
     const fileInput = ref(null);
     const selectedFile = ref(null);
     const availableLeaves = ref(false);
-    const appleaves = ref({
-        from: 0,
-        to: 0,
-        total: 0,
-        data: []
-    });
+    const appleaves = ref({ from: 0, to: 0, total: 0, data: [] });
+    
+    // ============ Helper Functions ============
+    
+    const formatHours = (hours) => {
+        if (!hours || hours === 0) return "0h";
+        const totalHours = parseFloat(hours);
+        const h = Math.floor(totalHours);
+        const m = Math.round((totalHours - h) * 60);
+        return m === 0 ? `${h}h` : `${h}h ${m}m`;
+    };
+    
+    const formatTime = (timeStr) => {
+        if (!timeStr) return null;
+        return format(parse(timeStr, 'HH:mm:ss', new Date()), 'hh:mm a');
+    };
+    
+    const formatDateTime = (dateStr) => {
+        if (!dateStr) return null;
+        return format(new Date(dateStr), "MMM d, yyyy hh:mm a");
+    };
+    
+    const formatDate = (dateStr, pattern = "MMMM d, yyyy") => {
+        if (!dateStr) return null;
+        return format(new Date(dateStr), pattern);
+    };
+    
+    const formatDateRange = (startDate, endDate) => {
+        if (!startDate || !endDate) return '';
+        
+        const start = new Date(startDate);
+        const end = new Date(endDate);
+        
+        if (startDate === endDate || start.getTime() === end.getTime()) {
+            return format(start, 'MMM d, yyyy');
+        }
+        
+        if (start.getFullYear() === end.getFullYear()) {
+            return `${format(start, 'MMM d')} - ${format(end, 'MMM d, yyyy')}`;
+        }
+        
+        return `${format(start, 'MMM d, yyyy')} - ${format(end, 'MMM d, yyyy')}`;
+    };
+    
+    const setFormattedDate = (dateStr) => format(parseISO(dateStr), 'MMM d, yyyy');
+    
+    const calculateHours = (breakDuration, timein, timeout) => {
+        if (!timein || !timeout) return "0.00";
+
+        const parseTime = (time) => {
+            const [, hour, minute, period] = time.match(/(\d+):(\d+)\s*(AM|PM)/i);
+            let hours = parseInt(hour, 10);
+            if (period.toUpperCase() === "PM" && hours !== 12) hours += 12;
+            if (period.toUpperCase() === "AM" && hours === 12) hours = 0;
+            return hours * 60 + parseInt(minute, 10);
+        };
+
+        let totalMinutes = parseTime(timeout) - parseTime(timein);
+        if (totalMinutes < 0) totalMinutes += 24 * 60;
+
+        const totalHours = totalMinutes / 60 - breakDuration;
+        return totalHours > 0 ? totalHours.toFixed(2) : "0.00";
+    };
+    
+    // Build type-specific event details
+    const buildTypeDetails = (app, type) => {
+        const details = {};
+        
+        switch (type) {
+            case APP_TYPES.CS:
+                details.old_shift = app.oldshift_str;
+                details.new_shift = app.newshift_str;
+                break;
+                
+            case APP_TYPES.AA:
+                details.timein = formatTime(app.stime);
+                details.timeout = formatTime(app.etime);
+                details.hrs = formatHours(app.hrs);
+                break;
+                
+            case APP_TYPES.OT:
+                details.stime = formatTime(app.stime);
+                details.etime = formatTime(app.etime);
+                details.planhrs = formatHours(app.planhrs);
+                break;
+                
+            case APP_TYPES.OBT:
+                details.obt_type = app.obt_type;
+                details.hrs = formatHours(app.hrs);
+                break;
+                
+            case APP_TYPES.LEAVE:
+                details.shift = app.shift_str;
+                details.stime = formatTime(app.stime);
+                details.etime = formatTime(app.etime);
+                details.hrs = formatHours(app.hrs);
+                details.type = app.type;
+                break;
+        }
+        
+        return details;
+    };
+    
+    const resetAppView = () => {
+        appview.value.from = 0;
+        appview.value.to = 0;
+        appview.value.total = 0;
+    };
+    
+    // ============ Main Functions ============
     
     const viewApplication = async (info, tab, page = 1, cutoff, event, append = false) => {    
         showApplicationModal.value = true;
         showNewRequestForm.value = false;
         appDetails.value = false;
         
-        // Use different loading states for initial load vs infinite scroll
-        if (append) {
-            isLoadingMore.value = true;
-        } else {
-            isLoading.value = true;
-        }
+        // Set loading state
+        append ? (isLoadingMore.value = true) : (isLoading.value = true);
 
+        const isEventClick = event === 'eventClick';
         const params = {
-            'cutoff' : cutoff,
-            'type' : tab,
-            'page' : page,
-        }
-        
-        if (event === 'eventClick') {
-            params['type'] = info.extendedProps.type;
-            params['app_id'] = info.extendedProps.id;
-        }
+            cutoff,
+            type: isEventClick ? info.extendedProps.type : tab,
+            page,
+            ...(isEventClick && { app_id: info.extendedProps.id })
+        };
         
         const startDate = new Date(info.startStr);
         const endDate = new Date(info.end ?? info.startStr);
@@ -95,89 +176,55 @@ export function useTimekeepingApplication() {
             endDate: endDate.toISOString().split("T")[0]
         };
         
-        if (!append) {
-            appview.value.from = 0;
-            appview.value.to = 0;
-            appview.value.total = 0;
-        }
+        if (!append) resetAppView();
 
         const res = await apiRequest.viewApplication(params);
         
         if (append && appview.value.data) {
-            // Append new data for infinite scroll
             appview.value.data.push(...res.data.data);
-            appview.value.current_page = res.data.current_page;
-            appview.value.last_page = res.data.last_page;
-            appview.value.to = res.data.to;
-            appview.value.total = res.data.total;
+            Object.assign(appview.value, {
+                current_page: res.data.current_page,
+                last_page: res.data.last_page,
+                to: res.data.to,
+                total: res.data.total
+            });
             isLoadingMore.value = false;
         } else {
             appview.value = res.data;
             isLoading.value = false;
         }
 
-        if(appview.value.from === null && appview.value.to === null){
-            appview.value.from = 0;
-            appview.value.to = 0;
-        }
+        // Handle null values
+        if (appview.value.from === null) appview.value.from = 0;
+        if (appview.value.to === null) appview.value.to = 0;
         
-        if (event === 'eventClick') {
+        // Handle event click - show application details
+        if (isEventClick) {
             showNewRequestForm.value = true;
             appDetails.value = true;
-            const app_details = res.app_details;
-
+            
+            const app = res.app_details;
+            const type = info.extendedProps.type;
+            
             eventDetails.value = {
-                'id': app_details.id,
-                'docnumber': app_details.docnumber,
-                'date': app_details.date ? format(new Date(app_details.date), "MMMM d, yyyy") : null,
-                'remarks': app_details.remarks,
-                'status': app_details.status,
-                'approver': app_details.approver,
-                'cancel_at': app_details.cancel_at ? format(new Date(app_details.cancel_at), "MMMM d, yyyy hh:mm a") : null,
-                'date_approve': app_details.date_approve ? format(new Date(app_details.date_approve), "MMMM d, yyyy hh:mm a") : null,
+                id: app.id,
+                docnumber: app.docnumber,
+                date: formatDate(app.date),
+                remarks: app.remarks,
+                status: app.status,
+                approver: app.approver,
+                cancel_at: formatDateTime(app.cancel_at),
+                date_approve: formatDateTime(app.date_approve),
+                ...buildTypeDetails(app, type)
             };
             
-            if(info.extendedProps.type === 'cs'){
-                eventDetails.value['old_shift'] = app_details.oldshift_str;
-                eventDetails.value['new_shift'] = app_details.newshift_str;
-                currentText.value = 'Change Shift';
-            }
-            
-            if(info.extendedProps.type === 'aa'){     
-                eventDetails.value['timein'] = app_details.stime ? format(parse(app_details.stime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
-                eventDetails.value['timeout'] = app_details.etime ? format(parse(app_details.etime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
-                eventDetails.value['hrs'] = formatHours(app_details.hrs);
-                currentText.value = 'Missed Logs';
-            }   
-
-            if(info.extendedProps.type === 'ot'){    
-                eventDetails.value['stime'] = app_details.stime ? format(parse(app_details.stime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
-                eventDetails.value['etime'] = app_details.etime ? format(parse(app_details.etime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
-                eventDetails.value['planhrs'] = formatHours(app_details.planhrs);
-                currentText.value = 'Overtime';
-            }
-
-            if(info.extendedProps.type === 'obt'){    
-                eventDetails.value['obt_type'] = app_details.obt_type;
-                eventDetails.value['hrs'] = formatHours(app_details.hrs);
-                currentText.value = 'Official Business Trip';
-            }
-
-            if(info.extendedProps.type === 'leave'){    
-                eventDetails.value['shift'] = app_details.shift_str;
-                eventDetails.value['stime'] = app_details.stime ? format(parse(app_details.stime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
-                eventDetails.value['etime'] = app_details.etime ? format(parse(app_details.etime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
-                eventDetails.value['hrs'] = formatHours(app_details.hrs);
-                eventDetails.value['type'] = app_details.type;
-                currentText.value = 'Leave Application';
-            }
-
+            currentText.value = TYPE_LABELS[type] || 'Application';
             return eventDetails.value;
         }
-    }
+    };
     
     const cancelApplication = async (type) => {
-        if (eventDetails.value.status != 0) {
+        if (eventDetails.value.status !== STATUS_PENDING) {
             toast.warning('Only pending applications can be cancelled.', { timeout: 3000 });
             return;
         }
@@ -196,93 +243,48 @@ export function useTimekeepingApplication() {
         if (result.isConfirmed) {
             showApplicationModal.value = false;
             isLoading.value = true;
-            const params = {
-                'id': eventDetails.value.id,
-                'type': type,
-            };
-            
-            const result = await apiRequest.cancelApplication(params);
-            return result;
+            return await apiRequest.cancelApplication({ id: eventDetails.value.id, type });
         }
     };
     
-    const calculateHours = (breakDuration, timein, timeout) => {
-        if (!timein || !timeout) return "0.00";
-
-        const parseTime = (time) => {
-            const [hour, minute, period] = time.match(/(\d+):(\d+)\s*(AM|PM)/i).slice(1);
-            let hours = parseInt(hour, 10);
-            if (period.toUpperCase() === "PM" && hours !== 12) hours += 12;
-            if (period.toUpperCase() === "AM" && hours === 12) hours = 0;
-            return { hours, minutes: parseInt(minute, 10) };
-        };
-
-        const timeIn = parseTime(timein);
-        const timeOut = parseTime(timeout);
-
-        // Convert to minutes
-        const timeInMinutes = timeIn.hours * 60 + timeIn.minutes;
-        const timeOutMinutes = timeOut.hours * 60 + timeOut.minutes;
-
-        // Calculate duration in minutes
-        let totalMinutes = timeOutMinutes - timeInMinutes;
-        if (totalMinutes < 0) totalMinutes += 24 * 60;
-
-        // Convert back to hours and subtract break duration
-        const totalHours = totalMinutes / 60 - breakDuration;
-
-        return totalHours > 0 ? totalHours.toFixed(2) : "0.00";
-    }
-    
     const checkExistingApplication = async (type, selectedDate) => {
         isLoading.value = true;
-        if(type === 'leave'){
+        
+        // Handle leave type
+        if (type === APP_TYPES.LEAVE) {
             availableLeaves.value = true;
             showNewRequestForm.value = true;
-            apiRequest.leavesCredit().then((res) => {
-                appleaves.value = res;
-            });
+            appleaves.value = await apiRequest.leavesCredit();
             return;
         }
         
-        if(type === 'cs' || type === 'obt' || type === 'aa'){
+        // Types that don't need existing check
+        if ([APP_TYPES.CS, APP_TYPES.OBT, APP_TYPES.AA].includes(type)) {
             showNewRequestForm.value = true;
             return;
         }
         
-        if(type === 'ot'){
-            const startDate = new Date(selectedDate.startDate);
-            const endDate = new Date(selectedDate.endDate);
-            
-            const diffInTime = endDate.getTime() - startDate.getTime();
-            const diffInDays = diffInTime / (1000 * 3600 * 24);
-            
+        // OT validation - max 2 days
+        if (type === APP_TYPES.OT) {
+            const diffInDays = (new Date(selectedDate.endDate) - new Date(selectedDate.startDate)) / (1000 * 3600 * 24);
             if (diffInDays >= 2) {
                 toast.warning('Not allowed to file more than 2 days', { timeout: 3000 });
                 return;
             }
         }
         
-        const params = {
-            'date' : selectedDate,
-            'type' : type,
-        }
+        const res = await apiRequest.checkExistingLogs({ date: selectedDate, type });
         
-        const res = await apiRequest.checkExistingLogs(params);
-        if(res.status){
+        if (res.status) {
             toast.warning(res.message, { timeout: 3000 });
             isLoading.value = false;
             return { success: false };
-        }else{
-            showNewRequestForm.value = true;
-            appDetails.value = false;
-            return { success: true };
         }
-    }
-    
-    const setFormattedDate = (dateStr) => {
-        return format(parseISO(dateStr), 'MMM d, yyyy');
-    }
+        
+        showNewRequestForm.value = true;
+        appDetails.value = false;
+        return { success: true };
+    };
     
     const setAppSelected = (app, tab) => {
         appDetails.value = true;
@@ -290,50 +292,22 @@ export function useTimekeepingApplication() {
         isLoading.value = true;
 
         eventDetails.value = {
-            'id': app.id,
-            'docnumber': app.docnumber,
-            'date': app.date,
-            'remarks': app.remarks,
-            'status': app.status,
-            'approver': app.approver,
-            'date_approve': app.date_approve ? format(new Date(app.date_approve), "MMM d, yyyy hh:mm a") : null,
-        }
-        
-        if(tab === 'cs'){
-            eventDetails.value['old_shift'] = app.oldshift_str;
-            eventDetails.value['new_shift'] = app.newshift_str;
-        }
-        
-        if(tab === 'aa'){
-            eventDetails.value['timein'] = app.stime ? format(parse(app.stime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
-            eventDetails.value['timeout'] = app.etime ? format(parse(app.etime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
-            eventDetails.value['hrs'] = formatHours(app.hrs);
-        }
-
-        if(tab === 'ot'){
-            eventDetails.value['stime'] = app.stime ? format(parse(app.stime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
-            eventDetails.value['etime'] = app.etime ? format(parse(app.etime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
-            eventDetails.value['planhrs'] = formatHours(app.planhrs);
-        }
-
-        if(tab === 'obt'){    
-            eventDetails.value['obt_type'] = app.obt_type;
-            eventDetails.value['hrs'] = formatHours(app.hrs);
-        }
-
-        if(tab === 'leave'){    
-            eventDetails.value['shift'] = app.shift_str;
-            eventDetails.value['stime'] = app.stime ? format(parse(app.stime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
-            eventDetails.value['etime'] = app.etime ? format(parse(app.etime, 'HH:mm:ss', new Date()), 'hh:mm a') : null;
-            eventDetails.value['hrs'] = formatHours(app.hrs);
-            eventDetails.value['type'] = app.type;
-        }
-    }
+            id: app.id,
+            docnumber: app.docnumber,
+            date: app.date,
+            remarks: app.remarks,
+            status: app.status,
+            approver: app.approver,
+            date_approve: formatDateTime(app.date_approve),
+            ...buildTypeDetails(app, tab)
+        };
+    };
     
     return {
+        // Constants
+        APP_TYPES,
+        // State
         currentTab,
-        viewApplication,
-        cancelApplication,
         showApplicationModal,
         showNewRequestForm,
         isLoading,
@@ -344,12 +318,16 @@ export function useTimekeepingApplication() {
         eventDetails,
         currentText,
         appDetails,
+        appleaves,
+        availableLeaves,
+        // Methods
+        viewApplication,
+        cancelApplication,
         calculateHours,
+        formatHours,
         checkExistingApplication,
         setFormattedDate,
         formatDateRange,
-        appleaves,
-        availableLeaves,
         setAppSelected,
     };
 }

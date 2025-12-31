@@ -194,7 +194,7 @@
                         </div>
                         <div class="modern-info-row mt-3">
                             <div class="modern-info-label"><i class="fas fa-hourglass-half"></i><span>Total Hours</span></div>
-                            <div class="modern-info-value">{{ eventDetails.hrs || '0' }} hrs</div>
+                            <div class="modern-info-value">{{ eventDetails.hrs || '0' }}</div>
                         </div>
                     </div>
                 </div>
@@ -239,7 +239,7 @@
                                 </div>
                                 <div class="modern-timeline-content">
                                     <div class="modern-timeline-label">{{ eventDetails.status == 1 ? 'Date Approved' : 'Date Disapproved' }}</div>
-                                    <div class="modern-timeline-value">{{ eventDetails.cancel_at }}</div>
+                                    <div class="modern-timeline-value">{{ eventDetails.status == 1 ? eventDetails.date_approve : eventDetails.cancel_at }}</div>
                                 </div>
                             </div>
                             <div v-else class="modern-pending-status">
@@ -367,7 +367,7 @@
                                         </div>
                                         <div class="modern-info-row mt-3">
                                             <div class="modern-info-label"><i class="fas fa-hourglass-half"></i><span>Calculated Hours</span></div>
-                                            <div class="modern-info-value highlight">{{ calculateHours(aa.break, aa.timein, aa.timeout) }} hrs</div>
+                                            <div class="modern-info-value highlight">{{ formatHours(calculateHours(aa.break, aa.timein, aa.timeout)) }}</div>
                                         </div>
                                     </div>
                                 </div>
@@ -436,7 +436,7 @@ const emit = defineEmits([
 
 // Composables
 const apiRequest = useApiRequest();
-const { formatDateRange, calculateHours } = useTimekeepingApplication();
+const { formatDateRange, calculateHours, formatHours } = useTimekeepingApplication();
 
 // Refs
 const scheduleListRef = ref(null);
