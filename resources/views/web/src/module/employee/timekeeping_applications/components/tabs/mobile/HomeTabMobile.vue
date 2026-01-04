@@ -1,41 +1,67 @@
 <template>
     <div class="home-tab-content">
-        <!-- Header -->
-        <div class="tk-header">
-            <div class="header-noise"></div>
-            <div class="header-grid"></div>
-            <div class="header-content">
-                <p class="greeting">Welcome back! 👋</p>
-                <h1 class="title">Timekeeping</h1>
-                <div class="period-badge">
-                    <i class="fas fa-calendar-alt"></i>
-                    <span><strong>Cutoff Period:</strong> {{ formattedPeriod || 'Loading...' }}</span>
+        <!-- Modern Gradient Header -->
+        <div class="tk-hero-header">
+            <div class="hero-bg-shapes">
+                <div class="shape shape-1"></div>
+                <div class="shape shape-2"></div>
+                <div class="shape shape-3"></div>
+            </div>
+            <div class="hero-content">
+                <!-- Top Bar -->
+                <div class="hero-topbar">
+                    <div class="hero-brand">
+                        <div class="brand-icon">
+                            <i class="fas fa-home"></i>
+                        </div>
+                        <span class="brand-text">Dashboard</span>
+                    </div>
+                    <div class="hero-greeting">
+                        <span>Welcome back! 👋</span>
+                    </div>
+                </div>
+
+                <!-- Period Card -->
+                <div class="period-card">
+                    <div class="period-icon">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <div class="period-info">
+                        <span class="period-label">Cutoff Period</span>
+                        <span class="period-value">{{ formattedPeriod || 'Loading...' }}</span>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- Quick Stats -->
-        <div class="quick-stats">
-            <div class="stat-card" @click="showStatDetails('pending')">
-                <div class="stat-icon pending">
+        <!-- Quick Stats - Hours Style -->
+        <div class="stats-hours-card">
+            <div class="hours-stat" @click="showStatDetails('pending')">
+                <div class="hours-icon pending">
                     <i class="fas fa-clock"></i>
                 </div>
-                <div class="stat-value">{{ totalStats.pending }}</div>
-                <div class="stat-label">Pending</div>
-            </div>
-            <div class="stat-card" @click="showStatDetails('approved')">
-                <div class="stat-icon approved">
-                    <i class="fas fa-check"></i>
+                <div class="hours-info">
+                    <span class="hours-value">{{ totalStats.pending }}</span>
+                    <span class="hours-label">Pending</span>
                 </div>
-                <div class="stat-value">{{ totalStats.approved }}</div>
-                <div class="stat-label">Approved</div>
             </div>
-            <div class="stat-card" @click="showStatDetails('declined')">
-                <div class="stat-icon declined">
-                    <i class="fas fa-times"></i>
+            <div class="hours-stat" @click="showStatDetails('approved')">
+                <div class="hours-icon approved">
+                    <i class="fas fa-check-circle"></i>
                 </div>
-                <div class="stat-value">{{ totalStats.declined }}</div>
-                <div class="stat-label">Declined</div>
+                <div class="hours-info">
+                    <span class="hours-value">{{ totalStats.approved }}</span>
+                    <span class="hours-label">Approved</span>
+                </div>
+            </div>
+            <div class="hours-stat" @click="showStatDetails('declined')">
+                <div class="hours-icon declined">
+                    <i class="fas fa-times-circle"></i>
+                </div>
+                <div class="hours-info">
+                    <span class="hours-value">{{ totalStats.declined }}</span>
+                    <span class="hours-label">Declined</span>
+                </div>
             </div>
         </div>
 
@@ -79,6 +105,13 @@
                 <div class="app-name">Change Shift</div>
                 <div class="app-count">{{ getAppCount('cs') }} applications</div>
             </div>
+            <div class="app-type-card" @click="quickApply('aa')">
+                <div class="app-icon aa">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="app-name">Attendance Adjustment</div>
+                <div class="app-count">{{ getAppCount('aa') }} applications</div>
+            </div>
             <div class="app-type-card" @click="quickApply('ot')">
                 <div class="app-icon ot">
                     <i class="fas fa-user-clock"></i>
@@ -99,13 +132,6 @@
                 </div>
                 <div class="app-name">Leave</div>
                 <div class="app-count">{{ getAppCount('leave') }} applications</div>
-            </div>
-            <div class="app-type-card" @click="quickApply('aa')">
-                <div class="app-icon aa">
-                    <i class="fas fa-clock"></i>
-                </div>
-                <div class="app-name">Attendance Adjustment</div>
-                <div class="app-count">{{ getAppCount('aa') }} applications</div>
             </div>
         </div>
 
@@ -290,13 +316,14 @@
             @confirm="handleCalendarConfirm"
         />
 
-        <!-- Date Details Modal (Long Press) -->
+        <!-- Date Details Modal -->
         <DateDetailsModal
             v-model:show="showDateDetailsModal"
             :date="dateDetailsData.date"
             :date-string="dateDetailsData.dateString"
             :details="dateDetailsData.details"
             :applications="dateDetailsData.applications"
+            :show-apply-button="true"
             @view-application="viewApplicationFromDetails"
             @apply="quickApplyFromDetails"
         />
@@ -407,6 +434,48 @@ const getAppCount = (type) => {
 const getLeaveProgress = (credit) => {
     if (!credit.entitle || credit.entitle === 0) return 0;
     return Math.round((credit.balance / credit.entitle) * 100);
+};
+
+const getStatPercentage = (type) => {
+    const total = totalStats.value.pending + totalStats.value.approved + totalStats.value.declined;
+    if (total === 0) return 0;
+    return Math.round((totalStats.value[type] / total) * 100);
+};
+
+// Donut chart helpers
+const circumference = 2 * Math.PI * 40; // 251.327
+
+const getDonutSegment = (type) => {
+    const total = totalStats.value.pending + totalStats.value.approved + totalStats.value.declined;
+    if (total === 0) return '0 251.327';
+    const percentage = totalStats.value[type] / total;
+    const segmentLength = percentage * circumference;
+    return `${segmentLength} ${circumference}`;
+};
+
+const getDonutOffset = (type) => {
+    const total = totalStats.value.pending + totalStats.value.approved + totalStats.value.declined;
+    if (total === 0) return 0;
+    
+    // Calculate cumulative offset based on segment order
+    let offset = circumference * 0.25; // Start at top (90 degrees)
+    
+    if (type === 'pending') {
+        return offset;
+    }
+    
+    if (type === 'approved') {
+        const pendingPercent = totalStats.value.pending / total;
+        return offset - (pendingPercent * circumference);
+    }
+    
+    if (type === 'declined') {
+        const pendingPercent = totalStats.value.pending / total;
+        const approvedPercent = totalStats.value.approved / total;
+        return offset - ((pendingPercent + approvedPercent) * circumference);
+    }
+    
+    return offset;
 };
 
 const getAppIcon = (type) => {

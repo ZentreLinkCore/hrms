@@ -10,3 +10,9 @@
 
 // Module-specific styles
 @forward 'application-mobile';
+
+// Tab-specific styles (separated for better maintainability)
+@forward 'home-tab';
+@forward 'timesheet-tab';
+@forward 'profile-tab';
+@forward 'calendar-tab';

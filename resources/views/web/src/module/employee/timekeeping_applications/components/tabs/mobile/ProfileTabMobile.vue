@@ -51,6 +51,71 @@
                 <i class="fas fa-chevron-right menu-item-arrow"></i>
             </div>
 
+            <div class="menu-section-label">Compensation</div>
+            <div class="menu-item" @click="handleAction('payslip')">
+                <div class="menu-item-icon green"><i class="fas fa-money-check-alt"></i></div>
+                <div class="menu-item-text">
+                    <span class="menu-item-title">Pay Slip</span>
+                    <span class="menu-item-desc">View salary details</span>
+                </div>
+                <i class="fas fa-chevron-right menu-item-arrow"></i>
+            </div>
+            <div class="menu-item" @click="handleAction('loans')">
+                <div class="menu-item-icon teal"><i class="fas fa-hand-holding-usd"></i></div>
+                <div class="menu-item-text">
+                    <span class="menu-item-title">Loans</span>
+                    <span class="menu-item-desc">Loan balances and history</span>
+                </div>
+                <i class="fas fa-chevron-right menu-item-arrow"></i>
+            </div>
+            <div class="menu-item" @click="handleAction('benefits')">
+                <div class="menu-item-icon pink"><i class="fas fa-gift"></i></div>
+                <div class="menu-item-text">
+                    <span class="menu-item-title">Compensation & Benefits</span>
+                    <span class="menu-item-desc">Benefits and allowances</span>
+                </div>
+                <i class="fas fa-chevron-right menu-item-arrow"></i>
+            </div>
+            <div class="menu-item" @click="handleAction('ytd')">
+                <div class="menu-item-icon indigo"><i class="fas fa-calendar-check"></i></div>
+                <div class="menu-item-text">
+                    <span class="menu-item-title">Year to Date</span>
+                    <span class="menu-item-desc">Annual earnings summary</span>
+                </div>
+                <i class="fas fa-chevron-right menu-item-arrow"></i>
+            </div>
+
+            <!-- Approvers Menu (visible only for approvers) -->
+            <template v-if="user?.approver && user.approver === true && user.access_type_id == 3">
+                <div class="menu-section-label">Approvals</div>
+                <div class="menu-item" @click="handleAction('app-requests')">
+                    <div class="menu-item-icon purple"><i class="fas fa-check-circle"></i></div>
+                    <div class="menu-item-text">
+                        <span class="menu-item-title">Applications Request</span>
+                        <span class="menu-item-desc">Pending approvals</span>
+                    </div>
+                    <i class="fas fa-chevron-right menu-item-arrow"></i>
+                </div>
+                <div class="menu-item" @click="handleAction('app-cancellation')">
+                    <div class="menu-item-icon red"><i class="fas fa-times-circle"></i></div>
+                    <div class="menu-item-text">
+                        <span class="menu-item-title">Cancellation</span>
+                        <span class="menu-item-desc">Cancellation requests</span>
+                    </div>
+                    <i class="fas fa-chevron-right menu-item-arrow"></i>
+                </div>
+            </template>
+
+            <div class="menu-section-label">Updates</div>
+            <div class="menu-item" @click="handleAction('announcements')">
+                <div class="menu-item-icon yellow"><i class="fas fa-bullhorn"></i></div>
+                <div class="menu-item-text">
+                    <span class="menu-item-title">Announcements</span>
+                    <span class="menu-item-desc">Company news and updates</span>
+                </div>
+                <i class="fas fa-chevron-right menu-item-arrow"></i>
+            </div>
+
             <div class="menu-section-label">Preferences</div>
             <div class="menu-item" @click="handleAction('notifications')">
                 <div class="menu-item-icon green"><i class="fas fa-bell"></i></div>
