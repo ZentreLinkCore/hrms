@@ -1,7 +1,3 @@
-<style lang="scss">
-@use '../../scss/application-mobile.scss';
-</style>
-
 <template>
     <!-- View Transition Loading Overlay -->
     <div v-if="transition.loading || isLoading" class="view-transition-overlay">
@@ -19,10 +15,6 @@
                 <button class="hrms-back-btn" @click="navigateBack('app-menu')">
                     <i class="fas fa-chevron-left"></i>
                 </button>
-                <div class="hrms-header-badge">
-                    <i class="fas fa-calendar-check"></i>
-                    <span>{{ formatDateRange(selectedDate.startDate, selectedDate.endDate) }}</span>
-                </div>
                 <div class="hrms-header-badge">
                     <i class="fas fa-list-alt"></i>
                     <span>My Applications</span>
@@ -489,7 +481,8 @@
                 </div>
             </div>
         </div>
-
+        
+        <!-- Submit Footer -->
         <div class="modern-submit-footer">
             <button class="modern-submit-btn" :disabled="isSubmitDisabled" @click="submitApplication">
                 <i class="fas fa-paper-plane"></i>

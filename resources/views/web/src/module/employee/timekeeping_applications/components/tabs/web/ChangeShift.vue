@@ -22,16 +22,16 @@
         </div>
         <LoadingState :is-visible="isLoading" :message="`Loading ${tabTitle} applications...`" />
         <div class="app-list" v-if="!isLoading && appView.data && appView.data.length > 0">
-            <div class="app-list-item border-bottom" v-for="(ot, index) in appView.data" :key="index" @click="showAppDetails(ot)">
+            <div class="app-list-item border-bottom" v-for="(cs, index) in appView.data" :key="index" @click="$emit('application-selected', cs)">
                 <div class="app-list-actions">
-                    <i :class="`${ot.status == 1 ? 'text-success' : ot.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
+                    <i :class="`${cs.status == 1 ? 'text-success' : cs.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
                 </div>
                 <a type="button" class="app-list-detail">
                     <div class="app-content">
-                        <span class="from text-1000">{{ ot.status == 1 ? 'Approved' : ot.status == 2 ? 'Dissapprove' : 'Pending' }}</span>
-                        <p class="msg">{{ ot.status == 2 ? 'Dissapproved By' : ot.status == 1 ? 'Approved By' : 'Approver' }}: {{ ot.approver }}</p>
+                        <span class="from text-1000">{{ cs.status == 1 ? 'Approved' : cs.status == 2 ? 'Dissapprove' : 'Pending' }}</span>
+                        <p class="msg">{{ cs.status == 2 ? 'Dissapproved By' : cs.status == 1 ? 'Approved By' : 'Approver' }}: {{ cs.approver }}</p>
                     </div>
-                    <span class="date">{{ format(ot.date, "d MMM") }}</span>
+                    <span class="date">{{ format(cs.date, "d MMM") }}</span>
                 </a>
             </div>
             <div class="text-center app-list-footer">
@@ -55,17 +55,17 @@
             </div>
         </div>
         <div v-if="!isLoading && (!appView.data || appView.data.length === 0)" class="text-center py-6 border-bottom">
-            <i class="fas fa-user-clock text-muted" style="font-size: 48px;"></i>
-            <p class="mb-0 text-muted">No Overtime applications found.</p>
+            <i class="fas fa-exchange-alt text-muted" style="font-size: 48px;"></i>
+            <p class="mb-0 text-muted">No change shift applications found.</p>
             <small class="text-muted">Click "Add Request" to create a new application.</small>
         </div>
     </div>
     <div v-else-if="appDetails">
         <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
-            <button class="btn btn-falcon-default btn-sm" type="button" @click="$emit('back-to-list', 'ot')">
+            <button class="btn btn-falcon-default btn-sm" type="button" @click="$emit('back-to-list', 'cs')">
                 <span class="fas fa-arrow-left"></span>
             </button>
-            <button class="btn btn-falcon-default btn-sm" type="button" @click="$emit('cancel-application', 'ot')">
+            <button class="btn btn-falcon-default btn-sm" type="button" @click="emit('cancel-application', 'cs')">
                 <span class="fas fa-trash" data-fa-transform="shrink-3"></span>
                 <span class="d-none d-sm-inline-block d-xl-none d-xxl-inline-block ms-1">Cancel</span>
             </button>
@@ -87,20 +87,14 @@
                 </div>
                 <div class="col-md-4">
                     <div class="mb-3">
-                        <h6 class="false false">Start Time</h6>
-                        <p class="mb-0 text-700 fs-10">{{ eventDetails.stime }}</p>
+                        <h6 class="false false">Old Shift</h6>
+                        <p class="mb-0 text-700 fs-10">{{ eventDetails.old_shift }}</p>
                     </div>
                 </div>
                 <div class="col-md-4">
                     <div class="mb-3">
-                        <h6 class="false false">End Time</h6>
-                        <p class="mb-0 text-700 fs-10">{{ eventDetails.etime }}</p>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="mb-3">
-                        <h6 class="false false">Plan Hours</h6>
-                        <p class="mb-0 text-700 fs-10">{{ eventDetails.planhrs }}</p>
+                        <h6 class="false false">New Shift</h6>
+                        <p class="mb-0 text-700 fs-10">{{ eventDetails.new_shift }}</p>
                     </div>
                 </div>
                 <div class="col-md-4">
@@ -124,7 +118,7 @@
                 <div class="col-md-4" v-if="eventDetails.status != 0">
                     <div class="mb-3">
                         <h6 class="false false">Date {{ eventDetails.status == 1 ? 'Approved' : 'Dissapprove' }}</h6>
-                        <p class="mb-0 text-700 fs-10">{{ eventDetails.cancel_at }}</p>
+                        <p class="mb-0 text-700 fs-10">{{ eventDetails.status == 1 ? eventDetails.date_approve : eventDetails.cancel_at }}</p>
                     </div>
                 </div>
             </div>
@@ -132,7 +126,7 @@
     </div>
     <div v-else>
         <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
-            <button class="btn btn-falcon-default btn-sm" type="button" @click="$emit('back-to-list', 'ot')">
+            <button class="btn btn-falcon-default btn-sm" type="button" @click="$emit('back-to-list', 'cs')">
                 <span class="fas fa-arrow-left"></span>
             </button>
             <button :class="`btn ${ isSubmitDisabled ? 'btn-secondary' : 'btn-warning' } btn-sm`" type="button" :disabled="isSubmitDisabled" @click="submitApplication()">
@@ -150,7 +144,6 @@
                         valueType="format"
                         placeholder="Date From"
                         inputClass="form-control inline-bottom"
-                        :disabled-date="disableDate"
                     />  
                 </div>
                 <div class="col-6 mb-3">
@@ -160,39 +153,39 @@
                         valueType="format"
                         placeholder="Date To"
                         inputClass="form-control inline-bottom"
-                        :disabled-date="disableDate"
                     />  
                 </div>
                 <div class="col-12 mb-3 d-flex justify-content-between">
-                    <button type="button" class="btn btn-ot btn-sm">Reset</button>
-                    <button type="button" class="btn btn-ot btn-sm" @click="generateSchedule(selectedDate)">Generate</button>
+                    <button type="button" class="btn btn-cs btn-sm">Reset</button>
+                    <button type="button" class="btn btn-cs btn-sm" @click="generateSchedule(selectedDate)">Generate</button>
                 </div>
                 <simplebar class="col-12" v-if="showGeneratedData" style="max-height: calc(30vh); overflow: auto;">
                     <ul class="responsive-table">
-                        <li class="table-header table-header-ot">
-                            <div class="col text-center">Shift</div>
-                            <div class="col text-center">Start Time</div>
-                            <div class="col text-center">End Time</div>
-                            <div class="col text-center">Planhours</div>
+                        <li class="table-header table-header-cs">
+                            <div class="col col-date-cs text-center">Date</div>
+                            <div class="col col-shift-cs text-center">Shift</div>
+                            <div class="col col-action-cs text-center">Action</div>
                         </li>
                         <li class="table-row" v-if="isSmallSpinner">
                             <div class="loader-container">
-                                <SmallSpinner :isVisible="isSmallSpinner" style="color: #8d6e63;" />
+                                <SmallSpinner :isVisible="isSmallSpinner" style="color: #40e0d0;" />
                             </div>
                         </li>
-                        <li class="table-row" v-else>
-                            <div class="col text-center" data-label="Shift:">{{ generated_events.title }}</div>
-                            <div class="col text-center" data-label="Start Time:">
-                                <input type="time" v-model="generated_events.stime" class="form-control font-size-aa" disabled/>
+                        <li class="table-row" v-else v-for="(cs, index) in generated_events" :key="index">
+                            <div class="col col-date-cs text-center" data-label="Date:"><span class="col-text">{{ cs.start }}</span></div>
+                            <div class="col col-shift-cs text-center" data-label="Shift:"><span class="col-text">{{ cs.title }}</span></div>
+                            <div class="col col-action-cs text-center" data-label="Action:">
+                                <c-select class="w-100"
+                                    v-model="cs.newshift"
+                                    :options="option.shift"
+                                    :placeholder="'Select Shift'"
+                                    searchable
+                                ></c-select>
                             </div>
-                            <div class="col text-center" data-label="End Time:">
-                                <input type="time" v-model="generated_events.etime" class="form-control font-size-aa" disabled/>
-                            </div>
-                            <div class="col text-center" data-label="Planhours:"><span class="col-text">{{ planhrs }}</span></div>
                         </li>
                     </ul>
                 </simplebar>
-                <div class="col-12 mb-3">
+                <div class="col-12">
                     <span>Remarks</span>
                     <textarea class="form-control" v-model="generated_events.remarks" rows="3"></textarea>
                 </div>
@@ -202,14 +195,11 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { onMounted, ref, inject, computed, watch } from 'vue';
 import { format } from 'date-fns';
+import { useApiRequest } from '../../../script/useApiRequest';
 import simplebar from 'simplebar-vue';
-import { useApiRequest } from '../../script/useApiRequest';
-import { useToast } from "vue-toastification";
 
-const toast = useToast();
-    
 // Components
 import SmallSpinner from "@/src/components/Preloader/SmallSpinner.vue";
 import LoadingState from "@/src/components/LoadingState.vue";
@@ -221,13 +211,17 @@ const props = defineProps({
     },
     tabTitle: {
         type: String,
-        default: 'Overtime'
+        default: 'Change Shift'
     },
     appView: {
         type: Object,
         default: () => ({})
     },
     selectedDate: {
+        type: Object,
+        default: () => ({})
+    },
+    option: {
         type: Object,
         default: () => ({})
     },
@@ -261,22 +255,6 @@ const showGeneratedData = ref(false);
 const isSmallSpinner = ref(false);
 const generated_events = ref([]);
 
-const disableDate = (date) => {
-    
-    if (!props.selectedDate.startDate) return true;
-
-    const startDate = new Date(props.selectedDate.startDate);
-    startDate.setHours(0, 0, 0, 0);
-
-    const currentDate = new Date(date);
-    currentDate.setHours(0, 0, 0, 0);
-    
-    const diffInTime = currentDate.getTime() - startDate.getTime();
-    const diffInDays = diffInTime / (1000 * 3600 * 24);
-
-    return diffInDays < 0 || diffInDays > 1;
-};
-
 // Method to handle page changes
 const changePage = (page) => {
     if (page >= 1 && page <= (props.appView.last_page || 1)) {
@@ -285,88 +263,36 @@ const changePage = (page) => {
 };
 
 const isSubmitDisabled = computed(() => {
-    return !generated_events.value || !generated_events.value.remarks; 
+    return !generated_events.value.length || !generated_events.value.remarks ||
+    generated_events.value.some(cs => !cs.newshift);
 });
 
 const addNewRequest = () => {
-    emit('add-new-request', 'ot');
+    emit('add-new-request', 'cs');
     showGeneratedData.value = false;
 };
 
-// Method to show application details
-const showAppDetails = (application) => {
-    emit('application-selected', application);
-};
-
 const generateSchedule = async (dateRange) => {
-    // Validate that both dates are selected
-    if (!dateRange.startDate || !dateRange.endDate) {
-        toast.warning('Please select both start and end dates', { timeout: 3000 });
-        return;
-    }
-    
-    // Validate that end date is not less than start date
-    const startDate = new Date(dateRange.startDate);
-    const endDate = new Date(dateRange.endDate);
-    
-    if (endDate < startDate) {
-        toast.warning('End date cannot be less than start date', { timeout: 3000 });
-        return;
-    }
-    
     showGeneratedData.value = true;
     isSmallSpinner.value = true;
 
     const params = {
-        'type' : 'ot',
+        'type' : 'cs',
         'date' : dateRange,
     }
     
     apiRequest.generateSchedule(params).then((res) => {
         generated_events.value = res.generated_events;
         isSmallSpinner.value = false;
-    }).catch((error) => {
-        emit('back-to-list', 'ot');
-        toast.error(error.message || 'An error occurred while generating schedule', { timeout: 3000 });
     });
 }
-    
-const planhrs = computed(() => {
-    if (!generated_events.value.stime || !generated_events.value.etime) {
-    return 0;
-    }
-    
-    const [startHours, startMinutes] = generated_events.value.stime.split(":").map(Number);
-    const [endHours, endMinutes] = generated_events.value.etime.split(":").map(Number);
-
-    const startDate = new Date(0, 0, 0, startHours, startMinutes, 0);
-    const endDate = new Date(0, 0, 0, endHours, endMinutes, 0);
-    
-    const diff = endDate - startDate;
-
-    if (diff < 0) {
-        return 0;
-    }
-    
-    const diffHours = Math.floor(diff / (1000 * 60 * 60));
-    const diffMinutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-
-    return `${diffHours}h ${diffMinutes ? diffMinutes + 'm' : ''}`;
-});
 
 const submitApplication = async () => {
     if (isSubmitDisabled.value) return;
     
-    if (planhrs.value < 1) {
-        toast.warning('Plan hours must be at least 1 hour', { timeout: 3000 });
-        return;
-    }
-    
-    generated_events.value.planhrs = planhrs.value;
-    
     const params = {
         'additional' : {
-            'type' : 'ot',
+            'type' : 'cs',
             'remarks' : generated_events.value.remarks,
         },
         'data' : generated_events.value,

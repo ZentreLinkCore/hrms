@@ -22,19 +22,18 @@
         </div>
         <LoadingState :is-visible="isLoading" :message="`Loading ${tabTitle} applications...`" />
         <div class="app-list" v-if="!isLoading && appView.data && appView.data.length > 0">
-            <div class="app-list-item border-bottom" v-for="(leave, index) in appView.data" :key="index" @click="showAppDetails(leave)">
+            <div class="app-list-item border-bottom" v-for="(ot, index) in appView.data" :key="index" @click="showAppDetails(ot)">
                 <div class="app-list-actions">
-                    <i :class="`${leave.status == 1 ? 'text-success' : leave.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
+                    <i :class="`${ot.status == 1 ? 'text-success' : ot.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
                 </div>
                 <a type="button" class="app-list-detail">
                     <div class="app-content">
-                        <span class="from text-1000">{{ leave.status == 1 ? 'Approved' : leave.status == 2 ? 'Dissapprove' : 'Pending' }}</span>
-                        <p class="msg">{{ leave.status == 2 ? 'Dissapproved By' : leave.status == 1 ? 'Approved By' : 'Approver' }}: {{ leave.approver }}</p>
+                        <span class="from text-1000">{{ ot.status == 1 ? 'Approved' : ot.status == 2 ? 'Dissapprove' : 'Pending' }}</span>
+                        <p class="msg">{{ ot.status == 2 ? 'Dissapproved By' : ot.status == 1 ? 'Approved By' : 'Approver' }}: {{ ot.approver }}</p>
                     </div>
-                    <span class="date">{{ format(leave.date, "d MMM") }}</span>
+                    <span class="date">{{ format(ot.date, "d MMM") }}</span>
                 </a>
             </div>
-            
             <div class="text-center app-list-footer">
                 <small>{{ appView.from }}-{{ appView.to }} of {{ appView.total }}</small>
                 <div class="d-flex justify-content-center mt-1">
@@ -56,56 +55,23 @@
             </div>
         </div>
         <div v-if="!isLoading && (!appView.data || appView.data.length === 0)" class="text-center py-6 border-bottom">
-            <i class="fas fa-calendar-minus text-muted" style="font-size: 48px;"></i>
-            <p class="mb-0 text-muted">No Leaves applications found.</p>
+            <i class="fas fa-user-clock text-muted" style="font-size: 48px;"></i>
+            <p class="mb-0 text-muted">No Overtime applications found.</p>
             <small class="text-muted">Click "Add Request" to create a new application.</small>
         </div>
     </div>
-    <div v-else-if="availableLeaves">
-        <div class="row p-2 border-bottom fs-16px">
-            <div class="col-md-4">
-                <button class="btn btn-falcon-default btn-sm" type="button" @click="$emit('back-to-list', 'leave')">
-                    <span class="fas fa-arrow-left"></span>
-                </button>
-            </div>                                                            
-            <div class="col-md-4 d-flex align-items-center justify-content-center">
-                <span class="fw-bolder">Select Leave</span>
-            </div>
-            <div class="col-md-4 text-end">
-                <small>{{ leavesCredit.from+'-'+leavesCredit.to+' of '+leavesCredit.total }}</small>
-                <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click.prevent="changePage(leavesCredit.current_page - 1)" :disabled="leavesCredit.current_page === 1">
-                    <span class="fas fa-chevron-left"></span>
-                </button>
-                <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click.prevent="changePage(leavesCredit.current_page + 1)" :disabled="leavesCredit.last_page === leavesCredit.current_page">
-                    <span class="fas fa-chevron-right"></span>
-                </button>
-            </div>
-        </div>
-        <LoadingState :is-visible="isLoading" :message="`Loading ${tabTitle} applications...`" />
-        <simplebar v-if="!isLoading" class="app-list" style="max-height: calc(40vh); overflow: auto;">
-            <div class="app-list-item border-bottom" v-for="(leave, index) in leavesCredit.data" :key="index" @click="$emit('leave-selected', leave)"> <!-- @click="showLeaveApp(leave)" -->
-                <a type="button" class="app-list-detail">
-                    <div class="app-content">
-                        <span class="from text-1000">{{ leave.leavetype }}</span>
-                        <p class="msg">Pending: {{ leave.pending }} Used: {{ leave.used }}</p>
-                    </div>
-                    <span class="badge rounded-pill badge-subtle-info fw-bolder ms-auto">{{ leave.balance }}</span>
-                </a>
-            </div>
-        </simplebar>
-    </div>
     <div v-else-if="appDetails">
         <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
-            <button class="btn btn-falcon-default btn-sm" type="button" @click="$emit('back-to-list', 'leave')">
+            <button class="btn btn-falcon-default btn-sm" type="button" @click="$emit('back-to-list', 'ot')">
                 <span class="fas fa-arrow-left"></span>
             </button>
-            <button class="btn btn-falcon-default btn-sm" type="button" @click="$emit('cancel-application', 'leave')">
+            <button class="btn btn-falcon-default btn-sm" type="button" @click="$emit('cancel-application', 'ot')">
                 <span class="fas fa-trash" data-fa-transform="shrink-3"></span>
                 <span class="d-none d-sm-inline-block d-xl-none d-xxl-inline-block ms-1">Cancel</span>
             </button>
         </div>
         <div class="p-3">
-            <LoadingState :is-visible="isLoading" :message="`Loading ${tabTitle} applications...`" />                                               
+            <LoadingState :is-visible="isLoading" :message="`Loading ${tabTitle} applications...`" />
             <div v-if="!isLoading" class="row">
                 <div class="col-md-4">
                     <div class="mb-3">
@@ -121,26 +87,20 @@
                 </div>
                 <div class="col-md-4">
                     <div class="mb-3">
-                        <h6 class="false false">Shift</h6>
-                        <p class="mb-0 text-700 fs-10">{{ eventDetails.shift }}</p>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="mb-3">
-                        <h6 class="false false">From</h6>
+                        <h6 class="false false">Start Time</h6>
                         <p class="mb-0 text-700 fs-10">{{ eventDetails.stime }}</p>
                     </div>
                 </div>
                 <div class="col-md-4">
                     <div class="mb-3">
-                        <h6 class="false false">To</h6>
+                        <h6 class="false false">End Time</h6>
                         <p class="mb-0 text-700 fs-10">{{ eventDetails.etime }}</p>
                     </div>
                 </div>
                 <div class="col-md-4">
                     <div class="mb-3">
-                        <h6 class="false false">Hours</h6>
-                        <p class="mb-0 text-700 fs-10">{{ eventDetails.hrs }}</p>
+                        <h6 class="false false">Plan Hours</h6>
+                        <p class="mb-0 text-700 fs-10">{{ eventDetails.planhrs }}</p>
                     </div>
                 </div>
                 <div class="col-md-4">
@@ -171,23 +131,16 @@
         </div>
     </div>
     <div v-else>
-        <div class="row p-2 border-bottom fs-16px">
-            <div class="col-md-4">
-                <button class="btn btn-falcon-default btn-sm" type="button" @click="addNewRequest">
-                    <span class="fas fa-arrow-left"></span>
-                </button>
-            </div>
-            <div class="col-md-4 d-flex align-items-center justify-content-center">
-                <span class="fw-bolder">{{ leaveInfo.title }}</span>
-            </div>
-            <div class="col-md-4 text-end">
-                <button :class="`btn ${ isSubmitDisabled ? 'btn-secondary' : 'btn-warning' } btn-sm`" type="button" :disabled="isSubmitDisabled" @click="submitApplication()">
-                    <span class="fas fa-external-link-alt"></span>
-                    <span class="ms-1">Submit</span>
-                </button>
-            </div>
+        <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
+            <button class="btn btn-falcon-default btn-sm" type="button" @click="$emit('back-to-list', 'ot')">
+                <span class="fas fa-arrow-left"></span>
+            </button>
+            <button :class="`btn ${ isSubmitDisabled ? 'btn-secondary' : 'btn-warning' } btn-sm`" type="button" :disabled="isSubmitDisabled" @click="submitApplication()">
+                <span class="fas fa-external-link-alt"></span>
+                <span class="ms-1">Submit</span>
+            </button>
         </div>
-        <div class="p-3">
+        <div class="pt-3">
             <LoadingState :is-visible="isLoading" :message="`Loading ${tabTitle} applications...`" />
             <div v-if="!isLoading" class="row">
                 <div class="col-6 mb-3">
@@ -198,7 +151,6 @@
                         placeholder="Date From"
                         inputClass="form-control inline-bottom"
                         :disabled-date="disableDate"
-                        :disabled="isGenerating"
                     />  
                 </div>
                 <div class="col-6 mb-3">
@@ -209,61 +161,40 @@
                         placeholder="Date To"
                         inputClass="form-control inline-bottom"
                         :disabled-date="disableDate"
-                        :disabled="isGenerating"
-                    />
+                    />  
                 </div>
                 <div class="col-12 mb-3 d-flex justify-content-between">
-                    <button type="button" class="btn btn-success btn-sm" @click="resetGeneratedData" :disabled="isGenerating">Reset</button>
-                    <button type="button" class="btn btn-success btn-sm" @click="generateSchedule(selectedDate)" :disabled="isGenerating">
-                        <span v-if="isGenerating" class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
-                        <span>{{ isGenerating ? 'Generating...' : 'Generate' }}</span>
-                    </button>
+                    <button type="button" class="btn btn-ot btn-sm">Reset</button>
+                    <button type="button" class="btn btn-ot btn-sm" @click="generateSchedule(selectedDate)">Generate</button>
                 </div>
-
                 <simplebar class="col-12" v-if="showGeneratedData" style="max-height: calc(30vh); overflow: auto;">
                     <ul class="responsive-table">
-                        <li class="table-header table-header-leave" :style="{'--leavebg-color': leaveInfo.color}">
-                            <div class="col text-center">Date</div>
+                        <li class="table-header table-header-ot">
                             <div class="col text-center">Shift</div>
-                            <div class="col text-center">Days</div>
-                            <div class="col text-center">Action</div>
+                            <div class="col text-center">Start Time</div>
+                            <div class="col text-center">End Time</div>
+                            <div class="col text-center">Planhours</div>
                         </li>
                         <li class="table-row" v-if="isSmallSpinner">
                             <div class="loader-container">
-                                <SmallSpinner :isVisible="isSmallSpinner" :style="`color: ${leaveInfo.color}`" />
+                                <SmallSpinner :isVisible="isSmallSpinner" style="color: #8d6e63;" />
                             </div>
                         </li>
-                        <li class="table-row" v-else v-for="(leave, index) in generated_events" :key="index">
-                            <div class="col text-center" data-label="Date:"><span class="col-text">{{ leave.start }}</span></div>
-                            <div class="col text-center" data-label="Shift:"><span class="col-text">{{ leave.title }}</span></div>
-                            <div class="col text-center" data-label="Days:"><span class="col-text">{{ leave.days }}</span></div>
-                            <div class="col text-center" data-label="Action:">
-                                <c-select class="w-100"
-                                v-model="leave.period"
-                                    :options="[
-                                        {id:1, text:'Whole'},
-                                        {id:2, text:'1st Half'},
-                                        {id:3, text:'2nd Half'}
-                                    ]"
-                                    :placeholder="'Select Period'"
-                                    @change="changePeriod(leave, 'leave')"
-                                />
+                        <li class="table-row" v-else>
+                            <div class="col text-center" data-label="Shift:">{{ generated_events.title }}</div>
+                            <div class="col text-center" data-label="Start Time:">
+                                <input type="time" v-model="generated_events.stime" class="form-control font-size-aa" disabled/>
                             </div>
+                            <div class="col text-center" data-label="End Time:">
+                                <input type="time" v-model="generated_events.etime" class="form-control font-size-aa" disabled/>
+                            </div>
+                            <div class="col text-center" data-label="Planhours:"><span class="col-text">{{ planhrs }}</span></div>
                         </li>
                     </ul>
                 </simplebar>
                 <div class="col-12 mb-3">
                     <span>Remarks</span>
                     <textarea class="form-control" v-model="generated_events.remarks" rows="3"></textarea>
-                </div>
-                <div class="col-12">
-                    <div class="form-group">
-                        <span>File</span>
-                        <input class="form-control" 
-                            type="file" id="formFile" ref="fileInput"
-                            accept="image/*,application/pdf"
-                            @change="$emit('file-upload', $event)" />
-                    </div>
                 </div>
             </div>
         </div>
@@ -274,7 +205,10 @@
 import { ref, computed } from 'vue';
 import { format } from 'date-fns';
 import simplebar from 'simplebar-vue';
-import { useApiRequest } from '../../script/useApiRequest';
+import { useApiRequest } from '../../../script/useApiRequest';
+import { useToast } from "vue-toastification";
+
+const toast = useToast();
     
 // Components
 import SmallSpinner from "@/src/components/Preloader/SmallSpinner.vue";
@@ -287,11 +221,7 @@ const props = defineProps({
     },
     tabTitle: {
         type: String,
-        default: 'Leaves'
-    },
-    cutoffPeriod: {
-        type: Object,
-        default: () => ({})
+        default: 'Overtime'
     },
     appView: {
         type: Object,
@@ -301,10 +231,6 @@ const props = defineProps({
         type: Object,
         default: () => ({})
     },
-    selectedFile: {
-        type: Object,
-        default: () => (null)
-    },
     newRequestForm: {
         type: Boolean,
         default: false
@@ -313,26 +239,10 @@ const props = defineProps({
         type: Boolean,
         default: false
     },
-    availableLeaves: {
-        type: Boolean,
-        default: false
-    },
     eventDetails: {
         type: Object,
         default: () => ({})
-    },
-    leavesCredit: {
-        type: Object,
-        default: () => ({})
-    },
-    leaveInfo: {
-        type: Object,
-        default: () => ({})
-    },
-    disableDate: {
-        type: Function,
-        default: null
-    },
+    }
 });
 
 const emit = defineEmits([
@@ -342,18 +252,30 @@ const emit = defineEmits([
     'reset-details', 
     'add-new-request', 
     'back-to-list', 
-    'cancel-application', 
-    'leave-selected', 
-    'file-upload'
+    'cancel-application'
 ]);
 
 const apiRequest = useApiRequest();
 
-const isGenerating = ref(false);
 const showGeneratedData = ref(false);
 const isSmallSpinner = ref(false);
 const generated_events = ref([]);
-const fileInput = ref(null);
+
+const disableDate = (date) => {
+    
+    if (!props.selectedDate.startDate) return true;
+
+    const startDate = new Date(props.selectedDate.startDate);
+    startDate.setHours(0, 0, 0, 0);
+
+    const currentDate = new Date(date);
+    currentDate.setHours(0, 0, 0, 0);
+    
+    const diffInTime = currentDate.getTime() - startDate.getTime();
+    const diffInDays = diffInTime / (1000 * 3600 * 24);
+
+    return diffInDays < 0 || diffInDays > 1;
+};
 
 // Method to handle page changes
 const changePage = (page) => {
@@ -363,11 +285,11 @@ const changePage = (page) => {
 };
 
 const isSubmitDisabled = computed(() => {
-    return !generated_events.value.length || !generated_events.value.remarks; 
+    return !generated_events.value || !generated_events.value.remarks; 
 });
 
 const addNewRequest = () => {
-    emit('add-new-request', 'leave');
+    emit('add-new-request', 'ot');
     showGeneratedData.value = false;
 };
 
@@ -376,74 +298,78 @@ const showAppDetails = (application) => {
     emit('application-selected', application);
 };
 
-const resetGeneratedData = () => {
-    showGeneratedData.value = false;
-    generated_events.value = [];
-    
-    // Reset file input
-    if (fileInput.value) {
-        fileInput.value.value = '';
-    }
-    emit('file-upload', { target: { files: [] } });
-}
-
 const generateSchedule = async (dateRange) => {
+    // Validate that both dates are selected
+    if (!dateRange.startDate || !dateRange.endDate) {
+        toast.warning('Please select both start and end dates', { timeout: 3000 });
+        return;
+    }
+    
+    // Validate that end date is not less than start date
+    const startDate = new Date(dateRange.startDate);
+    const endDate = new Date(dateRange.endDate);
+    
+    if (endDate < startDate) {
+        toast.warning('End date cannot be less than start date', { timeout: 3000 });
+        return;
+    }
+    
     showGeneratedData.value = true;
     isSmallSpinner.value = true;
 
     const params = {
-        'type' : 'leave',
+        'type' : 'ot',
         'date' : dateRange,
     }
     
     apiRequest.generateSchedule(params).then((res) => {
         generated_events.value = res.generated_events;
         isSmallSpinner.value = false;
-        
-        generated_events.value.forEach((leave) => {
-            leave.period = 1;
-            leave.origreghrs = leave.reghrs;
-            leave.origdays = leave.days;
-            leave.origstime = leave.stime;
-            leave.origetime = leave.etime;
-        });
     }).catch((error) => {
-        isSmallSpinner.value = false;
+        emit('back-to-list', 'ot');
+        toast.error(error.message || 'An error occurred while generating schedule', { timeout: 3000 });
     });
 }
-
-const changePeriod = (data) => {
-    if(data.period == 2){
-        data.reghrs = data.origreghrs / 2;
-        data.days = data.origdays / 2;
-        data.etime = data.breakin;
-        data.stime = data.origstime;
-    }else if(data.period == 3){
-        data.reghrs = data.origreghrs / 2;
-        data.days = data.origdays / 2;
-        data.stime = data.breakout;
-        data.etime = data.origetime;
-    }else{
-        data.days = data.origdays;
-        data.stime = data.origstime;
-        data.etime = data.origetime;
+    
+const planhrs = computed(() => {
+    if (!generated_events.value.stime || !generated_events.value.etime) {
+    return 0;
     }
-}
+    
+    const [startHours, startMinutes] = generated_events.value.stime.split(":").map(Number);
+    const [endHours, endMinutes] = generated_events.value.etime.split(":").map(Number);
+
+    const startDate = new Date(0, 0, 0, startHours, startMinutes, 0);
+    const endDate = new Date(0, 0, 0, endHours, endMinutes, 0);
+    
+    const diff = endDate - startDate;
+
+    if (diff < 0) {
+        return 0;
+    }
+    
+    const diffHours = Math.floor(diff / (1000 * 60 * 60));
+    const diffMinutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+
+    return `${diffHours}h ${diffMinutes ? diffMinutes + 'm' : ''}`;
+});
 
 const submitApplication = async () => {
     if (isSubmitDisabled.value) return;
     
-    generated_events.value.forEach((leave) => {
-        leave.idleave = props.leaveInfo.idleave;
-    });
+    if (planhrs.value < 1) {
+        toast.warning('Plan hours must be at least 1 hour', { timeout: 3000 });
+        return;
+    }
+    
+    generated_events.value.planhrs = planhrs.value;
     
     const params = {
         'additional' : {
-            'type' : 'leave',
+            'type' : 'ot',
             'remarks' : generated_events.value.remarks,
         },
         'data' : generated_events.value,
-        'file' : props.selectedFile,
     };
     
     emit('app-submitted', params);

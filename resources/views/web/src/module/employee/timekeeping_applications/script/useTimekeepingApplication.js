@@ -168,12 +168,27 @@ export function useTimekeepingApplication() {
             ...(isEventClick && { app_id: info.extendedProps.id })
         };
         
-        const startDate = new Date(info.startStr);
-        const endDate = new Date(info.end ?? info.startStr);
+        // Handle date extraction with fallback for missing values
+        const getLocalDateString = (date) => {
+            if (!date || isNaN(date.getTime())) {
+                const today = new Date();
+                const year = today.getFullYear();
+                const month = String(today.getMonth() + 1).padStart(2, '0');
+                const day = String(today.getDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            }
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        };
+        
+        const startDate = info?.startStr ? new Date(info.startStr) : new Date();
+        const endDate = info?.end ? new Date(info.end) : startDate;
 
         selectedDate.value = { 
-            startDate: startDate.toISOString().split("T")[0],
-            endDate: endDate.toISOString().split("T")[0]
+            startDate: getLocalDateString(startDate),
+            endDate: getLocalDateString(endDate)
         };
         
         if (!append) resetAppView();

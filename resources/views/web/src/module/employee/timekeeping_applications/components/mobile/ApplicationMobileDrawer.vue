@@ -22,19 +22,12 @@
         ref="sheetModalRef"
         :show="show"
         :draggable="true"
-        :resizable="isResizable"
         :hide-header="true"
-        :hide-drag-indicator="modalState.hideDragIndicator"
-        :auto-height="modalState.autoHeight"
-        :maximized="modalState.fullscreen"
-        :fullscreen="modalState.fullscreen"
+        :hide-drag-indicator="true"
+        :auto-height="false"
+        :maximized="true"
+        :fullscreen="true"
         @update:show="handleUpdateShow">
-
-        <!-- Application Menu List -->
-        <application-list 
-            v-if="showApplicationList"
-            @resizable="isResizable = $event"
-            @tab-changed="handleTabChange" />
             
         <!-- Dynamic Application Components -->
         <component 
@@ -49,6 +42,7 @@
 import { ref, reactive, computed, watch, nextTick, markRaw } from 'vue';
 import { useApiRequest } from '../../script/useApiRequest';
 import { useToast } from "vue-toastification";
+import Swal from 'sweetalert2';
 
 // Components
 import SheetModal from '@/src/components/SheetModal.vue';
@@ -57,7 +51,6 @@ import AttendanceAdjustmentMobile from './AttendanceAdjustmentMobile.vue';
 import OvertimeMobile from './OvertimeMobile.vue';
 import OfficialBusinessTripMobile from './OfficialBusinessTripMobile.vue';
 import LeavesMobile from './LeavesMobile.vue';
-import ApplicationList from './ApplicationList.vue';
 
 defineOptions({ inheritAttrs: false });
 
@@ -82,13 +75,16 @@ const props = defineProps({
   leavesCredit: { type: [Array, Object], default: () => [] },
   leaveInfo: { type: Object, default: () => ({}) },
   disableDate: { type: Function, default: null },
-  eventClick: { type: Boolean, default: false }
+  eventClick: { type: Boolean, default: false },
+  // Explicit mode: 'create' = new application form, 'view' = view existing application
+  mode: { type: String, default: 'create', validator: (v) => ['create', 'view'].includes(v) }
 });
 
 // Emits
 const emit = defineEmits([
   'update:show',
   'refresh-schedule', 
+  'reload-list',
   'cancel-application', 
   'add-new-request', 
   'change-tab', 
@@ -109,25 +105,29 @@ const componentMap = {
   leave: markRaw(LeavesMobile)
 };
 
+// Tab title mapping
+const tabTitleMap = {
+  cs: 'Change Shift',
+  aa: 'Missed Logs',
+  ot: 'Overtime',
+  obt: 'Official Business Trip',
+  leave: 'Leave'
+};
+
 // Refs
 const sheetModalRef = ref(null);
 const currentTab = ref(null);
 const tabTitle = ref('Change Shift');
-const isResizable = ref(false);
 const localLoading = ref(false);
 
 // Modal state - consolidated into reactive object
 const modalState = reactive({
-  autoHeight: true,
-  fullscreen: false,
-  hideDragIndicator: false,
   newRequestForm: false,
   appDetails: false
 });
 
 // Computed
 const combinedLoading = computed(() => props.isLoading || localLoading.value);
-const showApplicationList = computed(() => !currentTab.value && !props.eventClick);
 const activeComponent = computed(() => componentMap[currentTab.value] || null);
 
 // Common props for all application components
@@ -164,7 +164,7 @@ const componentEvents = computed(() => {
   const baseEvents = {
     'back-button-handler': handleBackButton,
     'app-submitted': appSubmitted,
-    'cancel-application': (e) => emit('cancel-application', e),
+    'cancel-application': handleCancelApplication,
     'add-new-request': handleNewRequest,
     'application-selected': handleApplicationSelected,
     'page-changed': (e) => emit('page-changed', e),
@@ -186,44 +186,68 @@ const componentEvents = computed(() => {
 });
 
 // Helper functions for modal state
-const setFullscreenMode = () => {
-  modalState.autoHeight = false;
-  modalState.fullscreen = true;
-  modalState.hideDragIndicator = true;
-};
-
-const setMenuMode = () => {
-  modalState.autoHeight = true;
-  modalState.fullscreen = false;
-  modalState.hideDragIndicator = false;
-};
-
 const resetModalState = () => {
   modalState.newRequestForm = false;
   modalState.appDetails = false;
   currentTab.value = null;
+  tabTitle.value = 'Change Shift';
   localLoading.value = false;
 };
 
 // Watchers
+// Watch mode prop for explicit state control
+watch(() => props.mode, (mode) => {
+  if (mode === 'view') {
+    localLoading.value = true;
+  } else if (mode === 'create') {
+    modalState.newRequestForm = true;
+    modalState.appDetails = false;
+  }
+}, { flush: 'sync' });
+
+// Legacy watcher for eventClick (backwards compatibility)
 watch(() => props.eventClick, (isEventClick) => {
   if (isEventClick) {
     localLoading.value = true;
-    setFullscreenMode();
   }
 }, { flush: 'sync' });
 
 watch(() => props.show, (showVal, oldShowVal) => {
-  if (showVal && !oldShowVal && !props.eventClick) {
-    setMenuMode();
+  // Always fullscreen now, no menu mode
+  if (showVal && !oldShowVal) {
+    // Set tab from props when modal opens
+    if (props.tab) {
+      currentTab.value = props.tab;
+      tabTitle.value = tabTitleMap[props.tab] || 'Change Shift';
+    }
+    
+    // Set form state based on mode when modal opens
+    // This handles the case when mode is already 'create' (watcher won't fire)
+    if (props.mode === 'create') {
+      modalState.newRequestForm = true;
+      modalState.appDetails = false;
+    } else if (props.mode === 'view') {
+      localLoading.value = true;
+    }
   }
 });
 
 watch(() => props.eventDetails, (newVal) => {
-  if (newVal && Object.keys(newVal).length > 0 && props.eventClick) {
+  // Handle both new mode prop and legacy eventClick
+  const isViewMode = props.mode === 'view' || props.eventClick;
+  if (newVal && Object.keys(newVal).length > 0 && isViewMode) {
     currentTab.value = props.tab;
+    tabTitle.value = tabTitleMap[props.tab] || 'Change Shift';
     handleApplicationSelected(newVal, true);
     setTimeout(() => { localLoading.value = false; }, 200);
+  }
+});
+
+// Watch tab prop for create mode
+watch(() => props.tab, (newTab) => {
+  if (props.mode === 'create' && newTab) {
+    currentTab.value = newTab;
+    tabTitle.value = tabTitleMap[newTab] || 'Change Shift';
   }
 });
 
@@ -239,7 +263,6 @@ const handleUpdateShow = (val) => {
 const handleTabChange = (tab, title) => {
   currentTab.value = tab;
   tabTitle.value = title;
-  setFullscreenMode();
   modalState.newRequestForm = false;
   modalState.appDetails = false;
   emit('change-tab', tab, title);
@@ -247,21 +270,19 @@ const handleTabChange = (tab, title) => {
 
 const handleBackButton = (tab, returnTab) => {
   if (returnTab === 'app-menu') {
-    setMenuMode();
+    // Close the modal entirely since there's no menu to go back to
+    emit('update:show', false);
     resetModalState();
     emit('reset-event-click');
-    nextTick(() => sheetModalRef.value?.recalculateHeight());
   } else if (returnTab === 'app-list') {
     modalState.newRequestForm = false;
     modalState.appDetails = false;
-    setFullscreenMode();
   }
 };
 
 const handleApplicationSelected = (app, skipEmit = false) => {
   modalState.newRequestForm = true;
   modalState.appDetails = true;
-  setFullscreenMode();
   if (!skipEmit) {
     emit('application-selected', app);
   }
@@ -270,17 +291,57 @@ const handleApplicationSelected = (app, skipEmit = false) => {
 const handleNewRequest = (tab) => {
   modalState.newRequestForm = true;
   modalState.appDetails = false;
-  setFullscreenMode();
   emit('add-new-request', tab);
   nextTick(() => sheetModalRef.value?.recalculateHeight());
+};
+
+const handleCancelApplication = async (type) => {
+  // Check if pending
+  if (props.eventDetails?.status !== 0) {
+    toast.warning('Only pending applications can be cancelled.', { timeout: 3000 });
+    return;
+  }
+
+  const result = await Swal.fire({
+    title: 'Are you sure?',
+    text: 'You want to cancel this application?',
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#3085d6',
+    cancelButtonColor: '#d33',
+    confirmButtonText: 'Yes, cancel it!',
+    cancelButtonText: 'No'
+  });
+
+  if (result.isConfirmed) {
+    apiRequest.cancelApplication({ id: props.eventDetails.id, type })
+      .then((res) => {
+        toast.success(res.message, { timeout: 3000 });
+        // Navigate to list view instead of staying on details
+        modalState.newRequestForm = false;
+        modalState.appDetails = false;
+        emit('refresh-schedule');
+        // Reload the application list for current tab
+        emit('reload-list', currentTab.value);
+        nextTick(() => sheetModalRef.value?.recalculateHeight());
+      })
+      .catch((error) => {
+        toast.warning(error.original?.response?.data?.message || 'An error occurred', { timeout: 3000 });
+      });
+  }
 };
 
 const appSubmitted = (data) => {
   apiRequest.submitApplication(data)
     .then((res) => {
       toast.success(res.message, { timeout: 3000 });
-      emit('update:show', false);
+      // Navigate to list view instead of closing modal
+      modalState.newRequestForm = false;
+      modalState.appDetails = false;
       emit('refresh-schedule');
+      // Reload the application list for current tab
+      emit('reload-list', currentTab.value);
+      nextTick(() => sheetModalRef.value?.recalculateHeight());
     })
     .catch((error) => {
       toast.warning(error.original?.response?.data?.message || 'An error occurred', { timeout: 3000 });

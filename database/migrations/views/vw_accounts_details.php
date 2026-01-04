@@ -53,6 +53,7 @@ return new class extends Migration
                 a.emergency_name                            AS emergency_name,
                 a.emergency_number                          AS emergency_number,
                 b.unitid                                    AS unit_id,
+                f.name                                      AS unit,
                 b.posid                                     AS pos_id,
                 p.name                                      AS position,
                 b.empstat                                   AS emptype_id,
@@ -117,6 +118,7 @@ return new class extends Migration
                 LEFT JOIN accesstype c ON a.role_access = c.id
                 LEFT JOIN salary_history d ON a.id = d.idacct AND d.status = 1
                 LEFT JOIN shift e ON b.wshift = e.id
+                LEFT JOIN units f ON b.unitid = f.id
         ");
     }
 

@@ -43,7 +43,7 @@ class TKApplicationController extends Controller
     public function index() {   
         $calendarDates = array(
             'startDate' => '2023-01-01',
-            'endDate' => '2026-01-01',
+            'endDate' => '2033-01-01',
         );
 
         $shift = HandleGlobal::getFilterShift();

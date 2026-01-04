@@ -22,16 +22,16 @@
         </div>
         <LoadingState :is-visible="isLoading" :message="`Loading ${tabTitle} applications...`" />
         <div class="app-list" v-if="!isLoading && appView.data && appView.data.length > 0">
-            <div class="app-list-item border-bottom" v-for="(aa, index) in appView.data" :key="index" @click="showAppDetails(aa)">
+            <div class="app-list-item border-bottom" v-for="(obt, index) in appView.data" :key="index" @click="showAppDetails(obt)">
                 <div class="app-list-actions">
-                    <i :class="`${aa.status == 1 ? 'text-success' : aa.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
+                    <i :class="`${obt.status == 1 ? 'text-success' : obt.status == 2 ? 'text-danger' : 'text-warning' } mdi mdi-circle`"></i>
                 </div>
                 <a type="button" class="app-list-detail">
                     <div class="app-content">
-                        <span class="from text-1000">{{ aa.status == 1 ? 'Approved' : aa.status == 2 ? 'Dissapprove' : 'Pending' }}</span>
-                        <p class="msg">{{ aa.status == 2 ? 'Dissapproved By' : aa.status == 1 ? 'Approved By' : 'Approver' }}: {{ aa.approver }}</p>
+                        <span class="from text-1000">{{ obt.status == 1 ? 'Approved' : obt.status == 2 ? 'Dissapprove' : 'Pending' }}</span>
+                        <p class="msg">{{ obt.status == 2 ? 'Dissapproved By' : obt.status == 1 ? 'Approved By' : 'Approver' }}: {{ obt.approver }}</p>
                     </div>
-                    <span class="date">{{ format(aa.date, "d MMM") }}</span>
+                    <span class="date">{{ format(obt.date, "d MMM") }}</span>
                 </a>
             </div>
             
@@ -56,23 +56,23 @@
             </div>
         </div>
         <div v-if="!isLoading && (!appView.data || appView.data.length === 0)" class="text-center py-6 border-bottom">
-            <i class="fas fa-clock text-muted" style="font-size: 48px;"></i>
-            <p class="mb-0 text-muted">No Missed Logs applications found.</p>
+            <i class="fas fa-briefcase text-muted" style="font-size: 48px;"></i>
+            <p class="mb-0 text-muted">No Official Business Trip applications found.</p>
             <small class="text-muted">Click "Add Request" to create a new application.</small>
         </div>
     </div>
     <div v-else-if="appDetails">
         <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
-            <button class="btn btn-falcon-default btn-sm" type="button" @click="$emit('back-to-list', 'aa')">
+            <button class="btn btn-falcon-default btn-sm" type="button" @click="$emit('back-to-list', 'obt')">
                 <span class="fas fa-arrow-left"></span>
             </button>
-            <button class="btn btn-falcon-default btn-sm" type="button" @click="$emit('cancel-application', 'aa')">
+            <button class="btn btn-falcon-default btn-sm" type="button" @click="$emit('cancel-application', 'obt')">
                 <span class="fas fa-trash" data-fa-transform="shrink-3"></span>
                 <span class="d-none d-sm-inline-block d-xl-none d-xxl-inline-block ms-1">Cancel</span>
             </button>
         </div>
         <div class="p-3">
-            <LoadingState :is-visible="isLoading" :message="`Loading ${tabTitle} applications...`" />
+            <LoadingState :is-visible="isLoading" :message="`Loading ${tabTitle} applications...`" />                                               
             <div v-if="!isLoading" class="row">
                 <div class="col-md-4">
                     <div class="mb-3">
@@ -88,26 +88,20 @@
                 </div>
                 <div class="col-md-4">
                     <div class="mb-3">
-                        <h6 class="false false">Timein</h6>
-                        <p class="mb-0 text-700 fs-10">{{ eventDetails.timein }}</p>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="mb-3">
-                        <h6 class="false false">Timeout</h6>
-                        <p class="mb-0 text-700 fs-10">{{ eventDetails.timeout }}</p>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="mb-3">
-                        <h6 class="false false">Remarks</h6>
-                        <p class="mb-0 text-700 fs-10">{{ eventDetails.remarks }}</p>
+                        <h6 class="false false">Type</h6>
+                        <p class="mb-0 text-700 fs-10">{{ eventDetails.obt_type }}</p>
                     </div>
                 </div>
                 <div class="col-md-4">
                     <div class="mb-3">
                         <h6 class="false false">Hours</h6>
                         <p class="mb-0 text-700 fs-10">{{ eventDetails.hrs }}</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <h6 class="false false">Remarks</h6>
+                        <p class="mb-0 text-700 fs-10">{{ eventDetails.remarks }}</p>
                     </div>
                 </div>
                 <div class="col-md-4">
@@ -133,7 +127,7 @@
     </div>
     <div v-else>
         <div class="d-flex align-items-center justify-content-between p-2 border-bottom fs-16px">
-            <button class="btn btn-falcon-default btn-sm" type="button" @click="$emit('back-to-list', 'aa')">
+            <button class="btn btn-falcon-default btn-sm" type="button" @click="$emit('back-to-list', 'obt')">
                 <span class="fas fa-arrow-left"></span>
             </button>
             <button :class="`btn ${ isSubmitDisabled ? 'btn-secondary' : 'btn-warning' } btn-sm`" type="button" :disabled="isSubmitDisabled" @click="submitApplication()">
@@ -163,51 +157,55 @@
                     />  
                 </div>
                 <div class="col-12 mb-3 d-flex justify-content-between">
-                    <button type="button" class="btn btn-aa btn-sm">Reset</button>
-                    <button type="button" class="btn btn-aa btn-sm" @click="generateSchedule(selectedDate)">Generate</button>
+                    <button type="button" class="btn btn-obt btn-sm">Reset</button>
+                    <button type="button" class="btn btn-obt btn-sm" @click="generateSchedule(selectedDate)">Generate</button>
                 </div>
                 <simplebar class="col-12" v-if="showGeneratedData" style="max-height: calc(30vh); overflow: auto;">
                     <ul class="responsive-table">
-                        <li class="table-header table-header-aa">
+                        <li class="table-header table-header-obt">
                             <div class="col col-date-aa text-center">Date</div>
                             <div class="col col-shift-aa text-center">Shift</div>
-                            <div class="col col-time-aa text-center">In</div>
-                            <div class="col col-time-aa text-center">Out</div>
-                            <div class="col text-center">Hours</div>
+                            <div class="col col-hrs-obt text-center">Hours</div>
+                            <div class="col col-action-obt text-center">Action</div>
+                            <div class="col text-center">Start Time</div>
+                            <div class="col text-center">End Time</div>
                         </li>
                         <li class="table-row" v-if="isSmallSpinner">
                             <div class="loader-container">
-                                <SmallSpinner :isVisible="isSmallSpinner" style="color: #8a2be2;" />
+                                <SmallSpinner :isVisible="isSmallSpinner" style="color: #00bbf0;" />
                             </div>
                         </li>
-                        <li class="table-row" v-else v-for="(aa, index) in generated_events" :key="index">
-                            <div class="col col-date-aa text-center" data-label="Date:"><span class="col-text">{{ aa.start }}</span></div>
-                            <div class="col col-shift-aa text-center" data-label="Shift:"><span class="col-text">{{ aa.title }}</span></div>
-                            <div class="col col-time-aa text-center" data-label="In:">
-                                <v-date-picker style="width: 100% !important;"
-                                    v-model:value="aa.timein"
-                                    format="hh:mm a"
-                                    value-type="format"
-                                    type="time"
-                                    placeholder="time in"
-                                    inputClass="form-control font-size-aa"
-                                ></v-date-picker>
+                        <li class="table-row" v-else v-for="(obt, index) in generated_events" :key="index">
+                            <div class="col col-date-aa text-center" data-label="Date:"><span class="col-text">{{ obt.start }}</span></div>
+                            <div class="col col-shift-aa text-center" data-label="Shift:"><span class="col-text">{{ obt.title }}</span></div>
+                            <div class="col col-hrs-obt text-center" data-label="Hours:"><span class="col-text">{{ obt.reghrs }}</span></div>
+                            <div class="col col-action-obt text-center" data-label="Action:">
+                                <c-select class="w-100"
+                                    v-model="obt.period"
+                                    :options="[
+                                        {id:1, text:'Whole'},
+                                        {id:2, text:'1st Half'},
+                                        {id:3, text:'2nd Half'}
+                                    ]"
+                                    :placeholder="'Select Period'"
+                                    @change="changePeriod(obt)"
+                                />
                             </div>
-                            <div class="col col-time-aa text-center" data-label="Out:">
-                                <v-date-picker style="width: 100% !important;"
-                                    v-model:value="aa.timeout"
-                                    format="hh:mm a"
-                                    value-type="format"
-                                    type="time"
-                                    placeholder="time out"
-                                    inputClass="form-control font-size-aa"
-                                ></v-date-picker>
-                            </div>
-                            <div class="col text-center" data-label="Hours:"><span class="col-text">{{ timekeepingApplicationStore.calculateHours(aa.break, aa.timein, aa.timeout) }}</span></div>
+                            <div class="col text-center" data-label="Start Time:"><span class="col-text">{{ obt.stime }}</span></div>
+                            <div class="col text-center" data-label="End Time:"><span class="col-text">{{ obt.ftime }}</span></div>
                         </li>
                     </ul>
                 </simplebar>
-                <div class="col-12">
+                <div class="col-12 mb-3">
+                    <span>OBT Type</span>
+                    <c-select class="w-100"
+                        v-model="generated_events.type"
+                        :options="['Convension','Exhibitions','Meeting','Out of Town','Out of Country','Product Expo','Seminar','Training','Others']"
+                        :placeholder="'Select Type'"
+                        searchable
+                    ></c-select>
+                </div>
+                <div class="col-12 mb-3">
                     <span>Remarks</span>
                     <textarea class="form-control" v-model="generated_events.remarks" rows="3"></textarea>
                 </div>
@@ -219,11 +217,8 @@
 <script setup>
 import { ref, computed } from 'vue';
 import { format } from 'date-fns';
-import { useTimekeepingApplication } from '../../script/useTimekeepingApplication';
 import simplebar from 'simplebar-vue';
-import { useApiRequest } from '../../script/useApiRequest';
-
-const timekeepingApplicationStore = useTimekeepingApplication();
+import { useApiRequest } from '../../../script/useApiRequest';
     
 // Components
 import SmallSpinner from "@/src/components/Preloader/SmallSpinner.vue";
@@ -236,7 +231,7 @@ const props = defineProps({
     },
     tabTitle: {
         type: String,
-        default: 'Missed Logs'
+        default: 'Official Business Trip'
     },
     appView: {
         type: Object,
@@ -284,12 +279,13 @@ const changePage = (page) => {
 };
 
 const isSubmitDisabled = computed(() => {
-    return !generated_events.value.length || !generated_events.value.remarks ||
-        generated_events.value.some(aa => !aa.timein || !aa.timeout); 
+    return !generated_events.value.length || !generated_events.value.remarks || 
+        !generated_events.value.type || generated_events.value.some(obt => !obt.period);
 });
 
 const addNewRequest = () => {
-    emit('add-new-request', 'aa');
+    emit('add-new-request', 'obt');
+    generated_events.value = [];
     showGeneratedData.value = false;
 };
 
@@ -303,27 +299,46 @@ const generateSchedule = async (dateRange) => {
     isSmallSpinner.value = true;
 
     const params = {
-        'type' : 'aa',
+        'type' : 'obt',
         'date' : dateRange,
     }
     
     apiRequest.generateSchedule(params).then((res) => {
         generated_events.value = res.generated_events;
+        generated_events.value.forEach((obt) => {
+            obt.period = 1;
+            obt.origstime = obt.stime;
+            obt.origftime = obt.ftime;
+            obt.origreghrs = obt.reghrs;
+        });
         isSmallSpinner.value = false;
     });
+}
+
+const changePeriod = (data) => {
+    if(data.period == 2){
+        data.reghrs = data.origreghrs / 2;
+        data.ftime = data.breakin;
+        data.stime = data.origstime;
+    }else if(data.period == 3){
+        data.reghrs = data.origreghrs / 2;
+        data.stime = data.breakout;
+        data.ftime = data.origftime;
+    }else{
+        data.reghrs = data.origreghrs;
+        data.stime = data.origstime;
+        data.ftime = data.origftime;
+    }
 }
 
 const submitApplication = async () => {
     if (isSubmitDisabled.value) return;
     
-    generated_events.value.forEach((aa) => {
-        aa.hrs = timekeepingApplicationStore.calculateHours(aa.break, aa.timein, aa.timeout);
-    });
-    
     const params = {
         'additional' : {
-            'type' : 'aa',
+            'type' : 'obt',
             'remarks' : generated_events.value.remarks,
+            'obt_type' : generated_events.value.type,
         },
         'data' : generated_events.value,
     };

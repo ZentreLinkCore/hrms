@@ -1,0 +1,12 @@
+// ==========================================
+// TIMEKEEPING MOBILE - All Styles
+// ==========================================
+// Single import for this module:
+// @use '../scss' as *;
+// ==========================================
+
+// Global mobile utilities (buttons, cards, modals, etc.)
+@forward '/resources/views/web/assets/scss/components/mobile';
+
+// Module-specific styles
+@forward 'application-mobile';

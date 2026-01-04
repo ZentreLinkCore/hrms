@@ -1,7 +1,3 @@
-<style lang="scss">
-@use '../../scss/application-mobile.scss';
-</style>
-
 <template>
     <!-- View Transition Loading Overlay -->
     <div v-if="transition.loading || isLoading" class="view-transition-overlay">
@@ -19,10 +15,6 @@
                 <button class="hrms-back-btn" @click="navigateBack('app-menu')">
                     <i class="fas fa-chevron-left"></i>
                 </button>
-                <div class="hrms-header-badge">
-                    <i class="fas fa-calendar-check"></i>
-                    <span>{{ formatDateRange(selectedDate.startDate, selectedDate.endDate) }}</span>
-                </div>
                 <div class="hrms-header-badge">
                     <i class="fas fa-list-alt"></i>
                     <span>My Applications</span>
@@ -744,8 +736,8 @@ const props = defineProps({
 // Emits
 const emit = defineEmits([
     'application-selected', 'page-changed', 'load-more', 'app-submitted', 
-    'reset-details', 'add-new-request', 'back-to-list', 'cancel-application', 
-    'leave-selected', 'file-upload', 'recalculate-height'
+    'reset-details', 'add-new-request', 'back-to-list', 'back-button-handler',
+    'cancel-application', 'leave-selected', 'file-upload', 'recalculate-height'
 ]);
 
 // Composables
@@ -1121,6 +1113,14 @@ const handlePopState = (event) => {
 // Watchers
 watch(() => props.isLoadingMore, (val) => {
     if (!val) setTimeout(() => { isEmitting.value = false; }, EMIT_RESET_DELAY);
+});
+
+// Reset local viewState when parent closes the form (after submission)
+watch(() => props.newRequestForm, (newVal, oldVal) => {
+    if (oldVal === true && newVal === false) {
+        // Form was closed by parent (after submit), reset local state
+        resetViewState();
+    }
 });
 
 watch([() => viewState.showLeaveSelection, () => viewState.showLeaveForm, () => props.appDetails], 

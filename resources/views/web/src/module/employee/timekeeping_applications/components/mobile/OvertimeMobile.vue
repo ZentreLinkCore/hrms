@@ -1,7 +1,3 @@
-<style lang="scss">
-@use '../../scss/application-mobile.scss';
-</style>
-
 <template>
     <!-- View Transition Loading Overlay -->
     <div v-if="transition.loading || isLoading" class="view-transition-overlay">
@@ -16,10 +12,6 @@
         <div class="hrms-header hrms-header-warning" style="flex-shrink: 0;">
             <div class="hrms-header-topbar">
                 <button class="hrms-back-btn" @click="navigateBack('app-menu')"><i class="fas fa-chevron-left"></i></button>
-                <div class="hrms-header-badge">
-                    <i class="fas fa-calendar-check"></i>
-                    <span>{{ formatDateRange(selectedDate.startDate, selectedDate.endDate) }}</span>
-                </div>
                 <div class="hrms-header-badge"><i class="fas fa-list-alt"></i><span>My Applications</span></div>
             </div>
             <div class="hrms-header-main">

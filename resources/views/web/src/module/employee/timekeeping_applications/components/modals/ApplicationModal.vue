@@ -182,11 +182,11 @@ import { useTimekeepingApplication } from '../../script/useTimekeepingApplicatio
 
 // Components
 import Modal from '@/src/components/Modal.vue';
-import ChangeShift from '../tabs/ChangeShift.vue';
-import AttendanceAdjustment from '../tabs/AttendanceAdjustment.vue';
-import Overtime from '../tabs/Overtime.vue';
-import OfficialBusinessTrip from '../tabs/OfficialBusinessTrip.vue';
-import Leaves from '../tabs/Leaves.vue';
+import ChangeShift from '../tabs/web/ChangeShift.vue';
+import AttendanceAdjustment from '../tabs/web/AttendanceAdjustment.vue';
+import Overtime from '../tabs/web/Overtime.vue';
+import OfficialBusinessTrip from '../tabs/web/OfficialBusinessTrip.vue';
+import Leaves from '../tabs/web/Leaves.vue';
 
 const apiRequest = useApiRequest();
 const timekeepingApplicationStore = useTimekeepingApplication();
