@@ -64,7 +64,6 @@
 <script setup>
 import { computed } from 'vue';
 import MobileSheetModal from '@/src/components/MobileSheetModal.vue';
-import '../../scss/date-details-modal.scss';
 
 const props = defineProps({
     show: {

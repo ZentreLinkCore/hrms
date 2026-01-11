@@ -331,12 +331,17 @@
 </template>
 
 <script setup>
-import { ref, computed, inject } from 'vue';
+import { ref, computed, inject, onMounted, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { useToast } from 'vue-toastification';
 import MobileCalendarPicker from '@/src/components/MobileCalendarPicker.vue';
 import ApplicationMobileDrawer from '../../mobile/ApplicationMobileDrawer.vue';
 import CalendarPickerModal from '../../mobile/CalendarPickerModal.vue';
 import DateDetailsModal from '../../mobile/DateDetailsModal.vue';
+
+// Route
+const route = useRoute();
+const router = useRouter();
 
 // Inject shared state and methods from parent
 const {
@@ -692,6 +697,52 @@ const handleCalendarConfirm = (dates) => {
         }, 350);
     }
 };
+
+// Handle query params from navigation (e.g., from bottom nav Apply button)
+const handleQueryParams = () => {
+    const { type, startDate, endDate } = route.query;
+    
+    if (type && startDate && endDate) {
+        // Store values before clearing
+        const appType = type;
+        const start = startDate;
+        const end = endDate;
+        
+        // Clear query params from URL to prevent re-triggering
+        router.replace({ path: route.path, query: {} });
+        
+        // Open the application drawer with the selected type and dates
+        setTimeout(() => {
+            currentTab.value = appType;
+            currentText.value = getTypeName(appType);
+            selectedDate.value = {
+                startDate: start,
+                endDate: end
+            };
+            drawerMode.value = 'create';
+            showApplicationModal.value = true;
+            
+            if (appType === 'leave') {
+                handleAddNewRequest('leave');
+            }
+        }, 300);
+    }
+};
+
+// Check on mount
+onMounted(() => {
+    // Delay slightly to ensure component is fully initialized
+    setTimeout(() => {
+        handleQueryParams();
+    }, 100);
+});
+
+// Also watch for route changes (when already on the same page)
+watch(() => route.query, (newQuery) => {
+    if (newQuery.type && newQuery.startDate && newQuery.endDate) {
+        handleQueryParams();
+    }
+}, { immediate: false });
 
 // Expose calendar ref for parent access if needed
 defineExpose({

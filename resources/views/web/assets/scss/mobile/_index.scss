@@ -11,6 +11,9 @@
 // Module-specific styles
 @forward 'application-mobile';
 
+// Modals
+@forward 'date-details-modal';
+
 // Tab-specific styles (separated for better maintainability)
 @forward 'home-tab';
 @forward 'timesheet-tab';

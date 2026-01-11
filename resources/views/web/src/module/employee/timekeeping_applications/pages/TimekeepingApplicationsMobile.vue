@@ -1,10 +1,5 @@
-<style lang="scss">
-// All mobile + timekeeping styles in one import
-@use '../scss' as *;
-</style>
-
 <template>
-    <div class="tk-mobile">
+    <div class="mobile-layout">
         <!-- Pull to Refresh Indicator -->
         <div v-if="isRefreshing" class="pull-indicator">
             <div class="spinner"></div>
@@ -27,38 +22,7 @@
             @logout="handleLogout"
         />
 
-        <!-- Bottom Navigation -->
-        <nav class="bottom-nav">
-            <!-- Home / Dashboard -->
-            <div class="nav-item" :class="{ active: activeNav === 'home' }" @click="setActiveNav('home')">
-                <i class="fas fa-home nav-icon"></i>
-                <span class="nav-label">Home</span>
-            </div>
-
-            <!-- Timesheet Details -->
-            <div class="nav-item" :class="{ active: activeNav === 'timesheet' }" @click="setActiveNav('timesheet')">
-                <i class="fas fa-clock nav-icon"></i>
-                <span class="nav-label">Timesheet</span>
-            </div>
-
-            <!-- Calendar -->
-            <div class="nav-item" :class="{ active: activeNav === 'calendar' }" @click="setActiveNav('calendar')">
-                <i class="fas fa-calendar-alt nav-icon"></i>
-                <span class="nav-label">Calendar</span>
-            </div>
-
-            <!-- Application Status -->
-            <div class="nav-item" :class="{ active: activeNav === 'status' }" @click="setActiveNav('status')">
-                <i class="fas fa-info-circle nav-icon"></i>
-                <span class="nav-label">Status</span>
-            </div>
-
-            <!-- Profile & Account -->
-            <div class="nav-item" :class="{ active: activeNav === 'profile' }" @click="setActiveNav('profile')">
-                <i class="fas fa-user nav-icon"></i>
-                <span class="nav-label">Profile</span>
-            </div>
-        </nav>
+        <!-- Bottom Navigation is provided by MobileLayout.vue -->
     </div>
 </template>
 

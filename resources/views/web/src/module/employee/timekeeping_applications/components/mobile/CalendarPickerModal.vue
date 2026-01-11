@@ -24,17 +24,19 @@
             @date-select="handleDateSelect"
         />
 
-        <!-- Actions -->
-        <div class="mobile-modal-actions">
-            <button class="mobile-modal-btn-cancel" @click="closeModal">Cancel</button>
-            <button 
-                class="mobile-modal-btn-confirm" 
-                :disabled="!hasSelection"
-                @click="confirmSelection"
-            >
-                Continue
-            </button>
-        </div>
+        <!-- Actions in Footer slot (fixed at bottom) -->
+        <template #footer>
+            <div class="mobile-modal-actions-inline">
+                <button class="mobile-modal-btn-cancel" @click="closeModal">Cancel</button>
+                <button 
+                    class="mobile-modal-btn-confirm" 
+                    :disabled="!hasSelection"
+                    @click="confirmSelection"
+                >
+                    Continue
+                </button>
+            </div>
+        </template>
     </MobileModal>
 </template>
 
@@ -89,6 +91,7 @@ const closeModal = () => {
 };
 
 const confirmSelection = () => {
+    console.log('CalendarPickerModal confirmSelection called', { selectedDates: selectedDates.value, hasSelection: hasSelection.value });
     if (!hasSelection.value) return;
     
     emit('confirm', selectedDates.value);

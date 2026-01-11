@@ -8,12 +8,16 @@
         flex: 1;
         display: flex;
         flex-direction: column;
+        overflow: hidden; /* Parent doesn't scroll */
     }
     
     .sheet-modal.is-fullscreen .sheet-modal-content > * {
         flex: 1;
         display: flex;
         flex-direction: column;
+        overflow-y: auto; /* Only child scrolls */
+        overflow-x: hidden;
+        -webkit-overflow-scrolling: touch;
     }
 </style>
 

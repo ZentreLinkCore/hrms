@@ -6,10 +6,8 @@
 // ============================================
 
 .home-tab-content {
-    overflow: hidden;
-    min-height: calc(100vh - 60px);
-    max-height: calc(100vh - 60px);
-    overflow-y: auto;
+    min-height: 100%;
+    padding-bottom: 20px; // Extra space at the bottom for scrolling
 
     // Quick Stats Cards
     .quick-stats {
@@ -288,6 +286,21 @@
                 }
             }
         }
+
+        .empty-state {
+            flex: 0 0 100%;
+            text-align: center;
+            padding: 24px;
+            color: var(--tk-text-secondary);
+            font-size: 14px;
+
+            i {
+                display: block;
+                font-size: 32px;
+                margin-bottom: 8px;
+                opacity: 0.5;
+            }
+        }
     }
 
     // Application Types Grid
@@ -482,8 +495,6 @@
 
     // Recent Applications
     .recent-apps {
-        padding: 0 16px 145px;
-
         .app-item {
             background: var(--tk-card-bg);
             border-radius: 14px;

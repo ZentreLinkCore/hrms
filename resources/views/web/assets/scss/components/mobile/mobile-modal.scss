@@ -265,6 +265,74 @@ $m-primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
 }
 
 // ==========================================
+// MODAL ACTIONS INLINE (For Footer Slot)
+// ==========================================
+.mobile-modal-actions-inline {
+    display: flex;
+    gap: 0.75rem;
+    
+    button {
+        flex: 1;
+        padding: 0.9rem;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+    
+    .mobile-modal-btn-cancel {
+        border: 1.5px solid var(--bs-border-color, #e2e8f0);
+        background: var(--bs-body-bg, #ffffff);
+        color: #64748b;
+        
+        &:hover {
+            background: var(--bs-tertiary-bg, #f1f5f9);
+            border-color: #cbd5e1;
+        }
+        
+        &:active { transform: scale(0.98); }
+    }
+    
+    .mobile-modal-btn-confirm {
+        border: none;
+        background: $m-primary-gradient;
+        color: white;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        
+        &:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+        
+        &:active:not(:disabled) { transform: translateY(0); }
+        
+        &:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+    }
+}
+
+[data-bs-theme="dark"] .mobile-modal-actions-inline {
+    .mobile-modal-btn-cancel {
+        border-color: rgba(255, 255, 255, 0.15);
+        background: rgba(255, 255, 255, 0.05);
+        color: #94a3b8;
+        
+        &:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+    }
+}
+
+// ==========================================
 // RESPONSIVE
 // ==========================================
 @media (max-width: 380px) {

@@ -1,6 +1,11 @@
 <template>
     <loader-component :show="isLoader" />
-    <main class="main" id="top">
+    
+    <!-- Mobile Layout (Employee Portal Only) -->
+    <MobileLayout v-if="isMobile && isEmployeePortal" />
+    
+    <!-- Desktop Layout -->
+    <main v-else class="main" id="top">
         <div class="container-fluid" data-layout="container">
             <component v-if="sidebarComponent" :is="sidebarComponent" :user="user" />
             <div class="page-wrapper">
@@ -14,7 +19,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, provide } from "vue";
+import { ref, computed, onMounted, onUnmounted, provide } from "vue";
 import store from '@/app/store';
 import LoaderComponent from '@/src/components/custom/LoaderComponent.vue';
 import EmpSidebar from '@/src/module/employee/Sidebar.vue';
@@ -23,6 +28,7 @@ import AdminSidebar from '@/src/module/admin/Sidebar.vue';
 import PayrollSidebar from '@/src/module/payroll/Sidebar.vue';
 import ManagerSidebar from '@/src/module/manager/Sidebar.vue';
 import TkSidebar from '@/src/module/timekeeping/Sidebar.vue';
+import MobileLayout from '@/src/layout/MobileLayout.vue';
 import NavbarLayout from '@/src/layout/NavbarLayout.vue';
 import FooterLayout from '@/src/layout/FooterLayout.vue';
 import SettingsOffcanvas from '@/src/components/custom/SettingsOffcanvas.vue';
@@ -30,8 +36,17 @@ import router from '@/app/routes';
 
 const user = ref({});
 const isLoader = ref(true);
+const windowWidth = ref(window.innerWidth);
+
+// Mobile detection
+const isMobile = computed(() => windowWidth.value <= 768);
+
+const handleResize = () => {
+    windowWidth.value = window.innerWidth;
+};
 
 provide('user', user);
+provide('isMobile', isMobile);
 
 const sidebarMap = [
     { prefix: '/manager', component: ManagerSidebar, dashboard: '/manager/dashboard', role_id: 2 },
@@ -47,6 +62,8 @@ const routePath = computed(() => router.currentRoute.value.path);
 const sidebar = computed(() =>
     sidebarMap.find(item => routePath.value.startsWith(item.prefix))
 );
+
+const isEmployeePortal = computed(() => routePath.value.startsWith('/employee'));
 
 const sidebarComponent = computed(() => {
     if (sidebar.value) return sidebar.value.component;
@@ -72,11 +89,16 @@ const redirectIfNeeded = () => {
 };
 
 onMounted(async () => {
+    window.addEventListener('resize', handleResize);
     user.value = await store.dispatch("user");
     if (!redirectIfNeeded()) {
         setTimeout(() => {
             isLoader.value = false;
         }, 300);
     }
+});
+
+onUnmounted(() => {
+    window.removeEventListener('resize', handleResize);
 });
 </script>
