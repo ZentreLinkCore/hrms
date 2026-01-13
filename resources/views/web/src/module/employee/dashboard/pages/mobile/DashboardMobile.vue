@@ -196,7 +196,7 @@
                 View All
             </span>
         </div>
-        <div class="recent-apps m-3">
+        <div class="recent-apps mx-3">
             <template v-if="recentApplications.length > 0">
                 <div 
                     v-for="(app, index) in recentApplications.slice(0, 5)" 
