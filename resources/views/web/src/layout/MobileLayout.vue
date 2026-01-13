@@ -102,7 +102,7 @@
         <CalendarPickerModal 
             v-model:show="showCalendarPicker"
             :title="calendarPickerTitle"
-            :range-mode="true"
+            :range-mode="isRangeMode"
             :application-type="pendingAppType"
             :holidays="scheduleData.holidays"
             :applications="scheduleData.applications"
@@ -233,6 +233,12 @@ const applicationOptions = [
 // Check if we're in employee portal
 const isEmployeePortal = computed(() => route.path.startsWith('/employee'));
 
+// Determine if range mode should be enabled based on app type
+const isRangeMode = computed(() => {
+    // Only leave and OBT support date ranges
+    return ['leave', 'obt'].includes(pendingAppType.value);
+});
+
 // Check if current route matches or starts with the given path
 const isActiveRoute = (path) => {
     return route.path === path || route.path.startsWith(path + '/');
@@ -251,20 +257,20 @@ const getCalendarTitle = (type) => {
 };
 
 // Select application type and show calendar picker
-const selectApplicationType = async (type) => {
+const selectApplicationType = (type) => {
     showApplySheet.value = false;
     pendingAppType.value = type;
     calendarPickerTitle.value = getCalendarTitle(type);
     
-    // Load schedule data if not loaded (for holidays)
+    // Load schedule data in background if not loaded
     if (!scheduleData.holidays.length) {
-        await loadScheduleData();
+        loadScheduleData();
     }
     
-    // Small delay to allow sheet to close first
-    setTimeout(() => {
+    // Show calendar picker immediately after sheet starts closing
+    requestAnimationFrame(() => {
         showCalendarPicker.value = true;
-    }, 300);
+    });
 };
 
 // Get type name for display

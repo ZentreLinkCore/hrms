@@ -3,6 +3,10 @@
 </style>
 
 <template>
+    <!-- Mobile View -->
+    <EmployeeDetailsMobile v-if="isMobile" />
+
+    <!-- Desktop View -->
     <div class="page-content">
         <Toast />
         <div class="mb-3 card">
@@ -830,11 +834,17 @@
 </template>
 
 <script setup>
-import { onMounted, ref, computed, getCurrentInstance, reactive } from "vue";
+import { onMounted, ref, inject, computed, getCurrentInstance, reactive } from "vue";
 import { useToast } from "primevue/usetoast";
 import TableComponent from '@/src/components/custom/TableComponent.vue';
 import { format } from 'date-fns';
 import VDatePicker from 'vue-datepicker-next';
+
+import EmployeeDetailsMobile from "./mobile/EmployeeDetailsMobile.vue";
+
+// Inject isMobile from DashboardLayout
+const isMobileRef = inject('isMobile', null);
+const isMobile = computed(() => isMobileRef?.value ?? false);
 const toast = useToast();
 
 const data = ref([]);
@@ -1225,7 +1235,9 @@ const removeProfileImage = async () => {
 };
 
 onMounted(() => {
-    getEmployeeProfile();
+    if(!isMobile){
+     getEmployeeProfile();   
+    }
 
     const instance = getCurrentInstance();
     const makeDraggable = instance.appContext.config.globalProperties.$makeDraggable;
