@@ -8,58 +8,66 @@
                 <div class="shape shape-3"></div>
             </div>
             <div class="hero-content">
-                <!-- Top Bar -->
-                <div class="hero-topbar">
-                    <div class="hero-brand">
-                        <div class="brand-icon">
-                            <i class="fas fa-home"></i>
+                <!-- Greeting Section with Avatar -->
+                <div class="hero-greeting-section">
+                    <div class="greeting-left">
+                        <div class="user-avatar" @click="navigateTo('/employee/employee-details')">
+                            <img v-if="user?.profile" :src="user.profile" alt="Profile" />
+                            <i v-else class="fas fa-user"></i>
                         </div>
-                        <span class="brand-text">Dashboard</span>
+                        <div class="greeting-text">
+                            <span class="greeting-name">Hi, {{ user?.fname || 'Employee' }}! {{ greetingEmoji }}</span>
+                            <span class="greeting-empid">ID: {{ user?.empid || '---' }}</span>
+                        </div>
                     </div>
-                    <div class="hero-greeting">
-                        <span>Welcome back! 👋</span>
+                    <div class="live-clock">
+                        <span class="clock-time">{{ currentTime }}</span>
+                        <span class="clock-date">{{ currentDate }}</span>
                     </div>
                 </div>
 
                 <!-- Period Card -->
-                <div class="period-card">
+                <div class="period-card" @click="navigateTo('/employee/timesheet-details')">
                     <div class="period-icon">
                         <i class="fas fa-calendar-alt"></i>
                     </div>
                     <div class="period-info">
-                        <span class="period-label">Cutoff Period</span>
+                        <span class="period-label">Current Cutoff Period</span>
                         <span class="period-value">{{ formattedPeriod || 'Loading...' }}</span>
+                    </div>
+                    <div class="period-arrow">
+                        <i class="fas fa-chevron-right"></i>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Quick Stats - Hours Style -->
+        <!-- Quick Stats - Animated Cards -->
         <div class="stats-hours-card">
-            <div class="hours-stat" @click="showStatDetails('pending')">
+            <div class="hours-stat" :class="{ 'has-items': totalStats.pending > 0 }" @click="showStatDetails('pending')">
                 <div class="hours-icon pending">
-                    <i class="fas fa-clock"></i>
+                    <i class="fas fa-hourglass-half"></i>
                 </div>
                 <div class="hours-info">
-                    <span class="hours-value">{{ totalStats.pending }}</span>
+                    <span class="hours-value" :class="{ 'animate-number': isLoaded }">{{ totalStats.pending }}</span>
                     <span class="hours-label">Pending</span>
                 </div>
             </div>
-            <div class="hours-stat" @click="showStatDetails('approved')">
+            <div class="hours-stat" :class="{ 'has-items': totalStats.approved > 0 }" @click="showStatDetails('approved')">
                 <div class="hours-icon approved">
                     <i class="fas fa-check-circle"></i>
                 </div>
                 <div class="hours-info">
-                    <span class="hours-value">{{ totalStats.approved }}</span>
+                    <span class="hours-value" :class="{ 'animate-number': isLoaded }">{{ totalStats.approved }}</span>
                     <span class="hours-label">Approved</span>
                 </div>
             </div>
-            <div class="hours-stat" @click="showStatDetails('declined')">
+            <div class="hours-stat" :class="{ 'has-items': totalStats.declined > 0 }" @click="showStatDetails('declined')">
                 <div class="hours-icon declined">
                     <i class="fas fa-times-circle"></i>
                 </div>
                 <div class="hours-info">
-                    <span class="hours-value">{{ totalStats.declined }}</span>
+                    <span class="hours-value" :class="{ 'animate-number': isLoaded }">{{ totalStats.declined }}</span>
                     <span class="hours-label">Declined</span>
                 </div>
             </div>
@@ -225,13 +233,16 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted, inject } from 'vue';
 import { useRouter } from 'vue-router';
 import { useToast } from 'vue-toastification';
 import { useMobileTimekeeping } from '@/src/module/employee/composables/useMobileTimekeeping';
 
 // Router
 const router = useRouter();
+
+// Injected user from parent
+const user = inject('user');
 
 // Toast
 const toast = useToast();
@@ -246,6 +257,45 @@ const {
     formattedPeriod,
     initialize
 } = useMobileTimekeeping();
+
+const isLoaded = ref(false);
+
+// Live clock
+const currentTime = ref('');
+const clockInterval = ref(null);
+
+const updateClock = () => {
+    const now = new Date();
+    currentTime.value = now.toLocaleTimeString('en-US', { 
+        hour: '2-digit', 
+        minute: '2-digit',
+        hour12: true 
+    });
+};
+
+// Current date
+const currentDate = computed(() => {
+    const now = new Date();
+    return now.toLocaleDateString('en-US', { 
+        weekday: 'short', 
+        month: 'short', 
+        day: 'numeric' 
+    });
+});
+
+// Greeting emoji based on time of day
+const greetingEmoji = computed(() => {
+    const hour = new Date().getHours();
+    if (hour < 12) return '🌅';
+    if (hour < 17) return '☀️';
+    return '🌙';
+});
+
+// Emit to parent for apply modal
+const emit = defineEmits(['show-apply']);
+const showApplyModal = () => {
+    emit('show-apply');
+};
 
 // Computed
 const totalStats = computed(() => {
@@ -342,6 +392,22 @@ const viewApplication = (app) => {
 
 // Initialize on mount
 onMounted(async () => {
+    // Start live clock
+    updateClock();
+    clockInterval.value = setInterval(updateClock, 1000);
+    
     await initialize();
+    
+    // Trigger animation after data loads
+    setTimeout(() => {
+        isLoaded.value = true;
+    }, 300);
+});
+
+// Cleanup on unmount
+onUnmounted(() => {
+    if (clockInterval.value) {
+        clearInterval(clockInterval.value);
+    }
 });
 </script>
