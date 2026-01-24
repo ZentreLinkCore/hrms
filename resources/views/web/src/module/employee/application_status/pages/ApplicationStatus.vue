@@ -3,7 +3,11 @@
 </style>
 
 <template>
-    <div class="page-content">
+    <!-- Mobile View -->
+    <ApplicationStatusMobile v-if="isMobile()" />
+
+    <!-- Desktop View -->
+    <div v-else class="page-content">
         <div class="card">
             <div class="card-header">
                 <div class="row align-items-center">
@@ -42,7 +46,10 @@
 
 <script setup>
     import { ref } from "vue";
+    import { useResponsive } from "@/src/composables/useResponsive.js";
+    import ApplicationStatusMobile from './mobile/ApplicationStatusMobile.vue';
 
+    const { isMobile } = useResponsive();
     const isLoading = ref(false);
 
     const categories = [

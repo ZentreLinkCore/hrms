@@ -29,9 +29,9 @@
 <script setup>
 import { ref } from "vue";
 import { useToast } from "vue-toastification";
-import ProfileTabMobile from '../components/tabs/mobile/ProfileTabMobile.vue';
+import ProfileTabMobile from '../../employee_details/pages/mobile/ProfileTabMobile.vue';
 import HomeTabMobile from '../components/tabs/mobile/HomeTabMobile.vue';
-import TimesheetTabMobile from '../components/tabs/mobile/TimesheetTabMobile.vue';
+import TimesheetTabMobile from '../../timesheet_details/pages/mobile/TimesheetTabMobile.vue';
 import CalendarTabMobile from '../components/tabs/mobile/CalendarTabMobile.vue';
 
 // Toast

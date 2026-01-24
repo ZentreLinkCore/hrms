@@ -7,7 +7,7 @@
     <EmployeeDetailsMobile v-if="isMobile" />
 
     <!-- Desktop View -->
-    <div class="page-content">
+    <div v-else class="page-content">
         <Toast />
         <div class="mb-3 card">
             <div class="position-relative min-vh-25 mb-5 card-header">

@@ -21,8 +21,8 @@ export function useApiRequest() {
       const response = await http.post("api/employee/submit_application", requestData);
       return response.data;
     },
-    cancelApplication: async (params = {}) => {
-      const response = await http.post("api/employee/cancel_application", params);
+    cancelApplication: async (id, type) => {
+      const response = await http.post("api/employee/cancel_application", { id, type });
       return response.data;
     },
     checkExistingLogs: async (params = {}) => {
@@ -31,6 +31,14 @@ export function useApiRequest() {
     },
     leavesCredit: async (params = {}) => {
       const response = await http.post("api/employee/getLeavesCredit", params);
+      return response.data;
+    },
+    getApplicationStatus: async (params = {}) => {
+      const response = await http.get("api/employee/application_status", { params });
+      return response.data;
+    },
+    getApplicationDetails: async (id, type) => {
+      const response = await http.post("api/employee/application_details", { id, type });
       return response.data;
     },
   }

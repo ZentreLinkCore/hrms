@@ -6,5 +6,5 @@
 </template>
 
 <script setup>
-import ProfileTabMobile from '@/src/module/employee/timekeeping_applications/components/tabs/mobile/ProfileTabMobile.vue';
+import ProfileTabMobile from './ProfileTabMobile.vue';
 </script>

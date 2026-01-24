@@ -1,0 +1,467 @@
+// ============================================
+// MOBILE SKELETON LOADING STYLES
+// ============================================
+// Reusable skeleton loading states for mobile components
+// Import this in any mobile tab that needs skeleton loading
+// ============================================
+
+// Base skeleton animation
+@keyframes skeleton-shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+// Skeleton base mixin
+@mixin skeleton-base {
+    background: linear-gradient(90deg, 
+        rgba(255, 255, 255, 0.04) 25%, 
+        rgba(255, 255, 255, 0.08) 50%, 
+        rgba(255, 255, 255, 0.04) 75%
+    );
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.5s infinite;
+}
+
+// Light theme skeleton (for light backgrounds)
+@mixin skeleton-light {
+    background: linear-gradient(90deg, 
+        var(--tk-input-bg, rgba(0, 0, 0, 0.04)) 25%, 
+        var(--tk-card-border, rgba(0, 0, 0, 0.08)) 50%, 
+        var(--tk-input-bg, rgba(0, 0, 0, 0.04)) 75%
+    );
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.5s infinite;
+}
+
+// ==========================================
+// SKELETON LOADING CONTAINER
+// ==========================================
+.skeleton-loading {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+}
+
+// ==========================================
+// SKELETON CARD - List Item Style
+// ==========================================
+.skeleton-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 14px;
+    padding: 16px;
+
+    // Light theme variant
+    &.light {
+        background: var(--tk-card-bg, #ffffff);
+        border: 1px solid var(--tk-card-border, rgba(0, 0, 0, 0.08));
+    }
+}
+
+.skeleton-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+
+    &:last-child {
+        margin-bottom: 0;
+    }
+}
+
+.skeleton-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    flex-shrink: 0;
+    @include skeleton-base;
+
+    &.sm {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+    }
+
+    &.lg {
+        width: 56px;
+        height: 56px;
+        border-radius: 14px;
+    }
+
+    &.round {
+        border-radius: 50%;
+    }
+
+    &.light {
+        @include skeleton-light;
+    }
+}
+
+.skeleton-lines {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.skeleton-line {
+    height: 10px;
+    border-radius: 5px;
+    @include skeleton-base;
+
+    // Width modifiers
+    &.w-100 { width: 100%; }
+    &.w-80 { width: 80%; }
+    &.w-70 { width: 70%; }
+    &.w-60 { width: 60%; }
+    &.w-50 { width: 50%; }
+    &.w-40 { width: 40%; }
+    &.w-30 { width: 30%; }
+
+    // Height modifiers
+    &.h-sm { height: 8px; }
+    &.h-lg { height: 14px; }
+    &.h-xl { height: 18px; }
+
+    &.light {
+        @include skeleton-light;
+    }
+}
+
+.skeleton-badge {
+    width: 60px;
+    height: 24px;
+    border-radius: 12px;
+    flex-shrink: 0;
+    @include skeleton-base;
+
+    &.sm {
+        width: 48px;
+        height: 20px;
+    }
+
+    &.lg {
+        width: 80px;
+        height: 28px;
+    }
+
+    &.light {
+        @include skeleton-light;
+    }
+}
+
+.skeleton-content {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-left: 56px;
+
+    &.no-indent {
+        padding-left: 0;
+    }
+}
+
+// ==========================================
+// SKELETON CARD VARIANTS
+// ==========================================
+
+// Stats card skeleton
+.skeleton-stats {
+    display: flex;
+    gap: 12px;
+
+    .skeleton-stat {
+        flex: 1;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 16px;
+        padding: 14px 12px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+
+        .skeleton-stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            @include skeleton-base;
+        }
+
+        .skeleton-stat-value {
+            width: 40px;
+            height: 22px;
+            border-radius: 4px;
+            @include skeleton-base;
+        }
+
+        .skeleton-stat-label {
+            width: 50px;
+            height: 10px;
+            border-radius: 4px;
+            @include skeleton-base;
+        }
+
+        &.light {
+            background: var(--tk-card-bg, #ffffff);
+            border: 1px solid var(--tk-card-border, rgba(0, 0, 0, 0.08));
+
+            .skeleton-stat-icon,
+            .skeleton-stat-value,
+            .skeleton-stat-label {
+                @include skeleton-light;
+            }
+        }
+    }
+}
+
+// Tab skeleton
+.skeleton-tabs {
+    display: flex;
+    gap: 8px;
+    padding: 12px 16px;
+    overflow-x: auto;
+
+    .skeleton-tab {
+        width: 80px;
+        height: 40px;
+        border-radius: 10px;
+        flex-shrink: 0;
+        @include skeleton-base;
+
+        &.light {
+            @include skeleton-light;
+        }
+    }
+}
+
+// Search skeleton
+.skeleton-search {
+    height: 48px;
+    border-radius: 12px;
+    margin: 12px 16px;
+    @include skeleton-base;
+
+    &.light {
+        @include skeleton-light;
+    }
+}
+
+// Grid skeleton (for holiday cards, etc.)
+.skeleton-grid {
+    display: flex;
+    gap: 12px;
+    padding: 0 16px;
+    overflow-x: auto;
+
+    .skeleton-grid-item {
+        width: 140px;
+        height: 120px;
+        border-radius: 14px;
+        flex-shrink: 0;
+        @include skeleton-base;
+
+        &.light {
+            @include skeleton-light;
+        }
+    }
+}
+
+// Calendar skeleton
+.skeleton-calendar {
+    padding: 16px;
+    
+    .skeleton-calendar-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+
+        .skeleton-month {
+            width: 120px;
+            height: 24px;
+            border-radius: 6px;
+            @include skeleton-base;
+        }
+
+        .skeleton-nav {
+            display: flex;
+            gap: 8px;
+
+            span {
+                width: 32px;
+                height: 32px;
+                border-radius: 8px;
+                @include skeleton-base;
+            }
+        }
+    }
+
+    .skeleton-weekdays {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 4px;
+        margin-bottom: 8px;
+
+        span {
+            height: 20px;
+            border-radius: 4px;
+            @include skeleton-base;
+        }
+    }
+
+    .skeleton-days {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 4px;
+
+        span {
+            aspect-ratio: 1;
+            border-radius: 8px;
+            @include skeleton-base;
+        }
+    }
+}
+
+// Profile header skeleton
+.skeleton-profile-header {
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+
+    .skeleton-avatar {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        @include skeleton-base;
+    }
+
+    .skeleton-name {
+        width: 150px;
+        height: 20px;
+        border-radius: 6px;
+        @include skeleton-base;
+    }
+
+    .skeleton-subtitle {
+        width: 100px;
+        height: 14px;
+        border-radius: 4px;
+        @include skeleton-base;
+    }
+}
+
+// Menu item skeleton
+.skeleton-menu-items {
+    padding: 0 16px;
+
+    .skeleton-menu-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+
+        .skeleton-menu-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            @include skeleton-base;
+        }
+
+        .skeleton-menu-text {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+
+            .skeleton-menu-title {
+                width: 60%;
+                height: 14px;
+                border-radius: 4px;
+                @include skeleton-base;
+            }
+
+            .skeleton-menu-desc {
+                width: 40%;
+                height: 10px;
+                border-radius: 4px;
+                @include skeleton-base;
+            }
+        }
+
+        &.light {
+            border-bottom: 1px solid var(--tk-card-border, rgba(0, 0, 0, 0.08));
+
+            .skeleton-menu-icon,
+            .skeleton-menu-title,
+            .skeleton-menu-desc {
+                @include skeleton-light;
+            }
+        }
+    }
+}
+
+// Timesheet record skeleton
+.skeleton-timesheet {
+    .skeleton-record {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 16px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 14px;
+        margin-bottom: 10px;
+
+        .skeleton-date-box {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            @include skeleton-base;
+        }
+
+        .skeleton-record-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+
+            .skeleton-record-title {
+                width: 70%;
+                height: 14px;
+                border-radius: 4px;
+                @include skeleton-base;
+            }
+
+            .skeleton-record-time {
+                width: 50%;
+                height: 10px;
+                border-radius: 4px;
+                @include skeleton-base;
+            }
+        }
+
+        .skeleton-record-badge {
+            width: 50px;
+            height: 24px;
+            border-radius: 12px;
+            @include skeleton-base;
+        }
+
+        &.light {
+            background: var(--tk-card-bg, #ffffff);
+            border: 1px solid var(--tk-card-border, rgba(0, 0, 0, 0.08));
+
+            .skeleton-date-box,
+            .skeleton-record-title,
+            .skeleton-record-time,
+            .skeleton-record-badge {
+                @include skeleton-light;
+            }
+        }
+    }
+}

@@ -17,6 +17,9 @@
                         <span class="brand-text">Timesheet</span>
                     </div>
                     <div class="hero-actions">
+                        <button class="action-btn logs-btn" @click="goToLogs" title="View Logs">
+                            <i class="fas fa-clipboard-list"></i>
+                        </button>
                         <button class="action-btn" @click="showFilterDrawer = true">
                             <i class="fas fa-sliders-h"></i>
                         </button>
@@ -44,7 +47,22 @@
 
         <!-- Stats Summary Card - Option 3: Stats with Icons -->
         <div class="ts-summary-container">
-            <div class="ts-summary-card">
+            <!-- Skeleton Loading for Summary -->
+            <div v-if="isLoading" class="ts-summary-skeleton">
+                <div class="skeleton-main-stats">
+                    <div class="skeleton-stat-box"></div>
+                    <div class="skeleton-stat-divider"></div>
+                    <div class="skeleton-stat-box"></div>
+                </div>
+                <div class="skeleton-chips-row">
+                    <div class="skeleton-chip" v-for="i in 4" :key="i"></div>
+                </div>
+                <div class="skeleton-chips-row centered">
+                    <div class="skeleton-chip" v-for="i in 3" :key="i"></div>
+                </div>
+            </div>
+            
+            <div v-else class="ts-summary-card">
                 <!-- Main Hours Row -->
                 <div class="summary-main-row">
                     <div class="main-stat">
@@ -139,12 +157,17 @@
                 <span class="title-count">{{ timesheetRecords.length }} entries</span>
             </div>
 
-            <!-- Loading State -->
-            <div v-if="isLoading" class="ts-loading">
-                <div class="loading-spinner">
-                    <div class="spinner-ring"></div>
+            <!-- Skeleton Loading State -->
+            <div v-if="isLoading" class="ts-skeleton-loading">
+                <div v-for="i in 6" :key="i" class="skeleton-record">
+                    <div class="skeleton-date-box"></div>
+                    <div class="skeleton-record-info">
+                        <div class="skeleton-record-title"></div>
+                        <div class="skeleton-record-shift"></div>
+                        <div class="skeleton-record-time"></div>
+                    </div>
+                    <div class="skeleton-record-badge"></div>
                 </div>
-                <span>Loading records...</span>
             </div>
 
             <!-- Empty State -->
@@ -219,8 +242,20 @@
                 <span class="title-count">This Period</span>
             </div>
 
+            <!-- Skeleton Loading for Applications -->
+            <div v-if="isLoading" class="ts-skeleton-loading">
+                <div v-for="i in 4" :key="i" class="skeleton-app-item">
+                    <div class="skeleton-app-icon"></div>
+                    <div class="skeleton-app-info">
+                        <div class="skeleton-app-title"></div>
+                        <div class="skeleton-app-meta"></div>
+                    </div>
+                    <div class="skeleton-app-status"></div>
+                </div>
+            </div>
+
             <!-- Applications List -->
-            <div class="ts-apps-list">
+            <div v-else class="ts-apps-list">
                 <div 
                     v-for="(app, index) in applications" 
                     :key="app.id" 
@@ -269,7 +304,7 @@
                             <div class="sheet-date-display">
                                 <div class="date-big">{{ selectedRecord?.dayNum }}</div>
                                 <div class="date-info">
-                                    <span class="date-month-year">{{ selectedRecord?.monthStr }} 2025</span>
+                                    <span class="date-month-year">{{ selectedRecord?.monthStr }} {{ getRecordYear(selectedRecord) }}</span>
                                     <span class="date-day-name">{{ selectedRecord?.dayName }}</span>
                                 </div>
                             </div>
@@ -362,223 +397,35 @@
 </template>
 
 <script setup>
-import { ref, reactive, inject, onMounted, computed } from 'vue';
+import { ref, inject, computed } from 'vue';
+import { useRouter } from 'vue-router';
+import { useEmployeeTimesheet } from './script/useEmployeeTimesheet';
 
 // Inject user data
 const user = inject('user');
 const timekeepingApp = inject('timekeepingApp', null);
+const router = useRouter();
 
-// State
-const isLoading = ref(false);
+// Use the timesheet composable for data fetching
+const {
+    isLoading,
+    timesheet,
+    period,
+    selectedCutoffPeriod,
+    currentPeriod,
+    summary,
+    timesheetRecords,
+    applications,
+    fetchTimesheetDetails,
+    changePeriod
+} = useEmployeeTimesheet();
+
+// Local UI State
 const activeTab = ref('timesheet');
-const currentPeriod = ref('Dec 16 - Dec 31, 2025');
 const showFilterDrawer = ref(false);
 const showPeriodPicker = ref(false);
 const showRecordDetail = ref(false);
 const selectedRecord = ref(null);
-
-// Summary data (aligned with TimesheetDetailsTable tfoot)
-const summary = reactive({
-    shiftHours: '128:00',      // reghrs - Total shift hours
-    actualHours: '125:30',     // acthrs - Actual hours worked
-    excess: '2:04',            // excess
-    late: '0:20',              // late
-    undertime: '0:30',         // ut
-    nightPremium: '-',         // np
-    nightPremiumOT: '-',       // npot
-    overtime: '2:00',          // ot
-    absent: '0'                // absent (days)
-});
-
-// Timesheet records (based on TimesheetDetails structure)
-const timesheetRecords = ref([
-    {
-        date: '2025-12-31',
-        dayName: 'Tue',
-        dayNum: '31',
-        monthStr: 'Dec',
-        status: 'W',
-        shift: '8:00AM - 5:00PM',
-        shiftHours: '8:00',
-        timeIn: '08:02 AM',
-        timeOut: '05:05 PM',
-        actualHours: '8:03',
-        excess: '-',
-        late: '-',
-        undertime: '-',
-        nightPremium: '-',
-        nightPremiumOT: '-',
-        overtime: '-',
-        absent: '-'
-    },
-    {
-        date: '2025-12-30',
-        dayName: 'Mon',
-        dayNum: '30',
-        monthStr: 'Dec',
-        status: 'W',
-        shift: '8:00AM - 5:00PM',
-        shiftHours: '8:00',
-        timeIn: '08:15 AM',
-        timeOut: '05:00 PM',
-        actualHours: '7:45',
-        excess: '-',
-        late: '0:15',
-        undertime: '-',
-        nightPremium: '-',
-        nightPremiumOT: '-',
-        overtime: '-',
-        absent: '-'
-    },
-    {
-        date: '2025-12-29',
-        dayName: 'Sun',
-        dayNum: '29',
-        monthStr: 'Dec',
-        status: 'N',
-        shift: 'Rest Day',
-        shiftHours: '-',
-        timeIn: null,
-        timeOut: null,
-        actualHours: '-',
-        excess: '-',
-        late: '-',
-        undertime: '-',
-        nightPremium: '-',
-        nightPremiumOT: '-',
-        overtime: '-',
-        absent: '-'
-    },
-    {
-        date: '2025-12-28',
-        dayName: 'Sat',
-        dayNum: '28',
-        monthStr: 'Dec',
-        status: 'N',
-        shift: 'Rest Day',
-        shiftHours: '-',
-        timeIn: null,
-        timeOut: null,
-        actualHours: '-',
-        excess: '-',
-        late: '-',
-        undertime: '-',
-        nightPremium: '-',
-        nightPremiumOT: '-',
-        overtime: '-',
-        absent: '-'
-    },
-    {
-        date: '2025-12-27',
-        dayName: 'Fri',
-        dayNum: '27',
-        monthStr: 'Dec',
-        status: 'W',
-        shift: '8:00AM - 5:00PM',
-        shiftHours: '8:00',
-        timeIn: '07:58 AM',
-        timeOut: '06:02 PM',
-        actualHours: '9:04',
-        excess: '1:04',
-        late: '-',
-        undertime: '-',
-        nightPremium: '-',
-        nightPremiumOT: '-',
-        overtime: '1:00',
-        absent: '-'
-    },
-    {
-        date: '2025-12-26',
-        dayName: 'Thu',
-        dayNum: '26',
-        monthStr: 'Dec',
-        status: 'W',
-        shift: '8:00AM - 5:00PM',
-        shiftHours: '8:00',
-        timeIn: '08:00 AM',
-        timeOut: '05:00 PM',
-        actualHours: '8:00',
-        excess: '-',
-        late: '-',
-        undertime: '-',
-        nightPremium: '-',
-        nightPremiumOT: '-',
-        overtime: '-',
-        absent: '-'
-    },
-    {
-        date: '2025-12-25',
-        dayName: 'Wed',
-        dayNum: '25',
-        monthStr: 'Dec',
-        status: 'H',
-        shift: 'Christmas Day',
-        shiftHours: '-',
-        timeIn: null,
-        timeOut: null,
-        actualHours: '-',
-        excess: '-',
-        late: '-',
-        undertime: '-',
-        nightPremium: '-',
-        nightPremiumOT: '-',
-        overtime: '-',
-        absent: '-'
-    },
-    {
-        date: '2025-12-24',
-        dayName: 'Tue',
-        dayNum: '24',
-        monthStr: 'Dec',
-        status: 'W',
-        shift: '8:00AM - 5:00PM',
-        shiftHours: '8:00',
-        timeIn: '08:05 AM',
-        timeOut: '04:30 PM',
-        actualHours: '7:25',
-        excess: '-',
-        late: '0:05',
-        undertime: '0:30',
-        nightPremium: '-',
-        nightPremiumOT: '-',
-        overtime: '-',
-        absent: '-'
-    }
-]);
-
-// Applications data
-const applications = ref([
-    {
-        id: 1,
-        type: 'leave',
-        typeName: 'Vacation Leave',
-        date: 'Dec 23, 2025',
-        info: '1 Day - Paid',
-        status: 1,
-        statusStr: 'Approved',
-        statusClass: 'approved'
-    },
-    {
-        id: 2,
-        type: 'overtime',
-        typeName: 'Overtime',
-        date: 'Dec 27, 2025',
-        info: '1 Hour',
-        status: 1,
-        statusStr: 'Approved',
-        statusClass: 'approved'
-    },
-    {
-        id: 3,
-        type: 'changeshift',
-        typeName: 'Change Shift',
-        date: 'Dec 20, 2025',
-        info: '9:00AM - 6:00PM',
-        status: 0,
-        statusStr: 'Pending',
-        statusClass: 'pending'
-    }
-]);
 
 // Methods
 const getStatusClass = (status) => {
@@ -667,12 +514,23 @@ const viewRecordDetails = (record) => {
     showRecordDetail.value = true;
 };
 
+const getRecordYear = (record) => {
+    if (record?.date) {
+        return record.date.split('-')[0];
+    }
+    return new Date().getFullYear();
+};
+
 const handleExport = () => {
     console.log('Export timesheet');
 };
 
-// Lifecycle
-onMounted(() => {
-    // TODO: Fetch actual timesheet data
-});
+const goToLogs = () => {
+    router.push({ name: 'employee.logs' });
+};
+
+// Handle period change from period picker
+const handlePeriodChange = async (params) => {
+    await changePeriod(params);
+};
 </script>

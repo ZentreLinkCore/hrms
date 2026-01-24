@@ -4126,7 +4126,7 @@ html:has(.mobile-layout) {
         background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #6366f1 100%);
         padding: 12px 16px;
         padding-bottom: 60px;
-        margin-top: -48px; // Pull up behind the transparent header
+        margin-top: -43px; // Pull up behind the transparent header
         padding-top: 56px; // Compensate for the header height
         overflow: hidden;
 
@@ -5619,10 +5619,17 @@ html:has(.mobile-layout) {
 // APPLY BOTTOM SHEET (using MobileSheetModal)
 // ============================================
 
-// Override sheet-header flex for apply sheet
+// Override sheet-header flex for apply sheet - supports both MobileSheetModal and SheetModal
 .mobile-sheet-modal:has(.apply-sheet-header) {
     .sheet-header {
         justify-content: center;
+    }
+}
+
+.sheet-modal:has(.apply-sheet-header) {
+    .sheet-modal-header {
+        justify-content: center;
+        text-align: center;
     }
 }
 

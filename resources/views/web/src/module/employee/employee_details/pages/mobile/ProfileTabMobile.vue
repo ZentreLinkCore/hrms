@@ -157,22 +157,26 @@
 
         <!-- Logout -->
         <div class="profile-logout">
-            <button class="logout-button" @click="handleLogout">
-                <i class="fas fa-sign-out-alt"></i>
-                <span>Sign Out</span>
+            <div class="m-3">
+                <button class="logout-button" @click="handleLogout" :disabled="isLoggingOut">
+                <i :class="isLoggingOut ? 'fas fa-spinner fa-spin' : 'fas fa-sign-out-alt'"></i>
+                <span>{{ isLoggingOut ? 'Signing Out...' : 'Sign Out' }}</span>
             </button>
-            <p class="version-text">HRMS Mobile v1.0.0</p>
+            </div>
+            <p class="version-text text-center">HRMS Mobile v1.0.0</p>
         </div>
     </div>
 </template>
 
 <script setup>
 import { inject, ref, onMounted, defineEmits } from 'vue';
+import store from '@/app/store';
 
 const user = inject('user');
 
 // Refs
 const profileContent = ref(null);
+const isLoggingOut = ref(false);
 
 // Scroll to top on mount
 onMounted(() => {
@@ -189,7 +193,15 @@ const handleAction = (action) => {
     emit('action', action);
 };
 
-const handleLogout = () => {
-    emit('logout');
+const handleLogout = async () => {
+    if (isLoggingOut.value) return;
+    
+    isLoggingOut.value = true;
+    try {
+        await store.dispatch('logout');
+    } catch (error) {
+        console.error('Logout failed:', error);
+        isLoggingOut.value = false;
+    }
 };
 </script>

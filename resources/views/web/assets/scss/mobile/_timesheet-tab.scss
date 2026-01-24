@@ -3,10 +3,8 @@
 // ============================================
 
 .timesheet-tab-content {
-    overflow: hidden;
-    min-height: calc(100vh - 60px);
-    max-height: calc(100vh - 60px);
-    overflow-y: auto;
+    min-height: 100%;
+    padding-bottom: 20px;
 
     // ==========================================
     // HERO HEADER - Modern Gradient Design
@@ -124,6 +122,16 @@
                     transform: scale(0.92);
                     background: rgba(255, 255, 255, 0.2);
                 }
+
+                &.logs-btn {
+                    background: rgba(16, 185, 129, 0.2);
+                    border-color: rgba(16, 185, 129, 0.3);
+                    color: #34d399;
+
+                    &:active {
+                        background: rgba(16, 185, 129, 0.3);
+                    }
+                }
             }
         }
 
@@ -212,6 +220,97 @@
         padding: 0 16px;
         position: relative;
         z-index: 10;
+    }
+
+    // Summary Skeleton Loading
+    .ts-summary-skeleton {
+        background: var(--m-bg);
+        border-radius: 20px;
+        border: 1px solid var(--m-border);
+        padding: 16px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+
+        .skeleton-main-stats {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            .skeleton-stat-box {
+                flex: 1;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+
+                &::before {
+                    content: '';
+                    width: 48px;
+                    height: 48px;
+                    border-radius: 14px;
+                    flex-shrink: 0;
+                    background: linear-gradient(90deg, 
+                        var(--m-bg-tertiary) 25%, 
+                        var(--m-bg-secondary) 50%, 
+                        var(--m-bg-tertiary) 75%
+                    );
+                    background-size: 200% 100%;
+                    animation: skeleton-shimmer 1.5s infinite;
+                }
+
+                &::after {
+                    content: '';
+                    flex: 1;
+                    height: 36px;
+                    border-radius: 8px;
+                    background: linear-gradient(90deg, 
+                        var(--m-bg-tertiary) 25%, 
+                        var(--m-bg-secondary) 50%, 
+                        var(--m-bg-tertiary) 75%
+                    );
+                    background-size: 200% 100%;
+                    animation: skeleton-shimmer 1.5s infinite;
+                    animation-delay: 0.1s;
+                }
+            }
+
+            .skeleton-stat-divider {
+                width: 1px;
+                height: 40px;
+                background: var(--m-border);
+            }
+        }
+
+        .skeleton-chips-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid var(--m-border-light);
+
+            &.centered {
+                display: flex;
+                justify-content: center;
+                margin-top: 8px;
+                padding-top: 0;
+                border-top: none;
+
+                .skeleton-chip {
+                    flex: 0 0 calc(25% - 6px);
+                }
+            }
+
+            .skeleton-chip {
+                height: 54px;
+                border-radius: 10px;
+                background: linear-gradient(90deg, 
+                    var(--m-bg-tertiary) 25%, 
+                    var(--m-bg-secondary) 50%, 
+                    var(--m-bg-tertiary) 75%
+                );
+                background-size: 200% 100%;
+                animation: skeleton-shimmer 1.5s infinite;
+            }
+        }
     }
 
     .ts-summary-card {
@@ -491,7 +590,7 @@
     // RECORDS CONTAINER
     // ==========================================
     .ts-records-container {
-        padding: 0 16px 100px;
+        padding: 0 16px 16px;
     }
 
     .ts-section-title {
@@ -524,7 +623,180 @@
         }
     }
 
-    // Loading State
+    // ==========================================
+    // SKELETON LOADING STATE
+    // ==========================================
+    @keyframes skeleton-shimmer {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+    }
+
+    .ts-skeleton-loading {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+
+        .skeleton-record {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 16px;
+            background: var(--m-bg);
+            border: 1px solid var(--m-border);
+            border-radius: 16px;
+
+            .skeleton-date-box {
+                width: 52px;
+                height: 52px;
+                border-radius: 14px;
+                background: linear-gradient(90deg, 
+                    var(--m-bg-tertiary) 25%, 
+                    var(--m-bg-secondary) 50%, 
+                    var(--m-bg-tertiary) 75%
+                );
+                background-size: 200% 100%;
+                animation: skeleton-shimmer 1.5s infinite;
+                flex-shrink: 0;
+            }
+
+            .skeleton-record-info {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+
+                .skeleton-record-title {
+                    width: 65%;
+                    height: 14px;
+                    border-radius: 6px;
+                    background: linear-gradient(90deg, 
+                        var(--m-bg-tertiary) 25%, 
+                        var(--m-bg-secondary) 50%, 
+                        var(--m-bg-tertiary) 75%
+                    );
+                    background-size: 200% 100%;
+                    animation: skeleton-shimmer 1.5s infinite;
+                }
+
+                .skeleton-record-shift {
+                    width: 50%;
+                    height: 10px;
+                    border-radius: 4px;
+                    background: linear-gradient(90deg, 
+                        var(--m-bg-tertiary) 25%, 
+                        var(--m-bg-secondary) 50%, 
+                        var(--m-bg-tertiary) 75%
+                    );
+                    background-size: 200% 100%;
+                    animation: skeleton-shimmer 1.5s infinite;
+                    animation-delay: 0.1s;
+                }
+
+                .skeleton-record-time {
+                    width: 40%;
+                    height: 10px;
+                    border-radius: 4px;
+                    background: linear-gradient(90deg, 
+                        var(--m-bg-tertiary) 25%, 
+                        var(--m-bg-secondary) 50%, 
+                        var(--m-bg-tertiary) 75%
+                    );
+                    background-size: 200% 100%;
+                    animation: skeleton-shimmer 1.5s infinite;
+                    animation-delay: 0.2s;
+                }
+            }
+
+            .skeleton-record-badge {
+                width: 60px;
+                height: 26px;
+                border-radius: 13px;
+                background: linear-gradient(90deg, 
+                    var(--m-bg-tertiary) 25%, 
+                    var(--m-bg-secondary) 50%, 
+                    var(--m-bg-tertiary) 75%
+                );
+                background-size: 200% 100%;
+                animation: skeleton-shimmer 1.5s infinite;
+                flex-shrink: 0;
+            }
+        }
+
+        // Application item skeleton
+        .skeleton-app-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 16px;
+            background: var(--m-bg);
+            border: 1px solid var(--m-border);
+            border-radius: 16px;
+
+            .skeleton-app-icon {
+                width: 44px;
+                height: 44px;
+                border-radius: 12px;
+                background: linear-gradient(90deg, 
+                    var(--m-bg-tertiary) 25%, 
+                    var(--m-bg-secondary) 50%, 
+                    var(--m-bg-tertiary) 75%
+                );
+                background-size: 200% 100%;
+                animation: skeleton-shimmer 1.5s infinite;
+                flex-shrink: 0;
+            }
+
+            .skeleton-app-info {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+
+                .skeleton-app-title {
+                    width: 55%;
+                    height: 14px;
+                    border-radius: 6px;
+                    background: linear-gradient(90deg, 
+                        var(--m-bg-tertiary) 25%, 
+                        var(--m-bg-secondary) 50%, 
+                        var(--m-bg-tertiary) 75%
+                    );
+                    background-size: 200% 100%;
+                    animation: skeleton-shimmer 1.5s infinite;
+                }
+
+                .skeleton-app-meta {
+                    width: 70%;
+                    height: 10px;
+                    border-radius: 4px;
+                    background: linear-gradient(90deg, 
+                        var(--m-bg-tertiary) 25%, 
+                        var(--m-bg-secondary) 50%, 
+                        var(--m-bg-tertiary) 75%
+                    );
+                    background-size: 200% 100%;
+                    animation: skeleton-shimmer 1.5s infinite;
+                    animation-delay: 0.1s;
+                }
+            }
+
+            .skeleton-app-status {
+                width: 75px;
+                height: 28px;
+                border-radius: 14px;
+                background: linear-gradient(90deg, 
+                    var(--m-bg-tertiary) 25%, 
+                    var(--m-bg-secondary) 50%, 
+                    var(--m-bg-tertiary) 75%
+                );
+                background-size: 200% 100%;
+                animation: skeleton-shimmer 1.5s infinite;
+                flex-shrink: 0;
+            }
+        }
+    }
+
+    // Legacy Loading State (kept for compatibility)
     .ts-loading {
         display: flex;
         flex-direction: column;

@@ -6,5 +6,5 @@
 </template>
 
 <script setup>
-import TimesheetTabMobile from '@/src/module/employee/timekeeping_applications/components/tabs/mobile/TimesheetTabMobile.vue';
+import TimesheetTabMobile from './TimesheetTabMobile.vue';
 </script>

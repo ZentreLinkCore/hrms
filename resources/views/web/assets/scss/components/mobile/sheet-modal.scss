@@ -18,7 +18,7 @@
 // Base sheet modal
 .sheet-modal {
     position: fixed;
-    background: white;
+    background: var(--m-bg, white);
     display: flex;
     flex-direction: column;
     z-index: 1060;
@@ -64,7 +64,7 @@
     // Header
     &-header {
         padding: 16px;
-        border-bottom: 1px solid #eee;
+        border-bottom: 1px solid var(--m-border, #eee);
     }
 
     // Content
@@ -77,6 +77,7 @@
         touch-action: pan-y pinch-zoom;
         overscroll-behavior: contain;
         min-height: 0;
+        background: var(--m-bg, white);
     }
     
     // Fullscreen mode
@@ -110,14 +111,14 @@
         }
 
         &:hover .sheet-drag-indicator {
-            background: #999;
+            background: var(--m-text-muted, #999);
         }
     }
 
     &-indicator {
         width: 40px;
         height: 5px;
-        background: #ccc;
+        background: var(--m-border, #ccc);
         border-radius: 10px;
         transition: background 0.2s ease;
     }

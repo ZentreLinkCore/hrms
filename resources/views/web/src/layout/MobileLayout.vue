@@ -45,6 +45,14 @@
                     <i class="fas fa-sun theme-icon sun-icon" :class="{ 'active': !isDarkMode }"></i>
                     <i class="fas fa-moon theme-icon moon-icon" :class="{ 'active': isDarkMode }"></i>
                 </button>
+                <button 
+                    v-if="Array.isArray(user.portal_access) && Number(user.portal_access.length) > 1"
+                    class="header-action-btn"
+                    @click="showPortalSheet = true"
+                    title="Switch Portal"
+                >
+                    <i class="fas fa-house-user"></i>
+                </button>
                 <button class="header-action-btn" @click="showNotifications">
                     <i class="fas fa-bell"></i>
                     <span v-if="unreadNotifications > 0" class="action-badge">{{ unreadNotifications }}</span>
@@ -139,6 +147,37 @@
             </div>
         </MobileSheetModal>
 
+        <!-- Portal Access Sheet -->
+        <MobileSheetModal 
+            v-model:show="showPortalSheet" 
+            title="Portal Access"
+            :show-close="false"
+        >
+            <template #header>
+                <div class="apply-sheet-header">
+                    <h3>Portal Access</h3>
+                    <p>Switch to another portal</p>
+                </div>
+            </template>
+            
+            <div class="sheet-options">
+                <button 
+                    v-for="(portal, index) in user.portal_access" 
+                    :key="index"
+                    class="sheet-option"
+                    @click="goToDashboard(portal.dashboardPath)"
+                >
+                    <div class="option-icon" :class="`bg-${portal.color}-subtle`">
+                        <i :class="`${portal.icon} text-${portal.color}`"></i>
+                    </div>
+                    <div class="option-info">
+                        <span class="option-name">{{ portal.text }}</span>
+                    </div>
+                    <i class="fas fa-chevron-right option-arrow"></i>
+                </button>
+            </div>
+        </MobileSheetModal>
+
         <!-- Calendar Picker Modal -->
         <CalendarPickerModal 
             v-model:show="showCalendarPicker"
@@ -183,7 +222,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted } from "vue";
+import { ref, reactive, computed, onMounted, inject } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { getStoredTheme, setTheme } from '@/src/utils/theme.js';
 import MobileSheetModal from '@/src/components/MobileSheetModal.vue';
@@ -197,9 +236,13 @@ const router = useRouter();
 const store = useTimekeepingApplication();
 const apiRequest = useApiRequest();
 
+// Inject user from parent layout
+const user = inject('user', ref({}));
+
 // State
 const isRefreshing = ref(false);
 const showApplySheet = ref(false);
+const showPortalSheet = ref(false);
 const unreadNotifications = ref(5); // Connect to your notifications API
 const isDarkMode = ref(true); // Dark mode state
 const isThemeAnimating = ref(false); // Theme toggle animation state
@@ -309,6 +352,12 @@ const toggleTheme = () => {
 
 const showNotifications = () => {
     router.push('/employee/notifications');
+};
+
+// Navigate to portal dashboard
+const goToDashboard = (path) => {
+    showPortalSheet.value = false;
+    window.location.href = path;
 };
 
 // Get title for calendar picker based on app type
