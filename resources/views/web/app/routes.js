@@ -18,6 +18,12 @@ const router = createRouter({
       meta: { isGuest: true },
       children: [
         {
+          path: "/welcome",
+          name: "welcome",
+          component: () => import("@/src/auth/mobile/MobileWelcome.vue"),
+          meta: { title: 'Welcome', mobileOnly: true }
+        },
+        {
           path: "/login",
           name: "login",
           component: () => import("@/src/auth/Login.vue"),
@@ -118,6 +124,11 @@ const router = createRouter({
 router.beforeEach(async (to, from, next) => {
   const isAuthenticated = store.getters.isAuth;
   const userRole = store.getters.role;
+
+  // Mobile-only route guard
+  if (to.meta.mobileOnly && window.innerWidth > 768) {
+    return next({ name: 'login' });
+  }
 
   if (to.matched.some((record) => record.meta.requiresAuth)) {
     if (!isAuthenticated) {

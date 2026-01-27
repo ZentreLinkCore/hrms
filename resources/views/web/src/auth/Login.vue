@@ -14,11 +14,14 @@
     right: 10px;
     cursor: pointer;
 }
-
 </style>
 
 <template>
-    <div class="p-4 p-md-5 flex-grow-1">
+    <!-- Mobile Login -->
+    <MobileLogin v-if="isMobile" />
+
+    <!-- Desktop Login -->
+    <div v-else class="p-4 p-md-5 flex-grow-1">
         <div class="row flex-between-center">
             <div class="col-auto">
                 <h3>Account Login</h3>
@@ -65,7 +68,11 @@
 
 <script setup>
 import { ref, reactive } from 'vue'
+import { useDevice } from '@/src/utils/useDevice'
 import store from '@/app/store'
+import MobileLogin from './mobile/MobileLogin.vue'
+
+const { isMobile } = useDevice()
 
 const passwordVisible = ref(false);
 
