@@ -15,6 +15,19 @@ $orange-light: #fb923c;
 $dark-bg: #000;
 $input-bg: #1a1a1a;
 
+.bg-pattern {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    // People network connection illustration
+    background-image: url("/assets/images/background2.jpg");
+    background-position: center center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    opacity: 0.15;
+    mix-blend-mode: overlay;
+}
+
 // Background Effects
 .bg-gradient {
     position: fixed;

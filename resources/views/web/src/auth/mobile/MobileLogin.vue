@@ -1,5 +1,12 @@
+<style lang="scss">
+@use '/resources/views/web/assets/scss/mobile/_mobile-login.scss';
+</style>
+
 <template>
     <div class="mobile-login">
+        <!-- Geometric Pattern Lines -->
+        <div class="bg-pattern"></div>
+        
         <!-- Background Effects -->
         <div class="bg-gradient"></div>
         <div class="bg-glow"></div>
@@ -193,7 +200,3 @@ function handleSocialLogin(provider) {
     console.log('Social login with:', provider)
 }
 </script>
-
-<style lang="scss">
-@use '/resources/views/web/assets/scss/mobile/_mobile-login.scss';
-</style>

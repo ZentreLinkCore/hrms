@@ -1,5 +1,12 @@
+<style lang="scss">
+@use '/resources/views/web/assets/scss/mobile/_mobile-welcome.scss';
+</style>
+
 <template>
     <div class="mobile-welcome">
+        <!-- Geometric Pattern Lines -->
+        <div class="bg-pattern"></div>
+        
         <!-- Background Effects -->
         <div class="bg-gradient"></div>
         <div class="bg-glow"></div>
@@ -50,10 +57,7 @@
             <!-- Bottom Actions -->
             <div class="welcome-actions">
                 <router-link to="/login" class="btn-gradient">
-                    Sign up
-                </router-link>
-                <router-link to="/login" class="btn-dark">
-                    I have an account
+                    Sign In
                 </router-link>
             </div>
         </div>
@@ -63,7 +67,3 @@
 <script setup>
 // Welcome screen - no logic needed, just navigation
 </script>
-
-<style lang="scss">
-@use '/resources/views/web/assets/scss/mobile/_mobile-welcome.scss';
-</style>
