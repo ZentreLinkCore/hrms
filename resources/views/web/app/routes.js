@@ -13,7 +13,12 @@ const router = createRouter({
   history: createWebHistory(),
   routes: [
     {
-      redirect: "/login",
+      redirect: () => {
+        if (typeof window !== 'undefined' && window.innerWidth <= 768) {
+          return '/welcome';
+        }
+        return '/login';
+      },
       component: () => import("@/src/layout/AuthLayout.vue"),
       meta: { isGuest: true },
       children: [
@@ -127,7 +132,7 @@ router.beforeEach(async (to, from, next) => {
 
   // Mobile-only route guard
   if (to.meta.mobileOnly && window.innerWidth > 768) {
-    return next({ name: 'login' });
+    return next({ name: 'welcome' });
   }
 
   if (to.matched.some((record) => record.meta.requiresAuth)) {
