@@ -15,8 +15,6 @@
                 </button>
             </div>
         </div>
-        
-        {{ console.log(formattedPeriod) }}
 
         <!-- Search Bar -->
         <div class="search-wrapper">
