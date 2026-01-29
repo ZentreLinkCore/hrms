@@ -399,7 +399,7 @@
 <script setup>
 import { ref, inject, computed } from 'vue';
 import { useRouter } from 'vue-router';
-import { useEmployeeTimesheet } from './script/useEmployeeTimesheet';
+import { useEmployeeTimesheet } from '../../script/useEmployeeTimesheet.js';
 
 // Inject user data
 const user = inject('user');

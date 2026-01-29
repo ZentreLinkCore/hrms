@@ -1,9 +1,13 @@
 import { ref, reactive, computed, inject, onMounted, watch } from 'vue';
 import { format, parse, parseISO } from 'date-fns';
+import { useApiRequest } from './useApiRequest';
 
 export function useEmployeeTimesheet() {
     // Get the current user
     const user = inject('user');
+    
+    // API request composable
+    const apiRequest = useApiRequest();
     
     // State
     const isLoading = ref(false);
@@ -47,15 +51,14 @@ export function useEmployeeTimesheet() {
             // Use the logged-in user's empid if not provided
             const empid = params.empid || user?.value?.empid || user?.empid;
             
-            const response = await http.get('api/timekeeping/timesheet_details', {
-                params: {
-                    empid: empid,
-                    from: params.from || null,
-                    to: params.to || null
-                }
+            const response = await apiRequest.getTimesheetDetails({
+                empid: empid,
+                from: params.from || null,
+                to: params.to || null,
+                portal: 'emp'
             });
             
-            const data = response.data;
+            const data = response;
             timesheet.value = data;
             period.value = data.period;
             
@@ -139,10 +142,10 @@ export function useEmployeeTimesheet() {
             // Leave application
             if (app.leave) {
                 apps.push({
-                    id: `leave-${record.date}`,
+                    id: `leave-${app.leave.date}`,
                     type: 'leave',
                     typeName: app.leave.type || 'Leave',
-                    date: formatAppDate(record.date),
+                    date: formatAppDate(app.leave.date),
                     info: app.leave.hrs === '8' ? '1 Day - Paid' : 'Half Day',
                     status: app.leave.status,
                     statusStr: app.leave.statusStr || getStatusString(app.leave.status),
@@ -153,10 +156,10 @@ export function useEmployeeTimesheet() {
             // Change Shift application
             if (app.cs) {
                 apps.push({
-                    id: `cs-${record.date}`,
+                    id: `cs-${app.cs.date}`,
                     type: 'changeshift',
                     typeName: 'Change Shift',
-                    date: formatAppDate(record.date),
+                    date: formatAppDate(app.cs.date),
                     info: app.cs.newshift_str || '-',
                     status: app.cs.status,
                     statusStr: app.cs.statusStr || getStatusString(app.cs.status),
@@ -169,10 +172,10 @@ export function useEmployeeTimesheet() {
                 const stime = app.aa.stime ? formatTime(app.aa.stime) : '-';
                 const etime = app.aa.etime ? formatTime(app.aa.etime) : '-';
                 apps.push({
-                    id: `aa-${record.date}`,
+                    id: `aa-${app.aa.date}`,
                     type: 'adjustment',
                     typeName: 'Attendance Adjustment',
-                    date: formatAppDate(record.date),
+                    date: formatAppDate(app.aa.date),
                     info: `${stime} - ${etime}`,
                     status: app.aa.status,
                     statusStr: app.aa.statusStr || getStatusString(app.aa.status),
@@ -183,10 +186,10 @@ export function useEmployeeTimesheet() {
             // Overtime application
             if (app.ot) {
                 apps.push({
-                    id: `ot-${record.date}`,
+                    id: `ot-${app.ot.date}`,
                     type: 'overtime',
                     typeName: 'Overtime',
-                    date: formatAppDate(record.date),
+                    date: formatAppDate(app.ot.date),
                     info: `${app.ot.planhrs || '-'} hrs`,
                     status: app.ot.status,
                     statusStr: app.ot.statusStr || getStatusString(app.ot.status),
@@ -197,10 +200,10 @@ export function useEmployeeTimesheet() {
             // Official Business Trip application
             if (app.obt) {
                 apps.push({
-                    id: `obt-${record.date}`,
+                    id: `obt-${app.obt.date}`,
                     type: 'obt',
                     typeName: 'Official Business Trip',
-                    date: formatAppDate(record.date),
+                    date: formatAppDate(app.obt.date),
                     info: app.obt.obt_type || '-',
                     status: app.obt.status,
                     statusStr: app.obt.statusStr || getStatusString(app.obt.status),
