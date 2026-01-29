@@ -137,6 +137,10 @@ class HandleTimesheet extends Handler
                 $status = 'A';
             }
         }
+        
+        if($status == 'H'){
+            $schedule['type'] = $data['holidays'][$date]['name'] ?? 'Holiday';
+        }
 
         // Actual computation of hrs, late, undertime, OT, NP, etc.
         [$whrs, $acthrs, $excess, $late, $ut, $planhrs, $npHours, $npOTHrs, $ftimein, $ftimeout, $halfday] =
