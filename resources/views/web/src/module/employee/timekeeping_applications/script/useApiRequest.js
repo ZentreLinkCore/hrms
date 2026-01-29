@@ -34,7 +34,7 @@ export function useApiRequest() {
       return response.data;
     },
     getApplicationStatus: async (params = {}) => {
-      const response = await http.get("api/employee/application_status", { params });
+      const response = await http.get("api/employee/application-status", { params });
       return response.data;
     },
     getApplicationDetails: async (id, type) => {

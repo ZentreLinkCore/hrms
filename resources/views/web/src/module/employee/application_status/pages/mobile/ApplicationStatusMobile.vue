@@ -15,6 +15,8 @@
                 </button>
             </div>
         </div>
+        
+        {{ console.log(formattedPeriod) }}
 
         <!-- Search Bar -->
         <div class="search-wrapper">
@@ -464,6 +466,7 @@ import { useToast } from 'vue-toastification';
 import { format, formatDistanceToNow, parseISO, isToday, isYesterday, isThisWeek } from 'date-fns';
 import MobileSheetModal from '@/src/components/MobileSheetModal.vue';
 import { useApiRequest } from '@/src/module/employee/timekeeping_applications/script/useApiRequest.js';
+import { useMobileTimekeeping } from '@/src/module/employee/composables/useMobileTimekeeping';
 
 const route = useRoute();
 const toast = useToast();
@@ -486,6 +489,11 @@ const showDetailsSheet = ref(false);
 const selectedApp = ref(null);
 const selectedStatus = ref(null);
 const selectedCategory = ref('all');
+
+// Composable
+const {
+    formattedPeriod
+} = useMobileTimekeeping();
 
 // Stats
 const stats = reactive({
@@ -562,7 +570,7 @@ const groupedApplications = computed(() => {
 });
 
 // Methods
-const loadApplications = async (page = 1, append = false) => {
+const loadApplications = async (page = 1, append = false, type) => {
     if (page === 1) isLoading.value = true;
     else isLoadingMore.value = true;
 
@@ -573,7 +581,8 @@ const loadApplications = async (page = 1, append = false) => {
             status: filters.status,
             type: selectedCategory.value !== 'all' ? selectedCategory.value : filters.type,
             date_from: filters.dateFrom,
-            date_to: filters.dateTo
+            date_to: filters.dateTo,
+            type: type || null
         };
 
         const response = await apiRequest.getApplicationStatus(params);
@@ -622,8 +631,8 @@ const loadStats = async () => {
 
 const selectCategory = (type) => {
     selectedCategory.value = type;
-    currentPage.value = 1;
-    loadApplications();
+    currentPage.value = 1;    
+    loadApplications(currentPage.value, false, selectedCategory.value);
 };
 
 const filterByStatus = (status) => {

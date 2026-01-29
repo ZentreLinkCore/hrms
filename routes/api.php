@@ -8,7 +8,6 @@ use App\Http\Controllers\hr\AwardsController;
 use App\Http\Controllers\hr\EmployeeController;
 use App\Http\Controllers\hr\LicensesController;
 use App\Http\Controllers\hr\PositionController;
-use App\Http\Controllers\hr\ActivityorEventController;
 use App\Http\Controllers\hr\ResignedController;
 use App\Http\Controllers\hr\TrainingsController;
 use App\Http\Controllers\tk\TimesheetController;
@@ -19,6 +18,8 @@ use App\Http\Controllers\hr\ExamsTakenController;
 use App\Http\Controllers\hr\PreferencesController;
 use App\Http\Controllers\hr\BusinessUnitController;
 use App\Http\Controllers\payroll\SAPCodeController;
+use App\Http\Controllers\employee\ApplicationStatus;
+use App\Http\Controllers\employee\ProfileController;
 use App\Http\Controllers\hr\EmpMasterlistController;
 use App\Http\Controllers\payroll\LoanTypeController;
 use App\Http\Controllers\payroll\PayGroupController;
@@ -26,10 +27,10 @@ use App\Http\Controllers\hr\ApproverMatrixController;
 use App\Http\Controllers\hr\CompanyProfileController;
 use App\Http\Controllers\payroll\BankSetupController;
 use App\Http\Controllers\payroll\PayPeriodController;
+use App\Http\Controllers\hr\ActivityorEventController;
 use App\Http\Controllers\hr\DailyTemperatureController;
 use App\Http\Controllers\hr\MasterFileReportController;
 use App\Http\Controllers\employee\LeaveStatusController;
-use App\Http\Controllers\employee\ProfileController;
 use App\Http\Controllers\payroll\OvertimeRateController;
 use App\Http\Controllers\employee\OBTripStatusController;
 use App\Http\Controllers\hr\DisciplinaryActionController;
@@ -89,6 +90,8 @@ Route::middleware(['auth:sanctum'])->group(function () {
             'index', 'store'
         ]);
         Route::post('/uploadProfileImage', [ProfileController::class, 'updateProfileImage']);
+        
+        Route::get('/application-status', [ApplicationStatus::class, 'index']);
     });
     
     //Manager Controllers
