@@ -324,7 +324,7 @@ const isEmployeePortal = computed(() => route.path.startsWith('/employee'));
 // Determine if range mode should be enabled based on app type
 const isRangeMode = computed(() => {
     // Only leave and OBT support date ranges
-    return ['leave', 'obt'].includes(pendingAppType.value);
+    return ['aa', 'leave', 'obt'].includes(pendingAppType.value);
 });
 
 // Check if current route matches or starts with the given path

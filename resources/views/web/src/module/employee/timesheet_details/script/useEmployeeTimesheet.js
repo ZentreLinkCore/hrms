@@ -41,7 +41,7 @@ export function useEmployeeTimesheet() {
             const end = parseISO(period.value.period_end);
             return `${format(start, 'MMM d')} - ${format(end, 'MMM d, yyyy')}`;
         }
-        return 'Select Period';
+        return 'Loading...';
     });
     
     // Fetch timesheet details from backend

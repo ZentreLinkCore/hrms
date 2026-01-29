@@ -52,7 +52,7 @@
         <!-- Content Area -->
         <div class="content-area" ref="contentArea" @scroll="handleScroll">
             <!-- Loading State -->
-            <div v-if="isLoading && !applications.length" class="loading-state">
+            <div v-if="isLoading" class="loading-state">
                 <div v-for="i in 4" :key="i" class="skeleton-card">
                     <div class="skeleton-row">
                         <div class="skeleton-circle"></div>
@@ -558,7 +558,7 @@ const activeFilterCount = computed(() => {
 const groupedApplications = computed(() => {
     const groups = {};
     applications.value.forEach(app => {
-        const date = app.date || app.created_at?.split(' ')[0];
+        const date = app.created_at?.split(' ')[0];
         if (!groups[date]) {
             groups[date] = [];
         }
@@ -568,7 +568,7 @@ const groupedApplications = computed(() => {
 });
 
 // Methods
-const loadApplications = async (page = 1, append = false, type) => {
+const loadApplications = async (page = 1, append = false, selectedType) => {
     if (page === 1) isLoading.value = true;
     else isLoadingMore.value = true;
 
@@ -577,27 +577,28 @@ const loadApplications = async (page = 1, append = false, type) => {
             page,
             search: searchQuery.value,
             status: filters.status,
-            type: selectedCategory.value !== 'all' ? selectedCategory.value : filters.type,
+            type: selectedType !== 'all' ? selectedType : filters.type,
             date_from: filters.dateFrom,
             date_to: filters.dateTo,
-            type: type || null
         };
 
-        const response = await apiRequest.getApplicationStatus(params);
+        const res = await apiRequest.getApplicationStatus(params);
+
+        console.log(append);
         
-        if (response) {
+        if (res.data) {
             if (append) {
-                applications.value = [...applications.value, ...(response.data || [])];
+                applications.value = [...applications.value, ...(res.data.data || [])];
             } else {
-                applications.value = response.data || [];
+                applications.value = res.data.data || [];
             }
-            currentPage.value = response.current_page || 1;
-            lastPage.value = response.last_page || 1;
+            currentPage.value = res.current_page || 1;
+            lastPage.value = res.last_page || 1;
             
-            if (response.stats) {
-                stats.pending = response.stats.pending || 0;
-                stats.approved = response.stats.approved || 0;
-                stats.declined = response.stats.declined || 0;
+            if (res.status) {
+                stats.pending = res.status.pending || 0;
+                stats.approved = res.status.approved || 0;
+                stats.declined = res.status.declined || 0;
             }
         }
     } catch (error) {
@@ -629,7 +630,7 @@ const loadStats = async () => {
 
 const selectCategory = (type) => {
     selectedCategory.value = type;
-    currentPage.value = 1;    
+    currentPage.value = 1;   
     loadApplications(currentPage.value, false, selectedCategory.value);
 };
 
@@ -732,6 +733,7 @@ const loadMore = () => {
 
 const handleScroll = (event) => {
     const { scrollTop, scrollHeight, clientHeight } = event.target;
+     console.log({ scrollTop, clientHeight, scrollHeight, hasMore: hasMore.value, isLoadingMore: isLoadingMore.value });
     if (scrollTop + clientHeight >= scrollHeight - 100 && hasMore.value && !isLoadingMore.value) {
         loadMore();
     }
