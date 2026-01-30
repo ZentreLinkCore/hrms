@@ -1,6 +1,7 @@
 import { ref, reactive, computed, inject, onMounted, watch } from 'vue';
 import { format, parse, parseISO } from 'date-fns';
 import { useApiRequest } from './useApiRequest';
+import { STATUS_CONFIG } from '@/src/utils/constants';
 
 export function useEmployeeTimesheet() {
     // Get the current user
@@ -148,8 +149,8 @@ export function useEmployeeTimesheet() {
                     date: formatAppDate(app.leave.date),
                     info: app.leave.hrs === '8' ? '1 Day - Paid' : 'Half Day',
                     status: app.leave.status,
-                    statusStr: app.leave.statusStr || getStatusString(app.leave.status),
-                    statusClass: getStatusClass(app.leave.status)
+                    statusStr: app.leave.statusStr,
+                    statusClass: STATUS_CONFIG[app.leave.status]['class']
                 });
             }
             
@@ -162,8 +163,8 @@ export function useEmployeeTimesheet() {
                     date: formatAppDate(app.cs.date),
                     info: app.cs.newshift_str || '-',
                     status: app.cs.status,
-                    statusStr: app.cs.statusStr || getStatusString(app.cs.status),
-                    statusClass: getStatusClass(app.cs.status)
+                    statusStr: app.cs.statusStr,
+                    statusClass: STATUS_CONFIG[app.cs.status]['class']
                 });
             }
             
@@ -178,8 +179,8 @@ export function useEmployeeTimesheet() {
                     date: formatAppDate(app.aa.date),
                     info: `${stime} - ${etime}`,
                     status: app.aa.status,
-                    statusStr: app.aa.statusStr || getStatusString(app.aa.status),
-                    statusClass: getStatusClass(app.aa.status)
+                    statusStr: app.aa.statusStr,
+                    statusClass: STATUS_CONFIG[app.aa.status]['class']
                 });
             }
             
@@ -192,8 +193,8 @@ export function useEmployeeTimesheet() {
                     date: formatAppDate(app.ot.date),
                     info: `${app.ot.planhrs || '-'} hrs`,
                     status: app.ot.status,
-                    statusStr: app.ot.statusStr || getStatusString(app.ot.status),
-                    statusClass: getStatusClass(app.ot.status)
+                    statusStr: app.ot.statusStr,
+                    statusClass: STATUS_CONFIG[app.ot.status]['class']
                 });
             }
             
@@ -206,8 +207,8 @@ export function useEmployeeTimesheet() {
                     date: formatAppDate(app.obt.date),
                     info: app.obt.obt_type || '-',
                     status: app.obt.status,
-                    statusStr: app.obt.statusStr || getStatusString(app.obt.status),
-                    statusClass: getStatusClass(app.obt.status)
+                    statusStr: app.obt.statusStr,
+                    statusClass: STATUS_CONFIG[app.obt.status]['class']
                 });
             }
         });
@@ -234,26 +235,6 @@ export function useEmployeeTimesheet() {
             return format(time, 'hh:mm a');
         } catch {
             return timeStr;
-        }
-    }
-    
-    // Helper: Get status string from status code
-    function getStatusString(status) {
-        switch (status) {
-            case 0: return 'Pending';
-            case 1: return 'Approved';
-            case 2: return 'Rejected';
-            default: return 'Unknown';
-        }
-    }
-    
-    // Helper: Get status class from status code
-    function getStatusClass(status) {
-        switch (status) {
-            case 0: return 'pending';
-            case 1: return 'approved';
-            case 2: return 'rejected';
-            default: return '';
         }
     }
     

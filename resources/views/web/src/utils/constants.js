@@ -40,7 +40,7 @@ export const TYPE_ICONS = {
 export const STATUS_CONFIG = {
     0: { class: 'pending', text: 'Pending', icon: 'fas fa-clock', description: 'Awaiting approval' },
     1: { class: 'approved', text: 'Approved', icon: 'fas fa-check-circle', description: 'Request approved' },
-    2: { class: 'declined', text: 'Declined', icon: 'fas fa-times-circle', description: 'Request declined' }
+    2: { class: 'disapproved', text: 'Disapproved', icon: 'fas fa-times-circle', description: 'Request disapproved' }
 };
 
 export const DAILY_STATUS_CONFIG = {
