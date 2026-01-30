@@ -3,13 +3,8 @@
         <!-- Category Tabs -->
         <div class="category-tabs">
             <div class="tabs-scroll">
-                <button 
-                    v-for="cat in categories" 
-                    :key="cat.type"
-                    class="tab-btn"
-                    :class="{ active: selectedCategory === cat.type }"
-                    @click="selectCategory(cat.type)"
-                >
+                <button v-for="cat in categories" :key="cat.type" class="tab-btn"
+                    :class="{ active: selectedCategory === cat.type }" @click="selectCategory(cat.type)">
                     <i :class="cat.icon"></i>
                     <span>{{ cat.shortName }}</span>
                 </button>
@@ -22,14 +17,8 @@
                 <div class="search-icon-wrap">
                     <i class="fas fa-search"></i>
                 </div>
-                <input 
-                    type="text" 
-                    v-model="searchQuery"
-                    placeholder="Search applications..."
-                    @focus="isSearchFocused = true"
-                    @blur="isSearchFocused = false"
-                    @input="debounceSearch"
-                />
+                <input type="text" v-model="searchQuery" placeholder="Search applications..."
+                    @focus="isSearchFocused = true" @blur="isSearchFocused = false" @input="debounceSearch" />
                 <Transition name="fade">
                     <button v-if="searchQuery" class="clear-btn" @click="clearSearch">
                         <i class="fas fa-times"></i>
@@ -39,11 +28,7 @@
                     <span>⌘K</span>
                 </div>
             </div>
-            <button 
-                class="filter-btn" 
-                :class="{ active: hasActiveFilters }" 
-                @click="showFilterSheet = true"
-            >
+            <button class="filter-btn" :class="{ active: hasActiveFilters }" @click="showFilterSheet = true">
                 <i class="fas fa-sliders-h"></i>
                 <span v-if="activeFilterCount" class="filter-badge">{{ activeFilterCount }}</span>
             </button>
@@ -70,7 +55,7 @@
             </div>
 
             <!-- Empty State -->
-            <div v-else-if="!applications.length && !isLoading" class="empty-state">
+            <div v-else-if="!applications.length" class="empty-state">
                 <div class="empty-visual">
                     <div class="empty-icon-wrapper">
                         <i class="fas fa-folder-open"></i>
@@ -101,18 +86,14 @@
                         </div>
 
                         <!-- App Cards -->
-                        <div 
-                            v-for="app in group" 
-                            :key="app.id + '-' + app.type"
-                            class="app-card"
-                            @click="viewApplicationDetails(app)"
-                        >
+                        <div v-for="app in group" :key="app.id + '-' + app.type" class="app-card"
+                            @click="viewApplicationDetails(app)">
                             <div class="card-left">
                                 <div class="type-icon" :class="app.type">
                                     <i :class="getTypeIcon(app.type)"></i>
                                 </div>
                             </div>
-                            
+
                             <div class="card-center">
                                 <div class="card-top">
                                     <h4 class="app-title">{{ getTypeName(app.type) }}</h4>
@@ -155,163 +136,133 @@
         </div>
 
         <!-- Filter Sheet -->
-        <MobileSheetModal 
-            v-model:show="showFilterSheet" 
-            title="Filter Applications"
-            size="large"
-        >
+        <MobileSheetModal v-model:show="showFilterSheet" title="Filter Applications" size="large">
             <div class="filter-sheet-v2">
-                <!-- Scrollable Content -->
                 <div class="filter-sheet-content">
                     <!-- Quick Presets -->
                     <div class="filter-presets">
-                    <button 
-                        class="preset-chip"
-                        :class="{ active: isPresetActive('today') }"
-                        @click="applyPreset('today')"
-                    >
-                        <i class="fas fa-sun"></i>
-                        <span>Today</span>
-                    </button>
-                    <button 
-                        class="preset-chip"
-                        :class="{ active: isPresetActive('week') }"
-                        @click="applyPreset('week')"
-                    >
-                        <i class="fas fa-calendar-week"></i>
-                        <span>This Week</span>
-                    </button>
-                    <button 
-                        class="preset-chip"
-                        :class="{ active: isPresetActive('month') }"
-                        @click="applyPreset('month')"
-                    >
-                        <i class="fas fa-calendar-alt"></i>
-                        <span>This Month</span>
-                    </button>
-                </div>
-
-                <!-- Status Filter -->
-                <div class="filter-group">
-                    <div class="filter-group-header">
-                        <div class="filter-group-icon status">
-                            <i class="fas fa-flag"></i>
-                        </div>
-                        <div class="filter-group-info">
-                            <span class="filter-group-title">Status</span>
-                            <span class="filter-group-hint">Filter by approval status</span>
-                        </div>
-                    </div>
-                    <div class="status-selector">
-                        <button 
-                            v-for="status in statusOptions" 
-                            :key="status.value"
-                            class="status-option"
-                            :class="[status.class, { active: filters.status === status.value }]"
-                            @click="filters.status = filters.status === status.value ? null : status.value"
-                        >
-                            <div class="status-option-icon">
-                                <i :class="status.icon"></i>
-                            </div>
-                            <span class="status-option-label">{{ status.label }}</span>
-                            <div class="status-option-indicator"></div>
+                        <button class="preset-chip" :class="{ active: isPresetActive('today') }"
+                            @click="applyPreset('today')">
+                            <i class="fas fa-sun"></i>
+                            <span>Today</span>
+                        </button>
+                        <button class="preset-chip" :class="{ active: isPresetActive('week') }"
+                            @click="applyPreset('week')">
+                            <i class="fas fa-calendar-week"></i>
+                            <span>This Week</span>
+                        </button>
+                        <button class="preset-chip" :class="{ active: isPresetActive('month') }"
+                            @click="applyPreset('month')">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span>This Month</span>
                         </button>
                     </div>
-                </div>
 
-                <!-- Type Filter -->
-                <div class="filter-group">
-                    <div class="filter-group-header">
-                        <div class="filter-group-icon type">
-                            <i class="fas fa-layer-group"></i>
+                    <!-- Status Filter -->
+                    <div class="filter-group">
+                        <div class="filter-group-header">
+                            <div class="filter-group-icon status">
+                                <i class="fas fa-flag"></i>
+                            </div>
+                            <div class="filter-group-info">
+                                <span class="filter-group-title">Status</span>
+                                <span class="filter-group-hint">Filter by approval status</span>
+                            </div>
                         </div>
-                        <div class="filter-group-info">
-                            <span class="filter-group-title">Application Type</span>
-                            <span class="filter-group-hint">Select type of application</span>
+                        <div class="status-selector">
+                            <button v-for="status in statusOptions" :key="status.value" class="status-option"
+                                :class="[status.class, { active: filters.status === status.value }]"
+                                @click="filters.status = filters.status === status.value ? null : status.value">
+                                <div class="status-option-icon">
+                                    <i :class="status.icon"></i>
+                                </div>
+                                <span class="status-option-label">{{ status.label }}</span>
+                                <div class="status-option-indicator"></div>
+                            </button>
                         </div>
                     </div>
-                    <div class="type-cards">
-                        <button 
-                            v-for="type in typeOptions" 
-                            :key="type.value"
-                            class="type-card"
-                            :class="[type.value, { active: filters.type === type.value }]"
-                            @click="filters.type = filters.type === type.value ? null : type.value"
-                        >
-                            <div class="type-card-icon">
-                                <i :class="type.icon"></i>
-                            </div>
-                            <span class="type-card-label">{{ type.label }}</span>
-                            <div class="type-card-check" v-if="filters.type === type.value">
-                                <i class="fas fa-check"></i>
-                            </div>
-                        </button>
-                    </div>
-                </div>
 
-                <!-- Date Range -->
-                <div class="filter-group">
-                    <div class="filter-group-header">
-                        <div class="filter-group-icon date">
-                            <i class="fas fa-calendar-range"></i>
-                        </div>
-                        <div class="filter-group-info">
-                            <span class="filter-group-title">Date Range</span>
-                            <span class="filter-group-hint">Specify date boundaries</span>
-                        </div>
-                    </div>
-                    <div class="date-range-modern">
-                        <div class="date-input-group">
-                            <label class="date-input-label">
-                                <i class="fas fa-calendar-day"></i>
-                                From
-                            </label>
-                            <div class="date-input-wrapper">
-                                <input 
-                                    type="date" 
-                                    v-model="filters.dateFrom"
-                                    class="date-input-field"
-                                    :max="filters.dateTo || undefined"
-                                />
-                                <span v-if="filters.dateFrom" class="date-display-text">
-                                    {{ formatDateDisplay(filters.dateFrom) }}
-                                </span>
-                                <span v-else class="date-placeholder">Select start date</span>
+                    <!-- Type Filter -->
+                    <div class="filter-group">
+                        <div class="filter-group-header">
+                            <div class="filter-group-icon type">
+                                <i class="fas fa-layer-group"></i>
+                            </div>
+                            <div class="filter-group-info">
+                                <span class="filter-group-title">Application Type</span>
+                                <span class="filter-group-hint">Select type of application</span>
                             </div>
                         </div>
-                        
-                        <div class="date-separator">
-                            <i class="fas fa-long-arrow-alt-right"></i>
-                        </div>
-                        
-                        <div class="date-input-group">
-                            <label class="date-input-label">
-                                <i class="fas fa-calendar-check"></i>
-                                To
-                            </label>
-                            <div class="date-input-wrapper">
-                                <input 
-                                    type="date" 
-                                    v-model="filters.dateTo"
-                                    class="date-input-field"
-                                    :min="filters.dateFrom || undefined"
-                                />
-                                <span v-if="filters.dateTo" class="date-display-text">
-                                    {{ formatDateDisplay(filters.dateTo) }}
-                                </span>
-                                <span v-else class="date-placeholder">Select end date</span>
-                            </div>
+                        <div class="type-cards">
+                            <button v-for="type in typeOptions" :key="type.value" class="type-card"
+                                :class="[type.value, { active: filters.type === type.value }]"
+                                @click="filters.type = filters.type === type.value ? null : type.value">
+                                <div class="type-card-icon">
+                                    <i :class="type.icon"></i>
+                                </div>
+                                <span class="type-card-label">{{ type.label }}</span>
+                                <div class="type-card-check" v-if="filters.type === type.value">
+                                    <i class="fas fa-check"></i>
+                                </div>
+                            </button>
                         </div>
                     </div>
-                    
-                    <!-- Date Range Summary -->
-                    <Transition name="fade">
-                        <div v-if="filters.dateFrom && filters.dateTo" class="date-range-summary">
-                            <i class="fas fa-info-circle"></i>
-                            <span>{{ getDateRangeSummary() }}</span>
+
+                    <!-- Date Range -->
+                    <div class="filter-group">
+                        <div class="filter-group-header">
+                            <div class="filter-group-icon date">
+                                <i class="fas fa-calendar-range"></i>
+                            </div>
+                            <div class="filter-group-info">
+                                <span class="filter-group-title">Date Range</span>
+                                <span class="filter-group-hint">Specify date boundaries</span>
+                            </div>
                         </div>
-                    </Transition>
-                </div>
+                        <div class="date-range-modern">
+                            <div class="date-input-group">
+                                <label class="date-input-label">
+                                    <i class="fas fa-calendar-day"></i>
+                                    From
+                                </label>
+                                <div class="date-input-wrapper">
+                                    <input type="date" v-model="filters.dateFrom" class="date-input-field"
+                                        :max="filters.dateTo || undefined" />
+                                    <span v-if="filters.dateFrom" class="date-display-text">
+                                        {{ formatDateDisplay(filters.dateFrom) }}
+                                    </span>
+                                    <span v-else class="date-placeholder">Select start date</span>
+                                </div>
+                            </div>
+
+                            <div class="date-separator">
+                                <i class="fas fa-long-arrow-alt-right"></i>
+                            </div>
+
+                            <div class="date-input-group">
+                                <label class="date-input-label">
+                                    <i class="fas fa-calendar-check"></i>
+                                    To
+                                </label>
+                                <div class="date-input-wrapper">
+                                    <input type="date" v-model="filters.dateTo" class="date-input-field"
+                                        :min="filters.dateFrom || undefined" />
+                                    <span v-if="filters.dateTo" class="date-display-text">
+                                        {{ formatDateDisplay(filters.dateTo) }}
+                                    </span>
+                                    <span v-else class="date-placeholder">Select end date</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Date Range Summary -->
+                        <Transition name="fade">
+                            <div v-if="filters.dateFrom && filters.dateTo" class="date-range-summary">
+                                <i class="fas fa-info-circle"></i>
+                                <span>{{ getDateRangeSummary() }}</span>
+                            </div>
+                        </Transition>
+                    </div>
 
                     <!-- Active Filters Summary -->
                     <Transition name="slide-fade">
@@ -328,7 +279,6 @@
                 </div>
             </div>
 
-            <!-- Actions in Footer Slot (Fixed Bottom) -->
             <template #footer>
                 <div class="filter-actions-v2">
                     <button class="btn-reset-v2" @click="clearAllFilters">
@@ -344,11 +294,8 @@
         </MobileSheetModal>
 
         <!-- Details Sheet -->
-        <MobileSheetModal 
-            v-model:show="showDetailsSheet" 
-            :title="selectedApp ? getTypeName(selectedApp.type) : 'Details'"
-            size="large"
-        >
+        <MobileSheetModal v-model:show="showDetailsSheet"
+            :title="selectedApp ? getTypeName(selectedApp.type) : 'Details'" size="large">
             <div v-if="selectedApp" class="details-sheet">
                 <!-- Status Header -->
                 <div class="detail-status" :class="getStatusClass(selectedApp.status)">
@@ -419,15 +366,12 @@
                 <div v-if="selectedApp.approvers?.length" class="approval-flow">
                     <h4><i class="fas fa-user-check"></i> Approval Flow</h4>
                     <div class="flow-timeline">
-                        <div 
-                            v-for="(approver, idx) in selectedApp.approvers" 
-                            :key="idx"
-                            class="flow-step"
-                            :class="getApprovalStepClass(approver.status)"
-                        >
+                        <div v-for="(approver, idx) in selectedApp.approvers" :key="idx" class="flow-step"
+                            :class="getApprovalStepClass(approver.status)">
                             <div class="step-marker">
                                 <i v-if="approver.status?.toLowerCase() === 'approved'" class="fas fa-check"></i>
-                                <i v-else-if="approver.status?.toLowerCase() === 'disapproved'" class="fas fa-times"></i>
+                                <i v-else-if="approver.status?.toLowerCase() === 'disapproved'"
+                                    class="fas fa-times"></i>
                                 <span v-else>{{ idx + 1 }}</span>
                             </div>
                             <div class="step-content">
@@ -461,10 +405,10 @@
 import { ref, reactive, computed, onMounted, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useToast } from 'vue-toastification';
-import { format, formatDistanceToNow, parseISO, isToday, isYesterday, isThisWeek } from 'date-fns';
+import { format, parseISO, isToday, isYesterday, isThisWeek } from 'date-fns';
+import { APP_CATEGORIES, STATUS_OPTIONS, TYPE_OPTIONS, TYPE_NAMES, TYPE_ICONS, STATUS_CONFIG } from '@/src/utils/constants.js';
 import MobileSheetModal from '@/src/components/MobileSheetModal.vue';
 import { useApiRequest } from '@/src/module/employee/timekeeping_applications/script/useApiRequest.js';
-import { useMobileTimekeeping } from '@/src/module/employee/composables/useMobileTimekeeping';
 
 const route = useRoute();
 const toast = useToast();
@@ -473,8 +417,6 @@ const apiRequest = useApiRequest();
 // Refs
 const contentArea = ref(null);
 const isSearchFocused = ref(false);
-
-// State
 const isLoading = ref(false);
 const isLoadingMore = ref(false);
 const applications = ref([]);
@@ -485,20 +427,8 @@ const searchTimeout = ref(null);
 const showFilterSheet = ref(false);
 const showDetailsSheet = ref(false);
 const selectedApp = ref(null);
-const selectedStatus = ref(null);
 const selectedCategory = ref('all');
-
-// Composable
-const {
-    formattedPeriod
-} = useMobileTimekeeping();
-
-// Stats
-const stats = reactive({
-    pending: 0,
-    approved: 0,
-    declined: 0
-});
+const activePreset = ref(null);
 
 // Filters
 const filters = reactive({
@@ -508,41 +438,21 @@ const filters = reactive({
     dateTo: ''
 });
 
-// Categories
-const categories = [
-    { type: 'all', shortName: 'All', icon: 'fas fa-th-large' },
-    { type: 'cs', shortName: 'Shift', icon: 'fas fa-exchange-alt' },
-    { type: 'aa', shortName: 'Adjust', icon: 'fas fa-clock' },
-    { type: 'ot', shortName: 'OT', icon: 'fas fa-business-time' },
-    { type: 'obt', shortName: 'OBT', icon: 'fas fa-plane' },
-    { type: 'leave', shortName: 'Leave', icon: 'fas fa-umbrella-beach' }
-];
-
-// Options
-const statusOptions = [
-    { value: 0, label: 'Pending', icon: 'fas fa-clock', class: 'pending' },
-    { value: 1, label: 'Approved', icon: 'fas fa-check', class: 'approved' },
-    { value: 2, label: 'Declined', icon: 'fas fa-times', class: 'declined' }
-];
-
-const typeOptions = [
-    { value: 'cs', label: 'Shift', icon: 'fas fa-exchange-alt' },
-    { value: 'aa', label: 'Adjust', icon: 'fas fa-clock' },
-    { value: 'ot', label: 'OT', icon: 'fas fa-business-time' },
-    { value: 'obt', label: 'OBT', icon: 'fas fa-plane' },
-    { value: 'leave', label: 'Leave', icon: 'fas fa-umbrella-beach' }
-];
+// Constants
+const categories = APP_CATEGORIES;
+const statusOptions = STATUS_OPTIONS;
+const typeOptions = TYPE_OPTIONS;
 
 // Computed
 const hasMore = computed(() => currentPage.value < lastPage.value);
 
 const hasActiveFilters = computed(() => {
-    return filters.status !== null || 
-           filters.type !== null || 
-           filters.dateFrom || 
-           filters.dateTo ||
-           searchQuery.value ||
-           selectedCategory.value !== 'all';
+    return filters.status !== null ||
+        filters.type !== null ||
+        filters.dateFrom ||
+        filters.dateTo ||
+        searchQuery.value ||
+        selectedCategory.value !== 'all';
 });
 
 const activeFilterCount = computed(() => {
@@ -584,8 +494,6 @@ const loadApplications = async (page = 1, append = false, selectedType) => {
 
         const res = await apiRequest.getApplicationStatus(params);
 
-        console.log(append);
-        
         if (res.data) {
             if (append) {
                 applications.value = [...applications.value, ...(res.data.data || [])];
@@ -594,12 +502,6 @@ const loadApplications = async (page = 1, append = false, selectedType) => {
             }
             currentPage.value = res.current_page || 1;
             lastPage.value = res.last_page || 1;
-            
-            if (res.status) {
-                stats.pending = res.status.pending || 0;
-                stats.approved = res.status.approved || 0;
-                stats.declined = res.status.declined || 0;
-            }
         }
     } catch (error) {
         console.error('Failed to load applications:', error);
@@ -610,40 +512,10 @@ const loadApplications = async (page = 1, append = false, selectedType) => {
     }
 };
 
-const loadStats = async () => {
-    try {
-        const response = await apiRequest.getShiftSchedule();
-        if (response?.app_status) {
-            stats.pending = 0;
-            stats.approved = 0;
-            stats.declined = 0;
-            response.app_status.forEach(s => {
-                stats.pending += parseInt(s.pending) || 0;
-                stats.approved += parseInt(s.approved) || 0;
-                stats.declined += parseInt(s.declined) || 0;
-            });
-        }
-    } catch (error) {
-        console.error('Failed to load stats:', error);
-    }
-};
-
 const selectCategory = (type) => {
     selectedCategory.value = type;
-    currentPage.value = 1;   
-    loadApplications(currentPage.value, false, selectedCategory.value);
-};
-
-const filterByStatus = (status) => {
-    if (selectedStatus.value === status) {
-        selectedStatus.value = null;
-        filters.status = null;
-    } else {
-        selectedStatus.value = status;
-        filters.status = status === 'pending' ? 0 : (status === 'approved' ? 1 : 2);
-    }
     currentPage.value = 1;
-    loadApplications();
+    loadApplications(currentPage.value, false, selectedCategory.value);
 };
 
 const debounceSearch = () => {
@@ -654,16 +526,12 @@ const debounceSearch = () => {
     }, 500);
 };
 
-// Preset helpers
-const activePreset = ref(null);
-
 const isPresetActive = (preset) => activePreset.value === preset;
 
 const applyPreset = (preset) => {
     const today = new Date();
     const formatDate = (d) => d.toISOString().split('T')[0];
-    
-    // Toggle off if same preset clicked
+
     if (activePreset.value === preset) {
         activePreset.value = null;
         filters.dateFrom = '';
@@ -671,34 +539,31 @@ const applyPreset = (preset) => {
         filters.status = null;
         return;
     }
-    
+
     activePreset.value = preset;
-    
-    switch (preset) {
-        case 'today':
+
+    const presetActions = {
+        today: () => {
             filters.dateFrom = formatDate(today);
             filters.dateTo = formatDate(today);
             filters.status = null;
-            break;
-        case 'week':
+        },
+        week: () => {
             const weekStart = new Date(today);
             weekStart.setDate(today.getDate() - today.getDay());
             filters.dateFrom = formatDate(weekStart);
             filters.dateTo = formatDate(today);
             filters.status = null;
-            break;
-        case 'month':
+        },
+        month: () => {
             const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
             filters.dateFrom = formatDate(monthStart);
             filters.dateTo = formatDate(today);
             filters.status = null;
-            break;
-        case 'pending':
-            filters.dateFrom = '';
-            filters.dateTo = '';
-            filters.status = 0;
-            break;
-    }
+        }
+    };
+
+    presetActions[preset]?.();
 };
 
 const clearSearch = () => {
@@ -719,7 +584,6 @@ const clearAllFilters = () => {
     filters.dateFrom = '';
     filters.dateTo = '';
     searchQuery.value = '';
-    selectedStatus.value = null;
     selectedCategory.value = 'all';
     activePreset.value = null;
     showFilterSheet.value = false;
@@ -733,7 +597,6 @@ const loadMore = () => {
 
 const handleScroll = (event) => {
     const { scrollTop, scrollHeight, clientHeight } = event.target;
-     console.log({ scrollTop, clientHeight, scrollHeight, hasMore: hasMore.value, isLoadingMore: isLoadingMore.value });
     if (scrollTop + clientHeight >= scrollHeight - 100 && hasMore.value && !isLoadingMore.value) {
         loadMore();
     }
@@ -742,7 +605,7 @@ const handleScroll = (event) => {
 const viewApplicationDetails = async (app) => {
     selectedApp.value = app;
     showDetailsSheet.value = true;
-    
+
     if (!app.approvers) {
         try {
             const details = await apiRequest.getApplicationDetails(app.id, app.type);
@@ -775,21 +638,13 @@ const cancelApplication = async () => {
 const printDetails = () => window.print();
 const viewAttachment = (file) => window.open(`/attachments/${file}`, '_blank');
 
-// Format helpers
-const getTypeName = (type) => {
-    const names = { cs: 'Change Shift', aa: 'Attendance Adjustment', ot: 'Overtime', obt: 'Official Business', leave: 'Leave' };
-    return names[type] || 'Application';
-};
+const getTypeName = (type) => TYPE_NAMES[type] || 'Application';
+const getTypeIcon = (type) => TYPE_ICONS[type] || 'fas fa-file';
+const getStatusClass = (status) => STATUS_CONFIG[status]?.class || 'pending';
+const getStatusText = (status) => STATUS_CONFIG[status]?.text || 'Unknown';
+const getStatusIcon = (status) => STATUS_CONFIG[status]?.icon || 'fas fa-question';
+const getStatusDescription = (status) => STATUS_CONFIG[status]?.description || '';
 
-const getTypeIcon = (type) => {
-    const icons = { cs: 'fas fa-exchange-alt', aa: 'fas fa-clock', ot: 'fas fa-business-time', obt: 'fas fa-plane', leave: 'fas fa-umbrella-beach' };
-    return icons[type] || 'fas fa-file';
-};
-
-const getStatusClass = (status) => ({ 0: 'pending', 1: 'approved', 2: 'declined' }[status] || 'pending');
-const getStatusText = (status) => ({ 0: 'Pending', 1: 'Approved', 2: 'Declined' }[status] || 'Unknown');
-const getStatusIcon = (status) => ({ 0: 'fas fa-clock', 1: 'fas fa-check-circle', 2: 'fas fa-times-circle' }[status] || 'fas fa-question');
-const getStatusDescription = (status) => ({ 0: 'Awaiting approval', 1: 'Request approved', 2: 'Request declined' }[status] || '');
 const getApprovalStepClass = (status) => {
     const s = status?.toLowerCase();
     if (s === 'approved') return 'completed';
@@ -831,13 +686,13 @@ const formatTimeRange = (app) => {
 
 const formatFullDate = (dateStr) => {
     if (!dateStr) return 'N/A';
-    try { return format(parseISO(dateStr), 'MMMM d, yyyy'); } 
+    try { return format(parseISO(dateStr), 'MMMM d, yyyy'); }
     catch { return dateStr; }
 };
 
 const formatDateDisplay = (dateStr) => {
     if (!dateStr) return '';
-    try { return format(parseISO(dateStr), 'MMM d, yyyy'); } 
+    try { return format(parseISO(dateStr), 'MMM d, yyyy'); }
     catch { return dateStr; }
 };
 
@@ -848,7 +703,7 @@ const getDateRangeSummary = () => {
         const end = parseISO(filters.dateTo);
         const diffTime = Math.abs(end - start);
         const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
-        
+
         if (diffDays === 1) return '1 day selected';
         if (diffDays <= 7) return `${diffDays} days selected`;
         if (diffDays <= 31) {
@@ -864,7 +719,7 @@ const getDateRangeSummary = () => {
 
 const formatFullDateTime = (dateStr) => {
     if (!dateStr) return 'N/A';
-    try { return format(new Date(dateStr), 'MMM d, yyyy h:mm a'); } 
+    try { return format(new Date(dateStr), 'MMM d, yyyy h:mm a'); }
     catch { return dateStr; }
 };
 
@@ -876,7 +731,6 @@ const truncateText = (text, len) => {
 // Watch route
 watch(() => route.query, (q) => {
     if (q.status) {
-        selectedStatus.value = q.status;
         filters.status = q.status === 'pending' ? 0 : (q.status === 'approved' ? 1 : (q.status === 'declined' ? 2 : null));
     }
     if (q.type) selectedCategory.value = q.type;
@@ -884,7 +738,6 @@ watch(() => route.query, (q) => {
 
 // Init
 onMounted(() => {
-    loadStats();
     loadApplications();
 });
 </script>

@@ -28,6 +28,7 @@ const scheduleData = reactive({
     appStatus: [],
     leaveCredits: { data: [] },
     applications: [],
+    application_status: [],
     schedule: []
 });
 
@@ -100,7 +101,8 @@ export function useMobileTimekeeping() {
                 holidays: response.holidays || [],
                 appStatus: response.app_stat || [],
                 leaveCredits: response.leaves || { data: [] },
-                schedule: response.schedule || []
+                schedule: response.schedule || [],
+                application_status: response.application_status || []
             });
         } catch (error) {
             console.error('Error loading schedule:', error);

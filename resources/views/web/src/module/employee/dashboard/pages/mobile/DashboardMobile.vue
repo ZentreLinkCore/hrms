@@ -207,7 +207,7 @@
         <div class="recent-apps mx-3">
             <template v-if="recentApplications.length > 0">
                 <div 
-                    v-for="(app, index) in recentApplications.slice(0, 5)" 
+                    v-for="(app, index) in recentApplications" 
                     :key="index" 
                     class="app-item"
                     @click="viewApplication(app)"
@@ -216,7 +216,7 @@
                         <i :class="getAppIcon(app.type)"></i>
                     </div>
                     <div class="app-info">
-                        <div class="app-title">{{ app.title }}</div>
+                        <div class="app-title">{{ app.str_type }}</div>
                         <div class="app-date">{{ app.date }}</div>
                     </div>
                     <div class="app-status" :class="app.statusText">
@@ -309,19 +309,16 @@ const totalStats = computed(() => {
 });
 
 const recentApplications = computed(() => {
-    const sortedApps = [...scheduleData.applications].sort((a, b) => {
-        const dateA = new Date(a.start || a.date);
-        const dateB = new Date(b.start || b.date);
-        return dateB - dateA;
-    });
+    const statusTextMap = {
+        0: 'pending',
+        1: 'approved',
+        2: 'declined'
+    };
     
-    return sortedApps.slice(0, 5).map(app => ({
+    const apps = scheduleData.application_status.data || [];
+    return apps.map(app => ({
         ...app,
-        ...app.extendedProps,
-        type: app.extendedProps?.type || 'cs',
-        statusText: app.extendedProps?.status === 0 ? 'pending' : 
-                app.extendedProps?.status === 1 ? 'approved' : 'declined',
-        date: store.setFormattedDate(app.start || app.date)
+        statusText: statusTextMap[app.status] || 'unknown'
     }));
 });
 

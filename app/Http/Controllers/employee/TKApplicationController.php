@@ -37,6 +37,7 @@ use App\Domain\Queries\OfficialBusinessTrip\HandleOfficialBusinessTripQuery;
 use App\Domain\Queries\PayPeriod\HandlePayPeriodQuery;
 use App\Models\AccountDetailVW;
 use App\Domain\Handlers\AccountLeave\HandleAccountLeave;
+use App\Domain\Handlers\ApplicationStatus\HandleApplicationStatus;
 
 class TKApplicationController extends Controller
 {
@@ -59,6 +60,7 @@ class TKApplicationController extends Controller
             'leaves' => HandleAccountLeave::getLeaves(Auth::id()),
             'holidays' => HandleHolidayQuery::getHolidaysOfTheMonth(),
             'cutoff_period' => HandlePayPeriodQuery::current_payperiod(),
+            'application_status' => HandleApplicationStatus::getApplicationStatus(Auth::id()),
         );
 
         return response()->json($data);
