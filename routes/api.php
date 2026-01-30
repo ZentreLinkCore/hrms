@@ -18,7 +18,6 @@ use App\Http\Controllers\hr\ExamsTakenController;
 use App\Http\Controllers\hr\PreferencesController;
 use App\Http\Controllers\hr\BusinessUnitController;
 use App\Http\Controllers\payroll\SAPCodeController;
-use App\Http\Controllers\employee\ApplicationStatus;
 use App\Http\Controllers\employee\ProfileController;
 use App\Http\Controllers\hr\EmpMasterlistController;
 use App\Http\Controllers\payroll\LoanTypeController;
@@ -42,6 +41,7 @@ use App\Http\Controllers\employee\OvertimeStatusController;
 use App\Http\Controllers\manager\ApprovalRequestController;
 use App\Http\Controllers\payroll\TransactionClassController;
 use App\Http\Controllers\payroll\TransactionTypesController;
+use App\Http\Controllers\employee\ApplicationStatusController;
 use App\Http\Controllers\employee\ChangeShiftStatusController;
 
 
@@ -91,7 +91,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
         ]);
         Route::post('/uploadProfileImage', [ProfileController::class, 'updateProfileImage']);
         
-        Route::get('/application-status', [ApplicationStatus::class, 'index']);
+        Route::get('/application-status', [ApplicationStatusController::class, 'index']);
     });
     
     //Manager Controllers

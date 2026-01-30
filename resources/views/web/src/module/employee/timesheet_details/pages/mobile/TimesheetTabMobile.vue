@@ -201,7 +201,7 @@
                                 <i class="fas fa-briefcase"></i> Shift: {{ record.shift }}
                             </span>
                             <span class="meta-shift" v-else>
-                                <i class="fas fa-clock"></i> {{ record.shift }}
+                                <i v-if="record.status != 'H'" class="fas fa-clock"></i> {{ record.shift }}
                             </span>
                         </div>
                         <div class="record-times" v-if="record.status === 'W' && record.timeIn">
