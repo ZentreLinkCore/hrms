@@ -230,6 +230,7 @@ import CalendarPickerModal from '@/src/module/employee/timekeeping_applications/
 import ApplicationMobileDrawer from '@/src/module/employee/timekeeping_applications/components/mobile/ApplicationMobileDrawer.vue';
 import { useTimekeepingApplication } from '@/src/module/employee/timekeeping_applications/script/useTimekeepingApplication.js';
 import { useApiRequest } from '@/src/module/employee/timekeeping_applications/script/useApiRequest.js';
+import { TYPE_NAMES, TYPE_ICONS } from '@/src/utils/constants';
 
 const route = useRoute();
 const router = useRouter();
@@ -288,33 +289,33 @@ const formattedPeriod = computed(() => {
 const applicationOptions = [
     { 
         type: 'cs', 
-        name: 'Change Shift', 
+        name: TYPE_NAMES.cs, 
         description: 'Request to change your work schedule',
-        icon: 'fas fa-exchange-alt' 
+        icon: TYPE_ICONS.cs 
     },
     { 
         type: 'aa', 
-        name: 'Attendance Adjustment', 
+        name: TYPE_NAMES.aa, 
         description: 'Correct missing or incorrect attendance',
-        icon: 'fas fa-clock' 
+        icon: TYPE_ICONS.aa
     },
     { 
         type: 'ot', 
-        name: 'Overtime', 
+        name: TYPE_NAMES.ot, 
         description: 'Apply for overtime work',
-        icon: 'fas fa-user-clock' 
+        icon: TYPE_ICONS.ot 
     },
     { 
         type: 'obt', 
-        name: 'Official Business Trip', 
+        name: TYPE_NAMES.obt, 
         description: 'Request for official business or travel',
-        icon: 'fas fa-briefcase' 
+        icon: TYPE_ICONS.obt 
     },
     { 
         type: 'leave', 
-        name: 'Leave', 
+        name: TYPE_NAMES.leave, 
         description: 'Apply for vacation, sick, or other leave',
-        icon: 'fas fa-calendar-minus' 
+        icon: TYPE_ICONS.leave 
     },
 ];
 

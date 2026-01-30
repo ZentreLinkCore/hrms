@@ -157,7 +157,7 @@ export function useEmployeeTimesheet() {
             if (app.cs) {
                 apps.push({
                     id: `cs-${app.cs.date}`,
-                    type: 'changeshift',
+                    type: 'cs',
                     typeName: 'Change Shift',
                     date: formatAppDate(app.cs.date),
                     info: app.cs.newshift_str || '-',
@@ -173,7 +173,7 @@ export function useEmployeeTimesheet() {
                 const etime = app.aa.etime ? formatTime(app.aa.etime) : '-';
                 apps.push({
                     id: `aa-${app.aa.date}`,
-                    type: 'adjustment',
+                    type: 'aa',
                     typeName: 'Attendance Adjustment',
                     date: formatAppDate(app.aa.date),
                     info: `${stime} - ${etime}`,
@@ -187,7 +187,7 @@ export function useEmployeeTimesheet() {
             if (app.ot) {
                 apps.push({
                     id: `ot-${app.ot.date}`,
-                    type: 'overtime',
+                    type: 'ot',
                     typeName: 'Overtime',
                     date: formatAppDate(app.ot.date),
                     info: `${app.ot.planhrs || '-'} hrs`,

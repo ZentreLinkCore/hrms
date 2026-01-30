@@ -106,40 +106,12 @@
             <h3>📝 New Application</h3>
         </div>
         <div class="app-types">
-            <div class="app-type-card" @click="navigateTo('/employee/timekeeping-applications', 'cs')">
-                <div class="app-icon cs">
-                    <i class="fas fa-exchange-alt"></i>
+            <div class="app-type-card" v-for="(item, index) in applicationType" :key="index" @click="navigateTo(item.location, item.value)">
+                <div :class="'app-icon ' + item.value">
+                    <i :class="item.icon"></i>
                 </div>
-                <div class="app-name">Change Shift</div>
-                <div class="app-count">{{ getAppCount('cs') }} applications</div>
-            </div>
-            <div class="app-type-card" @click="navigateTo('/employee/timekeeping-applications', 'aa')">
-                <div class="app-icon aa">
-                    <i class="fas fa-clock"></i>
-                </div>
-                <div class="app-name">Attendance Adjustment</div>
-                <div class="app-count">{{ getAppCount('aa') }} applications</div>
-            </div>
-            <div class="app-type-card" @click="navigateTo('/employee/timekeeping-applications', 'ot')">
-                <div class="app-icon ot">
-                    <i class="fas fa-user-clock"></i>
-                </div>
-                <div class="app-name">Overtime</div>
-                <div class="app-count">{{ getAppCount('ot') }} applications</div>
-            </div>
-            <div class="app-type-card" @click="navigateTo('/employee/timekeeping-applications', 'obt')">
-                <div class="app-icon obt">
-                    <i class="fas fa-briefcase"></i>
-                </div>
-                <div class="app-name">Official Business Trip</div>
-                <div class="app-count">{{ getAppCount('obt') }} applications</div>
-            </div>
-            <div class="app-type-card" @click="navigateTo('/employee/timekeeping-applications', 'leave')">
-                <div class="app-icon leave">
-                    <i class="fas fa-calendar-minus"></i>
-                </div>
-                <div class="app-name">Leave</div>
-                <div class="app-count">{{ getAppCount('leave') }} applications</div>
+                <div class="app-name">{{ item.title }}</div>
+                <div class="app-count">{{ getAppCount(item.value) }} applications</div>
             </div>
         </div>
 
@@ -237,6 +209,7 @@ import { ref, computed, onMounted, onUnmounted, inject } from 'vue';
 import { useRouter } from 'vue-router';
 import { useToast } from 'vue-toastification';
 import { useMobileTimekeeping } from '@/src/module/employee/composables/useMobileTimekeeping';
+import { TYPE_NAMES, TYPE_ICONS } from '@/src/utils/constants';
 
 // Router
 const router = useRouter();
@@ -281,6 +254,19 @@ const currentDate = computed(() => {
         month: 'short', 
         day: 'numeric' 
     });
+});
+
+// Application Type
+const applicationType = computed(() => {
+    const app_type = [
+        { value: 'cs', title: TYPE_NAMES.cs, icon: TYPE_ICONS.cs, location: 'employee/timekeeping-applications' },
+        { value: 'aa', title: TYPE_NAMES.aa, icon: TYPE_ICONS.aa, location: 'employee/timekeeping-applications' },
+        { value: 'ot', title: TYPE_NAMES.ot, icon: TYPE_ICONS.ot, location: 'employee/timekeeping-applications' },
+        { value: 'obt', title: TYPE_NAMES.obt, icon: TYPE_ICONS.obt, location: 'employee/timekeeping-applications' },
+        { value: 'leave', title: TYPE_NAMES.leave, icon: TYPE_ICONS.leave, location: 'employee/timekeeping-applications' }
+    ]
+    
+    return app_type;
 });
 
 // Greeting emoji based on time of day
@@ -342,14 +328,7 @@ const getLeaveProgress = (credit) => {
 };
 
 const getAppIcon = (type) => {
-    const icons = {
-        cs: 'fas fa-exchange-alt',
-        ot: 'fas fa-user-clock',
-        obt: 'fas fa-briefcase',
-        leave: 'fas fa-calendar-minus',
-        aa: 'fas fa-clock'
-    };
-    return icons[type] || 'fas fa-file-alt';
+    return TYPE_ICONS[type] || 'fas fa-file-alt';
 };
 
 const navigateTo = (path, type = null) => {

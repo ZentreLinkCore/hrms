@@ -189,8 +189,8 @@
                     @click="viewRecordDetails(record)"
                 >
                     <!-- Left Icon -->
-                    <div class="record-icon" :class="getStatusClass(record.status)">
-                        <i :class="getStatusIcon(record.status)"></i>
+                    <div class="record-icon" :class="DAILY_STATUS_CONFIG[record.status]['class']">
+                        <i :class="DAILY_STATUS_CONFIG[record.status]['icon'] ?? 'fas fa-circle'"></i>
                     </div>
 
                     <!-- Content -->
@@ -224,8 +224,8 @@
 
                     <!-- Right Status -->
                     <div class="record-status">
-                        <span class="status-badge" :class="getStatusClass(record.status)">
-                            {{ getStatusText(record.status) }}
+                        <span class="status-badge" :class="DAILY_STATUS_CONFIG[record.status]['class']">
+                            {{ DAILY_STATUS_CONFIG[record.status]['text'] }}
                         </span>
                     </div>
                 </div>
@@ -264,7 +264,7 @@
                     :style="{ animationDelay: `${index * 0.05}s` }"
                 >
                     <div class="app-icon-wrap" :class="app.type">
-                        <i :class="getAppIcon(app.type)"></i>
+                        <i :class="TYPE_ICONS[app.type] || 'fas fa-file-alt'"></i>
                     </div>
                     <div class="app-content">
                         <div class="app-title">{{ app.typeName }}</div>
@@ -275,7 +275,7 @@
                     </div>
                     <div class="app-status-wrap">
                         <span class="app-status-badge" :class="app.statusClass">
-                            <i :class="getStatusBadgeIcon(app.statusClass)"></i>
+                            <i :class="STATUS_CONFIG[app.status]['icon'] || 'fas fa-info-circle'"></i>
                             {{ app.statusStr }}
                         </span>
                     </div>
@@ -316,9 +316,9 @@
                         <!-- Sheet Body -->
                         <div class="sheet-body" v-if="selectedRecord">
                             <!-- Status Banner -->
-                            <div class="detail-status-banner" :class="getStatusClass(selectedRecord.status)">
-                                <i :class="getStatusIcon(selectedRecord.status)"></i>
-                                <span>{{ getStatusText(selectedRecord.status) }}</span>
+                            <div class="detail-status-banner" :class="DAILY_STATUS_CONFIG[selectedRecord.status]['class']">
+                                <i :class="DAILY_STATUS_CONFIG[selectedRecord.status]['icon'] ?? 'fas fa-circle'"></i>
+                                <span>{{ DAILY_STATUS_CONFIG[selectedRecord.status]['text'] }}</span>
                             </div>
 
                             <!-- Time Card -->
@@ -400,6 +400,7 @@
 import { ref, inject, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useEmployeeTimesheet } from '../../script/useEmployeeTimesheet.js';
+import { STATUS_CONFIG, TYPE_ICONS, DAILY_STATUS_CONFIG } from '@/src/utils/constants';
 
 // Inject user data
 const user = inject('user');
@@ -426,60 +427,6 @@ const showFilterDrawer = ref(false);
 const showPeriodPicker = ref(false);
 const showRecordDetail = ref(false);
 const selectedRecord = ref(null);
-
-// Methods
-const getStatusClass = (status) => {
-    const classes = {
-        'W': 'working',
-        'N': 'restday',
-        'A': 'absent',
-        'H': 'holiday'
-    };
-    return classes[status] || '';
-};
-
-const getStatusText = (status) => {
-    const texts = {
-        'W': 'Working',
-        'N': 'Rest Day',
-        'A': 'Absent',
-        'H': 'Holiday'
-    };
-    return texts[status] || status;
-};
-
-const getStatusIcon = (status) => {
-    const icons = {
-        'W': 'fas fa-briefcase',
-        'N': 'fas fa-couch',
-        'A': 'fas fa-user-slash',
-        'H': 'fas fa-star'
-    };
-    return icons[status] || 'fas fa-circle';
-};
-
-const getAppIcon = (type) => {
-    const icons = {
-        'leave': 'fas fa-calendar-minus',
-        'overtime': 'fas fa-user-clock',
-        'ot': 'fas fa-user-clock',
-        'changeshift': 'fas fa-exchange-alt',
-        'cs': 'fas fa-exchange-alt',
-        'adjustment': 'fas fa-clock',
-        'aa': 'fas fa-clock',
-        'obt': 'fas fa-briefcase'
-    };
-    return icons[type] || 'fas fa-file-alt';
-};
-
-const getStatusBadgeIcon = (statusClass) => {
-    const icons = {
-        'approved': 'fas fa-check-circle',
-        'pending': 'fas fa-clock',
-        'rejected': 'fas fa-times-circle'
-    };
-    return icons[statusClass] || 'fas fa-info-circle';
-};
 
 const hasAnyTag = (record) => {
     return (record.late && record.late !== '-') || 
