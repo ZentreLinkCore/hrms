@@ -27,7 +27,7 @@ const router = createRouter({
         {
           path: "/welcome",
           name: "welcome",
-          component: () => import("@/src/auth/mobile/MobileWelcome.vue"),
+          component: () => import("@mobile/src/auth/MobileWelcome.vue"),
           meta: { title: 'Welcome', mobileOnly: true }
         },
         {

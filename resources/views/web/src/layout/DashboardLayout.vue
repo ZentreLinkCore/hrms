@@ -28,7 +28,7 @@ import AdminSidebar from '@/src/module/admin/Sidebar.vue';
 import PayrollSidebar from '@/src/module/payroll/Sidebar.vue';
 import ManagerSidebar from '@/src/module/manager/Sidebar.vue';
 import TkSidebar from '@/src/module/timekeeping/Sidebar.vue';
-import MobileLayout from '@/src/layout/MobileLayout.vue';
+import MobileLayout from '@mobile/src/layout/MobileLayout.vue';
 import NavbarLayout from '@/src/layout/NavbarLayout.vue';
 import FooterLayout from '@/src/layout/FooterLayout.vue';
 import SettingsOffcanvas from '@/src/components/custom/SettingsOffcanvas.vue';

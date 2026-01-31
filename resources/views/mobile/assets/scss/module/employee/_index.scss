@@ -1,0 +1,22 @@
+// ==========================================
+// TIMEKEEPING MOBILE - All Styles
+// ==========================================
+// Single import for this module:
+// @use '../scss' as *;
+// ==========================================
+
+// Global mobile utilities (buttons, cards, modals, etc.)
+@forward '/resources/views/mobile/assets/scss/global';
+
+// Module-specific styles
+@forward '../../components/application-mobile';
+
+// Modals
+@forward '../../components/date-details-modal';
+
+// Tab-specific styles (separated for better maintainability)
+@forward 'home-tab';
+@forward 'timesheet-tab';
+@forward 'status-tab';
+@forward 'profile-tab';
+@forward 'calendar-tab';

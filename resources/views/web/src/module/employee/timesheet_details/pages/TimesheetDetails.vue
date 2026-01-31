@@ -66,15 +66,13 @@
     </div>
 </template>
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/boxicons/2.1.0/css/boxicons.min.css" integrity="sha512-pVCM5+SN2+qwj36KonHToF2p1oIvoU3bsqxphdOIWMYmgr4ZqD3t5DjKvvetKhXGc/ZG5REYTT6ltKfExEei/Q==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-
 <script setup>
 import { ref, inject, computed } from "vue";
 import * as XLSX from "xlsx";
 import jsPDF from "jspdf";  // Import jsPDF
 import html2canvas from "html2canvas";  // Import html2canvas to capture HTML
 
-import TimesheetDetailsMobile from "./mobile/TimesheetDetailsMobile.vue";
+import TimesheetDetailsMobile from "@mobile/src/module/employee/timesheet_details/pages/TimesheetDetailsMobile.vue";
 
 // Inject isMobile from DashboardLayout
 const isMobileRef = inject('isMobile', null);

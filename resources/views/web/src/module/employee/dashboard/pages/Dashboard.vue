@@ -14,7 +14,7 @@
 
 <script setup>
 import { inject, computed } from 'vue';
-import DashboardMobile from './mobile/DashboardMobile.vue';
+import DashboardMobile from '@mobile/src/module/employee/dashboard/pages/DashboardMobile.vue';
 
 // Inject isMobile from DashboardLayout
 const isMobileRef = inject('isMobile', null);

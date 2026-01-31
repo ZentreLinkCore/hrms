@@ -47,7 +47,7 @@
 <script setup>
     import { ref } from "vue";
     import { useResponsive } from "@/src/composables/useResponsive.js";
-    import ApplicationStatusMobile from './mobile/ApplicationStatusMobile.vue';
+    import ApplicationStatusMobile from '@mobile/src/module/employee/application_status/pages/ApplicationStatusMobile.vue';
 
     const { isMobile } = useResponsive();
     const isLoading = ref(false);

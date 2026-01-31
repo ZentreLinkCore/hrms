@@ -840,7 +840,7 @@ import TableComponent from '@/src/components/custom/TableComponent.vue';
 import { format } from 'date-fns';
 import VDatePicker from 'vue-datepicker-next';
 
-import EmployeeDetailsMobile from "./mobile/EmployeeDetailsMobile.vue";
+import EmployeeDetailsMobile from "@mobile/src/module/employee/employee_details/pages/EmployeeDetailsMobile.vue";
 
 // Inject isMobile from DashboardLayout
 const isMobileRef = inject('isMobile', null);

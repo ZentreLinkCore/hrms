@@ -25,6 +25,7 @@ export default defineConfig({
     resolve: {
         alias: {
             '@': fileURLToPath(new URL('./resources/views/web', import.meta.url)),
+            '@mobile': fileURLToPath(new URL('./resources/views/mobile', import.meta.url)),
             vue: 'vue/dist/vue.esm-bundler.js',
         }
     },

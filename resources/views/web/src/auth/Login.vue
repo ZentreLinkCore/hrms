@@ -70,7 +70,7 @@
 import { ref, reactive } from 'vue'
 import { useDevice } from '@/src/utils/useDevice'
 import store from '@/app/store'
-import MobileLogin from './mobile/MobileLogin.vue'
+import MobileLogin from '@mobile/src/auth/MobileLogin.vue'
 
 const { isMobile } = useDevice()
 
