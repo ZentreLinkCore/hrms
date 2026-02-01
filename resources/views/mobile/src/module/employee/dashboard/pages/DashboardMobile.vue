@@ -209,6 +209,7 @@ import { ref, computed, onMounted, onUnmounted, inject } from 'vue';
 import { useRouter } from 'vue-router';
 import { useToast } from 'vue-toastification';
 import { useMobileTimekeeping } from '@/src/module/employee/composables/useMobileTimekeeping';
+import { useAppRefresh } from '@mobile/src/composables/useAppRefresh.js';
 import { TYPE_NAMES, TYPE_ICONS } from '@/src/utils/constants';
 
 // Router
@@ -228,8 +229,17 @@ const {
     store,
     scheduleData,
     formattedPeriod,
-    initialize
+    initialize,
+    refresh
 } = useMobileTimekeeping();
+
+// App-wide refresh listener
+const { onRefresh } = useAppRefresh();
+
+// Register refresh listener at setup top level and store unsubscribe function
+const unsubscribeRefresh = onRefresh(async (source) => {
+    await refresh();  // Use refresh() instead of initialize() to force reload
+});
 
 const isLoaded = ref(false);
 
@@ -385,5 +395,7 @@ onUnmounted(() => {
     if (clockInterval.value) {
         clearInterval(clockInterval.value);
     }
+    // Unsubscribe from refresh events
+    unsubscribeRefresh();
 });
 </script>

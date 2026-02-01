@@ -399,15 +399,24 @@
 </template>
 
 <script setup>
-import { ref, inject, computed } from 'vue';
+import { ref, inject, computed, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useEmployeeTimesheet } from '@/src/module/employee/timesheet_details/script/useEmployeeTimesheet';
+import { useAppRefresh } from '@mobile/src/composables/useAppRefresh.js';
 import { STATUS_CONFIG, TYPE_ICONS, DAILY_STATUS_CONFIG } from '@/src/utils/constants';
 
 // Inject user data
 const user = inject('user');
 const timekeepingApp = inject('timekeepingApp', null);
 const router = useRouter();
+
+// App-wide refresh listener
+const { onRefresh } = useAppRefresh();
+
+// Register refresh listener at setup top level
+const unsubscribeRefresh = onRefresh(async (source) => {
+    await fetchTimesheetDetails();
+});
 
 // Use the timesheet composable for data fetching
 const {
@@ -482,4 +491,9 @@ const goToLogs = () => {
 const handlePeriodChange = async (params) => {
     await changePeriod(params);
 };
+
+// Cleanup on unmount
+onUnmounted(() => {
+    unsubscribeRefresh();
+});
 </script>

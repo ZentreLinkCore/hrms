@@ -38,7 +38,7 @@ export function useApiRequest() {
       return response.data;
     },
     getApplicationDetails: async (id, type) => {
-      const response = await http.post("api/employee/application_details", { id, type });
+      const response = await http.post("api/employee/view_application", { app_id: id, type });
       return response.data;
     },
   }

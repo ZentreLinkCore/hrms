@@ -170,6 +170,7 @@ class TKApplicationController extends Controller
         $items = is_string($request->data) ? json_decode($request->data, true) : $request->data;
         $additional = is_string($request->additional) ? json_decode($request->additional, true) : $request->additional;
         $userdetails = AccountDetailVW::where('id', Auth::id())->first();
+        $response = [];
         
         $getApprovers = ApproverMatrix::getApprovers($userdetails);        
         if (empty($getApprovers) || empty($getApprovers->approverList)) {
@@ -199,7 +200,7 @@ class TKApplicationController extends Controller
                 }
             }
             
-            DB::transaction(function () use ($additional, $items, $approverList) {
+            $app_details = DB::transaction(function () use ($additional, $items, $approverList) {
                 $ctr=1;
                 foreach($items as $item){
                     $docnumber = "CS".Auth::id().strtotime(now()).$ctr;
@@ -217,7 +218,7 @@ class TKApplicationController extends Controller
                     }
 
                     if (!$exists) {
-                        AppChangeShift::create([
+                        $saveShift = AppChangeShift::create([
                             'docnumber' => $docnumber,
                             'idacct' => Auth::id(),
                             'oldshiftid' => $item['oldshift'] ?? 0,
@@ -227,12 +228,18 @@ class TKApplicationController extends Controller
                             'idpayperiod' => $item['idpayperiod'] ?? 0,
                             'approvers' => json_encode($approverList),
                         ]);
+
+                        if($saveShift){
+                            $details = HandleChangeShiftQuery::getShiftDetails($saveShift->id);
+                        }
                     }
                 }
+                return $details;
             });
 
             $response = array(
                 'message' => 'Change shift request submitted successfully.',
+                'details' => $app_details ?? array()
             );
         }
 
@@ -250,7 +257,7 @@ class TKApplicationController extends Controller
                 }
             }
             
-            DB::transaction(function () use ($request, $additional, $items, $approverList) {
+            $app_details = DB::transaction(function () use ($request, $additional, $items, $approverList) {
                 $ctr = 1;
         
                 foreach ($items as $index => $item) {
@@ -274,16 +281,19 @@ class TKApplicationController extends Controller
                     ]);
                     
                     if(isset($adjustment) && $adjustment){
+                        $details = HandleAttendanceAdjustmentQuery::getAdjustmentDetails($adjustment->id);
                         if ($request->hasFile("file")) {
                             $file = $request->file("file");
                             $this->uploadFile($adjustment, $file, 'aa');
                         }
                     }
                 }
+                return $details;
             });
 
             $response = array(
                 'message' => 'Attendance adjustment submitted successfully.',
+                'details' => $app_details ?? array()
             );
         }
         
@@ -336,10 +346,10 @@ class TKApplicationController extends Controller
                 ], 400);
             }
             
-            DB::transaction(function () use ($additional, $items, $approverList, $planhrs) {
+            $app_details = DB::transaction(function () use ($additional, $items, $approverList, $planhrs) {
                 $docnumber = "OT" . Auth::id() . strtotime(now());
     
-                AppOvertime::create([
+                $saveOvertime = AppOvertime::create([
                     'docnumber' => $docnumber,
                     'idacct' => Auth::id(),
                     'idshift' => $items['idshift'] ?? 0,
@@ -354,10 +364,17 @@ class TKApplicationController extends Controller
                     'idpayperiod' => $items['idpayperiod'] ?? 0,
                     'approvers' => json_encode($approverList),
                 ]);
+
+                if($saveOvertime){
+                    $details = HandleOvertimeQuery::getOvertimeDetails($saveOvertime->id);
+                }
+
+                return $details;
             });
 
             $response = array(
                 'message' => 'Overtime request submitted successfully.',
+                'details' => $app_details ?? array()
             );
         }
         
@@ -374,14 +391,14 @@ class TKApplicationController extends Controller
                     ], 409);
                 }
             }
-            DB::transaction(function () use ($additional, $items, $approverList) {
+            $app_details = DB::transaction(function () use ($additional, $items, $approverList) {
                 $ctr = 1;
         
                 foreach ($items as $index => $item) {
                     $docnumber = "OBT" . Auth::id() . strtotime(now()) . $ctr;
                     $ctr++;
         
-                    AppOfficialBusinessTrip::create([
+                    $saveOfficialBusinessTrip = AppOfficialBusinessTrip::create([
                         'docnumber' => $docnumber,
                         'idacct' => Auth::id(),
                         'idshift' => $item['idshift'] ?? 0,
@@ -394,11 +411,18 @@ class TKApplicationController extends Controller
                         'idpayperiod' => $item['idpayperiod'] ?? 0,
                         'approvers' => json_encode($approverList),
                     ]);
+
+                    if(isset($saveOfficialBusinessTrip) && $saveOfficialBusinessTrip){
+                        $details = HandleOfficialBusinessTripQuery::getOBTDetails($saveOfficialBusinessTrip->id);
+                    }
                 }
+
+                return $details;
             });
 
             $response = array(
                 'message' => 'Official business trip submitted successfully.',
+                'details' => $app_details ?? array()
             );
         }
 
@@ -415,7 +439,7 @@ class TKApplicationController extends Controller
                     ], 409);
                 }
             }
-            DB::transaction(function () use ($request, $additional, $items, $approverList) {
+            $app_details = DB::transaction(function () use ($request, $additional, $items, $approverList) {
                 $ctr = 1;
         
                 foreach ($items as $index => $item) {
@@ -439,16 +463,19 @@ class TKApplicationController extends Controller
                     ]);
 
                     if(isset($leave) && $leave){
+                        $details = HandleLeavesQuery::getLeaveDetails($leave->id);
                         if ($request->hasFile("file")) {
                             $file = $request->file("file");
                             $this->uploadFile($leave, $file, 'leave');
                         }
                     }
                 }
+                return $details;
             });
 
             $response = array(
                 'message' => 'Leave application submitted successfully.',
+                'details' => $app_details ?? array()
             );
         }
 
@@ -606,6 +633,7 @@ class TKApplicationController extends Controller
             $cshift[] = array(
                 'idpayperiod'   => $period['id'],
                 'oldshift'      => $cs['idshift'],
+                'newshift'      => null,
                 'title'         => $cs['title'],
                 'start'         => $cs['start'],
                 'end'           => $cs['end'],

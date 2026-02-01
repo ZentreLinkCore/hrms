@@ -1,164 +1,46 @@
 <template>
-    <!-- View Transition Loading Overlay -->
-    <div v-if="transition.loading || isLoading" class="view-transition-overlay">
-        <div class="view-transition-loader">
-            <div class="view-transition-spinner"></div>
-            <span>{{ transition.loading ? transition.message : `Loading ${tabTitle}...` }}</span>
-        </div>
-    </div>
-
-    <!-- List View -->
-    <div v-if="isListView" class="mobile-app-list bg-body">
-        <!-- HRMS Professional Header -->
-        <div class="hrms-header hrms-header-danger" style="flex-shrink: 0;">
-            <div class="hrms-header-topbar">
-                <button class="hrms-back-btn" @click="navigateBack('app-menu')">
-                    <i class="fas fa-chevron-left"></i>
-                </button>
-                <div class="hrms-header-badge">
-                    <i class="fas fa-list-alt"></i>
-                    <span>My Applications</span>
-                </div>
-            </div>
-            
-            <div class="hrms-header-main">
-                <div class="hrms-header-icon"><i class="fas fa-calendar-minus"></i></div>
-                <div class="hrms-header-text">
-                    <span class="hrms-header-label">Application Type</span>
-                    <h2 class="hrms-header-title">{{ tabTitle }}</h2>
-                </div>
-            </div>
-            
-            <div v-if="period" class="hrms-date-strip">
-                <div class="hrms-date-item">
-                    <i class="fas fa-calendar-week"></i>
-                    <div class="hrms-date-info">
-                        <span class="hrms-date-label">Current Period</span>
-                        <span class="hrms-date-value">{{ period }}</span>
-                    </div>
-                </div>
-                <div class="hrms-date-badge-icon"><i class="fas fa-history"></i></div>
-            </div>
-        </div>
-
-        <!-- Application List -->
-        <div v-if="hasApplications" class="scrollable-content modern-form-content" @scroll="onListScroll">
-            <div class="p-3">
-                <div 
-                    v-for="(leave, index) in appView.data" 
-                    :key="index"
-                    class="modern-form-card modern-list-card"
-                    :class="{ 'mb-3': index < appView.data.length - 1 }"
-                    role="button"
-                    @click="$emit('application-selected', leave)"
-                >
-                    <div class="modern-list-header">
-                        <div class="modern-form-card-icon" :class="getStatusClass(leave.status)">
-                            <i class="fas fa-calendar-minus"></i>
-                        </div>
-                        <div class="modern-form-card-title">
-                            <span>{{ format(leave.date, "MMM d, yyyy") }}</span>
-                            <small>{{ getStatusText(leave.status) }}</small>
-                        </div>
-                        <div class="modern-list-status" :class="getStatusBadgeClass(leave.status)">
-                            <i class="fas" :class="getStatusIcon(leave.status)"></i>
-                        </div>
-                    </div>
-                    
-                    <div class="modern-list-body">
-                        <div class="modern-list-approver">
-                            <div class="modern-list-avatar" :class="getAvatarClass(leave.status)">
-                                <img v-if="leave.approver_photo" :src="leave.approver_photo" :alt="leave.approver"/>
-                                <span v-else>{{ getInitials(leave.approver) }}</span>
-                            </div>
-                            <div class="modern-list-approver-info">
-                                <div class="modern-list-approver-label">
-                                    <i class="fas fa-user-shield"></i>
-                                    <span>{{ getApproverLabel(leave.status) }}</span>
-                                </div>
-                                <div class="modern-list-approver-name">{{ leave.approver }}</div>
-                            </div>
-                        </div>
-                        <div class="modern-list-arrow"><i class="fas fa-chevron-right"></i></div>
+    <div class="leaves-form-wrapper">
+        <!-- Leave Type Selection View -->
+        <div v-if="!viewState.showLeaveForm" class="mobile-app-list bg-body">
+            <div class="hrms-header hrms-header-danger" style="flex-shrink: 0;">
+                <div class="hrms-header-topbar">
+                    <button class="hrms-back-btn" @click="$emit('back')">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <div class="hrms-header-badge">
+                        <i class="fas fa-hand-pointer"></i>
+                        <span>Select Leave Type</span>
                     </div>
                 </div>
                 
-                <div v-if="isLoadingMore" class="modern-loading-more">
-                    <div class="modern-spinner"></div>
-                    <span>Loading more...</span>
-                </div>
-            </div>
-        </div>
-
-        <!-- Empty State -->
-        <div v-else-if="!isLoading" class="empty-state-container">
-            <div class="empty-state-content">
-                <div class="empty-state-icon-wrapper danger">
-                    <div class="empty-state-icon"><i class="fas fa-calendar-minus"></i></div>
-                    <div class="empty-state-pulse"></div>
-                </div>
-                <h3 class="empty-state-title">No Applications</h3>
-                <p class="empty-state-text">You don't have any leave applications yet.</p>
-                <button class="empty-state-btn danger" @click.prevent="handleAddNewRequest">
-                    <i class="fas fa-plus"></i>
-                    <span>Create Request</span>
-                </button>
-            </div>
-        </div>
-
-        <!-- Search Footer -->
-        <div v-if="hasApplications" class="modern-submit-footer modern-search-footer">
-            <div class="modern-search-wrapper">
-                <i class="fas fa-search"></i>
-                <input type="search" placeholder="Search applications..." aria-label="Search"/>
-            </div>
-            <button class="modern-add-btn btn-danger" @click.prevent="handleAddNewRequest">
-                <i class="fas fa-plus"></i>
-            </button>
-        </div>
-    </div>
-
-    <!-- Leave Type Selection View -->
-    <div v-else-if="viewState.showLeaveSelection || (availableLeaves && !viewState.showLeaveForm)" class="mobile-app-list bg-body">
-        <div class="hrms-header hrms-header-danger" style="flex-shrink: 0;">
-            <div class="hrms-header-topbar">
-                <button class="hrms-back-btn" @click="navigateBack('app-list')">
-                    <i class="fas fa-chevron-left"></i>
-                </button>
-                <div class="hrms-header-badge">
-                    <i class="fas fa-hand-pointer"></i>
-                    <span>Select Leave Type</span>
-                </div>
-            </div>
-            
-            <div class="hrms-header-main">
-                <div class="hrms-header-icon"><i class="fas fa-clipboard-list"></i></div>
-                <div class="hrms-header-text">
-                    <span class="hrms-header-label">Step 1 of 2</span>
-                    <h2 class="hrms-header-title">Choose Leave Type</h2>
-                </div>
-            </div>
-            
-            <div class="hrms-date-strip">
-                <div class="hrms-date-item">
-                    <i class="fas fa-wallet"></i>
-                    <div class="hrms-date-info">
-                        <span class="hrms-date-label">Available Credits</span>
-                        <span class="hrms-date-value">{{ leavesCredit.total || 0 }} Leave Types</span>
+                <div class="hrms-header-main">
+                    <div class="hrms-header-icon"><i class="fas fa-clipboard-list"></i></div>
+                    <div class="hrms-header-text">
+                        <span class="hrms-header-label">Step 1 of 2</span>
+                        <h2 class="hrms-header-title">Choose Leave Type</h2>
                     </div>
                 </div>
-                <div class="hrms-date-badge-icon"><i class="fas fa-chevron-down"></i></div>
+                
+                <div class="hrms-date-strip">
+                    <div class="hrms-date-item">
+                        <i class="fas fa-wallet"></i>
+                        <div class="hrms-date-info">
+                            <span class="hrms-date-label">Available Credits</span>
+                            <span class="hrms-date-value">{{ normalizedLeavesCredit.total || 0 }} Leave Types</span>
+                        </div>
+                    </div>
+                    <div class="hrms-date-badge-icon"><i class="fas fa-chevron-down"></i></div>
+                </div>
             </div>
-        </div>
 
-        <div v-if="!isLoading" class="scrollable-content modern-form-content">
-            <div class="p-3">
-                <div 
-                    v-for="(leave, index) in leavesCredit.data" 
-                    :key="index"
-                    class="modern-form-card leave-select-card mb-3"
-                    @click="handleLeaveTypeSelected(leave)"
-                >
+            <div v-if="!isLoading" class="scrollable-content modern-form-content">
+                <div class="p-3">
+                    <div 
+                        v-for="(leave, index) in normalizedLeavesCredit.data" 
+                        :key="index"
+                        class="modern-form-card leave-select-card mb-3"
+                        @click="handleLeaveTypeSelected(leave)"
+                    >
                     <div class="leave-select-body">
                         <div class="leave-select-icon" :style="{ background: leave.color || 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)' }">
                             <i class="fas fa-calendar-check"></i>
@@ -195,182 +77,13 @@
                 </div>
             </div>
         </div>
-    </div>
-
-    <!-- Details View -->
-    <div v-else-if="appDetails" class="mobile-app-list bg-body">
-        <div v-if="!isLoading" class="hrms-header hrms-header-danger" style="flex-shrink: 0;">
-            <div class="hrms-header-topbar">
-                <button class="hrms-back-btn" @click="navigateBack('app-list')">
-                    <i class="fas fa-chevron-left"></i>
-                </button>
-                <div class="hrms-header-badge">
-                    <i class="fas fa-file-invoice"></i>
-                    <span>Application Details</span>
-                </div>
-            </div>
-            
-            <div class="hrms-header-main">
-                <div class="hrms-header-icon"><i class="fas fa-calendar-minus"></i></div>
-                <div class="hrms-header-text">
-                    <span class="hrms-header-label">Document Number</span>
-                    <h2 class="hrms-header-title">{{ eventDetails.docnumber || 'N/A' }}</h2>
-                </div>
-                <button v-if="isPending" class="hrms-cancel-btn-main" @click="$emit('cancel-application', 'leave')">
-                    <i class="fas fa-trash-alt"></i>
-                </button>
-            </div>
-            
-            <div class="hrms-status-strip" :class="detailsStatusStripClass">
-                <div class="hrms-status-item">
-                    <div class="hrms-status-icon">
-                        <i class="fas" :class="getStatusIcon(eventDetails.status)"></i>
-                    </div>
-                    <div class="hrms-status-info">
-                        <span class="hrms-status-label">Application Status</span>
-                        <span class="hrms-status-value">{{ getStatusText(eventDetails.status) }}</span>
-                    </div>
-                </div>
-                <div class="hrms-status-badge">
-                    <i class="fas" :class="getStatusBadgeIcon(eventDetails.status)"></i>
-                </div>
-            </div>
         </div>
 
-        <div v-if="!isLoading" class="scrollable-content modern-form-content">
-            <div class="p-3">
-                <!-- Date Card -->
-                <div class="modern-form-card mb-3">
-                    <div class="bg-holder bg-card details-card-holder"></div>
-                    <div class="modern-form-card-body z-1 m-0 p-3">
-                        <div class="row flex-between-center gx-0">
-                            <div class="col-lg-auto d-flex align-items-center">
-                                <div class="modern-form-card-icon me-3 primary">
-                                    <i class="fas fa-calendar-day"></i>
-                                </div>
-                                <div class="flex-grow-1">
-                                    <div class="modern-form-card-title">
-                                        <span>Scheduled Date</span>
-                                        <div class="fw-bold text-body date-card-value">{{ eventDetails.date }}</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Leave Details Card -->
-                <div class="modern-form-card mb-3">
-                    <div class="modern-form-card-header">
-                        <div class="modern-form-card-icon info"><i class="fas fa-calendar-minus"></i></div>
-                        <div class="modern-form-card-title">
-                            <span>Leave Details</span>
-                            <small>Leave application information</small>
-                        </div>
-                    </div>
-                    <div class="modern-form-card-body">
-                        <div class="modern-info-row mb-3">
-                            <div class="modern-info-label">
-                                <i class="fas fa-clock"></i>
-                                <span>Shift</span>
-                            </div>
-                            <div class="modern-info-value">{{ eventDetails.shift || 'N/A' }}</div>
-                        </div>
-                        
-                        <div class="modern-time-input-grid mb-3">
-                            <div class="modern-time-field">
-                                <div class="modern-time-label">
-                                    <i class="fas fa-play-circle text-success"></i>
-                                    <span>From</span>
-                                </div>
-                                <div class="modern-date-input-dark text-center">{{ eventDetails.stime || '--:--' }}</div>
-                            </div>
-                            <div class="modern-time-field">
-                                <div class="modern-time-label">
-                                    <i class="fas fa-stop-circle text-danger"></i>
-                                    <span>To</span>
-                                </div>
-                                <div class="modern-date-input-dark text-center">{{ eventDetails.etime || '--:--' }}</div>
-                            </div>
-                        </div>
-                        
-                        <div class="modern-hours-display">
-                            <div class="hours-icon-wrapper"><i class="fas fa-hourglass-half"></i></div>
-                            <div class="hours-content">
-                                <span class="hours-label">Total Hours</span>
-                                <span class="hours-value">{{ eventDetails.hrs || '0' }}</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Remarks Card -->
-                <div class="modern-form-card mb-3">
-                    <div class="modern-form-card-header">
-                        <div class="modern-form-card-icon warning"><i class="fas fa-comment-dots"></i></div>
-                        <div class="modern-form-card-title">
-                            <span>Remarks</span>
-                            <small>Applicant's note</small>
-                        </div>
-                    </div>
-                    <div class="modern-form-card-body">
-                        <div class="modern-remarks-quoted">"{{ eventDetails.remarks || 'No remarks provided.' }}"</div>
-                    </div>
-                </div>
-
-                <!-- Approval Timeline Card -->
-                <div class="modern-form-card">
-                    <div class="modern-form-card-header">
-                        <div class="modern-form-card-icon" :class="getStatusClass(eventDetails.status)">
-                            <i class="fas fa-user-shield"></i>
-                        </div>
-                        <div class="modern-form-card-title">
-                            <span>Approval Details</span>
-                            <small>{{ approvalSubtitle }}</small>
-                        </div>
-                    </div>
-                    <div class="modern-form-card-body">
-                        <div class="modern-timeline">
-                            <div class="modern-timeline-item">
-                                <div class="modern-list-avatar" :class="getAvatarClass(eventDetails.status)">
-                                    <img v-if="eventDetails.approver_photo" :src="eventDetails.approver_photo" :alt="eventDetails.approver"/>
-                                    <span v-else>{{ getInitials(eventDetails.approver) }}</span>
-                                </div>
-                                <div class="modern-timeline-content">
-                                    <div class="modern-timeline-label">{{ getApproverLabel(eventDetails.status) }}</div>
-                                    <div class="modern-timeline-value">{{ eventDetails.approver }}</div>
-                                </div>
-                            </div>
-
-                            <div v-if="!isPending" class="modern-timeline-item">
-                                <div class="modern-timeline-dot" :class="eventDetails.status == 1 ? 'success' : 'danger'">
-                                    <i class="fas fa-calendar-check"></i>
-                                </div>
-                                <div class="modern-timeline-content">
-                                    <div class="modern-timeline-label">{{ eventDetails.status == 1 ? 'Date Approved' : 'Date Disapproved' }}</div>
-                                    <div class="modern-timeline-value">{{ eventDetails.status == 1 ? eventDetails.date_approve : eventDetails.cancel_at }}</div>
-                                </div>
-                            </div>
-
-                            <div v-else class="modern-pending-status">
-                                <div class="modern-pending-spinner"></div>
-                                <div class="modern-pending-text">
-                                    <span class="pending-title">Waiting for approval</span>
-                                    <span class="pending-subtitle">Request is being reviewed</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- New Request Form -->
-    <div v-else-if="viewState.showLeaveForm || newRequestForm" class="mobile-app-list bg-body">
-        <div class="hrms-header hrms-header-danger" style="flex-shrink: 0;">
+        <!-- New Request Form -->
+        <div v-else class="mobile-app-list bg-body">
+            <div class="hrms-header hrms-header-danger" style="flex-shrink: 0;">
             <div class="hrms-header-topbar">
-                <button class="hrms-back-btn" @click="navigateBack('leave-select')">
+                <button class="hrms-back-btn" @click="navigateBackToSelection">
                     <i class="fas fa-chevron-left"></i>
                 </button>
                 <div class="hrms-header-badge">
@@ -700,45 +413,30 @@
             </button>
         </div>
     </div>
+    </div>
 </template>
 
 <script setup>
-import { ref, reactive, computed, nextTick, watch, onMounted, onUnmounted } from 'vue';
+import { ref, reactive, computed, nextTick } from 'vue';
 import { format } from 'date-fns';
-import { useApiRequest } from '../../script/useApiRequest';
-import { useTimekeepingApplication } from '../../script/useTimekeepingApplication';
+import { useApiRequest } from '@/src/module/employee/timekeeping_applications/script/useApiRequest';
+import { useTimekeepingApplication } from '@/src/module/employee/timekeeping_applications/script/useTimekeepingApplication';
 import { useToast } from "vue-toastification";
 
-// Constants
-const COMPONENT_ID = 'leaves';
-const TRANSITION_DELAY = 400;
-const EMIT_RESET_DELAY = 500;
+const SCROLL_DELAY = 150;
 
 // Props
 const props = defineProps({
     isLoading: { type: Boolean, default: false },
-    isLoadingMore: { type: Boolean, default: false },
-    tabTitle: { type: String, default: 'Leaves' },
-    period: { type: String, default: '' },
-    cutoffPeriod: { type: Object, default: () => ({}) },
-    appView: { type: Object, default: () => ({}) },
     selectedDate: { type: Object, default: () => ({}) },
     selectedFile: { type: Object, default: () => null },
-    newRequestForm: { type: Boolean, default: false },
-    appDetails: { type: Boolean, default: false },
-    availableLeaves: { type: Boolean, default: false },
-    eventDetails: { type: Object, default: () => ({}) },
-    leavesCredit: { type: Object, default: () => ({}) },
+    leavesCredit: { type: [Array, Object], default: () => [] },
     leaveInfo: { type: Object, default: () => ({}) },
     disableDate: { type: Function, default: null }
 });
 
 // Emits
-const emit = defineEmits([
-    'application-selected', 'page-changed', 'load-more', 'app-submitted', 
-    'reset-details', 'add-new-request', 'back-to-list', 'back-button-handler',
-    'cancel-application', 'leave-selected', 'file-upload', 'recalculate-height'
-]);
+const emit = defineEmits(['back', 'submit', 'leave-selected', 'file-upload']);
 
 // Composables
 const apiRequest = useApiRequest();
@@ -750,17 +448,9 @@ const scheduleListRef = ref(null);
 const fileInputRef = ref(null);
 const generatedScheduleRef = ref(null);
 const scheduleIndex = ref(0);
-const isEmitting = ref(false);
 
-// View transition state
-const transition = reactive({
-    loading: false,
-    message: ''
-});
-
-// View state (local navigation)
+// View state
 const viewState = reactive({
-    showLeaveSelection: false,
     showLeaveForm: false,
     selectedLeaveInfo: {}
 });
@@ -775,57 +465,6 @@ const formState = reactive({
     selectedFileName: ''
 });
 
-// Status helpers
-const STATUS = { PENDING: 0, APPROVED: 1, DISAPPROVED: 2 };
-
-const getStatusClass = (status) => ({
-    'success': status == STATUS.APPROVED,
-    'danger': status == STATUS.DISAPPROVED,
-    'warning': status == STATUS.PENDING
-});
-
-const getStatusBadgeClass = (status) => ({
-    'status-success': status == STATUS.APPROVED,
-    'status-danger': status == STATUS.DISAPPROVED,
-    'status-warning': status == STATUS.PENDING
-});
-
-const getAvatarClass = (status) => ({
-    'avatar-success': status == STATUS.APPROVED,
-    'avatar-danger': status == STATUS.DISAPPROVED,
-    'avatar-warning': status == STATUS.PENDING
-});
-
-const getStatusIcon = (status) => ({
-    'fa-check': status == STATUS.APPROVED,
-    'fa-check-circle': status == STATUS.APPROVED,
-    'fa-times': status == STATUS.DISAPPROVED,
-    'fa-times-circle': status == STATUS.DISAPPROVED,
-    'fa-clock': status == STATUS.PENDING
-});
-
-const getStatusBadgeIcon = (status) => ({
-    'fa-thumbs-up': status == STATUS.APPROVED,
-    'fa-thumbs-down': status == STATUS.DISAPPROVED,
-    'fa-hourglass-half': status == STATUS.PENDING
-});
-
-const getStatusText = (status) => {
-    const texts = { [STATUS.PENDING]: 'Pending Approval', [STATUS.APPROVED]: 'Approved', [STATUS.DISAPPROVED]: 'Disapproved' };
-    return texts[status] || 'Unknown';
-};
-
-const getApproverLabel = (status) => {
-    const labels = { [STATUS.PENDING]: 'Assigned Approver', [STATUS.APPROVED]: 'Approved By', [STATUS.DISAPPROVED]: 'Disapproved By' };
-    return labels[status] || 'Approver';
-};
-
-const getInitials = (name) => {
-    if (!name) return '??';
-    const parts = name.trim().split(/\s+/);
-    return parts.length === 1 ? parts[0].substring(0, 2).toUpperCase() : (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-};
-
 // Time formatting helper
 const formatTimeAMPM = (time) => {
     if (!time || time === '--:--') return '--:--';
@@ -836,23 +475,22 @@ const formatTimeAMPM = (time) => {
 };
 
 // Computed
-const hasApplications = computed(() => !props.isLoading && props.appView?.data?.length > 0);
-const isPending = computed(() => props.eventDetails?.status == STATUS.PENDING);
-const hasMore = computed(() => (props.appView?.current_page || 1) < (props.appView?.last_page || 1));
-
-const isListView = computed(() => 
-    !props.newRequestForm && !props.appDetails && !viewState.showLeaveSelection && !viewState.showLeaveForm
-);
-
-const detailsStatusStripClass = computed(() => ({
-    'status-approved': props.eventDetails?.status == STATUS.APPROVED,
-    'status-disapproved': props.eventDetails?.status == STATUS.DISAPPROVED,
-    'status-pending': props.eventDetails?.status == STATUS.PENDING
-}));
-
-const approvalSubtitle = computed(() => {
-    const subtitles = { [STATUS.PENDING]: 'Awaiting response', [STATUS.APPROVED]: 'Request approved', [STATUS.DISAPPROVED]: 'Request declined' };
-    return subtitles[props.eventDetails?.status] || '';
+// Normalize leavesCredit to handle both array and object with .data property
+const normalizedLeavesCredit = computed(() => {
+    const credit = props.leavesCredit;
+    
+    // If it's an array, wrap it
+    if (Array.isArray(credit)) {
+        return { data: credit, total: credit.length };
+    }
+    
+    // If it's an object with .data property
+    if (credit && credit.data) {
+        return { data: credit.data, total: credit.total || credit.data.length };
+    }
+    
+    // Default empty state
+    return { data: [], total: 0 };
 });
 
 const currentLeaveInfo = computed(() => 
@@ -874,97 +512,45 @@ const isSubmitDisabled = computed(() =>
     !formState.events.length || !formState.remarks
 );
 
-// View transition helper
-const withTransition = (message, callback) => {
-    transition.loading = true;
-    transition.message = message;
-    setTimeout(() => {
-        callback();
-        transition.loading = false;
-    }, TRANSITION_DELAY);
-};
-
-// Navigation
-const navigateBack = (target) => {
-    const messages = {
-        'app-menu': 'Loading...',
-        'app-list': 'Loading applications...',
-        'leave-select': 'Loading leave types...'
-    };
-    
-    withTransition(messages[target] || 'Loading...', () => {
-        if (target === 'app-menu') {
-            resetViewState();
-            emit('back-to-list', 'leave', 'app-menu');
-        } else if (target === 'app-list') {
-            resetViewState();
-            emit('back-to-list', 'leave', 'app-list');
-        } else if (target === 'leave-select') {
-            viewState.showLeaveSelection = true;
-            viewState.showLeaveForm = false;
-            resetFormState();
-        }
-    });
-};
-
-const handleAddNewRequest = () => {
-    withTransition('Loading leave types...', () => {
-        history.pushState({ view: 'leave-selection', component: COMPONENT_ID }, '');
-        viewState.showLeaveSelection = true;
-        viewState.showLeaveForm = false;
-        formState.showGenerated = false;
-        viewState.selectedLeaveInfo = {};
-        emit('add-new-request', 'leave');
-    });
-};
-
+// Navigation handlers
 const handleLeaveTypeSelected = (leave) => {
     if (!leave.balance || leave.balance <= 0) {
         toast.warning('You have no available leave credit for this leave type.', { timeout: 3000 });
         return;
     }
     
-    withTransition('Loading form...', () => {
-        history.pushState({ view: 'leave-form', component: COMPONENT_ID }, '');
-        viewState.selectedLeaveInfo = {
-            idleave: leave.idleave,
-            title: leave.leavetype,
-            balance: leave.balance,
-            used: leave.used,
-            pending: leave.pending,
-            color: leave.color
-        };
-        viewState.showLeaveSelection = false;
-        viewState.showLeaveForm = true;
-        emit('leave-selected', leave);
-    });
+    viewState.selectedLeaveInfo = {
+        idleave: leave.idleave,
+        title: leave.leavetype,
+        balance: leave.balance,
+        used: leave.used,
+        pending: leave.pending,
+        color: leave.color
+    };
+    viewState.showLeaveForm = true;
+    emit('leave-selected', leave);
 };
 
 const handleLeaveWithoutPay = () => {
-    withTransition('Loading form...', () => {
-        history.pushState({ view: 'leave-form', component: COMPONENT_ID }, '');
-        viewState.selectedLeaveInfo = {
-            idleave: 3,
-            title: 'Leave Without Pay',
-            balance: 'N/A',
-            used: 0,
-            pending: 0,
-            color: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)'
-        };
-        viewState.showLeaveSelection = false;
-        viewState.showLeaveForm = true;
-        emit('leave-selected', { idleave: 0, leavetype: 'Leave Without Pay', withoutPay: true });
-    });
+    viewState.selectedLeaveInfo = {
+        idleave: 3,
+        title: 'Leave Without Pay',
+        balance: 'N/A',
+        used: 0,
+        pending: 0,
+        color: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)'
+    };
+    viewState.showLeaveForm = true;
+    emit('leave-selected', { idleave: 0, leavetype: 'Leave Without Pay', withoutPay: true });
 };
 
-// Form handlers
-const resetViewState = () => {
-    viewState.showLeaveSelection = false;
+const navigateBackToSelection = () => {
     viewState.showLeaveForm = false;
     viewState.selectedLeaveInfo = {};
     resetFormState();
 };
 
+// Form handlers
 const resetFormState = () => {
     formState.showGenerated = false;
     formState.events = [];
@@ -973,7 +559,6 @@ const resetFormState = () => {
     scheduleIndex.value = 0;
     if (fileInputRef.value) fileInputRef.value.value = '';
     emit('file-upload', { target: { files: [] } });
-    nextTick(() => emit('recalculate-height'));
 };
 
 const resetForm = () => resetFormState();
@@ -999,8 +584,6 @@ const generateSchedule = async () => {
     formState.isSmallSpinner = true;
     formState.isGenerating = true;
     scheduleIndex.value = 0;
-    
-    nextTick(() => emit('recalculate-height'));
 
     try {
         const res = await apiRequest.generateSchedule({ type: 'leave', date: props.selectedDate });
@@ -1014,8 +597,9 @@ const generateSchedule = async () => {
         }));
         
         nextTick(() => {
-            emit('recalculate-height');
-            generatedScheduleRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            setTimeout(() => {
+                generatedScheduleRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, SCROLL_DELAY);
         });
     } catch (error) {
         console.error('Error generating schedule:', error);
@@ -1051,7 +635,7 @@ const submitApplication = () => {
     const leaveId = currentLeaveInfo.value.idleave;
     formState.events.forEach(leave => { leave.idleave = leaveId; });
     
-    emit('app-submitted', {
+    emit('submit', {
         additional: { type: 'leave', remarks: formState.remarks },
         data: formState.events,
         file: props.selectedFile
@@ -1071,71 +655,27 @@ const scrollToSchedule = (index) => {
     scheduleListRef.value.scrollTo({ left: index * scheduleListRef.value.offsetWidth, behavior: 'smooth' });
     scheduleIndex.value = index;
 };
-
-// Infinite scroll
-const onListScroll = (e) => {
-    const { scrollHeight, scrollTop, clientHeight } = e.target;
-    const scrollBottom = scrollHeight - scrollTop - clientHeight;
-    
-    if (scrollBottom < 100 && hasMore.value && !props.isLoadingMore && !props.isLoading && !isEmitting.value) {
-        isEmitting.value = true;
-        emit('load-more');
-    }
-};
-
-// Browser history management
-const getCurrentView = () => {
-    if (viewState.showLeaveForm) return 'leave-form';
-    if (viewState.showLeaveSelection) return 'leave-selection';
-    if (props.appDetails) return 'details';
-    return 'list';
-};
-
-const pushHistoryState = (view) => history.pushState({ view, component: COMPONENT_ID }, '');
-
-const handlePopState = (event) => {
-    if (event.state?.component !== COMPONENT_ID) {
-        navigateBack(viewState.showLeaveForm || viewState.showLeaveSelection || props.appDetails ? 'app-list' : 'app-menu');
-        return;
-    }
-    
-    if (viewState.showLeaveForm) {
-        navigateBack('leave-select');
-    } else if (viewState.showLeaveSelection) {
-        navigateBack('app-list');
-    } else if (props.appDetails) {
-        navigateBack('app-list');
-    } else {
-        navigateBack('app-menu');
-    }
-};
-
-// Watchers
-watch(() => props.isLoadingMore, (val) => {
-    if (!val) setTimeout(() => { isEmitting.value = false; }, EMIT_RESET_DELAY);
-});
-
-// Reset local viewState when parent closes the form (after submission)
-watch(() => props.newRequestForm, (newVal, oldVal) => {
-    if (oldVal === true && newVal === false) {
-        // Form was closed by parent (after submit), reset local state
-        resetViewState();
-    }
-});
-
-watch([() => viewState.showLeaveSelection, () => viewState.showLeaveForm, () => props.appDetails], 
-    ([selection, form, details], [oldSelection, oldForm, oldDetails]) => {
-        if ((selection && !oldSelection) || (form && !oldForm) || (details && !oldDetails)) {
-            pushHistoryState(getCurrentView());
-        }
-    }
-);
-
-// Lifecycle
-onMounted(() => {
-    pushHistoryState(getCurrentView());
-    window.addEventListener('popstate', handlePopState);
-});
-
-onUnmounted(() => window.removeEventListener('popstate', handlePopState));
 </script>
+
+<style scoped>
+.leaves-form-wrapper {
+    height: 100%;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.leaves-form-wrapper > .mobile-app-list {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+}
+
+.leaves-form-wrapper .scrollable-content {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+</style>

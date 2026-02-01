@@ -184,7 +184,9 @@ export function useTimekeepingApplication() {
         };
         
         const startDate = info?.startStr ? new Date(info.startStr) : new Date();
-        const endDate = info?.end ? new Date(info.end) : startDate;
+        const endDate = info?.end ? new Date(info.end) : new Date(startDate);
+
+        endDate.setDate(endDate.getDate() - 1);
 
         selectedDate.value = { 
             startDate: getLocalDateString(startDate),

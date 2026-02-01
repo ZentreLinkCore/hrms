@@ -203,31 +203,26 @@
             @confirm="handleCalendarConfirm"
         />
 
-        <!-- Application Mobile Drawer -->
-        <ApplicationMobileDrawer 
+        <!-- Application Drawer - Handles all application types -->
+        <ApplicationMobileDrawer
             v-model:show="showApplicationDrawer"
-            :mode="drawerMode"
             :is-loading="isLoading"
-            :app-view="store.appview.value" 
-            :period="formattedPeriod" 
-            :cutoff-period="scheduleData.cutoffPeriod"
-            :selected-date="selectedDate"
-            :selected-file="selectedFile"
-            :option="scheduleData.options"
-            :event-details="eventState.details"
             :tab="currentTab"
             :current-text="currentText"
-            :available-leaves="store.availableLeaves.value"
-            :leaves-credit="store.appleaves.value"
+            :mode="drawerMode"
+            :selected-date="selectedDate"
+            :event-details="eventState.details"
+            :option="scheduleData.options"
+            :cutoff-period="scheduleData.cutoffPeriod"
+            :period="formattedPeriod"
+            :available-leaves="scheduleData.leaveCredits"
+            :leaves-credit="scheduleData.leaveCredits"
             :leave-info="leaveInfo"
-            @refresh-schedule="loadScheduleData"
-            @reload-list="handleReloadList"
-            @add-new-request="handleAddNewRequest"
+            :selected-file="selectedFile"
+            :event-click="eventState.isEventClick"
+            @refresh-schedule="handleRefreshSchedule"
             @application-selected="handleAppSelected"
             @cancel-application="handleCancelApplication"
-            @change-tab="onChangeTab"
-            @leave-selected="handleLeaveSelected"
-            @file-upload="handleFileUpload"
             @reset-event-click="handleResetEventClick"
         />
 
@@ -373,12 +368,20 @@ import CalendarPickerModal from '@mobile/src/module/employee/timekeeping_applica
 import ApplicationMobileDrawer from '@mobile/src/module/employee/timekeeping_applications/components/ApplicationMobileDrawer.vue';
 import { useTimekeepingApplication } from '@/src/module/employee/timekeeping_applications/script/useTimekeepingApplication.js';
 import { useApiRequest } from '@/src/module/employee/timekeeping_applications/script/useApiRequest.js';
+import { useMobileTimekeeping } from '@/src/module/employee/composables/useMobileTimekeeping.js';
 import { TYPE_NAMES, TYPE_ICONS } from '@/src/utils/constants';
 
 const route = useRoute();
 const router = useRouter();
 const store = useTimekeepingApplication();
 const apiRequest = useApiRequest();
+
+// Use shared mobile timekeeping composable (singleton pattern - shares data with DashboardMobile)
+const { 
+    scheduleData: sharedScheduleData, 
+    initialize: initializeSchedule,
+    refresh: refreshSchedule 
+} = useMobileTimekeeping();
 
 // Inject user from parent layout
 const user = inject('user', ref({}));
@@ -418,16 +421,8 @@ const isLoading = ref(false);
 const selectedFile = ref(null);
 const leaveInfo = ref({});
 
-// Schedule data for the drawer
-const scheduleData = reactive({
-    options: {},
-    cutoffPeriod: {},
-    holidays: [],
-    appStatus: [],
-    leaveCredits: { data: [] },
-    applications: [],
-    schedule: []
-});
+// Use shared schedule data from composable (alias for backwards compatibility)
+const scheduleData = sharedScheduleData;
 
 // Event state
 const eventState = reactive({
@@ -636,27 +631,13 @@ const getTypeName = (type) => {
     return names[type] || 'Application';
 };
 
-// Load schedule data for the drawer
+// Load schedule data for the drawer (uses shared composable)
 const loadScheduleData = async () => {
-    try {
-        const response = await apiRequest.getShiftSchedule();
-        if (response) {
-            scheduleData.options = response.options || {};
-            scheduleData.cutoffPeriod = response.cutoff_period || {};
-            scheduleData.holidays = response.holidays || [];
-            scheduleData.schedule = response.schedule || [];
-            scheduleData.applications = response.application || [];
-            scheduleData.appStatus = response.app_status || [];
-            scheduleData.leaveCredits = response.leavecredits || { data: [] };
-        }
-    } catch (error) {
-        console.error('Failed to load schedule data:', error);
-    }
+    await initializeSchedule();
 };
 
 // Handle calendar date selection confirmation - show drawer directly
 const handleCalendarConfirm = async (dates) => {
-    console.log('handleCalendarConfirm called', { dates, pendingAppType: pendingAppType.value });
     
     if (pendingAppType.value) {
         const appType = pendingAppType.value;
@@ -676,12 +657,9 @@ const handleCalendarConfirm = async (dates) => {
         };
         drawerMode.value = 'create';
         
-        console.log('Opening drawer with:', { currentTab: currentTab.value, selectedDate: selectedDate.value });
-        
         // Show the drawer after a short delay
         setTimeout(() => {
             showApplicationDrawer.value = true;
-            console.log('showApplicationDrawer set to true');
             
             if (appType === 'leave') {
                 store.availableLeaves.value = true;
@@ -702,11 +680,23 @@ const handleAddNewRequest = (type) => {
 };
 
 const handleAppSelected = (app) => {
-    // Handle application selection
+    // Update event state with the selected/newly submitted application
+    eventState.details = app;
+    drawerMode.value = 'view';
 };
 
 const handleCancelApplication = () => {
     showApplicationDrawer.value = false;
+    loadScheduleData(); // Reload schedule after cancellation
+};
+
+const handleRefreshSchedule = () => {
+    loadScheduleData(); // Reload schedule data
+};
+
+const handleAppSubmitted = () => {
+    showApplicationDrawer.value = false;
+    loadScheduleData(); // Reload schedule after submission
 };
 
 const onChangeTab = (tab, title) => {
@@ -742,6 +732,6 @@ onMounted(() => {
         setTheme(savedTheme);
     }
     
-    loadScheduleData();
+    initializeSchedule();
 });
 </script>

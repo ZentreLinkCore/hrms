@@ -5,6 +5,7 @@ import { useApiRequest } from '../timekeeping_applications/script/useApiRequest'
 
 // Singleton state - shared across all mobile components
 let isInitialized = false;
+let fetchInProgress = false;  // Synchronous flag to prevent duplicate API calls
 const store = useTimekeepingApplication();
 const apiRequest = useApiRequest();
 
@@ -69,6 +70,13 @@ export function useMobileTimekeeping() {
 
     // API: Load shift schedule
     const loadSchedule = async () => {
+        // Prevent duplicate calls using synchronous flag
+        if (fetchInProgress) {
+            return;
+        }
+        
+        fetchInProgress = true;  // Set immediately before any async operation
+        
         const fallbackData = {
             schedule: [{
                 id: '1',
@@ -108,6 +116,7 @@ export function useMobileTimekeeping() {
             console.error('Error loading schedule:', error);
         } finally {
             isLoading.value = false;
+            fetchInProgress = false;  // Reset flag when done
         }
     };
 
@@ -200,6 +209,11 @@ export function useMobileTimekeeping() {
         }
     };
 
+    // Force refresh data (for use after submitting applications)
+    const refresh = async () => {
+        await loadSchedule();
+    };
+
     return {
         // State
         store,
@@ -218,6 +232,7 @@ export function useMobileTimekeeping() {
         
         // Methods
         initialize,
+        refresh,
         loadSchedule,
         handleEventClick,
         handleAddNewRequest,

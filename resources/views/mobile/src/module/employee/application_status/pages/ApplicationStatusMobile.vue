@@ -293,7 +293,46 @@
             </template>
         </MobileSheetModal>
 
-        <!-- Details Sheet -->
+        <!-- Details Full Page Modal -->
+        <FullPageModal :show="showDetailsView">
+            <AttendanceAdjustmentDetails
+                v-if="selectedApp?.type === 'aa'"
+                :isLoading="isLoadingDetails"
+                :eventDetails="eventDetails"
+                @back-button-handler="closeDetailsView"
+                @cancel-application="handleCancelApplication"
+            />
+            <ChangeShiftDetails
+                v-else-if="selectedApp?.type === 'cs'"
+                :isLoading="isLoadingDetails"
+                :eventDetails="eventDetails"
+                @back="closeDetailsView"
+                @cancel-application="handleCancelApplication"
+            />
+            <LeavesDetails
+                v-else-if="selectedApp?.type === 'leave'"
+                :isLoading="isLoadingDetails"
+                :eventDetails="eventDetails"
+                @back="closeDetailsView"
+                @cancel-application="handleCancelApplication"
+            />
+            <OvertimeDetails
+                v-else-if="selectedApp?.type === 'ot'"
+                :isLoading="isLoadingDetails"
+                :eventDetails="eventDetails"
+                @back-button-handler="closeDetailsView"
+                @cancel-application="handleCancelApplication"
+            />
+            <OfficialBusinessTripDetails
+                v-else-if="selectedApp?.type === 'ob'"
+                :isLoading="isLoadingDetails"
+                :eventDetails="eventDetails"
+                @back="closeDetailsView"
+                @cancel-application="handleCancelApplication"
+            />
+        </FullPageModal>
+
+        <!-- Details Sheet (kept for backward compatibility) -->
         <MobileSheetModal v-model:show="showDetailsSheet"
             :title="selectedApp ? getTypeName(selectedApp.type) : 'Details'" size="large">
             <div v-if="selectedApp" class="details-sheet">
@@ -408,11 +447,25 @@ import { useToast } from 'vue-toastification';
 import { format, parseISO, isToday, isYesterday, isThisWeek } from 'date-fns';
 import { APP_CATEGORIES, STATUS_OPTIONS, TYPE_OPTIONS, TYPE_NAMES, TYPE_ICONS, STATUS_CONFIG } from '@/src/utils/constants.js';
 import MobileSheetModal from '@mobile/src/components/MobileSheetModal.vue';
+import FullPageModal from '@mobile/src/components/FullPageModal.vue';
 import { useApiRequest } from '@/src/module/employee/timekeeping_applications/script/useApiRequest.js';
+import { useAppRefresh } from '@mobile/src/composables/useAppRefresh.js';
+import AttendanceAdjustmentDetails from '@mobile/src/module/employee/timekeeping_applications/components/AttendanceAdjustmentDetails.vue';
+import ChangeShiftDetails from '@mobile/src/module/employee/timekeeping_applications/components/ChangeShiftDetails.vue';
+import LeavesDetails from '@mobile/src/module/employee/timekeeping_applications/components/LeavesDetails.vue';
+import OvertimeDetails from '@mobile/src/module/employee/timekeeping_applications/components/OvertimeDetails.vue';
+import OfficialBusinessTripDetails from '@mobile/src/module/employee/timekeeping_applications/components/OfficialBusinessTripDetails.vue';
 
 const route = useRoute();
 const toast = useToast();
 const apiRequest = useApiRequest();
+const { onRefresh, triggerRefresh } = useAppRefresh();
+
+// Register refresh listener at setup top level
+const unsubscribeRefresh = onRefresh((source) => {
+    currentPage.value = 1;
+    loadApplications();
+});
 
 // Refs
 const contentArea = ref(null);
@@ -427,6 +480,9 @@ const searchQuery = ref('');
 const searchTimeout = ref(null);
 const showFilterSheet = ref(false);
 const showDetailsSheet = ref(false);
+const showDetailsView = ref(false);
+const isLoadingDetails = ref(false);
+const eventDetails = ref({});
 const selectedApp = ref(null);
 const selectedCategory = ref('all');
 const activePreset = ref(null);
@@ -623,16 +679,41 @@ const handleScroll = (event) => {
 
 const viewApplicationDetails = async (app) => {
     selectedApp.value = app;
-    showDetailsSheet.value = true;
+    showDetailsView.value = true;
+    isLoadingDetails.value = true;
+    
+    try {
+        const details = await apiRequest.getApplicationDetails(app.id, app.type);
+        if (details) {
+            eventDetails.value = { ...app, ...details };
+        } else {
+            eventDetails.value = { ...app };
+        }
+    } catch (error) {
+        console.error('Failed to load details:', error);
+        eventDetails.value = { ...app };
+    } finally {
+        isLoadingDetails.value = false;
+    }
+};
 
-    if (!app.approvers) {
+const closeDetailsView = () => {
+    showDetailsView.value = false;
+    selectedApp.value = null;
+    eventDetails.value = {};
+};
+
+const handleCancelApplication = async (type) => {
+    if (confirm('Are you sure you want to cancel this application?')) {
         try {
-            const details = await apiRequest.getApplicationDetails(app.id, app.type);
-            if (details) {
-                selectedApp.value = { ...app, ...details };
-            }
+            await apiRequest.cancelApplication(eventDetails.value.id, type);
+            toast.success('Application cancelled successfully');
+            closeDetailsView();
+            loadApplications();
+            // Trigger global refresh for all listening components
+            triggerRefresh('application-cancelled');
         } catch (error) {
-            console.error('Failed to load details:', error);
+            toast.error('Failed to cancel application');
         }
     }
 };
@@ -649,6 +730,8 @@ const cancelApplication = async () => {
         toast.success('Application cancelled');
         showDetailsSheet.value = false;
         loadApplications();
+        // Trigger global refresh for all listening components
+        triggerRefresh('application-cancelled');
     } catch (error) {
         toast.error('Failed to cancel application');
     }
@@ -780,5 +863,7 @@ onUnmounted(() => {
     } else {
         window.removeEventListener('scroll', handleScroll);
     }
+    // Cleanup refresh listener
+    unsubscribeRefresh();
 });
 </script>

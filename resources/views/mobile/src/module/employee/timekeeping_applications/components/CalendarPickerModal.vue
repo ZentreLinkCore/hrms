@@ -91,7 +91,6 @@ const closeModal = () => {
 };
 
 const confirmSelection = () => {
-    console.log('CalendarPickerModal confirmSelection called', { selectedDates: selectedDates.value, hasSelection: hasSelection.value });
     if (!hasSelection.value) return;
     
     emit('confirm', selectedDates.value);

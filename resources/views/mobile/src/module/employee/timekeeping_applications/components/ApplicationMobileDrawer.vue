@@ -1,45 +1,12 @@
-<style>
-    .sheet-modal {
-        background: var(--falcon-emphasis-bg) !important;
-    }
-    
-    /* Ensure content fills the modal only in fullscreen mode */
-    .sheet-modal.is-fullscreen .sheet-modal-content {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        overflow: hidden; /* Parent doesn't scroll */
-    }
-    
-    .sheet-modal.is-fullscreen .sheet-modal-content > * {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        overflow-y: auto; /* Only child scrolls */
-        overflow-x: hidden;
-        -webkit-overflow-scrolling: touch;
-    }
-</style>
-
 <template>
-    <SheetModal 
-        ref="sheetModalRef"
-        :show="show"
-        :draggable="true"
-        :hide-header="true"
-        :hide-drag-indicator="true"
-        :auto-height="false"
-        :maximized="true"
-        :fullscreen="true"
-        @update:show="handleUpdateShow">
-            
-        <!-- Dynamic Application Components -->
+    <!-- Application View Full Page -->
+    <FullPageModal :show="show">
         <component 
             :is="activeComponent"
             v-if="currentTab && activeComponent"
             v-bind="componentProps"
             v-on="componentEvents" />
-    </SheetModal>
+    </FullPageModal>
 </template>
 
 <script setup>
@@ -47,9 +14,10 @@ import { ref, reactive, computed, watch, nextTick, markRaw } from 'vue';
 import { useApiRequest } from '@/src/module/employee/timekeeping_applications/script/useApiRequest.js';
 import { useToast } from "vue-toastification";
 import Swal from 'sweetalert2';
+import { useAppRefresh } from '@mobile/src/composables/useAppRefresh.js';
 
 // Components
-import SheetModal from '@mobile/src/components/SheetModal.vue';
+import FullPageModal from '@mobile/src/components/FullPageModal.vue';
 import ChangeShiftMobile from './ChangeShiftMobile.vue';
 import AttendanceAdjustmentMobile from './AttendanceAdjustmentMobile.vue';
 import OvertimeMobile from './OvertimeMobile.vue';
@@ -60,6 +28,7 @@ defineOptions({ inheritAttrs: false });
 
 const apiRequest = useApiRequest();
 const toast = useToast();
+const { triggerRefresh } = useAppRefresh();
 
 // Props
 const props = defineProps({
@@ -119,10 +88,10 @@ const tabTitleMap = {
 };
 
 // Refs
-const sheetModalRef = ref(null);
 const currentTab = ref(null);
 const tabTitle = ref('Change Shift');
 const localLoading = ref(false);
+const eventDetailsRef = ref({});
 
 // Modal state - consolidated into reactive object
 const modalState = reactive({
@@ -137,13 +106,14 @@ const activeComponent = computed(() => componentMap[currentTab.value] || null);
 // Common props for all application components
 const componentProps = computed(() => {
   const baseProps = {
+    'show': props.show,
     'is-loading': combinedLoading.value,
     'is-loading-more': props.isLoadingMore,
     'app-view': props.appView,
     'selected-date': props.selectedDate,
     'new-request-form': modalState.newRequestForm,
     'app-details': modalState.appDetails,
-    'event-details': props.eventDetails,
+    'event-details': eventDetailsRef.value,
     'tab-title': tabTitle.value,
     'period': props.period
   };
@@ -166,14 +136,14 @@ const componentProps = computed(() => {
 // Common events for all application components
 const componentEvents = computed(() => {
   const baseEvents = {
+    'update:show': handleUpdateShow,
     'back-button-handler': handleBackButton,
     'app-submitted': appSubmitted,
     'cancel-application': handleCancelApplication,
     'add-new-request': handleNewRequest,
     'application-selected': handleApplicationSelected,
     'page-changed': (e) => emit('page-changed', e),
-    'load-more': (e) => emit('load-more', e),
-    'recalculate-height': () => sheetModalRef.value?.recalculateHeight()
+    'load-more': (e) => emit('load-more', e)
   };
 
   // Add leave-specific events
@@ -296,12 +266,11 @@ const handleNewRequest = (tab) => {
   modalState.newRequestForm = true;
   modalState.appDetails = false;
   emit('add-new-request', tab);
-  nextTick(() => sheetModalRef.value?.recalculateHeight());
 };
 
 const handleCancelApplication = async (type) => {
   // Check if pending
-  if (props.eventDetails?.status !== 0) {
+  if (eventDetailsRef.value?.status !== 0) {
     toast.warning('Only pending applications can be cancelled.', { timeout: 3000 });
     return;
   }
@@ -318,7 +287,7 @@ const handleCancelApplication = async (type) => {
   });
 
   if (result.isConfirmed) {
-    apiRequest.cancelApplication({ id: props.eventDetails.id, type })
+    apiRequest.cancelApplication(eventDetailsRef.value.id, type)
       .then((res) => {
         toast.success(res.message, { timeout: 3000 });
         // Navigate to list view instead of staying on details
@@ -326,8 +295,9 @@ const handleCancelApplication = async (type) => {
         modalState.appDetails = false;
         emit('refresh-schedule');
         // Reload the application list for current tab
-        emit('reload-list', currentTab.value);
-        nextTick(() => sheetModalRef.value?.recalculateHeight());
+        emit('update:show', false);
+        // Trigger global refresh for all listening components
+        triggerRefresh('application-cancelled');
       })
       .catch((error) => {
         toast.warning(error.original?.response?.data?.message || 'An error occurred', { timeout: 3000 });
@@ -336,16 +306,60 @@ const handleCancelApplication = async (type) => {
 };
 
 const appSubmitted = (data) => {
-  apiRequest.submitApplication(data)
-    .then((res) => {
+  apiRequest.submitApplication(data).then((res) => {
       toast.success(res.message, { timeout: 3000 });
-      // Navigate to list view instead of closing modal
-      modalState.newRequestForm = false;
-      modalState.appDetails = false;
+      eventDetailsRef.value = res.details;
+
+      console.log('Submitted application details:', res.details);
+      
       emit('refresh-schedule');
-      // Reload the application list for current tab
       emit('reload-list', currentTab.value);
-      nextTick(() => sheetModalRef.value?.recalculateHeight());
+      
+      // Trigger global refresh for all listening components
+      triggerRefresh('application-submitted');
+      
+      // Construct application details from submitted data to show in details view
+      // Check if API returned the application, otherwise construct from submitted data
+      let appData = res.application || res.data;
+      
+      if (!appData && data.data && data.data.length > 0) {
+        // For applications with multiple dates (like OBT, CS), use first entry as base
+        const firstEntry = data.data[0];
+        
+        appData = {
+          // Start with additional data (type, remarks, obt_type, etc)
+          ...data.additional,
+          // Map schedule fields to application fields
+          date: firstEntry.start || firstEntry.date || firstEntry.end,
+          hrs: firstEntry.hrs || firstEntry.hours || '0',
+          // Keep other useful fields
+          idpayperiod: firstEntry.idpayperiod,
+          idshift: firstEntry.idshift,
+          // Add metadata
+          docnumber: res.docnumber || 'Pending',
+          status: 0, // Pending
+          approver: res.approver || 'Pending Assignment',
+          approver_photo: null
+        };
+      } else if (!appData && data.additional) {
+        // For simple applications, construct from additional data
+        appData = {
+          ...data.additional,
+          docnumber: res.docnumber || 'Pending',
+          status: 0,
+          approver: res.approver || 'Pending Assignment',
+          approver_photo: null
+        };
+      }
+      
+      if (appData) {
+        // Emit to parent to update eventDetails and switch to view mode
+        emit('application-selected', appData);
+      } else {
+        // If we can't construct app data, just close modal
+        emit('update:show', false);
+        resetModalState();
+      }
     })
     .catch((error) => {
       toast.warning(error.original?.response?.data?.message || 'An error occurred', { timeout: 3000 });
