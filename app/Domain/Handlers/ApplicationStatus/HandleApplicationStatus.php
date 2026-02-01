@@ -20,25 +20,46 @@ class HandleApplicationStatus extends Handler
         $start = Carbon::parse($cutoff_period['period_start']);
         $end   = Carbon::parse($cutoff_period['period_end']);
         
-        $cs = AppChangeShift::select('id', 'idacct', 'docnumber', 'date', 'status', DB::raw("'cs' as type"), DB::raw("'Change Shift' as str_type"), 'created_at');
-        $aa = AppAdjustment::select('id', 'idacct', 'docnumber', 'date', 'status', DB::raw("'aa' as type"), DB::raw("'Attendance Adjustment' as str_type"), 'created_at');
-        $ot = AppOvertime::select('id', 'idacct', 'docnumber', 'date', 'status', DB::raw("'ot' as type"), DB::raw("'Overtime' as str_type"), 'created_at');
-        $obt = AppOfficialBusinessTrip::select('id', 'idacct', 'docnumber', 'date', 'status', DB::raw("'obt' as type"), DB::raw("'Official Business Trip' as str_type"), 'created_at');
-        $leave = AppLeave::select('id', 'idacct', 'docnumber', 'date', 'status', DB::raw("'leave' as type"), DB::raw("'Leave' as str_type"), 'created_at');
+        // Optimize: Select only needed columns and add indexes on: idacct, date, status, created_at
+        $cs = AppChangeShift::select('id', 'idacct', 'docnumber', 'date', 'status', DB::raw("'cs' as type"), DB::raw("'Change Shift' as str_type"), 'created_at')
+            ->where('idacct', $id);
+        $aa = AppAdjustment::select('id', 'idacct', 'docnumber', 'date', 'status', DB::raw("'aa' as type"), DB::raw("'Attendance Adjustment' as str_type"), 'created_at')
+            ->where('idacct', $id);
+        $ot = AppOvertime::select('id', 'idacct', 'docnumber', 'date', 'status', DB::raw("'ot' as type"), DB::raw("'Overtime' as str_type"), 'created_at')
+            ->where('idacct', $id);
+        $obt = AppOfficialBusinessTrip::select('id', 'idacct', 'docnumber', 'date', 'status', DB::raw("'obt' as type"), DB::raw("'Official Business Trip' as str_type"), 'created_at')
+            ->where('idacct', $id);
+        $leave = AppLeave::select('id', 'idacct', 'docnumber', 'date', 'status', DB::raw("'leave' as type"), DB::raw("'Leave' as str_type"), 'created_at')
+            ->where('idacct', $id);
         
-        $query = DB::query()->fromSub(
-            $cs
-                ->unionAll($aa)
-                ->unionAll($ot)
-                ->unionAll($obt)
-                ->unionAll($leave),
-            'application_status'
-        );
-
+        // Apply type filter before union for better performance
         if(isset($req['type']) && $req['type']){
-            $query->where('type', $req['type']);
+            $typeMap = [
+                'cs' => $cs,
+                'aa' => $aa,
+                'ot' => $ot,
+                'obt' => $obt,
+                'leave' => $leave,
+            ];
+            
+            if(isset($typeMap[$req['type']])){
+                $query = DB::query()->fromSub($typeMap[$req['type']], 'application_status');
+            } else {
+                // If invalid type, return empty result
+                $query = DB::query()->fromSub($cs->whereRaw('1 = 0'), 'application_status');
+            }
+        } else {
+            $query = DB::query()->fromSub(
+                $cs
+                    ->unionAll($aa)
+                    ->unionAll($ot)
+                    ->unionAll($obt)
+                    ->unionAll($leave),
+                'application_status'
+            );
         }
 
+        // Apply date filter
         if(isset($req['date_from']) && $req['date_from'] && isset($req['date_to']) && $req['date_to']){
             $date_from = Carbon::parse($req['date_from'])->format('Y-m-d');
             $date_to = Carbon::parse($req['date_to'])->format('Y-m-d');
@@ -47,76 +68,63 @@ class HandleApplicationStatus extends Handler
             $query->whereBetween('date', [$start->format('Y-m-d'), $end->format('Y-m-d')]);
         }
 
+        // Optimized search
         if (!empty($req['search'])) {
             $search = strtolower(trim($req['search']));
-            $statusMap = [
-                'approved' => 1,
-                'pending' => 0,
-                'disapproved' => 2,
-                'canceled' => 3,
-                'cancelled' => 3,
-            ];
-            $fullMonths = [
-                'january','february','march','april','may','june','july','august','september','october','november','december'
-            ];
-            $abbrMonths = [
-                'jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'
-            ];
-            $query->where(function ($q) use ($search, $statusMap, $fullMonths, $abbrMonths) {
-                // Basic LIKEs for main fields
+            
+            $query->where(function ($q) use ($search) {
+                // Basic fields - these are fast
                 $q->whereRaw('LOWER(docnumber) like ?', ["%{$search}%"])
                   ->orWhereRaw('LOWER(str_type) like ?', ["%{$search}%"]);
 
-                // Optimize date search: only add LIKEs if search contains month or digit
-                if (preg_match('/[a-z]{3,}|\d{1,2}/i', $search)) {
-                    $q->orWhereRaw("LOWER(DATE_FORMAT(date, '%M %e, %Y')) like ?", ["%{$search}%"])
-                      ->orWhereRaw("LOWER(DATE_FORMAT(date, '%b %e, %Y')) like ?", ["%{$search}%"])
-                      ->orWhereRaw("LOWER(DATE_FORMAT(created_at, '%M %e, %Y')) like ?", ["%{$search}%"])
-                      ->orWhereRaw("LOWER(DATE_FORMAT(created_at, '%b %e, %Y')) like ?", ["%{$search}%"]);
+                // Status mapping
+                $statusMap = [
+                    'approved' => 1,
+                    'approve' => 1,
+                    'pending' => 0,
+                    'pend' => 0,
+                    'disapproved' => 2,
+                    'disapprove' => 2,
+                    'declined' => 2,
+                    'decline' => 2,
+                    'canceled' => 3,
+                    'cancelled' => 3,
+                ];
+                
+                if(isset($statusMap[$search])){
+                    $q->orWhere('status', $statusMap[$search]);
                 }
 
-                // Year search
-                if (preg_match('/^\d{4}$/', $search)) {
-                    $q->orWhereRaw("YEAR(date) = ?", [$search])
-                      ->orWhereRaw("YEAR(created_at) = ?", [$search]);
-                }
-
-                // Month search
-                if (in_array($search, $fullMonths)) {
-                    $q->orWhereRaw("LOWER(DATE_FORMAT(date, '%M')) = ?", [$search])
-                      ->orWhereRaw("LOWER(DATE_FORMAT(created_at, '%M')) = ?", [$search]);
-                } elseif (in_array($search, $abbrMonths)) {
-                    $q->orWhereRaw("LOWER(DATE_FORMAT(date, '%b')) = ?", [$search])
-                      ->orWhereRaw("LOWER(DATE_FORMAT(created_at, '%b')) = ?", [$search]);
-                }
-
-                // Month and day search (e.g., 'Dec 1', 'January 15')
-                if (preg_match('/^([a-z]{3,9}) ?([0-9]{1,2})$/i', $search, $matches)) {
-                    $month = strtolower($matches[1]);
-                    $day = ltrim($matches[2], '0');
-                    if (in_array($month, $abbrMonths) || in_array($month, $fullMonths)) {
-                        $q->orWhereRaw("LOWER(DATE_FORMAT(date, '%b %e')) = ?", ["$month $day"])
-                          ->orWhereRaw("LOWER(DATE_FORMAT(date, '%M %e')) = ?", ["$month $day"])
-                          ->orWhereRaw("LOWER(DATE_FORMAT(created_at, '%b %e')) = ?", ["$month $day"])
-                          ->orWhereRaw("LOWER(DATE_FORMAT(created_at, '%M %e')) = ?", ["$month $day"]);
+                // Only do expensive date formatting if search looks like a date
+                if (preg_match('/[0-9]{1,4}|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec/i', $search)) {
+                    // Year search - simple and fast
+                    if (preg_match('/^\d{4}$/', $search)) {
+                        $q->orWhereRaw("YEAR(date) = ?", [$search]);
                     }
-                }
-
-                // Status string search (allow any substring, e.g., 'appro', 'pend', 'disap', 'canc')
-                foreach ($statusMap as $statusStr => $statusVal) {
-                    if (strpos($statusStr, $search) !== false || strpos($search, $statusStr) !== false) {
-                        $q->orWhere('status', $statusVal);
+                    // Month and day search (e.g., 'Jan 5', 'December 15')
+                    else if (preg_match('/^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* ?\d{1,2}$/i', $search)) {
+                        $q->orWhereRaw("DATE_FORMAT(date, '%b %e') like ?", ["%{$search}%"])
+                          ->orWhereRaw("DATE_FORMAT(date, '%M %e') like ?", ["%{$search}%"]);
+                    }
+                    // Month abbreviation only
+                    else if (preg_match('/^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*$/i', $search)) {
+                        $q->orWhereRaw("LOWER(DATE_FORMAT(date, '%b')) like ?", ["%{$search}%"])
+                          ->orWhereRaw("LOWER(DATE_FORMAT(date, '%M')) like ?", ["%{$search}%"]);
+                    }
+                    // Date with day (general pattern)
+                    else if (preg_match('/\d{1,2}/', $search)) {
+                        $q->orWhereRaw("DATE_FORMAT(date, '%b %e, %Y') like ?", ["%{$search}%"]);
                     }
                 }
             });
         }
 
-        if (isset($req['status']) && $req['status']) {
+        // Apply status filter
+        if (isset($req['status']) && is_numeric($req['status'])) {
             $query->where('status', $req['status']);
         }
 
         $results = $query
-            ->where('idacct', $id)
             ->orderBy('created_at', 'desc')
             ->paginate(5);
             

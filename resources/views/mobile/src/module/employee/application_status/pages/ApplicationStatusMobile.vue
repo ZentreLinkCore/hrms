@@ -35,7 +35,7 @@
         </div>
 
         <!-- Content Area -->
-        <div class="content-area" ref="contentArea" @scroll="handleScroll">
+        <div class="content-area" ref="contentArea">
             <!-- Loading State -->
             <div v-if="isLoading" class="loading-state">
                 <div v-for="i in 4" :key="i" class="skeleton-card">
@@ -69,9 +69,9 @@
                 <h3>No Applications Found</h3>
                 <p v-if="hasActiveFilters">Try adjusting your filters or search</p>
                 <p v-else>Start by submitting your first application</p>
-                <button v-if="hasActiveFilters" class="reset-btn" @click="clearAllFilters">
-                    <i class="fas fa-redo"></i>
-                    Reset Filters
+                <button v-if="hasActiveFilters" class="reset-filters-btn" @click="clearAllFilters">
+                    <i class="fas fa-rotate-left"></i>
+                    <span>Reset Filters</span>
                 </button>
             </div>
 
@@ -402,7 +402,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, watch } from 'vue';
+import { ref, reactive, computed, onMounted, onUnmounted, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useToast } from 'vue-toastification';
 import { format, parseISO, isToday, isYesterday, isThisWeek } from 'date-fns';
@@ -416,6 +416,7 @@ const apiRequest = useApiRequest();
 
 // Refs
 const contentArea = ref(null);
+const scrollParent = ref(null);
 const isSearchFocused = ref(false);
 const isLoading = ref(false);
 const isLoadingMore = ref(false);
@@ -500,8 +501,8 @@ const loadApplications = async (page = 1, append = false, selectedType) => {
             } else {
                 applications.value = res.data.data || [];
             }
-            currentPage.value = res.current_page || 1;
-            lastPage.value = res.last_page || 1;
+            currentPage.value = res.data.current_page || res.current_page || 1;
+            lastPage.value = res.data.last_page || res.last_page || 1;
         }
     } catch (error) {
         console.error('Failed to load applications:', error);
@@ -520,10 +521,24 @@ const selectCategory = (type) => {
 
 const debounceSearch = () => {
     clearTimeout(searchTimeout.value);
+    
+    // Show loading immediately for better UX
+    const searchLength = searchQuery.value.length;
+    
+    // Instant search for very short queries (1-2 chars) or cleared search
+    if (searchLength === 0) {
+        currentPage.value = 1;
+        loadApplications();
+        return;
+    }
+    
+    // Fast debounce for short queries (like FB)
+    const delay = searchLength <= 2 ? 300 : 200;
+    
     searchTimeout.value = setTimeout(() => {
         currentPage.value = 1;
         loadApplications();
-    }, 500);
+    }, delay);
 };
 
 const isPresetActive = (preset) => activePreset.value === preset;
@@ -592,11 +607,15 @@ const clearAllFilters = () => {
 };
 
 const loadMore = () => {
-    loadApplications(currentPage.value + 1, true);
+    loadApplications(currentPage.value + 1, true, selectedCategory.value);
 };
 
 const handleScroll = (event) => {
-    const { scrollTop, scrollHeight, clientHeight } = event.target;
+    const target = event.target;
+    const scrollTop = target.scrollTop;
+    const scrollHeight = target.scrollHeight;
+    const clientHeight = target.clientHeight;
+    
     if (scrollTop + clientHeight >= scrollHeight - 100 && hasMore.value && !isLoadingMore.value) {
         loadMore();
     }
@@ -739,5 +758,27 @@ watch(() => route.query, (q) => {
 // Init
 onMounted(() => {
     loadApplications();
+    
+    // Find the scrolling parent - try multiple selectors
+    setTimeout(() => {
+        scrollParent.value = contentArea.value?.closest('.mobile-content') 
+            || contentArea.value?.closest('[class*="mobile-content"]')
+            || document.querySelector('.mobile-content')
+            || document.querySelector('[class*="mobile-content"]');
+        
+        if (scrollParent.value) {
+            scrollParent.value.addEventListener('scroll', handleScroll);
+        } else {
+            window.addEventListener('scroll', handleScroll);
+        }
+    }, 100);
+});
+
+onUnmounted(() => {
+    if (scrollParent.value) {
+        scrollParent.value.removeEventListener('scroll', handleScroll);
+    } else {
+        window.removeEventListener('scroll', handleScroll);
+    }
 });
 </script>

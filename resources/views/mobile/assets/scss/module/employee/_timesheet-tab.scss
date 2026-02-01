@@ -132,6 +132,16 @@
                         background: rgba(16, 185, 129, 0.3);
                     }
                 }
+
+                &.status-btn {
+                    background: rgba(59, 130, 246, 0.2);
+                    border-color: rgba(59, 130, 246, 0.3);
+                    color: #60a5fa;
+
+                    &:active {
+                        background: rgba(59, 130, 246, 0.3);
+                    }
+                }
             }
         }
 
@@ -942,7 +952,7 @@
             min-width: 0;
 
             .record-title {
-                font-size: 15px;
+                font-size: 14px;
                 font-weight: 700;
                 color: var(--m-text);
                 margin-bottom: 4px;
@@ -952,7 +962,7 @@
                 display: flex;
                 align-items: center;
                 gap: 8px;
-                font-size: 12px;
+                font-size: 11px;
                 color: var(--m-text-muted);
                 margin-bottom: 2px;
 
@@ -962,7 +972,7 @@
                     gap: 4px;
 
                     i {
-                        font-size: 10px;
+                        font-size: 9px;
                         color: var(--m-primary);
                     }
                 }
@@ -1055,7 +1065,7 @@
             .status-badge {
                 display: inline-flex;
                 align-items: center;
-                padding: 5px 10px;
+                padding: 4px 10px;
                 border-radius: 20px;
                 font-size: 10px;
                 font-weight: 700;
@@ -1157,7 +1167,7 @@
             min-width: 0;
 
             .app-title {
-                font-size: 15px;
+                font-size: 14px;
                 font-weight: 700;
                 color: var(--m-text);
                 margin-bottom: 4px;
@@ -1167,7 +1177,7 @@
                 display: flex;
                 flex-wrap: wrap;
                 gap: 8px;
-                font-size: 12px;
+                font-size: 11px;
                 color: var(--m-text-muted);
 
                 .meta-date {
@@ -1176,7 +1186,7 @@
                     gap: 4px;
 
                     i {
-                        font-size: 10px;
+                        font-size: 9px;
                         color: var(--m-primary);
                     }
                 }
@@ -1554,3 +1564,120 @@
 @keyframes spin {
     to { transform: rotate(360deg); }
 }
+
+// ==========================================
+// STATUS TAB STYLES
+// ==========================================
+.status-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    padding: 16px;
+    padding-top: 8px;
+
+    .status-card {
+        background: var(--card-bg, #fff);
+        border-radius: 16px;
+        padding: 16px 12px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        border: 1px solid var(--border-color, #e5e7eb);
+
+        &:active {
+            transform: scale(0.96);
+        }
+
+        .status-card-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .status-card-info {
+            text-align: center;
+
+            .status-card-value {
+                display: block;
+                font-size: 1.5rem;
+                font-weight: 700;
+                color: var(--text-primary, #1f2937);
+            }
+
+            .status-card-label {
+                display: block;
+                font-size: 0.75rem;
+                color: var(--text-secondary, #6b7280);
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+            }
+        }
+
+        &.pending {
+            .status-card-icon {
+                background: rgba(245, 158, 11, 0.15);
+                color: #f59e0b;
+            }
+            &:active {
+                background: rgba(245, 158, 11, 0.1);
+            }
+        }
+
+        &.approved {
+            .status-card-icon {
+                background: rgba(16, 185, 129, 0.15);
+                color: #10b981;
+            }
+            &:active {
+                background: rgba(16, 185, 129, 0.1);
+            }
+        }
+
+        &.declined {
+            .status-card-icon {
+                background: rgba(239, 68, 68, 0.15);
+                color: #ef4444;
+            }
+            &:active {
+                background: rgba(239, 68, 68, 0.1);
+            }
+        }
+    }
+}
+
+.view-all-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background: var(--primary-color, #6366f1);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:active {
+        transform: scale(0.95);
+        opacity: 0.9;
+    }
+
+    i {
+        font-size: 0.7rem;
+    }
+}
+
+// Pill badge for pending status
+.ts-tab-pills .ts-pill .pill-badge.pending {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+}
+

@@ -1,5 +1,5 @@
 <style lang="scss">
-@use '/resources/views/mobile/assets/scss/auth/_mobile-welcome.scss';
+@use '../../assets/scss/auth/mobile-welcome';
 </style>
 
 <template>

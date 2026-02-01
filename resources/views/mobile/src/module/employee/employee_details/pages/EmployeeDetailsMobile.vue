@@ -43,6 +43,16 @@
                     </div>
                     <i class="fas fa-chevron-right menu-item-arrow"></i>
                 </div>
+                <div class="menu-item" @click="handleAction('application-status')">
+                    <div class="menu-item-icon teal">
+                        <i class="fas fa-list-check"></i>
+                    </div>
+                    <div class="menu-item-text">
+                        <span class="menu-item-title">Application Status</span>
+                        <span class="menu-item-desc">Track your pending requests</span>
+                    </div>
+                    <i class="fas fa-chevron-right menu-item-arrow"></i>
+                </div>
                 <div class="menu-item" @click="handleAction('documents')">
                     <div class="menu-item-icon orange"><i class="fas fa-folder-open"></i></div>
                     <div class="menu-item-text">
@@ -172,9 +182,11 @@
 
 <script setup>
 import { inject, ref, onMounted, defineEmits } from 'vue';
+import { useRouter } from 'vue-router';
 import store from '@/app/store';
 
 const user = inject('user');
+const router = useRouter();
 
 // Refs
 const profileContent = ref(null);
@@ -192,6 +204,11 @@ const emit = defineEmits(['action', 'logout']);
 
 // Methods
 const handleAction = (action) => {
+    // Handle direct navigation for specific actions
+    if (action === 'application-status') {
+        router.push('/employee/application-status');
+        return;
+    }
     emit('action', action);
 };
 

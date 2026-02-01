@@ -5118,9 +5118,9 @@ html:has(.mobile-layout) {
         bottom: 0;
         left: 0;
         right: 0;
-        height: 64px;
+        height: 65px;
         background: var(--m-bg);
-        padding: 8px 0;
+        padding: 8px 8px;
         padding-bottom: max(8px, env(safe-area-inset-bottom));
         display: flex;
         justify-content: space-around;
@@ -5129,6 +5129,7 @@ html:has(.mobile-layout) {
         border-top: 1px solid var(--m-border);
 
         .nav-item {
+            position: relative;
             flex: 1;
             display: flex;
             flex-direction: column;
@@ -5139,12 +5140,19 @@ html:has(.mobile-layout) {
             background: transparent;
             border: none;
             cursor: pointer;
-            padding: 6px 0;
+            padding: 6px 4px;
             transition: all 0.2s ease;
             -webkit-tap-highlight-color: transparent;
 
+            .icon-wrapper {
+                position: relative;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
             i {
-                font-size: 20px;
+                font-size: 22px;
                 color: var(--m-text-muted);
                 transition: all 0.2s ease;
             }
@@ -5154,6 +5162,25 @@ html:has(.mobile-layout) {
                 font-weight: 500;
                 color: var(--m-text-muted);
                 transition: all 0.2s ease;
+            }
+
+            // Notification badge
+            .nav-badge {
+                position: absolute;
+                top: -4px;
+                right: -6px;
+                min-width: 18px;
+                height: 18px;
+                padding: 0 5px;
+                background: #ef4444;
+                color: white;
+                border-radius: 10px;
+                font-size: 10px;
+                font-weight: 700;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border: 2px solid var(--m-bg);
             }
 
             &.active {
@@ -5177,19 +5204,19 @@ html:has(.mobile-layout) {
                 justify-content: flex-start;
                 
                 .nav-fab {
-                    width: 50px;
-                    height: 50px;
+                    width: 52px;
+                    height: 52px;
                     border-radius: 50%;
                     background: var(--tk-gradient-primary);
                     display: flex;
                     align-items: center;
                     justify-content: center;
-                    margin-top: -24px;
-                    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+                    margin-top: -28px;
+                    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
                     transition: all 0.2s ease;
 
                     i {
-                        font-size: 20px;
+                        font-size: 22px;
                         color: white;
                     }
                 }
@@ -5197,12 +5224,12 @@ html:has(.mobile-layout) {
                 span {
                     color: var(--tk-primary);
                     font-weight: 600;
-                    margin-top: 4px;
+                    margin-top: 2px;
                 }
 
                 &:active .nav-fab {
                     transform: scale(0.92);
-                    box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+                    box-shadow: 0 2px 8px rgba(99, 102, 241, 0.25);
                 }
             }
         }
@@ -5212,6 +5239,10 @@ html:has(.mobile-layout) {
     [data-bs-theme="dark"] .bottom-nav-ios {
         background: var(--m-bg);
         border-top-color: var(--m-border);
+
+        .nav-item .nav-badge {
+            border-color: var(--m-bg);
+        }
     }
 
     // Legacy styles kept for compatibility
@@ -5760,4 +5791,300 @@ html:has(.mobile-layout) {
 // Profile View overlay styles were removed as they are no longer used.
 // Profile is now a tab using .profile-tab-content styles.
 // ============================================
+
+// ============================================
+// C-SELECT MOBILE OVERRIDES
+// Clean iOS-inspired design for mobile dropdown
+// ============================================
+@media (max-width: 768px) {
+    // Control/Input Styling - Dark theme consistent
+    .c-select-control {
+        min-height: 48px !important;
+        border-radius: 12px !important;
+        background: rgba(255, 255, 255, 0.06) !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        box-shadow: none !important;
+        transition: all 0.2s ease !important;
+        padding: 0 16px !important;
+
+        &:focus-within,
+        &.is-open {
+            border-color: rgba(34, 197, 94, 0.6) !important;
+            background: rgba(34, 197, 94, 0.08) !important;
+        }
+
+        .c-select-value {
+            font-size: 15px !important;
+            font-weight: 500 !important;
+            color: #fff !important;
+        }
+
+        .c-select-placeholder {
+            font-size: 15px !important;
+            color: rgba(255, 255, 255, 0.5) !important;
+        }
+
+        .c-select-arrow {
+            color: rgba(255, 255, 255, 0.5) !important;
+            transition: transform 0.2s ease !important;
+            
+            svg, i {
+                font-size: 12px !important;
+            }
+        }
+
+        &.is-open .c-select-arrow {
+            transform: rotate(180deg) !important;
+            color: rgba(34, 197, 94, 0.8) !important;
+        }
+    }
+
+    // Dropdown Container - Clean dark card
+    .c-select-dropdown {
+        border-radius: 14px !important;
+        background: #1e2836 !important;
+        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        box-shadow: 
+            0 20px 40px rgba(0, 0, 0, 0.4),
+            0 0 0 1px rgba(255, 255, 255, 0.05) !important;
+        overflow: hidden !important;
+        animation: mobileDropdownSlide 0.25s ease-out !important;
+        max-height: 350px !important;
+        margin-top: 8px !important;
+
+        // Custom Scrollbar
+        &::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        &::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        &::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 2px;
+        }
+    }
+
+    // Search Input
+    .c-select-search-wrapper {
+        padding: 12px !important;
+        background: rgba(0, 0, 0, 0.15) !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+
+        .c-select-search {
+            background: rgba(255, 255, 255, 0.06) !important;
+            border: none !important;
+            border-radius: 10px !important;
+            padding: 12px 14px !important;
+            font-size: 15px !important;
+            color: #fff !important;
+
+            &::placeholder {
+                color: rgba(255, 255, 255, 0.4) !important;
+            }
+
+            &:focus {
+                background: rgba(255, 255, 255, 0.1) !important;
+                box-shadow: none !important;
+            }
+        }
+    }
+
+    // Options List
+    .c-select-options {
+        padding: 6px !important;
+        max-height: 300px !important;
+        overflow-y: auto !important;
+    }
+
+    // Individual Option - Clean minimal style
+    .c-select-option {
+        display: flex !important;
+        align-items: center !important;
+        padding: 14px 16px !important;
+        border-radius: 10px !important;
+        margin-bottom: 2px !important;
+        background: transparent !important;
+        color: rgba(255, 255, 255, 0.9) !important;
+        font-size: 15px !important;
+        font-weight: 500 !important;
+        transition: background 0.15s ease !important;
+        cursor: pointer !important;
+
+        &:last-child {
+            margin-bottom: 0 !important;
+        }
+
+        &:active {
+            background: rgba(255, 255, 255, 0.08) !important;
+        }
+
+        &.is-highlighted,
+        &:hover {
+            background: rgba(255, 255, 255, 0.06) !important;
+        }
+
+        &.is-selected {
+            background: rgba(34, 197, 94, 0.15) !important;
+            color: #4ade80 !important;
+
+            .c-select-option-icon {
+                color: #4ade80 !important;
+            }
+
+            .c-select-option-check {
+                opacity: 1 !important;
+            }
+        }
+
+        // Option icon
+        .c-select-option-icon {
+            width: 36px !important;
+            height: 36px !important;
+            min-width: 36px !important;
+            margin-right: 14px !important;
+            border-radius: 10px !important;
+            background: rgba(255, 255, 255, 0.08) !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            color: rgba(255, 255, 255, 0.7) !important;
+            font-size: 16px !important;
+            transition: all 0.15s ease !important;
+
+            i {
+                font-size: 16px !important;
+            }
+        }
+
+        // Option image
+        .c-select-option-image {
+            width: 36px !important;
+            height: 36px !important;
+            min-width: 36px !important;
+            margin-right: 14px !important;
+            border-radius: 10px !important;
+            overflow: hidden !important;
+
+            img {
+                width: 100% !important;
+                height: 100% !important;
+                object-fit: cover !important;
+            }
+        }
+
+        // Option label
+        .c-select-option-label {
+            flex: 1 !important;
+            font-weight: 500 !important;
+        }
+
+        // Checkmark
+        .c-select-option-check {
+            width: 22px !important;
+            height: 22px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            color: #4ade80 !important;
+            opacity: 0 !important;
+            transition: opacity 0.15s ease !important;
+            margin-left: 12px !important;
+
+            i, svg {
+                font-size: 14px !important;
+            }
+        }
+    }
+
+    // Empty State
+    .c-select-empty,
+    .c-select-no-results {
+        padding: 32px 16px !important;
+        text-align: center !important;
+        color: rgba(255, 255, 255, 0.4) !important;
+        font-size: 14px !important;
+
+        i {
+            display: block !important;
+            font-size: 28px !important;
+            margin-bottom: 12px !important;
+            opacity: 0.5 !important;
+        }
+    }
+
+    // Multi-select checkbox
+    .c-select-option-checkbox {
+        width: 20px !important;
+        height: 20px !important;
+        border-radius: 6px !important;
+        border: 2px solid rgba(255, 255, 255, 0.25) !important;
+        background: transparent !important;
+        margin-right: 12px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        transition: all 0.15s ease !important;
+
+        &.is-checked {
+            background: #22c55e !important;
+            border-color: #22c55e !important;
+
+            i, svg {
+                color: #fff !important;
+                font-size: 10px !important;
+            }
+        }
+    }
+
+    // Value container adjustments
+    .c-select-value-container {
+        padding: 0 !important;
+        min-height: auto !important;
+    }
+
+    // Indicators
+    .c-select-indicators {
+        gap: 8px !important;
+    }
+
+    .c-select-separator {
+        display: none !important;
+    }
+
+    .c-select-clear {
+        width: 24px !important;
+        height: 24px !important;
+        border-radius: 50% !important;
+        background: rgba(255, 255, 255, 0.1) !important;
+        color: rgba(255, 255, 255, 0.6) !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        transition: all 0.15s ease !important;
+
+        &:active {
+            background: rgba(239, 68, 68, 0.2) !important;
+            color: #f87171 !important;
+        }
+
+        i, svg {
+            font-size: 10px !important;
+        }
+    }
+}
+
+// Animation Keyframes
+@keyframes mobileDropdownSlide {
+    0% {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
 
