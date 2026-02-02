@@ -32,7 +32,7 @@
             </div>
         </div>
 
-        <div v-if="!isLoading" class="scrollable-content modern-form-content">
+        <div v-if="!isLoading" class="scrollable-content modern-form-content p-0">
             <div class="p-3">
                 <!-- Date Card -->
                 <div class="modern-form-card mb-3">

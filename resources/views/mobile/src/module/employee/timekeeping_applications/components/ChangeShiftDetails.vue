@@ -71,7 +71,7 @@
                 </div>
             </div>
 
-            <div class="scrollable-content modern-form-content">
+            <div class="scrollable-content modern-form-content p-0">
                 <div class="p-3">
                     <!-- Date Card -->
                     <div class="modern-form-card mb-3">
