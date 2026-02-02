@@ -1,3 +1,7 @@
+<style lang="scss">
+@use '/resources/views/mobile/assets/scss/module/employee/profile-tab';
+</style>
+
 <template>
     <div class="employee-details-mobile">
         <div class="profile-tab-content" ref="profileContent">

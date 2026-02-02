@@ -92,6 +92,8 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/uploadProfileImage', [ProfileController::class, 'updateProfileImage']);
         
         Route::get('/application-status', [ApplicationStatusController::class, 'index']);
+        
+        Route::post('/application-details', [TKApplicationController::class, 'applicationDetails']);
     });
     
     //Manager Controllers

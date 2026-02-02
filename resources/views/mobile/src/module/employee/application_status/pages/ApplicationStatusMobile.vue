@@ -1,3 +1,7 @@
+<style lang="scss">
+@use '/resources/views/mobile/assets/scss/module/employee/_status-tab';
+</style>
+
 <template>
     <div class="status-page">
         <!-- Category Tabs -->
@@ -292,45 +296,15 @@
                 </div>
             </template>
         </MobileSheetModal>
-
+        
         <!-- Details Full Page Modal -->
-        <FullPageModal :show="showDetailsView">
-            <AttendanceAdjustmentDetails
-                v-if="selectedApp?.type === 'aa'"
-                :isLoading="isLoadingDetails"
-                :eventDetails="eventDetails"
-                @back-button-handler="closeDetailsView"
-                @cancel-application="handleCancelApplication"
-            />
-            <ChangeShiftDetails
-                v-else-if="selectedApp?.type === 'cs'"
-                :isLoading="isLoadingDetails"
-                :eventDetails="eventDetails"
-                @back="closeDetailsView"
-                @cancel-application="handleCancelApplication"
-            />
-            <LeavesDetails
-                v-else-if="selectedApp?.type === 'leave'"
-                :isLoading="isLoadingDetails"
-                :eventDetails="eventDetails"
-                @back="closeDetailsView"
-                @cancel-application="handleCancelApplication"
-            />
-            <OvertimeDetails
-                v-else-if="selectedApp?.type === 'ot'"
-                :isLoading="isLoadingDetails"
-                :eventDetails="eventDetails"
-                @back-button-handler="closeDetailsView"
-                @cancel-application="handleCancelApplication"
-            />
-            <OfficialBusinessTripDetails
-                v-else-if="selectedApp?.type === 'ob'"
-                :isLoading="isLoadingDetails"
-                :eventDetails="eventDetails"
-                @back="closeDetailsView"
-                @cancel-application="handleCancelApplication"
-            />
-        </FullPageModal>
+        <ApplicationDetails
+            v-model:show="showDetailsView"
+            :selected-app="selectedApp"
+            :is-loading-details="isLoadingDetails"
+            :event-details="eventDetails"
+            @cancel-application="handleCancelApplication"
+        />
 
         <!-- Details Sheet (kept for backward compatibility) -->
         <MobileSheetModal v-model:show="showDetailsSheet"
@@ -446,21 +420,19 @@ import { useRoute } from 'vue-router';
 import { useToast } from 'vue-toastification';
 import { format, parseISO, isToday, isYesterday, isThisWeek } from 'date-fns';
 import { APP_CATEGORIES, STATUS_OPTIONS, TYPE_OPTIONS, TYPE_NAMES, TYPE_ICONS, STATUS_CONFIG } from '@/src/utils/constants.js';
-import MobileSheetModal from '@mobile/src/components/MobileSheetModal.vue';
-import FullPageModal from '@mobile/src/components/FullPageModal.vue';
 import { useApiRequest } from '@/src/module/employee/timekeeping_applications/script/useApiRequest.js';
 import { useAppRefresh } from '@mobile/src/composables/useAppRefresh.js';
-import AttendanceAdjustmentDetails from '@mobile/src/module/employee/timekeeping_applications/components/AttendanceAdjustmentDetails.vue';
-import ChangeShiftDetails from '@mobile/src/module/employee/timekeeping_applications/components/ChangeShiftDetails.vue';
-import LeavesDetails from '@mobile/src/module/employee/timekeeping_applications/components/LeavesDetails.vue';
-import OvertimeDetails from '@mobile/src/module/employee/timekeeping_applications/components/OvertimeDetails.vue';
-import OfficialBusinessTripDetails from '@mobile/src/module/employee/timekeeping_applications/components/OfficialBusinessTripDetails.vue';
+import { useMobileTimekeepingApplication } from '@mobile/src/module/employee/timekeeping_applications/script/useMobileTimekeepingApplication.js';
+
+// Components
+import ApplicationDetails from '../../dashboard/components/ApplicationDetails.vue';
+import MobileSheetModal from '@mobile/src/components/MobileSheetModal.vue';
 
 const route = useRoute();
 const toast = useToast();
 const apiRequest = useApiRequest();
 const { onRefresh, triggerRefresh } = useAppRefresh();
-
+const { cancelApplication } = useMobileTimekeepingApplication();
 // Register refresh listener at setup top level
 const unsubscribeRefresh = onRefresh((source) => {
     currentPage.value = 1;
@@ -681,60 +653,34 @@ const viewApplicationDetails = async (app) => {
     selectedApp.value = app;
     showDetailsView.value = true;
     isLoadingDetails.value = true;
-    
-    try {
-        const details = await apiRequest.getApplicationDetails(app.id, app.type);
-        if (details) {
-            eventDetails.value = { ...app, ...details };
-        } else {
-            eventDetails.value = { ...app };
-        }
-    } catch (error) {
+        
+    await apiRequest.getApplicationDetails(app.id, app.type).then(details => {
+        eventDetails.value = details;
+    }).catch(error => {
         console.error('Failed to load details:', error);
         eventDetails.value = { ...app };
-    } finally {
+    }).finally(() => {
         isLoadingDetails.value = false;
-    }
-};
-
-const closeDetailsView = () => {
-    showDetailsView.value = false;
-    selectedApp.value = null;
-    eventDetails.value = {};
+    });
 };
 
 const handleCancelApplication = async (type) => {
-    if (confirm('Are you sure you want to cancel this application?')) {
-        try {
-            await apiRequest.cancelApplication(eventDetails.value.id, type);
-            toast.success('Application cancelled successfully');
-            closeDetailsView();
-            loadApplications();
-            // Trigger global refresh for all listening components
-            triggerRefresh('application-cancelled');
-        } catch (error) {
-            toast.error('Failed to cancel application');
-        }
+    // Check if pending
+    if (eventDetails.value?.status !== 0) {
+        toast.warning('Only pending applications can be cancelled.', { timeout: 3000 });
+        return;
     }
-};
-
-const confirmCancelApplication = () => {
-    if (confirm('Are you sure you want to cancel this application?')) {
-        cancelApplication();
-    }
-};
-
-const cancelApplication = async () => {
-    try {
-        await apiRequest.cancelApplication(selectedApp.value.id, selectedApp.value.type);
-        toast.success('Application cancelled');
-        showDetailsSheet.value = false;
-        loadApplications();
-        // Trigger global refresh for all listening components
-        triggerRefresh('application-cancelled');
-    } catch (error) {
-        toast.error('Failed to cancel application');
-    }
+    
+    const params = {
+        id: eventDetails.value.id,
+        type: type
+    };
+    
+    await cancelApplication(params).then(() => {
+        showDetailsView.value = false;
+    }).catch((error) => {
+        toast.warning(error.original?.response?.data?.message || 'An error occurred', { timeout: 3000 });
+    });
 };
 
 const printDetails = () => window.print();

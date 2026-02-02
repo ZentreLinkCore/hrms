@@ -1,3 +1,7 @@
+<style lang="scss">
+@use '/resources/views/mobile/assets/scss/module/employee/home-tab';
+</style>
+
 <template>
     <div class="home-tab-content">
         <!-- Modern Gradient Header -->
@@ -182,7 +186,7 @@
                     v-for="(app, index) in recentApplications" 
                     :key="index" 
                     class="app-item"
-                    @click="viewApplication(app)"
+                    @click="viewApplicationDetails(app)"
                 >
                     <div class="app-type-icon" :class="app.type">
                         <i :class="getAppIcon(app.type)"></i>
@@ -201,6 +205,15 @@
                 <p>No recent applications</p>
             </div>
         </div>
+        
+        <!-- Details Full Page Modal -->
+        <ApplicationDetails
+            v-model:show="showDetailsView"
+            :selected-app="selectedApp"
+            :is-loading-details="isLoadingDetails"
+            :event-details="eventDetails"
+            @cancel-application="handleCancelApplication"
+        />
     </div>
 </template>
 
@@ -211,15 +224,17 @@ import { useToast } from 'vue-toastification';
 import { useMobileTimekeeping } from '@/src/module/employee/composables/useMobileTimekeeping';
 import { useAppRefresh } from '@mobile/src/composables/useAppRefresh.js';
 import { TYPE_NAMES, TYPE_ICONS } from '@/src/utils/constants';
+import { useMobileTimekeepingApplication } from '@mobile/src/module/employee/timekeeping_applications/script/useMobileTimekeepingApplication.js';
+import { useApiRequest } from '@/src/module/employee/timekeeping_applications/script/useApiRequest.js';
 
-// Router
+// Components
+import ApplicationDetails from '../components/ApplicationDetails.vue';
+
 const router = useRouter();
-
-// Injected user from parent
 const user = inject('user');
-
-// Toast
 const toast = useToast();
+const apiRequest = useApiRequest();
+const { cancelApplication } = useMobileTimekeepingApplication();
 
 // Constants
 const TOAST_TIMEOUT = 3000;
@@ -242,6 +257,10 @@ const unsubscribeRefresh = onRefresh(async (source) => {
 });
 
 const isLoaded = ref(false);
+const showDetailsView = ref(false);
+const selectedApp = ref(null);
+const isLoadingDetails = ref(false);
+const eventDetails = ref({});
 
 // Live clock
 const currentTime = ref('');
@@ -317,6 +336,39 @@ const recentApplications = computed(() => {
         statusText: statusTextMap[app.status] || 'unknown'
     }));
 });
+
+const viewApplicationDetails = async (app) => {
+    showDetailsView.value = true;
+    selectedApp.value = app;
+    isLoadingDetails.value = true;
+    
+    await apiRequest.getApplicationDetails(app.id, app.type).then(details => {
+        eventDetails.value = details;
+    }).catch(error => {
+        console.error('Failed to load details:', error);
+        eventDetails.value = { ...app };
+    }).finally(() => {
+        isLoadingDetails.value = false;
+    });
+};
+
+const handleCancelApplication = async(type) => {
+    if (eventDetails.value?.status !== 0) {
+        toast.warning('Only pending applications can be cancelled.', { timeout: 3000 });
+        return;
+    }
+    
+    const params = {
+        id: eventDetails.value.id,
+        type: type
+    };
+    
+    await cancelApplication(params).then(() => {
+        showDetailsView.value = false;
+    }).catch((error) => {
+        toast.warning(error.original?.response?.data?.message || 'An error occurred', { timeout: 3000 });
+    });
+};
 
 // Methods
 const getAppCount = (type) => {

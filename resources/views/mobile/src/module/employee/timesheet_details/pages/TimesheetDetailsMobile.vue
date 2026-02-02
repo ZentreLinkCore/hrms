@@ -1,3 +1,7 @@
+<style lang="scss">
+@use '/resources/views/mobile/assets/scss/module/employee/timesheet-tab';
+</style>
+
 <template>
     <div class="timesheet-details-mobile">
        <div class="timesheet-tab-content">

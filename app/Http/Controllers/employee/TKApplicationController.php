@@ -123,6 +123,33 @@ class TKApplicationController extends Controller
         
         return response()->json($data);
     }
+    
+    public function applicationDetails(Request $request){
+        $res = $request->all();
+        $data = [];
+        
+        if($res['type'] == 'cs'){            
+            $data = HandleChangeShiftQuery::getShiftDetails($res['app_id']);
+        }
+        
+        if($res['type'] == 'aa'){
+            $data = HandleAttendanceAdjustmentQuery::getAdjustmentDetails($res['app_id']);
+        }
+        
+        if($res['type'] == 'ot'){            
+            $data = HandleOvertimeQuery::getOvertimeDetails($res['app_id']);
+        }
+        
+        if($res['type'] == 'obt'){            
+            $data = HandleOfficialBusinessTripQuery::getOBTDetails($res['app_id']);
+        }
+        
+        if($res['type'] == 'leave'){
+            $data = HandleLeavesQuery::getLeaveDetails($res['app_id']);
+        }
+        
+        return response()->json($data);
+    }
 
     public function generate_schedule(Request $request) {
         $params = $request->date;

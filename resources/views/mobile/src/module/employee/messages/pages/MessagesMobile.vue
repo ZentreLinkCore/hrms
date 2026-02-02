@@ -1,3 +1,7 @@
+<style lang="scss">
+@use '/resources/views/mobile/assets/scss/module/employee/messages-tab';
+</style>
+
 <template>
     <div class="messages-page">
         <!-- Header -->

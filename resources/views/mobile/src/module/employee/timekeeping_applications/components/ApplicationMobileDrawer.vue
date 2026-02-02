@@ -15,6 +15,7 @@ import { useApiRequest } from '@/src/module/employee/timekeeping_applications/sc
 import { useToast } from "vue-toastification";
 import Swal from 'sweetalert2';
 import { useAppRefresh } from '@mobile/src/composables/useAppRefresh.js';
+import { useMobileTimekeepingApplication } from '@mobile/src/module/employee/timekeeping_applications/script/useMobileTimekeepingApplication.js';
 
 // Components
 import FullPageModal from '@mobile/src/components/FullPageModal.vue';
@@ -29,7 +30,7 @@ defineOptions({ inheritAttrs: false });
 const apiRequest = useApiRequest();
 const toast = useToast();
 const { triggerRefresh } = useAppRefresh();
-
+const { cancelApplication } = useMobileTimekeepingApplication();
 // Props
 const props = defineProps({
   show: Boolean,
@@ -274,43 +275,25 @@ const handleCancelApplication = async (type) => {
     toast.warning('Only pending applications can be cancelled.', { timeout: 3000 });
     return;
   }
-
-  const result = await Swal.fire({
-    title: 'Are you sure?',
-    text: 'You want to cancel this application?',
-    icon: 'warning',
-    showCancelButton: true,
-    confirmButtonColor: '#3085d6',
-    cancelButtonColor: '#d33',
-    confirmButtonText: 'Yes, cancel it!',
-    cancelButtonText: 'No'
+  
+  const params = {
+    id: eventDetailsRef.value.id,
+    type: type
+  };
+  
+  await cancelApplication(params).then(() => {
+    modalState.newRequestForm = false;
+    modalState.appDetails = false;
+    emit('update:show', false);
+  }).catch((error) => {
+    toast.warning(error.original?.response?.data?.message || 'An error occurred', { timeout: 3000 });
   });
-
-  if (result.isConfirmed) {
-    apiRequest.cancelApplication(eventDetailsRef.value.id, type)
-      .then((res) => {
-        toast.success(res.message, { timeout: 3000 });
-        // Navigate to list view instead of staying on details
-        modalState.newRequestForm = false;
-        modalState.appDetails = false;
-        emit('refresh-schedule');
-        // Reload the application list for current tab
-        emit('update:show', false);
-        // Trigger global refresh for all listening components
-        triggerRefresh('application-cancelled');
-      })
-      .catch((error) => {
-        toast.warning(error.original?.response?.data?.message || 'An error occurred', { timeout: 3000 });
-      });
-  }
 };
 
 const appSubmitted = (data) => {
   apiRequest.submitApplication(data).then((res) => {
       toast.success(res.message, { timeout: 3000 });
       eventDetailsRef.value = res.details;
-
-      console.log('Submitted application details:', res.details);
       
       emit('refresh-schedule');
       emit('reload-list', currentTab.value);
