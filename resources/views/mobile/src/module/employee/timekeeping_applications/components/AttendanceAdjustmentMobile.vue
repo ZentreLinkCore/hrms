@@ -17,12 +17,10 @@
 </template>
 
 <script setup>
-import { computed } from 'vue';
-import { useBackNavigation } from '@mobile/src/composables/useBackNavigation';
 import AttendanceAdjustmentDetails from './AttendanceAdjustmentDetails.vue';
 import AttendanceAdjustmentForm from './AttendanceAdjustmentForm.vue';
 
-const props = defineProps({
+defineProps({
     isLoading: { type: Boolean, default: false },
     selectedDate: { type: Object, default: () => ({}) },
     newRequestForm: { type: Boolean, default: false },
@@ -30,12 +28,5 @@ const props = defineProps({
     eventDetails: { type: Object, default: () => ({}) }
 });
 
-const emit = defineEmits(['update:show', 'app-submitted', 'cancel-application', 'recalculate-height']);
-
-// Use back navigation composable
-const isActive = computed(() => props.newRequestForm || props.appDetails);
-useBackNavigation(
-    () => isActive.value,
-    () => emit('update:show', false)
-);
+defineEmits(['update:show', 'app-submitted', 'cancel-application', 'recalculate-height']);
 </script>

@@ -10,6 +10,13 @@ import payrollRoutes from '@/src/module/payroll/useApiWebRoute.js';
 import { Collapse } from "bootstrap";
 import { modalRegistry } from '@mobile/src/utils/modalRegistry';
 
+// Global popstate listener for browser back button
+window.addEventListener('popstate', () => {
+    if (modalRegistry.hasOpenModals()) {
+        modalRegistry.handleBack();
+    }
+});
+
 // Removed useDevice import and its usage
 
 const router = createRouter({
@@ -127,15 +134,6 @@ const router = createRouter({
       meta: { title: 'Internal Server Error' }
     },
   ]
-});
-
-// Handle back navigation for modals/overlays
-router.beforeEach((to, from, next) => {
-  if (modalRegistry.hasOpenModals()) {
-    modalRegistry.handleBack();
-    return next(false);
-  }
-  next();
 });
 
 router.beforeEach(async (to, from, next) => {

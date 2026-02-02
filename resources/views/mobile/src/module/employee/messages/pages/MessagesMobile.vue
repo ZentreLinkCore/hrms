@@ -93,7 +93,7 @@
 
         <!-- Chat View Full Page -->
         <ChatViewFullPage 
-            :show="showChatView"
+            v-model:show="showChatView"
             :conversation="activeConversation"
             :messages="chatMessages"
             :is-typing="isTyping"
@@ -104,13 +104,9 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted } from 'vue';
-import { useRouter, useRoute } from 'vue-router';
+import { ref, computed } from 'vue';
 import MobileSheetModal from '@mobile/src/components/MobileSheetModal.vue';
 import ChatViewFullPage from '../components/ChatViewFullPage.vue';
-
-const router = useRouter();
-const route = useRoute();
 
 // State
 const searchQuery = ref('');
@@ -258,9 +254,6 @@ const openConversation = (conversation) => {
     conversation.unread = false;
     conversation.unreadCount = 0;
     showChatView.value = true;
-    
-    // Update URL with chat parameter
-    router.push({ query: { chat: conversation.id } });
 };
 
 const startNewConversation = (recipient) => {
@@ -272,9 +265,6 @@ const startNewConversation = (recipient) => {
     };
     chatMessages.value = [];
     showChatView.value = true;
-    
-    // Update URL with chat parameter
-    router.push({ query: { chat: recipient.id } });
 };
 
 const handleSendMessage = (text) => {
@@ -304,23 +294,4 @@ const handleSendMessage = (text) => {
         });
     }, 2000);
 };
-
-// Watch for chat view closing to update URL
-watch(showChatView, (newValue) => {
-    if (!newValue) {
-        // Remove chat query parameter when closing
-        router.push({ query: {} });
-    }
-});
-
-// On mount, check if there's a chat parameter in URL
-onMounted(() => {
-    const chatId = route.query.chat;
-    if (chatId) {
-        const conversation = conversations.value.find(c => c.id === parseInt(chatId));
-        if (conversation) {
-            openConversation(conversation);
-        }
-    }
-});
 </script>

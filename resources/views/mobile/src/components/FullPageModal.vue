@@ -7,7 +7,8 @@
 </template>
 
 <script setup>
-import { useBackNavigation } from '@mobile/src/composables/useBackNavigation';
+import { watch, onUnmounted } from 'vue';
+import { modalRegistry } from '@mobile/src/utils/modalRegistry';
 
 const props = defineProps({
     show: {
@@ -18,14 +19,33 @@ const props = defineProps({
 
 const emit = defineEmits(['update:show', 'back']);
 
-// Use back navigation composable
-useBackNavigation(
-    () => props.show,
-    () => {
-        emit('update:show', false);
-        emit('back');
+let registrationId = null;
+
+const closeModal = () => {
+    emit('update:show', false);
+    emit('back');
+};
+
+// Register/unregister with modal registry
+watch(() => props.show, (isShow, wasShow) => {
+    if (isShow && !wasShow) {
+        // Opening - register and push history state
+        registrationId = modalRegistry.register(closeModal);
+        history.pushState({ modal: true }, '');
+    } else if (!isShow && wasShow) {
+        // Closing - unregister
+        if (registrationId !== null) {
+            modalRegistry.unregister(registrationId);
+            registrationId = null;
+        }
     }
-);
+}, { immediate: true });
+
+onUnmounted(() => {
+    if (registrationId !== null) {
+        modalRegistry.unregister(registrationId);
+    }
+});
 </script>
 
 <style scoped>

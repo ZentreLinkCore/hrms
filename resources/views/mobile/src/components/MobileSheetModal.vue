@@ -56,6 +56,7 @@
 
 <script setup>
 import { ref, reactive, computed, watch, onMounted, onUnmounted } from 'vue';
+import { modalRegistry } from '@mobile/src/utils/modalRegistry';
 
 // ===== Configuration =====
 const CONFIG = {
@@ -107,6 +108,7 @@ const emit = defineEmits(['update:show', 'close']);
 // Refs
 const sheetRef = ref(null);
 const contentRef = ref(null);
+let registrationId = null;
 
 // Drag state
 const isDragging = ref(false);
@@ -314,9 +316,20 @@ const removeTouchListeners = () => {
     contentRef.value.removeEventListener("touchend", onContentTouchEnd);
 };
 
-// Scroll prevention
-watch(() => props.show, (isOpen) => {
+// Scroll prevention & modal registry
+watch(() => props.show, (isOpen, wasOpen) => {
     document.body.style.overflow = isOpen ? 'hidden' : '';
+    
+    // Register/unregister with modal registry for back button handling
+    if (isOpen && !wasOpen) {
+        registrationId = modalRegistry.register(close);
+        history.pushState({ modal: true }, '');
+    } else if (!isOpen && wasOpen) {
+        if (registrationId !== null) {
+            modalRegistry.unregister(registrationId);
+            registrationId = null;
+        }
+    }
     
     // Reset drag state when closing
     if (!isOpen) {
@@ -332,6 +345,8 @@ watch(() => props.show, (isOpen) => {
 onMounted(() => {
     if (props.show) {
         addTouchListeners();
+        registrationId = modalRegistry.register(close);
+        history.pushState({ modal: true }, '');
     }
 });
 
@@ -341,5 +356,10 @@ onUnmounted(() => {
     ['touchmove', 'touchend', 'mousemove', 'mouseup'].forEach(e => 
         document.removeEventListener(e, e.includes('move') ? onDragMove : onDragEnd)
     );
+    
+    // Cleanup registry
+    if (registrationId !== null) {
+        modalRegistry.unregister(registrationId);
+    }
 });
 </script>
