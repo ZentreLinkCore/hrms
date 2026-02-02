@@ -1,6 +1,6 @@
 <template>
-    <Transition name="slide">
-        <div class="chat-page" v-if="show">
+    <FullPageModal :show="show" @update:show="$emit('update:show', $event)" @back="$emit('close')">
+        <div class="chat-page">
             <div class="chat-page-header" v-if="conversation">
                 <button class="back-btn" @click="$emit('close')">
                     <i class="fas fa-chevron-left"></i>
@@ -61,11 +61,12 @@
                 </button>
             </div>
         </div>
-    </Transition>
+    </FullPageModal>
 </template>
 
 <script setup>
 import { ref, watch, nextTick } from 'vue';
+import FullPageModal from '@mobile/src/components/FullPageModal.vue';
 
 const props = defineProps({
     show: {
@@ -86,7 +87,7 @@ const props = defineProps({
     }
 });
 
-const emit = defineEmits(['close', 'send-message']);
+const emit = defineEmits(['close', 'update:show', 'send-message']);
 
 const messageInput = ref('');
 const chatMessagesRef = ref(null);

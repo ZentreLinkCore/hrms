@@ -1,6 +1,6 @@
 <template>
     <!-- Application View Full Page -->
-    <FullPageModal :show="show">
+    <FullPageModal :show="show" @update:show="handleUpdateShow" @back="handleModalBack">
         <component 
             :is="activeComponent"
             v-if="currentTab && activeComponent"
@@ -232,6 +232,12 @@ const handleUpdateShow = (val) => {
     resetModalState();
     emit('reset-event-click');
   }
+};
+
+// Handle browser/device back button from FullPageModal
+const handleModalBack = () => {
+  resetModalState();
+  emit('reset-event-click');
 };
 
 const handleTabChange = (tab, title) => {

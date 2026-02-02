@@ -7,11 +7,55 @@
 </template>
 
 <script setup>
-defineProps({
+import { watch, onMounted, onUnmounted } from 'vue';
+
+const props = defineProps({
     show: {
         type: Boolean,
         default: false
     }
+});
+
+const emit = defineEmits(['update:show', 'back']);
+
+// Unique identifier for this modal's history state
+const MODAL_STATE_KEY = 'fullPageModal';
+
+// Handle browser back button
+const handlePopState = (event) => {
+    // Check if this popstate is for our modal
+    if (props.show && (!event.state || event.state.modal !== MODAL_STATE_KEY)) {
+        // User pressed back, close the modal
+        emit('update:show', false);
+        emit('back');
+    }
+};
+
+// Push history state when modal opens, remove when closes
+watch(() => props.show, (isShow, wasShow) => {
+    if (isShow && !wasShow) {
+        // Modal opening - push a new history state
+        history.pushState({ modal: MODAL_STATE_KEY }, '');
+    } else if (!isShow && wasShow) {
+        // Modal closing programmatically (not via back button)
+        // Check if current state is our modal state and go back
+        if (history.state?.modal === MODAL_STATE_KEY) {
+            history.back();
+        }
+    }
+});
+
+onMounted(() => {
+    window.addEventListener('popstate', handlePopState);
+    
+    // If modal is already shown on mount, push state
+    if (props.show) {
+        history.pushState({ modal: MODAL_STATE_KEY }, '');
+    }
+});
+
+onUnmounted(() => {
+    window.removeEventListener('popstate', handlePopState);
 });
 </script>
 
