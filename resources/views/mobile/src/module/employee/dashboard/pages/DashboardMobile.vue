@@ -46,18 +46,98 @@
             </div>
         </div>
 
-        <!-- Quick Stats - Animated Cards -->
-        <div class="stats-hours-card">
-            <div class="hours-stat" :class="{ 'has-items': totalStats.pending > 0 }" @click="showStatDetails('pending')">
-                <div class="hours-icon pending">
-                    <i class="fas fa-hourglass-half"></i>
-                </div>
-                <div class="hours-info">
-                    <span class="hours-value" :class="{ 'animate-number': isLoaded }">{{ totalStats.pending }}</span>
-                    <span class="hours-label">Pending</span>
+        <!-- Loading State - Skeleton -->
+        <template v-if="isScheduleLoading">
+            <!-- Stats Skeleton -->
+            <div class="stats-hours-card">
+                <div v-for="i in 3" :key="i" class="hours-stat skeleton-stat">
+                    <div class="skeleton-circle"></div>
+                    <div class="hours-info">
+                        <div class="skeleton-text skeleton-value"></div>
+                        <div class="skeleton-text skeleton-label"></div>
+                    </div>
                 </div>
             </div>
-            <div class="hours-stat" :class="{ 'has-items': totalStats.approved > 0 }" @click="showStatDetails('approved')">
+
+            <!-- Holiday Skeleton -->
+            <div class="section-title">
+                <h3>🎉 Upcoming Holidays</h3>
+            </div>
+            <div class="holiday-scroll">
+                <div v-for="i in 3" :key="i" class="holiday-card skeleton-card">
+                    <div class="skeleton-date">
+                        <div class="skeleton-text"></div>
+                        <div class="skeleton-text"></div>
+                    </div>
+                    <div class="skeleton-text skeleton-name"></div>
+                    <div class="skeleton-text skeleton-type"></div>
+                </div>
+            </div>
+
+            <!-- App Types Skeleton -->
+            <div class="section-title">
+                <h3>📝 New Application</h3>
+            </div>
+            <div class="app-types">
+                <div v-for="i in 5" :key="i" class="app-type-card skeleton-card">
+                    <div class="skeleton-circle"></div>
+                    <div class="skeleton-text skeleton-name"></div>
+                    <div class="skeleton-text skeleton-count"></div>
+                </div>
+            </div>
+
+            <!-- Leave Credits Skeleton -->
+            <div class="section-title">
+                <h3>🏖️ Leave Credits</h3>
+            </div>
+            <div class="leave-credits">
+                <div v-for="i in 2" :key="i" class="leave-card skeleton-card">
+                    <div class="leave-header">
+                        <div class="skeleton-row">
+                            <div class="skeleton-circle small"></div>
+                            <div class="skeleton-text"></div>
+                        </div>
+                        <div class="skeleton-text skeleton-balance"></div>
+                    </div>
+                    <div class="skeleton-progress"></div>
+                    <div class="skeleton-row stats">
+                        <div class="skeleton-text"></div>
+                        <div class="skeleton-text"></div>
+                        <div class="skeleton-text"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Apps Skeleton -->
+            <div class="section-title">
+                <h3>📋 Recent Applications</h3>
+            </div>
+            <div class="recent-apps mx-3">
+                <div v-for="i in 4" :key="i" class="app-item skeleton-card">
+                    <div class="skeleton-circle"></div>
+                    <div class="app-info">
+                        <div class="skeleton-text skeleton-title"></div>
+                        <div class="skeleton-text skeleton-date"></div>
+                    </div>
+                    <div class="skeleton-text skeleton-status"></div>
+                </div>
+            </div>
+        </template>
+
+        <!-- Actual Content -->
+        <template v-else>
+            <!-- Quick Stats - Animated Cards -->
+            <div class="stats-hours-card">
+                <div class="hours-stat" :class="{ 'has-items': totalStats.pending > 0 }" @click="showStatDetails('pending')">
+                    <div class="hours-icon pending">
+                        <i class="fas fa-hourglass-half"></i>
+                    </div>
+                    <div class="hours-info">
+                        <span class="hours-value" :class="{ 'animate-number': isLoaded }">{{ totalStats.pending }}</span>
+                        <span class="hours-label">Pending</span>
+                    </div>
+                </div>
+                <div class="hours-stat" :class="{ 'has-items': totalStats.approved > 0 }" @click="showStatDetails('approved')">
                 <div class="hours-icon approved">
                     <i class="fas fa-check-circle"></i>
                 </div>
@@ -205,6 +285,7 @@
                 <p>No recent applications</p>
             </div>
         </div>
+        </template>
         
         <!-- Details Full Page Modal -->
         <ApplicationDetails
@@ -242,6 +323,7 @@ const TOAST_TIMEOUT = 3000;
 const scheduleData = inject('scheduleData');
 const formattedPeriod = inject('formattedPeriod');
 const refreshSchedule = inject('refreshSchedule');
+const isScheduleLoading = inject('isScheduleLoading', ref(false));
 
 // App-wide refresh listener
 const { onRefresh } = useAppRefresh();

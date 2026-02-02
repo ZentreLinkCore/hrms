@@ -120,6 +120,7 @@ const store = useTimekeepingApplication();
 const {
     scheduleData: sharedScheduleData,
     formattedPeriod: sharedFormattedPeriod,
+    isLoading: isScheduleLoading,
     initialize: initializeSchedule,
     refresh: refreshSchedule
 } = useMobileTimekeeping();
@@ -128,6 +129,7 @@ const {
 provide('scheduleData', sharedScheduleData);
 provide('formattedPeriod', sharedFormattedPeriod);
 provide('refreshSchedule', refreshSchedule);
+provide('isScheduleLoading', isScheduleLoading);
 
 // Inject user from parent layout
 const user = inject('user', ref({}));

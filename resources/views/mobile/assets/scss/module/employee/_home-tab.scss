@@ -578,4 +578,159 @@
             }
         }
     }
+
+    // ============================================
+    // SKELETON LOADING STYLES
+    // ============================================
+    @keyframes skeleton-pulse {
+        0% { opacity: 1; }
+        50% { opacity: 0.4; }
+        100% { opacity: 1; }
+    }
+
+    .skeleton-stat,
+    .skeleton-card {
+        .skeleton-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--tk-border);
+            animation: skeleton-pulse 1.5s ease-in-out infinite;
+
+            &.small {
+                width: 28px;
+                height: 28px;
+            }
+        }
+
+        .skeleton-text {
+            height: 14px;
+            border-radius: 4px;
+            background: var(--tk-border);
+            animation: skeleton-pulse 1.5s ease-in-out infinite;
+
+            &.skeleton-value {
+                width: 40px;
+                height: 24px;
+                margin-bottom: 4px;
+            }
+
+            &.skeleton-label {
+                width: 60px;
+                height: 12px;
+            }
+
+            &.skeleton-name {
+                width: 80%;
+                margin-top: 8px;
+            }
+
+            &.skeleton-type,
+            &.skeleton-count {
+                width: 50%;
+                height: 12px;
+                margin-top: 4px;
+            }
+
+            &.skeleton-balance {
+                width: 50px;
+                height: 20px;
+            }
+
+            &.skeleton-title {
+                width: 120px;
+                margin-bottom: 6px;
+            }
+
+            &.skeleton-date {
+                width: 80px;
+                height: 12px;
+            }
+
+            &.skeleton-status {
+                width: 60px;
+                height: 24px;
+                border-radius: 12px;
+            }
+        }
+
+        .skeleton-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+
+            &.stats {
+                justify-content: space-between;
+                margin-top: 12px;
+
+                .skeleton-text {
+                    width: 50px;
+                    height: 32px;
+                }
+            }
+        }
+
+        .skeleton-progress {
+            height: 6px;
+            border-radius: 3px;
+            background: var(--tk-border);
+            margin: 12px 0;
+            animation: skeleton-pulse 1.5s ease-in-out infinite;
+        }
+
+        .skeleton-date {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+
+            .skeleton-text {
+                width: 30px;
+                height: 14px;
+            }
+        }
+    }
+
+    // Stats skeleton specific
+    .stats-hours-card .skeleton-stat {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    // Holiday skeleton specific
+    .holiday-scroll .skeleton-card {
+        min-width: 140px;
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    // App types skeleton specific
+    .app-types .skeleton-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+    }
+
+    // Leave credits skeleton specific
+    .leave-credits .skeleton-card {
+        .leave-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+    }
+
+    // Recent apps skeleton specific
+    .recent-apps .skeleton-card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+
+        .app-info {
+            flex: 1;
+        }
+    }
 }

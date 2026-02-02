@@ -24,6 +24,7 @@ defineProps({
     bottom: 0;
     width: 100%;
     height: 100vh;
+    height: 100dvh; /* Dynamic viewport height for mobile browsers */
     background: var(--falcon-emphasis-bg);
     z-index: 9999;
     display: flex;
