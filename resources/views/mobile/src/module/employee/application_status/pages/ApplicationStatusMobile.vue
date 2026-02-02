@@ -415,7 +415,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, onUnmounted, watch } from 'vue';
+import { ref, reactive, computed, onMounted, onUnmounted, watch, inject } from 'vue';
 import { useRoute } from 'vue-router';
 import { useToast } from 'vue-toastification';
 import { format, parseISO, isToday, isYesterday, isThisWeek } from 'date-fns';
@@ -428,10 +428,12 @@ import { useMobileTimekeepingApplication } from '@mobile/src/module/employee/tim
 import ApplicationDetails from '../../dashboard/components/ApplicationDetails.vue';
 import MobileSheetModal from '@mobile/src/components/MobileSheetModal.vue';
 
+const refreshSchedule = inject('refreshSchedule');
+
 const route = useRoute();
 const toast = useToast();
 const apiRequest = useApiRequest();
-const { onRefresh, triggerRefresh } = useAppRefresh();
+const { onRefresh } = useAppRefresh();
 const { cancelApplication } = useMobileTimekeepingApplication();
 // Register refresh listener at setup top level
 const unsubscribeRefresh = onRefresh((source) => {
@@ -678,6 +680,7 @@ const handleCancelApplication = async (type) => {
     
     await cancelApplication(params).then(() => {
         showDetailsView.value = false;
+        refreshSchedule();
     }).catch((error) => {
         toast.warning(error.original?.response?.data?.message || 'An error occurred', { timeout: 3000 });
     });

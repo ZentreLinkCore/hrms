@@ -13,7 +13,6 @@
 import { ref, reactive, computed, watch, nextTick, markRaw } from 'vue';
 import { useApiRequest } from '@/src/module/employee/timekeeping_applications/script/useApiRequest.js';
 import { useToast } from "vue-toastification";
-import Swal from 'sweetalert2';
 import { useAppRefresh } from '@mobile/src/composables/useAppRefresh.js';
 import { useMobileTimekeepingApplication } from '@mobile/src/module/employee/timekeeping_applications/script/useMobileTimekeepingApplication.js';
 

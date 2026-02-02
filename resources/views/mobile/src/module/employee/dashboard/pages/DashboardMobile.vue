@@ -221,7 +221,6 @@
 import { ref, computed, onMounted, onUnmounted, inject } from 'vue';
 import { useRouter } from 'vue-router';
 import { useToast } from 'vue-toastification';
-import { useMobileTimekeeping } from '@/src/module/employee/composables/useMobileTimekeeping';
 import { useAppRefresh } from '@mobile/src/composables/useAppRefresh.js';
 import { TYPE_NAMES, TYPE_ICONS } from '@/src/utils/constants';
 import { useMobileTimekeepingApplication } from '@mobile/src/module/employee/timekeeping_applications/script/useMobileTimekeepingApplication.js';
@@ -239,21 +238,17 @@ const { cancelApplication } = useMobileTimekeepingApplication();
 // Constants
 const TOAST_TIMEOUT = 3000;
 
-// Composable
-const {
-    store,
-    scheduleData,
-    formattedPeriod,
-    initialize,
-    refresh
-} = useMobileTimekeeping();
+// Inject shared data from EmployeeMobileLayout
+const scheduleData = inject('scheduleData');
+const formattedPeriod = inject('formattedPeriod');
+const refreshSchedule = inject('refreshSchedule');
 
 // App-wide refresh listener
 const { onRefresh } = useAppRefresh();
 
 // Register refresh listener at setup top level and store unsubscribe function
 const unsubscribeRefresh = onRefresh(async (source) => {
-    await refresh();  // Use refresh() instead of initialize() to force reload
+    await refreshSchedule();  // Use injected refresh function
 });
 
 const isLoaded = ref(false);
@@ -305,12 +300,6 @@ const greetingEmoji = computed(() => {
     if (hour < 17) return '☀️';
     return '🌙';
 });
-
-// Emit to parent for apply modal
-const emit = defineEmits(['show-apply']);
-const showApplyModal = () => {
-    emit('show-apply');
-};
 
 // Computed
 const totalStats = computed(() => {
@@ -421,22 +410,14 @@ const showAllApplications = () => {
     router.push('/employee/application-status');
 };
 
-const viewApplication = (app) => {
-    router.push({ 
-        path: '/employee/timekeeping-applications', 
-        query: { type: app.type, id: app.id } 
-    });
-};
-
 // Initialize on mount
 onMounted(async () => {
     // Start live clock
     updateClock();
     clockInterval.value = setInterval(updateClock, 1000);
     
-    await initialize();
-    
-    // Trigger animation after data loads
+    // Data is already initialized by EmployeeMobileLayout
+    // Trigger animation after a short delay
     setTimeout(() => {
         isLoaded.value = true;
     }, 300);
