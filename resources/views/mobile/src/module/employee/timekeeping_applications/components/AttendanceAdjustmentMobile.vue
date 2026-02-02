@@ -17,11 +17,10 @@
 </template>
 
 <script setup>
-import { watch, onMounted, onUnmounted } from 'vue';
+import { computed } from 'vue';
+import { useBackNavigation } from '@mobile/src/composables/useBackNavigation';
 import AttendanceAdjustmentDetails from './AttendanceAdjustmentDetails.vue';
 import AttendanceAdjustmentForm from './AttendanceAdjustmentForm.vue';
-
-const COMPONENT_ID = 'attendance-adjustment';
 
 const props = defineProps({
     isLoading: { type: Boolean, default: false },
@@ -33,20 +32,10 @@ const props = defineProps({
 
 const emit = defineEmits(['update:show', 'app-submitted', 'cancel-application', 'recalculate-height']);
 
-// Browser history management
-const pushHistoryState = () => history.pushState({ component: COMPONENT_ID }, '');
-const handlePopState = (event) => {
-    if (event.state?.component === COMPONENT_ID) emit('update:show', false);
-};
-    
-watch([() => props.newRequestForm, () => props.appDetails], ([newForm, newDetails], [oldForm, oldDetails]) => {
-    if ((newForm && !oldForm) || (newDetails && !oldDetails)) pushHistoryState();
-});
-
-onMounted(() => {
-    pushHistoryState();
-    window.addEventListener('popstate', handlePopState);
-});
-
-onUnmounted(() => window.removeEventListener('popstate', handlePopState));
+// Use back navigation composable
+const isActive = computed(() => props.newRequestForm || props.appDetails);
+useBackNavigation(
+    () => isActive.value,
+    () => emit('update:show', false)
+);
 </script>

@@ -8,6 +8,7 @@ import hrRoutes from '@/src/module/hr/useApiWebRoute.js';
 import managerRoutes from '@/src/module/manager/useApiWebRoute.js';
 import payrollRoutes from '@/src/module/payroll/useApiWebRoute.js';
 import { Collapse } from "bootstrap";
+import { modalRegistry } from '@mobile/src/utils/modalRegistry';
 
 // Removed useDevice import and its usage
 
@@ -126,6 +127,15 @@ const router = createRouter({
       meta: { title: 'Internal Server Error' }
     },
   ]
+});
+
+// Handle back navigation for modals/overlays
+router.beforeEach((to, from, next) => {
+  if (modalRegistry.hasOpenModals()) {
+    modalRegistry.handleBack();
+    return next(false);
+  }
+  next();
 });
 
 router.beforeEach(async (to, from, next) => {

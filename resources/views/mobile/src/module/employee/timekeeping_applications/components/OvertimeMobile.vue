@@ -20,12 +20,10 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue';
+import { computed, nextTick, onMounted } from 'vue';
+import { useBackNavigation } from '@mobile/src/composables/useBackNavigation';
 import OvertimeDetails from './OvertimeDetails.vue';
 import OvertimeForm from './OvertimeForm.vue';
-
-// Constants
-const COMPONENT_ID = 'overtime';
 
 // Props
 const props = defineProps({
@@ -42,24 +40,15 @@ const emit = defineEmits([
     'app-submitted', 'update:show', 'cancel-application', 'recalculate-height'
 ]);
 
-// Browser history management
-const getCurrentView = () => props.newRequestForm ? 'form' : props.appDetails ? 'details' : 'list';
-const pushHistoryState = (view) => history.pushState({ view, component: COMPONENT_ID }, '');
-const handlePopState = (event) => {
-    if (event.state?.component === COMPONENT_ID) emit('update:show', false);
-};
-
-// Watchers
-watch([() => props.newRequestForm, () => props.appDetails], ([newForm, newDetails], [oldForm, oldDetails]) => {
-    if ((newForm && !oldForm) || (newDetails && !oldDetails)) pushHistoryState(newForm ? 'form' : 'details');
-});
+// Use back navigation composable
+const isActive = computed(() => props.newRequestForm || props.appDetails);
+useBackNavigation(
+    () => isActive.value,
+    () => emit('update:show', false)
+);
 
 // Lifecycle
 onMounted(() => {
-    pushHistoryState(getCurrentView());
-    window.addEventListener('popstate', handlePopState);
     nextTick(() => emit('recalculate-height'));
 });
-
-onUnmounted(() => window.removeEventListener('popstate', handlePopState));
 </script>
