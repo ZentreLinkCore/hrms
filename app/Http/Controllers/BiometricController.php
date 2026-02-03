@@ -240,6 +240,110 @@ class BiometricController extends Controller
     }
 
     /**
+     * Check if any biometric is registered for this device (device-only check)
+     */
+    public function checkDeviceRegistration(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'device_id' => ['required', 'string'],
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => 422,
+                'message' => 'Validation failed',
+                'errors' => $validator->messages(),
+            ], 422);
+        }
+
+        $device = UserBiometricDevice::where('device_id', $request->device_id)
+            ->active()
+            ->with('user:id,email,name')
+            ->first();
+
+        if (!$device) {
+            return response()->json([
+                'status' => 200,
+                'is_registered' => false,
+            ], 200);
+        }
+
+        return response()->json([
+            'status' => 200,
+            'is_registered' => true,
+            'biometric_type' => $device->biometric_type,
+            'user_email' => $device->user->email ?? null,
+            'user_name' => $device->user->name ?? null,
+        ], 200);
+    }
+
+    /**
+     * Authenticate using biometric with device_id only (no email required)
+     */
+    public function authenticateByDevice(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'device_id' => ['required', 'string'],
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => 422,
+                'message' => 'Validation failed',
+                'errors' => $validator->messages(),
+            ], 422);
+        }
+
+        // Find device registration
+        $device = UserBiometricDevice::where('device_id', $request->device_id)
+            ->active()
+            ->first();
+
+        if (!$device) {
+            return response()->json([
+                'status' => 401,
+                'message' => 'No biometric registered for this device',
+            ], 401);
+        }
+
+        // Get the user account
+        $account = Account::find($device->user_id);
+
+        if (!$account) {
+            return response()->json([
+                'status' => 404,
+                'message' => 'Account not found',
+            ], 404);
+        }
+
+        // Update last used
+        $device->update(['last_used_at' => now()]);
+
+        // Log successful login
+        BiometricAuthLog::logAction(
+            $account->id,
+            $request->device_id,
+            'login_success',
+            'Device-only authentication',
+            $request->ip(),
+            $request->userAgent()
+        );
+
+        // Create auth token
+        $token = $account->createToken($account->email . '_BiometricToken')->plainTextToken;
+
+        return response()->json([
+            'status' => 200,
+            'message' => 'Biometric authentication successful',
+            'email' => $account->email,
+            'name' => $account->name,
+            'token' => $token,
+            'role' => $account->role_access,
+            'biometric_registered' => true,
+        ], 200);
+    }
+
+    /**
      * Revoke biometric for a device (logout from biometric)
      */
     public function revoke(Request $request)

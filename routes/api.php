@@ -54,7 +54,9 @@ Route::post('/register', [AuthController::class, 'register']);
 Route::prefix('biometric')->group(function () {
     Route::post('/register', [BiometricController::class, 'register']);
     Route::post('/authenticate', [BiometricController::class, 'authenticate']);
+    Route::post('/authenticate-device', [BiometricController::class, 'authenticateByDevice']);
     Route::post('/check-status', [BiometricController::class, 'checkStatus']);
+    Route::post('/check-device', [BiometricController::class, 'checkDeviceRegistration']);
 });
 
 Route::middleware(['auth:sanctum'])->group(function () {
