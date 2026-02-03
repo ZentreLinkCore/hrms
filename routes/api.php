@@ -43,15 +43,37 @@ use App\Http\Controllers\payroll\TransactionClassController;
 use App\Http\Controllers\payroll\TransactionTypesController;
 use App\Http\Controllers\employee\ApplicationStatusController;
 use App\Http\Controllers\employee\ChangeShiftStatusController;
+use App\Http\Controllers\BiometricController;
+use App\Http\Controllers\AttendanceController;
 
 
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/register', [AuthController::class, 'register']);
 
+// Biometric Auth Routes (public - no auth required)
+Route::prefix('biometric')->group(function () {
+    Route::post('/register', [BiometricController::class, 'register']);
+    Route::post('/authenticate', [BiometricController::class, 'authenticate']);
+    Route::post('/check-status', [BiometricController::class, 'checkStatus']);
+});
+
 Route::middleware(['auth:sanctum'])->group(function () {
     Route::get('/portalAccess', [GlobalController::class, 'portalAccess']);
     Route::get('/account', [AccountController::class, 'index']);
     Route::post('/logout', [AuthController::class, 'logout']);
+
+    // Biometric Routes (authenticated)
+    Route::prefix('biometric')->group(function () {
+        Route::post('/revoke', [BiometricController::class, 'revoke']);
+        Route::get('/devices', [BiometricController::class, 'getDevices']);
+    });
+
+    // Attendance Routes
+    Route::prefix('attendance')->group(function () {
+        Route::get('/today', [AttendanceController::class, 'today']);
+        Route::post('/record', [AttendanceController::class, 'record']);
+        Route::get('/history', [AttendanceController::class, 'history']);
+    });
 
     Route::get('/transLogs', [TransactionLogsController::class, 'index']);
     

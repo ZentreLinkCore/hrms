@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AccountJob;
 use App\Models\Account;
+use App\Models\UserBiometricDevice;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -83,11 +84,17 @@ class AuthController extends Controller
             }else{
                 $token = $account->createToken($account->email.'_Token')->plainTextToken;
 
+                // Check if user has registered biometric device
+                $hasBiometric = UserBiometricDevice::where('user_id', $account->id)
+                    ->where('is_active', true)
+                    ->exists();
+
                 return response()->json([
                     'status' => 200,
                     'email' => $account->email,
                     'token' => $token,
                     'role' => $account->role_access,
+                    'biometric_registered' => $hasBiometric,
                     'message' => 'Logged In Successfully',
                 ], 200);
             }
