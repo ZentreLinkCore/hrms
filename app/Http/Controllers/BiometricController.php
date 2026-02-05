@@ -258,7 +258,7 @@ class BiometricController extends Controller
 
         $device = UserBiometricDevice::where('device_id', $request->device_id)
             ->active()
-            ->with('user:id,email,name')
+            ->with('user:id,email,fname,lname,mname')
             ->first();
 
         if (!$device) {
