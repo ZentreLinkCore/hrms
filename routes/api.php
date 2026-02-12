@@ -43,6 +43,7 @@ use App\Http\Controllers\payroll\TransactionClassController;
 use App\Http\Controllers\payroll\TransactionTypesController;
 use App\Http\Controllers\employee\ApplicationStatusController;
 use App\Http\Controllers\employee\ChangeShiftStatusController;
+use App\Http\Controllers\employee\DashboardController;
 use App\Http\Controllers\BiometricController;
 use App\Http\Controllers\AttendanceController;
 
@@ -81,6 +82,10 @@ Route::middleware(['auth:sanctum'])->group(function () {
     
     //Employee Controllers
     Route::prefix('employee')->group(function(){
+        // Dashboard
+        Route::get('/dashboard', [DashboardController::class, 'index']);
+        Route::get('/dashboard/refresh', [DashboardController::class, 'refresh']);
+        
         Route::get('/shift_schedule', [TKApplicationController::class, 'index']);
 
         Route::get('/logSheet', [LogsheetStatusController::class, 'index']);
