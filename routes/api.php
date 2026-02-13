@@ -113,6 +113,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/cancel_application', [TKApplicationController::class, 'cancel_application']);
 
         Route::post('/getLeavesCredit', [TKApplicationController::class, 'leavesCredit']);
+        Route::get('/overtime-dashboard', [TKApplicationController::class, 'overtimeDashboard']);
 
         Route::post('/empOtherDetails', [ProfileController::class, 'fetchTableData']);
         Route::apiResource('profileDetails', ProfileController::class)->only([
