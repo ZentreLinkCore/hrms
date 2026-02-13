@@ -58,6 +58,9 @@ class DashboardController extends Controller
         $user = AccountDetailVW::select(
             'id',
             'empid',
+            'fname',
+            'lname',
+            'mname',
             'fullname',
             'email',
             'profile',
