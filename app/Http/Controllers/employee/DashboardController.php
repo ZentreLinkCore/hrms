@@ -93,6 +93,9 @@ class DashboardController extends Controller
         return [
             'id' => $user->id,
             'empid' => $user->empid,
+            'fname' => $user->fname,
+            'lname' => $user->lname,
+            'mname' => $user->mname,
             'fullname' => $user->fullname,
             'email' => $user->email,
             'profile' => $profileUrl,
