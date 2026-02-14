@@ -203,7 +203,9 @@ class DashboardController extends Controller
                 // Calculate progress percentage
                 $totalMinutes = ($hours * 60) + $minutes;
                 $requiredMinutes = $reghrs * 60;
-                $progressPercent = min(100, round(($totalMinutes / $requiredMinutes) * 100));
+                $progressPercent = $requiredMinutes > 0 
+                    ? min(100, round(($totalMinutes / $requiredMinutes) * 100)) 
+                    : 0;
             }
         }
 
