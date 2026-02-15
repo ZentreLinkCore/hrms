@@ -59,13 +59,20 @@ class HandleApplicationStatus extends Handler
             );
         }
 
-        // Apply date filter
+        // Apply date filter (for application date field)
         if(isset($req['date_from']) && $req['date_from'] && isset($req['date_to']) && $req['date_to']){
             $date_from = Carbon::parse($req['date_from'])->format('Y-m-d');
             $date_to = Carbon::parse($req['date_to'])->format('Y-m-d');
             $query->whereBetween('date', [$date_from, $date_to]);
         }else{
             $query->whereBetween('date', [$start->format('Y-m-d'), $end->format('Y-m-d')]);
+        }
+
+        // Apply created_at date filter (for filed date) - handle timestamp field
+        if(isset($req['created_from']) && $req['created_from'] && isset($req['created_to']) && $req['created_to']){
+            $created_from = Carbon::parse($req['created_from'])->startOfDay()->format('Y-m-d H:i:s');
+            $created_to = Carbon::parse($req['created_to'])->endOfDay()->format('Y-m-d H:i:s');
+            $query->whereBetween('created_at', [$created_from, $created_to]);
         }
 
         // Optimized search
@@ -124,9 +131,18 @@ class HandleApplicationStatus extends Handler
             $query->where('status', $req['status']);
         }
 
+        // Pagination parameters
+        $perPage = isset($req['per_page']) && is_numeric($req['per_page']) 
+            ? (int)$req['per_page'] 
+            : 10; // Default 10 items per page
+        
+        $page = isset($req['page']) && is_numeric($req['page']) 
+            ? (int)$req['page'] 
+            : 1; // Default first page
+
         $results = $query
             ->orderBy('created_at', 'desc')
-            ->paginate(5);
+            ->paginate($perPage, ['*'], 'page', $page);
             
         return $results;
     }   
