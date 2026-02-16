@@ -2,15 +2,15 @@
 
 namespace App\Domain\Handlers\ApplicationStatus;
 
-use Carbon\Carbon;
-use App\Models\AppLeave;
-use App\Models\AppOvertime;
+use App\Domain\Handlers\Handler;
+use App\Domain\Queries\PayPeriod\HandlePayPeriodQuery;
 use App\Models\AppAdjustment;
 use App\Models\AppChangeShift;
-use App\Domain\Handlers\Handler;
-use Illuminate\Support\Facades\DB;
+use App\Models\AppLeave;
 use App\Models\AppOfficialBusinessTrip;
-use App\Domain\Queries\PayPeriod\HandlePayPeriodQuery;
+use App\Models\AppOvertime;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class HandleApplicationStatus extends Handler
 {
@@ -65,14 +65,9 @@ class HandleApplicationStatus extends Handler
             $date_to = Carbon::parse($req['date_to'])->format('Y-m-d');
             $query->whereBetween('date', [$date_from, $date_to]);
         }else{
-            $query->whereBetween('date', [$start->format('Y-m-d'), $end->format('Y-m-d')]);
-        }
-
-        // Apply created_at date filter (for filed date) - handle timestamp field
-        if(isset($req['created_from']) && $req['created_from'] && isset($req['created_to']) && $req['created_to']){
-            $created_from = Carbon::parse($req['created_from'])->startOfDay()->format('Y-m-d H:i:s');
-            $created_to = Carbon::parse($req['created_to'])->endOfDay()->format('Y-m-d H:i:s');
-            $query->whereBetween('created_at', [$created_from, $created_to]);
+            $start = Carbon::now()->startOfMonth()->format('Y-m-d');
+            $end   = Carbon::now()->endOfMonth()->format('Y-m-d');    
+            $query->whereBetween('created_at', [$start, $end]);
         }
 
         // Optimized search
