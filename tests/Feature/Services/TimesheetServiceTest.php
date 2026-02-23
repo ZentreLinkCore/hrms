@@ -8,7 +8,7 @@ use Tests\TestCase;
 use App\Domain\Handlers\Timesheet\HandleTimesheet;
 use Carbon\Carbon;
 
-class HandleTimesheetTest extends TestCase
+class TimesheetServiceTest extends TestCase
 {
     /**
      * Test timesheet_details returns empty array if employees is empty.

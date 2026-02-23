@@ -20,7 +20,7 @@ class HandleTimesheet extends Handler
     public static function timesheet_details($period, $empid)
     {
 
-        if (!isset($empid) && $empid) {
+        if (empty($empid)) {
             return [];
         }
 
