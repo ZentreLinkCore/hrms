@@ -13,5 +13,7 @@ Artisan::command('inspire', function () {
 Schedule::command('app:update-salary-effective-date')->daily();
 
 Schedule::call(function () {
-    Http::get('https://pxkxgrajqvbrwqvmoiua.supabase.co/rest/v1/');
+    Http::withHeaders([
+        'apikey' => env('SUPABASE_KEY'),
+    ])->get('https://pxkxgrajqvbrwqvmoiua.supabase.co/rest/v1/');
 })->daily();
