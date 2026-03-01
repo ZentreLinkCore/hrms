@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use App\Domain\Handlers\HandleGlobal;
+use App\Domain\Handlers\Shift\HandleShiftSchedule;
 use App\Models\AppOfficialBusinessTrip;
 use Illuminate\Support\Facades\Validator;
 use Barryvdh\Debugbar\Twig\Extension\Dump;
@@ -625,7 +626,7 @@ class TKApplicationController extends Controller
 
     private function calendarEvents($calendarDates) {
         
-        $sched = Shift::shiftSchedule(Auth::id());
+        $sched = HandleShiftSchedule::shiftSchedule(Auth::id());
 
         $startDate = new DateTime($calendarDates['startDate']);
         $endDate = new DateTime($calendarDates['endDate']);
@@ -755,7 +756,7 @@ class TKApplicationController extends Controller
         }else{
             $checkTimeLogs = HandleTimesheetLogs::checkTimeLogs($request['date']['startDate'], Auth::id(), 'ot');
             
-            if(empty($checkTimelogs)){
+            if(empty($checkTimeLogs)){
                 return array(
                     'message' => 'No attendance records available for this date.',
                     'status' => 400,
@@ -1033,27 +1034,29 @@ class TKApplicationController extends Controller
         $today = now()->format('Y-m-d');
         $todayTimelogs = HandleTimesheetLogs::checkTimeLogs($today, Auth::id(), 'ot');
         
+        // Check if OT already filed for today
+        $alreadyFiledToday = AppOvertime::where('idacct', Auth::id())
+            ->where('date_from', $today)
+            ->whereIn('status', [0, 1]) // Pending or Approved
+            ->exists();
+        
         // If no timelogs, check for approved attendance adjustment
         if(empty($todayTimelogs) || !isset($todayTimelogs['timelogs']) || empty($todayTimelogs['timelogs'])){
             $aaLogs = HandleAttendanceAdjustmentQuery::checkAdjustmentLogs($today, Auth::id());
             if($aaLogs){
-                $todayTimelogs = ['timelogs' => ['App\Models\AppAdjustment' => $aaLogs]];
+                $todayTimelogs = ['timelogs' => $aaLogs];
             }
         }
         
         $availableOT = null;
         if($todayTimelogs && isset($todayTimelogs['timelogs'])){
-            // Extract the Timesheet object from nested structure
-            $timesheetData = $todayTimelogs['timelogs'];
+            // Get the Timesheet/AppAdjustment object
+            $logs = $todayTimelogs['timelogs'];
             
-            // Convert object to array if needed
-            if(is_object($timesheetData)){
-                $timesheetData = (array) $timesheetData;
+            // Convert object to array if needed for easier access
+            if(is_object($logs)){
+                $logs = $logs->toArray();
             }
-            
-            // The structure is: ['App\Models\Timesheet' => [...data...]] or ['App\Models\AppAdjustment' => [...data...]]
-            // Get the first (and should be only) timesheet/adjustment record
-            $logs = is_array($timesheetData) ? reset($timesheetData) : null;
             
             if($logs && (isset($logs['timein']) || isset($logs['stime']))){
                 // Handle both Timesheet and AppAdjustment structures
@@ -1154,6 +1157,7 @@ class TKApplicationController extends Controller
                 'approved' => $approvedApps,
             ],
             'available_ot_today' => $availableOT,
+            'already_filed_today' => $alreadyFiledToday,
             'recent_applications' => $recentApps,
         ];
         

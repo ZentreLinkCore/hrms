@@ -2,25 +2,27 @@
 
 namespace App\Http\Controllers\employee;
 
-use DateTime;
-use App\Models\AppLeave;
-use App\Models\PayPeriod;
-use App\Models\Timesheet;
-use App\Models\AppOvertime;
-use Illuminate\Http\Request;
-use App\Models\AppAdjustment;
-use App\Models\AppChangeShift;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
-use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Auth;
-use App\Models\AccountDetailVW;
-use App\Models\AppOfficialBusinessTrip;
-use App\Domain\Handlers\HandleGlobal;
-use App\Domain\Handlers\Timesheet\HandleTimesheetLogs;
-use App\Domain\Queries\PayPeriod\HandlePayPeriodQuery;
 use App\Domain\Handlers\AccountLeave\HandleAccountLeave;
 use App\Domain\Handlers\ApplicationStatus\HandleApplicationStatus;
+use App\Domain\Handlers\HandleGlobal;
+use App\Domain\Handlers\Shift\HandleShiftSchedule;
+use App\Domain\Handlers\Timesheet\HandleTimesheetLogs;
+use App\Domain\Queries\Holiday\HandleHolidayQuery;
+use App\Domain\Queries\PayPeriod\HandlePayPeriodQuery;
+use App\Http\Controllers\Controller;
+use App\Models\AccountDetailVW;
+use App\Models\AppAdjustment;
+use App\Models\AppChangeShift;
+use App\Models\AppLeave;
+use App\Models\AppOfficialBusinessTrip;
+use App\Models\AppOvertime;
+use App\Models\PayPeriod;
+use App\Models\Timesheet;
+use DateTime;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class DashboardController extends Controller
 {
@@ -30,13 +32,23 @@ class DashboardController extends Controller
     public function index()
     {
         try {
+            $userId = Auth::id();
+            $today = date('Y-m-d');
+            
+            // Check if OT already filed for today
+            $alreadyFiledOTToday = AppOvertime::where('idacct', $userId)
+                ->where('date_from', $today)
+                ->whereIn('status', [0, 1]) // Pending or Approved
+                ->exists();
+            
             $data = [
                 'user' => $this->getUserData(),
                 'cutoff_period' => $this->getCutoffPeriod(),
                 'attendance' => $this->getTodayAttendance(),
                 'banners' => $this->getBanners(),
                 'recent_activities' => $this->getRecentActivities(),
-                'available_ot_hours' => $this->getAvailableOTHours(),
+                'available_ot_hours' => $alreadyFiledOTToday ? 0 : $this->getAvailableOTHours(),
+                'already_filed_ot_today' => $alreadyFiledOTToday,
                 'quick_stats' => $this->getQuickStats(),
             ];
 
@@ -151,7 +163,11 @@ class DashboardController extends Controller
         $timeLogs = HandleTimesheetLogs::checkTimeLogs($today, $userId, 'attendance');
         
         // Get shift schedule
-        $shift = \App\Models\Shift::shiftSchedule($userId);
+        $shift = HandleShiftSchedule::shiftSchedule($userId);
+        $holiday = HandleHolidayQuery::getHolidays([
+            'startDate' => $today,
+            'endDate' => $today,
+        ]);
         $dayOfWeek = date('l');
         $todayShift = $shift[$dayOfWeek] ?? null;
 
@@ -169,6 +185,16 @@ class DashboardController extends Controller
         $isClockedIn = false;
         $workedHours = '0h 0m';
         $progressPercent = 0;
+        $workingDay = true;
+        $isRestdayFlg = $todayShift['type'] === 'Restday' ? true : false;
+        $isHolidayTodayFlg = !empty($holiday) ? true : false;
+
+        if($isRestdayFlg || $isHolidayTodayFlg) {
+            $shiftStart = null;
+            $shiftEnd = null;
+            $reghrs = 0;
+            $workingDay = false;
+        }
 
         if ($timeLogs && isset($timeLogs['timelogs'])) {
             $logs = $timeLogs['timelogs'];
@@ -210,8 +236,8 @@ class DashboardController extends Controller
         }
 
         return [
-            'shift_start' => date('h:i A', strtotime($shiftStart)),
-            'shift_end' => date('h:i A', strtotime($shiftEnd)),
+            'shift_start' => $shiftStart ? date('h:i A', strtotime($shiftStart)) : null,
+            'shift_end' => $shiftEnd ? date('h:i A', strtotime($shiftEnd)) : null,
             'is_clocked_in' => $isClockedIn,
             'worked_hours' => $workedHours,
             'total_hours' => $reghrs . 'h',
@@ -223,6 +249,7 @@ class DashboardController extends Controller
             'time_out_date' => $timeOutDate,
             'time_out_full' => $timeOutFull,
             'shift_type' => $todayShift['type'] ?? 'Regular',
+            'working_day' => $workingDay,
         ];
     }
 
@@ -478,22 +505,42 @@ class DashboardController extends Controller
 
         $logs = $timeLogs['timelogs'];
         
-        // Check if there's timeout and calculate OT hours
-        if (!isset($logs['timeout']) || !$logs['timeout'] || !isset($logs['ftime'])) {
+        // Need timein and shift end time at minimum
+        if (!isset($logs['timein']) || !$logs['timein'] || !isset($logs['ftime']) || !$logs['ftime']) {
             return 0;
         }
 
-        $shiftEndTime = new DateTime($logs['ftime']);
-        $actualEndTime = new DateTime($logs['timeout']);
-
-        if ($actualEndTime <= $shiftEndTime) {
-            return 0;
+        // Calculate shift end time (include date!)
+        $shiftEndTime = new DateTime($today . ' ' . $logs['ftime']);
+        
+        // Determine end time: use timeout if exists, otherwise use current time if past shift end
+        $endTime = null;
+        if (isset($logs['timeout']) && $logs['timeout']) {
+            // User has clocked out
+            $endTime = new DateTime($today . ' ' . $logs['timeout']);
+        } else {
+            // User still working - check if current time is past shift end
+            $now = new DateTime();
+            if ($now > $shiftEndTime) {
+                // Past shift end - use current time for estimation
+                $endTime = $now;
+            } else {
+                // Still within regular hours
+                return 0;
+            }
         }
 
-        $interval = $shiftEndTime->diff($actualEndTime);
-        $otHours = $interval->h + ($interval->i / 60);
+        // Handle overnight shifts - if end time is "before" shift end, add a day
+        if ($endTime < $shiftEndTime) {
+            $endTime->modify('+1 day');
+        }
 
-        return round($otHours, 2);
+        // Calculate OT hours
+        $interval = $shiftEndTime->diff($endTime);
+        $otHours = ($interval->days * 24) + $interval->h + ($interval->i / 60) + ($interval->s / 3600);
+
+        // Only return if >= 1 hour
+        return $otHours >= 1 ? round($otHours, 2) : 0;
     }
 
     /**

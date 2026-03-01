@@ -25,9 +25,29 @@ class AttendanceController extends Controller
             ->whereDate('date', $today)
             ->first();
 
+        $hasTimedIn = false;
+        $needsReset = false;
+
+        // Check if 16 hours have passed since time in (shift reset logic)
+        if ($timesheet && $timesheet->timein && !$timesheet->timeout) {
+            $timeInDateTime = $timesheet->date->copy()->setTimeFromTimeString($timesheet->timein);
+            $hoursSinceTimeIn = $timeInDateTime->diffInHours(Carbon::now());
+
+            // If more than 16 hours have passed, consider it a new day (reset)
+            if ($hoursSinceTimeIn >= 16) {
+                $needsReset = true;
+                $hasTimedIn = false; // Allow time in for new day
+            } else {
+                $hasTimedIn = true;
+            }
+        } else {
+            $hasTimedIn = $timesheet && $timesheet->timein !== null;
+        }
+
         return response()->json([
             'status' => 200,
-            'has_timed_in' => $timesheet && $timesheet->timein !== null,
+            'has_timed_in' => $hasTimedIn,
+            'needs_reset' => $needsReset,
             'time_in' => $timesheet && $timesheet->timein ? Carbon::parse($timesheet->timein)->format('h:i A') : null,
             'time_out' => $timesheet && $timesheet->timeout ? Carbon::parse($timesheet->timeout)->format('h:i A') : null,
             'time_in_raw' => $timesheet?->timein,
@@ -44,37 +64,25 @@ class AttendanceController extends Controller
             'device_id' => 'required|string',
             'type' => 'required|in:time_in,time_out',
             'timestamp' => 'nullable|date',
+            'latitude' => 'nullable|numeric',
+            'longitude' => 'nullable|numeric',
         ]);
 
         $user = $request->user();
         $now = $request->timestamp ? Carbon::parse($request->timestamp) : Carbon::now();
 
-        // Verify device is registered for biometric
+        // Verify THIS SPECIFIC device is registered for biometric
         $device = UserBiometricDevice::where('user_id', $user->id)
             ->where('device_id', $request->device_id)
             ->where('is_active', true)
             ->first();
 
         if (!$device) {
-            // Check if ANY device is registered for this user
-            $anyDevice = UserBiometricDevice::where('user_id', $user->id)
-                ->where('is_active', true)
-                ->first();
-
-            if ($anyDevice) {
-                // User has a registered device but sent different device_id
-                // For now, allow using any registered device
-                $device = $anyDevice;
-            } else {
-                return response()->json([
-                    'status' => 401,
-                    'message' => 'Device not registered for biometric attendance',
-                    'debug' => [
-                        'user_id' => $user->id,
-                        'sent_device_id' => $request->device_id,
-                    ]
-                ], 401);
-            }
+            return response()->json([
+                'status' => 401,
+                'message' => 'This device is not registered for biometric attendance. Please use your registered device or register this device first.',
+                'error_code' => 'DEVICE_NOT_REGISTERED',
+            ], 401);
         }
 
         // Check if already timed in/out today
@@ -88,10 +96,19 @@ class AttendanceController extends Controller
         // For time_in, check if already timed in without time out
         if ($request->type === 'time_in') {
             if ($timesheet && $timesheet->timein && !$timesheet->timeout) {
-                return response()->json([
-                    'status' => 400,
-                    'message' => 'Already timed in. Please time out first.',
-                ], 400);
+                // Check if 16 hours have passed since time in
+                $timeInDateTime = $timesheet->date->copy()->setTimeFromTimeString($timesheet->timein);
+                $hoursSinceTimeIn = $timeInDateTime->diffInHours(Carbon::now());
+
+                if ($hoursSinceTimeIn >= 16) {
+                    // Set timesheet to null so a new record will be created
+                    $timesheet = null;
+                } else {
+                    return response()->json([
+                        'status' => 400,
+                        'message' => 'Already timed in. Please time out first.',
+                    ], 400);
+                }
             }
         }
 
@@ -119,18 +136,24 @@ class AttendanceController extends Controller
             ]);
         }
 
+        // Format location string from coordinates
+        $location = null;
+        if ($request->has('latitude') && $request->has('longitude')) {
+            $location = $request->latitude . ',' . $request->longitude;
+        }
+
         // Update time in or time out
         if ($request->type === 'time_in') {
             $timesheet->update([
                 'date_in' => $now->toDateString(),
                 'timein' => $now->toTimeString(),
-                'locationin' => $request->ip(),
+                'locationin' => $location,
             ]);
         } else {
             $timesheet->update([
                 'date_out' => $now->toDateString(),
                 'timeout' => $now->toTimeString(),
-                'locationout' => $request->ip(),
+                'locationout' => $location,
             ]);
         }
 
