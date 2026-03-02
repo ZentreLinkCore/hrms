@@ -13,7 +13,12 @@ Artisan::command('inspire', function () {
 Schedule::command('app:update-salary-effective-date')->daily();
 
 Schedule::call(function () {
+    $url = config('services.supabase.url');
+    $key = config('services.supabase.key');
+
     Http::withHeaders([
-        'apikey' => env('SUPABASE_KEY'),
-    ])->get('https://pxkxgrajqvbrwqvmoiua.supabase.co/rest/v1/');
+        'apikey' => $key,
+        'Authorization' => 'Bearer ' . $key,
+        'Content-Type' => 'application/json',
+    ])->get($url);
 })->daily();
