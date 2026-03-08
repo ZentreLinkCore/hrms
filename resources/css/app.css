@@ -1,4 +1,4 @@
-@import '/public/assets/css/style.css';
+/* @import '/public/assets/css/style.css'; */
 @import '@mdi/font/css/materialdesignicons.css';
 @import "vue-toastification/dist/index.css";
 @import 'vue-datepicker-next/index.css';
@@ -6,10 +6,7 @@
 @import 'boxicons/css/boxicons.min.css';
 @import 'simplebar-vue/dist/simplebar.min.css';
 @import "@fortawesome/fontawesome-free/css/all.min.css";
-@import './fonts.css';
-@import "tailwindcss";
 @import './theme.css';
-@import 'tw-animate-css';
 
 .inline-bottom {
     border-top: none !important;

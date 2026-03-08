@@ -9,7 +9,10 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
     server: {
         port: 3000,
-        host: process.env.VITE_HOST || 'localhost'
+        host: process.env.VITE_HOST || 'localhost',
+        watch: {
+            ignored: ['**/storage/framework/views/**'],
+        },
     },
     plugins: [
         laravel({
@@ -17,7 +20,7 @@ export default defineConfig({
             refresh: false,
         }),
         vue(),
-        tailwindcss,
+        tailwindcss(),
         Components({
             resolvers: [
                 PrimeVueResolver(),
