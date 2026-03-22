@@ -1,20 +1,94 @@
-<style lang="scss">
-@use "/public/assets/scss/hr/employee.scss";
-</style>
-
 <template>
-    <Spinner :isVisible="employeesStore.isLoading.value" />
-    <div class="page-content">
-        <div class="card">
-            <employees-header :totalEmployees="totalEmployees" :isGridViewVisible="isGridViewVisible" @update:toggle="toggleGridView" />
-            <div class="card-body bg-body-tertiary" v-if="isGridViewVisible">
-                <employees-grid-template :data="employeesStore" :isLoading="employeesStore.isLoading.value" />
+    <div class="relative">
+        <!-- Loading Overlay -->
+        <Transition enter-active-class="transition-opacity duration-200" enter-from-class="opacity-0"
+            enter-to-class="opacity-100" leave-active-class="transition-opacity duration-200" leave-from-class="opacity-100"
+            leave-to-class="opacity-0">
+            <div v-if="employeesStore.isLoading.value" 
+                class="fixed inset-0 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm z-50 flex items-center justify-center">
+                <div class="text-center">
+                    <div class="w-10 h-10 border-4 border-cyan-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+                    <p class="text-slate-600 dark:text-slate-400 font-medium">Loading employees...</p>
+                </div>
             </div>
-            <div v-else class="card-body">
-                <employees-table-template :data="employeesStore" :isLoading="employeesStore.isLoading.value" />
+        </Transition>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-4 md:p-6 lg:p-8">
+        <div class="max-w-[1600px] mx-auto space-y-6">
+            <!-- Header Section -->
+            <employees-header 
+                :totalEmployees="totalEmployees" 
+                :isGridViewVisible="isGridViewVisible" 
+                @update:toggle="toggleGridView"
+                @add-employee="handleAddEmployee"
+                @open-filter="openFilterModal" />
+
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 p-5 hover:shadow-lg transition-shadow duration-200">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total Employees</p>
+                            <p class="text-2xl font-bold text-slate-900 dark:text-white mt-2">{{ totalEmployees }}</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
+                            <i class="mdi mdi-account-group text-2xl text-blue-600 dark:text-blue-400"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 p-5 hover:shadow-lg transition-shadow duration-200">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Active</p>
+                            <p class="text-2xl font-bold text-green-600 dark:text-green-400 mt-2">{{ statsData.active }}</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
+                            <i class="mdi mdi-check-circle text-2xl text-green-600 dark:text-green-400"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 p-5 hover:shadow-lg transition-shadow duration-200">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Departments</p>
+                            <p class="text-2xl font-bold text-purple-600 dark:text-purple-400 mt-2">{{ statsData.departments }}</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
+                            <i class="mdi mdi-domain text-2xl text-purple-600 dark:text-purple-400"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 p-5 hover:shadow-lg transition-shadow duration-200">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">New This Month</p>
+                            <p class="text-2xl font-bold text-orange-600 dark:text-orange-400 mt-2">{{ statsData.newThisMonth }}</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center">
+                            <i class="mdi mdi-account-plus text-2xl text-orange-600 dark:text-orange-400"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Employees List Card -->
+            <div class="bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+                <!-- Grid View -->
+                <div v-if="isGridViewVisible" class="p-6">
+                    <employees-grid-template :data="employeesStore" :isLoading="employeesStore.isLoading.value" />
+                </div>
+
+                <!-- Table View -->
+                <div v-else>
+                    <employees-table-template :data="employeesStore" :isLoading="employeesStore.isLoading.value" />
+                </div>
             </div>
         </div>
-        <employees-filter-modal :data="employeesStore" :isModal="employeesStore.isModalOpen.value" />
+    </main>
+
+    <!-- Filter Modal -->
+    <employees-filter-modal :data="employeesStore" v-model:show="employeesStore.isModalOpen.value" />
     </div>
 </template>
 
@@ -33,15 +107,44 @@ const employeesStore = useEmployees();
 const totalEmployees = computed(() => employeesStore.totalEmployees.value);
 
 const isGridViewVisible = ref(true);
+
+// Mock stats data - Replace with real data from API
+const statsData = ref({
+    active: 0,
+    departments: 0,
+    newThisMonth: 0
+});
+
 const toggleGridView = () => {
     isGridViewVisible.value = !isGridViewVisible.value;
     localStorage.setItem('isGridView', isGridViewVisible.value);
+};
+
+const handleAddEmployee = () => {
+    // Implement add employee logic
+    console.log('Add employee clicked');
+};
+
+const openFilterModal = () => {
+    employeesStore.isModalOpen.value = true;
 };
 
 onMounted(() => {
     const isGridView = localStorage.getItem('isGridView');
     if (isGridView) {
         isGridViewVisible.value = isGridView === 'true';
+    }
+
+    // Calculate stats from employee data
+    if (employeesStore.employees.value.data) {
+        statsData.value.active = employeesStore.employees.value.data.filter(emp => emp.status_str === 'active').length;
+        
+        // Count unique departments/units
+        const uniqueDepts = new Set(employeesStore.employees.value.data.map(emp => emp.unit).filter(Boolean));
+        statsData.value.departments = uniqueDepts.size;
+        
+        // Mock new this month - replace with actual logic
+        statsData.value.newThisMonth = Math.floor(Math.random() * 10);
     }
 });
 </script>

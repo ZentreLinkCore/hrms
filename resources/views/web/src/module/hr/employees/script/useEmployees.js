@@ -1,6 +1,5 @@
 import { ref, onMounted } from "vue";
 import { useRoute } from "vue-router";
-import { Modal } from "bootstrap";
 import { useApiRequest } from "./useApiRequest";
 
 export function useEmployees() {
@@ -12,7 +11,7 @@ export function useEmployees() {
     const filter = ref({});
     const employees = ref([]);
     const totalEmployees = ref(0);
-    const isModalOpen = ref({});
+    const isModalOpen = ref(false);
 
     async function fetchEmployees(params = {}) {
         isLoading.value = true;
@@ -21,7 +20,7 @@ export function useEmployees() {
             filter.value = res.filter;
             totalEmployees.value = res.list;
 
-            isModalOpen.value.hide();
+            isModalOpen.value = false;
             isLoading.value = false;
         })
     }
@@ -35,7 +34,6 @@ export function useEmployees() {
         }
 
         fetchEmployees(routeParams);
-        isModalOpen.value = new Modal(document.getElementById('searchFilter'));
     });
 
     return {

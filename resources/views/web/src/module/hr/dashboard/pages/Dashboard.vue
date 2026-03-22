@@ -1,141 +1,64 @@
 <template>
-    <div class="wrapper">
-        <ContentHeader :header="{ title: 'Dashboard', description: 'Test Dashboard' }" />
-        
-        <div class="page-content" style="margin-top: -80px !important;">
-            <div class="row">
-                <div class="col-12 col-xl-12 stretch-card">
-                    <div class="row flex-grow-1">
-                        <div class="col-md-4 grid-margin stretch-card">
-                            <div class="card">
-                                <div class="card-body">
-                                    <div class="d-flex justify-content-between align-items-baseline">
-                                        <h6 class="card-title mb-0">New Customers</h6>
-                                        <div class="dropdown mb-2">
-                                            <a type="button" id="dropdownMenuButton7" data-bs-toggle="dropdown" aria-haspopup="true"
-                                                aria-expanded="false">
-                                                <i class="icon-lg text-muted pb-3px mdi mdi-dots-horizontal"></i>
-                                            </a>
-                                            <div class="dropdown-menu" aria-labelledby="dropdownMenuButton7">
-                                                <a class="dropdown-item d-flex align-items-center" href="javascript:;">
-                                                    <i class="icon-sm me-2 mdi mdi-eye-outline"></i> <span class="">View</span></a>
-                                                <a class="dropdown-item d-flex align-items-center" href="javascript:;">
-                                                    <i class="icon-sm me-2 mdi mdi-pencil-outline"></i> <span class="">Edit</span></a>
-                                                <a class="dropdown-item d-flex align-items-center" href="javascript:;">
-                                                    <i class="icon-sm me-2 mdi mdi-delete-outline"></i> <span class="">Delete</span></a>
-                                                <a class="dropdown-item d-flex align-items-center" href="javascript:;">
-                                                    <i class="icon-sm me-2 mdi mdi-printer-outline"></i> <span class="">Print</span></a>
-                                                <a class="dropdown-item d-flex align-items-center" href="javascript:;">
-                                                    <i class="icon-sm me-2 mdi mdi-tray-arrow-down"></i> <span class="">Download</span></a>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="row">
-                                        <div class="col-6 col-md-12 col-xl-5">
-                                            <h3 class="mb-2">3,897</h3>
-                                            <div class="d-flex align-items-baseline">
-                                                <p class="text-success">
-                                                    <span>+3.3%</span>
-                                                    <i data-feather="arrow-up" class="icon-sm mb-1"></i>
-                                                </p>
-                                            </div>
-                                        </div>
-                                        <div class="col-6 col-md-12 col-xl-7">
-                                            <div id="customersChart" class="mt-md-3 mt-xl-0"></div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-4 grid-margin stretch-card">
-                            <div class="card">
-                                <div class="card-body">
-                                    <div class="d-flex justify-content-between align-items-baseline">
-                                        <h6 class="card-title mb-0">New Orders</h6>
-                                        <div class="dropdown mb-2">
-                                            <a type="button" id="dropdownMenuButton7" data-bs-toggle="dropdown" aria-haspopup="true"
-                                                aria-expanded="false">
-                                                <i class="icon-lg text-muted pb-3px mdi mdi-dots-horizontal"></i>
-                                            </a>
-                                            <div class="dropdown-menu" aria-labelledby="dropdownMenuButton7">
-                                                <a class="dropdown-item d-flex align-items-center" href="javascript:;">
-                                                    <i class="icon-sm me-2 mdi mdi-eye-outline"></i> <span class="">View</span></a>
-                                                <a class="dropdown-item d-flex align-items-center" href="javascript:;">
-                                                    <i class="icon-sm me-2 mdi mdi-pencil-outline"></i> <span class="">Edit</span></a>
-                                                <a class="dropdown-item d-flex align-items-center" href="javascript:;">
-                                                    <i class="icon-sm me-2 mdi mdi-delete-outline"></i> <span class="">Delete</span></a>
-                                                <a class="dropdown-item d-flex align-items-center" href="javascript:;">
-                                                    <i class="icon-sm me-2 mdi mdi-printer-outline"></i> <span class="">Print</span></a>
-                                                <a class="dropdown-item d-flex align-items-center" href="javascript:;">
-                                                    <i class="icon-sm me-2 mdi mdi-tray-arrow-down"></i> <span class="">Download</span></a>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="row">
-                                        <div class="col-6 col-md-12 col-xl-5">
-                                            <h3 class="mb-2">35,084</h3>
-                                            <div class="d-flex align-items-baseline">
-                                                <p class="text-danger">
-                                                    <span>-2.8%</span>
-                                                    <i data-feather="arrow-down" class="icon-sm mb-1"></i>
-                                                </p>
-                                            </div>
-                                        </div>
-                                        <div class="col-6 col-md-12 col-xl-7">
-                                            <div id="ordersChart" class="mt-md-3 mt-xl-0"></div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-4 grid-margin stretch-card">
-                            <div class="card">
-                                <div class="card-body">
-                                    <div class="d-flex justify-content-between align-items-baseline">
-                                        <h6 class="card-title mb-0">Growth</h6>
-                                        <div class="dropdown mb-2">
-                                            <a type="button" id="dropdownMenuButton7" data-bs-toggle="dropdown" aria-haspopup="true"
-                                                aria-expanded="false">
-                                                <i class="icon-lg text-muted pb-3px mdi mdi-dots-horizontal"></i>
-                                            </a>
-                                            <div class="dropdown-menu" aria-labelledby="dropdownMenuButton7">
-                                                <a class="dropdown-item d-flex align-items-center" href="javascript:;">
-                                                    <i class="icon-sm me-2 mdi mdi-eye-outline"></i> <span class="">View</span></a>
-                                                <a class="dropdown-item d-flex align-items-center" href="javascript:;">
-                                                    <i class="icon-sm me-2 mdi mdi-pencil-outline"></i> <span class="">Edit</span></a>
-                                                <a class="dropdown-item d-flex align-items-center" href="javascript:;">
-                                                    <i class="icon-sm me-2 mdi mdi-delete-outline"></i> <span class="">Delete</span></a>
-                                                <a class="dropdown-item d-flex align-items-center" href="javascript:;">
-                                                    <i class="icon-sm me-2 mdi mdi-printer-outline"></i> <span class="">Print</span></a>
-                                                <a class="dropdown-item d-flex align-items-center" href="javascript:;">
-                                                    <i class="icon-sm me-2 mdi mdi-tray-arrow-down"></i> <span class="">Download</span></a>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="row">
-                                        <div class="col-6 col-md-12 col-xl-5">
-                                            <h3 class="mb-2">89.87%</h3>
-                                            <div class="d-flex align-items-baseline">
-                                                <p class="text-success">
-                                                    <span>+2.8%</span>
-                                                    <i data-feather="arrow-up" class="icon-sm mb-1"></i>
-                                                </p>
-                                            </div>
-                                        </div>
-                                        <div class="col-6 col-md-12 col-xl-7">
-                                            <div id="growthChart" class="mt-md-3 mt-xl-0"></div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+    <!-- Dashboard Page -->
+    <main class="flex-1 p-4 md:p-6 lg:p-8">
+        <!-- Page header -->
+        <header class="mb-8">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-bold text-slate-900 dark:text-white">
+                        Dashboard Overview
+                    </h1>
+                    <p class="mt-1 text-slate-500 dark:text-slate-400">
+                        Welcome back! Here's what's happening with your team today.
+                    </p>
                 </div>
-            </div> <!-- row -->
+                <div class="flex items-center gap-3">
+                    <span class="text-sm text-slate-500 dark:text-slate-400">
+                        Last updated: Today, 9:41 AM
+                    </span>
+                    <button class="btn-ghost" aria-label="Refresh data">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- KPI Cards Section -->
+        <section aria-labelledby="kpi-heading" class="mb-8">
+            <h2 id="kpi-heading" class="sr-only">Key Performance Indicators</h2>
+            <KpiCards />
+        </section>
+
+        <!-- Main grid layout -->
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-8">
+            <!-- Headcount Chart - Takes 2 columns on xl -->
+            <section aria-labelledby="chart-heading" class="xl:col-span-2">
+                <h2 id="chart-heading" class="sr-only">Headcount Overview</h2>
+                <HeadcountChart />
+            </section>
+
+            <!-- Quick Actions - Takes 1 column on xl -->
+            <section aria-labelledby="quick-actions-heading">
+                <h2 id="quick-actions-heading" class="sr-only">Quick Actions</h2>
+                <QuickActions />
+            </section>
         </div>
-    </div>
+
+        <!-- Recent Activity Section -->
+        <section aria-labelledby="activity-heading">
+            <h2 id="activity-heading" class="sr-only">Recent Activity</h2>
+            <RecentActivity />
+        </section>
+    </main>
 </template>
 
 <script setup>
-import ContentHeader from '@/src/components/ContentHeader.vue';
+import KpiCards from './KpiCards.vue';
+import HeadcountChart from './HeadcountChart.vue';
+import QuickActions from './QuickActions.vue';
+import RecentActivity from './RecentActivity.vue';
+
 </script>

@@ -1,51 +1,103 @@
 <template>
-    <div class="row">
-        <div class="col-lg-4 col-xl-4 mb-3" v-for="emp in data.employees.value.data" :key="emp.id">
-            <div class="bg-body-card border rounded-1 h-100 p-3">
-                <div class="text-center">
-                    <div class="avatar avatar-4xl text-center">
-                        <img class="img-thumbnail img-fluid rounded-circle mb-3 shadow-sm"
-                            :src="emp.profile ? emp.profile : '/assets/images/profile/default.webp'"
-                            alt="Profile" />
+    <div>
+        <!-- Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 mb-6">
+            <div v-for="emp in data.employees.value.data" :key="emp.id" 
+                class="group bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden hover:shadow-xl hover:border-blue-300 dark:hover:border-blue-600 transition-all duration-300">
+                <!-- Card Header with Avatar-->
+                <div class="relative h-28 bg-teal-600">
+                    <div class="absolute -bottom-12 left-1/2 transform -translate-x-1/2">
+                        <div class="relative">
+                            <!-- Profile Image or Initials -->
+                            <div v-if="emp.profile && emp.profile !== '/assets/images/profile/default.webp'" class="w-24 h-24 rounded-full border-4 border-white dark:border-slate-800 shadow-lg overflow-hidden">
+                                <img class="w-full h-full object-cover"
+                                    :src="emp.profile"
+                                    :alt="`${emp.fullname} profile`" />
+                            </div>
+                            <div v-else class="w-24 h-24 rounded-full border-4 border-white dark:border-slate-800 shadow-lg bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center">
+                                <span class="text-3xl font-bold text-white">{{ getInitials(emp.fullname) }}</span>
+                            </div>
+                            
+                            <!-- Status Indicator -->
+                            <span :class="[
+                                'absolute bottom-2 right-2 w-4 h-4 rounded-full border-2 border-white dark:border-slate-800',
+                                emp.status_str === 'active' ? 'bg-green-500' : 'bg-red-500'
+                            ]"></span>
+                        </div>
                     </div>
                 </div>
-                <div class="text-center mt-2">
-                    <h5 class="mb-1 text-800 fs-9">{{ emp.fullname }}</h5>
-                    <p class="mb-0 fs-10">{{ emp.position }}</p>
-                </div>
-                <div class="text-center mt-1">
-                    <span class="badge rounded-pill border border-primary text-primary">{{ emp.access_type }}</span>
-                </div>
-                <div class="mt-3 pt-1">
-                    <p class="fs-10 mb-1 d-flex align-items-center"><i class="bx bx-id-card me-2"></i> <strong>{{
-                            emp.empid }}</strong></p>
-                    <p class="fs-10 mb-1 d-flex align-items-center"><i class="bx bx-phone me-2"></i> <strong>{{
-                        emp.contact_number ?? 'N/A' }}</strong></p>
-                    <p class="fs-10 mb-1 d-flex align-items-center"><i
-                            :class="`me-2 bx ${emp.gender === 'Male' ? 'bx-male-sign' : emp.gender === 'Female' ? 'bx-female-sign' : 'bx-help-circle'}`"></i>
-                        <strong>{{ emp.gender ?? 'N/A' }}</strong></p>
-                    <p class="fs-10 mb-1 d-flex align-items-center text-capitalize"><i
-                            :class="['me-2 bx bxs-circle', emp.status_str + '-dot']"></i> <strong>{{ emp.status_str
-                            }}</strong></p>
-                </div>
-                <div class="mt-3 mt-md-4 mt-lg-3 order-md-1 order-lg-0">
-                    <router-link class="btn btn-primary btn-md w-100" type="button"
-                        :to="{ path: 'employees/details', query: { empid: emp.empid } }">
+
+                <!-- Card Body -->
+                <div class="pt-14 px-5 pb-5 text-center">
+                    <!-- Name & Position -->
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1 line-clamp-1">
+                        {{ emp.fullname }}
+                    </h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-400 mb-3 line-clamp-1">
+                        {{ emp.position }}
+                    </p>
+
+                    <!-- Badge -->
+                    <div class="mb-4">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300">
+                            {{ emp.access_type }}
+                        </span>
+                    </div>
+
+                    <!-- Details -->
+                    <div class="space-y-2 mb-4 text-left">
+                        <div class="flex items-center text-sm text-slate-600 dark:text-slate-400">
+                            <i class="mdi mdi-badge-account text-slate-400 dark:text-slate-500 mr-2"></i>
+                            <span class="font-medium">{{ emp.empid }}</span>
+                        </div>
+                        <div class="flex items-center text-sm text-slate-600 dark:text-slate-400">
+                            <i class="mdi mdi-phone text-slate-400 dark:text-slate-500 mr-2"></i>
+                            <span>{{ emp.contact_number || 'N/A' }}</span>
+                        </div>
+                        <div class="flex items-center text-sm text-slate-600 dark:text-slate-400">
+                            <i :class="`mdi ${emp.gender === 'Male' ? 'mdi-gender-male text-blue-500' : emp.gender === 'Female' ? 'mdi-gender-female text-pink-500' : 'mdi-help-circle text-slate-400'}`"
+                                class="mr-2"></i>
+                            <span>{{ emp.gender || 'N/A' }}</span>
+                        </div>
+                        <div class="flex items-center text-sm">
+                            <i class="mdi mdi-circle text-slate-400 dark:text-slate-500 mr-2"></i>
+                            <span :class="[
+                                'font-medium capitalize',
+                                emp.status_str === 'active' ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'
+                            ]">
+                                {{ emp.status_str }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Action Button -->
+                    <router-link 
+                        :to="{ path: 'employees/details', query: { empid: emp.empid } }"
+                        class="block w-full px-4 py-2.5 text-sm font-medium text-center rounded-lg bg-teal-600 hover:bg-teal-700 text-white transition-all duration-200">
+                        <i class="mdi mdi-file-document-outline mr-1.5"></i>
                         View 201 Record
                     </router-link>
                 </div>
             </div>
         </div>
+
+        <!-- Pagination -->
+        <div class="flex justify-center pt-4">
+            <Pagination 
+                :data="{ from: data.employees.value.from, to: data.employees.value.to, total: data.employees.value.total }" 
+                :currentPage="data.employees.value.current_page || 1"
+                :totalPages="data.employees.value.last_page || 1" 
+                :limit="3" 
+                :isLoading="isLoading" 
+                @page-changed="changePage" />
+        </div>
     </div>
-    <Pagination 
-        :data="{ from: data.employees.value.from, to: data.employees.value.to, total: data.employees.value.total }" 
-        :currentPage="data.employees.value.current_page || 1"
-        :totalPages="data.employees.value.last_page || 1" :limit="3" :isLoading="isLoading" @page-changed="changePage" />
 </template>
 
 <script setup>
 import { ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import { useInitialProfile } from "@/src/composables/useInitialProfile";
 
 const router = useRouter();
 const route = useRoute();
@@ -60,6 +112,8 @@ const props = defineProps({
         required: true
     }
 });
+
+const { getInitials } = useInitialProfile();
 
 const changePage = async (page) => {
     if (props.isLoading) return;
@@ -82,5 +136,4 @@ const changePage = async (page) => {
         query: cleanParams,
     });
 };
-
 </script>

@@ -1,17 +1,17 @@
-import { createRouter, createWebHistory } from 'vue-router'
-import store from '@/app/store';
+import { createRouter, createWebHistory } from "vue-router";
+import store from "@/app/store";
 import { getFromCache, saveToCache } from "@/app/cache";
-import adminRoutes from '@/src/module/admin/useApiWebRoute.js';
-import timekeepingRoutes from '@/src/module/timekeeping/useApiWebRoute.js';
-import employeesRoutes from '@/src/module/employee/useApiWebRoute.js';
-import hrRoutes from '@/src/module/hr/useApiWebRoute.js';
-import managerRoutes from '@/src/module/manager/useApiWebRoute.js';
-import payrollRoutes from '@/src/module/payroll/useApiWebRoute.js';
+import adminRoutes from "@/src/module/admin/useApiWebRoute.js";
+import timekeepingRoutes from "@/src/module/timekeeping/useApiWebRoute.js";
+import employeesRoutes from "@/src/module/employee/useApiWebRoute.js";
+import hrRoutes from "@/src/module/hr/useApiWebRoute.js";
+import managerRoutes from "@/src/module/manager/useApiWebRoute.js";
+import payrollRoutes from "@/src/module/payroll/useApiWebRoute.js";
 import { Collapse } from "bootstrap";
-import { modalRegistry } from '@mobile/src/utils/modalRegistry';
+import { modalRegistry } from "@mobile/src/utils/modalRegistry";
 
 // Global popstate listener for browser back button
-window.addEventListener('popstate', () => {
+window.addEventListener("popstate", () => {
     if (modalRegistry.hasOpenModals()) {
         modalRegistry.handleBack();
     }
@@ -20,198 +20,195 @@ window.addEventListener('popstate', () => {
 // Removed useDevice import and its usage
 
 const router = createRouter({
-  history: createWebHistory(),
-  routes: [
-    {
-      redirect: () => {
-        if (typeof window !== 'undefined' && window.innerWidth <= 768) {
-          return '/welcome';
-        }
-        return '/login';
-      },
-      component: () => import("@/src/layout/AuthLayout.vue"),
-      meta: { isGuest: true },
-      children: [
+    history: createWebHistory(),
+    routes: [
         {
-          path: "/welcome",
-          name: "welcome",
-          component: () => import("@mobile/src/auth/MobileWelcome.vue"),
-          meta: { title: 'Welcome', mobileOnly: true }
+            redirect: () => {
+                if (typeof window !== "undefined" && window.innerWidth <= 768) {
+                    return "/welcome";
+                }
+                return "/login";
+            },
+            component: () => import("@/src/layout/AuthLayout.vue"),
+            meta: { isGuest: true },
+            children: [
+                {
+                    path: "/welcome",
+                    name: "welcome",
+                    component: () =>
+                        import("@mobile/src/auth/MobileWelcome.vue"),
+                    meta: { title: "Welcome", mobileOnly: true },
+                },
+                {
+                    path: "/login",
+                    name: "login",
+                    component: () => import("@/src/auth/Login.vue"),
+                    meta: { title: "Login" },
+                },
+                {
+                    path: "/register",
+                    name: "register",
+                    component: () => import("@/src/auth/Register.vue"),
+                    meta: { title: "Register" },
+                },
+            ],
         },
         {
-          path: "/login",
-          name: "login",
-          component: () => import("@/src/auth/Login.vue"),
-          meta: { title: 'Login' }
+            path: "/",
+            component: () => import("@/src/layout/DashboardLayout.vue"),
+            meta: { requiresAuth: true },
+            name: "dashboard",
+            children: [
+                {
+                    // admin access
+                    path: "/",
+                    meta: { roles: [1, 7], portal: "adm_portal_access" },
+                    children: [...adminRoutes],
+                },
+                {
+                    // employee access
+                    path: "/",
+                    meta: { roles: [3], portal: "employees_portal_access" },
+                    children: [...employeesRoutes],
+                },
+                {
+                    // hr access
+                    path: "/",
+                    meta: { roles: [4], portal: "hr_portal_access" },
+                    children: [...hrRoutes],
+                },
+                {
+                    // manager access
+                    path: "/",
+                    meta: { roles: [2], portal: "manager_portal_access" },
+                    children: [...managerRoutes],
+                },
+                {
+                    // timekeeping access
+                    path: "/",
+                    meta: { roles: [5], portal: "tk_portal_access" },
+                    children: [...timekeepingRoutes],
+                },
+                {
+                    // payroll access
+                    path: "/",
+                    meta: { roles: [6], portal: "payroll_portal_access" },
+                    children: [...payrollRoutes],
+                },
+            ],
+        },
+        // Quick Test Route (No auth required for testing)
+        {
+            path: "/test-calendar",
+            name: "test_calendar",
+            component: () => import("@/src/examples/CalendarUsageExample.vue"),
+            meta: { title: "Calendar Test" },
         },
         {
-          path: "/register",
-          name: "register",
-          component: () => import("@/src/auth/Register.vue"),
-          meta: { title: 'Register' }
-        },
-      ],
-    },
-    {
-      path: '/',
-      component: () => import('@/src/layout/DashboardLayout.vue'),
-      meta: { requiresAuth: true },
-      name: 'dashboard',
-      children: [
-        {
-          // admin access
-          path: '/',
-          meta: { roles: [1, 7], portal: 'adm_portal_access' },
-          children: [
-            ...adminRoutes,
-          ],
+            path: "/:pathMatch(.*)*",
+            name: "404",
+            component: () => import("@/src/errors/404.vue"),
+            meta: { title: "Page Not Found" },
         },
         {
-          // employee access
-          path: '/',
-          meta: { roles: [3], portal: 'employees_portal_access' },
-          children: [
-            ...employeesRoutes,
-          ],
+            path: "/401",
+            name: "401",
+            component: () => import("@/src/errors/401.vue"),
+            meta: { title: "Unauthorized" },
         },
         {
-          // hr access
-          path: '/',
-          meta: { roles: [4], portal: 'hr_portal_access' },
-          children: [
-            ...hrRoutes,
-          ],
+            path: "/500",
+            name: "500",
+            component: () => import("@/src/errors/500.vue"),
+            meta: { title: "Internal Server Error" },
         },
-        {
-          // manager access
-          path: '/',
-          meta: { roles: [2], portal: 'manager_portal_access' },
-          children: [
-            ...managerRoutes,
-          ],
-        },
-        {
-          // timekeeping access
-          path: '/',
-          meta: { roles: [5], portal: 'tk_portal_access' },
-          children: [
-            ...timekeepingRoutes,
-          ],
-        },
-        {
-          // payroll access
-          path: '/',
-          meta: { roles: [6], portal: 'payroll_portal_access' },
-          children: [
-            ...payrollRoutes,
-          ],
-        },
-      ],
-    },
-    // Quick Test Route (No auth required for testing)
-    {
-      path: '/test-calendar',
-      name: 'test_calendar',
-      component: () => import('@/src/examples/CalendarUsageExample.vue'),
-      meta: { title: 'Calendar Test' }
-    },
-    {
-      path: '/:pathMatch(.*)*',
-      name: '404',
-      component: () => import("@/src/errors/404.vue"),
-      meta: { title: 'Page Not Found' }
-    },
-    {
-      path: '/401',
-      name: '401',
-      component: () => import("@/src/errors/401.vue"),
-      meta: { title: 'Unauthorized' }
-    },
-    {
-      path: '/500',
-      name: '500',
-      component: () => import("@/src/errors/500.vue"),
-      meta: { title: 'Internal Server Error' }
-    },
-  ]
+    ],
 });
 
 router.beforeEach(async (to, from, next) => {
-  const isAuthenticated = store.getters.isAuth;
-  const userRole = store.getters.role;
+    const isAuthenticated = store.getters.isAuth;
+    const userRole = store.getters.role;
 
-  if (to.matched.some((record) => record.meta.requiresAuth)) {
-    if (!isAuthenticated) {
-      
-      // Mobile-only route guard
-      if (to.meta.mobileOnly && window.innerWidth > 768) {
-        return next({ name: 'welcome' });
-      }
-      
-      return next({ name: "login" });
+    if (to.matched.some((record) => record.meta.requiresAuth)) {
+        if (!isAuthenticated) {
+            // Mobile-only route guard
+            if (to.meta.mobileOnly && window.innerWidth > 768) {
+                return next({ name: "welcome" });
+            }
+
+            return next({ name: "login" });
+        }
+
+        if (Array.isArray(to.meta.roles) && !to.meta.roles.includes(userRole)) {
+            const portalAccessKey = "portalAccess";
+            let portalAccess = getFromCache(portalAccessKey);
+
+            if (!portalAccess) {
+                portalAccess = await store.dispatch("portalAccess");
+                saveToCache(portalAccessKey, portalAccess);
+            }
+
+            if (
+                !userRole ||
+                typeof userRole === "string" ||
+                portalAccess.last_access_id < userRole
+            ) {
+                return next({ name: "500" });
+            }
+            if (portalAccess[to.meta.portal] !== 1) {
+                return next({ name: "401" });
+            }
+        }
+    } else if (
+        to.matched.some((record) => record.meta.isGuest) &&
+        isAuthenticated
+    ) {
+        const dashboardRoutes = {
+            1: "admin_dashboard",
+            2: "manager_dashboard",
+            3: "employee_dashboard",
+            4: "hr_dashboard",
+            5: "timekeeping_dashboard",
+            6: "payroll_dashboard",
+            7: "admin_dashboard",
+        };
+
+        const redirectTo = dashboardRoutes[userRole];
+        if (redirectTo) {
+            return next({ name: redirectTo });
+        }
     }
 
-    if ((Array.isArray(to.meta.roles) && !to.meta.roles.includes(userRole))) {
-      const portalAccessKey = "portalAccess";
-      let portalAccess = getFromCache(portalAccessKey);
+    let prefix = "SUB";
 
-      if (!portalAccess) {
-        portalAccess = await store.dispatch("portalAccess");
-        saveToCache(portalAccessKey, portalAccess);
-      }
-
-      if (!userRole || (typeof userRole === 'string') || (portalAccess.last_access_id < userRole)) {
-        return next({ name: '500' });
-      }
-      if (portalAccess[to.meta.portal] !== 1) {
-        return next({ name: "401" });
-      }
+    if (to.path.startsWith("/admin")) {
+        prefix = "Admin";
+    } else if (to.path.startsWith("/hr")) {
+        prefix = "HR";
+    } else if (to.path.startsWith("/manager")) {
+        prefix = "Manager";
+    } else if (to.path.startsWith("/employee")) {
+        prefix = "Employee";
+    } else if (to.path.startsWith("/payroll")) {
+        prefix = "Payroll";
+    } else if (to.path.startsWith("/timekeeping")) {
+        prefix = "TK";
     }
-  } else if (to.matched.some(record => record.meta.isGuest) && isAuthenticated) {
-    const dashboardRoutes = {
-      1: 'admin_dashboard',
-      2: 'manager_dashboard',
-      3: 'employee_dashboard',
-      4: 'hr_dashboard',
-      5: 'timekeeping_dashboard',
-      6: 'payroll_dashboard',
-      7: 'admin_dashboard'
-    };
 
-    const redirectTo = dashboardRoutes[userRole];
-    if (redirectTo) {
-      return next({ name: redirectTo });
-    }
-  }
-
-  let prefix = 'SUB'
-
-  if (to.path.startsWith('/admin')) {
-    prefix = 'Admin'
-  } else if (to.path.startsWith('/hr')) {
-    prefix = 'HR'
-  } else if (to.path.startsWith('/manager')) {
-    prefix = 'Manager'
-  } else if (to.path.startsWith('/employee')) {
-    prefix = 'Employee'
-  } else if (to.path.startsWith('/payroll')) {
-    prefix = 'Payroll'
-  } else if (to.path.startsWith('/timekeeping')) {
-    prefix = 'TK'
-  }
-
-  document.title = prefix + ' | ' + (to.meta.title || 'SUB | HRMS');
-  return next();
+    document.title = prefix + " | " + (to.meta.title || "SUB | HRMS");
+    return next();
 });
 
 router.afterEach(() => {
-  if (window.innerWidth < 992) {
-    const sidebar = document.getElementById("navbarVerticalCollapse");
-    if (sidebar) {
-      const bsCollapse = Collapse.getInstance(sidebar) || new Collapse(sidebar, { toggle: false });
-      bsCollapse.hide();
+    if (window.innerWidth < 992) {
+        const sidebar = document.getElementById("navbarVerticalCollapse");
+        if (sidebar) {
+            const bsCollapse =
+                Collapse.getInstance(sidebar) ||
+                new Collapse(sidebar, { toggle: false });
+            bsCollapse.hide();
+        }
     }
-  }
 });
 
 export default router;

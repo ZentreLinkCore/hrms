@@ -1,37 +1,10 @@
-/* @import '/public/assets/css/style.css'; */
-@import '@mdi/font/css/materialdesignicons.css';
-@import "vue-toastification/dist/index.css";
-@import 'vue-datepicker-next/index.css';
-@import '/public/assets/css/hr/action_button.css';
-@import 'boxicons/css/boxicons.min.css';
-@import 'simplebar-vue/dist/simplebar.min.css';
-@import "@fortawesome/fontawesome-free/css/all.min.css";
-@import './theme.css';
-
-.inline-bottom {
-    border-top: none !important;
-    border-right: none !important;
-    border-left: none !important;
-    border-bottom: 1px solid var(--falcon-gray-300) !important;
-    background-color: transparent !important;
-    border-radius: 0 !important;
-    outline: none !important;
-    transition: border-color 0.3s ease;
-    padding: .469rem .8rem !important;
-    font-size: .875rem !important;
-    color: var(--falcon-gray-900) !important;
+/* Other library imports go into framework layer (lower priority) */
+@layer framework {
+  @import '@mdi/font/css/materialdesignicons.css';
+  @import "vue-toastification/dist/index.css";
+  @import 'vue-datepicker-next/index.css';
+  @import 'boxicons/css/boxicons.min.css';
+  @import 'simplebar-vue/dist/simplebar.min.css';
+  @import "@fortawesome/fontawesome-free/css/all.min.css";
 }
-
-div:where(.swal2-container).swal2-center>.swal2-popup {
-    background: var(--falcon-emphasis-bg) !important;
-    color: var(--falcon-emphasis-color) !important;
-}
-
-.mx-icon-calendar, .mx-icon-clear {
-    color: var(--falcon-emphasis-color);
-}
-
-.bg-card {
-    background-image: url('/public/assets/images/illustrations/reports-bg.png');
-}
-
+@import "./theme.css";
