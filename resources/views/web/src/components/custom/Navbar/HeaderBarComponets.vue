@@ -10,7 +10,7 @@
         </button>
 
         <!-- Notifications -->
-        <div class="relative">
+        <div class="relative" ref="notificationsRef">
             <button @click="showNotifications = !showNotifications"
                 class="relative p-2 text-slate-600 dark:text-slate-300 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
                 :aria-expanded="showNotifications" aria-label="Notifications">
@@ -70,7 +70,7 @@
         <div class="hidden sm:block w-px h-6 bg-slate-200 dark:bg-slate-700" />
 
         <!-- User Profile -->
-        <div class="relative">
+        <div class="relative" ref="userMenuRef">
             <button @click="showUserMenu = !showUserMenu"
                 class="flex items-center gap-2 p-1 sm:p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors group"
                 :aria-expanded="showUserMenu" aria-label="User menu">
@@ -153,7 +153,7 @@
 </template>
 
 <script setup>
-import { ref, inject } from 'vue'
+import { ref, inject, onMounted, onUnmounted } from 'vue'
 import { useStore } from 'vuex'
 import { useInitialProfile } from "@/src/composables/useInitialProfile";
 import PortalAccessSwitcher from '@/src/components/PortalAccessSwitcher.vue'
@@ -173,6 +173,26 @@ const user = inject('user', ref({}));
 
 const showNotifications = ref(false);
 const showUserMenu = ref(false);
+
+const notificationsRef = ref(null);
+const userMenuRef = ref(null);
+
+const handleClickOutside = (event) => {
+    if (notificationsRef.value && !notificationsRef.value.contains(event.target)) {
+        showNotifications.value = false;
+    }
+    if (userMenuRef.value && !userMenuRef.value.contains(event.target)) {
+        showUserMenu.value = false;
+    }
+}
+
+onMounted(() => {
+    document.addEventListener('click', handleClickOutside);
+})
+
+onUnmounted(() => {
+    document.removeEventListener('click', handleClickOutside);
+})
 
 const logout = () => {
     store.dispatch("logout");
