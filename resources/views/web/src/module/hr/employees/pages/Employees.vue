@@ -1,10 +1,10 @@
 <template>
-    <div class="relative">
+    <div class="relative flex-1 flex flex-col">
         <!-- Loading State using LoadingState.vue -->
         <LoadingState :is-visible="employeesStore.isLoading.value" message="Loading employees..." />
 
         <!-- Main Content -->
-        <main v-if="!employeesStore.isLoading.value" class="flex-1 p-4 md:p-6 lg:p-8">
+        <main v-show="!employeesStore.isLoading.value" class="flex-1 p-4 md:p-6 lg:p-8">
             <div class="max-w-[1600px] mx-auto space-y-6">
                 <!-- Header Section -->
                 <employees-header :totalEmployees="totalEmployees" :isGridViewVisible="isGridViewVisible"

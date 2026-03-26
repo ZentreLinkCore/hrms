@@ -31,6 +31,17 @@
 :deep(.simplebar-track.simplebar-horizontal) {
   height: 8px;
 }
+:deep(.simplebar-content-wrapper) {
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
+}
+:deep(.simplebar-content) {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 !important;
+  min-height: 100% !important;
+}
 </style>
 
 <template>
@@ -74,14 +85,18 @@
 
       <!-- Main content area + Footer (scrollable) -->
       <SimpleBar class="flex-1 min-h-0">
-        <router-view v-slot="{ Component }" :key="route.path">
-          <Transition name="fade" mode="out-in">
-            <component :is="Component" :key="route.path" />
-          </Transition>
-        </router-view>
+        <div class="flex flex-col min-h-full">
+          <div class="flex-1 flex flex-col">
+            <router-view v-slot="{ Component }" :key="route.path">
+              <Transition name="fade" mode="out-in">
+                <component :is="Component" :key="route.path" />
+              </Transition>
+            </router-view>
+          </div>
 
-        <!-- Footer -->
-        <FooterLayout />
+          <!-- Footer -->
+          <FooterLayout />
+        </div>
       </SimpleBar>
     </div>
   </div>
