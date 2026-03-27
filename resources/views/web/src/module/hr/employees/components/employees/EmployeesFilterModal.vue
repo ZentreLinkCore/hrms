@@ -2,13 +2,17 @@
   <Modal v-model:show="showValue" dialogClass="max-w-lg">
     <div class="flex flex-col h-full bg-white dark:bg-slate-900 rounded-xl overflow-hidden shadow-2xl transition-all duration-300">
       <!-- Header -->
-      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-800/50">
-        <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-          <i class="mdi mdi-filter-variant text-blue-600 dark:text-blue-400"></i>
-          Search Filters : Employees
-        </h3>
-        <button @click="showValue = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors p-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800">
-          <i class="mdi mdi-close text-2xl"></i>
+      <div class="px-6 py-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-800/50">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center">
+            <i class="mdi mdi-tune-vertical text-blue-600 dark:text-blue-400 text-xl"></i>
+          </div>
+          <h3 class="text-xl font-black text-slate-900 dark:text-white tracking-tight">
+            Search Filters
+          </h3>
+        </div>
+        <button @click="showValue = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-all p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/50">
+          <i class="mdi mdi-close text-xl"></i>
         </button>
       </div>
 
@@ -49,17 +53,17 @@
       </div>
 
       <!-- Footer -->
-      <div class="px-6 py-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 flex items-center justify-end gap-3">
+      <div class="px-6 py-5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 flex items-center justify-end gap-3">
         <button 
           @click.prevent="handleReset"
-          class="inline-flex items-center px-4 py-2 text-sm font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/20 border border-rose-200 dark:border-rose-800 rounded-lg transition-all duration-200">
-          <i class="mdi mdi-refresh-circle mr-1.5 text-lg"></i>
+          class="inline-flex items-center justify-center px-5 py-2.5 text-xs font-black text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/20 border border-slate-200 dark:border-slate-800 rounded-xl transition-all duration-200 uppercase tracking-widest">
+          <i class="mdi mdi-refresh text-lg mr-2"></i>
           Reset All
         </button>
         <button 
           @click.prevent="handleSearch"
-          class="inline-flex items-center px-6 py-2 text-sm font-bold text-white bg-teal-600 hover:bg-teal-700 rounded-lg shadow-md shadow-teal-500/20 transition-all duration-200">
-          <i class="mdi mdi-magnify mr-1.5 text-lg"></i>
+          class="inline-flex items-center justify-center px-8 py-2.5 text-xs font-black text-white bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 rounded-xl shadow-lg shadow-teal-500/20 transition-all duration-200 uppercase tracking-widest transform hover:-translate-y-0.5 active:translate-y-0">
+          <i class="mdi mdi-magnify text-lg mr-2"></i>
           Apply Filters
         </button>
       </div>

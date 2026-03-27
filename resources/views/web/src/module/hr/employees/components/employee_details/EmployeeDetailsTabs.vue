@@ -1,12 +1,12 @@
 <template>
-    <div class="col-xl-9">
-        <div class="form-group" v-if="currentTab === 'general'">
+    <div class="flex-1 min-w-0">
+        <div v-if="currentTab === 'general'" class="animate-in fade-in zoom-in-95 duration-500">
             <general :data="data" :fetchEmployeeDetails="fetchEmployeeDetails" />
         </div>
-        <div class="form-group" v-if="currentTab === 'remuneration'">
+        <div v-if="currentTab === 'remuneration'" class="animate-in fade-in zoom-in-95 duration-500">
             <remuneration :data="data" :isLoading="isLoading" :fetchEmployeeDetails="fetchEmployeeDetails" />
         </div>
-        <div class="form-group" v-if="currentTab === 'documents'">
+        <div v-if="currentTab === 'documents'" class="animate-in fade-in zoom-in-95 duration-500">
             <documents :data="data" :isLoading="isLoading" />
         </div>
     </div>

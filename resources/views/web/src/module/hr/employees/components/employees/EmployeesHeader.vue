@@ -1,52 +1,79 @@
 <template>
-    <header class="mb-6">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <!-- Title Section -->
-            <div>
-                <h1 class="text-2xl md:text-3xl font-bold text-slate-900 dark:text-white flex items-center gap-3">
-                    <span class="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center shadow-lg">
-                        <i class="mdi mdi-account-group text-white text-xl"></i>
-                    </span>
-                    Employees Directory
-                </h1>
-                <p class="mt-2 text-slate-500 dark:text-slate-400">
-                    Manage and view all employees • <span class="font-semibold text-slate-700 dark:text-slate-300">{{ totalEmployees }} total</span>
-                </p>
+    <header class="mb-8">
+        <div class="flex flex-col gap-6">
+            <!-- Title Row -->
+            <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+                <div class="space-y-1">
+                    <h1 class="text-2xl md:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+                        Employee Directory
+                    </h1>
+                    <p class="text-slate-500 dark:text-slate-400 max-w-xl text-sm font-medium">
+                        View and manage all team members across your organization. Track status, departments, and performance.
+                    </p>
+                </div>
+
+                <!-- Primary Actions -->
+                <div class="flex items-center gap-3 flex-shrink-0">
+                    <button class="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all shadow-sm uppercase tracking-widest">
+                        <i class="mdi mdi-tray-arrow-up text-lg"></i>
+                        Import
+                    </button>
+                    <button 
+                        @click.prevent="emit('add-employee')"
+                        class="inline-flex items-center gap-2 px-6 py-2.5 text-xs font-black rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white shadow-lg shadow-teal-500/20 transition-all transform hover:-translate-y-0.5 active:translate-y-0 uppercase tracking-widest">
+                        <i class="mdi mdi-plus text-lg"></i>
+                        Add Employee
+                    </button>
+                </div>
             </div>
 
-            <!-- Action Buttons -->
-            <div class="flex items-center gap-2 flex-wrap">
-                <!-- View Toggle -->
-                <button 
-                    @click.prevent="emit('update:toggle')"
-                    class="inline-flex items-center justify-center cursor-pointer px-4 py-2.5 text-sm font-medium rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all duration-200 shadow-sm hover:shadow"
-                    :title="isGridViewVisible ? 'Switch to List View' : 'Switch to Grid View'">
-                    <i :class="isGridViewVisible ? 'mdi mdi-view-list' : 'mdi mdi-view-grid'" class="text-lg"></i>
-                    <span class="ml-2 hidden sm:inline">{{ isGridViewVisible ? 'List' : 'Grid' }}</span>
-                </button>
+            <!-- Stats Row -->
+            <div class="flex flex-wrap items-center gap-6 py-4 px-5 bg-white dark:bg-slate-800 rounded-xl border border-slate-200/60 dark:border-slate-700 shadow-sm">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-teal-50 dark:bg-teal-900/40 flex items-center justify-center">
+                        <i class="mdi mdi-account-group text-teal-600 dark:text-teal-400 text-xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-2xl font-black text-slate-900 dark:text-white leading-tight">{{ totalEmployees }}</p>
+                        <p class="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">Total Employees</p>
+                    </div>
+                </div>
 
-                <!-- Filter Button -->
-                <button 
-                    @click.prevent="emit('open-filter')"
-                    class="inline-flex items-center justify-center cursor-pointer px-4 py-2.5 text-sm font-medium rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all duration-200 shadow-sm hover:shadow">
-                    <i class="mdi mdi-filter-variant text-lg"></i>
-                    <span class="ml-2 hidden sm:inline">Filter</span>
-                </button>
+                <div class="w-px h-10 bg-slate-200 dark:bg-slate-700 hidden sm:block" />
 
-                <!-- Export Button -->
-                <button 
-                    class="inline-flex items-center justify-center cursor-pointer px-4 py-2.5 text-sm font-medium rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all duration-200 shadow-sm hover:shadow">
-                    <i class="mdi mdi-download text-lg"></i>
-                    <span class="ml-2 hidden sm:inline">Export</span>
-                </button>
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-emerald-50 dark:bg-emerald-900/40 flex items-center justify-center">
+                        <i class="mdi mdi-check-circle text-emerald-600 dark:text-emerald-400 text-xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-2xl font-black text-slate-900 dark:text-white leading-tight">{{ statsData.active }}</p>
+                        <p class="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">Active</p>
+                    </div>
+                </div>
 
-                <!-- Add Employee Button -->
-                <button 
-                    @click.prevent="emit('add-employee')"
-                    class="inline-flex items-center justify-center cursor-pointer px-4 py-2.5 text-sm font-medium rounded-lg bg-teal-600 hover:bg-teal-700 text-white transition-all duration-200">
-                    <i class="mdi mdi-plus-circle text-lg"></i>
-                    <span class="ml-2">Add Employee</span>
-                </button>
+                <div class="w-px h-10 bg-slate-200 dark:bg-slate-700 hidden sm:block" />
+
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-purple-50 dark:bg-purple-900/40 flex items-center justify-center">
+                        <i class="mdi mdi-domain text-purple-600 dark:text-purple-400 text-xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-2xl font-black text-slate-900 dark:text-white leading-tight">{{ statsData.departments }}</p>
+                        <p class="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">Departments</p>
+                    </div>
+                </div>
+
+                <div class="w-px h-10 bg-slate-200 dark:bg-slate-700 hidden md:block" />
+
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-orange-50 dark:bg-orange-900/40 flex items-center justify-center">
+                        <i class="mdi mdi-account-plus text-orange-600 dark:text-orange-400 text-xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-2xl font-black text-slate-900 dark:text-white leading-tight">{{ statsData.newThisMonth }}</p>
+                        <p class="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">New Hires</p>
+                    </div>
+                </div>
             </div>
         </div>
     </header>
@@ -63,6 +90,10 @@ const props = defineProps({
     isGridViewVisible: {
         type: Boolean,
         default: true
+    },
+    statsData: {
+        type: Object,
+        required: true
     }
 });
 </script>

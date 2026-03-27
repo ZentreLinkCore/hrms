@@ -130,6 +130,7 @@ const { sidebarLinks } = useSidebarLinks();
 provide('currentPage', currentPage)
 provide('isDark', isDark)
 provide('user', user)
+provide('sidebarMinimized', sidebarMinimized)
 
 // Get portal from route path
 const getPortalFromPath = (path) => {
