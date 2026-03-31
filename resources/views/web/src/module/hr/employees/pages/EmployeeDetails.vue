@@ -197,14 +197,14 @@
                                     class="text-xs font-medium text-slate-400 dark:text-slate-500 uppercase tracking-wide mb-1">
                                     Position</p>
                                 <p class="text-sm font-semibold text-slate-900 dark:text-white">{{
-                                    employeeDetails.employment.position }}</p>
+                                    data.employee?.position }}</p>
                             </div>
                             <div>
                                 <p
                                     class="text-xs font-medium text-slate-400 dark:text-slate-500 uppercase tracking-wide mb-1">
                                     Department</p>
                                 <p class="text-sm font-semibold text-slate-900 dark:text-white">{{
-                                    employeeDetails.employment.department }}</p>
+                                    data.employee?.unit }}</p>
                             </div>
                             <div>
                                 <p
@@ -218,7 +218,7 @@
                                     class="text-xs font-medium text-slate-400 dark:text-slate-500 uppercase tracking-wide mb-1">
                                     Manager</p>
                                 <p class="text-sm font-semibold text-slate-900 dark:text-white">{{
-                                    employeeDetails.employment.manager }}</p>
+                                    data.employee?.head }}</p>
                             </div>
                             <div>
                                 <p
@@ -752,7 +752,7 @@
                         <div>
                             <p class="text-xs font-medium text-slate-400 dark:text-slate-500 uppercase">Name</p>
                             <p class="text-sm font-semibold text-slate-900 dark:text-white">{{
-                                employeeDetails.contact.emergencyName
+                                data.employee?.emergency_name
                             }}</p>
                         </div>
                         <div>
@@ -762,9 +762,9 @@
                         </div>
                         <div>
                             <p class="text-xs font-medium text-slate-400 dark:text-slate-500 uppercase">Phone</p>
-                            <a :href="`tel:${employeeDetails.contact.emergencyPhone}`"
+                            <a :href="`tel:${data.employee?.emergency_number}`"
                                 class="text-sm font-semibold text-red-600 dark:text-red-400 hover:underline">
-                                {{ employeeDetails.contact.emergencyPhone }}
+                                {{ data.employee?.emergency_number }}
                             </a>
                         </div>
                     </div>
