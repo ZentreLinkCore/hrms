@@ -12,66 +12,47 @@
                     </p>
                 </div>
 
-                <!-- Primary Actions -->
-                <div class="flex items-center gap-3 flex-shrink-0">
-                    <button class="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all shadow-sm uppercase tracking-widest">
-                        <i class="mdi mdi-tray-arrow-up text-lg"></i>
-                        Import
-                    </button>
-                    <button 
-                        @click.prevent="emit('add-employee')"
-                        class="inline-flex items-center gap-2 px-6 py-2.5 text-xs font-black rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white shadow-lg shadow-teal-500/20 transition-all transform hover:-translate-y-0.5 active:translate-y-0 uppercase tracking-widest">
-                        <i class="mdi mdi-plus text-lg"></i>
-                        Add Employee
-                    </button>
-                </div>
             </div>
 
             <!-- Stats Row -->
-            <div class="flex flex-wrap items-center gap-6 py-4 px-5 bg-white dark:bg-slate-800 rounded-xl border border-slate-200/60 dark:border-slate-700 shadow-sm">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 py-4 px-5 bg-white dark:bg-slate-800 rounded-xl border border-slate-200/60 dark:border-slate-700 shadow-sm relative">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-lg bg-teal-50 dark:bg-teal-900/40 flex items-center justify-center">
+                    <div class="w-10 h-10 rounded-lg bg-teal-50 dark:bg-teal-900/40 flex items-center justify-center shrink-0">
                         <i class="mdi mdi-account-group text-teal-600 dark:text-teal-400 text-xl"></i>
                     </div>
-                    <div>
-                        <p class="text-2xl font-black text-slate-900 dark:text-white leading-tight">{{ totalEmployees }}</p>
-                        <p class="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">Total Employees</p>
+                    <div class="min-w-0">
+                        <p class="text-xl md:text-2xl font-black text-slate-900 dark:text-white leading-tight truncate">{{ totalEmployees }}</p>
+                        <p class="text-[9px] md:text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider truncate">Total</p>
                     </div>
                 </div>
 
-                <div class="w-px h-10 bg-slate-200 dark:bg-slate-700 hidden sm:block" />
-
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-lg bg-emerald-50 dark:bg-emerald-900/40 flex items-center justify-center">
+                    <div class="w-10 h-10 rounded-lg bg-emerald-50 dark:bg-emerald-900/40 flex items-center justify-center shrink-0">
                         <i class="mdi mdi-check-circle text-emerald-600 dark:text-emerald-400 text-xl"></i>
                     </div>
-                    <div>
-                        <p class="text-2xl font-black text-slate-900 dark:text-white leading-tight">{{ statsData.active }}</p>
-                        <p class="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">Active</p>
+                    <div class="min-w-0">
+                        <p class="text-xl md:text-2xl font-black text-slate-900 dark:text-white leading-tight truncate">{{ statsData.active }}</p>
+                        <p class="text-[9px] md:text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider truncate">Active</p>
                     </div>
                 </div>
 
-                <div class="w-px h-10 bg-slate-200 dark:bg-slate-700 hidden sm:block" />
-
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-lg bg-purple-50 dark:bg-purple-900/40 flex items-center justify-center">
+                <div class="flex items-center gap-3 border-t border-slate-100 dark:border-slate-700 pt-4 md:border-t-0 md:pt-0">
+                    <div class="w-10 h-10 rounded-lg bg-purple-50 dark:bg-purple-900/40 flex items-center justify-center shrink-0">
                         <i class="mdi mdi-domain text-purple-600 dark:text-purple-400 text-xl"></i>
                     </div>
-                    <div>
-                        <p class="text-2xl font-black text-slate-900 dark:text-white leading-tight">{{ statsData.departments }}</p>
-                        <p class="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">Departments</p>
+                    <div class="min-w-0">
+                        <p class="text-xl md:text-2xl font-black text-slate-900 dark:text-white leading-tight truncate">{{ statsData.departments }}</p>
+                        <p class="text-[9px] md:text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider truncate">Units</p>
                     </div>
                 </div>
 
-                <div class="w-px h-10 bg-slate-200 dark:bg-slate-700 hidden md:block" />
-
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-lg bg-orange-50 dark:bg-orange-900/40 flex items-center justify-center">
+                <div class="flex items-center gap-3 border-t border-slate-100 dark:border-slate-700 pt-4 md:border-t-0 md:pt-0">
+                    <div class="w-10 h-10 rounded-lg bg-orange-50 dark:bg-orange-900/40 flex items-center justify-center shrink-0">
                         <i class="mdi mdi-account-plus text-orange-600 dark:text-orange-400 text-xl"></i>
                     </div>
-                    <div>
-                        <p class="text-2xl font-black text-slate-900 dark:text-white leading-tight">{{ statsData.newThisMonth }}</p>
-                        <p class="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">New Hires</p>
+                    <div class="min-w-0">
+                        <p class="text-xl md:text-2xl font-black text-slate-900 dark:text-white leading-tight truncate">{{ statsData.newThisMonth }}</p>
+                        <p class="text-[9px] md:text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider truncate">New Hires</p>
                     </div>
                 </div>
             </div>

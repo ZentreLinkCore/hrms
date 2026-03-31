@@ -120,7 +120,7 @@ const sidebarOpen = ref(false); // Mobile sidebar toggle state
 const sidebarMinimized = ref(false); // Desktop sidebar minimized state
 const isDark = ref(false); // Dark mode state
 const currentPage = ref('dashboard'); // Current active page
-const isPortalSwitching = ref(false); // Loading state for portal switch
+const isPortalSwitching = ref(true); // Loading state for portal switch (true by default for initial load)
 const currentPortal = ref(''); // Track current portal
 const user = ref({});
 
@@ -178,7 +178,13 @@ onMounted(async () => {
       user.value = await store.dispatch('user')
     } catch (error) {
       console.error('Failed to load user data:', error)
+    } finally {
+      // Ensure loading state is turned off after initial mount and data fetch
+      isPortalSwitching.value = false
     }
+  } else {
+    user.value = store.state.authUser
+    isPortalSwitching.value = false
   }
 })
 

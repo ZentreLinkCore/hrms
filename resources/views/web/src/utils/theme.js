@@ -9,6 +9,7 @@ export const getStoredSidebarStyle = () => {
 
 export const setTheme = (theme) => {
     document.documentElement.setAttribute('data-bs-theme', theme);
+    document.documentElement.classList.toggle('dark', theme === 'dark');
     localStorage.setItem('theme', theme);
 };
 
