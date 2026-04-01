@@ -35,8 +35,4 @@ return [
         ],
     ],
 
-    'supabase' => [
-        'key' => env('SUPABASE_KEY'),
-        'url' => env('SUPABASE_URL'),
-    ],
 ];
