@@ -4,6 +4,7 @@ namespace App\Domain\Handlers\Timesheet;
 
 use Carbon\Carbon;
 use App\Domain\Handlers\Handler;
+use Illuminate\Support\Facades\Log;
 use App\Domain\Queries\Leave\HandleLeavesQuery;
 use App\Domain\Queries\Holiday\HandleHolidayQuery;
 use App\Domain\Handlers\Shift\HandleShiftSchedule;
@@ -85,12 +86,10 @@ class HandleTimesheet extends Handler
     private static function buildDayRecord(string $date, array $data)
     {
         $timelog   = $data['timelogs']->get($date);
-        
-        // Extract and convert dates to string format
-        $datein = ($timelog && $timelog->date_in) ? $timelog->date_in->format('Y-m-d') : null;
-        $dateout = ($timelog && $timelog->date_out) ? $timelog->date_out->format('Y-m-d') : null;
-        $timein = ($timelog && $timelog->timein) ? $timelog->timein : null;
-        $timeout = ($timelog && $timelog->timeout) ? $timelog->timeout : null;
+        $datein = $timelog->date_in ?? null;
+        $dateout = $timelog->date_out ?? null;
+        $timein = $timelog->timein ?? null;
+        $timeout = $timelog->timeout ?? null;
         
         $schedule  = self::resolveSchedule($date, $data['schedule'], $data['changeShift']);
         $holiday   = $data['holidays'][$date]['flag'] ?? 0;
@@ -122,9 +121,6 @@ class HandleTimesheet extends Handler
                 }
             }
         }
-        
-         // Determine if check-in time is after scheduled time in (for late calculation)
-        $checkinTime = $timein && $stime && Carbon::parse($timein)->gt(Carbon::parse($stime));
 
         // Compute status (holiday, restday, absent, worked, etc.)
         [$status, $absent] = self::getDayStatus(
@@ -159,7 +155,6 @@ class HandleTimesheet extends Handler
             'timeout'    => !empty($timeout) ? $ftimeout : null,
             'datein'     => !empty($datein) ? $datein : null,
             'dateout'    => !empty($dateout) ? $dateout : null,
-            'checkinTime' => $checkinTime,
             'reghrs'     => $reghrs,
             'acthrs'     => $acthrs,
             'whrs'       => $whrs,
@@ -167,7 +162,7 @@ class HandleTimesheet extends Handler
             'late'       => $late,
             'ut'         => $ut,
             'ot'         => $planhrs,
-            'absent'     => $absent ? $absent : ((!$timein && $timeout) ? 1 : $halfday),
+            'absent'     => $absent ? $absent : $halfday,
             'np'         => $npHours,
             'npot'       => $npOTHrs,
             'daystr'     => date('l', strtotime($date)),
@@ -225,24 +220,6 @@ class HandleTimesheet extends Handler
             
             $whrs = self::calculateHrs($stimeObj, $ftimeObj);
 
-            // Format time in if exists
-            if(($timein && $datein) || ($timeout && $dateout)){
-                $formatTime = function(?string $time, ?string $entryDate) use ($date): ?string {
-                    if (!$time || !$entryDate) return null;
-                    
-                    $datetime = Carbon::parse("{$entryDate} {$time}");
-                    $endOfDay = Carbon::parse($date . ' 23:59:59');
-                    
-                    return $datetime->gt($endOfDay)
-                        ? $datetime->format('D, M j h:i A')
-                        : Carbon::parse($time)->format('h:i A');
-                };
-
-                $ftimein  = $formatTime($timein, $datein);
-                $ftimeout = $formatTime($timeout, $dateout);
-            }
-
-            // Calculate metrics only when both timein and timeout exist
             if($timein && $timeout){
                 $datetimein  = Carbon::parse("{$datein} {$timein}");
                 $datetimeout = Carbon::parse("{$dateout} {$timeout}");
@@ -299,6 +276,22 @@ class HandleTimesheet extends Handler
                         $ftimeObj = $otEtime;
                         $npOTHrs = self::calculateNightPremium($stimeObj, $ftimeObj, $otStime, $otEtime, $npstime, $npftime);
                     }
+                }
+                
+                // Format time in/out with date if crossing to next day
+                $afterNextDay = Carbon::parse($date . ' 23:59:59');
+                $ftimein = null;
+                if ($datetimein->gt($afterNextDay)) {
+                    $ftimein = Carbon::parse("{$datein} {$timein}")->format('D, M j h:i A');
+                } else {
+                    $ftimein = Carbon::parse($timein)->format('h:i A');
+                }
+
+                $ftimeout = null;
+                if ($datetimeout->gt($afterNextDay)) {
+                    $ftimeout = Carbon::parse("{$dateout} {$timeout}")->format('D, M j h:i A');
+                } else {
+                    $ftimeout = Carbon::parse($timeout)->format('h:i A');
                 }
             }
         }

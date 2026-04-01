@@ -1,6 +1,5 @@
 import '@/app/global';
 import 'bootstrap';
-import './style.css'
 
 import { createApp } from 'vue';
 import App from '@/App.vue';
@@ -19,7 +18,6 @@ import { exportTable } from '@/src/components/js/exportExcel.js';
 import ToastService from 'primevue/toastservice';
 import offcanvasBack from "@/src/directives/offcanvasBack";
 import Toast from "vue-toastification";
-import { MotionPlugin } from '@vueuse/motion';
 
 const app = createApp(App);
 
@@ -57,5 +55,4 @@ app.use(Toast, {
 });
 app.use(router);
 app.use(store);
-app.use(MotionPlugin);
 app.mount('#app');

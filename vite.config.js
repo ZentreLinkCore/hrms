@@ -4,7 +4,6 @@ import laravel from 'laravel-vite-plugin'
 import vue from '@vitejs/plugin-vue'
 import Components from 'unplugin-vue-components/vite';
 import {PrimeVueResolver} from '@primevue/auto-import-resolver';
-import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
     server: {
@@ -17,7 +16,6 @@ export default defineConfig({
             refresh: false,
         }),
         vue(),
-        tailwindcss,
         Components({
             resolvers: [
                 PrimeVueResolver(),
