@@ -61,8 +61,8 @@ class DeployController extends Controller
         // --- GitHub Action Trigger Section (Always run if there were changes) ---
         if ($hasChanges) {
             $token       = config('deploy.github_token'); // store your PAT in .env
-            $owner       = 'ZentreLinkCore';
-            $repo        = 'hrms';
+            $owner       = 'ZentreLinkCore'; // owner of the repository
+            $repo        = 'hrms'; // name of the repository
             $workflow_id = 'deploy.yml'; // workflow file name or workflow ID
 
             $ch = curl_init();
