@@ -18,6 +18,12 @@ class SalaryHistory extends Model
         'idacct',
         'amount',
         'effective_date',
-        'status'
+        'status',
+        'update_type_id',
     ];
+
+    public function updateType()
+    {
+        return $this->belongsTo(SalaryUpdateType::class, 'update_type_id');
+    }
 }

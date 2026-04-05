@@ -4,49 +4,66 @@ namespace App\Domain\Handlers\SalaryHistory;
 
 use App\Models\AccountJob;
 use App\Models\SalaryHistory;
+use App\Models\SalaryUpdateType;
 use App\Models\AccountDetailVW;
 use App\Domain\Handlers\Handler;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Carbon;
 
 class HandleSalaryHistory extends Handler
 {
     public static function showSalary(array $req): array
     {
+        // Resolve account ID from either empid or idacct
+        $idacct = $req['idacct'] ?? null;
+        if (!$idacct && !empty($req['empid'])) {
+            $acct = AccountDetailVW::where('empid', $req['empid'])->first();
+            $idacct = $acct?->id ?? null;
+        }
+
+        if (!$idacct) {
+            return [
+                'message' => 'Employee not found.',
+                'status'  => 404
+            ];
+        }
+
         $account = AccountJob::select('salary', 'hdate')
-            ->where('idacct', $req['idacct'])
+            ->where('idacct', $idacct)
             ->first();
 
         if (empty($account['salary'])) {
             return [
                 'message' => 'Salary information is not available for this account.',
-                'status' => 422
+                'status'  => 422
             ];
         }
 
-        $defaultPasswordHash = Hash::make('admin123');
-        $isUnauthorized = isset($account['salary']) 
-            && empty($req['type']) 
-            && !Hash::check($req['password'], $defaultPasswordHash);
+        // Verify password against the authenticated user's stored hash
+        if (empty($req['type'])) {
+            $authUser = auth()->user();
 
-        if ($isUnauthorized) {
-            return [
-                'message' => 'Unauthorized access. Please provide the correct password to view salary details.',
-                'status' => 422
-            ];
+            if (!$authUser || !Hash::check($req['password'] ?? '', $authUser->password)) {
+                return [
+                    'message' => 'Incorrect password. Please try again.',
+                    'status'  => 422
+                ];
+            }
         }
 
-        $salaryHistory = self::getSalaryHistory($req);
+        $salaryHistory = self::getSalaryHistory(['idacct' => $idacct]);
 
         $effectiveDate = collect($salaryHistory['data'])
             ->firstWhere('status', 1)['effective_date'] ?? $account['hdate'];
 
         return [
             'salary_history' => $salaryHistory,
-            'salary' => number_format((float) $account['salary'], 2, '.', ','),
+            'salary'         => '₱' . number_format((float) $account['salary'], 2, '.', ','),
             'effective_date' => date('F j, Y', strtotime($effectiveDate)),
-            'message' => 'Access granted.',
-            'status' => 200
+            'message'        => 'Access granted.',
+            'status'         => 200
         ];
     }
 
@@ -72,10 +89,11 @@ class HandleSalaryHistory extends Handler
 
         $data = $salaryHistory->map(function ($record) use ($statusLabels) {
             return [
-                'amount' => number_format((float) $record->amount, 2, '.', ','),
+                'amount'         => number_format((float) $record->amount, 2, '.', ','),
                 'effective_date' => date('F j, Y', strtotime($record->effective_date)),
-                'stat_str' => $statusLabels[$record->status] ?? 'Unknown',
-                'status' => $record->status,
+                'stat_str'       => $statusLabels[$record->status] ?? 'Unknown',
+                'status'         => $record->status,
+                'type_name'      => $record->updateType?->name ?? 'Initial',
             ];
         })->toArray();
 
@@ -101,5 +119,67 @@ class HandleSalaryHistory extends Handler
             'to' => $salaryHistory->lastItem(),
             'total' => $salaryHistory->total(),
         ]);
+    }
+
+    public static function saveSalaryHistory(array $req): array
+    {
+        $idacct = $req['idacct'] ?? null;
+        if (!$idacct && !empty($req['empid'])) {
+            $acct = AccountDetailVW::where('empid', $req['empid'])->first();
+            $idacct = $acct?->id ?? null;
+        }
+
+        if (!$idacct) {
+            return ['message' => 'Employee not found.', 'status' => 404];
+        }
+
+        if (empty($req['amount']) || empty($req['effective_date'])) {
+            return ['message' => 'Amount and effective date are required.', 'status' => 422];
+        }
+
+        // Determine status based on effective date:
+        // 1 = Current (today or past), 2 = Pending (future)
+        $effectiveDate = Carbon::parse($req['effective_date']);
+        $isImmediate = $effectiveDate->lte(now()->startOfDay());
+        $newStatus = $isImmediate ? 1 : 2;
+
+        // Resolve update type
+        $updateTypeId = null;
+        if (!empty($req['type_name'])) {
+            $type = SalaryUpdateType::where('name', $req['type_name'])->first();
+            $updateTypeId = $type?->id;
+        }
+
+        DB::transaction(function () use ($idacct, $req, $updateTypeId, $newStatus, $isImmediate) {
+            if ($isImmediate) {
+                // Mark the previous current record as old
+                SalaryHistory::where('idacct', $idacct)
+                    ->where('status', 1)
+                    ->update(['status' => 0]);
+            }
+
+            // Insert new salary history record
+            SalaryHistory::create([
+                'idacct'         => $idacct,
+                'amount'         => $req['amount'],
+                'effective_date' => $req['effective_date'],
+                'status'         => $newStatus,
+                'update_type_id' => $updateTypeId,
+            ]);
+
+            // Only update account_jobs immediately if effective date is now/past
+            // Future (Pending) records are activated by the cron on their effective date
+            if ($isImmediate) {
+                AccountJob::where('idacct', $idacct)
+                    ->update(['salary' => $req['amount']]);
+            }
+        });
+
+        $statusLabel = $isImmediate ? 'Current' : 'Pending';
+
+        return [
+            'message' => "Salary history saved as {$statusLabel}.",
+            'status'  => 200
+        ];
     }
 }

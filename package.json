@@ -58,6 +58,7 @@
         "jquery-ui-dist": "^1.13.3",
         "jspdf": "^2.5.2",
         "lucide-vue-next": "^0.577.0",
+        "pinia": "^3.0.4",
         "primevue": "^4.3.1",
         "radix-vue": "^1.9.17",
         "select2": "^4.1.0-rc.0",

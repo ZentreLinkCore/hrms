@@ -395,6 +395,12 @@ class EmployeeController extends Controller
         return response()->json($response, $response['status']);
     }
 
+    public function showSalaryHistory(Request $request){
+        $req = $request->all();
+        $response = HandleSalaryHistory::saveSalaryHistory($req);
+        return response()->json($response, $response['status']);
+    }
+
     public function showprevEmployer(Request $request){
         $prevEmployer = [];
         if($request->idacct){
