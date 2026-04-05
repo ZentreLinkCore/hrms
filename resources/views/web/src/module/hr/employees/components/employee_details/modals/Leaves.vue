@@ -1,126 +1,132 @@
-<style scoped>
-</style>
-
 <template>
-  <modal v-model:show="showLeaveModal" :dialogClass="'modal-dialog-centered'">
-    <div class="modal-header">
-        <div class="z-1 py-1">
-            <div class="d-flex justify-content-between align-items-center mb-1">
-            <h5 class="text-white mb-0 me-2">
-                <span class="fas fa-calendar-alt me-2 fs-9"></span>Employee Leave Management
-            </h5>
-            </div>
-            <p class="mb-0 fs-10 text-white opacity-75">View and manage employee leave records.</p>
+    <Modal v-model:show="isLeaveModalVisible" dialogClass="max-w-xl transition-all duration-300 ease-in-out">
+        <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800/50">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <i class="fa fa-calendar-alt text-indigo-500"></i>
+                <span v-if="editingLeaveIndex === 'new'">Add: Leave Entry</span>
+                <span v-else-if="editingLeaveIndex !== null">
+                    Edit: <span class="text-indigo-600">{{ tempLeaves?.type || 'Leave Entry' }}</span>
+                </span>
+                <span v-else>Manage Leave Entitlements</span>
+            </h3>
+            <button type="button" @click="isLeaveModalVisible = false" class="text-slate-400 hover:text-slate-600 transition-colors">
+                <i class="fa fa-times"></i>
+            </button>
         </div>
-        <button type="button" class="btn-close" @click="showLeaveModal = false"></button>
-    </div>
-    <div class="modal-body">
-        <div class="row">
-            <div class="col-md-8 mb-3">
-                <div class="form-group">
-                    <span>Leave types</span>
-                    <CSelect
-                        v-model="data.idleave"
-                        :options="options.leaves"
-                        :placeholder="'Select Leaves'"
-                        :validate="error.idleave"
-                        @clear-error="clearError('idleave')"
-                        searchable />
+
+        <div class="px-6 py-6 max-h-[70vh] overflow-y-auto space-y-4 text-left">
+
+            <!-- Single Edit Mode -->
+            <template v-if="editingLeaveIndex !== null">
+                <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-indigo-100 dark:border-indigo-800/50">
+                    <div class="grid grid-cols-1 gap-5">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 ml-1">Leave Type</label>
+                            <CSelect 
+                                :options="data.options.leaves" 
+                                v-model="tempLeaves.idleave" 
+                                placeholder="Select Leave" 
+                                clearable 
+                            />
+                        </div>
+                        <div class="grid grid-cols-3 gap-4">    
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 ml-1">Entitlement</label>
+                                <InputNumber v-model="tempLeaves.entitle" inputId="integeronly" :unstyled="true" placeholder="0"
+                                    :pt="{ root: { class: 'w-full' } }"
+                                    inputClass="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white focus:ring-1 focus:ring-indigo-500 outline-none transition-all text-center font-mono" />
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 ml-1">Used</label>
+                                <div class="px-3 py-2.5 rounded-xl border border-slate-100 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-xs font-black text-rose-600 dark:text-rose-400 text-center font-mono">
+                                    {{ tempLeaves?.used || 0 }}d
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 ml-1">Balance</label>
+                                <div class="px-3 py-2.5 rounded-xl border border-slate-100 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-xs font-black text-emerald-600 dark:text-emerald-400 text-center font-mono">
+                                    {{ Math.max(0, (tempLeaves?.entitle || 0) - (tempLeaves?.used || 0)) }}d
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-            </div>
-            <div class="col-md-4 mb-3">
-                <div class="form-group">
-                    <span>Entitlement(Day/s)</span>
-                    <InputText v-keyfilter.int 
-                        v-model="data.entitle"
-                        :class="[`form-control text-end inline-bottom ${error.entitle ? 'is-invalid-value' :'' }`]"
-                        @input="clearError('entitle')"
-                    />
-                    <span v-if="error.entitle" class="error-message text-danger">{{ error.entitle }}</span>
+            </template>
+
+            <!-- Manage All Mode -->
+            <template v-else>
+                <div class="space-y-3">
+                    <div v-for="(leave, idx) in tempLeaves" :key="idx" 
+                        class="flex items-center justify-between p-4 rounded-xl border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900/50 hover:border-indigo-100 transition-all">
+                        <div class="flex items-center gap-4">
+                            <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-900/20 flex items-center justify-center">
+                                <i class="fa fa-calendar-alt text-indigo-500"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">{{ leave.type }}</h4>
+                                <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Entitlement: {{ leave.entitlement }}d</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-6">
+                            <div class="text-right">
+                                <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-0.5">Balance</p>
+                                <p class="text-xs font-black text-emerald-600 dark:text-emerald-400 font-mono">{{ leave.balance }}d</p>
+                            </div>
+                            <button type="button" @click="$emit('edit-single', idx)" class="p-2.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 rounded-xl transition-all">
+                                <i class="fa fa-pencil-alt"></i>
+                            </button>
+                        </div>
+                    </div>
                 </div>
-            </div>
+            </template>
         </div>
-    </div>
-    <div class="modal-footer">
-        <button type="button" class="btn btn-primary btn-icon-text" @click.prevent="handleLeaves('leaves', data, idacct)">
-            {{ buttonText }}
-        </button>
-    </div>
-  </modal>
+
+        <div class="px-6 py-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-3 bg-slate-50/50 dark:bg-slate-800/50">
+            <button type="button" @click="isLeaveModalVisible = false" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">Cancel</button>
+            <button type="button" @click="saveLeaves(tempLeaves)" :disabled="isProcessing" class="px-6 py-2 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-lg shadow-indigo-600/20 transition-all flex items-center gap-2 disabled:opacity-70 disabled:cursor-wait">
+                <i v-if="isProcessing" class="fa fa-spinner animate-spin"></i>
+                {{ isProcessing ? 'Saving...' : 'Save Changes' }}
+            </button>
+        </div>
+    </Modal>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
-import { useToast } from "primevue/usetoast";
-
-// components
-import Modal from '@/src/components/Modal.vue';
-
-const toast = useToast();
+import { computed } from 'vue';
+import Modal from "@/src/components/Modal.vue";
+import InputNumber from 'primevue/inputnumber';
 
 const props = defineProps({
-    idacct: {
-        type: Number,
-        required: true,
-        default: 0
-    },
-    showAllowance: {
+    show: {
         type: Boolean,
         default: false
     },
-    data: {
-        type: Object,
-        default: () => ({
-            entitle: 0,
-        })
+    editingLeaveIndex: {
+        type: [Number, String],
+        default: null
     },
-    options: {
+    tempLeaves: {
         type: Object,
         default: () => ({})
     },
-    buttonText: {
-        type: String,
-        default: 'Submit'
+    data: {
+        type: Object,
+        default: () => ({})
+    },
+    isProcessing: {
+        type: Boolean,
+        default: false
     }
 });
 
-const error = ref({});
-const emit = defineEmits(['update:show', 'submit']);
+const emit = defineEmits(['update:show', 'save']);
 
-const showLeaveModal = computed({
-  get: () => props.showAllowance,
-  set: (value) => emit('update:show', value)
+const isLeaveModalVisible = computed({
+    get: () => props.show,
+    set: (val) => emit('update:show', val)
 });
 
-const validateForm = (type, formData) => {
-    const newErrors = {};
-    if(type == 'leave'){
-        if (!formData.idleave) newErrors.idleave = 'Leave type is required';
-        if (!formData.entitle) newErrors.entitle = 'Entitlement is required';   
-    }
-    return newErrors;
-}
-
-const handleLeaves = (type, field, idacct) => {    
-    const validationErrors = validateForm(type, field);
-    const isUpdating = props.buttonText == 'Update';
-    if (Object.keys(validationErrors).length > 0) {
-        toast.add({ 
-            severity: 'warn', 
-            summary: 'Warning', 
-            detail: 'Please complete all required fields before ' + (isUpdating ? 'Updating...' : 'Submitting...'), 
-            life: 3000 
-        });
-        error.value = validationErrors;
-        return;
-    }
-    emit('submit', type, field, idacct);
-}
-
-function clearError(field) {
-    if(error.value[field]){
-        delete error.value[field]
-    }
-}
-
+const saveLeaves = (value) => {
+    emit('save', value);
+};
 </script>

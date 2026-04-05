@@ -1,277 +1,325 @@
-<style>
-.salary-modal {
-    max-width: 400px;
-}
-</style>
-
 <template>
-  <modal v-model:show="showSalaryModal" :dialogClass="'modal-dialog-centered'" :contentClass="'salary-modal'">
-    <div class="modal-header">
-        <div class="z-1 py-1">
-            <div class="d-flex justify-content-between align-items-center mb-1">
-            <h5 class="text-white mb-0 me-2">
-                <span class="fas fa-coins me-2 fs-9"></span>Current Salary &amp; History
-            </h5>
-            </div>
-            <p class="mb-0 fs-10 text-white opacity-75">View the current salary and salary history details.</p>
-        </div>
-        <button type="button" class="btn-close" @click="showSalaryModal = false"></button>
-    </div>
-    <div class="modal-body pb-0">
-        <Loading :isVisible="isLoading" />
-        <div class="row" v-if="showSalary">
-            <div class="col-md-12 mb-2">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div class="fw-medium">
-                        <div class="fs-10">Salary</div>
-                        <span class="text-warning fs-8 fw-bolder">{{ data.salary }}</span>
+    <Modal v-model:show="modalShow"
+        :dialogClass="`${currentModalView === 'history' ? 'max-w-2xl' : 'max-w-sm'} transition-all duration-300 ease-in-out`">
+        <Transition name="view-transition" mode="out-in">
+            <!-- View: Security Check -->
+            <div v-if="currentModalView === 'verify'" key="verify" class="px-6 py-8 text-center">
+                <div
+                    class="w-16 h-16 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center mx-auto mb-4 text-amber-600">
+                    <div class="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
+                        <i class="fa fa-lock text-amber-600 dark:text-amber-400"></i>
                     </div>
-                    <div class="fw-medium">
-                        <button class="btn btn-outline-success btn-sm" type="button" @click="handleSalaryFormControl('update_salary')">
-                            <span class="d-none d-sm-inline-block d-xl-none d-xxl-inline-block">Update Salary</span>
-                            <span class="far fa-edit ms-1" data-fa-transform="shrink-3"></span>
+                </div>
+                <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2">Security Verification</h3>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">Sensitive data access requires your
+                    administrative password.</p>
+
+                <div class="space-y-4">
+                    <div class="relative">
+                        <input v-model="verificationPassword" type="password" placeholder="Enter password"
+                            class="w-full px-4 py-3 rounded-xl border bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white outline-none transition-all text-center font-mono"
+                            :class="formErrors.password ? 'border-red-500 focus:ring-2 focus:ring-red-500/20' : 'border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-emerald-500'"
+                            @keyup.enter.prevent="verifyPassword" @input="formErrors.password = ''">
+                        <p v-if="formErrors.password" class="text-[10px] text-red-500 mt-1 font-bold">{{
+                            formErrors.password }}</p>
+                    </div>
+                    <div class="flex gap-3">
+                        <button type="button"
+                            @click="modalShow = false; verificationPassword = ''; clearErrors();"
+                            :disabled="isVerifying"
+                            class="flex-1 px-4 py-3 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all border border-slate-200 dark:border-slate-700 disabled:opacity-50 disabled:cursor-not-allowed">
+                            Cancel
+                        </button>
+                        <button type="button" @click="verifyPassword" :disabled="isVerifying"
+                            class="flex-1 px-4 py-3 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-lg shadow-emerald-600/20 transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed">
+                            <i v-if="isVerifying" class="fa fa-spinner animate-spin"></i>
+                            <span>{{ isVerifying ? 'Verifying...' : 'Verify' }}</span>
                         </button>
                     </div>
                 </div>
             </div>
-            <div class="col-md-12 mb-2">
-                <div class="fw-medium">
-                    <div class="fs-10">Effective Date</div>
-                    <span class="fs-md-7 text-success fs-5 fw-bolder">{{ data.effective_date }}</span>
-                </div>
-            </div>
-            <div class="col-md-12">
-                <div class="form-check form-check-inline">
-                    <input type="checkbox" class="form-check-input" id="checkInlineChecked">
-                    <label class="form-check-label" for="checkInlineChecked">
-                        Remember Password
-                    </label>
-                </div>
-            </div>
-            <!-- <div class="col-md-12">
-                <div class="d-grid gap-2">
-                    <button type="button" class="btn btn-success" @click="showHistory = true">Show Salary History</button>
-                </div>
-            </div> -->
-        </div>
-        <div class="row" v-if="showUpdateSalary">
-            <div class="col-md-12 mb-3">
-                <label class="form-label" for="newSalary">New Salary</label>
-                <InputNumber 
-                    inputClass="form-control inline-bottom"
-                    v-model="newSalary.salaryAmount" 
-                    :minFractionDigits="2" 
-                    :maxFractionDigits="5" 
-                    fluid
-                />
-            </div>
-            <div class="col-md-12 mb-3">
-                <label class="form-label">Effective Date</label>
-                <v-date-picker style="width: 100% !important;"
-                    v-model:value="newSalary.salaryEffectiveDate"
-                    format="YYYY-MM-DD"
-                    valueType="format"
-                    placeholder="Select Effective Date"
-                    :inputClass="'form-control inline-bottom'"
-                />
-            </div>
-        </div>
-        <div v-if="showHistory">
-            <form @submit.prevent="filterDataTable(filter.search, 'search', 'salhis')" @mousedown.stop>
-                <div class="input-group mb-2">
-                    <input class="form-control" type="text" placeholder="Search..." v-model="filter.search">
-                    <button class="btn btn-icon border bg-transparent" type="submit" id="button-search-addon">
-                        <span class="fa fa-search fs-10"></span>
+
+            <!-- View: Salary History -->
+            <div v-else-if="currentModalView === 'history'" key="history">
+                <div
+                    class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800/50">
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        <div
+                            class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center flex-shrink-0">
+                            <i class="fa fa-history text-amber-600 dark:text-amber-400"></i>
+                        </div>
+                        Salary History
+                    </h3>
+                    <button type="button" @click="currentModalView = 'update'"
+                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold text-cyan-600 bg-cyan-50 dark:bg-cyan-900/20 border border-cyan-100 dark:border-cyan-800/50 hover:bg-cyan-100 transition-all">
+                        <i class="fa fa-plus"></i>
+                        Add Entry
                     </button>
                 </div>
-            </form>
-            <table class="table table-bordered">
-                <thead class="bg-200">
-                    <tr>
-                        <th class="text-center align-middle text-800 border-end">Amount</th>
-                        <th class="text-center align-middle text-800 border-end">Effective Date</th>
-                        <th class="text-center align-middle text-800">Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <template v-if="data.salary_history.data && data.salary_history.data.length > 0">
-                        <tr v-for="(form, index) in data.salary_history.data" :key="index">
-                            <td class="text-center align-middle text-800">{{ form.amount }}</td>
-                            <td class="text-center align-middle text-800">{{ form.effective_date }}</td>
-                            <td class="text-center align-middle text-800"><span :class="`badge ${ form.status == 1 ? 'bg-success' : form.status == 2 ? 'bg-info' : 'bg-secondary' }`">{{ form.stat_str }}</span></td>
-                        </tr>
-                    </template>
-                    <tr v-else>
-                        <td class="text-center align-middle text-800" colspan="3">No salary history found.</td>
-                    </tr>
-                </tbody>
-            </table>
-            <div class="row">
-                <div class="col-sm-12 mb-2">
-                    <div class="text-center">
-                        Showing: <b>{{ data.salary_history.from }}-{{ data.salary_history.to }}</b> of <b>{{ data.salary_history.total }}</b> result
+
+                <div class="px-6 py-6 max-h-[60vh] overflow-y-auto">
+                    <div class="space-y-3">
+                        <div v-for="(history, index) in salaryHistory" :key="index"
+                            class="flex items-center justify-between p-4 rounded-2xl border border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-all group">
+                            <div class="flex items-center gap-4">
+                                <div class="w-10 h-10 rounded-xl flex items-center justify-center font-bold transition-colors"
+                                    :class="history.status === 'Current' ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600' : history.status === 'Pending' ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-600' : 'bg-slate-100 dark:bg-slate-800 text-slate-400'">
+                                    ₱
+                                </div>
+                                <div>
+                                    <p class="text-sm font-bold text-slate-900 dark:text-white">{{ history.amount }}</p>
+                                    <p
+                                        class="text-xs text-slate-500 dark:text-slate-400 group-hover:text-slate-600 transition-colors">
+                                        {{ history.type }} • {{ history.date }}</p>
+                                </div>
+                            </div>
+                            <span
+                                class="px-2.5 py-1 rounded-lg text-[10px] font-bold tracking-wider uppercase inline-flex items-center gap-1"
+                                :class="history.status === 'Current' ? 'bg-emerald-500/10 text-emerald-600' : history.status === 'Pending' ? 'bg-amber-500/10 text-amber-600' : 'bg-slate-100 dark:bg-slate-800 text-slate-400'">
+                                <span v-if="history.status === 'Current'"
+                                    class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                <span v-else-if="history.status === 'Pending'"
+                                    class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                                {{ history.status }}
+                            </span>
+                        </div>
                     </div>
                 </div>
-                <div class="col-sm-12 mb-3">
-                    <div class="d-flex justify-content-center">
-                        <center-pagination
-                            :data="{ from: data.salary_history.from, to: data.salary_history.to, total: data.salary_history.total }"
-                            :currentPage="data.salary_history.current_page || 1"
-                            :totalPages="data.salary_history.last_page || 1"
-                            :limit="3"
-                            @page-changed="(page) => changePage(page, 'salhis')">
-                        </center-pagination>
+
+                <div
+                    class="px-6 py-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end bg-slate-50/50 dark:bg-slate-800/50">
+                    <button type="button" @click="modalShow = false"
+                        class="px-4 py-2 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">Close</button>
+                </div>
+            </div>
+
+            <!-- View: Update Salary -->
+            <div v-else-if="currentModalView === 'update'" key="update">
+                <div
+                    class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800/50">
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        <i class="fa fa-arrow-up text-cyan-500"></i>
+                        New Salary Record
+                    </h3>
+                    <button type="button" @click="currentModalView = 'history'"
+                        class="text-slate-400 hover:text-slate-600 transition-colors">
+                        <i class="fa fa-times"></i>
+                    </button>
+                </div>
+
+                <div class="px-6 py-6 space-y-5">
+                    <div>
+                        <label
+                            class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 ml-1">New
+                            Base Salary</label>
+                        <div class="relative flex items-center w-full">
+                            <span class="absolute left-4 z-10 text-slate-400 font-bold pointer-events-none">₱</span>
+                            <InputNumber v-model="newSalaryData.amount" inputId="decimal" mode="decimal" locale="en-US"
+                                :minFractionDigits="2" :maxFractionDigits="2" :unstyled="true" placeholder="0.00"
+                                :pt="{ root: { class: 'w-full' } }"
+                                :inputClass="['w-full pl-9 pr-4 py-3 rounded-xl border bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white outline-none transition-all', formErrors.amount ? 'border-red-500 focus:ring-2 focus:ring-red-500/20' : 'border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-cyan-500']"
+                                @input="formErrors.amount = ''" />
+                        </div>
+                        <p v-if="formErrors.amount" class="text-[10px] text-red-500 mt-1 ml-1 font-bold">{{
+                            formErrors.amount }}</p>
+                    </div>
+
+                    <div>
+                        <label
+                            class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 ml-1">Effective
+                            Date</label>
+                        <input v-model="newSalaryData.effectiveDate" type="date"
+                            class="w-full px-4 py-3 rounded-xl border bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white outline-none transition-all"
+                            :class="formErrors.effectiveDate ? 'border-red-500 focus:ring-2 focus:ring-red-500/20' : 'border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-cyan-500'"
+                            @input="formErrors.effectiveDate = ''">
+                        <p v-if="formErrors.effectiveDate" class="text-[10px] text-red-500 mt-1 ml-1 font-bold">{{
+                            formErrors.effectiveDate }}</p>
+                    </div>
+
+                    <div>
+                        <label
+                            class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 ml-1">Update
+                            Type</label>
+                        <select v-model="newSalaryData.type"
+                            class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-cyan-500 outline-none transition-all appearance-none cursor-pointer">
+                            <option>Annual Increase</option>
+                            <option>Performance Adjustment</option>
+                            <option>Promotion</option>
+                            <option>Regularization</option>
+                            <option>Market Adjustment</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div
+                    class="px-6 py-4 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-3 bg-slate-50/50 dark:bg-slate-800/50">
+                    <p v-if="formErrors.general" class="text-xs text-red-500 font-bold text-center mb-1">{{
+                        formErrors.general }}</p>
+                    <div class="flex items-center justify-end gap-3">
+                        <button type="button" @click="currentModalView = 'history'; clearErrors();"
+                            class="px-4 py-2 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">Back</button>
+                        <button type="button" @click="submitSalaryUpdate"
+                            class="px-6 py-2 rounded-xl text-sm font-bold text-white bg-cyan-600 hover:bg-cyan-700 shadow-lg shadow-cyan-600/20 transition-all">Save
+                            Record</button>
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
-    <div class="modal-footer">
-        <div class="d-flex justify-content-between w-100">
-            <button v-if="showHistory || showUpdateSalary" class="btn btn-primary" type="button" @click="handleSalaryFormControl('salary')">Back</button>
-            <button v-if="showSalary" type="button" class="btn btn-success" @click="handleSalaryFormControl('history')">History</button>
-            <button v-if="showUpdateSalary" type="button" class="btn btn-success" @click="handleSalaryFormControl('submit')">Submit</button>
-            <button v-if="!showUpdateSalary" class="btn btn-secondary" type="button" @click="showSalaryModal = false" :class="{'ms-auto': !showHistory}">Close</button>
-        </div>
-    </div>
-  </modal>
+        </Transition>
+    </Modal>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import { useApiRequest } from '../../../script/useApiRequest';
-import { useToast } from "vue-toastification";
-
-// components
 import Modal from '@/src/components/Modal.vue';
-import CenterPagination from '@/src/components/custom/CenterPaginationComponent.vue';
-
-const apiRequest = useApiRequest();
 
 const props = defineProps({
-    idacct: {
-        type: Number,
-        required: true,
-        default: 0
+    data: {
+        type: Object,
+        required: true
     },
-    showSalary: {
+    isVerified: {
         type: Boolean,
         default: false
     },
-    data: {
-        type: Object,
-        default: () => ({
-            salary: 0,
-            effective_date: null,
-            salary_history: []
-        })
+    pendingAction: {
+        type: String,
+        default: ''
+    },
+    modalView: {
+        type: String,
+        default: 'history'
+    },
+    show: {
+        type: Boolean,
+        default: false
     }
 });
 
-const emit = defineEmits(['update:show']);
+const emit = defineEmits(['update:show', 'verified', 'salary-updated']);
 
-const toast = useToast();
-
-const showHistory = ref(false);
-const showSalary = ref(true);
-const filter = ref({
-    search: ''
-});
-const newSalary = ref({
-    salaryAmount: 0.00,
-});
-const showUpdateSalary = ref(false);
-const isLoading = ref(false);
-
-const showSalaryModal = computed({
-  get: () => props.showSalary,
-  set: (value) => emit('update:show', value)
+const route = useRoute();
+const apiRequest = useApiRequest();
+const modalShow = computed({
+    get: () => props.show,
+    set: (val) => emit('update:show', val)
 });
 
-const resetState = () => {
-  showSalary.value = true;
-  showUpdateSalary.value = false;
-  showHistory.value = false;
-}
+const currentModalView = ref(props.modalView);
+const verificationPassword = ref('');
+const isVerifying = ref(false);
+const salaryHistory = ref([]);
 
-defineExpose({ resetState });
+watch(() => props.modalView, (newVal) => {
+    currentModalView.value = newVal;
+});
 
-const handleSalaryFormControl = async (type) => {
-    isLoading.value = true;
-    if(type === 'update_salary'){
-        newSalary.value = {
-            salaryAmount: 0.00,
-        };
-        showSalary.value = false;
-        showUpdateSalary.value = true;
-        showHistory.value = false;
+const newSalaryData = ref({
+    amount: null,
+    effectiveDate: null,
+    type: 'Annual Increase'
+});
+const formErrors = ref({});
+
+const clearErrors = () => {
+    formErrors.value = {};
+};
+const verifyPassword = async () => {
+    clearErrors();
+    if (!verificationPassword.value) {
+        formErrors.value.password = 'Password is required';
+        return;
     }
-    if (type === 'history'){
-        showHistory.value = true;
-        showSalary.value = false;
-        showUpdateSalary.value = false;
-    }
-    if (type === 'salary'){
-        showSalary.value = true;
-        showUpdateSalary.value = false;
-        showHistory.value = false;
-    }
-    if (type === 'submit'){
-        isLoading.value = false;
-        const result = await Swal.fire({
-            title: 'Are you sure',
-            text: 'You want to update the Salary?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, update it!',
-            cancelButtonText: 'Cancel',
+    isVerifying.value = true;
+    try {
+        const res = await apiRequest.showSalary({
+            empid: route.query.empid,
+            password: verificationPassword.value,
         });
 
-        if (result.isConfirmed) {
-            const params = {
-                id: props.idacct,
-                amount: newSalary.value.salaryAmount,
-                effective_date: newSalary.value.salaryEffectiveDate,
-                type: 'salhis'
-            };
-            isLoading.value = true;
-            await apiRequest.updateEmployeeDetails(params).then((res) => {
-                showUpdateSalary.value = false;
-                showHistory.value = true;
-                toast.success(res.message, { timeout: 3000 });
-                params['idacct'] = props.idacct;
-                fetchTableData(params);
-            });
+        if (res?.salary !== undefined) {
+            verificationPassword.value = '';
+
+            // Populate real salary history from API
+            if (res.salary_history?.data?.length) {
+                salaryHistory.value = res.salary_history.data.map(h => {
+                    const cleanAmount = String(h.amount).replace(/[^0-9.]/g, '');
+                    const amountNum = parseFloat(cleanAmount);
+                    
+                    return {
+                        amount: !isNaN(amountNum) 
+                            ? '₱' + amountNum.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+                            : '₱' + String(h.amount),
+                        date: h.effective_date,
+                        type: h.type_name ?? h.stat_str,
+                        status: h.status === 1 ? 'Current' : h.status === 2 ? 'Pending' : 'Past',
+                    };
+                });
+            }
+
+            emit('verified', res.salary);
+
+            if (props.pendingAction === 'history') {
+                currentModalView.value = 'history';
+            } else {
+                modalShow.value = false;
+            }
+        } else {
+            formErrors.value.password = res?.message ?? 'Invalid password. Please try again.';
         }
+    } catch (e) {
+        const msg = e?.response?.data?.message ?? e?.message ?? 'Incorrect password or an error occurred.';
+        formErrors.value.password = msg;
+    } finally {
+        isVerifying.value = false;
     }
-    setTimeout(() => {
-        isLoading.value = false;
-    }, 500);
 };
 
-async function changePage(page, type) {
-    const idacct = props.idacct;
-    await fetchTableData({ page, idacct, type });
-}
+const submitSalaryUpdate = () => {
+    formErrors.value = {};
 
-async function filterDataTable(filter, filterType, type) {
-    const idacct = props.idacct;
-    const params = { idacct };
-    params[filterType] = filter;
-    params['type'] = type;
-        
-    await fetchTableData(params);
-}
+    if (!newSalaryData.value.amount || newSalaryData.value.amount <= 0) {
+        formErrors.value.amount = 'Please enter a valid amount';
+        return;
+    }
 
-const fetchTableData = async (params = {}) => {
-    await apiRequest.getTableData(params).then((res) => {
-        if(params.type === 'salhis'){            
-            props.data.salary_history = res.dataTable.salary_history;
-            props.data.salary = res.dataTable.salary;
-            props.data.effective_date = res.dataTable.effective_date;
-        }
-    })
-}
+    if (!newSalaryData.value.effectiveDate) {
+        formErrors.value.effectiveDate = 'Please select an effective date';
+        return;
+    }
+
+    emit('salary-updated', {
+        ...newSalaryData.value
+    });
+
+    modalShow.value = false;
+};
 </script>
+
+<style scoped>
+.view-transition-enter-active,
+.view-transition-leave-active {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.view-transition-enter-from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+}
+
+.view-transition-leave-to {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.98);
+}
+
+.modal-fade-enter-active,
+.modal-fade-leave-active {
+    transition: opacity 0.3s ease;
+}
+
+.modal-fade-enter-from,
+.modal-fade-leave-to {
+    opacity: 0;
+}
+</style>

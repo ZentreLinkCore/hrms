@@ -43,6 +43,11 @@ export function useEmployeesDetails() {
             upperCase = type.charAt(0).toUpperCase() + type.slice(1);
         }
         
+        showAttachmentModal.value = false;
+        showEducationalModal.value = false;
+        showEmploymentModal.value = false;
+        showLeaveModal.value = false;
+
         const isConfirmed = await confirmAlert({
             type: 'info',
             title: 'Confirm Submission',
@@ -56,9 +61,6 @@ export function useEmployeesDetails() {
             try {
                 showAllowanceModal.value = false;
                 showLeaveModal.value = false;
-                showAttachmentModal.value = false;
-                showEducationalModal.value = false;
-                showEmploymentModal.value = false;
                 
                 let params = {};
                 if(type == 'attachment'){                    
@@ -94,6 +96,10 @@ export function useEmployeesDetails() {
         } else {
             upperCase = type.charAt(0).toUpperCase() + type.slice(1);
         }
+
+        showEducationalModal.value = false;
+        showEmploymentModal.value = false;
+        showLeaveModal.value = false;
 
         const isConfirmed = await confirmAlert({
             type: 'danger',
@@ -131,6 +137,10 @@ export function useEmployeesDetails() {
             upperCase = type.charAt(0).toUpperCase() + type.slice(1);
         }
         
+        showEducationalModal.value = false;
+        showEmploymentModal.value = false;
+        showLeaveModal.value = false;
+
         const isConfirmed = await confirmAlert({
             type: 'update',
             title: 'Confirm Update',
