@@ -68,7 +68,7 @@
 
 <script setup>
 import { ref } from 'vue';
-import AttachmentModal from "../modals/Attachment.vue";
+import AttachmentModal from "../modals/AttachmentModal.vue";
 
 const props = defineProps({
     data: {

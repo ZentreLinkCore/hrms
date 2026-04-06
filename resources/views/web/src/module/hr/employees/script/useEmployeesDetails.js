@@ -207,6 +207,53 @@ export function useEmployeesDetails() {
         }
     }
 
+    const handleUpdateProfileImage = async (file, empid) => {
+        const previewUrl = URL.createObjectURL(file);
+        
+        const isConfirmed = await confirmAlert({
+            type: 'info',
+            title: 'Review Profile Photo',
+            message: `
+                <div class="flex flex-col items-center gap-4 py-2">
+                    <div class="w-40 h-40 rounded-2xl ring-4 ring-cyan-500/20 shadow-2xl overflow-hidden border-2 border-white dark:border-slate-700">
+                        <img src="${previewUrl}" class="w-full h-full object-cover" alt="Preview" />
+                    </div>
+                    <div class="text-center">
+                        <p class="text-sm font-bold text-slate-900 dark:text-white">Does this look correct?</p>
+                        <p class="text-xs text-slate-500 mt-1">Check carefully before confirming the upload.</p>
+                    </div>
+                </div>
+            `,
+            confirmText: 'Yes, Upload Now',
+            cancelText: 'Cancel'
+        });
+
+        // Clean up memory
+        URL.revokeObjectURL(previewUrl);
+
+        if (isConfirmed) {
+            isProcessing.value = true;
+            try {
+                const formData = new FormData();
+                formData.append('profile_image', file);
+                formData.append('empid', empid);
+                
+                const res = await apiRequest.updateProfile(formData);
+                if (res) {
+                    toast.success(res.message || 'Profile image updated successfully', { timeout: 3000 });
+                    return res;
+                }
+            } catch (error) {
+                console.error("Profile image update error:", error);
+                toast.error("Failed to update profile image", { timeout: 3000 });
+                return false;
+            } finally {
+                isProcessing.value = false;
+            }
+        }
+        return false;
+    }
+
     return {
         handleSubmitTableRow,
         showAllowanceModal,
@@ -227,6 +274,7 @@ export function useEmployeesDetails() {
         showEmploymentModal,
         showUpdateEmploymentModal,
         handleUpdateDetails,
+        handleUpdateProfileImage,
         isProcessing,
     };
 }

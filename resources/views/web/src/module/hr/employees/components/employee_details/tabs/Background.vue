@@ -117,8 +117,8 @@
 
 <script setup>
 import { ref, onMounted, toRefs, watch } from 'vue';
-import EmploymentModal from "../modals/Employment.vue";
-import EducationalModal from "../modals/Educational.vue";
+import EmploymentModal from "../modals/EmploymentModal.vue";
+import EducationalModal from "../modals/EducationalModal.vue";
 
 const props = defineProps({
     data: {

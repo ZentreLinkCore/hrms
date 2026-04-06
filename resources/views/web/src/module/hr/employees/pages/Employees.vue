@@ -58,11 +58,11 @@
                             <div class="hidden md:flex items-center gap-3 flex-1 justify-between">
                                 <!-- Desktop Filters -->
                                 <div class="flex items-center gap-3">
-                                    <div class="relative group min-w-[140px] lg:min-w-[160px] xl:min-w-[180px]">
+                                    <div class="relative group w-[140px] lg:w-[160px] xl:w-[250px] flex-shrink-0">
                                         <CSelect :options="filter.units" v-model="selectedUnit" placeholder="All Units"
                                             clearable class="w-full filter-select" />
                                     </div>
-                                    <div class="relative group min-w-[140px] lg:min-w-[160px] xl:min-w-[180px]">
+                                    <div class="relative group w-[140px] lg:w-[160px] xl:w-[250px] flex-shrink-0">
                                         <CSelect :options="filter.positions" v-model="selectedPosition"
                                             placeholder="All Positions" clearable class="w-full filter-select" />
                                     </div>

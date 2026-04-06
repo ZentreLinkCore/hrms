@@ -29,116 +29,20 @@
 
             <!-- Back Navigation -->
             <div class="mb-6">
-                <button @click="emit('back')"
-                    class="inline-flex items-center gap-2 text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors group">
+                <button @click="router.push('/hr/employees')"
+                    class="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors group">
                     <i class="fa fa-arrow-left w-5 h-5 transition-transform group-hover:-translate-x-1"></i>
                     Back to Employee List
                 </button>
             </div>
 
             <!-- Profile Header Card -->
-            <div
-                class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden mb-6">
-                <!-- Gradient Banner -->
-                <div class="h-32 bg-gradient-to-r from-cyan-500 via-cyan-600 to-blue-600 relative">
-                    <div
-                        class="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg%20width%3D%2260%22%20height%3D%2260%22%20viewBox%3D%220%200%2060%2060%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cg%20fill%3D%22none%22%20fill-rule%3D%22evenodd%22%3E%3Cg%20fill%3D%22%23ffffff%22%20fill-opacity%3D%220.08%22%3E%3Cpath%20d%3D%22M36%2034v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6%2034v-4H4v4H0v2h4v4h2V36h4v-2H6zM6%204V0H4v4H0v2h4v4h2V6h4V4H6z%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E')] opacity-50">
-                    </div>
-
-                    <!-- Action buttons -->
-                    <div class="absolute top-4 right-4 flex items-center gap-2">
-                        <button
-                            class="p-2.5 bg-white/20 hover:bg-white/30 backdrop-blur-sm rounded-xl text-white transition-colors">
-                            <i class="fa fa-pencil-alt text-lg"></i>
-                        </button>
-                        <button
-                            class="p-2.5 bg-white/20 hover:bg-white/30 backdrop-blur-sm rounded-xl text-white transition-colors">
-                            <i class="fa fa-ellipsis-v text-lg"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Profile Info -->
-                <div class="px-6 pb-6">
-                    <div class="flex flex-col lg:flex-row lg:items-end gap-6 -mt-16 relative">
-                        <!-- Avatar -->
-                        <div class="flex-shrink-0">
-                            <div
-                                :class="['w-32 h-32 rounded-2xl bg-gradient-to-br flex items-center justify-center text-white text-4xl font-bold ring-4 ring-white dark:ring-slate-800 shadow-xl', getAvatarColor(data.employee?.fname + ' ' + data.employee?.lname)]">
-                                {{ getInitials(data.employee?.fullname) }}
-                            </div>
-                        </div>
-
-                        <!-- Info -->
-                        <div class="flex-1 pt-4 lg:pt-0 lg:pb-2">
-                            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-                                <div>
-                                    <div class="flex items-center gap-3 mb-1">
-                                        <h1 class="text-2xl font-bold text-slate-900 dark:text-white">{{
-                                            data.employee?.fullname }}
-                                        </h1>
-                                        <span
-                                            :class="['inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold', getStatusConfig(data.employee?.status_str).light, getStatusConfig(data.employee?.status_str).border]">
-                                            <span
-                                                :class="['w-2 h-2 rounded-full', getStatusConfig(data.employee?.status_str).bg]"></span>
-                                            <span :class="getStatusConfig(data.employee?.status_str).text">{{
-                                                data.employee?.status_str
-                                                }}</span>
-                                        </span>
-                                    </div>
-                                    <p class="text-slate-600 dark:text-slate-400 font-medium">{{ data.employee?.position
-                                        }}
-                                    </p>
-                                    <div
-                                        class="flex flex-wrap items-center gap-x-4 gap-y-2 mt-3 text-sm text-slate-500 dark:text-slate-400">
-                                        <span class="flex items-center gap-1.5">
-                                            <i class="fa fa-building w-4 h-4"></i>
-                                            {{ data.employee?.unit }}
-                                        </span>
-                                        <span class="flex items-center gap-1.5">
-                                            <i class="fa fa-map-marker-alt w-4 h-4"></i>
-                                            {{ data.employee?.address }}
-                                        </span>
-                                        <span class="flex items-center gap-1.5">
-                                            <i class="fa fa-id-badge w-4 h-4"></i>
-                                            {{ data.employee?.empid }}
-                                        </span>
-                                    </div>
-                                </div>
-
-                                <!-- Quick Actions -->
-                                <div class="flex items-center gap-2">
-                                    <button
-                                        class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-xl transition-colors">
-                                        <i class="fa fa-envelope w-4 h-4"></i>
-                                        Message
-                                    </button>
-                                    <button @click="openEditProfileModal"
-                                        class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-cyan-600 hover:bg-cyan-700 rounded-xl transition-colors shadow-sm">
-                                        <i class="fa fa-pencil-alt w-4 h-4"></i>
-                                        Edit Profile
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Tab Navigation -->
-                    <div class="mt-6 border-t border-slate-200 dark:border-slate-700 pt-4">
-                        <nav class="flex gap-1 overflow-x-auto pb-1 -mb-px">
-                            <button v-for="tab in tabs" :key="tab.id" @click="activeTab = tab.id" :class="[
-                                'flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl whitespace-nowrap transition-all',
-                                activeTab === tab.id
-                                    ? 'bg-cyan-50 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-400'
-                                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700/50'
-                            ]">
-                                <i :class="['fa', tab.icon, 'w-4 h-4']"></i>
-                                {{ tab.label }}
-                            </button>
-                        </nav>
-                    </div>
-                </div>
-            </div>
+            <EmployeeDetailsProfileHeader 
+                :data="data.employee" 
+                v-model:active-tab="activeTab"
+                @edit="openEditProfileModal"
+                @upload-avatar="handleAvatarUpload"
+            />
 
             <!-- Quick Stats -->
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
@@ -201,23 +105,19 @@
                 <!-- Right Sidebar (1/3) -->
                 <div class="space-y-6">
                     <!-- Account Restriction -->
-                    <div
-                        class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5">
+                    <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5">
                         <h3 class="text-sm font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
                             <i class="fa fa-exclamation-triangle w-4 h-4 text-red-500"></i>
                             Account Restriction
                         </h3>
                         <div class="space-y-4">
-                            <div
-                                class="flex items-center justify-between p-3 rounded-xl bg-orange-50 dark:bg-orange-900/20 border border-orange-100 dark:border-orange-800/30">
+                            <div class="flex items-center justify-between p-3 rounded-xl bg-orange-50 dark:bg-orange-900/20 border border-orange-100 dark:border-orange-800/30">
                                 <div class="flex items-center gap-3">
-                                    <div
-                                        class="w-8 h-8 rounded-lg bg-orange-100 dark:bg-orange-900/50 flex flex-shrink-0 items-center justify-center">
+                                    <div class="w-8 h-8 rounded-lg bg-orange-100 dark:bg-orange-900/50 flex flex-shrink-0 items-center justify-center">
                                         <i class="fa fa-pause text-lg text-orange-600 dark:text-orange-400"></i>
                                     </div>
                                     <div>
-                                        <p class="text-xs font-semibold text-slate-800 dark:text-slate-200">Hold Account
-                                        </p>
+                                        <p class="text-xs font-semibold text-slate-800 dark:text-slate-200">Hold Account</p>
                                     </div>
                                 </div>
                                 <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-md"
@@ -226,16 +126,13 @@
                                 </span>
                             </div>
 
-                            <div
-                                class="flex items-center justify-between p-3 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-800/30">
+                            <div class="flex items-center justify-between p-3 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-800/30">
                                 <div class="flex items-center gap-3">
-                                    <div
-                                        class="w-8 h-8 rounded-lg bg-red-100 dark:bg-red-900/50 flex flex-shrink-0 items-center justify-center">
+                                    <div class="w-8 h-8 rounded-lg bg-red-100 dark:bg-red-900/50 flex flex-shrink-0 items-center justify-center">
                                         <i class="fa fa-times-circle text-lg text-red-600 dark:text-red-400"></i>
                                     </div>
                                     <div>
-                                        <p class="text-xs font-semibold text-slate-800 dark:text-slate-200">Suspend
-                                            Account</p>
+                                        <p class="text-xs font-semibold text-slate-800 dark:text-slate-200">Suspend Account</p>
                                     </div>
                                 </div>
                                 <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-md"
@@ -253,8 +150,7 @@
                     </div>
 
                     <!-- Data Privacy Consent -->
-                    <div
-                        class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5">
+                    <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5">
                         <h3 class="text-sm font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
                             <i class="fa fa-shield-alt w-4 h-4 text-emerald-500"></i>
                             Data Privacy Consent
@@ -290,8 +186,7 @@
                     </div>
 
                     <!-- Recent Activity -->
-                    <div
-                        class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5">
+                    <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5">
                         <h3 class="text-sm font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
                             <i class="fa fa-clock w-4 h-4 text-slate-400"></i>
                             Recent Activity
@@ -350,12 +245,10 @@
 
 <script setup>
 import { computed, ref, onMounted } from 'vue'
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { useApiRequest } from "../script/useApiRequest";
-import { useInitialProfile } from "@/src/composables/useInitialProfile";
 import { useEmployeesDetails } from "../script/useEmployeesDetails";
 import LoadingState from "@/src/components/LoadingState.vue";
-import { format } from 'date-fns';
 
 // components
 import Overview from "../components/employee_details/tabs/Overview.vue";
@@ -365,9 +258,10 @@ import Compensation from "../components/employee_details/tabs/Compensation.vue";
 import Leaves from "../components/employee_details/tabs/Leaves.vue";
 import Background from "../components/employee_details/tabs/Background.vue";
 import Documents from "../components/employee_details/tabs/Documents.vue";
-import ProfileDetails from "../components/employee_details/modals/ProfileDetails.vue";
-import AccountRestriction from "../components/employee_details/modals/AccountRestriction.vue";
-import DataPrivacyConcent from "../components/employee_details/modals/DataPrivacyConcent.vue";
+import ProfileDetails from "../components/employee_details/modals/ProfileDetailsModal.vue";
+import AccountRestriction from "../components/employee_details/modals/AccountRestrictionModal.vue";
+import DataPrivacyConcent from "../components/employee_details/modals/DataPrivacyConcentModal.vue";
+import EmployeeDetailsProfileHeader from "../components/employee_details/EmployeeDetailsProfileHeader.vue";
 
 const props = defineProps({
     employee: {
@@ -376,12 +270,10 @@ const props = defineProps({
     }
 })
 
-const emit = defineEmits(['back'])
-
 const route = useRoute();
+const router = useRouter();
 const apiRequest = useApiRequest();
-const { getInitials } = useInitialProfile();
-const { isProcessing } = useEmployeesDetails();
+const { isProcessing, handleUpdateProfileImage } = useEmployeesDetails();
 
 const data = ref({});
 
@@ -389,6 +281,17 @@ const data = ref({});
 const isEditProfileModalVisible = ref(false);
 const openEditProfileModal = () => {
     isEditProfileModalVisible.value = true;
+};
+
+const handleAvatarUpload = async (file) => {
+    const res = await handleUpdateProfileImage(file, data.value.employee.empid);
+    if (res) {
+        await fetchEmployeeDetails({ empid: route.query.empid });
+        // Force the browser to re-render the image by adding a cache-buster
+        if (data.value.employee && data.value.employee.profile) {
+            data.value.employee.profile = data.value.employee.profile + '?t=' + new Date().getTime();
+        }
+    }
 };
 
 
@@ -416,28 +319,6 @@ const openPrivacyModal = () => {
 const isLoading = ref(false);
 const activeTab = ref('overview');
 
-const getAvatarColor = (name) => {
-    const colors = [
-        'from-cyan-500 to-blue-600',
-        'from-emerald-500 to-teal-600',
-        'from-violet-500 to-purple-600',
-        'from-rose-500 to-pink-600',
-        'from-amber-500 to-orange-600',
-    ]
-    const index = name?.charCodeAt(0) % colors.length || 0
-    return colors[index]
-}
-
-const getStatusConfig = (status) => {
-    const configs = {
-        'Active': { bg: 'bg-emerald-500', text: 'text-emerald-600', light: 'bg-emerald-50 dark:bg-emerald-900/30', border: 'border-emerald-200 dark:border-emerald-800' },
-        'On Leave': { bg: 'bg-amber-500', text: 'text-amber-600', light: 'bg-amber-50 dark:bg-amber-900/30', border: 'border-amber-200 dark:border-amber-800' },
-        'Remote': { bg: 'bg-sky-500', text: 'text-sky-600', light: 'bg-sky-50 dark:bg-sky-900/30', border: 'border-sky-200 dark:border-sky-800' },
-        'Inactive': { bg: 'bg-slate-400', text: 'text-slate-500', light: 'bg-slate-100 dark:bg-slate-800', border: 'border-slate-200 dark:border-slate-700' },
-    }
-    return configs[status] || configs['Active']
-}
-
 const fetchEmployeeDetails = async (params = {}) => {
     isLoading.value = true;
     await apiRequest.getEmployeeDetails(params).then((res) => {
@@ -446,17 +327,6 @@ const fetchEmployeeDetails = async (params = {}) => {
         isLoading.value = false;
     })
 };
-
-// Tab configuration
-const tabs = [
-    { id: 'overview', label: 'Overview', icon: 'fa-home' },
-    { id: 'personal', label: 'Personal', icon: 'fa-user' },
-    { id: 'employment', label: 'Employment', icon: 'fa-briefcase' },
-    { id: 'compensation', label: 'Compensation', icon: 'fa-money-bill-wave' },
-    { id: 'leaves', label: 'Leaves', icon: 'fa-calendar-alt' },
-    { id: 'documents', label: 'Documents', icon: 'fa-file-alt' },
-    { id: 'background', label: 'Background', icon: 'fa-graduation-cap' },
-]
 
 // Quick stats
 const quickStats = computed(() => [

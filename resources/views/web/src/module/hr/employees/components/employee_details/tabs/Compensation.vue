@@ -334,11 +334,11 @@
 
 <script setup>
 import { ref, computed } from 'vue';
-import ShowSalary from '../modals/ShowSalary.vue';
-import Allowance from '../modals/Allowance.vue';
-import ManualProcessingSettings from '../modals/ManualProcessingSettings.vue';
-import PreviousEmployer from '../modals/PreviousEmployer.vue';
-import PayrollConfiguration from '../modals/PayrollConfiguration.vue';
+import ShowSalary from '../modals/ShowSalaryModal.vue';
+import Allowance from '../modals/AllowanceModal.vue';
+import ManualProcessingSettings from '../modals/ManualProcessingSettingsModal.vue';
+import PreviousEmployer from '../modals/PreviousEmployerModal.vue';
+import PayrollConfiguration from '../modals/PayrollConfigurationModal.vue';
 
 const props = defineProps({
     data: {
