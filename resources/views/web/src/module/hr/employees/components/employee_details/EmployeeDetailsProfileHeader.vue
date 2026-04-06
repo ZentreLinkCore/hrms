@@ -49,15 +49,6 @@
                                 <h1 class="text-2xl font-bold text-slate-900 dark:text-white">{{
                                     data.fullname }}
                                 </h1>
-                                <span
-                                    v-if="data.status_str"
-                                    :class="['inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider whitespace-nowrap', getStatusConfig(data.status_str).light, getStatusConfig(data.status_str).border, 'shadow-sm transition-all hover:scale-105 select-none']">
-                                    <span
-                                        :class="['w-2 h-2 rounded-full', getStatusConfig(data.status_str).bg, 'animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.3)]']"></span>
-                                    <span :class="getStatusConfig(data.status_str).text">{{
-                                        data.status_str
-                                    }}</span>
-                                </span>
                             </div>
                             <p class="text-slate-600 dark:text-slate-400 font-medium">{{ data.position }}</p>
                             <div class="flex flex-wrap items-center gap-x-4 gap-y-2 mt-3 text-sm text-slate-500 dark:text-slate-400">

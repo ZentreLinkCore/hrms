@@ -329,12 +329,27 @@ const fetchEmployeeDetails = async (params = {}) => {
 };
 
 // Quick stats
-const quickStats = computed(() => [
-    { label: 'Years of Service', value: data.value.employee?.years_of_service, suffix: 'yrs', color: 'cyan' },
-    { label: 'Leave Balance', value: '15', suffix: 'days', color: 'emerald' },
-    { label: 'Performance', value: '4.8', suffix: '/5', color: 'amber' },
-    { label: 'Projects', value: '12', suffix: 'done', color: 'violet' },
-])
+const quickStats = computed(() => {
+    const status = data.value.employee?.status_str || 'N/A';
+    const access = data.value.employee?.access_type || 'N/A';
+    
+    return [
+        { label: 'Years of Service', value: data.value.employee?.years_of_service, suffix: 'yrs', color: 'cyan' },
+        { label: 'Leave Balance', value: '15', suffix: 'days', color: 'emerald' },
+        { 
+            label: 'Employee Status', 
+            value: status.charAt(0).toUpperCase() + status.slice(1).toLowerCase(), 
+            suffix: '', 
+            color: status.toLowerCase() === 'active' ? 'emerald' : 'amber' 
+        },
+        { 
+            label: 'Account Type', 
+            value: access.charAt(0).toUpperCase() + access.slice(1).toLowerCase(), 
+            suffix: '', 
+            color: 'violet' 
+        },
+    ];
+})
 
 // Recent activities
 const activities = [
