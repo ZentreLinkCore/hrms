@@ -5,9 +5,9 @@
                 <div class="w-10 h-10 rounded-xl bg-cyan-100 dark:bg-cyan-900/30 flex items-center justify-center">
                     <i class="fa fa-pencil-alt text-cyan-600 dark:text-cyan-400"></i>
                 </div>
-                Edit Employee Profile
+                Edit Details
             </h3>
-            <button type="button" @click="isEditProfileModalVisible = false" class="text-slate-400 hover:text-slate-600 hover:rotate-90 transition-all duration-300">
+            <button type="button" @click="isEditProfileModalVisible = false" class="text-slate-400 hover:text-slate-600 transition-colors">
                 <i class="fa fa-times"></i>
             </button>
         </div>
@@ -22,53 +22,47 @@
                     { id: 'id', label: 'Identification', icon: 'fa-id-card' }
                 ]" :key="tab.id" @click="editModalTab = tab.id" 
                 :class="[
-                    'py-4 text-xs font-bold uppercase tracking-widest border-b-2 transition-all flex items-center gap-2 whitespace-nowrap shrink-0',
+                    'py-4 text-xs font-bold uppercase tracking-widest border-b-2 transition-all flex items-center gap-2 whitespace-nowrap shrink-0 relative',
                     editModalTab === tab.id 
                         ? 'text-cyan-600 border-cyan-600' 
                         : 'text-slate-400 border-transparent hover:text-slate-600 hover:border-slate-200'
                 ]">
                     <i :class="['fa', tab.icon, 'text-lg']"></i>
                     {{ tab.label }}
+                    <!-- Error Indicator Dot -->
+                    <span v-if="getTabErrorCount(tab.id) > 0" class="absolute top-2 -right-1 w-2 h-2 rounded-full bg-rose-500 border-2 border-white dark:border-slate-900 animate-pulse"></span>
                 </button>
             </div>
         </div>
 
         <div class="flex-1 min-h-0 px-4 md:px-8 py-6 md:py-8 overflow-y-auto space-y-8 md:space-y-10 custom-scrollbar scroll-smooth">
             <!-- Section 1: Personal Details -->
-            <div v-show="editModalTab === 'personal'" class="space-y-6">
+            <div v-show="editModalTab === 'personal'" class="space-y-6 m-0">
                 <div class="flex items-center gap-3 pb-2 border-b border-slate-100 dark:border-slate-800">
                     <span class="w-8 h-8 rounded-lg bg-cyan-50 dark:bg-cyan-900/20 flex items-center justify-center text-cyan-600 dark:text-cyan-400 text-sm font-bold shadow-sm">01</span>
                     <h4 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-[0.2em]">Personal Information</h4>
                 </div>
                 
-                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-6">
                     <div class="space-y-2">
                         <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Salutation</label>
-                        <select v-model="editForm.salutation" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition-all">
-                            <option v-for="s in ['Mr.', 'Ms.', 'Mrs.', 'Dr.']" :key="s" :value="s">{{ s }}</option>
-                        </select>
-                    </div>
-                    <div class="space-y-2">
-                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Nickname</label>
-                        <input v-model="editForm.nickname" type="text" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition-all">
+                        <c-select v-model="editForm.salutation" :options="['Mr.', 'Ms.', 'Dr.', 'Engr.', 'Atty.', 'Hon.', 'Sec.']" clearable placeholder="Select" />
                     </div>
                     <div class="space-y-2">
                         <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Gender</label>
-                        <select v-model="editForm.gender" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition-all">
-                            <option value="Male">Male</option>
-                            <option value="Female">Female</option>
-                        </select>
+                        <c-select v-model="editForm.gender" :options="['Male', 'Female']" clearable placeholder="Gender" />
                     </div>
                     <div class="space-y-2">
-                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Birth Date</label>
-                        <input v-model="editForm.bdate" type="date" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition-all">
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Nickname</label>
+                        <input v-model="editForm.nickname" type="text" placeholder="Enter Nickname" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition-all">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div class="space-y-2">
                         <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">First Name</label>
-                        <input v-model="editForm.fname" type="text" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition-all underline-offset-4">
+                        <input v-model="editForm.fname" type="text" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition-all" @input="clearError('fname')">
+                        <span v-if="errors.fname" class="text-[10px] font-bold text-rose-500 ml-1">{{ errors.fname }}</span>
                     </div>
                     <div class="space-y-2">
                         <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Middle Name</label>
@@ -76,47 +70,80 @@
                     </div>
                     <div class="space-y-2">
                         <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Last Name</label>
-                        <input v-model="editForm.lname" type="text" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition-all">
+                        <input v-model="editForm.lname" type="text" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition-all" @input="clearError('lname')">
+                        <span v-if="errors.lname" class="text-[10px] font-bold text-rose-500 ml-1">{{ errors.lname }}</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <div class="space-y-2">
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Birth Date</label>
+                        <v-date-picker v-model:value="editForm.bdate" format="YYYY-MM-DD" valueType="format" placeholder="Select Birth Date" style="width: 100% !important;" class="v-datepicker" :inputClass="'w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition-allw-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition-all'" @change="clearError('bdate')" />
+                        <span v-if="errors.bdate" class="text-[10px] font-bold text-rose-500 ml-1">{{ errors.bdate }}</span>
+                    </div>
+                    <div class="space-y-2">
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Age</label>
+                        <input :value="computedAge" type="text" disabled placeholder="Age"
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-xs font-bold text-slate-500 dark:text-slate-400 outline-none cursor-not-allowed">
+                    </div>
+                    <div class="md:col-span-2 space-y-2">
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Place of Birth</label>
+                        <input v-model="editForm.birth_place" type="text" placeholder="Enter Birth Place" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition-all">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
                     <div class="space-y-2">
                         <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Civil Status</label>
-                        <select v-model="editForm.civil_status" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition-all">
-                            <option v-for="c in ['Single', 'Married', 'Widowed', 'Separated']" :key="c" :value="c">{{ c }}</option>
-                        </select>
+                        <c-select v-model="editForm.civil_status" :options="['Single', 'Married', 'Divorced', 'Separated', 'Widowed', 'Annulled']" clearable placeholder="Select Status" @change="clearError('civil_status')" />
+                        <span v-if="errors.civil_status" class="text-[10px] font-bold text-rose-500 ml-1">{{ errors.civil_status }}</span>
+                    </div>
+                    <div class="space-y-2">
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Spouse Name</label>
+                        <input v-model="editForm.spouse" type="text" placeholder="Enter Spouse Name" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition-all">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">No. of Dependents</label>
+                        <c-select 
+                            v-model="editForm.dependents" 
+                            :options="[
+                                {label: 'None', value: 0}, 
+                                {label: 'One', value: 1}, 
+                                {label: 'Two', value: 2}, 
+                                {label: 'Three', value: 3}, 
+                                {label: 'Four', value: 4}, 
+                                {label: 'Five', value: 5}, 
+                                {label: 'Six', value: 6}, 
+                                {label: 'Seven', value: 7}, 
+                                {label: 'Eight', value: 8}, 
+                                {label: 'Nine', value: 9}, 
+                                {label: 'Ten', value: 10}
+                            ]" 
+                            clearable 
+                            placeholder="Select Dependents" />
                     </div>
                     <div class="space-y-2">
                         <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Nationality</label>
-                        <select v-model="editForm.nationality" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition-all">
-                            <option v-for="n in data.options?.nationality" :key="n.id" :value="n.id">{{ n.text }}</option>
-                        </select>
-                    </div>
-                    <div class="space-y-2">
-                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Religion</label>
-                        <input v-model="editForm.religion" type="text" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition-all">
-                    </div>
-                    <div class="space-y-2">
-                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Blood Type</label>
-                        <select v-model="editForm.bloodtype" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition-all">
-                            <option v-for="b in ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']" :key="b" :value="b">{{ b }}</option>
-                        </select>
+                        <c-select v-model="editForm.nationality" :options="data.options?.nationality" clearable placeholder="Nationality" />
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                    <div class="space-y-2">
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Religion</label>
+                        <input v-model="editForm.religion" type="text" placeholder="Religion" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition-all">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Blood Type</label>
+                        <c-select v-model="editForm.bloodtype" :options="['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']" clearable placeholder="Blood Type" />
+                    </div>
                     <div class="space-y-2">
                         <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Height (cm)</label>
-                        <InputNumber v-model="editForm.height_ft" :unstyled="true" inputClass="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition-all" />
+                        <InputNumber v-model="editForm.height" :unstyled="true" inputClass="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition-all" />
                     </div>
                     <div class="space-y-2">
                         <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Weight (kg)</label>
                         <InputNumber v-model="editForm.weight" :unstyled="true" inputClass="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition-all" />
-                    </div>
-                    <div class="space-y-2">
-                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Place of Birth</label>
-                        <input v-model="editForm.birth_place" type="text" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition-all">
                     </div>
                 </div>
             </div>
@@ -133,29 +160,79 @@
                         <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Email Address</label>
                         <div class="relative">
                             <i class="fa fa-envelope absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                            <input v-model="editForm.email" type="email" class="w-full pl-11 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all">
+                            <input v-model="editForm.email" type="email" class="w-full pl-11 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all" @input="clearError('email')">
                         </div>
+                        <span v-if="errors.email" class="text-[10px] font-bold text-rose-500 ml-1">{{ errors.email }}</span>
                     </div>
                     <div class="space-y-2">
                         <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Mobile Number</label>
                         <div class="relative">
                             <i class="fa fa-phone absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                            <input v-model="editForm.contact_number" type="tel" class="w-full pl-11 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all">
+                            <input v-model="editForm.contact_number" type="tel" class="w-full pl-11 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all" @input="clearError('contact_number')">
                         </div>
+                        <span v-if="errors.contact_number" class="text-[10px] font-bold text-rose-500 ml-1">{{ errors.contact_number }}</span>
                     </div>
                 </div>
 
-                <div class="space-y-2">
-                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Residential Address</label>
-                    <div class="relative">
-                        <i class="fa fa-map-marker-alt absolute left-4 top-3 text-slate-400"></i>
-                        <textarea v-model="editForm.address" rows="2" class="w-full pl-11 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"></textarea>
+                <div class="space-y-6">
+                    <!-- Current Address Section -->
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Current Address</label>
+                            <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700">
+                                <input type="checkbox" id="addr_flag" v-model="editForm.addr_flag" @change="togglePermanentAddress(editForm.addr_flag)" class="w-3.5 h-3.5 rounded border-slate-300 text-cyan-600 focus:ring-cyan-500">
+                                <label for="addr_flag" class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-tighter cursor-pointer select-none">Same with Permanent</label>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                            <div v-for="field in current_address" :key="field.model" :class="field.class" class="space-y-1.5">
+                                <label :for="field.model" class="block text-[9px] font-bold text-slate-400 uppercase tracking-wider ml-1">{{ field.label }}</label>
+                                <div class="relative group">
+                                    <div class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 flex items-center justify-center pointer-events-none transition-transform group-focus-within:scale-110">
+                                        <i :class="['fa', field.icon, 'text-xs text-slate-400 group-focus-within:text-emerald-500 transition-colors']"></i>
+                                    </div>
+                                    <input v-model="editForm[field.model]" :id="field.model" type="text" :placeholder="field.placeholder"
+                                        class="w-full pl-11 pr-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all shadow-sm shadow-slate-100/50 dark:shadow-none"
+                                        @input="clearError(field.model)">
+                                </div>
+                                <div v-if="errors[field.model]" class="text-[9px] font-bold text-rose-500 ml-1">{{ errors[field.model] }}</div>
+                            </div>
+                        </div>
                     </div>
+
+                    <!-- Permanent Address Section -->
+                    <transition 
+                        enter-active-class="transition duration-300 ease-out" 
+                        enter-from-class="transform -translate-y-4 opacity-0" 
+                        enter-to-class="transform translate-y-0 opacity-100" 
+                        leave-active-class="transition duration-200 ease-in" 
+                        leave-from-class="transform translate-y-0 opacity-100" 
+                        leave-to-class="transform -translate-y-4 opacity-0"
+                    >
+                        <div v-if="!editForm.addr_flag" class="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+                            <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Permanent Address</label>
+                            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                                <div v-for="field in permanent_address" :key="field.model" :class="field.class" class="space-y-1.5">
+                                    <label :for="field.model" class="block text-[9px] font-bold text-slate-400 uppercase tracking-wider ml-1">{{ field.label }}</label>
+                                    <div class="relative group">
+                                        <div class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 flex items-center justify-center pointer-events-none transition-transform group-focus-within:scale-110">
+                                            <i :class="['fa', field.icon, 'text-xs text-slate-400 group-focus-within:text-rose-500 transition-colors']"></i>
+                                        </div>
+                                        <input v-model="editForm[field.model]" :id="field.model" type="text" :placeholder="field.placeholder"
+                                            class="w-full pl-11 pr-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition-all shadow-sm shadow-slate-100/50 dark:shadow-none"
+                                            @input="clearError(field.model)">
+                                    </div>
+                                    <div v-if="errors[field.model]" class="text-[9px] font-bold text-rose-500 ml-1">{{ errors[field.model] }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </transition>
                 </div>
             </div>
 
             <!-- Section 3: Emergency Contact -->
-            <div v-show="editModalTab === 'contact'" class="space-y-6">
+            <div v-show="editModalTab === 'contact'" class="space-y-6 m-0">
                 <div class="flex items-center gap-3 pb-2 border-b border-slate-100 dark:border-slate-800">
                     <span class="w-8 h-8 rounded-lg bg-rose-50 dark:bg-rose-900/20 flex items-center justify-center text-rose-600 dark:text-rose-400 text-sm font-bold shadow-sm">03</span>
                     <h4 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-[0.2em]">Emergency Contact</h4>
@@ -168,7 +245,7 @@
                     </div>
                     <div class="space-y-2">
                         <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Relationship</label>
-                        <input v-model="editForm.emergencyRelation" type="text" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition-all">
+                        <input v-model="editForm.relationship" type="text" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition-all">
                     </div>
                     <div class="space-y-2">
                         <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Contact Number</label>
@@ -184,72 +261,96 @@
                     <h4 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-[0.2em]">Employment Details</h4>
                 </div>
                 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <div class="space-y-2">
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Employee ID</label>
+                        <input v-model="editForm.empid" type="text" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition-all font-mono">
+                    </div>
                     <div class="space-y-2">
                         <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Position</label>
-                        <select v-model="editForm.pos_id" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all">
-                            <option v-for="p in data.options?.position" :key="p.id" :value="p.id">{{ p.text }}</option>
-                        </select>
+                        <c-select v-model="editForm.pos_id" :options="data.options?.position" clearable placeholder="Position" @change="clearError('pos_id')" />
+                        <span v-if="errors.pos_id" class="text-[10px] font-bold text-rose-500 ml-1">{{ errors.pos_id }}</span>
                     </div>
                     <div class="space-y-2">
                         <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Department</label>
-                        <select v-model="editForm.unit_id" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all">
-                            <option v-for="u in data.options?.classification" :key="u.id" :value="u.id">{{ u.text }}</option>
-                        </select>
+                        <c-select v-model="editForm.unit_id" :options="data.options?.classification" clearable placeholder="Department" @change="handleChangeRequest(editForm.unit_id, 'unit_id')" />
+                        <span v-if="errors.unit_id" class="text-[10px] font-bold text-rose-500 ml-1">{{ errors.unit_id }}</span>
                     </div>
                     <div class="space-y-2">
-                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Employment Type</label>
-                        <select v-model="editForm.emptype_id" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all">
-                            <option v-for="e in data.options?.empstat" :key="e.id" :value="e.id">{{ e.text }}</option>
-                        </select>
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Reports To / Head</label>
+                        <input v-model="editForm.head" type="text" disabled placeholder="Reports To"
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-xs font-bold text-slate-500 dark:text-slate-400 outline-none cursor-not-allowed">
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <div class="space-y-2">
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Employment Type</label>
+                        <c-select v-model="editForm.emptype_id" :options="data.options?.empstat" clearable placeholder="Employment Type" @change="clearError('emptype_id')" />
+                        <span v-if="errors.emptype_id" class="text-[10px] font-bold text-rose-500 ml-1">{{ errors.emptype_id }}</span>
+                    </div>
                     <div class="space-y-2">
                         <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Labor Type</label>
-                        <select v-model="editForm.laborid" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all">
-                            <option v-for="l in data.options?.labortypes" :key="l.id" :value="l.id">{{ l.text }}</option>
-                        </select>
+                        <c-select v-model="editForm.laborid" :options="data.options?.labortypes" clearable placeholder="Labor Type" />
                     </div>
                     <div class="space-y-2">
                         <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Work Shift</label>
-                        <select v-model="editForm.wshift_id" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all">
-                            <option v-for="w in data.options?.wshift" :key="w.id" :value="w.id">{{ w.text }}</option>
-                        </select>
+                        <c-select v-model="editForm.wshift_id" :options="data.options?.wshift" clearable placeholder="Work Shift" />
                     </div>
                     <div class="space-y-2">
                         <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Shift Type</label>
-                        <select v-model="editForm.wshifttype_id" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all">
-                            <option v-for="s in data.options?.shifttype" :key="s.id" :value="s.id">{{ s.text }}</option>
-                        </select>
+                        <c-select v-model="editForm.wshifttype_id" :options="data.options?.shifttype" clearable placeholder="Shift Type" />
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div class="space-y-2">
                         <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Hire Date</label>
-                        <input v-model="editForm.hire_date" type="date" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all">
+                        <v-date-picker v-model:value="editForm.hire_date" format="YYYY-MM-DD" valueType="format" placeholder="Select Hire Date" style="width: 100% !important;" class="v-datepicker" :inputClass="'w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all'" />
                     </div>
                     <div class="space-y-2">
                         <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Regularization Date</label>
-                        <input v-model="editForm.regular_date" type="date" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all">
+                        <v-date-picker v-model:value="editForm.regular_date" format="YYYY-MM-DD" valueType="format" placeholder="Select Regularization Date" style="width: 100% !important;" class="v-datepicker" :inputClass="'w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all'" />
                     </div>
                 </div>
             </div>
 
             <!-- Section 5: Company Location -->
-            <div v-show="editModalTab === 'employment'" class="space-y-6">
+            <div v-show="editModalTab === 'employment'" class="space-y-6 m-0 pt-4 border-t border-slate-100 dark:border-slate-800">
                 <div class="flex items-center gap-3 pb-2 border-b border-slate-100 dark:border-slate-800">
                     <span class="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-900/20 flex items-center justify-center text-amber-600 dark:text-amber-400 text-sm font-bold shadow-sm">05</span>
                     <h4 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-[0.2em]">Company Location</h4>
                 </div>
                 
-                <div class="space-y-2">
-                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Assigned Site / Location</label>
-                    <select v-model="editForm.site" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all">
-                        <option v-for="s in data.options?.site" :key="s.id" :value="s.id">{{ s.text }}</option>
-                    </select>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+                    <div class="space-y-2">
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Assigned Site / Location</label>
+                        <c-select v-model="editForm.site" :options="data.options?.site" clearable placeholder="Assigned Site / Location" @change="handleChangeRequest(editForm.site, 'site')" />
+                    </div>
+                    <div class="space-y-2">
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Region</label>
+                        <div class="relative group">
+                            <i class="fa fa-map-marked-alt absolute left-4 top-1/2 -translate-y-1/2 text-slate-300 dark:text-slate-600"></i>
+                            <input v-model="editForm.site_info.regDesc" type="text" disabled placeholder="Region"
+                                class="w-full pl-11 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-xs font-bold text-slate-500 dark:text-slate-400 outline-none cursor-not-allowed">
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Province</label>
+                        <div class="relative group">
+                            <i class="fa fa-map-pin absolute left-4 top-1/2 -translate-y-1/2 text-slate-300 dark:text-slate-600"></i>
+                            <input v-model="editForm.site_info.provDesc" type="text" disabled placeholder="Province"
+                                class="w-full pl-11 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-xs font-bold text-slate-500 dark:text-slate-400 outline-none cursor-not-allowed">
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">City/Municipality</label>
+                        <div class="relative group">
+                            <i class="fa fa-city absolute left-4 top-1/2 -translate-y-1/2 text-slate-300 dark:text-slate-600"></i>
+                            <input v-model="editForm.site_info.citymunDesc" type="text" disabled placeholder="City/Municipality"
+                                class="w-full pl-11 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-xs font-bold text-slate-500 dark:text-slate-400 outline-none cursor-not-allowed">
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -265,44 +366,56 @@
                     <div class="grid grid-cols-2 gap-4">
                         <div class="space-y-2">
                             <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">TIN Number</label>
-                            <input v-model="editForm.tin_no" type="text" placeholder="000-000-000-000" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 transition-all">
+                            <InputMask v-model="editForm.tin_no" mask="999-999-999" placeholder="000-000-000" unstyled
+                                class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 transition-all shadow-sm"
+                                @complete="clearError('tin_no')" />
+                            <span v-if="errors.tin_no" class="text-[10px] font-bold text-rose-500 ml-1">{{ errors.tin_no }}</span>
                         </div>
                         <div class="space-y-2">
                             <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">TIN Date</label>
-                            <input v-model="editForm.tin_date" type="date" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 transition-all">
+                            <v-date-picker v-model:value="editForm.tin_date" format="YYYY-MM-DD" valueType="format" placeholder="Select TIN Date" style="width: 100% !important;" class="v-datepicker" :inputClass="'w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 transition-all'" />
                         </div>
                     </div>
                     <!-- SSS -->
                     <div class="grid grid-cols-2 gap-4">
                         <div class="space-y-2">
                             <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">SSS Number</label>
-                            <input v-model="editForm.sss_no" type="text" placeholder="00-0000000-0" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 transition-all">
+                            <InputMask v-model="editForm.sss_no" mask="99-9999999-9" placeholder="00-0000000-0" unstyled
+                                class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 transition-all shadow-sm"
+                                @complete="clearError('sss_no')" />
+                            <span v-if="errors.sss_no" class="text-[10px] font-bold text-rose-500 ml-1">{{ errors.sss_no }}</span>
                         </div>
                         <div class="space-y-2">
                             <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">SSS Date</label>
-                            <input v-model="editForm.sss_date" type="date" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 transition-all">
+                            <v-date-picker v-model:value="editForm.sss_date" format="YYYY-MM-DD" valueType="format" placeholder="Select SSS Date" style="width: 100% !important;" class="v-datepicker" :inputClass="'w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 transition-all'" />
                         </div>
                     </div>
                     <!-- PhilHealth -->
                     <div class="grid grid-cols-2 gap-4">
                         <div class="space-y-2">
                             <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">PhilHealth ID</label>
-                            <input v-model="editForm.philhealth_no" type="text" placeholder="00-000000000-0" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 transition-all">
+                            <InputMask v-model="editForm.philhealth_no" mask="9999-9999-9999" placeholder="0000-0000-0000" unstyled
+                                class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 transition-all shadow-sm"
+                                @complete="clearError('philhealth_no')" />
+                            <span v-if="errors.philhealth_no" class="text-[10px] font-bold text-rose-500 ml-1">{{ errors.philhealth_no }}</span>
                         </div>
                         <div class="space-y-2">
                             <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">PhilHealth Date</label>
-                            <input v-model="editForm.philhealth_date" type="date" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 transition-all">
+                            <v-date-picker v-model:value="editForm.philhealth_date" format="YYYY-MM-DD" valueType="format" placeholder="Select PhilHealth Date" style="width: 100% !important;" class="v-datepicker" :inputClass="'w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 transition-all'" />
                         </div>
                     </div>
                     <!-- Pag-IBIG -->
                     <div class="grid grid-cols-2 gap-4">
                         <div class="space-y-2">
                             <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Pag-IBIG MID</label>
-                            <input v-model="editForm.hdmf_no" type="text" placeholder="0000-000000-00" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 transition-all">
+                            <InputMask v-model="editForm.hdmf_no" mask="9999-9999-9999" placeholder="0000-0000-0000" unstyled
+                                class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 transition-all shadow-sm"
+                                @complete="clearError('hdmf_no')" />
+                            <span v-if="errors.hdmf_no" class="text-[10px] font-bold text-rose-500 ml-1">{{ errors.hdmf_no }}</span>
                         </div>
                         <div class="space-y-2">
                             <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Pag-IBIG Date</label>
-                            <input v-model="editForm.pag_ibig_date" type="date" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 transition-all">
+                            <v-date-picker v-model:value="editForm.pag_ibig_date" format="YYYY-MM-DD" valueType="format" placeholder="Select Pag-IBIG Date" style="width: 100% !important;" class="v-datepicker" :inputClass="'w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 transition-all'" />
                         </div>
                     </div>
                 </div>
@@ -318,15 +431,18 @@
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div class="space-y-2">
                         <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">PRC License No.</label>
-                        <input v-model="editForm.prc_licence" type="text" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition-all">
+                        <InputMask v-model="editForm.prc_licence" mask="9999999" placeholder="0000000" unstyled
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition-all shadow-sm" />
                     </div>
                     <div class="space-y-2">
                         <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Driver's License</label>
-                        <input v-model="editForm.driver_licence" type="text" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition-all">
+                        <InputMask v-model="editForm.driver_licence" mask="aaaa-9999999" placeholder="AABB-0000000" unstyled
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition-all shadow-sm" />
                     </div>
                     <div class="space-y-2">
                         <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Passport Number</label>
-                        <input v-model="editForm.passport" type="text" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition-all">
+                        <InputMask v-model="editForm.passport" mask="a99999999" placeholder="L00000000" unstyled
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition-all shadow-sm" />
                     </div>
                 </div>
             </div>
@@ -343,9 +459,11 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue';
+import { ref, watch, computed } from 'vue';
 import Modal from "@/src/components/Modal.vue";
+import CSelect from "@/src/components/select/CSelect.vue";
 import InputNumber from 'primevue/inputnumber';
+import InputMask from 'primevue/inputmask';
 import { useApiRequest } from "../../../script/useApiRequest";
 import Swal from 'sweetalert2';
 
@@ -366,7 +484,99 @@ const apiRequest = useApiRequest();
 const isEditProfileModalVisible = ref(false);
 const editModalTab = ref('personal');
 const editForm = ref({});
+const errors = ref({});
 const isUpdatingProfile = ref(false);
+
+const current_address = [
+    { class: 'md:col-span-2', name: 'Street', model: 'addr_street', label: 'Street', placeholder: 'Enter Street', icon: 'fa-road' },
+    { class: 'md:col-span-2', name: 'Area', model: 'addr_area', label: 'Area', placeholder: 'Enter Area', icon: 'fa-map' },
+    { class: 'md:col-span-2', name: 'City', model: 'addr_city', label: 'City', placeholder: 'Enter City', icon: 'fa-city' },
+    { class: 'md:col-span-1', name: 'Province', model: 'addr_prov', label: 'Province', placeholder: 'Enter Province', icon: 'fa-globe-asia' },
+    { class: 'md:col-span-1', name: 'Postal Code', model: 'addr_code', label: 'Postal Code', placeholder: 'Enter Postal Code', icon: 'fa-mail-bulk' },
+];
+
+const permanent_address = [
+    { class: 'md:col-span-2', name: 'Street', model: 'per_street', label: 'Street', placeholder: 'Enter Street', icon: 'fa-road' },
+    { class: 'md:col-span-2', name: 'Area', model: 'per_area', label: 'Area', placeholder: 'Enter Area', icon: 'fa-map' },
+    { class: 'md:col-span-2', name: 'City', model: 'per_city', label: 'City', placeholder: 'Enter City', icon: 'fa-city' },
+    { class: 'md:col-span-1', name: 'Province', model: 'per_prov', label: 'Province', placeholder: 'Enter Province', icon: 'fa-globe-asia' },
+    { class: 'md:col-span-1', name: 'Postal Code', model: 'per_code', label: 'Postal Code', placeholder: 'Enter Postal Code', icon: 'fa-mail-bulk' },
+];
+
+const validationSchema = {
+    personal: {
+        salutation: 'Salutation',
+        fname: 'First Name',
+        lname: 'Last Name',
+        gender: 'Gender',
+        bdate: 'Birth Date',
+        civil_status: 'Civil Status'
+    },
+    contact: {
+        email: 'Email Address',
+        contact_number: 'Mobile Number',
+        addr_street: 'Street',
+        addr_area: 'Area',
+        addr_city: 'City',
+        addr_prov: 'Province',
+        addr_code: 'Postal Code'
+    },
+    employment: {
+        pos_id: 'Position',
+        unit_id: 'Department',
+        emptype_id: 'Employment Type'
+    },
+    id: {
+        tin_no: 'TIN Number',
+        sss_no: 'SSS Number',
+        philhealth_no: 'PhilHealth ID',
+        hdmf_no: 'Pag-IBIG MID'
+    }
+};
+
+const validateForm = () => {
+    errors.value = {};
+    let firstErrorTab = null;
+
+    for (const [tab, fields] of Object.entries(validationSchema)) {
+        for (const [field, label] of Object.entries(fields)) {
+            if (!editForm.value[field]) {
+                errors.value[field] = `${label} is required`;
+                if (!firstErrorTab) firstErrorTab = tab;
+            }
+        }
+    }
+
+    if (!editForm.value.addr_flag) {
+        for (const field of permanent_address) {
+            if (!editForm.value[field.model]) {
+                errors.value[field.model] = `${field.label} is required`;
+                if (!firstErrorTab) firstErrorTab = 'contact';
+            }
+        }
+    }
+
+    if (editForm.value.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(editForm.value.email)) {
+        errors.value.email = 'Invalid email format';
+        if (!firstErrorTab) firstErrorTab = 'contact';
+    }
+
+    if (firstErrorTab) {
+        editModalTab.value = firstErrorTab;
+        return false;
+    }
+    return true;
+};
+
+const clearError = (field) => {
+    if (errors.value[field]) delete errors.value[field];
+};
+
+const getTabErrorCount = (tabId) => {
+    const fields = validationSchema[tabId];
+    if (!fields) return 0;
+    return Object.keys(fields).filter(field => !!errors.value[field]).length;
+};
 
 // Sync internal visibility with prop
 watch(() => props.show, (newVal) => {
@@ -381,7 +591,20 @@ watch(isEditProfileModalVisible, (newVal) => {
     emit('update:show', newVal);
 });
 
+const computedAge = computed(() => {
+    if (!editForm.value.bdate) return 'N/A';
+    const today = new Date();
+    const birthDate = new Date(editForm.value.bdate);
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const m = today.getMonth() - birthDate.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+        age--;
+    }
+    return age;
+});
+
 const initForm = () => {
+    errors.value = {}; // Reset errors on open
     const emp = props.data.employee || {};
     editForm.value = {
         id: emp.id,
@@ -394,18 +617,31 @@ const initForm = () => {
         gender: emp.gender,
         bdate: emp.bdate,
         civil_status: emp.civil_status,
+        spouse: emp.spouse || '',
+        dependents: emp.dependents || '',
         nationality: emp.nationality,
         religion: emp.religion,
         bloodtype: emp.bloodtype,
-        height_ft: emp.height_ft,
+        height: emp.height,
         weight: emp.weight,
         birth_place: emp.birth_place,
         email: emp.email,
         contact_number: emp.contact_number,
         address: emp.address,
+        addr_street: emp.addr_street,
+        addr_area: emp.addr_area,
+        addr_city: emp.addr_city,
+        addr_prov: emp.addr_prov,
+        addr_code: emp.addr_code,
+        per_street: emp.per_street,
+        per_area: emp.per_area,
+        per_city: emp.per_city,
+        per_prov: emp.per_prov,
+        per_code: emp.per_code,
+        addr_flag: emp.addr_flag ? true : false,
         emergency_name: emp.emergency_name,
         emergency_number: emp.emergency_number,
-        emergencyRelation: emp.emergencyRelation || emp.emergency_relationship,
+        relationship: emp.relationship,
         emptype_id: emp.emptype_id,
         pos_id: emp.pos_id,
         unit_id: emp.unit_id,
@@ -416,6 +652,12 @@ const initForm = () => {
         hire_date: emp.hire_date,
         regular_date: emp.regular_date,
         site: emp.site,
+        site_info: {
+            regDesc: emp.site_info?.regDesc || '',
+            provDesc: emp.site_info?.provDesc || '',
+            citymunDesc: emp.site_info?.citymunDesc || '',
+        },
+        head: emp.head || '',
         tin_no: emp.tin_no,
         tin_date: emp.tin_date,
         sss_no: emp.sss_no,
@@ -431,38 +673,68 @@ const initForm = () => {
     editModalTab.value = 'personal';
 };
 
-const saveProfileUpdate = async () => {
-    const result = await Swal.fire({
-        title: "Confirm Update",
-        text: "Are you sure you want to update the employee profile?",
-        icon: "question",
-        showCancelButton: true,
-        confirmButtonColor: "#0891b2",
-        cancelButtonColor: "#64748b",
-        confirmButtonText: "Yes, Update Profile"
-    });
-
-    if (result.isConfirmed) {
-        isUpdatingProfile.value = true;
-        try {
-            const [resPersonal, resAssignment] = await Promise.all([
-                apiRequest.updateEmployeeDetails({ ...editForm.value, type: 'personal' }),
-                apiRequest.updateEmployeeDetails({ ...editForm.value, type: 'assignment' })
-            ]);
-
-            if (resPersonal.status === 200 || resAssignment.status === 200) {
-                Swal.fire("Updated!", "Profile has been successfully updated.", "success");
-                isEditProfileModalVisible.value = false;
-                emit('success');
-            } else {
-                Swal.fire("Error", "Failed to update profile details.", "error");
-            }
-        } catch (error) {
-            console.error("Profile update error:", error);
-            Swal.fire("Error", "An unexpected error occurred while saving.", "error");
-        } finally {
-            isUpdatingProfile.value = false;
-        }
+const togglePermanentAddress = (isChecked) => {
+    if (isChecked) {
+        ['per_street', 'per_area', 'per_city', 'per_code', 'per_prov'].forEach(f => {
+            clearError(f);
+            editForm.value[f] = '';
+        });
     }
+};
+
+const handleChangeRequest = (id, type) => {
+    clearError(type);
+    const params = { id: id };
+    
+    if (type === 'unit_id') {
+        apiRequest.changeRequest(params, 'getHead').then((res) => {
+            editForm.value.head = res.head;
+        });
+    }
+    
+    if (type === 'site') {
+        apiRequest.changeRequest(params, 'site').then((res) => {
+            editForm.value.site_info = res;
+        });
+    }
+};
+
+const saveProfileUpdate = async () => {
+    if (!validateForm()) return;
+
+    console.log(editForm.value);
+
+    // const result = await Swal.fire({
+    //     title: "Update Details",
+    //     text: "Are you sure you want to update the employee details?",
+    //     icon: "question",
+    //     showCancelButton: true,
+    //     confirmButtonColor: "#0891b2",
+    //     cancelButtonColor: "#64748b",
+    //     confirmButtonText: "Yes, Update Details"
+    // });
+
+    // if (result.isConfirmed) {
+    //     isUpdatingProfile.value = true;
+    //     try {
+    //         const [resPersonal, resAssignment] = await Promise.all([
+    //             apiRequest.updateEmployeeDetails({ ...editForm.value, type: 'personal' }),
+    //             apiRequest.updateEmployeeDetails({ ...editForm.value, type: 'assignment' })
+    //         ]);
+
+    //         if (resPersonal.status === 200 || resAssignment.status === 200) {
+    //             Swal.fire("Updated!", "Profile has been successfully updated.", "success");
+    //             isEditProfileModalVisible.value = false;
+    //             emit('success');
+    //         } else {
+    //             Swal.fire("Error", "Failed to update profile details.", "error");
+    //         }
+    //     } catch (error) {
+    //         console.error("Profile update error:", error);
+    //         Swal.fire("Error", "An unexpected error occurred while saving.", "error");
+    //     } finally {
+    //         isUpdatingProfile.value = false;
+    //     }
+    // }
 };
 </script>

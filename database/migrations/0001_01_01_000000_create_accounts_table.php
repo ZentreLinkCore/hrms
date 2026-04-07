@@ -43,9 +43,8 @@ return new class extends Migration
             $table->integer('nationality')->nullable();
             $table->string('religion')->nullable();
             $table->string('bloodtype')->nullable();
-            $table->string('height_ft', 11)->nullable();
-            $table->string('height_inch', 11)->nullable();
-            $table->string('weight')->nullable();
+            $table->string('height', 11)->nullable()->comment('cm');
+            $table->string('weight', 11)->nullable()->comment('kg');
             $table->string('region')->nullable();
             $table->string('pic')->nullable();
             $table->string('tin', 50)->nullable();
@@ -63,6 +62,7 @@ return new class extends Migration
             $table->string('prc_licence', 50)->nullable();
             $table->string('emergency_name')->nullable();
             $table->string('emergency_number', 50)->nullable();
+            $table->string('relationship', 50)->nullable();
             $table->tinyInteger('role_access')->default(2)->nullable()->comment('Admin = 1, HR = 2, Employee = 3');
             $table->tinyInteger('status')->default(1)->nullable()->comment('active = 1, inactive = 2, resign = 3');
             $table->tinyInteger('iscorp')->default(1)->nullable()->comment('yes = 1, no = 0');

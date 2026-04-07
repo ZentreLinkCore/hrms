@@ -86,21 +86,21 @@
                     class="text-xs font-medium text-slate-400 dark:text-slate-500 uppercase tracking-wide mb-1">
                     Dependents</p>
                 <p class="text-sm font-semibold text-slate-900 dark:text-white">{{
-                    data.birth_place }}</p>
+                    data.dependents ?? 'N/A' }}</p>
             </div>
             <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-700/30">
                 <p
                     class="text-xs font-medium text-slate-400 dark:text-slate-500 uppercase tracking-wide mb-1">
                     Spouse</p>
                 <p class="text-sm font-semibold text-slate-900 dark:text-white">{{
-                    data.birth_place }}</p>
+                    data.spouse ?? 'N/A' }}</p>
             </div>
             <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-700/30">
                 <p
                     class="text-xs font-medium text-slate-400 dark:text-slate-500 uppercase tracking-wide mb-1">
                     Height</p>
                 <p class="text-sm font-semibold text-slate-900 dark:text-white">{{
-                    data.height_ft }}</p>
+                    data.height }} cm</p>
             </div>
             <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-700/30">
                 <p
@@ -192,7 +192,7 @@
                     </div>
                     <div class="flex-1">
                         <p class="text-xs font-medium text-slate-400 dark:text-slate-500 uppercase">Relationship</p>
-                        <a class="text-sm font-semibold text-slate-900 dark:text-white hover:text-cyan-600 dark:hover:text-cyan-400">Mother</a>
+                        <a class="text-sm font-semibold text-slate-900 dark:text-white hover:text-cyan-600 dark:hover:text-cyan-400">{{ data.relationship ?? 'N/A' }}</a>
                     </div>
                 </div>
             </div>

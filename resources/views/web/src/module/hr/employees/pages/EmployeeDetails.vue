@@ -317,7 +317,19 @@ const openPrivacyModal = () => {
 };
 
 const isLoading = ref(false);
-const activeTab = ref('overview');
+const activeTab = ref(route.query.tab || 'overview');
+
+// Sync tab with URL
+import { watch } from 'vue';
+watch(activeTab, (newTab) => {
+    router.replace({
+        query: {
+            ...route.query,
+            tab: newTab
+        }
+    });
+});
+
 
 const fetchEmployeeDetails = async (params = {}) => {
     isLoading.value = true;
