@@ -67,27 +67,30 @@
     <!-- Main content wrapper -->
     <div
       :class="['flex-1 flex flex-col h-screen overflow-hidden transition-all duration-300 relative', sidebarMinimized ? 'lg:ml-16' : 'lg:ml-64']">
-      <!-- Portal Switch Loading Overlay (scoped to content area) -->
-      <Transition enter-active-class="transition-opacity duration-200" enter-from-class="opacity-0"
-        enter-to-class="opacity-100" leave-active-class="transition-opacity duration-200" leave-from-class="opacity-100"
-        leave-to-class="opacity-0">
-        <div v-if="isPortalSwitching" class="absolute inset-0 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm z-50 flex items-center justify-center">
-          <div class="text-center">
-            <Spinner class="mx-auto mb-4" />
-            <p class="text-slate-600 dark:text-slate-400 font-medium">Switching portal...</p>
-          </div>
-        </div>
-      </Transition>
+      <!-- Top progress bar — fixed at very top of viewport during portal switches -->
+      <TopProgressBar :is-visible="isPortalSwitching" />
       
       <!-- Top navbar -->
-      <NavBarLayout :is-dark="isDark" :is-minimized="sidebarMinimized" @toggle-sidebar="toggleSidebar"
+      <NavbarLayout :is-dark="isDark" :is-minimized="sidebarMinimized" @toggle-sidebar="toggleSidebar"
         @toggle-dark="toggleDarkMode" @toggle-minimize="toggleMinimize" />
 
       <!-- Main content area + Footer (scrollable) -->
       <SimpleBar class="flex-1 min-h-0">
         <div class="flex flex-col min-h-full">
           <div class="flex-1 flex flex-col">
-            <router-view v-slot="{ Component }" :key="route.path">
+            <!-- Portal content skeleton shown during portal switch -->
+            <Transition
+              enter-active-class="transition-opacity duration-200"
+              enter-from-class="opacity-0"
+              enter-to-class="opacity-100"
+              leave-active-class="transition-opacity duration-150"
+              leave-from-class="opacity-100"
+              leave-to-class="opacity-0"
+            >
+              <PortalContentSkeleton v-if="isPortalSwitching" />
+            </Transition>
+
+            <router-view v-if="!isPortalSwitching" v-slot="{ Component }" :key="route.path">
               <Transition name="fade" mode="out-in">
                 <component :is="Component" :key="route.path" />
               </Transition>
@@ -103,19 +106,21 @@
 </template>
 
 <script setup>
-import { ref, provide, onMounted, watch } from 'vue'
+import { ref, provide, onMounted, onUnmounted, watch } from 'vue'
 import { useStore } from 'vuex'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useSidebarLinks } from '@/src/composables/useSidebarLinks'
 import SimpleBar from 'simplebar-vue'
 import 'simplebar-vue/dist/simplebar.min.css'
 import SidebarLayout from './SidebarLayout.vue'
-import NavBarLayout from './NavBarLayout.vue'
+import NavbarLayout from './NavbarLayout.vue'
 import FooterLayout from './FooterLayout.vue'
-import Spinner from '@/src/components/Preloader/Spinner.vue'
+import TopProgressBar from '@/src/components/Preloader/TopProgressBar.vue'
+import PortalContentSkeleton from '@/src/components/PortalContentSkeleton.vue'
 
 const store = useStore()
 const route = useRoute()
+const router = useRouter()
 const sidebarOpen = ref(false); // Mobile sidebar toggle state
 const sidebarMinimized = ref(false); // Desktop sidebar minimized state
 const isDark = ref(false); // Dark mode state
@@ -143,21 +148,37 @@ const getPortalFromPath = (path) => {
   return ''
 }
 
-// Watch for route changes to detect portal switching
-watch(() => route.path, (newPath, oldPath) => {
-  const newPortal = getPortalFromPath(newPath)
-  const oldPortal = getPortalFromPath(oldPath)
-  
-  // Only show loading if switching between different portals
-  if (newPortal && oldPortal && newPortal !== oldPortal) {
-    isPortalSwitching.value = true
-    
-    // Hide loading after a short delay (simulating data load)
-    setTimeout(() => {
-      isPortalSwitching.value = false
-    }, 500)
-  }
-}, { immediate: false })
+// Use router guards instead of setTimeout for accurate loading state
+// beforeEach fires the moment navigation starts, afterEach fires when it's fully resolved
+let removeBeforeEach = null
+let removeAfterEach = null
+
+const setupRouterGuards = () => {
+  removeBeforeEach = router.beforeEach((to, from) => {
+    const toPortal = getPortalFromPath(to.path)
+    const fromPortal = getPortalFromPath(from.path)
+    // Only trigger loading when crossing portal boundaries
+    if (toPortal && fromPortal && toPortal !== fromPortal) {
+      isPortalSwitching.value = true
+    }
+  })
+
+  removeAfterEach = router.afterEach(() => {
+    // Navigation is fully resolved — data fetching in the route component
+    // has completed. Add a minimal delay so the skeleton is visible at least
+    // briefly even on fast connections (avoids jarring flash).
+    if (isPortalSwitching.value) {
+      setTimeout(() => {
+        isPortalSwitching.value = false
+      }, 150)
+    }
+  })
+}
+
+onUnmounted(() => {
+  removeBeforeEach?.()
+  removeAfterEach?.()
+})
 
 // Initialize dark mode from localStorage and fetch user data
 onMounted(async () => {
@@ -168,10 +189,13 @@ onMounted(async () => {
   } else {
     document.documentElement.classList.remove('dark')
   }
-  
+
   // Set initial portal
   currentPortal.value = getPortalFromPath(route.path)
-  
+
+  // Setup router guards for portal-switch loading detection
+  setupRouterGuards()
+
   // Fetch user data if not already loaded
   if (!store.state.authUser) {
     try {
@@ -179,7 +203,6 @@ onMounted(async () => {
     } catch (error) {
       console.error('Failed to load user data:', error)
     } finally {
-      // Ensure loading state is turned off after initial mount and data fetch
       isPortalSwitching.value = false
     }
   } else {

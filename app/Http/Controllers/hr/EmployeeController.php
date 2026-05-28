@@ -366,23 +366,26 @@ class EmployeeController extends Controller
 
     public function updateEmployee(Request $request){
         $req = $request->all();
+
+        dump($req);
+        die;
         
-        if(!isset($req['id'])){
-            return response()->json(['error' => 'Employee ID is required'], 400);
-        }
+        // if(!isset($req['id'])){
+        //     return response()->json(['error' => 'Employee ID is required'], 400);
+        // }
 
-        if(isset($req['type']) && !in_array($req['type'], ['previous_employer', 'salhis'])) {
-            $validator = Validator::make($req, [
-                'email' => ['required', 'email', Rule::unique('accounts', 'email')->ignore($req['id'])],
-                'empid' => ['required', 'string', Rule::unique('accounts', 'empid')->ignore($req['id'])],
-            ]);
+        // if(isset($req['type']) && !in_array($req['type'], ['previous_employer', 'salhis'])) {
+        //     $validator = Validator::make($req, [
+        //         'email' => ['required', 'email', Rule::unique('accounts', 'email')->ignore($req['id'])],
+        //         'empid' => ['required', 'string', Rule::unique('accounts', 'empid')->ignore($req['id'])],
+        //     ]);
 
-            if($validator->fails()){
-                return response()->json([
-                    'validation_errors'=>$validator->messages(),
-                ], 422);
-            }
-        }
+        //     if($validator->fails()){
+        //         return response()->json([
+        //             'validation_errors'=>$validator->messages(),
+        //         ], 422);
+        //     }
+        // }
 
         $updateEmpDetails = HandleAccountDetails::updateEmployeeDetails($req);
         

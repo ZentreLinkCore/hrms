@@ -60,13 +60,19 @@ const store = createStore({
                         routeName = 'admin_dashboard';
                     }
 
-                    window.location.href = router.resolve({ name: routeName }).href;
+                    router.push({ name: routeName });
                 }
             }, function(error){
-                swal.fire({
+                const message = error?.message || (error?.original?.response?.data?.message) || "Invalid login credentials.";
+                Swal.fire({
                     icon: "error",
-                    title: error.original.response.data.message,
+                    title: "Authentication Failed",
+                    text: message,
+                    background: '#0F1B2E',
+                    color: '#fff',
+                    confirmButtonColor: '#00E5FF'
                 });
+                throw error;
             });
         },
         async register(context, signup) {
@@ -80,8 +86,19 @@ const store = createStore({
 
                     localStorage.setItem("access", encryptData(access));
                     context.commit("authenticate", access);
-                    window.location.href = router.resolve({ name: 'employee_dashboard' }).href;
+                    router.push({ name: 'employee_dashboard' });
                 }
+            }, function(error) {
+                const message = error?.message || (error?.original?.response?.data?.message) || "Registration failed.";
+                Swal.fire({
+                    icon: "error",
+                    title: "Registration Failed",
+                    text: message,
+                    background: '#0F1B2E',
+                    color: '#fff',
+                    confirmButtonColor: '#00E5FF'
+                });
+                throw error;
             });
         },
         async logout(context) {
@@ -94,7 +111,7 @@ const store = createStore({
             // Always clear local state and redirect, regardless of API result
             localStorage.removeItem("access");
             context.commit("authenticate", false);
-            window.location.href = router.resolve({ name: 'login' }).href;
+            router.push({ name: 'login' });
         },
         async portalAccess(context) {            
             const res = await http.get('api/portalAccess');

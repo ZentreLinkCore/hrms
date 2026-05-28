@@ -46,11 +46,13 @@
                 <div class="grid grid-cols-2 md:grid-cols-3 gap-6">
                     <div class="space-y-2">
                         <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Salutation</label>
-                        <c-select v-model="editForm.salutation" :options="['Mr.', 'Ms.', 'Dr.', 'Engr.', 'Atty.', 'Hon.', 'Sec.']" clearable placeholder="Select" />
+                        <c-select v-model="editForm.salutation" :options="['Mr.', 'Ms.', 'Dr.', 'Engr.', 'Atty.', 'Hon.', 'Sec.']" clearable placeholder="Select" @change="clearError('salutation')" />
+                        <span v-if="errors.salutation" class="text-[10px] font-bold text-rose-500 ml-1 block mt-1">{{ errors.salutation }}</span>
                     </div>
                     <div class="space-y-2">
                         <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Gender</label>
-                        <c-select v-model="editForm.gender" :options="['Male', 'Female']" clearable placeholder="Gender" />
+                        <c-select v-model="editForm.gender" :options="['Male', 'Female']" clearable placeholder="Gender" @change="clearError('gender')" />
+                        <span v-if="errors.gender" class="text-[10px] font-bold text-rose-500 ml-1 block mt-1">{{ errors.gender }}</span>
                     </div>
                     <div class="space-y-2">
                         <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Nickname</label>
@@ -563,6 +565,16 @@ const validateForm = () => {
 
     if (firstErrorTab) {
         editModalTab.value = firstErrorTab;
+        setTimeout(() => {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Incomplete Information',
+                text: 'Please review and fill in all the required fields in the highlighted tab.',
+                background: '#0F1B2E',
+                color: '#fff',
+                confirmButtonColor: '#00E5FF'
+            });
+        }, 50);
         return false;
     }
     return true;
@@ -704,37 +716,57 @@ const saveProfileUpdate = async () => {
 
     console.log(editForm.value);
 
-    // const result = await Swal.fire({
-    //     title: "Update Details",
-    //     text: "Are you sure you want to update the employee details?",
-    //     icon: "question",
-    //     showCancelButton: true,
-    //     confirmButtonColor: "#0891b2",
-    //     cancelButtonColor: "#64748b",
-    //     confirmButtonText: "Yes, Update Details"
-    // });
+    const result = await Swal.fire({
+        title: "Update Details",
+        text: "Are you sure you want to update the employee details?",
+        icon: "question",
+        showCancelButton: true,
+        confirmButtonColor: "#00E5FF",
+        cancelButtonColor: "#64748b",
+        confirmButtonText: "Yes, Update Details",
+        background: '#0F1B2E',
+        color: '#fff'
+    });
 
-    // if (result.isConfirmed) {
-    //     isUpdatingProfile.value = true;
-    //     try {
-    //         const [resPersonal, resAssignment] = await Promise.all([
-    //             apiRequest.updateEmployeeDetails({ ...editForm.value, type: 'personal' }),
-    //             apiRequest.updateEmployeeDetails({ ...editForm.value, type: 'assignment' })
-    //         ]);
+    if (result.isConfirmed) {
+        isUpdatingProfile.value = true;
+        try {
+            const res = await apiRequest.updateEmployeeDetails({ ...editForm.value, type: 'both' });
 
-    //         if (resPersonal.status === 200 || resAssignment.status === 200) {
-    //             Swal.fire("Updated!", "Profile has been successfully updated.", "success");
-    //             isEditProfileModalVisible.value = false;
-    //             emit('success');
-    //         } else {
-    //             Swal.fire("Error", "Failed to update profile details.", "error");
-    //         }
-    //     } catch (error) {
-    //         console.error("Profile update error:", error);
-    //         Swal.fire("Error", "An unexpected error occurred while saving.", "error");
-    //     } finally {
-    //         isUpdatingProfile.value = false;
-    //     }
-    // }
+            if (res.status === 200) {
+                Swal.fire({
+                    icon: "success",
+                    title: "Updated!",
+                    text: "Profile has been successfully updated.",
+                    background: '#0F1B2E',
+                    color: '#fff',
+                    confirmButtonColor: '#00E5FF'
+                });
+                isEditProfileModalVisible.value = false;
+                emit('success');
+            } else {
+                Swal.fire({
+                    icon: "error",
+                    title: "Error",
+                    text: res.message || "Failed to update profile details.",
+                    background: '#0F1B2E',
+                    color: '#fff',
+                    confirmButtonColor: '#00E5FF'
+                });
+            }
+        } catch (error) {
+            console.error("Profile update error:", error);
+            Swal.fire({
+                icon: "error",
+                title: "Save Failed",
+                text: error?.message || "An unexpected error occurred while saving.",
+                background: '#0F1B2E',
+                color: '#fff',
+                confirmButtonColor: '#00E5FF'
+            });
+        } finally {
+            isUpdatingProfile.value = false;
+        }
+    }
 };
 </script>

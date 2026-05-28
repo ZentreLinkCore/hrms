@@ -23,6 +23,17 @@
 }
 </style>
 
+<style scoped>
+.sidebar-fade-enter-active,
+.sidebar-fade-leave-active {
+  transition: opacity 0.15s ease;
+}
+.sidebar-fade-enter-from,
+.sidebar-fade-leave-to {
+  opacity: 0;
+}
+</style>
+
 <template>
     <aside :class="[
         'fixed inset-y-0 left-0 z-50 border-r border-slate-200 bg-white dark:bg-slate-800 dark:border-slate-700 transform transition-all duration-300 ease-in-out lg:translate-x-0 flex flex-col',
@@ -38,12 +49,15 @@
         </div>
         <!-- Navigation -->
         <SimpleBar class="flex-1 min-h-0">
-            <div :class="[isMinimized ? 'px-2' : 'px-3', props.isLoading ? '' : 'py-4']">
+        <Transition name="sidebar-fade" mode="out-in">
+            <div v-if="props.isLoading" key="skeleton" :class="[isMinimized ? 'px-2' : 'px-3']">
                 <!-- Loading Skeleton -->
-                <SidebarSkeleton v-if="props.isLoading" :is-minimized="isMinimized" />
-                
+                <SidebarSkeleton :is-minimized="isMinimized" />
+            </div>
+
+            <div v-else key="nav" :class="[isMinimized ? 'px-2' : 'px-3', 'py-4']">
                 <!-- Main Navigation -->
-                <div v-else class="mb-6" v-for="(section, index) in currentMenu" :key="index">
+                <div class="mb-6" v-for="(section, index) in currentMenu" :key="index">
                 <p v-if="!isMinimized"
                     class="px-3 mb-2 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                     {{ section.name }}
@@ -92,6 +106,7 @@
                 </ul>
             </div>
             </div>
+        </Transition>
         </SimpleBar>
     </aside>
 </template>

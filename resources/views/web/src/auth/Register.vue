@@ -169,7 +169,17 @@ function validate() {
 
 const onSubmit = async () => {
     if (validate()) {
-        await store.dispatch("register", form);
+        try {
+            await store.dispatch("register", form);
+        } catch (error) {
+            if (error && error.validation) {
+                if (error.validation.fname) errors.fname = error.validation.fname;
+                if (error.validation.lname) errors.lname = error.validation.lname;
+                if (error.validation.email) errors.email = error.validation.email;
+                if (error.validation.password) errors.password = error.validation.password;
+                if (error.validation.confirm_password) errors.confirm_password = error.validation.confirm_password;
+            }
+        }
     }
 }
 

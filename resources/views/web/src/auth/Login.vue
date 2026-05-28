@@ -9,19 +9,24 @@
                 'relative rounded-xl h-11 lg:h-12 xl:h-14 transition-all duration-300',
                 focusedField === 'email'
                     ? 'border-[#00E5FF] shadow-[0_0_12px_rgba(0,229,255,0.4)]'
-                    : 'border-[#1E2C44]'
+                    : errors.email
+                        ? 'border-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.3)]'
+                        : 'border-[#1E2C44]'
             ]"
-                :style="{ background: '#0F1B2E', border: focusedField === 'email' ? '1px solid #00E5FF' : '1px solid #1E2C44' }">
+                :style="{ background: '#0F1B2E', border: focusedField === 'email' ? '1px solid #00E5FF' : errors.email ? '1px solid #f43f5e' : '1px solid #1E2C44' }">
                 <div class="flex items-center h-full px-3 lg:px-4">
                     <Mail :class="[
                         'w-4 h-4 lg:w-5 lg:h-5 mr-2 lg:mr-2.5 transition-colors',
-                        focusedField === 'email' ? 'text-cyan-400' : 'text-cyan-100/40'
+                        focusedField === 'email' ? 'text-cyan-400' : errors.email ? 'text-rose-400' : 'text-cyan-100/40'
                     ]" />
                     <input v-model="form.email" type="email" placeholder="you@company.com" required
                         @focus="focusedField = 'email'" @blur="focusedField = null"
                         class="flex-1 bg-transparent text-white placeholder-cyan-100/30 outline-none text-sm lg:text-base" />
                 </div>
             </div>
+            <p v-if="errors.email" class="text-rose-400 text-xs mt-1.5 pl-1 transition-all duration-300">
+                {{ errors.email }}
+            </p>
         </div>
 
         <!-- Password Input -->
@@ -33,13 +38,15 @@
                 'relative rounded-xl h-11 lg:h-12 xl:h-14 transition-all duration-300',
                 focusedField === 'password'
                     ? 'border-[#00E5FF] shadow-[0_0_12px_rgba(0,229,255,0.4)]'
-                    : 'border-[#1E2C44]'
+                    : errors.password
+                        ? 'border-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.3)]'
+                        : 'border-[#1E2C44]'
             ]"
-                :style="{ background: '#0F1B2E', border: focusedField === 'password' ? '1px solid #00E5FF' : '1px solid #1E2C44' }">
+                :style="{ background: '#0F1B2E', border: focusedField === 'password' ? '1px solid #00E5FF' : errors.password ? '1px solid #f43f5e' : '1px solid #1E2C44' }">
                 <div class="flex items-center h-full px-3 lg:px-4">
                     <Lock :class="[
                         'w-4 h-4 lg:w-5 lg:h-5 mr-2 lg:mr-2.5 transition-colors',
-                        focusedField === 'password' ? 'text-cyan-400' : 'text-cyan-100/40'
+                        focusedField === 'password' ? 'text-cyan-400' : errors.password ? 'text-rose-400' : 'text-cyan-100/40'
                     ]" />
                     <input v-model="form.password" :type="showPassword ? 'text' : 'password'"
                         placeholder="Enter your password" required @focus="focusedField = 'password'"
@@ -52,6 +59,9 @@
                     </button>
                 </div>
             </div>
+            <p v-if="errors.password" class="text-rose-400 text-xs mt-1.5 pl-1 transition-all duration-300">
+                {{ errors.password }}
+            </p>
         </div>
 
         <!-- Remember Me & Forgot Password -->
@@ -128,12 +138,14 @@ const errors = reactive({
 
 function validate() {
     let isValid = true;
+    errors.email = '';
+    errors.password = '';
 
     if (!form.email) {
-        errors.email = 'Email is required.';
+        errors.email = 'Email address is required.';
         isValid = false;
     } else if (!/\S+@\S+\.\S+/.test(form.email)) {
-        errors.email = 'Email is invalid.';
+        errors.email = 'Please enter a valid email address.';
         isValid = false;
     }
 
@@ -148,14 +160,20 @@ function validate() {
     return isValid;
 }
 
-const handleLogin = (e) => {
+const handleLogin = async (e) => {
   e.preventDefault()
   if (validate()) {
     isLoading.value = true
-    setTimeout(async () => {
-        isLoading.value = false
-        await store.dispatch("login", form);
-    }, 500)
+    try {
+      await store.dispatch("login", form);
+    } catch (error) {
+      if (error && error.validation) {
+        if (error.validation.email) errors.email = error.validation.email;
+        if (error.validation.password) errors.password = error.validation.password;
+      }
+    } finally {
+      isLoading.value = false
+    }
   }
 }
 
