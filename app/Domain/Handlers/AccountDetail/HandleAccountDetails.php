@@ -99,7 +99,7 @@ class HandleAccountDetails extends Handler
                     ]
                 );
                 
-                if($req['status'] !== 3){
+                if(isset($req['status']) && $req['status'] !== 3){
                     AccountJob::where('idacct', $req['id'])->update(['sdate' => null]);
                 }
             }

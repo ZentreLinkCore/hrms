@@ -466,7 +466,7 @@ import Modal from "@/src/components/Modal.vue";
 import CSelect from "@/src/components/select/CSelect.vue";
 import InputNumber from 'primevue/inputnumber';
 import InputMask from 'primevue/inputmask';
-import { useApiRequest } from "../../../script/useApiRequest";
+import { useEmployeesDetails } from "../../../script/useEmployeesDetails";
 import Swal from 'sweetalert2';
 
 const props = defineProps({
@@ -482,7 +482,8 @@ const props = defineProps({
 
 const emit = defineEmits(['update:show', 'success']);
 
-const apiRequest = useApiRequest();
+const { handleUpdateDetails } = useEmployeesDetails();
+
 const isEditProfileModalVisible = ref(false);
 const editModalTab = ref('personal');
 const editForm = ref({});
@@ -617,71 +618,7 @@ const computedAge = computed(() => {
 
 const initForm = () => {
     errors.value = {}; // Reset errors on open
-    const emp = props.data.employee || {};
-    editForm.value = {
-        id: emp.id,
-        empid: emp.empid,
-        salutation: emp.salutation,
-        fname: emp.fname,
-        mname: emp.mname,
-        lname: emp.lname,
-        nickname: emp.nickname,
-        gender: emp.gender,
-        bdate: emp.bdate,
-        civil_status: emp.civil_status,
-        spouse: emp.spouse || '',
-        dependents: emp.dependents || '',
-        nationality: emp.nationality,
-        religion: emp.religion,
-        bloodtype: emp.bloodtype,
-        height: emp.height,
-        weight: emp.weight,
-        birth_place: emp.birth_place,
-        email: emp.email,
-        contact_number: emp.contact_number,
-        address: emp.address,
-        addr_street: emp.addr_street,
-        addr_area: emp.addr_area,
-        addr_city: emp.addr_city,
-        addr_prov: emp.addr_prov,
-        addr_code: emp.addr_code,
-        per_street: emp.per_street,
-        per_area: emp.per_area,
-        per_city: emp.per_city,
-        per_prov: emp.per_prov,
-        per_code: emp.per_code,
-        addr_flag: emp.addr_flag ? true : false,
-        emergency_name: emp.emergency_name,
-        emergency_number: emp.emergency_number,
-        relationship: emp.relationship,
-        emptype_id: emp.emptype_id,
-        pos_id: emp.pos_id,
-        unit_id: emp.unit_id,
-        idlvl: emp.idlvl,
-        wshift_id: emp.wshift_id,
-        wshifttype_id: emp.wshifttype_id,
-        laborid: emp.laborid,
-        hire_date: emp.hire_date,
-        regular_date: emp.regular_date,
-        site: emp.site,
-        site_info: {
-            regDesc: emp.site_info?.regDesc || '',
-            provDesc: emp.site_info?.provDesc || '',
-            citymunDesc: emp.site_info?.citymunDesc || '',
-        },
-        head: emp.head || '',
-        tin_no: emp.tin_no,
-        tin_date: emp.tin_date,
-        sss_no: emp.sss_no,
-        sss_date: emp.sss_date,
-        philhealth_no: emp.philhealth_no,
-        philhealth_date: emp.philhealth_date,
-        hdmf_no: emp.hdmf_no,
-        pag_ibig_date: emp.pag_ibig_date,
-        prc_licence: emp.prc_licence,
-        driver_licence: emp.driver_licence,
-        passport: emp.passport,
-    };
+    editForm.value = props.data.employee || {};
     editModalTab.value = 'personal';
 };
 
@@ -714,7 +651,18 @@ const handleChangeRequest = (id, type) => {
 const saveProfileUpdate = async () => {
     if (!validateForm()) return;
 
-    console.log(editForm.value);
+    const formData = { ...editForm.value, type: 'both' };
+    
+    // Convert cm height to feet for backend compatibility
+    if (formData.height) {
+        const totalCm = parseFloat(formData.height);
+        const totalInches = totalCm / 2.54;
+        formData.height_ft = Math.floor(totalInches / 12);
+        formData.height_inch = Math.round(totalInches % 12);
+    }
+    
+    // Remove the original height field as backend expects height_ft and height_inch
+    delete formData.height;
 
     const result = await Swal.fire({
         title: "Update Details",
@@ -731,31 +679,15 @@ const saveProfileUpdate = async () => {
     if (result.isConfirmed) {
         isUpdatingProfile.value = true;
         try {
-            const res = await apiRequest.updateEmployeeDetails({ ...editForm.value, type: 'both' });
-
-            if (res.status === 200) {
-                Swal.fire({
-                    icon: "success",
-                    title: "Updated!",
-                    text: "Profile has been successfully updated.",
-                    background: '#0F1B2E',
-                    color: '#fff',
-                    confirmButtonColor: '#00E5FF'
-                });
-                isEditProfileModalVisible.value = false;
-                emit('success');
-            } else {
-                Swal.fire({
-                    icon: "error",
-                    title: "Error",
-                    text: res.message || "Failed to update profile details.",
-                    background: '#0F1B2E',
-                    color: '#fff',
-                    confirmButtonColor: '#00E5FF'
-                });
-            }
+            await handleUpdateDetails(formData, {
+                successMessage: 'Profile Details has been successfully updated.',
+                errorMessage: 'Failed to update Profile Details',
+                onSuccess: () => {
+                    isEditProfileModalVisible.value = false;
+                    emit('success');
+                }
+            });
         } catch (error) {
-            console.error("Profile update error:", error);
             Swal.fire({
                 icon: "error",
                 title: "Save Failed",

@@ -74,6 +74,12 @@
                 <p class="text-sm font-semibold text-slate-900 dark:text-white">{{
                     formatDate(data.regular_date) }}</p>
             </div>
+            <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-700/30" v-if="data.separation_date">
+                <p class="text-xs font-medium text-slate-400 dark:text-slate-500 uppercase tracking-wide mb-1">
+                    Separation Date</p>
+                <p class="text-sm font-semibold text-slate-900 dark:text-white">{{
+                    formatDate(data.separation_date) }}</p>
+            </div>
         </div>
 
         <!-- Company Location -->

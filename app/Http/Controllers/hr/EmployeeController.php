@@ -7,13 +7,10 @@ use App\Models\Account;
 use App\Models\Allowance;
 use App\Models\PayPeriod;
 use App\Models\YtdDetail;
-use App\Models\AccountJob;
 use App\Models\Attachment;
 use App\Models\AccountLeave;
 use Illuminate\Http\Request;
-use App\Models\SalaryHistory;
 use App\Models\WorkExperience;
-use Illuminate\Support\Carbon;
 use App\Models\AccountDetailVW;
 use Illuminate\Validation\Rule;
 use App\Models\SchoolBackground;
@@ -274,7 +271,7 @@ class EmployeeController extends Controller
         return response()->json([
             'employee' => $employee,
             'options' => $options ?? [], 
-            'background' => $background,
+            'background' => $background ?? [],
             'allowances' => $getallowances,
             'leaves' => HandleAccountLeave::getLeaves($employee->id, 'leaves_entitlement'),
             'attachments' => $attachments,
@@ -367,25 +364,22 @@ class EmployeeController extends Controller
     public function updateEmployee(Request $request){
         $req = $request->all();
 
-        dump($req);
-        die;
-        
-        // if(!isset($req['id'])){
-        //     return response()->json(['error' => 'Employee ID is required'], 400);
-        // }
+        if(!isset($req['id'])){
+            return response()->json(['error' => 'Employee ID is required'], 400);
+        }
 
-        // if(isset($req['type']) && !in_array($req['type'], ['previous_employer', 'salhis'])) {
-        //     $validator = Validator::make($req, [
-        //         'email' => ['required', 'email', Rule::unique('accounts', 'email')->ignore($req['id'])],
-        //         'empid' => ['required', 'string', Rule::unique('accounts', 'empid')->ignore($req['id'])],
-        //     ]);
+        if(isset($req['type']) && !in_array($req['type'], ['previous_employer', 'salhis'])) {
+            $validator = Validator::make($req, [
+                'email' => ['required', 'email', Rule::unique('accounts', 'email')->ignore($req['id'])],
+                'empid' => ['required', 'string', Rule::unique('accounts', 'empid')->ignore($req['id'])],
+            ]);
 
-        //     if($validator->fails()){
-        //         return response()->json([
-        //             'validation_errors'=>$validator->messages(),
-        //         ], 422);
-        //     }
-        // }
+            if($validator->fails()){
+                return response()->json([
+                    'validation_errors'=>$validator->messages(),
+                ], 422);
+            }
+        }
 
         $updateEmpDetails = HandleAccountDetails::updateEmployeeDetails($req);
         

@@ -176,35 +176,23 @@ export function useEmployeesDetails() {
         return response;
     }
     
-    const handleUpdateDetails = async (form, params) => {
-        const result = await form.validateForm();
-        if (result !== true) {
-            toast.warning('Please complete all required fields before updating', { timeout: 3000});
-            const res = {
-                'errors': result,
-            }
-            return res;
-        }
-        
-        const isConfirmed = await confirmAlert({
-            type: 'update',
-            title: 'Update Details?',
-            message: 'You are about to update the employee personal and professional details. This will sync across the system.',
-            confirmText: 'Yes, update it!',
-            cancelText: 'Cancel'
+    const handleUpdateDetails = async (params, options = {}) => {
+        const {
+            apiFn             = apiRequest.updateEmployeeDetails,
+            successMessage    = null,
+            errorMessage      = 'Failed to update details',
+            onSuccess         = null,
+            onError           = null,
+        } = options;
+
+        await apiFn(params).then((res) => {
+            toast.success(successMessage ?? res.message, { timeout: 3000 });
+            onSuccess?.(res);
+        }).catch((err) => {
+            console.log(err);
+            toast.error(err.message || errorMessage, { timeout: 3000 });
+            onError?.(err);
         });
-        
-        if (isConfirmed) {
-            await apiRequest.updateEmployeeDetails(params).then((res) => {
-                toast.success(res.message, { timeout: 3000});
-                if (route.query.empid && route.query.empid !== params.empid) {
-                    router.push({ name: 'hr_employee_details', query: { empid: params.empid } });
-                }
-            }).catch((err) => {
-                console.log(err);
-                toast.error("Failed to update employee details", { timeout: 3000 });
-            });
-        }
     }
 
     const handleUpdateProfileImage = async (file, empid) => {

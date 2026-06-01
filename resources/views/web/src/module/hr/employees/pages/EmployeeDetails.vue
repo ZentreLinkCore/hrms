@@ -47,18 +47,30 @@
             <!-- Quick Stats -->
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                 <div v-for="stat in quickStats" :key="stat.label"
-                    class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-4">
-                    <p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1">{{
-                        stat.label }}</p>
-                    <div class="flex items-baseline gap-1">
-                        <span :class="[
-                            'text-2xl font-bold',
-                            stat.color === 'cyan' ? 'text-cyan-600 dark:text-cyan-400' : '',
-                            stat.color === 'emerald' ? 'text-emerald-600 dark:text-emerald-400' : '',
-                            stat.color === 'amber' ? 'text-amber-600 dark:text-amber-400' : '',
-                            stat.color === 'violet' ? 'text-violet-600 dark:text-violet-400' : '',
-                        ]">{{ stat.value }}</span>
-                        <span class="text-sm text-slate-400 dark:text-slate-500">{{ stat.suffix }}</span>
+                    class="rounded-lg p-3 border transition-all bg-white dark:bg-slate-800"
+                    :class="[
+                        stat.bgClass,
+                        stat.editable ? 'cursor-pointer hover:shadow-md' : 'border-slate-100 dark:border-slate-700/50'
+                    ]"
+                    @click="stat.editable && (stat.label === 'Employee Status' ? openEditStatusModal() : openEditAccountTypeModal())">
+                    <div class="flex items-start justify-between">
+                        <div class="flex-1">
+                            <p class="text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wide mb-2">{{
+                                stat.label }}</p>
+                            <div class="flex items-baseline gap-1">
+                                <span :class="[
+                                    'text-xl font-bold',
+                                    stat.color === 'cyan' ? 'text-cyan-600 dark:text-cyan-400' : '',
+                                    stat.color === 'emerald' ? 'text-emerald-600 dark:text-emerald-400' : '',
+                                    stat.color === 'amber' ? 'text-amber-600 dark:text-amber-400' : '',
+                                    stat.color === 'violet' ? 'text-violet-600 dark:text-violet-400' : '',
+                                ]">{{ stat.value }}</span>
+                                <span v-if="stat.suffix" class="text-xs text-slate-400 dark:text-slate-500">{{ stat.suffix }}</span>
+                            </div>
+                        </div>
+                        <div v-if="stat.editable" class="ml-2 flex-shrink-0 flex flex-col items-center">
+                            <i class="fa fa-edit text-xs text-slate-400 dark:text-slate-500"></i>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -230,8 +242,14 @@
                 </div>
             </div>
 
-            <ProfileDetails v-model:show="isEditProfileModalVisible" :data="data"
-                @success="fetchEmployeeDetails({ empid: route.query.empid })" />
+            <!-- Edit Profile Modal -->
+            <ProfileDetails v-model:show="isEditProfileModalVisible" :data="data" @success="fetchEmployeeDetails({ empid: route.query.empid })" />
+
+            <!-- Edit Employee Status Modal -->
+            <EmployeeStatusModal v-model:show="isEditStatusModalVisible" :data="data" @success="fetchEmployeeDetails({ empid: route.query.empid })" />
+
+            <!-- Edit Account Type Modal -->
+            <AccountTypeModal v-model:show="isEditAccountTypeModalVisible" :data="data" @success="fetchEmployeeDetails({ empid: route.query.empid })" />
 
             <AccountRestriction v-model:show="isRestrictionModalVisible" :restriction-data="restrictionForm"
                 @success="(updated) => restrictionForm = updated" />
@@ -249,6 +267,7 @@ import { useRoute, useRouter } from "vue-router";
 import { useApiRequest } from "../script/useApiRequest";
 import { useEmployeesDetails } from "../script/useEmployeesDetails";
 import LoadingState from "@/src/components/LoadingState.vue";
+import Swal from 'sweetalert2';
 
 // components
 import Overview from "../components/employee_details/tabs/Overview.vue";
@@ -262,6 +281,8 @@ import ProfileDetails from "../components/employee_details/modals/ProfileDetails
 import AccountRestriction from "../components/employee_details/modals/AccountRestrictionModal.vue";
 import DataPrivacyConcent from "../components/employee_details/modals/DataPrivacyConcentModal.vue";
 import EmployeeDetailsProfileHeader from "../components/employee_details/EmployeeDetailsProfileHeader.vue";
+import EmployeeStatusModal from "../components/employee_details/modals/EmployeeStatusModal.vue";
+import AccountTypeModal from "../components/employee_details/modals/AccountTypeModal.vue";   
 
 const props = defineProps({
     employee: {
@@ -281,6 +302,18 @@ const data = ref({});
 const isEditProfileModalVisible = ref(false);
 const openEditProfileModal = () => {
     isEditProfileModalVisible.value = true;
+};
+
+// Edit Employee Status Modal Logic
+const isEditStatusModalVisible = ref(false);
+const openEditStatusModal = () => {
+    isEditStatusModalVisible.value = true;
+};
+
+// Edit Account Type Modal Logic
+const isEditAccountTypeModalVisible = ref(false);
+const openEditAccountTypeModal = () => {
+    isEditAccountTypeModalVisible.value = true;
 };
 
 const handleAvatarUpload = async (file) => {
@@ -342,24 +375,57 @@ const fetchEmployeeDetails = async (params = {}) => {
 
 // Quick stats
 const quickStats = computed(() => {
-    const status = data.value.employee?.status_str || 'N/A';
-    const access = data.value.employee?.access_type || 'N/A';
+    const statusMap = {
+        1: 'Active',
+        2: 'Inactive',
+        3: 'Resigned'
+    };
+    const statusColorMap = {
+        1: 'emerald',
+        2: 'amber',
+        3: 'red'
+    };
+    const statusBgMap = {
+        1: 'bg-emerald-50 dark:bg-emerald-900/10',
+        2: 'bg-amber-50 dark:bg-amber-900/10',
+        3: 'bg-red-50 dark:bg-red-900/10'
+    };
+    
+    const status = data.value.employee?.status || 1;
     
     return [
-        { label: 'Years of Service', value: data.value.employee?.years_of_service, suffix: 'yrs', color: 'cyan' },
-        { label: 'Leave Balance', value: '15', suffix: 'days', color: 'emerald' },
+        { 
+            label: 'Years of Service', 
+            value: data.value.employee?.years_of_service || '0', 
+            suffix: 'yrs', 
+            color: 'cyan',
+            bgClass: 'bg-cyan-50 dark:bg-cyan-900/10 border border-slate-100 dark:border-slate-700/50',
+            editable: false
+        },
+        { 
+            label: 'Leave Balance', 
+            value: '15', 
+            suffix: 'days', 
+            color: 'emerald',
+            bgClass: 'bg-emerald-50 dark:bg-emerald-900/10 border border-slate-100 dark:border-slate-700/50',
+            editable: false
+        },
         { 
             label: 'Employee Status', 
-            value: status.charAt(0).toUpperCase() + status.slice(1).toLowerCase(), 
+            value: statusMap[status], 
             suffix: '', 
-            color: status.toLowerCase() === 'active' ? 'emerald' : 'amber' 
+            color: statusColorMap[status],
+            bgClass: statusBgMap[status] + ' border border-slate-100 dark:border-slate-700/50',
+            editable: true
         },
         { 
             label: 'Account Type', 
-            value: access.charAt(0).toUpperCase() + access.slice(1).toLowerCase(), 
+            value: data.value.employee?.access_type || 'Not set', 
             suffix: '', 
-            color: 'violet' 
-        },
+            color: 'violet',
+            bgClass: 'bg-violet-50 dark:bg-violet-900/10 border border-slate-100 dark:border-slate-700/50',
+            editable: true
+        }
     ];
 })
 
