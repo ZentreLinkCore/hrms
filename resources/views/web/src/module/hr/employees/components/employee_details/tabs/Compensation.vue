@@ -63,63 +63,59 @@
                     class="p-3 rounded-xl bg-slate-50 dark:bg-slate-700/30 border border-slate-100 dark:border-slate-800">
                     <p class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1">
                         Paygroup</p>
-                    <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ data.paygroup ||
+                    <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ data.employee?.paygrp ||
                         'Monthlies' }}</p>
                 </div>
                 <div
                     class="p-3 rounded-xl bg-slate-50 dark:bg-slate-700/30 border border-slate-100 dark:border-slate-800">
                     <p class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1">
                         CBA</p>
-                    <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ data.cba_status || 'Non-Member' }}</p>
+                    <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ data.employee?.cba || 'Non-Member' }}</p>
                 </div>
                 <div
                     class="p-3 rounded-xl bg-slate-50 dark:bg-slate-700/30 border border-slate-100 dark:border-slate-800">
                     <p class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1">
                         Days in a Month</p>
-                    <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ data.days_in_a_month ||
+                    <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ data.employee?.daysmonth ||
                         '26.0833' }}</p>
                 </div>
                 <div
                     class="p-3 rounded-xl bg-slate-50 dark:bg-slate-700/30 border border-slate-100 dark:border-slate-800">
                     <p class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1">
                         Release Through</p>
-                    <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ data.release_through ||
+                    <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ data.employee?.payrelease ||
                         'Bank' }}</p>
                 </div>
                 <div
                     class="p-3 rounded-xl bg-slate-50 dark:bg-slate-700/30 border border-slate-100 dark:border-slate-800">
                     <p class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1">
                         Remaining Period</p>
-                    <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ data.remaining_period
+                    <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ data.employee?.remaining_period
                         || '0' }}</p>
                 </div>
                 <div
                     class="p-3 rounded-xl bg-slate-50 dark:bg-slate-700/30 border border-slate-100 dark:border-slate-800">
                     <p class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1">
                         Service Charge</p>
-                    <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ data.sc_stat ? 'Yes' :
-                        'No' }}</p>
+                    <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ data.employee?.sc_stat ? 'Yes' : 'No' }}</p>
                 </div>
                 <div
                     class="p-3 rounded-xl bg-slate-50 dark:bg-slate-700/30 border border-slate-100 dark:border-slate-800">
                     <p class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1">
                         Absences</p>
-                    <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ data.absences || 'N/A'
-                        }}</p>
+                    <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ data.employee?.absences || 'N/A' }}</p>
                 </div>
                 <div
                     class="p-3 rounded-xl bg-slate-50 dark:bg-slate-700/30 border border-slate-100 dark:border-slate-800">
                     <p class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1">
                         Lates</p>
-                    <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ data.lates || 'N/A' }}
-                    </p>
+                    <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ data.employee?.lates || 'N/A' }} </p>
                 </div>
                 <div
                     class="p-3 rounded-xl bg-slate-50 dark:bg-slate-700/30 border border-slate-100 dark:border-slate-800">
                     <p class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1">
                         Undertime</p>
-                    <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ data.undertime || 'N/A'
-                        }}</p>
+                    <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ data.employee?.undertime || 'N/A' }}</p>
                 </div>
             </div>
         </div>
@@ -328,7 +324,7 @@
 
     <PayrollConfiguration 
         v-model:show="isPayrollConfigModalVisible" 
-        :data="payrollConfigData"
+        :data="data"
         @save="handlePayrollConfigSave" />
 </template>
 

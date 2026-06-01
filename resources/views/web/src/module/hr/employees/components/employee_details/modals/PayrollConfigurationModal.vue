@@ -17,30 +17,30 @@
                 <!-- Paygroup -->
                 <div class="space-y-1.5">
                     <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Paygroup</label>
-                    <select v-model="payrollConfigForm.paygroup" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-cyan-500 transition-all appearance-none">
-                        <option v-for="opt in ['Monthlies', 'Dailies', 'Contractuals']" :key="opt" :value="opt">{{ opt }}</option>
+                    <select v-model="payrollConfigForm.idpaygrp" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-cyan-500 transition-all appearance-none">
+                        <option v-for="opt in data.options.paygrp" :key="opt.id" :value="opt.id">{{ opt.text }}</option>
                     </select>
                 </div>
 
                 <!-- CBA Status -->
                 <div class="space-y-1.5">
                     <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">CBA Status</label>
-                    <select v-model="payrollConfigForm.cba_status" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-cyan-500 transition-all appearance-none">
-                        <option v-for="opt in ['Non Member', 'Member', 'Officer']" :key="opt" :value="opt">{{ opt }}</option>
+                    <select v-model="payrollConfigForm.cba" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-cyan-500 transition-all appearance-none">
+                        <option v-for="opt in ['Non Member', 'Member', 'Agency Paying', 'Confi', 'Officer']" :key="opt" :value="opt">{{ opt }}</option>
                     </select>
                 </div>
 
                 <!-- Days in a Month -->
                 <div class="space-y-1.5">
                     <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Days in a Month</label>
-                    <input v-model="payrollConfigForm.days_in_a_month" type="text" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-cyan-500 transition-all">
+                    <input v-model="payrollConfigForm.daysmonth" type="text" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-cyan-500 transition-all">
                 </div>
 
                 <!-- Release Through -->
                 <div class="space-y-1.5">
                     <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Release Through</label>
-                    <select v-model="payrollConfigForm.release_through" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-cyan-500 transition-all appearance-none">
-                        <option v-for="opt in ['Bank', 'Cash', 'Cheque']" :key="opt" :value="opt">{{ opt }}</option>
+                    <select v-model="payrollConfigForm.payrelease" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-cyan-500 transition-all appearance-none">
+                        <option v-for="opt in ['Bank', 'Cash']" :key="opt" :value="opt">{{ opt }}</option>
                     </select>
                 </div>
 
@@ -67,19 +67,25 @@
                 <!-- Absences -->
                 <div class="space-y-1.5">
                     <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Absences</label>
-                    <input v-model="payrollConfigForm.absences" type="text" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-cyan-500 transition-all">
+                    <select v-model="payrollConfigForm.idabsences" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-cyan-500 transition-all appearance-none">
+                        <option v-for="opt in data.options.paytypes" :key="opt.id" :value="opt.id">{{ opt.text }}</option>
+                    </select>
                 </div>
 
-                <!-- Lates -->
+                    <!-- Lates -->
                 <div class="space-y-1.5">
                     <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Lates</label>
-                    <input v-model="payrollConfigForm.lates" type="text" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-cyan-500 transition-all">
+                    <select v-model="payrollConfigForm.idlates" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-cyan-500 transition-all appearance-none">
+                        <option v-for="opt in data.options.paytypes" :key="opt.id" :value="opt.id">{{ opt.text }}</option>
+                    </select>
                 </div>
-
+                
                 <!-- Undertime -->
                 <div class="space-y-1.5">
                     <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Undertime</label>
-                    <input v-model="payrollConfigForm.undertime" type="text" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-cyan-500 transition-all">
+                    <select v-model="payrollConfigForm.idundertime" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-cyan-500 transition-all appearance-none">
+                        <option v-for="opt in data.options.paytypes" :key="opt.id" :value="opt.id">{{ opt.text }}</option>
+                    </select>
                 </div>
             </div>
         </div>
@@ -94,6 +100,7 @@
 <script setup>
 import { ref, computed, watch } from 'vue';
 import Modal from '@/src/components/Modal.vue';
+import { useEmployeesDetails } from "../../../script/useEmployeesDetails";
 
 const props = defineProps({
     show: {
@@ -106,7 +113,9 @@ const props = defineProps({
     }
 });
 
-const emit = defineEmits(['update:show', 'save']);
+const { handleUpdateDetails } = useEmployeesDetails();
+
+const emit = defineEmits(['update:show', 'success']);
 
 const isPayrollConfigModalVisible = computed({
     get: () => props.show,
@@ -114,26 +123,37 @@ const isPayrollConfigModalVisible = computed({
 });
 
 const payrollConfigForm = ref({
-    paygroup: 'Monthlies',
-    cba_status: 'Non Member',
-    days_in_a_month: '26',
-    release_through: 'Bank',
+    idpaygrp: 2,
+    cba: 'Non Member',
+    daysmonth: '26',
+    payrelease: 'Bank',
     remaining_period: '0',
     sc_stat: false,
-    absences: '0',
-    lates: '0',
-    undertime: '0'
+    idabsences: '1',
+    idlates: '1',
+    idundertime: '1'
 });
 
 // Sync data when modal opens
 watch(() => props.show, (newVal) => {
-    if (newVal && props.data) {
-        payrollConfigForm.value = { ...props.data };
+    if (newVal && props.data.employee) {
+        payrollConfigForm.value = { ...props.data.employee };
     }
 });
 
-const savePayrollConfig = () => {
-    emit('save', { ...payrollConfigForm.value });
-    isPayrollConfigModalVisible.value = false;
+const savePayrollConfig = async () => {
+    
+    const payload = { 
+        ...props.data.employee, ...payrollConfigForm.value, type: 'compensation' 
+    };
+        
+    await handleUpdateDetails(payload, {
+        successMessage: 'Payroll configuration updated successfully',
+        errorMessage: 'Failed to update payroll configuration',
+        onSuccess: () => {
+            isPayrollConfigModalVisible.value = false;
+            emit('success');
+        }
+    });
 };
 </script>

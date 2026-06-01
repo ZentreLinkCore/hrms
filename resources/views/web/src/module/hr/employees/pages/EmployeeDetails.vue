@@ -101,7 +101,7 @@
 
                     <!-- Compensation Tab -->
                     <template v-if="activeTab === 'compensation'">
-                        <Compensation :data="data.employee" />
+                        <Compensation :data="data" />
                     </template>
                     <!-- Leaves Tab -->
                     <template v-if="activeTab === 'leaves'">
