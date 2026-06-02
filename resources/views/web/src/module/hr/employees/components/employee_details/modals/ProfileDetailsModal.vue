@@ -182,7 +182,7 @@
                         <div class="flex items-center justify-between">
                             <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Current Address</label>
                             <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700">
-                                <input type="checkbox" id="addr_flag" v-model="editForm.addr_flag" @change="togglePermanentAddress(editForm.addr_flag)" class="w-3.5 h-3.5 rounded border-slate-300 text-cyan-600 focus:ring-cyan-500">
+                                <input type="checkbox" id="addr_flag" v-model="editForm.addr_flag" :true-value="1" :false-value="0" @change="togglePermanentAddress(editForm.addr_flag)" class="w-3.5 h-3.5 rounded border-slate-300 text-cyan-600 focus:ring-cyan-500">
                                 <label for="addr_flag" class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-tighter cursor-pointer select-none">Same with Permanent</label>
                             </div>
                         </div>
@@ -263,7 +263,7 @@
                     <h4 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-[0.2em]">Employment Details</h4>
                 </div>
                 
-                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-6">
                     <div class="space-y-2">
                         <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Employee ID</label>
                         <input v-model="editForm.empid" type="text" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition-all font-mono">
@@ -283,9 +283,11 @@
                         <input v-model="editForm.head" type="text" disabled placeholder="Reports To"
                             class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-xs font-bold text-slate-500 dark:text-slate-400 outline-none cursor-not-allowed">
                     </div>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <div class="space-y-2">
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Job Level</label>
+                        <c-select v-model="editForm.idlvl" :options="data.options?.joblvl" clearable placeholder="Job Level" @change="clearError('idlvl')" />
+                        <span v-if="errors.idlvl" class="text-[10px] font-bold text-rose-500 ml-1">{{ errors.idlvl }}</span>
+                    </div>
                     <div class="space-y-2">
                         <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Employment Type</label>
                         <c-select v-model="editForm.emptype_id" :options="data.options?.empstat" clearable placeholder="Employment Type" @change="clearError('emptype_id')" />
@@ -304,7 +306,6 @@
                         <c-select v-model="editForm.wshifttype_id" :options="data.options?.shifttype" clearable placeholder="Shift Type" />
                     </div>
                 </div>
-
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div class="space-y-2">
                         <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Hire Date</label>
@@ -527,7 +528,8 @@ const validationSchema = {
     employment: {
         pos_id: 'Position',
         unit_id: 'Department',
-        emptype_id: 'Employment Type'
+        emptype_id: 'Employment Type',
+        idlvl: 'Job Level'
     },
     id: {
         tin_no: 'TIN Number',

@@ -124,8 +124,9 @@ const accountTypeOptions = [
 
 const saveAccountTypeUpdate = async () => {
     const payload = { 
-        ...props.data.employee, 
-        access_type_id: accountTypeForm.value.access_type, type: 'both' 
+        id: props.data.employee.id,
+        access_type_id: accountTypeForm.value.access_type, 
+        type: 'account_type_update' 
     };
     
     await handleUpdateDetails(payload, {

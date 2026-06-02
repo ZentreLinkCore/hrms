@@ -462,4 +462,23 @@ class HandleGlobal extends Handler
         
         return $approverName;
     }
+    
+    public function getFilterSalaryAdjustmentTypes() {
+        $types = DB::table('salary_adjustment_types')
+                    ->select('id', 'name')
+                    ->where('is_active', 1)
+                    ->get();
+
+        $filterTypes = [];
+        if(!empty($types)){
+            foreach($types as $type){
+                $filterTypes[] = array(
+                    'id' => $type->id,
+                    'text' => $type->name
+                );
+            }
+        }
+
+        return $filterTypes;
+    }
 }

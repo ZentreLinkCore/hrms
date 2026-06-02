@@ -34,7 +34,7 @@ use Database\Seeders\Payroll\Period;
 use Database\Seeders\Position\Position;
 use Database\Seeders\Preferences\PreferencesSeeder;
 use Database\Seeders\PreferencesMeasure\PreferencesMeasure;
-use Database\Seeders\SalaryUpdateTypesSeeder;
+use Database\Seeders\SalaryAdjustmentTypesSeeder;
 use Database\Seeders\SAPCode\SAPCode;
 use Database\Seeders\Shift\Shift;
 use Database\Seeders\Timesheet\Timesheet;
@@ -85,7 +85,7 @@ class DatabaseSeeder extends Seeder
             ChartofAccount::class,
             SAPCode::class,
             TransactionClass::class,
-            SalaryUpdateTypesSeeder::class
+            SalaryAdjustmentTypesSeeder::class
         ]);
     }
 }

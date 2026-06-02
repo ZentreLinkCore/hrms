@@ -4,9 +4,9 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class SalaryUpdateType extends Model
+class SalaryAdjustmentType extends Model
 {
-    protected $table = 'salary_update_types';
+    protected $table = 'salary_adjustment_types';
 
     public $timestamps = false;
 
@@ -18,6 +18,6 @@ class SalaryUpdateType extends Model
 
     public function salaryHistories()
     {
-        return $this->hasMany(SalaryHistory::class, 'update_type_id');
+        return $this->hasMany(SalaryHistory::class, 'adjustment_type_id');
     }
 }

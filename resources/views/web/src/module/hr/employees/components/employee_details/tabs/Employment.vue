@@ -8,12 +8,12 @@
         </h2>
 
         <div class="grid grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-4 mb-6">
-            <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-700/30">
+            <!-- <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-700/30">
                 <p class="text-xs font-medium text-slate-400 dark:text-slate-500 uppercase tracking-wide mb-1">
                     Employee Status</p>
                 <p class="text-sm font-semibold text-slate-900 dark:text-white font-mono">{{
                     data.status_str?.charAt(0).toUpperCase() + data.status_str?.slice(1) }}</p>
-            </div>
+            </div> -->
             <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-700/30">
                 <p class="text-xs font-medium text-slate-400 dark:text-slate-500 uppercase tracking-wide mb-1">
                     Employee ID</p>
@@ -37,6 +37,12 @@
                     Reports To</p>
                 <p class="text-sm font-semibold text-slate-900 dark:text-white">{{
                     data.head }}</p>
+            </div>
+            <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-700/30">
+                <p class="text-xs font-medium text-slate-400 dark:text-slate-500 uppercase tracking-wide mb-1">
+                    Job Level</p>
+                <p class="text-sm font-semibold text-slate-900 dark:text-white">{{
+                    data.joblvltype }}</p>
             </div>
             <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-700/30">
                 <p class="text-xs font-medium text-slate-400 dark:text-slate-500 uppercase tracking-wide mb-1">

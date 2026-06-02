@@ -220,10 +220,10 @@ const saveStatusUpdate = async () => {
     }
 
     const payload = {
-        ...props.data.employee,
+        id: props.data.employee.id,
         status: statusForm.value.status,
         separation_date: statusForm.value.status === 3 ? statusForm.value.resignation_date : null,
-        type: 'both'
+        type: 'status_update'
     };
     
     await handleUpdateDetails(payload, {

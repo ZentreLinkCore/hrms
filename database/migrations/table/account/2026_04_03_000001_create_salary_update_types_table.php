@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('salary_update_types', function (Blueprint $table) {
+        Schema::create('salary_adjustment_types', function (Blueprint $table) {
             $table->id();
             $table->string('name', 100)->unique()->comment('e.g. Annual Increase, Promotion, Regularization');
             $table->string('description', 255)->nullable();
@@ -18,6 +18,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('salary_update_types');
+        Schema::dropIfExists('salary_adjustment_types');
     }
 };

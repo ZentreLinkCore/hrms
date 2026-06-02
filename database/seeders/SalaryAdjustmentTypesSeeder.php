@@ -5,7 +5,7 @@ namespace Database\Seeders;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
-class SalaryUpdateTypesSeeder extends Seeder
+class SalaryAdjustmentTypesSeeder extends Seeder
 {
     public function run(): void
     {
@@ -18,7 +18,7 @@ class SalaryUpdateTypesSeeder extends Seeder
         ];
 
         foreach ($types as $type) {
-            DB::table('salary_update_types')->updateOrInsert(
+            DB::table('salary_adjustment_types')->updateOrInsert(
                 ['name' => $type['name']],
                 ['description' => $type['description'], 'is_active' => 1]
             );

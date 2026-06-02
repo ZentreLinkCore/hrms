@@ -2,32 +2,33 @@
 
 namespace App\Http\Controllers\hr;
 
-use App\Models\Unit;
-use App\Models\Account;
-use App\Models\Allowance;
-use App\Models\PayPeriod;
-use App\Models\YtdDetail;
-use App\Models\Attachment;
-use App\Models\AccountLeave;
-use Illuminate\Http\Request;
-use App\Models\WorkExperience;
-use App\Models\AccountDetailVW;
-use Illuminate\Validation\Rule;
-use App\Models\SchoolBackground;
-use Illuminate\Support\Facades\DB;
-use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Hash;
-use App\Domain\Handlers\HandleGlobal;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Validator;
-use App\Domain\Services\SupabaseStorageService;
+use App\Domain\Handlers\AccountDetail\HandleAccountDetails;
+use App\Domain\Handlers\AccountLeave\HandleAccountLeave;
 use App\Domain\Handlers\Allowance\HandleAllowance;
 use App\Domain\Handlers\Attachment\HandleAttachment;
-use App\Domain\Handlers\AccountLeave\HandleAccountLeave;
+use App\Domain\Handlers\HandleGlobal;
 use App\Domain\Handlers\SalaryHistory\HandleSalaryHistory;
-use App\Domain\Handlers\AccountDetail\HandleAccountDetails;
-use App\Domain\Handlers\WorkExperience\HandleWorkExperience;
 use App\Domain\Handlers\SchoolBackground\HandleSchoolBackground;
+use App\Domain\Handlers\WorkExperience\HandleWorkExperience;
+use App\Domain\Services\SupabaseStorageService;
+use App\Http\Controllers\Controller;
+use App\Models\Account;
+use App\Models\AccountDetailVW;
+use App\Models\AccountLeave;
+use App\Models\Allowance;
+use App\Models\Attachment;
+use App\Models\PayPeriod;
+use App\Models\SalaryAdjustmentType;
+use App\Models\SchoolBackground;
+use App\Models\Unit;
+use App\Models\WorkExperience;
+use App\Models\YtdDetail;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 class EmployeeController extends Controller
 {
@@ -84,6 +85,7 @@ class EmployeeController extends Controller
         $paytypes = config('const.paytype');
         $govtypes = config('const.govtype');
         $allowance_method = config('const.allowance_method');
+        $salary_adjustment_types = SalaryAdjustmentType::where('is_active', 1)->get();
 
         $unit = Unit::head($employee->unit_id);
 
@@ -263,6 +265,7 @@ class EmployeeController extends Controller
             'allowances' => $allowances,
             'allowance_method' => $allowance_method,
             'leaves' => $leaves,
+            'salary_adjustment_types' => $salary_adjustment_types,
         );
 
         $getallowances = HandleAllowance::getAllowances($employee->id, $allowance_method);
@@ -368,7 +371,7 @@ class EmployeeController extends Controller
             return response()->json(['error' => 'Employee ID is required'], 400);
         }
 
-        if(isset($req['type']) && !in_array($req['type'], ['previous_employer', 'salhis'])) {
+        if(isset($req['type']) && $req['type'] === 'both') {
             $validator = Validator::make($req, [
                 'email' => ['required', 'email', Rule::unique('accounts', 'email')->ignore($req['id'])],
                 'empid' => ['required', 'string', Rule::unique('accounts', 'empid')->ignore($req['id'])],
@@ -388,13 +391,8 @@ class EmployeeController extends Controller
 
     public function showSalary(Request $request){
         $req = $request->all();
+        // dump($req);
         $response = HandleSalaryHistory::showSalary($req);
-        return response()->json($response, $response['status']);
-    }
-
-    public function showSalaryHistory(Request $request){
-        $req = $request->all();
-        $response = HandleSalaryHistory::saveSalaryHistory($req);
         return response()->json($response, $response['status']);
     }
 

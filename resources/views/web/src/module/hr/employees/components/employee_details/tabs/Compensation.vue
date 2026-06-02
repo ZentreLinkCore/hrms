@@ -35,11 +35,11 @@
                     </div>
                 </div>
                 <p class="text-4xl font-bold mb-4 font-mono tracking-tight">
-                    {{ isSalaryVisible ? (revealedSalary || data.salary) : '••••••••••' }}
+                    {{ isSalaryVisible ? revealedSalary : '••••••••••' }}
                 </p>
                 <div class="flex items-center gap-4 text-xs text-emerald-100 font-medium">
                     <span class="bg-white/10 px-2.5 py-1 rounded-lg">Effective: {{
-                        formatDate(data.salary_effective_date) || 'June 17, 2017' }}</span>
+                        formatDate(data.employee?.salary_effective_date) || 'June 17, 2017' }}</span>
                     <span>•</span>
                     <span>Monthly</span>
                 </div>
@@ -62,19 +62,6 @@
                 <div
                     class="p-3 rounded-xl bg-slate-50 dark:bg-slate-700/30 border border-slate-100 dark:border-slate-800">
                     <p class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1">
-                        Paygroup</p>
-                    <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ data.employee?.paygrp ||
-                        'Monthlies' }}</p>
-                </div>
-                <div
-                    class="p-3 rounded-xl bg-slate-50 dark:bg-slate-700/30 border border-slate-100 dark:border-slate-800">
-                    <p class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1">
-                        CBA</p>
-                    <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ data.employee?.cba || 'Non-Member' }}</p>
-                </div>
-                <div
-                    class="p-3 rounded-xl bg-slate-50 dark:bg-slate-700/30 border border-slate-100 dark:border-slate-800">
-                    <p class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1">
                         Days in a Month</p>
                     <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ data.employee?.daysmonth ||
                         '26.0833' }}</p>
@@ -82,9 +69,22 @@
                 <div
                     class="p-3 rounded-xl bg-slate-50 dark:bg-slate-700/30 border border-slate-100 dark:border-slate-800">
                     <p class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1">
+                        Paygroup</p>
+                    <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ data.employee?.paygrp ||
+                        'Monthlies' }}</p>
+                </div>
+                <div
+                    class="p-3 rounded-xl bg-slate-50 dark:bg-slate-700/30 border border-slate-100 dark:border-slate-800">
+                    <p class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1">
                         Release Through</p>
                     <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ data.employee?.payrelease ||
                         'Bank' }}</p>
+                </div>
+                <div
+                    class="p-3 rounded-xl bg-slate-50 dark:bg-slate-700/30 border border-slate-100 dark:border-slate-800">
+                    <p class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1">
+                        CBA</p>
+                    <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ data.employee?.cba || 'Non-Member' }}</p>
                 </div>
                 <div
                     class="p-3 rounded-xl bg-slate-50 dark:bg-slate-700/30 border border-slate-100 dark:border-slate-800">
@@ -304,7 +304,7 @@
         :pending-action="pendingAction" 
         :modal-view="modalView" 
         @verified="handleSalaryVerified"
-        @salary-updated="handleSalaryUpdated" />
+        @salary-updated="$emit('success')" />
 
     <Allowance 
         v-model:show="showAllowanceModal" 
@@ -325,7 +325,7 @@
     <PayrollConfiguration 
         v-model:show="isPayrollConfigModalVisible" 
         :data="data"
-        @save="handlePayrollConfigSave" />
+        @success="$emit('success')" />
 </template>
 
 <script setup>
@@ -343,6 +343,8 @@ const props = defineProps({
     }
 });
 
+const emit = defineEmits(['success']);
+    
 const isBankAccVisible = ref(false);
 const isSalaryVisible = ref(false);
 const isVerified = ref(false);
@@ -431,11 +433,6 @@ const handleSalaryVerified = (salary) => {
     }
 };
 
-const handleSalaryUpdated = (data) => {
-    console.log('Salary updated:', data);
-    // Refresh data or show success toast
-};
-
 const openHistoryModal = () => {
     if (!isVerified.value) {
         pendingAction.value = 'history';
@@ -452,7 +449,6 @@ const openPayrollConfigModal = () => {
 
 const handlePayrollConfigSave = (data) => {
     payrollConfigData.value = data;
-    console.log('Payroll configuration saved:', data);
 };
 
 const openAllowanceModal = () => {
@@ -470,7 +466,6 @@ const openManualCompModal = () => {
 
 const handleManualCompSave = (data) => {
     manualCompData.value = data;
-    console.log('Manual processing settings saved:', data);
 };
 
 const handlePreviousEmployerSave = (data) => {

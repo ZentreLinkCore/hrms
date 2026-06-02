@@ -9,15 +9,15 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('salary_history', function (Blueprint $table) {
-            $table->unsignedBigInteger('update_type_id')
+            $table->unsignedBigInteger('adjustment_type_id')
                   ->nullable()
-                  ->after('status')
-                  ->index('idx_salary_history_update_type')
-                  ->comment('FK to salary_update_types');
+                  ->after('effective_date')
+                  ->index('idx_salary_history_adjustment_type')
+                  ->comment('FK to salary_adjustment_types');
 
-            $table->foreign('update_type_id', 'fk_salary_history_update_type')
+            $table->foreign('adjustment_type_id', 'fk_salary_history_adjustment_type')
                   ->references('id')
-                  ->on('salary_update_types')
+                  ->on('salary_adjustment_types')
                   ->nullOnDelete();
         });
     }
@@ -25,8 +25,8 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('salary_history', function (Blueprint $table) {
-            $table->dropForeign('fk_salary_history_update_type');
-            $table->dropColumn('update_type_id');
+            $table->dropForeign('fk_salary_history_adjustment_type');
+            $table->dropColumn('adjustment_type_id');
         });
     }
 };

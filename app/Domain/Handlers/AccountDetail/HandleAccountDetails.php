@@ -45,10 +45,12 @@ class HandleAccountDetails extends Handler
     {
     
         $handlers = [
-            'both'              => 'handleBothUpdate',
-            'compensation'      => 'handleCompensationUpdate',
-            'previous_employer' => 'handlePreviousEmployerUpdate',
-            'salhis'            => 'handleSalaryHistoryUpdate',
+            'both'                  => 'handleBothUpdate',
+            'status_update'         => 'handleStatusUpdate',
+            'account_type_update'   => 'handleAccountTypeUpdate',
+            'configuration'         => 'handleConfigurationUpdate',
+            'previous_employer'     => 'handlePreviousEmployerUpdate',
+            'salary_update'         => 'handleSalaryHistoryUpdate',
         ];
 
         $type    = $req['type'] ?? null;
@@ -135,10 +137,32 @@ class HandleAccountDetails extends Handler
 
         return ['status' => 200, 'message' => 'Employee details updated successfully.'];
     }
-
-    private static function handleCompensationUpdate(array $req): array
+    
+    private static function handleStatusUpdate(array $req): array
     {
-        $encodeIfArray = fn($key) => !empty($req[$key]) && is_array($req[$key]) ? json_encode($req[$key]) : null;
+        Account::where('id', $req['id'])->update([
+            'status' => $req['status'] ?? null,
+        ]);
+
+        AccountJob::where('idacct', $req['id'])->update([
+            'sdate' => ($req['status'] ?? null) === 3 ? ($req['separation_date'] ?? null) : null,
+        ]);
+
+        return ['status' => 200, 'message' => 'Employee status updated successfully.'];
+    }
+    
+    private static function handleAccountTypeUpdate(array $req): array
+    {
+        Account::where('id', $req['id'])->update([
+            'role_access' => $req['access_type_id'] ?? null,
+        ]);
+
+        return ['status' => 200, 'message' => 'Employee account type updated successfully.'];
+    }
+
+    private static function handleConfigurationUpdate(array $req): array
+    {
+        // $encodeIfArray = fn($key) => !empty($req[$key]) && is_array($req[$key]) ? json_encode($req[$key]) : null;
 
         AccountJob::where('idacct', $req['id'])->update([
             'paygrpid'                      => $req['idpaygrp']           ?? null,
@@ -146,24 +170,24 @@ class HandleAccountDetails extends Handler
             'cba'                           => $req['cba']                ?? null,
             'daysmonth'                     => $req['daysmonth']          ?? null,
             'payrelease'                    => $req['payrelease']         ?? null,
-            'basicpay'                      => $req['idbasicpay']         ?? null,
+            // 'basicpay'                      => $req['idbasicpay']         ?? null,
             'absences'                      => $req['idabsences']         ?? null,
             'lates'                         => $req['idlates']            ?? null,
             'undertime'                     => $req['idundertime']        ?? null,
-            'sss_type'                      => $req['sss_type_id']        ?? null,
-            'ibig_type'                     => $req['ibig_type_id']       ?? null,
-            'internal_revenue'              => $req['internal_revenue']   ?? null,
-            'philhealth_type'               => $req['philhealth_type_id'] ?? null,
-            'sss_period_type'               => $encodeIfArray('sss_type_arr'),
-            'ibig_period_type'              => $encodeIfArray('ibig_type_arr'),
-            'philhealth_period_type'        => $encodeIfArray('philhealth_type_arr'),
-            'internal_revenue_period_type'  => $encodeIfArray('internal_revenue_type_arr'),
-            'sss_amount'                    => $req['sss_amount']         ?? null,
-            'ibig_amount'                   => $req['ibig_amount']        ?? null,
-            'philhealth_amount'             => $req['philhealth_amount']  ?? null,
+            // 'sss_type'                      => $req['sss_type_id']        ?? null,
+            // 'ibig_type'                     => $req['ibig_type_id']       ?? null,
+            // 'internal_revenue'              => $req['internal_revenue']   ?? null,
+            // 'philhealth_type'               => $req['philhealth_type_id'] ?? null,
+            // 'sss_period_type'               => $encodeIfArray('sss_type_arr'),
+            // 'ibig_period_type'              => $encodeIfArray('ibig_type_arr'),
+            // 'philhealth_period_type'        => $encodeIfArray('philhealth_type_arr'),
+            // 'internal_revenue_period_type'  => $encodeIfArray('internal_revenue_type_arr'),
+            // 'sss_amount'                    => $req['sss_amount']         ?? null,
+            // 'ibig_amount'                   => $req['ibig_amount']        ?? null,
+            // 'philhealth_amount'             => $req['philhealth_amount']  ?? null,
         ]);
 
-        return ['status' => 200, 'message' => 'Employee remuneration updated successfully.'];
+        return ['status' => 200, 'message' => 'Payroll configuration updated successfully.'];
     }
 
     private static function handlePreviousEmployerUpdate(array $req): array
@@ -214,45 +238,64 @@ class HandleAccountDetails extends Handler
 
     private static function handleSalaryHistoryUpdate(array $req): array
     {
-        if (empty($req['effective_date']) || !isset($req['amount'])) {
-            return ['status' => 400, 'message' => 'Effective date and amount are required.'];
+        $idacct = $req['id'] ?? null;
+        $currentSalary = AccountJob::select('salary', 'hdate')->where('idacct', $idacct)->first();    
+    
+        if (empty($req['amount']) || empty($req['effective_date'])) {
+            return ['message' => 'Amount and effective date are required.', 'status' => 422];
+        }
+        
+        if (!$currentSalary) {
+            return ['message' => 'Employee job details not found.', 'status' => 404];
         }
 
-        $currentJob = AccountJob::select('salary', 'hdate')->where('idacct', $req['id'])->first();
-
-        if (!$currentJob) {
-            return ['status' => 400, 'message' => 'No job record found for this employee.'];
-        }
-
-        if ($currentJob->salary === $req['amount']) {
-            return ['status' => 200, 'message' => 'Employee details updated successfully.'];
-        }
-
+        // Determine status based on effective date:
+        // 1 = Current (today or past), 2 = Pending (future)
         $effectiveDate = Carbon::parse($req['effective_date']);
-        $isActive      = $effectiveDate->lessThan(now());
+        $isImmediate = $effectiveDate->lte(now()->startOfDay());
+        $newStatus = $isImmediate ? 1 : 2;
 
-        if (!SalaryHistory::where('idacct', $req['id'])->exists()) {
+        DB::transaction(function () use ($idacct, $req, $currentSalary, $newStatus, $isImmediate) {
+            $salaryHistoryExists = SalaryHistory::where('idacct', $idacct)->lockForUpdate()->exists();    
+        
+            if ($isImmediate) {
+                // Mark the previous current record as old
+                SalaryHistory::where('idacct', $idacct)
+                    ->where('status', 1)
+                    ->update(['status' => 0]);
+            }
+            
+            if (!$salaryHistoryExists) {
+                SalaryHistory::create([
+                    'idacct'                => $idacct,
+                    'amount'                => $currentSalary->salary,
+                    'effective_date'        => $currentSalary->hdate,
+                    'adjustment_type_id'    => $req['adjustment_type_id'] ?? null,
+                    'status'                => $isImmediate ? 0 : 1,
+                ]);
+            }
+
+            // Insert new salary history record
             SalaryHistory::create([
-                'idacct'         => $req['id'],
-                'amount'         => $currentJob->salary,
-                'effective_date' => $currentJob->hdate,
-                'status'         => $isActive ? 0 : 1,
+                'idacct'                => $idacct,
+                'amount'                => $req['amount'],
+                'effective_date'        => $req['effective_date'],
+                'adjustment_type_id'    => $req['adjustment_type_id'] ?? null,
+                'status'                => $newStatus,
             ]);
-        }
 
-        $newId = SalaryHistory::create([
-            'idacct'         => $req['id'],
-            'amount'         => $req['amount'],
-            'effective_date' => $req['effective_date'],
-            'status'         => $isActive ? 1 : 2,
-        ])->id;
+            // Only update account_jobs immediately if effective date is now/past
+            // Future (Pending) records are activated by the cron on their effective date
+            if ($isImmediate) {
+                AccountJob::where('idacct', $idacct)->update(['salary' => $req['amount']]);
+            }
+        });
 
-        if ($isActive) {
-            SalaryHistory::where('idacct', $req['id'])
-                ->where('id', '<>', $newId)
-                ->update(['status' => 0]);
-        }
+        $statusLabel = $isImmediate ? 'Current' : 'Pending';
 
-        return ['status' => 200, 'message' => 'Employee salary details updated successfully.'];
+        return [
+            'message' => "Salary history saved as {$statusLabel}.",
+            'status'  => 200
+        ];
     }
 }

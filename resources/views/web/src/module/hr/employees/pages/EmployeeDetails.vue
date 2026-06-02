@@ -101,7 +101,7 @@
 
                     <!-- Compensation Tab -->
                     <template v-if="activeTab === 'compensation'">
-                        <Compensation :data="data" />
+                        <Compensation :data="data" @success="fetchEmployeeDetails({ empid: route.query.empid })" />
                     </template>
                     <!-- Leaves Tab -->
                     <template v-if="activeTab === 'leaves'">

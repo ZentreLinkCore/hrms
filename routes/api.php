@@ -152,7 +152,6 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
             Route::post('/deleteBackground', [EmployeeController::class, 'deleteBackground']);
 
-            Route::post('/showSalaryHistory', [EmployeeController::class, 'showSalaryHistory']);
             Route::post('/showSalary', [EmployeeController::class, 'showSalary']);
             Route::post('/showprevEmployer', [EmployeeController::class, 'showprevEmployer']);
 

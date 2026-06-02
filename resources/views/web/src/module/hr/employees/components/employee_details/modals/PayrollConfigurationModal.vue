@@ -13,7 +13,13 @@
         </div>
 
         <div class="px-6 py-6 space-y-6 text-left">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Days in a Month -->
+                <div class="space-y-1.5">
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Days in a Month</label>
+                    <input v-model="payrollConfigForm.daysmonth" type="text" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-cyan-500 transition-all">
+                </div>
+                
                 <!-- Paygroup -->
                 <div class="space-y-1.5">
                     <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Paygroup</label>
@@ -21,33 +27,22 @@
                         <option v-for="opt in data.options.paygrp" :key="opt.id" :value="opt.id">{{ opt.text }}</option>
                     </select>
                 </div>
-
-                <!-- CBA Status -->
-                <div class="space-y-1.5">
-                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">CBA Status</label>
-                    <select v-model="payrollConfigForm.cba" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-cyan-500 transition-all appearance-none">
-                        <option v-for="opt in ['Non Member', 'Member', 'Agency Paying', 'Confi', 'Officer']" :key="opt" :value="opt">{{ opt }}</option>
-                    </select>
-                </div>
-
-                <!-- Days in a Month -->
-                <div class="space-y-1.5">
-                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Days in a Month</label>
-                    <input v-model="payrollConfigForm.daysmonth" type="text" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-cyan-500 transition-all">
-                </div>
-
-                <!-- Release Through -->
+                
+                 <!-- Release Through -->
                 <div class="space-y-1.5">
                     <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Release Through</label>
                     <select v-model="payrollConfigForm.payrelease" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-cyan-500 transition-all appearance-none">
                         <option v-for="opt in ['Bank', 'Cash']" :key="opt" :value="opt">{{ opt }}</option>
                     </select>
                 </div>
-
-                <!-- Remaining Period -->
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- CBA Status -->
                 <div class="space-y-1.5">
-                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Remaining Period</label>
-                    <input v-model="payrollConfigForm.remaining_period" type="text" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-cyan-500 transition-all">
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">CBA Status</label>
+                    <select v-model="payrollConfigForm.cba" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-cyan-500 transition-all appearance-none">
+                        <option v-for="opt in ['Non Member', 'Member', 'Agency Paying', 'Confi', 'Officer']" :key="opt" :value="opt">{{ opt }}</option>
+                    </select>
                 </div>
 
                 <!-- Service Charge Toggle -->
@@ -57,7 +52,7 @@
                         <p class="text-[10px] text-slate-500 dark:text-slate-400">Enable service charge benefits.</p>
                     </div>
                     <label class="relative inline-flex items-center cursor-pointer">
-                        <input type="checkbox" v-model="payrollConfigForm.sc_stat" class="sr-only peer">
+                        <input type="checkbox" v-model="payrollConfigForm.sc_stat" :true-value="1" :false-value="0" class="sr-only peer">
                         <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-slate-600 peer-checked:bg-cyan-600"></div>
                     </label>
                 </div>
@@ -122,29 +117,29 @@ const isPayrollConfigModalVisible = computed({
     set: (val) => emit('update:show', val)
 });
 
-const payrollConfigForm = ref({
-    idpaygrp: 2,
-    cba: 'Non Member',
-    daysmonth: '26',
-    payrelease: 'Bank',
-    remaining_period: '0',
-    sc_stat: false,
-    idabsences: '1',
-    idlates: '1',
-    idundertime: '1'
-});
+const payrollConfigForm = ref({});
 
 // Sync data when modal opens
 watch(() => props.show, (newVal) => {
     if (newVal && props.data.employee) {
-        payrollConfigForm.value = { ...props.data.employee };
+        payrollConfigForm.value = { 
+            id: props.data.employee.id || null,
+            idpaygrp: props.data.employee.idpaygrp || 2,
+            cba: props.data.employee.cba || 'Non Member',
+            daysmonth: props.data.employee.daysmonth || '26',
+            payrelease: props.data.employee.payrelease || 'Bank',
+            sc_stat: props.data.employee.sc_stat || 0,
+            idabsences: props.data.employee.idabsences || '1',
+            idlates: props.data.employee.idlates || '1',
+            idundertime: props.data.employee.idundertime || '1'
+        };
     }
 });
 
 const savePayrollConfig = async () => {
     
     const payload = { 
-        ...props.data.employee, ...payrollConfigForm.value, type: 'compensation' 
+        ...payrollConfigForm.value, type: 'configuration' 
     };
         
     await handleUpdateDetails(payload, {
