@@ -467,6 +467,7 @@ const refreshSalaryHistory = async (page = 1) => {
                 from: res.salary_history.from ?? 0,
                 to: res.salary_history.to ?? 0,
             };
+            emit('verified', res.salary, res.effective_date);
         }
     } finally {
         isRefreshing.value = false;
@@ -508,7 +509,7 @@ const verifyPassword = async () => {
                 };
             }
 
-            emit('verified', res.salary);
+            emit('verified', res.salary, res.effective_date);
             currentModalView.value = 'history';
         } else {
             formErrors.value.password = res?.message ?? 'Invalid password. Please try again.';

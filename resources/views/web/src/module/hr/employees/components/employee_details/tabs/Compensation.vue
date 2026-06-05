@@ -38,8 +38,7 @@
                     {{ isSalaryVisible ? revealedSalary : '••••••••••' }}
                 </p>
                 <div class="flex items-center gap-4 text-xs text-emerald-100 font-medium">
-                    <span class="bg-white/10 px-2.5 py-1 rounded-lg">Effective: {{
-                        formatDate(data.employee?.salary_effective_date) || 'June 17, 2017' }}</span>
+                    <span class="bg-white/10 px-2.5 py-1 rounded-lg">Effective: {{ isSalaryVisible ? revealedEffectiveDate : 'MMM DD, YYYY' }}</span>
                     <span>•</span>
                     <span>Monthly</span>
                 </div>
@@ -349,6 +348,7 @@ const isBankAccVisible = ref(false);
 const isSalaryVisible = ref(false);
 const isVerified = ref(false);
 const revealedSalary = ref(null);
+const revealedEffectiveDate = ref(null);
 const pendingAction = ref(null);
 const modalView = ref('verify');
 const isPasswordModalVisible = ref(false);
@@ -422,9 +422,10 @@ const clearErrors = () => {
     // Logic to clear errors if any
 };
 
-const handleSalaryVerified = (salary) => {
+const handleSalaryVerified = (salary, effectiveDate) => {
     isVerified.value = true;
     revealedSalary.value = salary;
+    revealedEffectiveDate.value = effectiveDate;
 
     if (pendingAction.value === 'bank') {
         isBankAccVisible.value = true;
