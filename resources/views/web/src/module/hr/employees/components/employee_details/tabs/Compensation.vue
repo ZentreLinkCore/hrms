@@ -17,7 +17,8 @@
             </div>
 
             <!-- Salary Card -->
-            <div class="bg-gradient-to-br from-emerald-500 to-cyan-600 rounded-2xl p-6 mb-6 text-white shadow-lg shadow-emerald-500/20">
+            <div
+                class="bg-gradient-to-br from-emerald-500 to-cyan-600 rounded-2xl p-6 mb-6 text-white shadow-lg shadow-emerald-500/20">
                 <div class="flex items-center justify-between mb-4">
                     <p class="text-emerald-100 text-sm font-medium">Base Monthly Salary</p>
                     <div class="flex gap-2">
@@ -38,7 +39,8 @@
                     {{ isSalaryVisible ? revealedSalary : '••••••••••' }}
                 </p>
                 <div class="flex items-center gap-4 text-xs text-emerald-100 font-medium">
-                    <span class="bg-white/10 px-2.5 py-1 rounded-lg">Effective: {{ isSalaryVisible ? revealedEffectiveDate : 'MMM DD, YYYY' }}</span>
+                    <span class="bg-white/10 px-2.5 py-1 rounded-lg">Effective: {{ isSalaryVisible ?
+                        revealedEffectiveDate : 'MMM DD, YYYY' }}</span>
                     <span>•</span>
                     <span>Monthly</span>
                 </div>
@@ -83,7 +85,8 @@
                     class="p-3 rounded-xl bg-slate-50 dark:bg-slate-700/30 border border-slate-100 dark:border-slate-800">
                     <p class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1">
                         CBA</p>
-                    <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ data.employee?.cba || 'Non-Member' }}</p>
+                    <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ data.employee?.cba ||
+                        'Non-Member' }}</p>
                 </div>
                 <div
                     class="p-3 rounded-xl bg-slate-50 dark:bg-slate-700/30 border border-slate-100 dark:border-slate-800">
@@ -96,25 +99,29 @@
                     class="p-3 rounded-xl bg-slate-50 dark:bg-slate-700/30 border border-slate-100 dark:border-slate-800">
                     <p class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1">
                         Service Charge</p>
-                    <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ data.employee?.sc_stat ? 'Yes' : 'No' }}</p>
+                    <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ data.employee?.sc_stat ? 'Yes' :
+                        'No' }}</p>
                 </div>
                 <div
                     class="p-3 rounded-xl bg-slate-50 dark:bg-slate-700/30 border border-slate-100 dark:border-slate-800">
                     <p class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1">
                         Absences</p>
-                    <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ data.employee?.absences || 'N/A' }}</p>
+                    <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ data.employee?.absences || 'N/A'
+                    }}</p>
                 </div>
                 <div
                     class="p-3 rounded-xl bg-slate-50 dark:bg-slate-700/30 border border-slate-100 dark:border-slate-800">
                     <p class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1">
                         Lates</p>
-                    <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ data.employee?.lates || 'N/A' }} </p>
+                    <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ data.employee?.lates || 'N/A' }}
+                    </p>
                 </div>
                 <div
                     class="p-3 rounded-xl bg-slate-50 dark:bg-slate-700/30 border border-slate-100 dark:border-slate-800">
                     <p class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1">
                         Undertime</p>
-                    <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ data.employee?.undertime || 'N/A' }}</p>
+                    <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ data.employee?.undertime || 'N/A'
+                    }}</p>
                 </div>
             </div>
         </div>
@@ -124,7 +131,7 @@
             <!-- Allowances & Benefits -->
             <div class="space-y-6">
                 <div
-                    class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-6 h-full">
+                    class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-6 h-full flex flex-col">
                     <div class="flex items-center justify-between mb-4">
                         <h3
                             class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-widest flex items-center gap-2">
@@ -138,7 +145,7 @@
                         </button>
                     </div>
 
-                    <div class="space-y-3">
+                    <div class="space-y-3 max-h-[305px] overflow-y-auto pr-1">
                         <div v-for="(allowance, index) in manualAllowances" :key="index"
                             class="p-4 rounded-xl bg-slate-50 dark:bg-slate-700/30 border border-slate-100 dark:border-slate-800 hover:shadow-md transition-all">
                             <div class="flex justify-between items-start mb-3">
@@ -153,7 +160,8 @@
                                     <p class="text-xs font-bold text-slate-900 dark:text-white font-mono">
                                         ₱{{ allowance.amount.toLocaleString(undefined, {
                                             minimumFractionDigits: 2,
-                                        maximumFractionDigits: 2 }) }}
+                                            maximumFractionDigits: 2
+                                        }) }}
                                     </p>
                                 </div>
                             </div>
@@ -182,17 +190,19 @@
                         </div>
                     </div>
 
-                    <h3
-                        class="text-sm font-bold text-slate-900 dark:text-white mb-4 mt-8 uppercase tracking-widest flex items-center gap-2">
-                        <span class="w-1 h-4 bg-cyan-500 rounded-full"></span>
-                        Benefits Package
-                    </h3>
-                    <div class="flex flex-wrap gap-2">
-                        <span v-for="benefit in employeeDetails.compensation.benefits" :key="benefit"
-                            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-cyan-50 dark:bg-cyan-900/20 text-cyan-700 dark:text-cyan-400 border border-cyan-100 dark:border-cyan-800/50">
-                            <i class="fa fa-check"></i>
-                            {{ benefit }}
-                        </span>
+                    <div class="mt-auto pt-6">
+                        <h3
+                            class="text-sm font-bold text-slate-900 dark:text-white mb-4 uppercase tracking-widest flex items-center gap-2">
+                            <span class="w-1 h-4 bg-cyan-500 rounded-full"></span>
+                            Benefits Package
+                        </h3>
+                        <div class="flex flex-wrap gap-2">
+                            <span v-for="benefit in employeeDetails.compensation.benefits" :key="benefit"
+                                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-cyan-50 dark:bg-cyan-900/20 text-cyan-700 dark:text-cyan-400 border border-cyan-100 dark:border-cyan-800/50">
+                                <i class="fa fa-check"></i>
+                                {{ benefit }}
+                            </span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -296,35 +306,19 @@
         </div>
     </div>
 
-    <ShowSalary 
-        :data="data" 
-        v-model:show="isPasswordModalVisible" 
-        :is-verified="isVerified" 
-        :pending-action="pendingAction" 
-        :modal-view="modalView" 
-        @verified="handleSalaryVerified"
+    <ShowSalary :data="data" v-model:show="isPasswordModalVisible" :is-verified="isVerified"
+        :pending-action="pendingAction" :modal-view="modalView" @verified="handleSalaryVerified"
         @salary-updated="$emit('success')" />
 
-    <Allowance 
-        v-model:show="showAllowanceModal" 
-        :allowances="manualAllowances" 
-        @save="handleAllowanceSave" />
+    <Allowance v-model:show="showAllowanceModal" :allowances="manualAllowances" @save="handleAllowanceSave" />
 
-    <ManualProcessingSettings 
-        v-model:show="isManualCompModalVisible" 
-        @save="handleManualCompSave"
+    <ManualProcessingSettings v-model:show="isManualCompModalVisible" @save="handleManualCompSave"
         @open-previous-employer="isPreviousEmployerModalVisible = true" />
 
-    <PreviousEmployer 
-        v-model:show="isPreviousEmployerModalVisible" 
-        :data="manualCompData"
-        @save="handlePreviousEmployerSave"
-        @cancel="handlePreviousEmployerCancel" />
+    <PreviousEmployer v-model:show="isPreviousEmployerModalVisible" :data="manualCompData"
+        @save="handlePreviousEmployerSave" @cancel="handlePreviousEmployerCancel" />
 
-    <PayrollConfiguration 
-        v-model:show="isPayrollConfigModalVisible" 
-        :data="data"
-        @success="$emit('success')" />
+    <PayrollConfiguration v-model:show="isPayrollConfigModalVisible" :data="data" @success="$emit('success')" />
 </template>
 
 <script setup>
@@ -343,7 +337,7 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['success']);
-    
+
 const isBankAccVisible = ref(false);
 const isSalaryVisible = ref(false);
 const isVerified = ref(false);
@@ -415,7 +409,7 @@ const formatDate = (dateString) => {
 const manualAllowances = ref([
     { type: 'Transportation', method: 'Fixed', amount: 3000, period: ['1H', '2H'] },
     { type: 'Meal', method: 'Fixed', amount: 2500, period: ['1H'] },
-    { type: 'Communication', method: 'Fixed', amount: 1500, period: ['2H'] },
+    { type: 'Communication', method: 'Fixed', amount: 1500, period: ['2H'] }
 ]);
 
 const clearErrors = () => {
