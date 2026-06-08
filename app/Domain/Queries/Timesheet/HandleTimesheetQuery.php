@@ -12,9 +12,7 @@ class HandleTimesheetQuery extends Query
         $timesheet = Timesheet::where('idacct', $idacct)
             ->whereIn('date', $dates)
             ->get()
-            ->keyBy(function($item) {
-                return $item->date->format('Y-m-d');
-            });
+            ->keyBy('date');
 
         return $timesheet;
     }

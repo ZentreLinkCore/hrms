@@ -50,12 +50,8 @@
                     <span v-else>{{ entry.shift }}</span>
                 </td>
                 <td v-if="showColumns == 1" class="mb-0 text-700 text-center align-middle">{{ entry.whrs?.hrs ?? '-' }}</td>
-                <td v-if="showColumns == 1" class="mb-0 text-700 text-center align-middle">
-                    <span :class="{'text-danger': entry.checkinTime}">{{ entry.timein ?? '-' }}</span>
-                </td>
-                <td v-if="showColumns == 1" class="mb-0 text-700 text-center align-middle">
-                    <span :class="{'text-danger': entry.ut?.hrs}">{{ entry.timeout ?? '-' }}</span>
-                </td>
+                <td v-if="showColumns == 1" class="mb-0 text-700 text-center align-middle">{{ entry.timein ?? '-' }}</td>
+                <td v-if="showColumns == 1" class="mb-0 text-700 text-center align-middle">{{ entry.timeout ?? '-' }}</td>
                 <td v-if="showColumns == 1" class="mb-0 text-700 text-center align-middle">{{ entry.acthrs?.hrs ?? '-' }}</td>
                 <td v-if="showColumns == 1" class="mb-0 text-700 text-center align-middle">{{ entry.excess?.hrs ?? '-' }}</td>
                 <td v-if="showColumns == 1" class="mb-0 text-700 text-center align-middle">
