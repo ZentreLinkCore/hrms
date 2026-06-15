@@ -13,7 +13,23 @@ export function useInitialProfile() {
         return `${firstInitial}${lastInitial}`;
     };
 
+    const getProfileImage = (profile) => {
+        if (!profile) return '/assets/images/profile/default.webp';
+        if (profile.startsWith('http://') || profile.startsWith('https://') || profile.startsWith('/') || profile.startsWith('data:')) {
+            return profile;
+        }
+        return `/assets/images/profile/${profile}`;
+    };
+
+    const hasCustomProfile = (profile) => {
+        if (!profile) return false;
+        const resolved = profile.toLowerCase();
+        return resolved !== 'default.webp' && resolved !== '/assets/images/profile/default.webp';
+    };
+
     return {
         getInitials,
+        getProfileImage,
+        hasCustomProfile,
     };
 }

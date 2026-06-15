@@ -12,9 +12,9 @@
             <div class="flex flex-col lg:flex-row lg:items-end gap-6 -mt-16 relative">
                 <!-- Avatar -->
                 <div class="flex-shrink-0 group relative cursor-pointer" @click="fileInput.click()">
-                    <div v-if="data.profile && data.profile !== '/assets/images/profile/default.webp'" 
+                    <div v-if="hasCustomProfile(data.profile)" 
                         class="w-32 h-32 rounded-2xl ring-4 ring-white dark:ring-slate-800 shadow-xl overflow-hidden">
-                        <img :src="data.profile" class="w-full h-full object-cover" alt="Profile image">
+                        <img :src="getProfileImage(data.profile)" class="w-full h-full object-cover" alt="Profile image">
                     </div>
                     <div v-else :class="['w-32 h-32 rounded-2xl bg-gradient-to-br flex items-center justify-center text-white text-4xl font-bold ring-4 ring-white dark:ring-slate-800 shadow-xl', getAvatarColor(data.fname + ' ' + data.lname)]">
                         {{ getInitials(data.fullname) }}
@@ -110,7 +110,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:activeTab', 'edit', 'upload-avatar']);
 
-const { getInitials } = useInitialProfile();
+const { getInitials, getProfileImage, hasCustomProfile } = useInitialProfile();
 const fileInput = ref(null);
 
 const onFileChange = (e) => {

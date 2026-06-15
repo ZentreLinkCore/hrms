@@ -56,9 +56,9 @@
                         <td class="px-6 py-5">
                             <div class="flex items-center gap-4">
                                 <div class="relative flex-shrink-0">
-                                    <div v-if="emp.profile && emp.profile !== '/assets/images/profile/default.webp'"
+                                    <div v-if="hasCustomProfile(emp.profile)"
                                         class="h-11 w-11 rounded-xl ring-2 ring-white dark:ring-slate-800 shadow-sm overflow-hidden group-hover:scale-110 transition-transform duration-300">
-                                        <img class="w-full h-full object-cover" :src="emp.profile"
+                                        <img class="w-full h-full object-cover" :src="getProfileImage(emp.profile)"
                                             :alt="`${emp.fullname} profile`" />
                                     </div>
                                     <div v-else
@@ -191,6 +191,7 @@
 import { ref, computed } from "vue";
 import CenterPagination from "@/src/components/custom/CenterPaginationComponent.vue";
 import { useRoute, useRouter } from "vue-router";
+import { useInitialProfile } from "@/src/composables/useInitialProfile";
 
 const router = useRouter();
 const route = useRoute();
@@ -214,6 +215,8 @@ const props = defineProps({
 
 const showActionsMenu = ref(null);
 
+const { getInitials, getProfileImage, hasCustomProfile } = useInitialProfile();
+
 const toggleActionsMenu = (id) => {
     showActionsMenu.value = showActionsMenu.value === id ? null : id
 }
@@ -228,17 +231,6 @@ const getAvatarColor = (name) => {
     ];
     const index = (name || '').charCodeAt(0) % colors.length;
     return colors[index];
-};
-
-const getInitials = (fullname) => {
-    if (!fullname) return '';
-    const names = fullname.trim().split(' ');
-    if (names.length === 1) {
-        return names[0].charAt(0).toUpperCase();
-    }
-    const firstInitial = names[0].charAt(0).toUpperCase();
-    const lastInitial = names[names.length - 1].charAt(0).toUpperCase();
-    return `${firstInitial}${lastInitial}`;
 };
 
 const filter = ref({

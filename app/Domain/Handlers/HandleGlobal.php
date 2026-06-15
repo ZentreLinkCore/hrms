@@ -229,14 +229,14 @@ class HandleGlobal extends Handler
     }
     
     public static function getAllowancesType(){
-        $allowancetype = DB::table('allowances_type')->select('id', 'type')->get();
+        $allowancetype = DB::table('allowance_types')->select('id', 'name')->get();
 
         $filterAllowanceType = [];
         if(!empty($allowancetype)){
             foreach($allowancetype as $type){
                 $filterAllowanceType[] = array(
                     'id' => $type->id,
-                    'text' => $type->type
+                    'text' => $type->name
                 );
             }
         }

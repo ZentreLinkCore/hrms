@@ -85,7 +85,7 @@
                         <div class="bg-body-card border rounded-2 h-100 p-3">
                             <div class="text-center">
                                 <div class="avatar avatar-4xl text-center">                                                
-                                    <img class="img-thumbnail img-fluid rounded-circle mb-3 shadow-sm" :src="emp.profile ? `/assets/images/profile/${emp.profile}` : '/assets/images/profile/default.webp'" alt="Profile" />
+                                    <img class="img-thumbnail img-fluid rounded-circle mb-3 shadow-sm" :src="emp.profile ? (emp.profile.startsWith('http') || emp.profile.startsWith('/') ? emp.profile : `/assets/images/profile/${emp.profile}`) : '/assets/images/profile/default.webp'" alt="Profile" />
                                 </div>
                             </div>
                             <div class="text-center mt-2">

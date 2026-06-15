@@ -8,7 +8,7 @@ use Database\Seeders\AccClassification\TransactionClass;
 use Database\Seeders\Access\AccType;
 use Database\Seeders\Accounjob\UpdateWshift;
 use Database\Seeders\Account\Accounts;
-use Database\Seeders\Allowances\AllowanceType;
+use Database\Seeders\Allowances\EmployeeAllowances;
 use Database\Seeders\Awards\AwardsSeeder;
 use Database\Seeders\ChartofAccount\ChartofAccount;
 use Database\Seeders\Classification\Units;
@@ -79,7 +79,7 @@ class DatabaseSeeder extends Seeder
             PreferencesSeeder::class,
             PreferencesMeasure::class,
             Period::class,
-            AllowanceType::class,
+            EmployeeAllowances::class,
             Leaves::class,
             Holidays::class,
             ChartofAccount::class,

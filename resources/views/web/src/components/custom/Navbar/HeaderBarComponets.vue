@@ -75,9 +75,9 @@
                 class="flex items-center gap-2 p-1 sm:p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors group"
                 :aria-expanded="showUserMenu" aria-label="User menu">
                 <div class="relative">
-                    <div v-if="user.profile && user.profile !== '/assets/images/profile/default.webp'"
+                    <div v-if="hasCustomProfile(user.profile)"
                         class="w-8 h-8 rounded-full cursor-pointer border-white dark:border-slate-800 shadow-lg overflow-hidden">
-                        <img class="w-full h-full object-cover" :src="user.profile" :alt="`${user.fullname} profile`" />
+                        <img class="w-full h-full object-cover" :src="getProfileImage(user.profile)" :alt="`${user.fullname} profile`" />
                     </div>
                     <div v-else
                         class="w-8 h-8 rounded-full bg-gradient-to-br cursor-pointer from-teal-400 to-blue-500 flex items-center justify-center text-white font-semibold text-sm shadow-sm ring-2 ring-transparent group-hover:ring-teal-100 dark:group-hover:ring-teal-900/30 transition-all">
@@ -168,7 +168,7 @@ defineProps({
 const emit = defineEmits(['toggle-dark'])
 
 const store = useStore();
-const { getInitials } = useInitialProfile();
+const { getInitials, getProfileImage, hasCustomProfile } = useInitialProfile();
 const user = inject('user', ref({}));
 
 const showNotifications = ref(false);

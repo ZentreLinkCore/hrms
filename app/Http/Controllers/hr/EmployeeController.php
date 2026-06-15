@@ -4,7 +4,7 @@ namespace App\Http\Controllers\hr;
 
 use App\Domain\Handlers\AccountDetail\HandleAccountDetails;
 use App\Domain\Handlers\AccountLeave\HandleAccountLeave;
-use App\Domain\Handlers\Allowance\HandleAllowance;
+use App\Domain\Handlers\Allowance\HandleEmployeeAllowance;
 use App\Domain\Handlers\Attachment\HandleAttachment;
 use App\Domain\Handlers\HandleGlobal;
 use App\Domain\Handlers\SalaryHistory\HandleSalaryHistory;
@@ -15,8 +15,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Account;
 use App\Models\AccountDetailVW;
 use App\Models\AccountLeave;
-use App\Models\Allowance;
 use App\Models\Attachment;
+use App\Models\EmployeeAllowance;
 use App\Models\PayPeriod;
 use App\Models\SalaryAdjustmentType;
 use App\Models\SchoolBackground;
@@ -268,7 +268,7 @@ class EmployeeController extends Controller
             'salary_adjustment_types' => $salary_adjustment_types,
         );
 
-        $getallowances = HandleAllowance::getAllowances($employee->id, $allowance_method);
+        $getallowances = HandleEmployeeAllowance::getAllowances($employee->id, $allowance_method);
         $attachments = HandleAttachment::getAttachments(array('idacct' => $employee->id, 'page' => 1));
 
         return response()->json([
@@ -285,7 +285,7 @@ class EmployeeController extends Controller
         $dataTable = [];
         switch ($request->type) {
             case 'allowances':
-                $dataTable = HandleAllowance::getAllowances($request->idacct, config('const.allowance_method'), $request);
+                $dataTable = HandleEmployeeAllowance::getAllowances($request->idacct, config('const.allowance_method'), $request);
                 break;
             case 'leaves':
                 $dataTable = HandleAccountLeave::getLeaves($request->idacct, $request->type, $request);
@@ -419,7 +419,7 @@ class EmployeeController extends Controller
 
         if(!empty($request['data']) && is_array($request['data']) && isset($request['idacct']) && isset($request['type'])){
             if($request['type'] == 'allowances'){
-                $existingAllowance = Allowance::where('idacct', $request['idacct'])
+                $existingAllowance = EmployeeAllowance::where('idacct', $request['idacct'])
                     ->where('idtype', $request['data']['idtype'] ?? 0)
                     ->where('idmethod', $request['data']['idmethod'] ?? 0)
                     ->first();
@@ -432,7 +432,7 @@ class EmployeeController extends Controller
                 }
 
                 DB::transaction(function () use ($request) {
-                    Allowance::create([
+                    EmployeeAllowance::create([
                         'idacct' => $request['idacct'],
                         'idtype' => $request['data']['idtype'] ?? 0,
                         'idmethod' => $request['data']['idmethod'] ?? 0,
@@ -547,7 +547,7 @@ class EmployeeController extends Controller
 
         if(!empty($request['type']) && isset($id)){
             if($request['type'] == 'allowances'){
-                Allowance::where('id', $id)->delete();
+                EmployeeAllowance::where('id', $id)->delete();
             }
             
             if($request['type'] == 'leaves'){
@@ -583,7 +583,7 @@ class EmployeeController extends Controller
     }
 
     public function showBenefits(Request $request){
-        $getallowance = Allowance::select('id', 'idtype', 'idmethod', 'amount', 'period')
+        $getallowance = EmployeeAllowance::select('id', 'idtype', 'idmethod', 'amount', 'period')
             ->where('id', $request->id)->first();
 
         if(!empty($getallowance->period)){
@@ -613,7 +613,7 @@ class EmployeeController extends Controller
 
         if(!empty($request['data']) && is_array($request['data'])){
             if($request['type'] == 'allowances'){
-                Allowance::where('id', $id)->update([
+                EmployeeAllowance::where('id', $id)->update([
                     'idtype'    => $request['data']['idtype'] ?? 0 ,
                     'idmethod'  => $request['data']['idmethod'] ?? 0 ,
                     'amount'    => $request['data']['amount'] ?? 0.00 ,

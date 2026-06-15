@@ -74,7 +74,7 @@
                                                 return `
                                                     <div class='d-flex text-start'>
                                                         <div class='avatar avatar-xl status-online me-2'>
-                                                            <img class='rounded-circle' src='${approver.account.pic && approver.account.pic !== undefined ? '/assets/images/profile/'+approver.account?.pic : '/assets/images/profile/default.webp' }' alt='' />
+                                                            <img class='rounded-circle' src='${approver.account.pic ? (approver.account.pic.startsWith('http') || approver.account.pic.startsWith('/') ? approver.account.pic : '/assets/images/profile/' + approver.account.pic) : '/assets/images/profile/default.webp'}' alt='' />
                                                         </div>
                                                         <div class='ms-1'>
                                                             <h6 class='mb-0 text-nowrap'>Approver ${approver.sort}</h6>
@@ -190,7 +190,7 @@
                                                         
                                                         <div class='d-flex align-items-center'>
                                                             <div class='avatar avatar-xl status-online me-2'>
-                                                                <img class='rounded-circle' :src="`${ app.account.pic && app.account.pic !== undefined ? '/assets/images/profile/'+app.account.pic : '/assets/images/profile/default.webp' }`" alt='' />
+                                                                <img class='rounded-circle' :src="app.account.pic ? (app.account.pic.startsWith('http') || app.account.pic.startsWith('/') ? app.account.pic : '/assets/images/profile/' + app.account.pic) : '/assets/images/profile/default.webp'" alt='' />
                                                             </div>
                                                             <div class='ms-1'>
                                                                 <p class="fs-10 text-900 mb-0">{{ app.account.approver_name }}</p>
@@ -234,7 +234,7 @@
                                                             <h5 class="fs-9 text-primary">Sub Approver {{ index + 1 }}</h5>
                                                             <div class='d-flex'>
                                                                 <div class='avatar avatar-xl status-online me-2 mt-1'>
-                                                                    <img class='rounded-circle' :src="`${ sub?.['account']['pic'] && sub?.['account']['pic'] !== undefined ? '/assets/images/profile/'+sub?.['account']['pic'] : '/assets/images/profile/default.webp' }`" alt='' />
+                                                                    <img class='rounded-circle' :src="sub?.['account']['pic'] ? (sub?.['account']['pic'].startsWith('http') || sub?.['account']['pic'].startsWith('/') ? sub?.['account']['pic'] : '/assets/images/profile/' + sub?.['account']['pic']) : '/assets/images/profile/default.webp'" alt='' />
                                                                 </div>
                                                                 <div class='ms-1'>
                                                                     <p class="fs-10 text-900 mb-0">{{ sub?.['account']['approver_name'] }}</p>

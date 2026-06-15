@@ -60,9 +60,9 @@
                 </div>
 
                 <div class="text-center mb-6">
-                    <div v-if="emp.profile && emp.profile !== '/assets/images/profile/default.webp'"
+                    <div v-if="hasCustomProfile(emp.profile)"
                         class="w-16 h-16 mx-auto rounded-2xl ring-4 ring-white dark:ring-slate-900 shadow-md overflow-hidden transform group-hover:scale-105 transition-transform duration-500">
-                        <img class="w-full h-full object-cover" :src="emp.profile" :alt="`${emp.fullname} profile`" />
+                        <img class="w-full h-full object-cover" :src="getProfileImage(emp.profile)" :alt="`${emp.fullname} profile`" />
                     </div>
                     <div v-else
                         :class="['w-16 h-16 mx-auto rounded-2xl ring-4 ring-white dark:ring-slate-900 shadow-md flex items-center justify-center transform group-hover:scale-105 transition-transform duration-500 bg-gradient-to-br', getAvatarColor(emp.fullname)]">
@@ -133,7 +133,7 @@ const props = defineProps({
     }
 });
 
-const { getInitials } = useInitialProfile();
+const { getInitials, getProfileImage, hasCustomProfile } = useInitialProfile();
 
 const showActionsMenu = ref(null);
 
