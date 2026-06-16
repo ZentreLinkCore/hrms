@@ -450,9 +450,12 @@ const openAllowanceModal = () => {
     showAllowanceModal.value = true;
 };
 
-const handleAllowanceSave = (updatedAllowances) => {
-    manualAllowances.value = updatedAllowances;
-    // Potentially call API here to save
+const handleAllowanceSave = ({ allowances, benefits }) => {
+    manualAllowances.value = allowances;
+    manualBenefits.value = benefits;
+    
+    console.log('Updated Allowances:', allowances);
+    console.log('Updated Benefits:', benefits);
 };
 
 const openManualCompModal = () => {

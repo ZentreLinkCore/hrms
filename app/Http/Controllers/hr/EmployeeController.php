@@ -275,7 +275,7 @@ class EmployeeController extends Controller
             'employee' => $employee,
             'options' => $options ?? [], 
             'background' => $background ?? [],
-            'allowances' => $getallowances,
+            'compensation' => $getallowances,
             'leaves' => HandleAccountLeave::getLeaves($employee->id, 'leaves_entitlement'),
             'attachments' => $attachments,
         ]);
