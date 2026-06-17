@@ -107,7 +107,7 @@
                     <p class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1">
                         Absences</p>
                     <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ data.employee?.absences || 'N/A'
-                    }}</p>
+                        }}</p>
                 </div>
                 <div
                     class="p-3 rounded-xl bg-slate-50 dark:bg-slate-700/30 border border-slate-100 dark:border-slate-800">
@@ -121,7 +121,7 @@
                     <p class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1">
                         Undertime</p>
                     <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ data.employee?.undertime || 'N/A'
-                    }}</p>
+                        }}</p>
                 </div>
             </div>
         </div>
@@ -138,27 +138,43 @@
                             <span class="w-1 h-4 bg-emerald-500 rounded-full"></span>
                             Monthly Allowances
                         </h3>
-                        <button @click="openAllowanceModal"
-                            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[10px] font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-900/20 hover:bg-emerald-100 transition-all border border-emerald-100 dark:border-emerald-800/50">
-                            <i class="fa fa-pencil-alt"></i>
-                            Edit
-                        </button>
+                        <div class="relative" ref="allowanceDropdownRef">
+                            <button @click="showAllowanceDropdown = !showAllowanceDropdown"
+                                class="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:text-emerald-500 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                <i class="fa fa-ellipsis-v text-xs"></i>
+                            </button>
+                            <div v-if="showAllowanceDropdown"
+                                class="absolute right-0 top-full mt-1 w-44 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-100 dark:border-slate-700 py-1.5 z-50 animate-in fade-in zoom-in duration-200 origin-top-right">
+                                <button @click="openAllowanceModal('allowances'); showAllowanceDropdown = false;"
+                                    class="w-full px-3 py-1.5 text-left text-[11px] font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700/50 hover:text-emerald-500 flex items-center gap-2 transition-colors">
+                                    <i class="fa fa-coins text-[9px]"></i>
+                                    Configure Allowances
+                                </button>
+                                <div class="h-px bg-slate-100 dark:bg-slate-700 my-1 mx-2"></div>
+                                <button @click="openAllowanceModal('benefits'); showAllowanceDropdown = false;"
+                                    class="w-full px-3 py-1.5 text-left text-[11px] font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700/50 hover:text-emerald-500 flex items-center gap-2 transition-colors">
+                                    <i class="fa fa-shield-alt text-[9px]"></i>
+                                    Configure Benefits
+                                </button>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="space-y-3 max-h-[305px] overflow-y-auto pr-1">
-                        <div v-for="(allowance, index) in manualAllowances" :key="index"
+                        <div v-for="(allowance, index) in compensationAllowances" :key="index"
                             class="p-4 rounded-xl bg-slate-50 dark:bg-slate-700/30 border border-slate-100 dark:border-slate-800 hover:shadow-md transition-all">
                             <div class="flex justify-between items-start mb-3">
                                 <div class="flex items-center gap-2">
                                     <p class="text-sm font-bold text-slate-900 dark:text-white">{{ allowance.type }}</p>
                                     <span
                                         class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 uppercase">
-                                        {{ allowance.method }}
+                                        {{allowanceMethods.find(m => m.id == allowance.method)?.text ??
+                                            allowance.method}}
                                     </span>
                                 </div>
                                 <div class="text-right">
                                     <p class="text-xs font-bold text-slate-900 dark:text-white font-mono">
-                                        ₱{{ allowance.amount.toLocaleString(undefined, {
+                                        ₱{{ Number(allowance.amount).toLocaleString(undefined, {
                                             minimumFractionDigits: 2,
                                             maximumFractionDigits: 2
                                         }) }}
@@ -169,24 +185,42 @@
                                 <div class="flex items-center gap-3">
                                     <div v-for="p in ['1H', '2H']" :key="p"
                                         class="flex items-center gap-1.5 opacity-50 transition-opacity"
-                                        :class="{ 'opacity-100': allowance.period.includes(p) }">
+                                        :class="{ 'opacity-100': (allowance.period || []).includes(p) }">
                                         <div class="w-1.5 h-1.5 rounded-full"
-                                            :class="allowance.period.includes(p) ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]' : 'bg-slate-300 dark:bg-slate-700'">
+                                            :class="(allowance.period || []).includes(p) ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]' : 'bg-slate-300 dark:bg-slate-700'">
                                         </div>
                                         <span class="text-[10px] font-bold uppercase tracking-wider"
-                                            :class="allowance.period.includes(p) ? 'text-slate-700 dark:text-slate-300' : 'text-slate-400 font-medium'">
-                                            {{ p }} Deduction
+                                            :class="(allowance.period || []).includes(p) ? 'text-slate-700 dark:text-slate-300' : 'text-slate-400 font-medium'">
+                                            {{ p }}
                                         </span>
                                     </div>
                                 </div>
-                                <span v-if="allowance.period.length === 0"
-                                    class="text-[10px] font-bold text-slate-400 italic">No deduction set</span>
+                                <span v-if="!(allowance.period || []).length"
+                                    class="text-[10px] font-bold text-slate-400 italic">No Allowance set</span>
                             </div>
                         </div>
 
-                        <div v-if="manualAllowances.length === 0"
-                            class="py-12 text-center border-2 border-dashed border-slate-100 dark:border-slate-800 rounded-2xl">
-                            <p class="text-xs font-medium text-slate-400">No allowances added yet.</p>
+                        <!-- Empty State: Allowances -->
+                        <div v-if="!compensationAllowances.length"
+                            class="flex flex-col items-center justify-center py-10 px-6 rounded-2xl border border-dashed border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/30">
+                            <div class="relative mb-4">
+                                <div
+                                    class="w-14 h-14 rounded-2xl bg-emerald-50 dark:bg-emerald-900/20 flex items-center justify-center shadow-inner">
+                                    <i class="fa fa-money-bill-wave text-xl text-emerald-400 dark:text-emerald-500"></i>
+                                </div>
+                                <div
+                                    class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-white dark:bg-slate-800 border-2 border-slate-100 dark:border-slate-700 flex items-center justify-center">
+                                    <i class="fa fa-plus text-[8px] text-slate-400"></i>
+                                </div>
+                            </div>
+                            <p class="text-sm font-bold text-slate-600 dark:text-slate-300 mb-1">No Allowances Yet</p>
+                            <p class="text-[11px] text-slate-400 dark:text-slate-500 text-center mb-4 leading-relaxed">
+                                Add monthly allowances like transportation,<br>meal, or communication allowances.</p>
+                            <button @click="openAllowanceModal"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 border border-emerald-200 dark:border-emerald-800/60 transition-all">
+                                <i class="fa fa-plus"></i>
+                                Add Allowance
+                            </button>
                         </div>
                     </div>
 
@@ -197,11 +231,25 @@
                             Benefits Package
                         </h3>
                         <div class="flex flex-wrap gap-2">
-                            <span v-for="benefit in employeeDetails.compensation.benefits" :key="benefit"
+                            <span v-for="benefit in compensationBenefits" :key="benefit"
                                 class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-cyan-50 dark:bg-cyan-900/20 text-cyan-700 dark:text-cyan-400 border border-cyan-100 dark:border-cyan-800/50">
                                 <i class="fa fa-check"></i>
                                 {{ benefit }}
                             </span>
+                            <!-- Empty State: Benefits -->
+                            <div v-if="!compensationBenefits.length"
+                                class="w-full flex items-center gap-3 px-4 py-3 rounded-xl border border-dashed border-cyan-100 dark:border-cyan-900/40 bg-cyan-50/40 dark:bg-cyan-900/10">
+                                <div
+                                    class="w-7 h-7 rounded-lg bg-cyan-100 dark:bg-cyan-900/30 flex items-center justify-center flex-shrink-0">
+                                    <i class="fa fa-gift text-xs text-cyan-400 dark:text-cyan-500"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-bold text-slate-500 dark:text-slate-400">No benefits enrolled
+                                    </p>
+                                    <p class="text-[10px] text-slate-400 dark:text-slate-500">Benefits will appear here
+                                        once assigned.</p>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -215,28 +263,52 @@
                         <span class="w-1 h-4 bg-amber-500 rounded-full"></span>
                         Manual Processing Settings
                     </h3>
-                    <button @click="openManualCompModal"
-                        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[10px] font-bold text-amber-600 bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 transition-all border border-amber-100 dark:border-amber-800/50">
-                        <i class="fa fa-pencil-alt"></i>
-                        Edit
-                    </button>
+                    <div class="relative" ref="manualCompDropdownRef">
+                        <button @click="showManualCompDropdown = !showManualCompDropdown"
+                            class="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                            <i class="fa fa-ellipsis-v text-xs"></i>
+                        </button>
+                        <div v-if="showManualCompDropdown"
+                            class="absolute right-0 top-full mt-1 w-44 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-100 dark:border-slate-700 py-1.5 z-50 animate-in fade-in zoom-in duration-200 origin-top-right">
+                            <button @click="openManualCompModal(); showManualCompDropdown = false;"
+                                class="w-full px-3 py-1.5 text-left text-[11px] font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700/50 hover:text-amber-500 flex items-center gap-2 transition-colors">
+                                <i class="fa fa-pencil-alt text-[9px]"></i>
+                                Edit Settings
+                            </button>
+                            <div class="h-px bg-slate-100 dark:bg-slate-700 my-1 mx-2"></div>
+                            <button @click="openPreviousEmployerModal(); showManualCompDropdown = false;"
+                                class="w-full px-3 py-1.5 text-left text-[11px] font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700/50 hover:text-amber-500 flex items-center gap-2 transition-colors">
+                                <i class="fa fa-history text-[9px]"></i>
+                                Previous Employer
+                            </button>
+                        </div>
+                    </div>
                 </div>
                 <div class="space-y-4">
-                    <div v-for="tag in ['SSS', 'Pag-ibig', 'Philhealth']" :key="tag"
+                    <div v-for="setting in manualSettings" :key="setting.name"
                         class="p-4 rounded-xl bg-slate-50 dark:bg-slate-700/30 border border-slate-100 dark:border-slate-800">
                         <div class="flex justify-between items-start mb-3">
-                            <p class="text-xs font-bold text-slate-900 dark:text-white">{{ tag }}</p>
+                            <p class="text-xs font-bold text-slate-900 dark:text-white">{{ setting.name }}</p>
                             <span
-                                class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400">Default</span>
+                                class="text-[10px] font-bold px-2 py-0.5 rounded uppercase"
+                                :class="setting.mode === 'Default' 
+                                    ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400' 
+                                    : 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400'">
+                                {{ setting.mode }}
+                            </span>
                         </div>
                         <div class="grid grid-cols-2 gap-4">
                             <div>
                                 <p class="text-[10px] font-bold text-slate-400 uppercase">Period</p>
-                                <p class="text-xs font-semibold text-slate-700 dark:text-slate-300">No Deduction</p>
+                                <p class="text-xs font-semibold text-slate-700 dark:text-slate-300 capitalize">
+                                    {{ setting.period || 'No Deduction' }}
+                                </p>
                             </div>
                             <div class="text-right">
                                 <p class="text-[10px] font-bold text-slate-400 uppercase">Amount</p>
-                                <p class="text-xs font-bold text-slate-900 dark:text-white">₱0.00</p>
+                                <p class="text-xs font-bold text-slate-900 dark:text-white font-mono">
+                                    ₱{{ Number(setting.amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -245,16 +317,22 @@
                         <div class="flex justify-between items-center mb-3">
                             <p class="text-xs font-bold">Internal Revenue</p>
                             <span
-                                class="text-[10px] font-bold px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300">Table-Based</span>
+                                class="text-[10px] font-bold px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 uppercase">
+                                {{ data.employee?.internal_revenue || 'Table-Based' }}
+                            </span>
                         </div>
                         <div class="space-y-2 text-xs">
                             <div class="flex justify-between">
                                 <span class="text-slate-400">Deduction Period:</span>
-                                <span class="font-semibold">Is Deducted</span>
+                                <span class="font-semibold capitalize">
+                                    {{ data.employee?.internal_revenue_period_type || 'No Deduction' }}
+                                </span>
                             </div>
                             <div class="flex justify-between">
                                 <span class="text-slate-400">Previous Employer:</span>
-                                <span class="font-semibold text-emerald-400">Yes</span>
+                                <span class="font-semibold" :class="data.employee?.prev_employer ? 'text-emerald-400' : 'text-slate-400'">
+                                    {{ data.employee?.prev_employer ? 'Yes' : 'No' }}
+                                </span>
                             </div>
                         </div>
                     </div>
@@ -310,10 +388,10 @@
         :pending-action="pendingAction" :modal-view="modalView" @verified="handleSalaryVerified"
         @salary-updated="$emit('success')" />
 
-    <Allowance v-model:show="showAllowanceModal" :allowances="manualAllowances" @save="handleAllowanceSave" />
+    <Allowance v-model:show="showAllowanceModal" :initialTab="allowanceInitialTab" :data="props.data" @save="handleAllowanceSave" />
 
-    <ManualProcessingSettings v-model:show="isManualCompModalVisible" @save="handleManualCompSave"
-        @open-previous-employer="isPreviousEmployerModalVisible = true" />
+    <ManualProcessingSettings v-model:show="isManualCompModalVisible" :data="data" @save="handleManualCompSave"
+        @open-previous-employer="openPreviousEmployerModal" />
 
     <PreviousEmployer v-model:show="isPreviousEmployerModalVisible" :data="manualCompData"
         @save="handlePreviousEmployerSave" @cancel="handlePreviousEmployerCancel" />
@@ -323,11 +401,15 @@
 
 <script setup>
 import { ref, computed } from 'vue';
+import { onClickOutside } from '@vueuse/core';
 import ShowSalary from '../modals/ShowSalaryModal.vue';
 import Allowance from '../modals/AllowanceModal.vue';
 import ManualProcessingSettings from '../modals/ManualProcessingSettingsModal.vue';
 import PreviousEmployer from '../modals/PreviousEmployerModal.vue';
 import PayrollConfiguration from '../modals/PayrollConfigurationModal.vue';
+
+import { useEmployeesDetails } from '../../../script/useEmployeesDetails';
+import { useApiRequest } from '../../../script/useApiRequest';
 
 const props = defineProps({
     data: {
@@ -337,6 +419,9 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['success']);
+
+const { handleUpdateDetails } = useEmployeesDetails();
+const apiRequest = useApiRequest();
 
 const isBankAccVisible = ref(false);
 const isSalaryVisible = ref(false);
@@ -350,6 +435,20 @@ const showAllowanceModal = ref(false);
 const isManualCompModalVisible = ref(false);
 const isPreviousEmployerModalVisible = ref(false);
 const isPayrollConfigModalVisible = ref(false);
+
+const showManualCompDropdown = ref(false);
+const manualCompDropdownRef = ref(null);
+onClickOutside(manualCompDropdownRef, () => {
+    showManualCompDropdown.value = false;
+});
+
+const showAllowanceDropdown = ref(false);
+const allowanceDropdownRef = ref(null);
+onClickOutside(allowanceDropdownRef, () => {
+    showAllowanceDropdown.value = false;
+});
+
+const allowanceInitialTab = ref('allowances');
 const manualCompData = ref({
     previousEmployer: {
         hasPrevious: false, financials: {}
@@ -366,7 +465,34 @@ const payrollConfigData = ref({
     lates: '0',
     undertime: '0'
 });
-const manualBenefits = ref(['Health Insurance', 'Life Insurance', 'Retirement Plan', 'Stock Options']);
+// ── Backend-driven allowances & benefits ──────────────────────────────────
+const compensationAllowances = computed(() => props.data?.compensation?.allowances ?? []);
+const compensationBenefits = computed(() => props.data?.compensation?.benefits ?? []);
+const allowanceMethods = computed(() => props.data?.options?.allowance_method ?? []);
+
+const manualSettings = computed(() => {
+    const emp = props.data?.employee ?? {};
+    return [
+        {
+            name: 'SSS',
+            mode: emp.sss_type || 'Default',
+            period: emp.sss_period_type || 'No Deduction',
+            amount: emp.sss_amount || 0
+        },
+        {
+            name: 'Pag-ibig',
+            mode: emp.ibig_type || 'Default',
+            period: emp.ibig_period_type || 'No Deduction',
+            amount: emp.ibig_amount || 0
+        },
+        {
+            name: 'Philhealth',
+            mode: emp.philhealth_type || 'Default',
+            period: emp.philhealth_period_type || 'No Deduction',
+            amount: emp.philhealth_amount || 0
+        }
+    ];
+});
 
 const toggleBankAccount = () => {
     if (!isVerified.value && !isBankAccVisible.value) {
@@ -406,12 +532,6 @@ const formatDate = (dateString) => {
     });
 };
 
-const manualAllowances = ref([
-    { type: 'Transportation', method: 'Fixed', amount: 3000, period: ['1H', '2H'] },
-    { type: 'Meal', method: 'Fixed', amount: 2500, period: ['1H'] },
-    { type: 'Communication', method: 'Fixed', amount: 1500, period: ['2H'] }
-]);
-
 const clearErrors = () => {
     // Logic to clear errors if any
 };
@@ -446,54 +566,97 @@ const handlePayrollConfigSave = (data) => {
     payrollConfigData.value = data;
 };
 
-const openAllowanceModal = () => {
+const openAllowanceModal = (tab = 'allowances') => {
+    allowanceInitialTab.value = tab;
     showAllowanceModal.value = true;
 };
 
-const handleAllowanceSave = ({ allowances, benefits }) => {
-    manualAllowances.value = allowances;
-    manualBenefits.value = benefits;
-    
-    console.log('Updated Allowances:', allowances);
-    console.log('Updated Benefits:', benefits);
+const handleAllowanceSave = () => {
+    // Re-fetch employee details from parent so compensation data is fresh
+    emit('success');
 };
 
 const openManualCompModal = () => {
     isManualCompModalVisible.value = true;
 };
 
-const handleManualCompSave = (data) => {
-    manualCompData.value = data;
+const handleManualCompSave = async (payload) => {
+    await handleUpdateDetails(payload, {
+        successMessage: 'Manual processing settings updated successfully',
+        errorMessage: 'Failed to update manual processing settings',
+        onSuccess: async () => {
+            // If previous employer was toggled to false, save that too
+            if (payload.prev_employer === 0 && props.data.employee.prev_employer) {
+                const prevPayload = {
+                    id: props.data.employee.id,
+                    prev_employer: 0,
+                    type: 'previous_employer'
+                };
+                await handleUpdateDetails(prevPayload, {
+                    successMessage: 'Previous employer details cleared',
+                    errorMessage: 'Failed to clear previous employer details',
+                });
+            }
+            emit('success');
+        }
+    });
 };
 
-const handlePreviousEmployerSave = (data) => {
-    manualCompData.value.previousEmployer = {
-        ...manualCompData.value.previousEmployer,
-        ...data,
-        hasPrevious: true
+const openPreviousEmployerModal = async () => {
+    try {
+        const res = await apiRequest.showPrevEmployer({ idacct: props.data.employee.id });
+        manualCompData.value.previousEmployer = {
+            name: res?.prev_employername || '',
+            tin: res?.prev_tin || '',
+            address: res?.prev_regaddr || '',
+            zipCode: res?.prev_code || '',
+            financials: {
+                gross: Number(res?.prev_gross_amount || 0),
+                taxable: Number(res?.prev_taxincome || 0),
+                nonTaxable: Number(res?.prev_nontaxincome || 0),
+                additionalExclusion: Number(res?.prev_additional_exclusion || 0),
+                thirteenthMonth: Number(res?.prev_13th_month_pay || 0),
+                deMinimis: Number(res?.prev_deminimis || 0),
+                taxWithheld: Number(res?.prev_wtax || 0)
+            },
+            hasPrevious: props.data.employee.prev_employer ? true : false
+        };
+    } catch (e) {
+        console.error("Failed to load previous employer data", e);
+    }
+    isPreviousEmployerModalVisible.value = true;
+};
+
+const handlePreviousEmployerSave = async (data) => {
+    const payload = {
+        id: props.data.employee.id,
+        prev_employer: 1,
+        employer: data.name,
+        tin: data.tin,
+        registered_address: data.address,
+        zip_code: data.zipCode,
+        gross: data.financials?.gross,
+        taxable: data.financials?.taxable,
+        nontax: data.financials?.nonTaxable,
+        additional: data.financials?.additionalExclusion,
+        month13th: data.financials?.thirteenthMonth,
+        deminimis: data.financials?.deMinimis,
+        taxwithheld: data.financials?.taxWithheld,
+        type: 'previous_employer'
     };
+
+    await handleUpdateDetails(payload, {
+        successMessage: 'Previous employer details updated successfully',
+        errorMessage: 'Failed to update previous employer details',
+        onSuccess: () => {
+            emit('success');
+        }
+    });
 };
 
 const handlePreviousEmployerCancel = () => {
     manualCompData.value.previousEmployer.hasPrevious = false;
 };
 
-const employeeDetails = computed(() => {
-    return {
-        compensation: {
-            baseSalary: '₱85,000.00',
-            salaryGrade: 'Grade 7',
-            payFrequency: 'Semi-monthly',
-            bankName: 'BDO Unibank',
-            bankAccount: '****-****-1234',
-            allowances: manualAllowances.value.map(a => ({
-                type: a.type,
-                method: a.method,
-                amount: typeof a.amount === 'number' ? '₱' + a.amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : a.amount,
-                period: a.period.length > 0 ? a.period.join(', ') : 'No Deduction'
-            })),
-            benefits: manualBenefits.value,
-        },
-    }
-});
+// employeeDetails computed removed — data now comes from props.data.compensation
 </script>

@@ -1,5 +1,5 @@
 <style scoped>
-@import '/public/assets/css/hr/action_button.css';
+@import '@public/assets/css/hr/action_button.css';
 
 .modal-content {
     margin-top: 150px;

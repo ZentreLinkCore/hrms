@@ -106,6 +106,7 @@
 <script setup>
 import { ref, computed, watch } from 'vue';
 import Modal from '@/src/components/Modal.vue';
+import InputNumber from 'primevue/inputnumber';
 
 const props = defineProps({
     show: {
@@ -133,6 +134,52 @@ const manualCompData = ref({
     previousEmployer: { hasPrevious: false }
 });
 
+const GOVTYPE_MAP = {
+    'Default': 1,
+    'Actual': 2,
+    'Custom': 3,
+    'Manual': 4
+};
+
+// Sync data when modal opens
+watch(() => props.show, (newVal) => {
+    if (newVal && props.data?.employee) {
+        const emp = props.data.employee;
+        manualCompData.value = {
+            ir: {
+                type: emp.internal_revenue || 'Table-Based',
+                periods: Array.isArray(emp.internal_revenue_type_arr)
+                    ? emp.internal_revenue_type_arr.map(p => p + 'H')
+                    : ['1H', '2H']
+            },
+            sss: {
+                mode: emp.sss_type || 'Default',
+                periods: Array.isArray(emp.sss_type_arr)
+                    ? emp.sss_type_arr.map(p => p + 'H')
+                    : ['1H', '2H'],
+                amount: Number(emp.sss_amount || 0)
+            },
+            pagibig: {
+                mode: emp.ibig_type || 'Default',
+                periods: Array.isArray(emp.ibig_type_arr)
+                    ? emp.ibig_type_arr.map(p => p + 'H')
+                    : ['1H', '2H'],
+                amount: Number(emp.ibig_amount || 0)
+            },
+            philhealth: {
+                mode: emp.philhealth_type || 'Default',
+                periods: Array.isArray(emp.philhealth_type_arr)
+                    ? emp.philhealth_type_arr.map(p => p + 'H')
+                    : ['1H', '2H'],
+                amount: Number(emp.philhealth_amount || 0)
+            },
+            previousEmployer: {
+                hasPrevious: emp.prev_employer ? true : false
+            }
+        };
+    }
+});
+
 // Watch for previous employer toggle
 watch(() => manualCompData.value.previousEmployer.hasPrevious, (newVal) => {
     if (newVal) {
@@ -151,7 +198,29 @@ const togglePeriod = (periods, p) => {
 };
 
 const saveChanges = () => {
-    emit('save', { ...manualCompData.value });
+    const sss_type_id = GOVTYPE_MAP[manualCompData.value.sss.mode] || 1;
+    const ibig_type_id = GOVTYPE_MAP[manualCompData.value.pagibig.mode] || 1;
+    const philhealth_type_id = GOVTYPE_MAP[manualCompData.value.philhealth.mode] || 1;
+
+    emit('save', {
+        id: props.data.employee.id,
+        sss_type_id,
+        sss_type_arr: manualCompData.value.sss.periods.map(p => p === '1H' ? 1 : 2),
+        sss_amount: manualCompData.value.sss.amount,
+        
+        ibig_type_id,
+        ibig_type_arr: manualCompData.value.pagibig.periods.map(p => p === '1H' ? 1 : 2),
+        ibig_amount: manualCompData.value.pagibig.amount,
+        
+        philhealth_type_id,
+        philhealth_type_arr: manualCompData.value.philhealth.periods.map(p => p === '1H' ? 1 : 2),
+        philhealth_amount: manualCompData.value.philhealth.amount,
+
+        internal_revenue: manualCompData.value.ir.type,
+        internal_revenue_type_arr: manualCompData.value.ir.periods.map(p => p === '1H' ? 1 : 2),
+
+        type: 'configuration'
+    });
     isManualCompModalVisible.value = false;
 };
 </script>

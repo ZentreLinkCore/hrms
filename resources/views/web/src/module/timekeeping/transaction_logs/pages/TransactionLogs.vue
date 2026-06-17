@@ -1,5 +1,5 @@
 <style scoped>
-@import '/public/assets/css/timekeeping/main_timekeeping.css';
+@import '@public/assets/css/timekeeping/main_timekeeping.css';
 </style>
 
 <template>

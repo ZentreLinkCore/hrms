@@ -162,30 +162,50 @@ class HandleAccountDetails extends Handler
 
     private static function handleConfigurationUpdate(array $req): array
     {
-        // $encodeIfArray = fn($key) => !empty($req[$key]) && is_array($req[$key]) ? json_encode($req[$key]) : null;
+        $encodeIfArray = fn($key) => !empty($req[$key]) && is_array($req[$key]) ? json_encode($req[$key]) : null;
 
-        AccountJob::where('idacct', $req['id'])->update([
-            'paygrpid'                      => $req['idpaygrp']           ?? null,
-            'sc_stat'                       => $req['sc_stat']            ?? null,
-            'cba'                           => $req['cba']                ?? null,
-            'daysmonth'                     => $req['daysmonth']          ?? null,
-            'payrelease'                    => $req['payrelease']         ?? null,
-            // 'basicpay'                      => $req['idbasicpay']         ?? null,
-            'absences'                      => $req['idabsences']         ?? null,
-            'lates'                         => $req['idlates']            ?? null,
-            'undertime'                     => $req['idundertime']        ?? null,
-            // 'sss_type'                      => $req['sss_type_id']        ?? null,
-            // 'ibig_type'                     => $req['ibig_type_id']       ?? null,
-            // 'internal_revenue'              => $req['internal_revenue']   ?? null,
-            // 'philhealth_type'               => $req['philhealth_type_id'] ?? null,
-            // 'sss_period_type'               => $encodeIfArray('sss_type_arr'),
-            // 'ibig_period_type'              => $encodeIfArray('ibig_type_arr'),
-            // 'philhealth_period_type'        => $encodeIfArray('philhealth_type_arr'),
-            // 'internal_revenue_period_type'  => $encodeIfArray('internal_revenue_type_arr'),
-            // 'sss_amount'                    => $req['sss_amount']         ?? null,
-            // 'ibig_amount'                   => $req['ibig_amount']        ?? null,
-            // 'philhealth_amount'             => $req['philhealth_amount']  ?? null,
-        ]);
+        $updateData = [];
+
+        $mappings = [
+            'idpaygrp'                      => 'paygrpid',
+            'sc_stat'                       => 'sc_stat',
+            'cba'                           => 'cba',
+            'daysmonth'                     => 'daysmonth',
+            'payrelease'                    => 'payrelease',
+            'idabsences'                    => 'absences',
+            'idlates'                       => 'lates',
+            'idundertime'                   => 'undertime',
+            'sss_type_id'                   => 'sss_type',
+            'ibig_type_id'                  => 'ibig_type',
+            'internal_revenue'              => 'internal_revenue',
+            'philhealth_type_id'            => 'philhealth_type',
+            'sss_amount'                    => 'sss_amount',
+            'ibig_amount'                   => 'ibig_amount',
+            'philhealth_amount'             => 'philhealth_amount',
+        ];
+
+        foreach ($mappings as $reqKey => $dbCol) {
+            if (array_key_exists($reqKey, $req)) {
+                $updateData[$dbCol] = $req[$reqKey];
+            }
+        }
+
+        $periodMappings = [
+            'sss_type_arr'                  => 'sss_period_type',
+            'ibig_type_arr'                 => 'ibig_period_type',
+            'philhealth_type_arr'           => 'philhealth_period_type',
+            'internal_revenue_type_arr'     => 'internal_revenue_period_type',
+        ];
+
+        foreach ($periodMappings as $reqKey => $dbCol) {
+            if (array_key_exists($reqKey, $req)) {
+                $updateData[$dbCol] = $encodeIfArray($reqKey);
+            }
+        }
+
+        if (!empty($updateData)) {
+            AccountJob::where('idacct', $req['id'])->update($updateData);
+        }
 
         return ['status' => 200, 'message' => 'Payroll configuration updated successfully.'];
     }

@@ -158,6 +158,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
             Route::post('/addTableRow', [EmployeeController::class, 'addTableRow']);
             Route::delete('/deleteRow/{id}', [EmployeeController::class, 'deleteRow']);
             Route::post('/showBenefits', [EmployeeController::class, 'showBenefits']);
+            Route::post('/saveBenefits', [EmployeeController::class, 'saveBenefits']);
             Route::post('/showLeaves', [EmployeeController::class, 'showLeaves']);
             Route::put('/updateTableRowData/{id}', [EmployeeController::class, 'updateTableRowData']);
             

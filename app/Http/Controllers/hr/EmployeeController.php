@@ -77,8 +77,9 @@ class EmployeeController extends Controller
         $nationality = HandleGlobal::getFilterNationality();
         $acctype = HandleGlobal::getFilterAccType();
         $paygrp = HandleGlobal::getFilterPayGroup();
-        $allowances = HandleGlobal::getAllowancesType();
-        $leaves = HandleGlobal::getLeavesType();
+        $allowances    = HandleGlobal::getAllowancesType();
+        $benefit_types = HandleGlobal::getBenefitTypes();
+        $leaves        = HandleGlobal::getLeavesType();
         $laborTypes = config('const.labor_type');
         $shiftTypes = config('const.shift_type');
         $bankTypes = config('const.bank_type');
@@ -262,9 +263,10 @@ class EmployeeController extends Controller
             'banktypes' => $bankTypes,
             'paytypes' => $paytypes,
             'govtypes' => $govtypes,
-            'allowances' => $allowances,
-            'allowance_method' => $allowance_method,
-            'leaves' => $leaves,
+            'allowances'             => $allowances,
+            'benefit_types'          => $benefit_types,
+            'allowance_method'       => $allowance_method,
+            'leaves'                 => $leaves,
             'salary_adjustment_types' => $salary_adjustment_types,
         );
 
@@ -420,8 +422,8 @@ class EmployeeController extends Controller
         if(!empty($request['data']) && is_array($request['data']) && isset($request['idacct']) && isset($request['type'])){
             if($request['type'] == 'allowances'){
                 $existingAllowance = EmployeeAllowance::where('idacct', $request['idacct'])
-                    ->where('idtype', $request['data']['idtype'] ?? 0)
-                    ->where('idmethod', $request['data']['idmethod'] ?? 0)
+                    ->where('allowance_type_id', $request['data']['idtype'] ?? 0)
+                    ->where('method', $request['data']['idmethod'] ?? 0)
                     ->first();
 
                 if ($existingAllowance) {
@@ -432,15 +434,26 @@ class EmployeeController extends Controller
                 }
 
                 DB::transaction(function () use ($request) {
-                    EmployeeAllowance::create([
-                        'idacct' => $request['idacct'],
-                        'idtype' => $request['data']['idtype'] ?? 0,
-                        'idmethod' => $request['data']['idmethod'] ?? 0,
-                        'amount' => $request['data']['amount'] ?? 0.00,
-                        'period' => isset($request['data']['period_arr']) && is_array($request['data']['period_arr'])
-                            ? json_encode($request['data']['period_arr'])
-                            : null,
+                    $allowance = EmployeeAllowance::create([
+                        'idacct'            => $request['idacct'],
+                        'allowance_type_id' => $request['data']['idtype']  ?? 0,
+                        'method'            => $request['data']['idmethod'] ?? 0,
+                        'amount'            => $request['data']['amount']   ?? 0.00,
                     ]);
+
+                    // Store periods in child table (1H=1, 2H=2)
+                    $periodMap = ['1H' => 1, '2H' => 2];
+                    $periods   = $request['data']['period_arr'] ?? [];
+                    foreach ($periods as $p) {
+                        if (isset($periodMap[$p])) {
+                            DB::table('employee_allowance_periods')->insert([
+                                'employee_allowance_id' => $allowance->id,
+                                'period_code'           => $periodMap[$p],
+                                'created_at'            => now(),
+                                'updated_at'            => now(),
+                            ]);
+                        }
+                    }
                 });
             }
             
@@ -547,6 +560,7 @@ class EmployeeController extends Controller
 
         if(!empty($request['type']) && isset($id)){
             if($request['type'] == 'allowances'){
+                DB::table('employee_allowance_periods')->where('employee_allowance_id', $id)->delete();
                 EmployeeAllowance::where('id', $id)->delete();
             }
             
@@ -582,6 +596,33 @@ class EmployeeController extends Controller
         return $response;
     }
 
+    public function saveBenefits(Request $request){
+        $idacct       = $request->idacct;
+        $benefitIds   = $request->benefit_type_ids ?? []; // array of active benefit_type_id values
+
+        if (!$idacct) {
+            return response()->json(['status' => 422, 'message' => 'Missing employee id.'], 422);
+        }
+
+        DB::transaction(function () use ($idacct, $benefitIds) {
+            // Remove all existing benefits for this employee
+            DB::table('employee_benefits')->where('idacct', $idacct)->delete();
+
+            // Re-insert active ones
+            foreach ($benefitIds as $benefitTypeId) {
+                DB::table('employee_benefits')->insert([
+                    'idacct'          => $idacct,
+                    'benefit_type_id' => $benefitTypeId,
+                    'status'          => 1,
+                    'created_at'      => now(),
+                    'updated_at'      => now(),
+                ]);
+            }
+        });
+
+        return response()->json(['message' => 'Benefits updated successfully.'], 200);
+    }
+
     public function showBenefits(Request $request){
         $getallowance = EmployeeAllowance::select('id', 'idtype', 'idmethod', 'amount', 'period')
             ->where('id', $request->id)->first();
@@ -614,13 +655,25 @@ class EmployeeController extends Controller
         if(!empty($request['data']) && is_array($request['data'])){
             if($request['type'] == 'allowances'){
                 EmployeeAllowance::where('id', $id)->update([
-                    'idtype'    => $request['data']['idtype'] ?? 0 ,
-                    'idmethod'  => $request['data']['idmethod'] ?? 0 ,
-                    'amount'    => $request['data']['amount'] ?? 0.00 ,
-                    'period'    => isset($request['data']['period_arr']) && is_array($request['data']['period_arr']) 
-                                   ? json_encode($request['data']['period_arr']) 
-                                   : null,
+                    'allowance_type_id' => $request['data']['idtype']  ?? 0,
+                    'method'            => $request['data']['idmethod'] ?? 0,
+                    'amount'            => $request['data']['amount']   ?? 0.00,
                 ]);
+
+                // Replace period rows
+                DB::table('employee_allowance_periods')->where('employee_allowance_id', $id)->delete();
+                $periodMap = ['1H' => 1, '2H' => 2];
+                $periods   = $request['data']['period_arr'] ?? [];
+                foreach ($periods as $p) {
+                    if (isset($periodMap[$p])) {
+                        DB::table('employee_allowance_periods')->insert([
+                            'employee_allowance_id' => $id,
+                            'period_code'           => $periodMap[$p],
+                            'created_at'            => now(),
+                            'updated_at'            => now(),
+                        ]);
+                    }
+                }
             }
 
             if($request['type'] == 'leaves'){
@@ -703,8 +756,23 @@ class EmployeeController extends Controller
 
             $filename = $formattedDoctype . '_' . $empid . '.' . $file->getClientOriginalExtension();
 
+            // Clear any pre-existing duplicates of the same type
+            $existings = Attachment::where('idacct', $request->id)
+                ->where('doc_type', $request->doctype)
+                ->get();
+
+            foreach ($existings as $exist) {
+                $oldFile = public_path($path . $exist->filename);
+                if (file_exists($oldFile)) {
+                    @unlink($oldFile);
+                }
+                $exist->delete();
+            }
+
+            // Save the new file
             $file->move(public_path($path), $filename);
 
+            // Create exactly one row
             $attachment = Attachment::create([
                 'idacct' => $request->id,
                 'doc_type' => $request->doctype,

@@ -74,6 +74,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import Modal from '@/src/components/Modal.vue';
+import InputNumber from 'primevue/inputnumber';
 
 const props = defineProps({
     show: {

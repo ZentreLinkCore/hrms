@@ -110,7 +110,7 @@
 
                     <!-- Documents Tab -->
                     <template v-if="activeTab === 'documents'">
-                        <Documents :data="data" />
+                        <Documents :data="data" @success="fetchEmployeeDetails({ empid: route.query.empid })" />
                     </template>
                 </div>
 

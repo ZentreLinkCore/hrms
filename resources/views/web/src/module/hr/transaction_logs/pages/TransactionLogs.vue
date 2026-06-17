@@ -1,5 +1,5 @@
 <style scoped>
-/* @import '/public/assets/css/hr/main_hr.css'; */
+/* @import '@public/assets/css/hr/main_hr.css'; */
 </style>
 
 <template>

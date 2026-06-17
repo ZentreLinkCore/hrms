@@ -20,6 +20,7 @@ return new class extends Migration
             $table->id();
             $table->string('code', 50)->unique();
             $table->string('name', 100);
+            $table->string('icon')->nullable();
             $table->boolean('status')->default(true);
             $table->timestamps();
         });

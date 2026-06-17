@@ -19,10 +19,14 @@ class EmployeeAllowances extends Seeder
         ]);
 
         DB::table('benefit_types')->insert([
-            ['code' => 'HEALTH',     'name' => 'Health Insurance', 'status' => 1, 'created_at' => now(), 'updated_at' => now()],
-            ['code' => 'LIFE',       'name' => 'Life Insurance',   'status' => 1, 'created_at' => now(), 'updated_at' => now()],
-            ['code' => 'RETIREMENT', 'name' => 'Retirement Plan',  'status' => 1, 'created_at' => now(), 'updated_at' => now()],
-            ['code' => 'STOCK',      'name' => 'Stock Options',    'status' => 1, 'created_at' => now(), 'updated_at' => now()],
+            ['code' => 'HEALTH',     'name' => 'Health Insurance', 'icon' => 'fa fa-heartbeat',  'status' => 1, 'created_at' => now(), 'updated_at' => now()],
+            ['code' => 'LIFE',       'name' => 'Life Insurance',   'icon' => 'fa fa-umbrella',   'status' => 1, 'created_at' => now(), 'updated_at' => now()],
+            ['code' => 'RETIREMENT', 'name' => 'Retirement Plan',  'icon' => 'fa fa-piggy-bank', 'status' => 1, 'created_at' => now(), 'updated_at' => now()],
+            ['code' => 'STOCK',      'name' => 'Stock Options',    'icon' => 'fa fa-chart-line', 'status' => 1, 'created_at' => now(), 'updated_at' => now()],
+            ['code' => 'HMO',        'name' => 'HMO Coverage',     'icon' => 'fa fa-hospital',   'status' => 1, 'created_at' => now(), 'updated_at' => now()],
+            ['code' => 'DENTAL',     'name' => 'Dental Coverage',  'icon' => 'fa fa-tooth',      'status' => 1, 'created_at' => now(), 'updated_at' => now()],
+            ['code' => 'VISION',     'name' => 'Vision Coverage',  'icon' => 'fa fa-eye',        'status' => 1, 'created_at' => now(), 'updated_at' => now()],
+            ['code' => 'MEAL',       'name' => 'Meal Subsidy',     'icon' => 'fa fa-utensils',   'status' => 1, 'created_at' => now(), 'updated_at' => now()],
         ]);
 
         // Assumes idacct = 1 exists

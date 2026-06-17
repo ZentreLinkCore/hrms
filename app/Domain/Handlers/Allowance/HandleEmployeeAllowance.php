@@ -26,13 +26,19 @@ class HandleEmployeeAllowance extends Handler
             ])
             ->get();
         $allowances = $allowanceRows->map(function ($row) {
+            $periodMap = ['1' => '1H', '2' => '2H'];
+            $periods   = $row->periods
+                ? array_values(array_filter(array_map(
+                    fn($code) => $periodMap[trim($code)] ?? null,
+                    explode(',', $row->periods)
+                  )))
+                : [];
             return [
-                'type' => $row->type,
+                'id'     => $row->id,
+                'type'   => $row->type,
                 'method' => $row->method,
                 'amount' => (float) $row->amount,
-                'period' => $row->periods
-                    ? explode(',', $row->periods)
-                    : [],
+                'period' => $periods,
             ];
         })->values();
         $benefits = DB::table('employee_benefits as eb')
@@ -43,10 +49,16 @@ class HandleEmployeeAllowance extends Handler
             ->pluck('bt.name')
             ->values();
 
+        $benefits_ids = DB::table('employee_benefits')
+            ->where('idacct', $id)
+            ->where('status', true)
+            ->pluck('benefit_type_id')
+            ->values();
 
         return [
-            'allowances' => $allowances,
-            'benefits' => $benefits,
+            'allowances'   => $allowances,
+            'benefits'     => $benefits,
+            'benefits_ids' => $benefits_ids,
         ];
     }
 }

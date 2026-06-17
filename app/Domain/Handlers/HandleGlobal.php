@@ -244,6 +244,23 @@ class HandleGlobal extends Handler
         return $filterAllowanceType;
     }
     
+    public static function getBenefitTypes(){
+        $benefitTypes = DB::table('benefit_types')->select('id', 'name', 'icon')->where('status', 1)->get();
+
+        $filterBenefitTypes = [];
+        if (!empty($benefitTypes)) {
+            foreach ($benefitTypes as $type) {
+                $filterBenefitTypes[] = [
+                    'id'   => $type->id,
+                    'text' => $type->name,
+                    'icon' => $type->icon
+                ];
+            }
+        }
+
+        return $filterBenefitTypes;
+    }
+    
     public static function getLeavesType(){
         $leavestype = Leave::select('id', 'type')->get();
 

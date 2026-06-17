@@ -13,7 +13,7 @@ class EmployeeAllowance extends Model
     protected $table = 'employee_allowances';
 
     protected $fillable = [
-        'employee_id',
+        'idacct',
         'allowance_type_id',
         'method',
         'amount',
