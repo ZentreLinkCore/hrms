@@ -81,7 +81,15 @@
                 <div class="lg:col-span-2 space-y-6">
                     <!-- Overview Tab -->
                     <template v-if="activeTab === 'overview'">
-                        <Overview :data="data.employee" />
+                        <Overview 
+                            :data="data.employee" 
+                            :applications="data.applications?.data || []" 
+                            :options="data.options" 
+                            :cutoff="data.cutoff" 
+                            :is-loading-applications="isApplicationsLoading"
+                            @view-all="activeTab = 'leaves'" 
+                            @filter-cutoff="(params) => fetchEmployeeDetails({ empid: route.query.empid, ...params })" 
+                        />
                     </template>
 
                     <!-- Personal Tab -->
@@ -91,7 +99,7 @@
 
                     <!-- Background Tab -->
                     <template v-if="activeTab === 'background'">
-                        <Background :data="data" />
+                        <Background :data="data" :is-loading="isLoading" />
                     </template>
 
                     <!-- Employment Tab -->
@@ -179,8 +187,18 @@
                                     <div>
                                         <p class="text-xs font-semibold text-slate-800 dark:text-slate-200">Consent
                                             Status</p>
-                                        <p class="text-[10px] text-slate-500 truncate max-w-[120px]">{{
-                                            privacyForm.fileName || 'No document uploaded' }}</p>
+                                        <p class="text-[10px] text-slate-500 truncate max-w-[120px]">
+                                            <template v-if="privacyForm.fileName">
+                                                <a :href="`/attachments/${privacyForm.fileName}`" target="_blank"
+                                                    class="text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300 font-medium underline flex items-center gap-1 cursor-pointer">
+                                                    <i class="fa fa-external-link-alt text-[8px]"></i>
+                                                    Consent Doc
+                                                </a>
+                                            </template>
+                                            <template v-else>
+                                                No document uploaded
+                                            </template>
+                                        </p>
                                     </div>
                                 </div>
                                 <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-md"
@@ -251,11 +269,19 @@
             <!-- Edit Account Type Modal -->
             <AccountTypeModal v-model:show="isEditAccountTypeModalVisible" :data="data" @success="fetchEmployeeDetails({ empid: route.query.empid })" />
 
-            <AccountRestriction v-model:show="isRestrictionModalVisible" :restriction-data="restrictionForm"
-                @success="(updated) => restrictionForm = updated" />
+            <AccountRestriction 
+                v-model:show="isRestrictionModalVisible" 
+                :restriction-data="restrictionForm"
+                :employee-id="data.employee?.id"
+                @success="(updated) => restrictionForm = updated" 
+            />
 
-            <DataPrivacyConcent v-model:show="isPrivacyModalVisible" :privacy-data="privacyForm"
-                @success="(updated) => privacyForm = updated" />
+            <DataPrivacyConcent 
+                v-model:show="isPrivacyModalVisible" 
+                :privacy-data="privacyForm"
+                :employee-id="data.employee?.id"
+                @success="(updated) => privacyForm = updated" 
+            />
 
         </div>
     </div>
@@ -350,6 +376,7 @@ const openPrivacyModal = () => {
 };
 
 const isLoading = ref(false);
+const isApplicationsLoading = ref(false);
 const activeTab = ref(route.query.tab || 'overview');
 
 // Sync tab with URL
@@ -365,12 +392,31 @@ watch(activeTab, (newTab) => {
 
 
 const fetchEmployeeDetails = async (params = {}) => {
-    isLoading.value = true;
-    await apiRequest.getEmployeeDetails(params).then((res) => {
+    const isFilter = 'idperiod' in params || 'prev' in params || 'next' in params;
+    if (isFilter) {
+        isApplicationsLoading.value = true;
+    } else {
+        isLoading.value = true;
+    }
+    
+    try {
+        const res = await apiRequest.getEmployeeDetails(params);
         data.value = res;
         data.value.addr_flag = data.value.employee.addr_flag === 1 ? true : false;
+
+        // Sync restrictions and privacy forms with employee data
+        restrictionForm.value = {
+            is_hold: data.value.employee?.is_hold === 1,
+            is_suspended: data.value.employee?.is_suspended === 1,
+        };
+        privacyForm.value = {
+            isprivacy: data.value.employee?.isprivacy === 1,
+            fileName: data.value.employee?.privacy_filename || null,
+        };
+    } finally {
         isLoading.value = false;
-    })
+        isApplicationsLoading.value = false;
+    }
 };
 
 // Quick stats
@@ -404,7 +450,7 @@ const quickStats = computed(() => {
         },
         { 
             label: 'Leave Balance', 
-            value: '15', 
+            value: (data.value.leaves?.data || []).reduce((sum, item) => sum + (Number(item.balance) || 0), 0).toString(), 
             suffix: 'days', 
             color: 'emerald',
             bgClass: 'bg-emerald-50 dark:bg-emerald-900/10 border border-slate-100 dark:border-slate-700/50',

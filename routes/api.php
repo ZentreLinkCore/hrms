@@ -146,6 +146,8 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
             Route::post('/updateProfile', [EmployeeController::class, 'updateProfile']);
             Route::post('/updateEmployeesDetails', [EmployeeController::class, 'updateEmployee']);
+            Route::post('/updateRestrictions', [EmployeeController::class, 'updateRestrictions']);
+            Route::post('/updatePrivacyConsent', [EmployeeController::class, 'updatePrivacyConsent']);
 
             Route::post('/submitEducation', [EmployeeController::class, 'submitEducation']);
             Route::post('/submitExperience', [EmployeeController::class, 'submitExperience']);

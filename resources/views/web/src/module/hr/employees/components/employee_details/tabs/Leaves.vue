@@ -174,9 +174,10 @@ const toggleLeaveActionMenu = (index) => {
 const openLeaveModal = (index) => {
     editingLeaveIndex.value = index;
     if (index === 'new') {
-        tempLeaves.value = { leavetype: '', entitle: 0, used: 0 };
+        tempLeaves.value = { idleave: null, entitle: 0, used: 0 };
     } else {
-        tempLeaves.value = { ...data.value?.leaves?.data?.[index] };
+        const leave = data.value?.leaves?.data?.[index];
+        tempLeaves.value = { ...leave };
     }
     showLeaveModal.value = true;
     activeLeaveActionMenu.value = null;

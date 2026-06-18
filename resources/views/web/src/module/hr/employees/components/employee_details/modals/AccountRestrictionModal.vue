@@ -54,6 +54,7 @@
 import { ref, watch } from 'vue';
 import Modal from "@/src/components/Modal.vue";
 import Swal from 'sweetalert2';
+import { useApiRequest } from "../../../script/useApiRequest";
 
 const props = defineProps({
     show: {
@@ -66,11 +67,16 @@ const props = defineProps({
             is_hold: false,
             is_suspended: false
         })
+    },
+    employeeId: {
+        type: Number,
+        default: null
     }
 });
 
 const emit = defineEmits(['update:show', 'success']);
 
+const apiRequest = useApiRequest();
 const isRestrictionModalVisible = ref(false);
 const isUpdatingRestrictions = ref(false);
 const editRestrictionForm = ref({
@@ -94,8 +100,11 @@ watch(isRestrictionModalVisible, (newVal) => {
 const saveRestrictions = async () => {
     isUpdatingRestrictions.value = true;
     try {
-        // Simulated API Request for demo
-        await new Promise(resolve => setTimeout(resolve, 800));
+        await apiRequest.updateRestrictions({
+            id: props.employeeId,
+            is_hold: editRestrictionForm.value.is_hold,
+            is_suspended: editRestrictionForm.value.is_suspended
+        });
         
         Swal.fire({
             icon: 'success',

@@ -216,7 +216,7 @@
                             <p class="text-sm font-bold text-slate-600 dark:text-slate-300 mb-1">No Allowances Yet</p>
                             <p class="text-[11px] text-slate-400 dark:text-slate-500 text-center mb-4 leading-relaxed">
                                 Add monthly allowances like transportation,<br>meal, or communication allowances.</p>
-                            <button @click="openAllowanceModal"
+                            <button @click="openAllowanceModal('allowances')"
                                 class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 border border-emerald-200 dark:border-emerald-800/60 transition-all">
                                 <i class="fa fa-plus"></i>
                                 Add Allowance
@@ -357,7 +357,7 @@
                     <div>
                         <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">Primary Bank
                         </p>
-                        <p class="text-sm font-bold text-slate-900 dark:text-white">{{ data.banktype }}</p>
+                        <p class="text-sm font-bold text-slate-900 dark:text-white">{{ data.employee?.banktype || 'N/A' }}</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-4">
@@ -375,8 +375,8 @@
                             </button>
                         </div>
                         <p class="text-sm font-bold text-slate-900 dark:text-white font-mono tracking-widest">
-                            {{ isBankAccVisible ? data.bank_acc_no :
-                                maskAccountNumber(data.bank_acc_no) }}
+                            {{ isBankAccVisible ? data.employee?.bank_acc_no :
+                                maskAccountNumber(data.employee?.bank_acc_no) }}
                         </p>
                     </div>
                 </div>
@@ -567,7 +567,7 @@ const handlePayrollConfigSave = (data) => {
 };
 
 const openAllowanceModal = (tab = 'allowances') => {
-    allowanceInitialTab.value = tab;
+    allowanceInitialTab.value = typeof tab === 'string' ? tab : 'allowances';
     showAllowanceModal.value = true;
 };
 

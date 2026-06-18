@@ -10,6 +10,8 @@ use App\Domain\Handlers\HandleGlobal;
 use App\Domain\Handlers\SalaryHistory\HandleSalaryHistory;
 use App\Domain\Handlers\SchoolBackground\HandleSchoolBackground;
 use App\Domain\Handlers\WorkExperience\HandleWorkExperience;
+use App\Domain\Handlers\ApplicationStatus\HandleApplicationStatus;
+use App\Domain\Queries\PayPeriod\HandlePayPeriodQuery;
 use App\Domain\Services\SupabaseStorageService;
 use App\Http\Controllers\Controller;
 use App\Models\Account;
@@ -273,6 +275,16 @@ class EmployeeController extends Controller
         $getallowances = HandleEmployeeAllowance::getAllowances($employee->id, $allowance_method);
         $attachments = HandleAttachment::getAttachments(array('idacct' => $employee->id, 'page' => 1));
 
+        $cutoff = HandlePayPeriodQuery::handlePeriod($request->all());
+        $date_from = is_array($cutoff) && isset($cutoff['period_start']) ? $cutoff['period_start'] : '2020-01-01';
+        $date_to = is_array($cutoff) && isset($cutoff['period_end']) ? $cutoff['period_end'] : '2099-12-31';
+
+        $applications = HandleApplicationStatus::getApplicationStatus($employee->id, [
+            'date_from' => $date_from,
+            'date_to' => $date_to,
+            'per_page' => 10
+        ]);
+
         return response()->json([
             'employee' => $employee,
             'options' => $options ?? [], 
@@ -280,6 +292,8 @@ class EmployeeController extends Controller
             'compensation' => $getallowances,
             'leaves' => HandleAccountLeave::getLeaves($employee->id, 'leaves_entitlement'),
             'attachments' => $attachments,
+            'applications' => $applications,
+            'cutoff' => $cutoff,
         ]);
     }
 
@@ -812,5 +826,77 @@ class EmployeeController extends Controller
             'success' => false,
             'message' => 'Attachment not found',
         ], 404);
+    }
+
+    public function updateRestrictions(Request $request)
+    {
+        $request->validate([
+            'id' => 'required|integer',
+            'is_hold' => 'required|boolean',
+            'is_suspended' => 'required|boolean',
+        ]);
+
+        $account = Account::find($request->id);
+        if (!$account) {
+            return response()->json(['success' => false, 'message' => 'Employee not found'], 404);
+        }
+
+        $account->is_hold = $request->is_hold ? 1 : 0;
+        $account->is_suspended = $request->is_suspended ? 1 : 0;
+        $account->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Restrictions updated successfully',
+            'data' => [
+                'is_hold' => (bool)$account->is_hold,
+                'is_suspended' => (bool)$account->is_suspended,
+            ]
+        ]);
+    }
+
+    public function updatePrivacyConsent(Request $request)
+    {
+        $request->validate([
+            'id' => 'required|integer',
+            'isprivacy' => 'required',
+            'file' => 'nullable|file|max:5120', // Up to 5MB
+        ]);
+
+        $account = Account::find($request->id);
+        if (!$account) {
+            return response()->json(['success' => false, 'message' => 'Employee not found'], 404);
+        }
+
+        $isprivacyVal = filter_var($request->isprivacy, FILTER_VALIDATE_BOOLEAN) ? 1 : 0;
+        $account->isprivacy = $isprivacyVal;
+
+        if ($request->hasFile('file')) {
+            $file = $request->file('file');
+            $empid = $account->empid;
+            $path = 'attachments/';
+
+            $filename = 'privacy_consent_' . $empid . '.' . $file->getClientOriginalExtension();
+
+            // Clear old file if exists
+            if ($account->privacy_filename && file_exists(public_path($path . $account->privacy_filename))) {
+                @unlink(public_path($path . $account->privacy_filename));
+            }
+
+            // Save new file
+            $file->move(public_path($path), $filename);
+            $account->privacy_filename = $filename;
+        }
+
+        $account->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Privacy consent updated successfully',
+            'data' => [
+                'isprivacy' => (bool)$account->isprivacy,
+                'fileName' => $account->privacy_filename,
+            ]
+        ]);
     }
 }

@@ -89,5 +89,11 @@ class Period extends Seeder
                 (24,'2026-12-16','2026-12-30','2026-12-30','2026-12-31','2026',2,2,NOW())
                 ;
          ");
+
+        DB::statement("
+            UPDATE payroll_period 
+            SET pay_process_status = 1, status = 1 
+            WHERE paydate < now()
+        ");
     }
 }

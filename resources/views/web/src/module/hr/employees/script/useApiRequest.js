@@ -74,5 +74,19 @@ export function useApiRequest() {
       const response = await http.delete(`api/hr/employeeDetails/deleteAttachment/${id}`);
       return response.data;
     },
+
+    updateRestrictions: async (params = {}) => {
+      const response = await http.post("api/hr/employeeDetails/updateRestrictions", params);
+      return response.data;
+    },
+
+    updatePrivacyConsent: async (formData) => {
+      const response = await http.post("api/hr/employeeDetails/updatePrivacyConsent", formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      });
+      return response.data;
+    },
   }
 }

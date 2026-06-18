@@ -62,6 +62,7 @@
 import { ref, watch } from 'vue';
 import Modal from "@/src/components/Modal.vue";
 import Swal from 'sweetalert2';
+import { useApiRequest } from "../../../script/useApiRequest";
 
 const props = defineProps({
     show: {
@@ -74,11 +75,16 @@ const props = defineProps({
             isprivacy: false,
             fileName: null
         })
+    },
+    employeeId: {
+        type: Number,
+        default: null
     }
 });
 
 const emit = defineEmits(['update:show', 'success']);
 
+const apiRequest = useApiRequest();
 const isPrivacyModalVisible = ref(false);
 const isUpdatingPrivacy = ref(false);
 const privacyFileInput = ref(null);
@@ -113,9 +119,14 @@ const handlePrivacyFileChange = (event) => {
 const savePrivacyConsent = async () => {
     isUpdatingPrivacy.value = true;
     try {
-        // Simulated API Request
-        // If integrating real logic: FormData to handle file upload along with `isprivacy` bool.
-        await new Promise(resolve => setTimeout(resolve, 800));
+        const formData = new FormData();
+        formData.append('id', props.employeeId);
+        formData.append('isprivacy', editPrivacyForm.value.isprivacy);
+        if (editPrivacyForm.value.file) {
+            formData.append('file', editPrivacyForm.value.file);
+        }
+
+        const res = await apiRequest.updatePrivacyConsent(formData);
         
         Swal.fire({
             icon: 'success',
@@ -125,8 +136,8 @@ const savePrivacyConsent = async () => {
         });
         
         emit('success', { 
-            isprivacy: editPrivacyForm.value.isprivacy,
-            fileName: editPrivacyForm.value.file ? editPrivacyForm.value.file.name : props.privacyData.fileName
+            isprivacy: res.data.isprivacy,
+            fileName: res.data.fileName
         });
         isPrivacyModalVisible.value = false;
     } catch (error) {

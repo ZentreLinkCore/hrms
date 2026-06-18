@@ -1,121 +1,212 @@
 <template>
-    <div class="page-content">
+    <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8">
+        <!-- Toast Notification -->
         <Toast />
-        <div class="card shadow-none border mb-3">
-            <div class="bg-holder bg-card d-none d-md-block"></div><!--/.bg-holder-->
-            <div class="card-header z-1">
-                <div class="row flex-between-center gx-0">
-                    <div class="col-lg-auto d-flex align-items-center"><img class="img-fluid" src="/public/assets/images/illustrations/careers-icon.webp" alt="" />
-                        <div class="ms-x1">
-                        <h4 class="mb-0 text-primary fw-bold">Job <span class="text-info fw-medium">Position</span></h4>
-                        <h6 class="mb-1 text-primary">A specific job role held by an employee, encompassing their responsibilities, <br> duties, and level of authority within the organization.</h6>
-                        </div>
+
+        <!-- Loading State Overlay -->
+        <LoadingState :is-visible="isLoading" message="Loading positions..." />
+
+        <!-- Back Navigation & Breadcrumbs -->
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+            <nav aria-label="Breadcrumb">
+                <ol class="flex items-center gap-2 text-sm">
+                    <li>
+                        <a href="#" class="text-slate-400 dark:text-slate-500 hover:text-teal-600 transition-colors">
+                            <i class="mdi mdi-home text-base"></i>
+                        </a>
+                    </li>
+                    <li class="text-slate-300 dark:text-slate-600">/</li>
+                    <li>
+                        <span class="text-slate-400 dark:text-slate-500 uppercase tracking-wider text-[10px]">HR Access</span>
+                    </li>
+                    <li class="text-slate-300 dark:text-slate-600">/</li>
+                    <li>
+                        <span class="text-slate-400 dark:text-slate-500 uppercase tracking-wider text-[10px]">Organizational Data</span>
+                    </li>
+                    <li class="text-slate-300 dark:text-slate-600">/</li>
+                    <li>
+                        <span class="text-slate-800 dark:text-slate-200 font-bold uppercase tracking-wider text-[10px]">Positions</span>
+                    </li>
+                </ol>
+            </nav>
+        </div>
+
+        <!-- Header Card -->
+        <div class="relative overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700 bg-gradient-to-r from-slate-900 to-slate-800 p-6 md:p-8 shadow-lg mb-6">
+            <!-- Decorative Background Glows -->
+            <div class="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-teal-500/10 blur-3xl"></div>
+            <div class="absolute -bottom-10 -right-10 h-32 w-32 rounded-full bg-indigo-500/10 blur-2xl"></div>
+
+            <div class="relative flex flex-col md:flex-row md:items-center justify-between gap-6 z-1">
+                <div class="flex items-center gap-5">
+                    <!-- Icon Container -->
+                    <div class="hidden sm:flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-800/80 border border-slate-700/50 shadow-inner">
+                        <img class="h-10 w-10 object-contain" src="/public/assets/images/illustrations/careers-icon.webp" alt="Job Positions" />
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-black text-white tracking-tight">
+                            Job <span class="text-teal-400">Positions</span>
+                        </h1>
+                        <p class="mt-2 text-sm text-slate-400 max-w-3xl leading-relaxed">
+                            A specific job role held by an employee, encompassing their responsibilities, duties, and level of authority within the organization.
+                        </p>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="card fs-10">
-            <div class="card-header bg-body-tertiary">
-                <div class="d-flex align-items-center justify-content-between">
-                    <div class="d-flex align-items-center">
-                        <span class="me-2">Show</span>
-                        <select v-model="entriesPerPage" @change="updateEntries(entriesPerPage)" class="form-select form-select-sm">
-                            <option value="10">10</option>
-                            <option value="20">20</option>
-                            <option value="30">30</option>
-                            <option value="50">50</option>
-                            <option value="100">100</option>
-                            <option value="500">500</option>
+
+        <!-- Filter Bar & Actions Card -->
+        <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm mb-6 p-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <!-- Left: Show entries & Search -->
+                <div class="flex flex-wrap items-center gap-4 w-full lg:w-auto">
+                    <!-- Entries Selector -->
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Show</span>
+                        <select v-model="entriesPerPage" @change="updateEntries(entriesPerPage)" 
+                                class="px-3 py-1.5 text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all cursor-pointer">
+                            <option value="10">10 Entries</option>
+                            <option value="20">20 Entries</option>
+                            <option value="30">30 Entries</option>
+                            <option value="50">50 Entries</option>
+                            <option value="100">100 Entries</option>
+                            <option value="500">500 Entries</option>
                         </select>
-                        <span class="ms-2">Entries</span>
                     </div>
-                    <div class="d-flex align-items-center justify-content-between justify-content-lg-end">
-                        <button class="btn btn-falcon-default btn-sm" type="button" @click="showModal('addPosition')">
-                            <span class="fas fa-plus" data-fa-transform="shrink-3"></span>
-                            <span class="ms-1">Add</span>
-                        </button>
-                        <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click="showModal('uploadPosition')">
-                            <span class="fas fa-upload" data-fa-transform="shrink-3"></span>
-                            <span class="ms-1">Upload</span>
-                        </button>
-                        <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click="printContent('printTable')">
-                            <span class="fas fa-print" data-fa-transform="shrink-3"></span>
-                            <span class="ms-1">Print</span>
-                        </button>
-                        <button class="btn btn-falcon-default btn-sm ms-2" type="button" @click="exportPosition">
-                            <span class="fas fa-file-excel" data-fa-transform="shrink-3"></span>
-                            <span class="ms-1">Export</span>
-                        </button>
-                    </div>
+
+                    <!-- Search Input -->
+                    <form @submit.prevent="filterPosition(filterPos.search, 'search')" class="relative flex-1 sm:w-80 lg:w-96">
+                        <i class="mdi mdi-magnify absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 text-lg"></i>
+                        <input v-model="filterPos.search" type="search" placeholder="Search positions..."
+                            @input="filterPosition(filterPos.search, 'search')"
+                            class="w-full pl-9 pr-3 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-800 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/10 transition-all duration-200 shadow-sm" />
+                    </form>
+                </div>
+
+                <!-- Right: Buttons -->
+                <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-end">
+                    <!-- Add Button -->
+                    <button class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold rounded-lg bg-teal-600 hover:bg-teal-700 text-white shadow-sm transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer whitespace-nowrap" 
+                            type="button" @click="showModal('addPosition')">
+                        <i class="fas fa-plus"></i>
+                        <span>Add</span>
+                    </button>
+                    <!-- Upload Button -->
+                    <button class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer whitespace-nowrap" 
+                            type="button" @click="showModal('uploadPosition')">
+                        <i class="fas fa-upload"></i>
+                        <span>Upload</span>
+                    </button>
+                    <!-- Print Button -->
+                    <button class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer whitespace-nowrap" 
+                            type="button" @click="printContent('printTable')">
+                        <i class="fas fa-print"></i>
+                        <span>Print</span>
+                    </button>
+                    <!-- Export Button -->
+                    <button class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer whitespace-nowrap" 
+                            type="button" @click="exportPosition">
+                        <i class="fas fa-file-excel"></i>
+                        <span>Export</span>
+                    </button>
                 </div>
             </div>
-            <div class="card-body">
-                <table-component
-                    :title="'Position'"
-                    :type="'table-bordered'"
-                    :header="{ column: ['Position', 'Unit', 'Status', 'Actions'] }"
-                    :body="
-                    {
-                        addClass: { button:'text-center' },
-                        column:
-                        [
-                            'position', 
-                            'unitname', 
-                            { 
-                                type: 'custom',
-                                custom: function(row) {
-                                    let color = row.status === 1 ? 'badge-subtle-success' : 'badge-subtle-danger';
-                                    let text = row.status === 1 ? 'Active' : 'Inactive';
-                                    return `<span class='badge fs-10 w-100 ${color}'>${text}</span>`;
-                                }
-                            },
-                            {   
-                                type: 'button', 
-                                buttons: [
-                                    { 
-                                        label: 'Edit', 
-                                        icon: 'far fa-edit', 
-                                        class: 'btn-primary', 
-                                        action: (col) => showModal('updateUnits', col)
-                                    },
-                                    { 
-                                        label: 'Delete', 
-                                        icon: 'fas fa-trash-alt', 
-                                        class: 'btn-danger', 
-                                        action: (row) => deleteRowType(row.posid)
-                                    }
-                                ]
-                            }
-                        ]
+        </div>
+
+        <!-- Render List (Table) View -->
+        <div class="overflow-x-auto scrollbar-thin border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 shadow-sm">
+            <table class="w-full border-collapse text-left text-xs">
+                <thead>
+                    <tr class="bg-slate-50/80 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-700/50 text-slate-400 dark:text-slate-500 uppercase tracking-wider font-black">
+                        <th class="px-6 py-3 whitespace-nowrap">Position</th>
+                        <th class="px-6 py-3 whitespace-nowrap">Unit</th>
+                        <th class="px-6 py-3 text-center whitespace-nowrap">Status</th>
+                        <th class="px-6 py-3 text-center whitespace-nowrap">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-700/50 text-slate-700 dark:text-slate-300">
+                    <tr v-for="row in positions.data" :key="row.posid"
+                        class="hover:bg-slate-50/80 dark:hover:bg-slate-700/30 transition-colors">
+                        <td class="px-6 py-4 font-bold text-slate-900 dark:text-white whitespace-nowrap">
+                            {{ row.position }}
+                        </td>
+                        <td class="px-6 py-4 font-medium whitespace-nowrap text-slate-700 dark:text-slate-300">
+                            {{ row.unitname || '-' }}
+                        </td>
+                        <td class="px-6 py-4 text-center whitespace-nowrap">
+                            <span :class="[
+                                'inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border',
+                                row.status === 1 
+                                    ? 'bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 border-emerald-100/50 dark:border-emerald-900/30'
+                                    : 'bg-rose-50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-455 border-rose-100/50 dark:border-rose-900/30'
+                            ]">
+                                {{ row.status === 1 ? 'Active' : 'Inactive' }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-center whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1.5 justify-center">
+                                <button @click="showModal('updateUnits', row)"
+                                        class="inline-flex items-center justify-center p-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-750 transition-all hover:scale-105 active:scale-95 cursor-pointer shadow-sm"
+                                        title="Edit">
+                                    <i class="far fa-edit text-xs"></i>
+                                </button>
+                                <button @click="deleteRowType(row.posid)"
+                                        class="inline-flex items-center justify-center p-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-455 border border-rose-100 dark:border-rose-900/30 hover:bg-rose-100 dark:hover:bg-rose-950/40 transition-all hover:scale-105 active:scale-95 cursor-pointer shadow-sm"
+                                        title="Delete">
+                                    <i class="fas fa-trash-alt text-xs"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr v-if="!positions.data || positions.data.length === 0">
+                        <td colspan="4" class="px-6 py-12 text-center text-sm text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-800">
+                            <div class="flex flex-col items-center justify-center gap-2">
+                                <i class="fas fa-users-slash text-2xl text-slate-300 dark:text-slate-600"></i>
+                                <span>No job positions found matching the filters.</span>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination Controls -->
+        <div v-if="positions.data && positions.data.length > 0" class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mt-6">
+            <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 text-center sm:text-left">
+                Showing <span class="text-slate-900 dark:text-white">{{ positions.from || 0 }}-{{ positions.to || 0 }}</span> of <span class="text-slate-900 dark:text-white">{{ positions.total || 0 }}</span> entries
+            </div>
+            <div class="flex justify-center sm:justify-end">
+                <center-pagination
+                    :data="{ 
+                        from: positions.from ?? 0, 
+                        to: positions.to ?? 0, 
+                        total: positions.total ?? 0
                     }"
-                    :data="positions"
-                    :highlight="filterPos.search"
-                    :forms="{'sort': true, 'search': true}"
-                    @page_changed="(page) => changePage(page)"
-                    @search="(filter, type) => filterPosition(filter, type)">
-                </table-component>
+                    :currentPage="positions.current_page ?? 0" 
+                    :totalPages="positions.last_page ?? 0" 
+                    :limit="3"
+                    :isLoading="isLoading"
+                    @page-changed="changePage">
+                </center-pagination>
             </div>
         </div>
         
         <!-- Add Modal -->
         <div class="modal fade" id="addPosition" tabindex="-1" data-bs-focus="false" aria-hidden="true">
-            <div class="modal-dialog fs-10 draggable-header">
-                <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Create Position</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="row">
-                        <div class="col-sm-6">
-                            <div class="mb-2">
-                                <label>Position</label>
-                                <input id="position" type="text" class="form-control fs-10" placeholder="Enter Position Name" v-model="add.position" />
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content !bg-white dark:!bg-slate-900 border border-slate-200 dark:border-slate-800 !rounded-3xl shadow-xl overflow-hidden">
+                    <div class="modal-header border-b border-slate-100 dark:border-slate-800/80 p-4">
+                        <h5 class="modal-title text-sm font-black text-slate-800 dark:text-white">Create Position</h5>
+                        <button type="button" class="btn-close dark:invert border-0" data-bs-dismiss="modal" aria-label="Close" @click="handleReset"></button>
+                    </div>
+                    <div class="modal-body p-5 space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 dark:text-slate-550 uppercase tracking-wider mb-1">Position</label>
+                                <input type="text" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-xs text-slate-700 dark:text-slate-200 focus:bg-white dark:focus:bg-slate-900 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/10 transition-all shadow-sm" placeholder="Enter Position Name" v-model="add.position" />
                             </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="mb-2">
-                                <label>Business Units</label>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 dark:text-slate-550 uppercase tracking-wider mb-1">Business Unit</label>
                                 <c-select
                                     v-model="add.units"
                                     :options="options.units" 
@@ -125,38 +216,34 @@
                             </div>
                         </div>
                     </div>
-                </div>
-                <div class="modal-footer">
-                    <button class="btn btn-secondary me-1 mb-1" type="button" data-bs-dismiss="modal" @click="handleReset">
-                        <span class="fas fa-cancel me-1" data-fa-transform="shrink-3"></span>Cancel
-                    </button>
-                    <button class="btn btn-success me-1 mb-1" type="button" @click="addPosition">
-                        <span class="fas fa-save me-1" data-fa-transform="shrink-3"></span>Save
-                    </button>
-                </div>
+                    <div class="modal-footer border-t border-slate-100 dark:border-slate-800/80 p-4 flex justify-end gap-2">
+                        <button class="px-4 py-2 text-xs font-semibold rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/50 transition-all cursor-pointer" type="button" data-bs-dismiss="modal" @click="handleReset">
+                            Cancel
+                        </button>
+                        <button class="px-5 py-2 text-xs font-bold rounded-lg bg-teal-600 hover:bg-teal-700 text-white shadow-md transition-all cursor-pointer" type="button" @click="addPosition">
+                            Save Position
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
         
          <!-- Update Modal -->
-        <div class="modal fade" id="editPosition" tabindex="-1" data-bs-focus="false">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                <div class="modal-header draggable-header">
-                    <h5 class="modal-title" id="editPositionLabel">Update Position</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="row">
-                        <div class="col-sm-12">
-                            <div class="mb-2">
-                                <label for="position">Position Name</label>
-                                <input id="position" type="text" class="form-control fs-10" v-model="edit.position" />
+        <div class="modal fade" id="editPosition" tabindex="-1" data-bs-focus="false" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content !bg-white dark:!bg-slate-900 border border-slate-200 dark:border-slate-800 !rounded-3xl shadow-xl overflow-hidden">
+                    <div class="modal-header border-b border-slate-100 dark:border-slate-800/80 p-4">
+                        <h5 class="modal-title text-sm font-black text-slate-800 dark:text-white">Update Position</h5>
+                        <button type="button" class="btn-close dark:invert border-0" data-bs-dismiss="modal" aria-label="Close" @click="handleReset"></button>
+                    </div>
+                    <div class="modal-body p-5 space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="sm:col-span-2">
+                                <label class="block text-[10px] font-bold text-slate-400 dark:text-slate-550 uppercase tracking-wider mb-1">Position Name</label>
+                                <input type="text" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-xs text-slate-700 dark:text-slate-200 focus:bg-white dark:focus:bg-slate-900 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/10 transition-all shadow-sm" v-model="edit.position" />
                             </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="mb-2">
-                                <label for="bunit">Business Unit</label>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 dark:text-slate-550 uppercase tracking-wider mb-1">Business Unit</label>
                                 <c-select
                                     v-model="edit.units"
                                     :options="options.units" 
@@ -164,10 +251,8 @@
                                     searchable
                                 />
                             </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="mb-2">
-                                <label for="status">Status</label>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 dark:text-slate-550 uppercase tracking-wider mb-1">Status</label>
                                 <c-select 
                                     v-model="edit.status"
                                     :options="[
@@ -178,28 +263,27 @@
                             </div>
                         </div>
                     </div>
-                </div>
-                <div class="modal-footer">
-                    <button class="btn btn-secondary me-1 mb-1" type="button" data-bs-dismiss="modal" @click="handleReset">
-                        <span class="fas fa-cancel me-1" data-fa-transform="shrink-3"></span>Cancel
-                    </button>
-                    <button class="btn btn-success me-1 mb-1" type="button" @click="updateUnit">
-                        <span class="fas fa-save me-1" data-fa-transform="shrink-3"></span>Update
-                    </button>
-                </div>
+                    <div class="modal-footer border-t border-slate-100 dark:border-slate-800/80 p-4 flex justify-end gap-2">
+                        <button class="px-4 py-2 text-xs font-semibold rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/50 transition-all cursor-pointer" type="button" data-bs-dismiss="modal" @click="handleReset">
+                            Cancel
+                        </button>
+                        <button class="px-5 py-2 text-xs font-bold rounded-lg bg-teal-600 hover:bg-teal-700 text-white shadow-md transition-all cursor-pointer" type="button" @click="updateUnit">
+                            Update Position
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
 
         <!-- Upload Modal -->
         <div class="modal fade" id="uploadPosition" tabindex="-1" aria-labelledby="uploadPositionLabel" aria-hidden="true">
-            <div class="modal-dialog draggable-header">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="uploadPositionLabel">Upload Files</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content !bg-white dark:!bg-slate-900 border border-slate-200 dark:border-slate-800 !rounded-3xl shadow-xl overflow-hidden">
+                    <div class="modal-header border-b border-slate-100 dark:border-slate-800/80 p-4">
+                        <h5 class="modal-title text-sm font-black text-slate-800 dark:text-white" id="uploadPositionLabel">Upload Files</h5>
+                        <button type="button" class="btn-close dark:invert border-0" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
-                    <div class="modal-body">
+                    <div class="modal-body p-5">
                         <input
                             type="file"
                             ref="fileInput"
@@ -209,16 +293,18 @@
                             @change="handleFileChange"
                         />
                     </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-success me-auto" @click="exportTemplate">
+                    <div class="modal-footer border-t border-slate-100 dark:border-slate-800/80 p-4 flex flex-wrap justify-between items-center gap-2">
+                        <button type="button" class="px-4 py-2 text-xs font-bold rounded-lg bg-emerald-655 hover:bg-emerald-700 text-white shadow-sm transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer" @click="exportTemplate">
                             Download Template
                         </button>
-                        <button type="button" class="btn btn-info" @click="previewFile" :disabled="!selectedFile">
-                            Preview
-                        </button>
-                        <button type="button" class="btn btn-primary" @click="uploadFile" :disabled="!selectedFile">
-                            Upload
-                        </button>
+                        <div class="flex gap-2">
+                            <button type="button" class="px-4 py-2 text-xs font-semibold rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer" @click="previewFile" :disabled="!selectedFile">
+                                Preview
+                            </button>
+                            <button type="button" class="px-5 py-2 text-xs font-bold rounded-lg bg-teal-600 hover:bg-teal-700 text-white shadow-md transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer" @click="uploadFile" :disabled="!selectedFile">
+                                Upload
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -262,39 +348,39 @@
 
         <!-- Preview Modal -->
         <div class="modal fade" id="previewModal" tabindex="-1" aria-labelledby="previewModalLabel" aria-hidden="true">
-            <div class="modal-dialog custom-modal-width draggable-header">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="previewModalLabel">File Preview</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <div class="modal-dialog modal-dialog-centered custom-modal-width">
+                <div class="modal-content !bg-white dark:!bg-slate-900 border border-slate-200 dark:border-slate-800 !rounded-3xl shadow-xl overflow-hidden">
+                    <div class="modal-header border-b border-slate-100 dark:border-slate-800/80 p-4">
+                        <h5 class="modal-title text-sm font-black text-slate-800 dark:text-white" id="previewModalLabel">File Preview</h5>
+                        <button type="button" class="btn-close dark:invert border-0" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
-                    <div class="modal-body">
-                        <div v-if="fileType === 'image'">
-                            <img :src="filePreview" alt="Preview Image" class="img-fluid" />
+                    <div class="modal-body p-5">
+                        <div v-if="fileType === 'image'" class="flex justify-center items-center">
+                            <img :src="filePreview" alt="Preview Image" class="max-h-[500px] rounded-lg object-contain shadow" />
                         </div>
                         <div v-else-if="fileType === 'pdf'">
-                            <iframe :src="filePreview" width="100%" height="500px"></iframe>
+                            <iframe :src="filePreview" class="w-full h-[500px] rounded-lg border-0"></iframe>
                         </div>
-                        <div v-else-if="fileType === 'csv'" style="max-height: 500px; overflow-y: auto;">
-                            <table class="table table-bordered" style="border-collapse: collapse;">
-                                <thead style="position: sticky; top: 0; background: #1a1a2e; z-index: 10;">
+                        <div v-else-if="fileType === 'csv'" class="max-h-[500px] overflow-auto rounded-lg border border-slate-200 dark:border-slate-800">
+                            <table class="w-full border-collapse text-left text-[11px] text-slate-700 dark:text-slate-350">
+                                <thead class="sticky top-0 bg-slate-900 text-white text-xs font-bold border-b border-slate-800">
                                     <tr>
-                                        <th v-for="(header, index) in csvHeaders" :key="index">{{ header }}</th>
+                                        <th class="px-4 py-2.5 whitespace-nowrap" v-for="(header, index) in csvHeaders" :key="index">{{ header }}</th>
                                     </tr>
                                 </thead>
-                                <tbody>
-                                    <tr class="table-primary" v-for="(row, index) in csvData" :key="index">
-                                        <td v-for="(cell, cellIndex) in row" :key="cellIndex">{{ cell }}</td>
+                                <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-950/20" v-for="(row, index) in csvData" :key="index">
+                                        <td class="px-4 py-2 whitespace-nowrap" v-for="(cell, cellIndex) in row" :key="cellIndex">{{ cell }}</td>
                                     </tr>
                                 </tbody>
                             </table>
                         </div>
-                        <div v-else>
+                        <div v-else class="text-center py-12 text-slate-400 dark:text-slate-500">
                             <p>No preview available for this file type.</p>
                         </div>
                     </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <div class="modal-footer border-t border-slate-100 dark:border-slate-800/80 p-4 flex justify-end">
+                        <button type="button" class="px-4 py-2 text-xs font-semibold rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/50 transition-all cursor-pointer" data-bs-dismiss="modal">Close</button>
                     </div>
                 </div>
             </div>
@@ -335,7 +421,9 @@
 <script setup>
 import { onMounted, reactive, ref, inject, getCurrentInstance } from "vue";
 import { useToast } from "primevue/usetoast";
-import TableComponent from '@/src/components/custom/TableComponent.vue';
+import LoadingState from "@/src/components/LoadingState.vue";
+import CenterPagination from "@/src/components/custom/CenterPaginationComponent.vue";
+
 const toast = useToast();
 import 'dropify';
 import 'dropify/dist/css/dropify.css';
@@ -383,11 +471,15 @@ async function getPosition(params = {}) {
         positions.value = res.data.positions;
         options.value = res.data.filter;
         isLoading.value = false;
+    }).catch(() => {
+        isLoading.value = false;
     })
 }
 
 const entriesPerPage = ref('10');
-const filterPos = ref({});
+const filterPos = ref({
+    search: ""
+});
 
 async function updateEntries(entries) {
     let filterValue = filterPos.value;
@@ -400,12 +492,10 @@ async function changePage(page) {
     await getPosition({ page, entries : entriesPerPage.value, ...filterValue });
 }
 
-const filterPosition = async (filter, type) => {
-    
-    filterPos.value[type] = filter;
+const filterPosition = async (filterVal, type) => {
+    filterPos.value[type] = filterVal;
     const params = {};
     params[type] = filterPos.value[type];
-    
     await getPosition(params);
 }
 
@@ -515,9 +605,9 @@ onMounted(async () => {
 
     const dropifyInstance = $(".dropify").dropify({
         messages: {
-        default: "Drag and drop a file here or click to upload",
-        replace: "Drag and drop or click to replace",
-        remove: "Remove",
+            default: "Drag and drop a file here or click to upload",
+            replace: "Drag and drop or click to replace",
+            remove: "Remove",
         },
     });
 
@@ -533,11 +623,11 @@ onMounted(async () => {
 });
 
 const handleFileChange = (event) => {
-  if (event.target.files.length > 0) {
-    selectedFile.value = event.target.files[0];
-  } else {
-    selectedFile.value = null;
-  }
+    if (event.target.files.length > 0) {
+        selectedFile.value = event.target.files[0];
+    } else {
+        selectedFile.value = null;
+    }
 };
 
 const previewFile = async () => {
@@ -559,13 +649,13 @@ const previewFile = async () => {
         fileType.value = "csv";
         const reader = new FileReader();
         reader.onload = (e) => {
-        const data = new Uint8Array(e.target.result);
-        const workbook = XLSX.read(data, { type: "array" });
-        const sheetName = workbook.SheetNames[0];
-        const sheet = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1 });
+            const data = new Uint8Array(e.target.result);
+            const workbook = XLSX.read(data, { type: "array" });
+            const sheetName = workbook.SheetNames[0];
+            const sheet = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1 });
 
-        csvHeaders.value = sheet[0] || [];
-        csvData.value = sheet.slice(1, 500);
+            csvHeaders.value = sheet[0] || [];
+            csvData.value = sheet.slice(1, 500);
         };
         reader.readAsArrayBuffer(file);
     } else {
@@ -580,12 +670,12 @@ const previewFile = async () => {
 const expectedHeaders = ["POSITION", "BUSINESS UNIT"];
 
 const uploadFile = async () => {
-    if (!fileInput.value.files.length) {
+    if (!selectedFile.value) {
         showAlert("error", "No File Selected", "Please select a file before uploading.");
         return;
     }
 
-    const file = fileInput.value.files[0];
+    const file = selectedFile.value;
     const fileExtension = file.name.split(".").pop().toLowerCase();
 
     if (!["csv", "xls", "xlsx"].includes(fileExtension)) {
@@ -711,5 +801,4 @@ const showAlert = (icon, title, text) => {
         })
     });
 };
-
 </script>

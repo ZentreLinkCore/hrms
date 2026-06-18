@@ -5,7 +5,7 @@
                 <i class="fa fa-calendar-alt text-indigo-500"></i>
                 <span v-if="editingLeaveIndex === 'new'">Add: Leave Entry</span>
                 <span v-else-if="editingLeaveIndex !== null">
-                    Edit: <span class="text-indigo-600">{{ tempLeaves?.type || 'Leave Entry' }}</span>
+                    Edit: <span class="text-indigo-600">{{ resolvedLeaveTypeName }}</span>
                 </span>
                 <span v-else>Manage Leave Entitlements</span>
             </h3>
@@ -18,21 +18,30 @@
 
             <!-- Single Edit Mode -->
             <template v-if="editingLeaveIndex !== null">
+                <!-- Validation Error -->
+                <div v-if="validationError" class="px-4 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-800/50 text-xs font-bold text-rose-600 dark:text-rose-400 flex items-center gap-2">
+                    <i class="fa fa-exclamation-circle"></i>
+                    {{ validationError }}
+                </div>
+
                 <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-indigo-100 dark:border-indigo-800/50">
                     <div class="grid grid-cols-1 gap-5">
                         <div>
                             <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 ml-1">Leave Type</label>
                             <CSelect 
-                                :options="data.options.leaves" 
+                                :options="data?.options?.leaves || []" 
                                 v-model="tempLeaves.idleave" 
                                 placeholder="Select Leave" 
-                                clearable 
+                                clearable
+                                :disabled="isEditing"
                             />
+                            <p v-if="isEditing" class="text-[9px] text-slate-400 mt-1 ml-1 italic">Leave type cannot be changed during edit.</p>
                         </div>
                         <div class="grid grid-cols-3 gap-4">    
                             <div>
                                 <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 ml-1">Entitlement</label>
                                 <InputNumber v-model="tempLeaves.entitle" inputId="integeronly" :unstyled="true" placeholder="0"
+                                    :min="0"
                                     :pt="{ root: { class: 'w-full' } }"
                                     inputClass="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white focus:ring-1 focus:ring-indigo-500 outline-none transition-all text-center font-mono" />
                             </div>
@@ -83,7 +92,7 @@
 
         <div class="px-6 py-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-3 bg-slate-50/50 dark:bg-slate-800/50">
             <button type="button" @click="isLeaveModalVisible = false" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">Cancel</button>
-            <button type="button" @click="saveLeaves(tempLeaves)" :disabled="isProcessing" class="px-6 py-2 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-lg shadow-indigo-600/20 transition-all flex items-center gap-2 disabled:opacity-70 disabled:cursor-wait">
+            <button type="button" @click="handleSave" :disabled="isProcessing" class="px-6 py-2 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-lg shadow-indigo-600/20 transition-all flex items-center gap-2 disabled:opacity-70 disabled:cursor-wait">
                 <i v-if="isProcessing" class="fa fa-spinner animate-spin"></i>
                 {{ isProcessing ? 'Saving...' : 'Save Changes' }}
             </button>
@@ -92,7 +101,7 @@
 </template>
 
 <script setup>
-import { computed } from 'vue';
+import { ref, computed } from 'vue';
 import Modal from "@/src/components/Modal.vue";
 import InputNumber from 'primevue/inputnumber';
 
@@ -121,12 +130,38 @@ const props = defineProps({
 
 const emit = defineEmits(['update:show', 'save']);
 
+const validationError = ref('');
+
 const isLeaveModalVisible = computed({
     get: () => props.show,
     set: (val) => emit('update:show', val)
 });
 
-const saveLeaves = (value) => {
-    emit('save', value);
+const isEditing = computed(() => props.editingLeaveIndex !== 'new' && props.editingLeaveIndex !== null);
+
+const resolvedLeaveTypeName = computed(() => {
+    if (!props.tempLeaves) return 'Leave Entry';
+    // First check the leavetype field (returned by the handler)
+    if (props.tempLeaves.leavetype) return props.tempLeaves.leavetype;
+    // Fallback: resolve from options using idleave
+    const leaveOptions = props.data?.options?.leaves || [];
+    const match = leaveOptions.find(opt => opt.id === props.tempLeaves.idleave);
+    return match?.text || 'Leave Entry';
+});
+
+const handleSave = () => {
+    validationError.value = '';
+    
+    if (!props.tempLeaves?.idleave) {
+        validationError.value = 'Please select a leave type.';
+        return;
+    }
+    if (!props.tempLeaves?.entitle || props.tempLeaves.entitle <= 0) {
+        validationError.value = 'Entitlement must be greater than 0.';
+        return;
+    }
+    
+    emit('save', props.tempLeaves);
 };
 </script>
+

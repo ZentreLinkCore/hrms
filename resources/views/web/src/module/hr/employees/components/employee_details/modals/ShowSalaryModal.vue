@@ -510,7 +510,11 @@ const verifyPassword = async () => {
             }
 
             emit('verified', res.salary, res.effective_date);
-            currentModalView.value = 'history';
+            if (props.pendingAction === 'history') {
+                currentModalView.value = 'history';
+            } else {
+                modalShow.value = false;
+            }
         } else {
             formErrors.value.password = res?.message ?? 'Invalid password. Please try again.';
         }

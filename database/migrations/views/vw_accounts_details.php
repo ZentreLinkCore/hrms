@@ -1,10 +1,8 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-
 return new class extends Migration
 {
     /**
@@ -111,7 +109,11 @@ return new class extends Migration
                 b.philhealth_amount                         AS philhealth_amount,
                 b.internal_revenue                          AS internal_revenue,
                 b.internal_revenue_period_type              AS internal_revenue_period_type,
-                b.prev_employer                             AS prev_employer
+                b.prev_employer                             AS prev_employer,
+                a.isprivacy                                 AS isprivacy,
+                a.is_hold                                   AS is_hold,
+                a.is_suspended                              AS is_suspended,
+                a.privacy_filename                          AS privacy_filename
             FROM accounts a 
                 LEFT JOIN accountjob b ON a.id = b.idacct
                 LEFT JOIN positions p ON b.posid = p.id
@@ -127,6 +129,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        DB::statement("DROP VIEW IF EXISTS vw_accounts_details");
+        Schema::dropIfExists('vw_accounts_details');
     }
 };

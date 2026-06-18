@@ -36,5 +36,8 @@ class AccountDetailVW extends Model
         'unit_id' => 'integer',
         'wshift_id' => 'integer',
         'wshifttype_id' => 'integer',
+        'isprivacy' => 'integer',
+        'is_hold' => 'integer',
+        'is_suspended' => 'integer',
     ];
 }
