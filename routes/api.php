@@ -46,6 +46,8 @@ use App\Http\Controllers\employee\ChangeShiftStatusController;
 use App\Http\Controllers\employee\DashboardController;
 use App\Http\Controllers\BiometricController;
 use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\hr\OrgStructureController;
+
 
 
 Route::post('/login', [AuthController::class, 'login']);
@@ -229,6 +231,11 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::apiResource('activityorEvent', ActivityorEventController::class)->only([
             'index', 'store', 'update', 'destroy'
         ]);
+
+        // Organization Structure
+        Route::get('/org-structure', [OrgStructureController::class, 'index']);
+        Route::post('/org/move-node', [OrgStructureController::class, 'moveNode']);
+        Route::post('/org/update-position', [OrgStructureController::class, 'updatePosition']);
     });
     
     // Timekeeping Controllers
