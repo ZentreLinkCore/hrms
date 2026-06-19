@@ -29,6 +29,7 @@ use App\Http\Controllers\payroll\PayPeriodController;
 use App\Http\Controllers\hr\ActivityorEventController;
 use App\Http\Controllers\hr\DailyTemperatureController;
 use App\Http\Controllers\hr\MasterFileReportController;
+use App\Http\Controllers\hr\SickLeaveMonitoringController;
 use App\Http\Controllers\employee\LeaveStatusController;
 use App\Http\Controllers\payroll\OvertimeRateController;
 use App\Http\Controllers\employee\OBTripStatusController;
@@ -179,6 +180,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
         });
 
         Route::get('/dailyTemperature', [DailyTemperatureController::class, 'index']);
+        Route::get('/sickLeaveMonitoring', [SickLeaveMonitoringController::class, 'index']);
 
         // Employment Record Report
         Route::get('/educAttainment', [EducAttainController::class, 'index']);

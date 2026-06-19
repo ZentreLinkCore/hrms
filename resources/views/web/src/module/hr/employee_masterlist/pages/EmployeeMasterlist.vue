@@ -320,3 +320,9 @@ onMounted(async () => {
     fetchEmployeeMasterlist();
 });
 </script>
+
+<style scoped>
+.print-only {
+    display: none;
+}
+</style>

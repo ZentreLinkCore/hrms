@@ -7,15 +7,18 @@
     background: transparent;
 }
 .scrollbar::-webkit-scrollbar-thumb {
-    background-color: transparent;
+    background-color: #e2e8f0;
     border-radius: 10px;
     transition: background 0.3s;
+}
+[data-bs-theme="dark"] .scrollbar::-webkit-scrollbar-thumb {
+    background-color: #334155;
 }
 .scrollbar:hover::-webkit-scrollbar-thumb {
     background-color: #cbd5e1;
 }
 [data-bs-theme="dark"] .scrollbar:hover::-webkit-scrollbar-thumb {
-    background-color: #334155;
+    background-color: #475569;
 }
 
 /* Dropdown transition classes */
@@ -45,17 +48,17 @@
             <div class="flex-1 flex items-center flex-wrap px-3 py-1 min-h-[38px] gap-1.5 overflow-hidden">
                 <!-- Multiple selection tags -->
                 <template v-if="multiple && selectedValues.length > 0">
-                    <div class="flex flex-wrap items-center gap-1.5 flex-1 min-w-0">
+                    <div class="flex flex-wrap items-center gap-1.5 flex-1 min-w-0 max-h-[100px] overflow-y-auto overflow-x-hidden scrollbar pr-2.5 py-0.5">
                         <span 
                             v-for="val in selectedValues" 
                             :key="val.value" 
-                            class="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-0.5 bg-teal-50/80 dark:bg-teal-900/30 text-teal-700 dark:text-teal-300 rounded-md text-[0.8125rem] font-medium max-w-[180px] transition-all duration-150 border border-teal-100/50 dark:border-teal-800/30"
+                            class="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-0.5 bg-teal-50/80 dark:bg-teal-900/30 text-teal-700 dark:text-teal-300 rounded-md text-[0.8125rem] font-medium min-w-0 max-w-[180px] transition-all duration-150 border border-teal-100/50 dark:border-teal-800/30"
                         >
                             <img v-if="val.image" :src="val.image" class="w-[18px] h-[18px] rounded-full object-cover flex-shrink-0" :alt="val.label" />
                             <i v-else-if="val.icon" :class="val.icon" class="text-[12px] flex-shrink-0 opacity-80"></i>
-                            <span class="overflow-hidden text-ellipsis whitespace-nowrap">{{ val.label }}</span>
+                            <span class="overflow-hidden text-ellipsis whitespace-nowrap min-w-0 flex-1">{{ val.label }}</span>
                             <span 
-                                class="flex items-center justify-center w-4 h-4 rounded-full cursor-pointer transition-all duration-150 hover:bg-teal-100 dark:hover:bg-teal-800 hover:text-teal-900 dark:hover:text-teal-100" 
+                                class="flex items-center justify-center w-4 h-4 rounded-full cursor-pointer transition-all duration-150 hover:bg-teal-100 dark:hover:bg-teal-800 hover:text-teal-900 dark:hover:text-teal-100 shrink-0" 
                                 @click.stop="removeValue(val.value)"
                             >
                                 <i class="fas fa-times text-[8px]"></i>
