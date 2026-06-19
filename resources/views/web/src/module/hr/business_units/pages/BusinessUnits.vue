@@ -4,65 +4,29 @@
         <LoadingState :is-visible="isLoading" message="Loading business units..." />
 
         <main class="flex-1" :class="{ 'pointer-events-none': isLoading }">
-            <div
-                class="max-w-[1600px] mx-auto w-full space-y-6"
-                :style="{ opacity: isLoading ? 0.4 : 1, transition: 'opacity 0.2s ease' }"
-            >
+            <div class="max-w-[1600px] mx-auto w-full space-y-6"
+                :style="{ opacity: isLoading ? 0.4 : 1, transition: 'opacity 0.2s ease' }">
                 <BusinessUnitsHeader :stats="stats" />
 
-                <BusinessUnitsToolbar
-                    v-model:entries-per-page="entriesPerPage"
-                    v-model:search="filter.search"
-                    :sort="filter.sort"
-                    @update:entries-per-page="filterUnits($event, 'entries')"
-                    @sort-change="filterUnits($event, 'sort')"
-                    @search="filterUnits(filter.search, 'search')"
-                    @create="openCreateModal"
-                />
+                <BusinessUnitsToolbar v-model:entries-per-page="entriesPerPage" v-model:search="filter.search"
+                    :sort="filter.sort" @update:entries-per-page="filterUnits($event, 'entries')"
+                    @sort-change="filterUnits($event, 'sort')" @search="filterUnits(filter.search, 'search')"
+                    @create="openCreateModal" />
 
-                <BusinessUnitsTable
-                    :rows="units.data"
-                    :from="units.from ?? 0"
-                    :to="units.to ?? 0"
-                    :total="units.total ?? 0"
-                    @edit="openEditModal"
-                    @delete="deleteRowType"
-                />
+                <BusinessUnitsTable :rows="units.data" :from="units.from ?? 0" :to="units.to ?? 0"
+                    :total="units.total ?? 0" @edit="openEditModal" @delete="deleteRowType" />
 
-                <BusinessUnitsPagination
-                    :from="units.from ?? 0"
-                    :to="units.to ?? 0"
-                    :total="units.total ?? 0"
-                    :current-page="units.current_page ?? 1"
-                    :total-pages="units.last_page ?? 1"
-                    :page-numbers="pageNumbers"
-                    :is-loading="isLoading"
-                    @page-change="changePage"
-                />
+                <BusinessUnitsPagination :from="units.from ?? 0" :to="units.to ?? 0" :total="units.total ?? 0"
+                    :current-page="units.current_page ?? 1" :total-pages="units.last_page ?? 1"
+                    :page-numbers="pageNumbers" :is-loading="isLoading" @page-change="changePage" />
             </div>
         </main>
 
-        <BusinessUnitFormModal
-            :show="isCreateModalOpen"
-            mode="create"
-            :form="add"
-            :options="options"
-            :input-class="inputClass"
-            :status-options="statusOptions"
-            @close="closeCreateModal"
-            @submit="addUnit"
-        />
+        <BusinessUnitFormModal :show="isCreateModalOpen" mode="create" :form="add" :options="options"
+            :input-class="inputClass" :status-options="statusOptions" @close="closeCreateModal" @submit="addUnit" />
 
-        <BusinessUnitFormModal
-            :show="isEditModalOpen"
-            mode="edit"
-            :form="edit"
-            :options="options"
-            :input-class="inputClass"
-            :status-options="statusOptions"
-            @close="closeEditModal"
-            @submit="updateUnit"
-        />
+        <BusinessUnitFormModal :show="isEditModalOpen" mode="edit" :form="edit" :options="options"
+            :input-class="inputClass" :status-options="statusOptions" @close="closeEditModal" @submit="updateUnit" />
     </div>
 </template>
 

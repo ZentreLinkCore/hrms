@@ -1,55 +1,28 @@
 <template>
-    <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 min-h-screen bg-slate-50 dark:bg-slate-950">
+    <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8">
         <main class="flex-1">
             <div class="max-w-[1600px] mx-auto w-full space-y-6">
                 <IncidentReportHeader :stats="stats" />
 
-                <IncidentReportToolbar
-                    v-model:search-query="searchQuery"
-                    v-model:status-filter="statusFilter"
-                    v-model:severity-filter="severityFilter"
-                    v-model:entries-per-page="entriesPerPage"
-                    :status-options="statusOptions"
-                    :severity-options="severityOptions"
-                    @reset="resetFilters"
-                    @create="openCreateModal"
-                />
+                <IncidentReportToolbar v-model:search-query="searchQuery" v-model:status-filter="statusFilter"
+                    v-model:severity-filter="severityFilter" v-model:entries-per-page="entriesPerPage"
+                    :status-options="statusOptions" :severity-options="severityOptions" @reset="resetFilters"
+                    @create="openCreateModal" />
 
-                <IncidentReportList
-                    :incidents="paginatedIncidents"
-                    :from="paginationFrom"
-                    :to="paginationTo"
-                    :total="totalEntries"
-                    :format-date="formatDate"
-                    :format-status="formatStatus"
-                    @select="openDetails"
-                />
+                <IncidentReportList :incidents="paginatedIncidents" :from="paginationFrom" :to="paginationTo"
+                    :total="totalEntries" :format-date="formatDate" :format-status="formatStatus"
+                    @select="openDetails" />
 
-                <IncidentReportPagination
-                    :total="totalEntries"
-                    :current-page="currentPage"
-                    :total-pages="totalPages"
-                    :page-numbers="pageNumbers"
-                    @page-change="goToPage"
-                />
+                <IncidentReportPagination :total="totalEntries" :current-page="currentPage" :total-pages="totalPages"
+                    :page-numbers="pageNumbers" @page-change="goToPage" />
             </div>
         </main>
 
-        <IncidentDetailPanel
-            :incident="selectedIncident"
-            :format-date="formatDate"
-            :format-status="formatStatus"
-            @close="closeDetails"
-        />
+        <IncidentDetailPanel :incident="selectedIncident" :format-date="formatDate" :format-status="formatStatus"
+            @close="closeDetails" />
 
-        <IncidentCreateModal
-            :show="isCreateModalOpen"
-            :form="newReport"
-            :input-class="inputClass"
-            :category-options="categoryOptions"
-            @close="closeCreateModal"
-            @submit="handleCreateSubmit"
-        />
+        <IncidentCreateModal :show="isCreateModalOpen" :form="newReport" :input-class="inputClass"
+            :category-options="categoryOptions" @close="closeCreateModal" @submit="handleCreateSubmit" />
     </div>
 </template>
 
