@@ -11,6 +11,7 @@ use App\Http\Controllers\hr\PositionController;
 use App\Http\Controllers\hr\ResignedController;
 use App\Http\Controllers\hr\TrainingsController;
 use App\Http\Controllers\tk\TimesheetController;
+use App\Http\Controllers\tk\DutyRosterController;
 use App\Http\Controllers\global\GlobalController;
 use App\Http\Controllers\hr\EducAttainController;
 use App\Http\Controllers\hr\EmpHistoryController;
@@ -237,6 +238,14 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::prefix('timekeeping')->group(function() {
         Route::get('/timesheet_details', [TimesheetController::class, 'index']);
         Route::get('/employees', [GlobalController::class, 'employees']);
+
+        // Duty Roster Dashboard Routes
+        Route::get('/duty-roster', [DutyRosterController::class, 'index']);
+        Route::get('/duty-roster/metrics', [DutyRosterController::class, 'metrics']);
+        Route::get('/duty-roster/shifts', [DutyRosterController::class, 'getShifts']);
+        Route::post('/duty-roster/save', [DutyRosterController::class, 'store']);
+        Route::post('/duty-roster/swap', [DutyRosterController::class, 'swap']);
+        Route::post('/duty-roster/delete', [DutyRosterController::class, 'destroy']);
     });
 
     // Payroll Controllers
