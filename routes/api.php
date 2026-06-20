@@ -49,6 +49,8 @@ use App\Http\Controllers\employee\DashboardController;
 use App\Http\Controllers\BiometricController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\hr\OrgStructureController;
+use App\Http\Controllers\hr\IncidentReportController;
+use App\Http\Controllers\hr\DeviceManagementController;
 
 
 
@@ -239,6 +241,13 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::get('/org-structure', [OrgStructureController::class, 'index']);
         Route::post('/org/move-node', [OrgStructureController::class, 'moveNode']);
         Route::post('/org/update-position', [OrgStructureController::class, 'updatePosition']);
+
+        // Incident Reports
+        Route::get('/incident-reports', [IncidentReportController::class, 'index']);
+        Route::post('/incident-reports/save', [IncidentReportController::class, 'store']);
+
+        // Device Management
+        Route::get('/device-management', [DeviceManagementController::class, 'index']);
     });
     
     // Timekeeping Controllers

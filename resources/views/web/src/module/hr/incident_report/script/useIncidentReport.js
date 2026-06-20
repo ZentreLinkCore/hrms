@@ -1,11 +1,25 @@
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
+import { useApiRequest } from "./useApiRequest";
 import {
-    MOCK_INCIDENTS,
     INCIDENT_STATUSES,
     INCIDENT_SEVERITIES,
 } from "./incidentReportData";
 
 export function useIncidentReport() {
+    const apiRequest = useApiRequest();
+
+    const incidents = ref([]);
+    const totalEntries = ref(0);
+    const totalPages = ref(1);
+    const stats = ref({
+        total: 0,
+        open: 0,
+        investigating: 0,
+        critical: 0,
+        resolved: 0,
+    });
+    const isLoading = ref(false);
+
     const searchQuery = ref("");
     const statusFilter = ref("all");
     const severityFilter = ref("all");
@@ -34,45 +48,74 @@ export function useIncidentReport() {
         "Facilities",
     ];
 
-    const filteredIncidents = computed(() => {
-        const query = searchQuery.value.trim().toLowerCase();
+    async function fetchIncidents() {
+        isLoading.value = true;
+        try {
+            const data = await apiRequest.getIncidentReports({
+                search: searchQuery.value,
+                status: statusFilter.value,
+                severity: severityFilter.value,
+                entries: entriesPerPage.value,
+                page: currentPage.value,
+            });
+            if (data) {
+                if (data.incidents && data.incidents.data) {
+                    incidents.value = data.incidents.data;
+                    totalEntries.value = data.incidents.total;
+                    totalPages.value = data.incidents.last_page;
+                } else if (data.incidents) {
+                    incidents.value = data.incidents;
+                    totalEntries.value = data.incidents.length;
+                    totalPages.value = 1;
+                }
+                if (data.stats) {
+                    stats.value = data.stats;
+                }
+            }
+        } catch (error) {
+            console.error("Failed to fetch incident reports:", error);
+        } finally {
+            isLoading.value = false;
+        }
+    }
 
-        return MOCK_INCIDENTS.filter((item) => {
-            const matchesSearch =
-                !query ||
-                item.title.toLowerCase().includes(query) ||
-                item.id.toLowerCase().includes(query) ||
-                item.reportedBy.toLowerCase().includes(query) ||
-                item.category.toLowerCase().includes(query) ||
-                item.department.toLowerCase().includes(query);
+    async function submitReport() {
+        isLoading.value = true;
+        try {
+            const response = await apiRequest.saveIncidentReport(newReport.value);
+            if (response && response.success) {
+                closeCreateModal();
+                await fetchIncidents();
+                return true;
+            }
+        } catch (error) {
+            console.error("Failed to submit incident report:", error);
+        } finally {
+            isLoading.value = false;
+        }
+        return false;
+    }
 
-            const matchesStatus = statusFilter.value === "all" || item.status === statusFilter.value;
-            const matchesSeverity = severityFilter.value === "all" || item.severity === severityFilter.value;
-
-            return matchesSearch && matchesStatus && matchesSeverity;
-        });
+    // Reset pagination to page 1 and fetch when filter inputs change
+    watch([searchQuery, statusFilter, severityFilter, entriesPerPage], () => {
+        currentPage.value = 1;
+        fetchIncidents();
     });
 
-    const stats = computed(() => ({
-        total: MOCK_INCIDENTS.length,
-        open: MOCK_INCIDENTS.filter((i) => i.status === "open").length,
-        investigating: MOCK_INCIDENTS.filter((i) => i.status === "investigating").length,
-        critical: MOCK_INCIDENTS.filter((i) => i.severity === "critical").length,
-        resolved: MOCK_INCIDENTS.filter((i) => i.status === "resolved" || i.status === "closed").length,
-    }));
-
-    const totalEntries = computed(() => filteredIncidents.value.length);
-
-    const totalPages = computed(() => {
-        if (entriesPerPage.value === "all") return 1;
-        return Math.max(1, Math.ceil(totalEntries.value / Number(entriesPerPage.value)));
+    // Fetch when page changes
+    watch(currentPage, () => {
+        fetchIncidents();
     });
 
-    const paginatedIncidents = computed(() => {
-        if (entriesPerPage.value === "all") return filteredIncidents.value;
-        const perPage = Number(entriesPerPage.value);
-        const start = (currentPage.value - 1) * perPage;
-        return filteredIncidents.value.slice(start, start + perPage);
+    // Run initial fetch on mount
+    fetchIncidents();
+
+    const paginatedIncidents = computed(() => incidents.value);
+
+    const totalEntriesCount = computed(() => totalEntries.value);
+
+    const totalPagesCount = computed(() => {
+        return totalPages.value;
     });
 
     const paginationFrom = computed(() => {
@@ -109,6 +152,7 @@ export function useIncidentReport() {
     }
 
     function formatStatus(status) {
+        if (!status) return "—";
         return status.charAt(0).toUpperCase() + status.slice(1);
     }
 
@@ -145,6 +189,7 @@ export function useIncidentReport() {
         statusFilter.value = "all";
         severityFilter.value = "all";
         currentPage.value = 1;
+        fetchIncidents();
     }
 
     return {
@@ -158,11 +203,10 @@ export function useIncidentReport() {
         newReport,
         inputClass,
         categoryOptions,
-        filteredIncidents,
         paginatedIncidents,
         stats,
-        totalEntries,
-        totalPages,
+        totalEntries: totalEntriesCount,
+        totalPages: totalPagesCount,
         paginationFrom,
         paginationTo,
         pageNumbers,
@@ -176,5 +220,8 @@ export function useIncidentReport() {
         resetFilters,
         statusOptions: INCIDENT_STATUSES,
         severityOptions: INCIDENT_SEVERITIES,
+        isLoading,
+        submitReport,
     };
 }
+

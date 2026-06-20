@@ -63,9 +63,11 @@ const {
     resetFilters,
     statusOptions,
     severityOptions,
+    submitReport,
 } = useIncidentReport();
 
 function handleCreateSubmit() {
-    closeCreateModal();
+    submitReport();
 }
 </script>
+

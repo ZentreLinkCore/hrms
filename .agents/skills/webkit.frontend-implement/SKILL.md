@@ -1,15 +1,16 @@
 ---
 name: webkit-frontend-implement
 description: >
-  Generates and implements modular base structure folder and files under resources/views/web/src/module/ for Vue.js modules.
-  Focuses primarily on the frontend UI, setting up pages, components, composable scripts, and routes (static mockup/UI first).
+  Generates and implements modular base structure folder and files for frontend modules.
+  Detects the target framework (Vue, React, etc.) based on package.json, file extensions, or config files, and scaffolds appropriately.
+  Focuses primarily on the frontend UI, setting up pages, components, hooks/composables, and routes (static mockup/UI first).
   Supports dragging folder or file paths into the command to specify the target module.
   Triggered when the user runs the command `/webkit.frontend-implement <target_path> <prompt>` or `/webkit.frontend-implement <prompt>`.
 ---
 
 # Webkit Frontend Implement
 
-This skill coordinates the generation of a standard web module folder structure and its main files inside the web frontend of the application, focusing on high visual quality and standard composition design.
+This skill coordinates the generation of a standard web module folder structure and its main files inside the web frontend of the application, focusing on high visual quality and standard design.
 
 ## Overview
 
@@ -17,7 +18,8 @@ When the user requests to implement or scaffold the frontend structure of a modu
 1. Check if a folder or file path was dragged/passed into the command.
 2. If a path is provided, parse it to extract the `<portal_name>` (e.g., `hr`, `employee`, `manager`, `admin`, `payroll`, `timekeeping`) and `<module_name>`.
 3. If no path is provided, dynamically resolve the portal and module names from the prompt text or context.
-4. Generate the complete frontend folder structure and UI views with beautiful mock static data first.
+4. **Detect Frontend Framework**: Check the project's setup files/directories (e.g. `package.json` dependencies, config files like `vite.config.js`, or file extensions in adjacent modules) to identify the target framework (Vue, React, or standard JS).
+5. Generate the complete frontend folder structure and UI views matching the detected framework (mock static data first).
 
 ---
 
@@ -30,24 +32,40 @@ If a path parameter is passed in the command (e.g. `/webkit.frontend-implement @
 
 ---
 
-## Target Frontend Directory Structure
+## Framework Detection & Target Directory Structure
 
-The module must be created under `resources/views/web/src/module/<portal_name>/<module_name>`. The structure MUST be:
+The agent must automatically inspect setup files (like `package.json` dependencies) or parent directories to determine the framework.
 
+### 1. Vue.js Structure
+If Vue is used, the module must be created under `resources/views/web/src/module/<portal_name>/<module_name>` with the following structure:
 ```
 <module_name>/
-├── components/           # Sub-components like headers, tables, grids, and filters
-├── pages/                # Main Vue views/pages (e.g., <ModuleName>.vue, <ModuleName>Details.vue)
+├── components/           # Vue sub-components (.vue)
+├── pages/                # Main Vue views/pages (e.g., <ModuleName>.vue)
 ├── script/               # Composable files and API requests
-│   ├── useApiRequest.js  # API request functions utilizing the global `http` client (mock first)
+│   ├── useApiRequest.js  # API request functions utilizing global `http` (mock first)
 │   └── use<ModuleName>.js # Composable state machine managing filters, lists, and actions
 └── webRoute.js           # Route configuration for dynamic route importing
 ```
 
+### 2. React Structure
+If React is used, the module must be created under the React module path (e.g., `src/modules/<portal_name>/<module_name>/` or equivalent folder structure found in the project) with the following structure:
+```
+<module_name>/
+├── components/           # React sub-components (.jsx or .tsx)
+├── pages/                # Main React page components (e.g., <ModuleName>.jsx)
+├── hooks/                # React custom hooks managing state and actions (e.g., use<ModuleName>.js)
+├── services/             # React API request hooks or client calls (e.g., useApiRequest.js / .ts)
+└── routes.js             # Route configurations
+```
+---
 ### Frontend Implementation Guidelines
 
-#### 1. Routes Definition (`webRoute.js`)
-Export a default array containing the routes for the module's pages. These routes are dynamically imported by `useApiWebRoute.js` inside the portal directory.
+The guidelines below show standard implementation patterns. Adapt these to the detected framework (Vue composition API vs. React functional hooks):
+
+#### 1. Routes Definition (`webRoute.js` / `routes.js`)
+Export a default array or route list for the module's pages.
+- **For Vue**:
 
 ```javascript
 export default [
@@ -59,9 +77,10 @@ export default [
   }
 ];
 ```
+- **For React**: Export standard React routes matching the project's routing system (e.g. React Router config).
 
-#### 2. API Request Layer (`script/useApiRequest.js`)
-Create functions to communicate with the backend. 
+#### 2. API Request Layer (`useApiRequest.js` / `.ts`)
+Create functions/hooks to communicate with the backend. 
 - **CRITICAL**: Do NOT import `http` in `useApiRequest.js`; the `http` client is globally registered in the application.
 - **Mock Setup**: For the frontend-only phase, return mockup data resembling the final expected JSON response structure.
 
@@ -85,8 +104,10 @@ export function useApiRequest() {
 }
 ```
 
-#### 3. State Composable (`script/use<ModuleName>.js`)
-Use Vue's reactive refs to manage the UI states, lists, active filters, and loading indicators.
+#### 3. State Management (Vue Composable or React Custom Hook)
+Manage reactive states, active filters, loading indicators, and actions:
+- **For Vue**: Use Vue's reactive refs and watchers in `use<ModuleName>.js`.
+- **For React**: Use custom hook state (`useState`, `useEffect`, `useMemo`) in `hooks/use<ModuleName>.js`.
 
 ```javascript
 import { ref, onMounted, watch } from "vue";
@@ -147,8 +168,8 @@ export function use<ModuleName>() {
 ```
 
 #### 4. UI Components & Layouts
-- **View/Page Files**: Main page files should go in the `pages/` directory (e.g., `pages/<ModuleName>.vue`).
-- **Composition API**: Always use `<script setup>` with standard composition hooks (`ref`, `computed`, `onMounted`, etc.).
+- **View/Page Files**: Main page files should go in the `pages/` directory (e.g., `pages/<ModuleName>.vue` for Vue, or `pages/<ModuleName>.jsx` / `pages/<ModuleName>.tsx` for React).
+- **Framework Standards**: Always use `<script setup>` and composition hooks for Vue. For React, use modern functional components, hooks, and proper type definitions if TypeScript is used.
 - **Breadcrumbs**: Include a styled breadcrumb navigation mapping the module path (e.g., `<PORTAL_NAME> / <ModuleName>`).
 - **Premium Aesthetics**:
   - Grid & list view toggling with state persistence via `localStorage`.

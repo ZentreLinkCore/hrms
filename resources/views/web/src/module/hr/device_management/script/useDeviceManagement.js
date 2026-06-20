@@ -1,73 +1,78 @@
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import * as XLSX from "xlsx";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
-
-const MOCK_DEVICES = [
-    { id: 1, location: "SUB Software Solutions Entrance", serialNo: "TEST123456789", lastUpdate: "2026-06-18 09:41 AM", status: "online" },
-    { id: 2, location: "SUB Software Solutions Exit", serialNo: "TEST987654321", lastUpdate: "2026-06-18 09:38 AM", status: "online" },
-    { id: 3, location: "Main Office Lobby", serialNo: "DEV-2024-00112", lastUpdate: "2026-06-17 04:15 PM", status: "offline" },
-    { id: 4, location: "Warehouse Gate A", serialNo: "WH-GATE-A-0044", lastUpdate: "2026-06-17 11:22 AM", status: "online" },
-    { id: 5, location: "Warehouse Gate B", serialNo: "WH-GATE-B-0045", lastUpdate: "2026-06-16 08:05 AM", status: "offline" },
-    { id: 6, location: "Cafeteria Entrance", serialNo: "CAF-ENT-7781", lastUpdate: "2026-06-18 07:30 AM", status: "online" },
-    { id: 7, location: "Parking Level 2", serialNo: "PKG-L2-3309", lastUpdate: "2026-06-15 06:12 PM", status: "online" },
-    { id: 8, location: "Server Room Access", serialNo: "SRV-RM-9901", lastUpdate: "2026-06-18 10:02 AM", status: "online" },
-    { id: 9, location: "HR Department", serialNo: "HR-DPT-1120", lastUpdate: "2026-06-14 02:44 PM", status: "offline" },
-    { id: 10, location: "Executive Floor", serialNo: "EXE-FLR-5500", lastUpdate: "2026-06-18 08:55 AM", status: "online" },
-];
+import { useApiRequest } from "./useApiRequest";
 
 export function useDeviceManagement() {
+    const apiRequest = useApiRequest();
+
     const isLoading = ref(false);
     const devices = ref([]);
     const searchQuery = ref("");
     const statusFilter = ref("all");
     const entriesPerPage = ref("10");
     const currentPage = ref(1);
+    const totalEntries = ref(0);
+    const totalPages = ref(1);
+
+    const stats = ref({
+        total: 0,
+        online: 0,
+        offline: 0,
+    });
 
     const fetchDevices = async () => {
         isLoading.value = true;
         try {
-            await new Promise((resolve) => setTimeout(resolve, 400));
-            devices.value = [...MOCK_DEVICES];
+            const data = await apiRequest.getDevices({
+                search: searchQuery.value,
+                status: statusFilter.value,
+                entries: entriesPerPage.value,
+                page: currentPage.value,
+            });
+            if (data) {
+                if (data.devices && data.devices.data) {
+                    devices.value = data.devices.data;
+                    totalEntries.value = data.devices.total;
+                    totalPages.value = data.devices.last_page;
+                } else if (data.devices) {
+                    devices.value = data.devices;
+                    totalEntries.value = data.devices.length;
+                    totalPages.value = 1;
+                }
+                if (data.stats) {
+                    stats.value = data.stats;
+                }
+            }
+        } catch (error) {
+            console.error("Failed to fetch devices:", error);
         } finally {
             isLoading.value = false;
         }
     };
 
+    // Watch filters and entries. If they change, we set currentPage = 1.
+    // If it was already 1, we call fetchDevices() directly.
+    watch([searchQuery, statusFilter, entriesPerPage], () => {
+        if (currentPage.value === 1) {
+            fetchDevices();
+        } else {
+            currentPage.value = 1;
+        }
+    });
+
+    // Fetch when page changes
+    watch(currentPage, () => {
+        fetchDevices();
+    });
+
     onMounted(() => {
         fetchDevices();
     });
 
-    const filteredDevices = computed(() => {
-        const query = searchQuery.value.trim().toLowerCase();
-
-        return devices.value.filter((device) => {
-            const matchesSearch =
-                !query ||
-                device.location.toLowerCase().includes(query) ||
-                device.serialNo.toLowerCase().includes(query);
-
-            const matchesStatus = statusFilter.value === "all" || device.status === statusFilter.value;
-
-            return matchesSearch && matchesStatus;
-        });
-    });
-
-    const totalEntries = computed(() => filteredDevices.value.length);
-
-    const totalPages = computed(() => {
-        if (entriesPerPage.value === "all") return 1;
-        return Math.max(1, Math.ceil(totalEntries.value / Number(entriesPerPage.value)));
-    });
-
-    const paginatedDevices = computed(() => {
-        if (entriesPerPage.value === "all") return filteredDevices.value;
-
-        const perPage = Number(entriesPerPage.value);
-        const start = (currentPage.value - 1) * perPage;
-
-        return filteredDevices.value.slice(start, start + perPage);
-    });
+    const filteredDevices = computed(() => devices.value);
+    const paginatedDevices = computed(() => devices.value);
 
     const paginationFrom = computed(() => {
         if (!totalEntries.value) return 0;
@@ -80,12 +85,6 @@ export function useDeviceManagement() {
         if (entriesPerPage.value === "all") return totalEntries.value;
         return Math.min(currentPage.value * Number(entriesPerPage.value), totalEntries.value);
     });
-
-    const stats = computed(() => ({
-        total: devices.value.length,
-        online: devices.value.filter((d) => d.status === "online").length,
-        offline: devices.value.filter((d) => d.status === "offline").length,
-    }));
 
     const pageNumbers = computed(() => {
         const pages = [];
@@ -166,3 +165,4 @@ export function useDeviceManagement() {
         exportToPDF,
     };
 }
+
