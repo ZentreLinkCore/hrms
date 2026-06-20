@@ -83,7 +83,7 @@ class PreferencesController extends Controller
             'prefname' => $request->input('name'),
             'remarks' => $request->input('remarks'),
             'idmeasure' => $request->input('measure'),
-            'value' => $request->input('id'),
+            'value' => $request->input('value'),
             'flags' => 1,
             'createdby' => $createdBy,
             'created_at' => now(),

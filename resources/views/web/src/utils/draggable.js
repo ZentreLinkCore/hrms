@@ -1,5 +1,7 @@
 const makeDraggable = (modal) => {
+    if (!modal) return;
     const header = modal.querySelector('.draggable-header');
+    if (!header) return;
     let isDragging = false;
     let startX, startY, initialX, initialY;
 

@@ -10,10 +10,11 @@ use Illuminate\Support\Facades\DB;
 class TransactionLogsController extends Controller
 {
     public function index(Request $request) {
-        
         $sort = $request['sort'] ?? null;
         $search = $request['search'] ?? null;
         $entries = $request['entries'] ?? 10;
+        $moduleFilter = $request['module'] ?? null;
+        $actionTypeFilter = $request['action_type'] ?? null;
         
         $query = TransLog::select(
             'translog.id', 
@@ -53,14 +54,35 @@ class TransactionLogsController extends Controller
                 ->orWhereRaw("CONCAT(accounts.fname, ' ', accounts.lname) like ?", ["%{$search}%"]);
             });
         }
+
+        if ($moduleFilter) {
+            $query->where('translog.module', $moduleFilter);
+        }
+
+        if (isset($actionTypeFilter) && $actionTypeFilter !== '') {
+            $query->where('translog.action_type', $actionTypeFilter);
+        }
         
         $translog = $query->paginate($entries);
         
         $translog->map(function ($logs) {
-            $oldValues = json_decode($logs->oldvalue, true);
-            $newValues = json_decode($logs->newvalue, true);
-            $oldValues = is_array($oldValues) ? $oldValues : [];
-            $newValues = is_array($newValues) ? $newValues : [];
+            $parseValue = function ($value) {
+                if (is_null($value) || $value === '') {
+                    return [];
+                }
+                if (is_array($value)) {
+                    return $value;
+                }
+                $decoded = json_decode($value, true);
+                if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
+                    return $decoded;
+                }
+                return ['value' => $value];
+            };
+
+            $oldValues = $parseValue($logs->oldvalue);
+            $newValues = $parseValue($logs->newvalue);
+
             $oldValues = array_map(function($value) {
                 return is_array($value) ? implode(', ', $value) : $value;
             }, $oldValues);
@@ -71,9 +93,20 @@ class TransactionLogsController extends Controller
             $logs->newvalue = $newValues;
             return $logs;
         })->toArray();
+
+        $stats = [
+            'total_today' => TransLog::whereDate('created_at', now()->toDateString())->count(),
+            'total_inserts' => TransLog::where('action_type', 0)->count(),
+            'total_updates' => TransLog::where('action_type', 1)->count(),
+            'total_deletes' => TransLog::where('action_type', 2)->count(),
+        ];
+
+        $modules = TransLog::distinct()->pluck('module')->filter()->values()->toArray();
         
         return response()->json([
-            'translog' => $translog
+            'translog' => $translog,
+            'stats' => $stats,
+            'modules' => $modules
         ], 200);
     }
 }

@@ -28,6 +28,7 @@ class PayPeriodController extends Controller
         $enddate = $request->input(key: 'enddate');
         $paydate = $request->input(key: 'paydate');
         $status = $request->input(key: 'status');
+        $year = $request->input('year');
         $entries = $request->input('entries', 10);
 
         $selectedColumns = ['id', 'period', 'period_start', 'period_end', 'paydate', 'month_end', 'year_end', 'hascontri', 'period_type',
@@ -48,6 +49,9 @@ class PayPeriodController extends Controller
         }
         if (isset($status)) {
             $query->where('status', '=', $status);
+        }
+        if (isset($year)) {
+            $query->where('year_end', '=', $year);
         }
         
         $period = $query->paginate($entries);
