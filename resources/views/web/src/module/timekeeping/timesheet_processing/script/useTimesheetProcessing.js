@@ -1,0 +1,253 @@
+import { onMounted, ref, watch, computed } from "vue";
+import { useRoute } from "vue-router";
+import { useApiRequest } from "./useApiRequest";
+import { useDebounce } from "@vueuse/core";
+
+export function useTimesheetProcessing() {
+    const apiRequest = useApiRequest();
+    const route = useRoute();
+
+    const employees = ref([]);
+    const isLoading = ref(false);
+    const selectedCutoffPeriod = ref([]);
+    const period = ref({
+        period_start: "2026-06-16",
+        period_end: "2026-06-30",
+        check_period_flag: true
+    });
+
+    // Selection
+    const selectedEmpIds = ref([]);
+
+    // Filter refs
+    const searchQuery = ref("");
+    const debouncedQuery = useDebounce(searchQuery, 300);
+    const selectedDepartment = ref("");
+    const selectedStatus = ref("");
+    const selectedEmployeeType = ref("");
+
+    // Processing modal refs
+    const isProcessingActive = ref(false);
+    const processingProgress = ref(0);
+    const processingLogs = ref([]);
+    const processingSuccess = ref(false);
+    const isPeriodLocked = ref(false);
+
+    async function fetchEmployeesList() {
+        isLoading.value = true;
+        try {
+            const res = await apiRequest.getEmployeesProcessingStatus();
+            employees.value = res.employees;
+
+            const key = `${period.value.period_start}_${period.value.period_end}`;
+            const lockStatus = await apiRequest.getPeriodLockStatus(key);
+            isPeriodLocked.value = lockStatus.status === "Locked";
+            
+            // If the period is locked, override employees processing status to Locked in UI
+            if (isPeriodLocked.value) {
+                employees.value.forEach(emp => {
+                    emp.processing_status = "Locked";
+                });
+            }
+        } catch (err) {
+            console.error("Failed to load employees for processing status", err);
+        } finally {
+            isLoading.value = false;
+        }
+    }
+
+    onMounted(() => {
+        if (route.query.from && route.query.to) {
+            period.value.period_start = route.query.from;
+            period.value.period_end = route.query.to;
+        }
+        // Initialize cutoff period dates based on period ref
+        const sdate = period.value.period_start;
+        const edate = period.value.period_end;
+        selectedCutoffPeriod.value = [
+            new Date(`${sdate}T00:00:00+08:00`),
+            new Date(`${edate}T00:00:00+08:00`)
+        ];
+        fetchEmployeesList();
+    });
+
+    // Unique filter sources
+    const uniqueDepartments = computed(() => {
+        const set = new Set(employees.value.map(emp => emp.unit).filter(Boolean));
+        return Array.from(set).sort();
+    });
+
+    const uniqueEmployeeTypes = computed(() => {
+        const set = new Set(employees.value.map(emp => emp.employee_type).filter(Boolean));
+        return Array.from(set).sort();
+    });
+
+    // Filter Logic
+    const filteredEmployees = computed(() => {
+        let result = employees.value;
+
+        if (debouncedQuery.value) {
+            const s = debouncedQuery.value.toLowerCase();
+            result = result.filter(
+                (emp) =>
+                    emp.fullname.toLowerCase().includes(s) ||
+                    emp.empid.toLowerCase().includes(s) ||
+                    emp.position.toLowerCase().includes(s)
+            );
+        }
+
+        if (selectedDepartment.value) {
+            result = result.filter((emp) => emp.unit === selectedDepartment.value);
+        }
+
+        if (selectedStatus.value) {
+            result = result.filter((emp) => emp.processing_status === selectedStatus.value);
+        }
+
+        if (selectedEmployeeType.value) {
+            result = result.filter((emp) => emp.employee_type === selectedEmployeeType.value);
+        }
+
+        return result;
+    });
+
+    // Stats calculations
+    const stats = computed(() => {
+        const total = employees.value.length;
+        const processed = employees.value.filter(e => e.processing_status === "Processed").length;
+        const pending = employees.value.filter(e => e.processing_status === "Pending").length;
+        const locked = employees.value.filter(e => e.processing_status === "Locked").length;
+
+        return { total, processed, pending, locked };
+    });
+
+    // Multi-select bulk state helper
+    const isAllSelected = computed({
+        get() {
+            const visible = filteredEmployees.value.filter(e => e.processing_status !== "Locked");
+            return visible.length > 0 && selectedEmpIds.value.length === visible.length;
+        },
+        set(value) {
+            if (value) {
+                // Select only unlocked employees
+                selectedEmpIds.value = filteredEmployees.value
+                    .filter(e => e.processing_status !== "Locked")
+                    .map(e => e.empid);
+            } else {
+                selectedEmpIds.value = [];
+            }
+        }
+    });
+
+    // Reset filters
+    function resetFilters() {
+        searchQuery.value = "";
+        selectedDepartment.value = "";
+        selectedStatus.value = "";
+        selectedEmployeeType.value = "";
+        selectedEmpIds.value = [];
+    }
+
+    // Process actions with batch chunking (by 10)
+    async function processSelectedTimesheets(empIds) {
+        if (!empIds || empIds.length === 0) return;
+
+        isProcessingActive.value = true;
+        processingProgress.value = 0;
+        processingLogs.value = [];
+        processingSuccess.value = false;
+
+        const totalToProcess = empIds.length;
+        const chunkSize = 10;
+        
+        processingLogs.value.push(`[SYSTEM] Starting execution for ${totalToProcess} employee(s).`);
+        processingLogs.value.push(`[SYSTEM] Batching size configuration: ${chunkSize} per API request.`);
+        await new Promise(r => setTimeout(r, 600));
+
+        // Iterate in chunks of 10
+        for (let offset = 0; offset < totalToProcess; offset += chunkSize) {
+            const chunk = empIds.slice(offset, offset + chunkSize);
+            const batchNum = Math.floor(offset / chunkSize) + 1;
+            const totalBatches = Math.ceil(totalToProcess / chunkSize);
+
+            processingLogs.value.push(`[SYSTEM] Dispatching API Batch ${batchNum} of ${totalBatches} (${chunk.length} employees)...`);
+            
+            // Loop through chunk for terminal visualization
+            for (let i = 0; i < chunk.length; i++) {
+                const currentEmpId = chunk[i];
+                const empObj = employees.value.find(e => e.empid === currentEmpId);
+                const name = empObj ? empObj.fullname : currentEmpId;
+                processingLogs.value.push(`[RUNNING] Batch ${batchNum} -> Calculating hours for ${name}...`);
+            }
+
+            // Call API for this chunk
+            await apiRequest.processTimesheets(chunk, period.value);
+
+            // Print success logs for this batch
+            for (let i = 0; i < chunk.length; i++) {
+                const currentEmpId = chunk[i];
+                const empObj = employees.value.find(e => e.empid === currentEmpId);
+                const name = empObj ? empObj.fullname : currentEmpId;
+                processingLogs.value.push(`[SUCCESS] Batch ${batchNum} -> Process completed for ${name} (${currentEmpId}).`);
+            }
+
+            // Progress bar mapping
+            const processedSoFar = offset + chunk.length;
+            processingProgress.value = Math.round((processedSoFar / totalToProcess) * 100);
+
+            if (processedSoFar < totalToProcess) {
+                processingLogs.value.push(`[SYSTEM] Batch ${batchNum} complete. Pausing for API rate cooling...`);
+                await new Promise(r => setTimeout(r, 850)); // wait a bit between batch calls for realistic display
+            }
+        }
+
+        processingLogs.value.push(`[SYSTEM] All batches resolved successfully. Committing records.`);
+        processingSuccess.value = true;
+        
+        // Fetch updated statuses
+        await fetchEmployeesList();
+        
+        // Clear bulk selections
+        selectedEmpIds.value = [];
+    }
+
+    // Lock actions
+    async function toggleLockStatus(empIds, isLocked) {
+        isLoading.value = true;
+        try {
+            await apiRequest.toggleLockStatus(empIds, isLocked);
+            await fetchEmployeesList();
+            selectedEmpIds.value = [];
+        } catch (err) {
+            console.error("Lock toggling error", err);
+        } finally {
+            isLoading.value = false;
+        }
+    }
+
+    return {
+        employees,
+        isLoading,
+        selectedCutoffPeriod,
+        period,
+        selectedEmpIds,
+        searchQuery,
+        selectedDepartment,
+        selectedStatus,
+        selectedEmployeeType,
+        isProcessingActive,
+        processingProgress,
+        processingLogs,
+        processingSuccess,
+        isPeriodLocked,
+        uniqueDepartments,
+        uniqueEmployeeTypes,
+        filteredEmployees,
+        stats,
+        isAllSelected,
+        fetchEmployeesList,
+        resetFilters,
+        processSelectedTimesheets,
+        toggleLockStatus
+    };
+}

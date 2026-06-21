@@ -57,9 +57,21 @@ class GlobalController extends Controller
     }
     
     public function employees() {
-        $employees = AccountDetailVW::select(
-            'id', 'empid', 'fullname', 'fname', 'lname', 'mname', 'profile', 'pos_id', 'position'
-        )->get();
+        $employees = AccountDetailVW::leftJoin('employee_status', 'vw_accounts_details.emptype_id', '=', 'employee_status.id')
+            ->select(
+                'vw_accounts_details.id',
+                'vw_accounts_details.empid',
+                'vw_accounts_details.fullname',
+                'vw_accounts_details.fname',
+                'vw_accounts_details.lname',
+                'vw_accounts_details.mname',
+                'vw_accounts_details.profile',
+                'vw_accounts_details.pos_id',
+                'vw_accounts_details.position',
+                'vw_accounts_details.unit',
+                'vw_accounts_details.status',
+                'employee_status.type as employee_type'
+            )->get();
         
         return response()->json([
             'employees' => $employees,

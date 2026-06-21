@@ -1,0 +1,145 @@
+import { onMounted, ref, watch, computed } from "vue";
+import { useRoute } from "vue-router";
+import { useApiRequest } from "./useApiRequest";
+import { useDebounce } from "@vueuse/core";
+
+export function useTimesheetSummary() {
+    const apiRequest = useApiRequest();
+    const route = useRoute();
+
+    const employees = ref([]);
+    const isLoading = ref(false);
+    const selectedCutoffPeriod = ref([]);
+    const period = ref({
+        period_start: "2026-06-16",
+        period_end: "2026-06-30",
+        check_period_flag: true
+    });
+
+    // Filter refs
+    const searchQuery = ref("");
+    const debouncedQuery = useDebounce(searchQuery, 300);
+    const selectedDepartment = ref("");
+    const selectedEmployeeType = ref("");
+
+    async function fetchSummaries() {
+        isLoading.value = true;
+        try {
+            const res = await apiRequest.getProcessedSummaries(period.value);
+            // In a Timesheet Summary report, we only show employees who are Processed or Locked
+            const roster = res.employees || [];
+            employees.value = roster.filter(e => e.processing_status === "Processed" || e.processing_status === "Locked");
+        } catch (err) {
+            console.error("Failed to load processed summaries", err);
+        } finally {
+            isLoading.value = false;
+        }
+    }
+
+    onMounted(() => {
+        if (route.query.from && route.query.to) {
+            period.value.period_start = route.query.from;
+            period.value.period_end = route.query.to;
+        }
+        
+        const sdate = period.value.period_start;
+        const edate = period.value.period_end;
+        selectedCutoffPeriod.value = [
+            new Date(`${sdate}T00:00:00+08:00`),
+            new Date(`${edate}T00:00:00+08:00`)
+        ];
+        fetchSummaries();
+    });
+
+    // Unique departments from list
+    const uniqueDepartments = computed(() => {
+        const set = new Set(employees.value.map(emp => emp.unit).filter(Boolean));
+        return Array.from(set).sort();
+    });
+
+    // Unique employee types from list
+    const uniqueEmployeeTypes = computed(() => {
+        const set = new Set(employees.value.map(emp => emp.employee_type).filter(Boolean));
+        return Array.from(set).sort();
+    });
+
+    // Filter Logic
+    const filteredEmployees = computed(() => {
+        let result = employees.value;
+
+        if (debouncedQuery.value) {
+            const s = debouncedQuery.value.toLowerCase();
+            result = result.filter(
+                (emp) =>
+                    emp.fullname.toLowerCase().includes(s) ||
+                    emp.empid.toLowerCase().includes(s) ||
+                    emp.position.toLowerCase().includes(s)
+            );
+        }
+
+        if (selectedDepartment.value) {
+            result = result.filter((emp) => emp.unit === selectedDepartment.value);
+        }
+
+        if (selectedEmployeeType.value) {
+            result = result.filter((emp) => emp.employee_type === selectedEmployeeType.value);
+        }
+
+        return result;
+    });
+
+    // Aggregated stats of the displayed summaries
+    const stats = computed(() => {
+        let totalHeadcount = filteredEmployees.value.length;
+        let regHrs = 0;
+        let workedHrs = 0;
+        let otHrs = 0;
+        let lateHrs = 0;
+        let utHrs = 0;
+        let leaves = 0;
+        let absents = 0;
+
+        filteredEmployees.value.forEach(emp => {
+            regHrs += emp.reg_hrs || 0;
+            workedHrs += emp.worked_hrs || 0;
+            otHrs += emp.ot_hrs || 0;
+            lateHrs += emp.late_hrs || 0;
+            utHrs += emp.ut_hrs || 0;
+            leaves += emp.leaves || 0;
+            absents += emp.absents || 0;
+        });
+
+        return {
+            totalHeadcount,
+            regHrs: Math.round(regHrs * 100) / 100,
+            workedHrs: Math.round(workedHrs * 100) / 100,
+            otHrs: Math.round(otHrs * 100) / 100,
+            lateHrs: Math.round(lateHrs * 100) / 100,
+            utHrs: Math.round(utHrs * 100) / 100,
+            leaves: Math.round(leaves * 100) / 100,
+            absents: Math.round(absents * 100) / 100,
+        };
+    });
+
+    function resetFilters() {
+        searchQuery.value = "";
+        selectedDepartment.value = "";
+        selectedEmployeeType.value = "";
+    }
+
+    return {
+        employees,
+        isLoading,
+        selectedCutoffPeriod,
+        period,
+        searchQuery,
+        selectedDepartment,
+        selectedEmployeeType,
+        uniqueDepartments,
+        uniqueEmployeeTypes,
+        filteredEmployees,
+        stats,
+        fetchSummaries,
+        resetFilters
+    };
+}

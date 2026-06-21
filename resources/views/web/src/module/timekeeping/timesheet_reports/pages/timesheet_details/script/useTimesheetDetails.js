@@ -1,4 +1,4 @@
-import { onMounted, ref, watch } from "vue";
+import { onMounted, ref, watch, computed } from "vue";
 import { useRoute } from "vue-router";
 import { useApiRequest } from "./useApiRequest";
 import { useDebounce } from "@vueuse/core";
@@ -16,6 +16,11 @@ export function useTimesheetDetails() {
     const searchQuery = ref("");
     const debouncedQuery = useDebounce(searchQuery, 500);
     const countEmployees = ref(0);
+
+    // Filter refs
+    const selectedDepartment = ref("");
+    const selectedStatus = ref("");
+    const selectedEmployeeType = ref("");
 
     async function fetchEmployeesList() {
         await apiRequest.getEmployeesList().then((res) => {
@@ -53,19 +58,44 @@ export function useTimesheetDetails() {
     });
     
     const filteredEmployees = ref([]);
+
+    const uniqueDepartments = computed(() => {
+        const set = new Set(employees.value.map(emp => emp.unit).filter(Boolean));
+        return Array.from(set).sort();
+    });
+
+    const uniqueEmployeeTypes = computed(() => {
+        const set = new Set(employees.value.map(emp => emp.employee_type).filter(Boolean));
+        return Array.from(set).sort();
+    });
     
-    watch([employees, debouncedQuery], ([emps, q]) => {
-        if (!q) {
-            filteredEmployees.value = emps;
-        } else {
+    watch([employees, debouncedQuery, selectedDepartment, selectedStatus, selectedEmployeeType], ([emps, q, dept, stat, emptype]) => {
+        let result = emps;
+
+        if (q) {
             const s = q.toLowerCase();
-            filteredEmployees.value = emps.filter(
-            (emp) =>
-                emp.fullname.toLowerCase().includes(s) ||
-                emp.empid.toLowerCase().includes(s) ||
-                emp.position.toLowerCase().includes(s)
+            result = result.filter(
+                (emp) =>
+                    emp.fullname.toLowerCase().includes(s) ||
+                    emp.empid.toLowerCase().includes(s) ||
+                    emp.position.toLowerCase().includes(s)
             );
         }
+
+        if (dept) {
+            result = result.filter((emp) => emp.unit === dept);
+        }
+
+        if (stat) {
+            const statVal = stat === "active" ? 1 : 0;
+            result = result.filter((emp) => emp.status === statVal);
+        }
+
+        if (emptype) {
+            result = result.filter((emp) => emp.employee_type === emptype);
+        }
+
+        filteredEmployees.value = result;
     }, { immediate: true });
 
     return {
@@ -78,6 +108,11 @@ export function useTimesheetDetails() {
         selectedEmployee,
         searchQuery,
         filteredEmployees,
-        countEmployees
+        countEmployees,
+        selectedDepartment,
+        selectedStatus,
+        selectedEmployeeType,
+        uniqueDepartments,
+        uniqueEmployeeTypes
     };
 }

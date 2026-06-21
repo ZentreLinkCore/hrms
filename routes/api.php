@@ -12,6 +12,7 @@ use App\Http\Controllers\hr\ResignedController;
 use App\Http\Controllers\hr\TrainingsController;
 use App\Http\Controllers\tk\TimesheetController;
 use App\Http\Controllers\tk\DutyRosterController;
+use App\Http\Controllers\tk\TimesheetProcessingController;
 use App\Http\Controllers\global\GlobalController;
 use App\Http\Controllers\hr\EducAttainController;
 use App\Http\Controllers\hr\EmpHistoryController;
@@ -254,6 +255,18 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::prefix('timekeeping')->group(function() {
         Route::get('/timesheet_details', [TimesheetController::class, 'index']);
         Route::get('/employees', [GlobalController::class, 'employees']);
+
+        // Timesheet Processing Routes
+        Route::get('/timesheet-processing/roster', [TimesheetProcessingController::class, 'roster']);
+        Route::post('/timesheet-processing/process', [TimesheetProcessingController::class, 'process']);
+        Route::post('/timesheet-processing/toggle-lock', [TimesheetProcessingController::class, 'toggleLock']);
+
+        // Timesheet Closing / Period Lock Routes
+        Route::get('/timesheet-closing/status', [TimesheetProcessingController::class, 'closingStatus']);
+        Route::get('/timesheet-closing/exceptions', [TimesheetProcessingController::class, 'exceptions']);
+        Route::get('/timesheet-closing/history', [TimesheetProcessingController::class, 'lockHistory']);
+        Route::post('/timesheet-closing/lock', [TimesheetProcessingController::class, 'lockPeriod']);
+        Route::post('/timesheet-closing/unlock', [TimesheetProcessingController::class, 'unlockPeriod']);
 
         // Duty Roster Dashboard Routes
         Route::get('/duty-roster', [DutyRosterController::class, 'index']);
