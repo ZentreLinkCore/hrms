@@ -4,7 +4,7 @@ namespace App\Domain\Handlers\Timesheet;
 
 use App\Domain\Handlers\Handler;
 use App\Models\PayPeriod;
-use App\Models\TkTimesheetSummary;
+use App\Models\TimesheetSummary;
 use App\Models\TkPeriodLockHistory;
 use Carbon\Carbon;
 use Exception;
@@ -50,7 +50,7 @@ class UnlockPeriodHandler extends Handler
         ]);
 
         // Bulk unlock all summaries for this period
-        TkTimesheetSummary::where('idpayperiod', $payPeriod->id)
+        TimesheetSummary::where('idpayperiod', $payPeriod->id)
             ->update([
                 'is_locked' => 0
             ]);

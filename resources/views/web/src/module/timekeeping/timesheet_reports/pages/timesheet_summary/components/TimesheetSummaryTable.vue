@@ -1,18 +1,69 @@
 <template>
-  <div class="overflow-x-auto min-w-full">
-    <table class="min-w-full border-collapse text-left">
+  <div class="overflow-x-auto min-w-full scrollbar-thin">
+    <table class="min-w-full border-collapse text-left select-none">
       <thead>
-        <tr class="border-b border-slate-100 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/20 text-[10px] md:text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
-          <th class="py-3 px-5">Employee</th>
-          <th class="py-3 px-4 text-center">Reg Hrs</th>
-          <th class="py-3 px-4 text-center">Worked Hrs</th>
-          <th class="py-3 px-4 text-center">OT Hrs</th>
-          <th class="py-3 px-4 text-center text-amber-600 dark:text-amber-450">Late</th>
-          <th class="py-3 px-4 text-center text-amber-600 dark:text-amber-450">Undertime</th>
-          <th class="py-3 px-4 text-center text-emerald-600 dark:text-emerald-450">Leaves</th>
-          <th class="py-3 px-4 text-center text-rose-600 dark:text-rose-455">Absent</th>
-          <th class="py-3 px-4 text-center">Status</th>
-          <th class="py-3 px-5 text-right">Actions</th>
+        <!-- Group Header Row -->
+        <tr class="border-b border-slate-200 dark:border-slate-700 bg-slate-100/80 dark:bg-slate-900 text-[10px] md:text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-center">
+          <th class="py-2.5 px-4 text-left border-r border-slate-200/50 dark:border-slate-800" rowspan="2">Employee</th>
+          <th class="py-2.5 px-4 border-r border-slate-200/50 dark:border-slate-800" colspan="3">Basic Summaries</th>
+          <th class="py-2.5 px-4 border-r border-slate-200/50 dark:border-slate-800" colspan="4">Exceptions</th>
+          <th class="py-2.5 px-4 bg-amber-500/5 text-amber-700 dark:text-amber-400 border-r border-slate-200/50 dark:border-slate-800" colspan="6">Holiday Hours</th>
+          <th class="py-2.5 px-4 bg-purple-500/5 text-purple-700 dark:text-purple-400 border-r border-slate-200/50 dark:border-slate-800" colspan="8">Overtime Hours</th>
+          <th class="py-2.5 px-4 bg-indigo-500/5 text-indigo-700 dark:text-indigo-400 border-r border-slate-200/50 dark:border-slate-800" colspan="8">Night Premium</th>
+          <th class="py-2.5 px-4 bg-teal-500/5 text-teal-700 dark:text-teal-400 border-r border-slate-200/50 dark:border-slate-800" colspan="8">Night Premium OT</th>
+          <th class="py-2.5 px-4 border-r border-slate-200/50 dark:border-slate-800" rowspan="2">Status</th>
+          <th class="py-2.5 px-5 text-right" rowspan="2">Actions</th>
+        </tr>
+        <!-- Specific Column Sub-Header Row -->
+        <tr class="border-b border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/20 text-[9px] md:text-[10px] font-bold text-slate-455 dark:text-slate-500 uppercase tracking-wider text-center">
+          <!-- Basic Summaries -->
+          <th class="py-2 px-3 border-r border-slate-100 dark:border-slate-800/50">Reg</th>
+          <th class="py-2 px-3 border-r border-slate-100 dark:border-slate-800/50">Worked</th>
+          <th class="py-2 px-3 border-r border-slate-250 dark:border-slate-800">OT</th>
+          
+          <!-- Exceptions -->
+          <th class="py-2 px-3 border-r border-slate-100 dark:border-slate-800/50">Late</th>
+          <th class="py-2 px-3 border-r border-slate-100 dark:border-slate-800/50">UT</th>
+          <th class="py-2 px-3 border-r border-slate-100 dark:border-slate-800/50">Leaves</th>
+          <th class="py-2 px-3 border-r border-slate-250 dark:border-slate-800">Absent</th>
+
+          <!-- Holiday Hours -->
+          <th class="py-2 px-2 bg-amber-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Special Holiday">SH</th>
+          <th class="py-2 px-2 bg-amber-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Special Holiday Rest Day">SHRD</th>
+          <th class="py-2 px-2 bg-amber-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Regular Holiday">LH</th>
+          <th class="py-2 px-2 bg-amber-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Regular Holiday Rest Day">LHRD</th>
+          <th class="py-2 px-2 bg-amber-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Double Holiday">LSH</th>
+          <th class="py-2 px-2 bg-amber-500/5 border-r border-slate-250 dark:border-slate-800" title="Double Holiday Rest Day">LSHRD</th>
+
+          <!-- Overtime Hours -->
+          <th class="py-2 px-2 bg-purple-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Regular OT">Reg</th>
+          <th class="py-2 px-2 bg-purple-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Rest Day OT">RD</th>
+          <th class="py-2 px-2 bg-purple-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Special Holiday OT">SH</th>
+          <th class="py-2 px-2 bg-purple-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Special Holiday Rest Day OT">SHRD</th>
+          <th class="py-2 px-2 bg-purple-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Regular Holiday OT">LH</th>
+          <th class="py-2 px-2 bg-purple-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Regular Holiday Rest Day OT">LHRD</th>
+          <th class="py-2 px-2 bg-purple-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Double Holiday OT">LSH</th>
+          <th class="py-2 px-2 bg-purple-500/5 border-r border-slate-250 dark:border-slate-800" title="Double Holiday Rest Day OT">LSHRD</th>
+
+          <!-- Night Premium -->
+          <th class="py-2 px-2 bg-indigo-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Regular Night Premium">Reg</th>
+          <th class="py-2 px-2 bg-indigo-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Rest Day Night Premium">RD</th>
+          <th class="py-2 px-2 bg-indigo-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Special Holiday Night Premium">SH</th>
+          <th class="py-2 px-2 bg-indigo-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Special Holiday Rest Day Night Premium">SHRD</th>
+          <th class="py-2 px-2 bg-indigo-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Regular Holiday Night Premium">LH</th>
+          <th class="py-2 px-2 bg-indigo-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Regular Holiday Rest Day Night Premium">LHRD</th>
+          <th class="py-2 px-2 bg-indigo-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Double Holiday Night Premium">LSH</th>
+          <th class="py-2 px-2 bg-indigo-500/5 border-r border-slate-250 dark:border-slate-800" title="Double Holiday Rest Day Night Premium">LSHRD</th>
+
+          <!-- Night Premium OT -->
+          <th class="py-2 px-2 bg-teal-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Regular Night Premium OT">Reg</th>
+          <th class="py-2 px-2 bg-teal-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Rest Day Night Premium OT">RD</th>
+          <th class="py-2 px-2 bg-teal-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Special Holiday Night Premium OT">SH</th>
+          <th class="py-2 px-2 bg-teal-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Special Holiday Rest Day Night Premium OT">SHRD</th>
+          <th class="py-2 px-2 bg-teal-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Regular Holiday Night Premium OT">LH</th>
+          <th class="py-2 px-2 bg-teal-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Regular Holiday Rest Day Night Premium OT">LHRD</th>
+          <th class="py-2 px-2 bg-teal-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Double Holiday Night Premium OT">LSH</th>
+          <th class="py-2 px-2 bg-teal-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Double Holiday Rest Day Night Premium OT">LSHRD</th>
         </tr>
       </thead>
       <tbody class="divide-y divide-slate-100 dark:divide-slate-700/80 text-xs">
@@ -22,64 +73,100 @@
           class="hover:bg-slate-50/50 dark:hover:bg-slate-800/25 transition-colors group"
         >
           <!-- Employee Details column -->
-          <td class="py-3.5 px-5">
-            <div class="flex items-center gap-3">
+          <td class="py-3 px-4 border-r border-slate-200/50 dark:border-slate-800 shrink-0 sticky left-0 bg-white dark:bg-slate-800 z-10">
+            <div class="flex items-center gap-2.5">
               <!-- Profile Avatar circle -->
-              <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-700 flex items-center justify-center font-bold text-slate-700 dark:text-slate-250 uppercase shadow-sm border border-slate-200/40 dark:border-slate-650 shrink-0">
+              <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-slate-150 to-slate-200 dark:from-slate-800 dark:to-slate-700 flex items-center justify-center font-bold text-slate-700 dark:text-slate-250 uppercase shadow-sm border border-slate-200/40 dark:border-slate-650 shrink-0">
                 {{ emp.fullname.charAt(0) }}
               </div>
               <div class="min-w-0">
-                <p class="font-bold text-slate-850 dark:text-slate-200 group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors truncate">
+                <p class="font-bold text-slate-850 dark:text-slate-200 group-hover:text-teal-605 dark:group-hover:text-teal-400 transition-colors truncate">
                   {{ emp.fullname }}
                 </p>
                 <div class="flex items-center gap-1.5 mt-0.5 text-[10px] text-slate-450 truncate">
-                  <span>{{ emp.empid }}</span>
+                  <span class="text-teal-600 dark:text-teal-405 font-semibold">{{ emp.empid }}</span>
                   <span class="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-600"></span>
-                  <span>{{ emp.position }}</span>
-                  <span class="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-600"></span>
-                  <span>{{ emp.unit }}</span>
+                  <span class="max-w-[80px] truncate">{{ emp.position }}</span>
                 </div>
               </div>
             </div>
           </td>
 
           <!-- Reg Hrs -->
-          <td class="py-3.5 px-4 text-center font-mono font-medium text-slate-700 dark:text-slate-300">
+          <td class="py-3 px-3 text-center font-mono font-medium text-slate-700 dark:text-slate-350 border-r border-slate-100 dark:border-slate-800/30">
             {{ formatHours(emp.reg_hrs) }}
           </td>
 
           <!-- Worked Hrs -->
-          <td class="py-3.5 px-4 text-center font-mono font-medium text-slate-850 dark:text-slate-200">
+          <td class="py-3 px-3 text-center font-mono font-medium text-slate-850 dark:text-slate-200 border-r border-slate-100 dark:border-slate-800/30">
             {{ formatHours(emp.worked_hrs) }}
           </td>
 
           <!-- OT Hrs -->
-          <td class="py-3.5 px-4 text-center font-mono font-bold text-slate-700 dark:text-slate-300">
+          <td class="py-3 px-3 text-center font-mono font-bold text-slate-700 dark:text-slate-350 border-r border-slate-200/50 dark:border-slate-800/60">
             {{ formatHours(emp.ot_hrs) }}
           </td>
 
           <!-- Late -->
-          <td class="py-3.5 px-4 text-center font-mono font-semibold" :class="emp.late_hrs > 0 ? 'text-amber-600 dark:text-amber-450' : 'text-slate-400 dark:text-slate-600'">
+          <td class="py-3 px-3 text-center font-mono border-r border-slate-100 dark:border-slate-800/30" :class="emp.late_hrs > 0 ? 'text-amber-600 dark:text-amber-450 font-bold bg-amber-500/5' : 'text-slate-400 dark:text-slate-600'">
             {{ formatHours(emp.late_hrs) }}
           </td>
 
           <!-- Undertime -->
-          <td class="py-3.5 px-4 text-center font-mono font-semibold" :class="emp.ut_hrs > 0 ? 'text-amber-600 dark:text-amber-450' : 'text-slate-400 dark:text-slate-600'">
+          <td class="py-3 px-3 text-center font-mono border-r border-slate-100 dark:border-slate-800/30" :class="emp.ut_hrs > 0 ? 'text-amber-600 dark:text-amber-450 font-bold bg-amber-500/5' : 'text-slate-400 dark:text-slate-600'">
             {{ formatHours(emp.ut_hrs) }}
           </td>
 
           <!-- Leaves -->
-          <td class="py-3.5 px-4 text-center font-mono font-semibold" :class="emp.leaves > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-600'">
+          <td class="py-3 px-3 text-center font-mono border-r border-slate-100 dark:border-slate-800/30" :class="emp.leaves > 0 ? 'text-emerald-600 dark:text-emerald-400 font-bold bg-emerald-500/5' : 'text-slate-400 dark:text-slate-600'">
             {{ formatDays(emp.leaves) }}
           </td>
 
           <!-- Absent -->
-          <td class="py-3.5 px-4 text-center font-mono font-semibold" :class="emp.absents > 0 ? 'text-rose-600 dark:text-rose-455 font-bold' : 'text-slate-400 dark:text-slate-600'">
+          <td class="py-3 px-3 text-center font-mono border-r border-slate-200/50 dark:border-slate-800/60" :class="emp.absents > 0 ? 'text-rose-600 dark:text-rose-455 font-bold bg-rose-500/5' : 'text-slate-400 dark:text-slate-600'">
             {{ formatDays(emp.absents) }}
           </td>
 
+          <!-- Holiday Hours -->
+          <td class="py-3.5 px-2 bg-amber-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] font-medium text-slate-700 dark:text-slate-300">{{ formatHours(emp.h_sh) }}</td>
+          <td class="py-3.5 px-2 bg-amber-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] font-medium text-slate-700 dark:text-slate-300">{{ formatHours(emp.h_shrd) }}</td>
+          <td class="py-3.5 px-2 bg-amber-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] font-medium text-slate-700 dark:text-slate-300">{{ formatHours(emp.h_lh) }}</td>
+          <td class="py-3.5 px-2 bg-amber-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] font-medium text-slate-700 dark:text-slate-300">{{ formatHours(emp.h_lhrd) }}</td>
+          <td class="py-3.5 px-2 bg-amber-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] font-medium text-slate-700 dark:text-slate-300">{{ formatHours(emp.h_lsh) }}</td>
+          <td class="py-3.5 px-2 bg-amber-500/5 text-center font-mono border-r border-slate-200/50 dark:border-slate-800/60 text-[11px] font-medium text-slate-700 dark:text-slate-300">{{ formatHours(emp.h_lshrd) }}</td>
+
+          <!-- Overtime Hours -->
+          <td class="py-3.5 px-2 bg-purple-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(emp.ot_reg) }}</td>
+          <td class="py-3.5 px-2 bg-purple-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(emp.ot_rd) }}</td>
+          <td class="py-3.5 px-2 bg-purple-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(emp.ot_sh) }}</td>
+          <td class="py-3.5 px-2 bg-purple-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(emp.ot_shrd) }}</td>
+          <td class="py-3.5 px-2 bg-purple-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(emp.ot_lh) }}</td>
+          <td class="py-3.5 px-2 bg-purple-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(emp.ot_lhrd) }}</td>
+          <td class="py-3.5 px-2 bg-purple-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(emp.ot_lsh) }}</td>
+          <td class="py-3.5 px-2 bg-purple-500/5 text-center font-mono border-r border-slate-200/50 dark:border-slate-800/60 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(emp.ot_lshrd) }}</td>
+
+          <!-- Night Premium -->
+          <td class="py-3.5 px-2 bg-indigo-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(emp.np_npreg) }}</td>
+          <td class="py-3.5 px-2 bg-indigo-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(emp.np_rd) }}</td>
+          <td class="py-3.5 px-2 bg-indigo-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(emp.np_sh) }}</td>
+          <td class="py-3.5 px-2 bg-indigo-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(emp.np_shrd) }}</td>
+          <td class="py-3.5 px-2 bg-indigo-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(emp.np_lh) }}</td>
+          <td class="py-3.5 px-2 bg-indigo-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(emp.np_lhrd) }}</td>
+          <td class="py-3.5 px-2 bg-indigo-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(emp.np_lsh) }}</td>
+          <td class="py-3.5 px-2 bg-indigo-500/5 text-center font-mono border-r border-slate-200/50 dark:border-slate-800/60 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(emp.np_lshrd) }}</td>
+
+          <!-- Night Premium OT -->
+          <td class="py-3.5 px-2 bg-teal-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(emp.npot_npot) }}</td>
+          <td class="py-3.5 px-2 bg-teal-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(emp.npot_rd) }}</td>
+          <td class="py-3.5 px-2 bg-teal-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(emp.npot_sh) }}</td>
+          <td class="py-3.5 px-2 bg-teal-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(emp.npot_shrd) }}</td>
+          <td class="py-3.5 px-2 bg-teal-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(emp.npot_lh) }}</td>
+          <td class="py-3.5 px-2 bg-teal-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(emp.npot_lhrd) }}</td>
+          <td class="py-3.5 px-2 bg-teal-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(emp.npot_lsh) }}</td>
+          <td class="py-3.5 px-2 bg-teal-500/5 text-center font-mono border-r border-slate-200/50 dark:border-slate-800/60 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(emp.npot_lshrd) }}</td>
+
           <!-- Status badge -->
-          <td class="py-3.5 px-4 text-center">
+          <td class="py-3.5 px-4 text-center border-r border-slate-200/50 dark:border-slate-800/60">
             <span 
               class="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider border"
               :class="emp.processing_status === 'Locked' 
@@ -101,7 +188,7 @@
                   to: period.period_end 
                 } 
               }"
-              class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-slate-50 hover:bg-slate-100 dark:bg-slate-900/30 dark:hover:bg-slate-900/70 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:text-teal-605 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer"
+              class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-slate-50 hover:bg-slate-100 dark:bg-slate-900/30 dark:hover:bg-slate-900/70 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:text-teal-655 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer"
               title="Click to drill down and review detailed daily logs for this employee"
             >
               <i class="mdi mdi-text-search text-xs"></i>
@@ -112,7 +199,7 @@
 
         <!-- Empty state -->
         <tr v-if="employees.length === 0">
-          <td colspan="10" class="py-14 text-center">
+          <td colspan="39" class="py-14 text-center">
             <div class="max-w-md mx-auto flex flex-col items-center gap-2">
               <div class="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 flex items-center justify-center mb-1">
                 <i class="mdi mdi-file-outline text-2xl"></i>

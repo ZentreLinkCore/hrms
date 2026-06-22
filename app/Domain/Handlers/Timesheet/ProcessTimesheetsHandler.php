@@ -4,7 +4,7 @@ namespace App\Domain\Handlers\Timesheet;
 
 use App\Domain\Handlers\Handler;
 use App\Models\AccountDetailVW;
-use App\Models\TkTimesheetSummary;
+use App\Models\TimesheetSummary;
 use App\Domain\Queries\PayPeriod\HandlePayPeriodQuery;
 use App\Domain\Handlers\Timesheet\HandleTimesheet;
 use Illuminate\Support\Facades\DB;
@@ -40,14 +40,14 @@ class ProcessTimesheetsHandler extends Handler
         $employeeIds = $employees->pluck('id')->toArray();
 
         // 1. Bulk check which employees have locked summaries
-        $lockedEmployeeIds = TkTimesheetSummary::whereIn('idacct', $employeeIds)
+        $lockedEmployeeIds = TimesheetSummary::whereIn('idacct', $employeeIds)
             ->where('idpayperiod', $periodId)
             ->where('is_locked', 1)
             ->pluck('idacct')
             ->toArray();
 
         // 2. Fetch all existing summaries in bulk
-        $existingSummaries = TkTimesheetSummary::whereIn('idacct', $employeeIds)
+        $existingSummaries = TimesheetSummary::whereIn('idacct', $employeeIds)
             ->where('idpayperiod', $periodId)
             ->get()
             ->keyBy('idacct');
@@ -71,7 +71,7 @@ class ProcessTimesheetsHandler extends Handler
 
                 $summaryRecord = $existingSummaries->get($employee->id);
                 if (!$summaryRecord) {
-                    $summaryRecord = new TkTimesheetSummary();
+                    $summaryRecord = new TimesheetSummary();
                     $summaryRecord->idacct = $employee->id;
                     $summaryRecord->idpayperiod = $periodId;
                 }
@@ -84,6 +84,16 @@ class ProcessTimesheetsHandler extends Handler
                 $summaryRecord->ut_hrs = is_numeric($grandtotal['ut'] ?? null) ? (float) $grandtotal['ut'] : 0.0;
                 $summaryRecord->leaves = is_numeric($grandtotal['leaves'] ?? null) ? (float) $grandtotal['leaves'] : 0.0;
                 $summaryRecord->absents = is_numeric($grandtotal['absent'] ?? null) ? (float) $grandtotal['absent'] : 0.0;
+
+                // Map detailed breakdown columns
+                foreach ([
+                    'h_sh', 'h_shrd', 'h_lh', 'h_lhrd', 'h_lsh', 'h_lshrd',
+                    'ot_reg', 'ot_rd', 'ot_sh', 'ot_shrd', 'ot_lh', 'ot_lhrd', 'ot_lsh', 'ot_lshrd',
+                    'np_npreg', 'np_rd', 'np_sh', 'np_shrd', 'np_lh', 'np_lhrd', 'np_lsh', 'np_lshrd',
+                    'npot_npot', 'npot_rd', 'npot_sh', 'npot_shrd', 'npot_lh', 'npot_lhrd', 'npot_lsh', 'npot_lshrd'
+                ] as $field) {
+                    $summaryRecord->$field = is_numeric($grandtotal[$field] ?? null) ? (float) $grandtotal[$field] : null;
+                }
 
                 $summaryRecord->save();
             }

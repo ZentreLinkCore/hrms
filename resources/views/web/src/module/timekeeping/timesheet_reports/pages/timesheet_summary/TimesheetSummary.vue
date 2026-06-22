@@ -21,28 +21,22 @@
 
           <!-- Department select filter -->
           <div class="w-full sm:w-48">
-            <select 
+            <c-select 
               v-model="summaryStore.selectedDepartment.value"
-              class="w-full px-3 py-2 text-xs border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-250 focus:outline-none focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 cursor-pointer transition-all"
-            >
-              <option value="">All Departments</option>
-              <option v-for="dept in summaryStore.uniqueDepartments.value" :key="dept" :value="dept">
-                {{ dept }}
-              </option>
-            </select>
+              :options="summaryStore.uniqueDepartments.value"
+              placeholder="All Departments"
+              clearable
+            />
           </div>
 
           <!-- Employee Type select filter -->
           <div class="w-full sm:w-44">
-            <select 
+            <c-select 
               v-model="summaryStore.selectedEmployeeType.value"
-              class="w-full px-3 py-2 text-xs border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-250 focus:outline-none focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 cursor-pointer transition-all"
-            >
-              <option value="">All Employment Types</option>
-              <option v-for="type in summaryStore.uniqueEmployeeTypes.value" :key="type" :value="type">
-                {{ type }}
-              </option>
-            </select>
+              :options="summaryStore.uniqueEmployeeTypes.value"
+              placeholder="All Employment Types"
+              clearable
+            />
           </div>
 
           <!-- Reset Filter Button -->
@@ -171,10 +165,39 @@
       <div class="grow flex flex-col">
         <simplebar style="max-height: 580px; overflow-y: auto;" class="grow">
           <timesheet-summary-table 
-            :employees="summaryStore.filteredEmployees.value"
+            :employees="summaryStore.paginatedEmployees.value"
             :period="summaryStore.period.value"
           />
         </simplebar>
+      </div>
+
+      <!-- Pagination Footer -->
+      <div v-if="summaryStore.filteredEmployees.value.length > 0" class="p-4 border-t border-slate-100 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-900/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <!-- Left Side: Rows selector -->
+        <div class="flex items-center gap-2 shrink-0 sm:order-1 order-2">
+          <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Rows per page:</span>
+          <select 
+            v-model="summaryStore.perPage.value" 
+            class="px-2.5 py-1 text-xs border border-slate-205 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:outline-none focus:border-teal-500 transition-colors shadow-sm cursor-pointer"
+          >
+            <option :value="10">10</option>
+            <option :value="20">20</option>
+            <option :value="50">50</option>
+            <option :value="100">100</option>
+          </select>
+        </div>
+
+        <!-- Right Side: CenterPagination component -->
+        <div class="flex-1 w-full sm:order-2 order-1">
+          <center-pagination 
+            :data="summaryStore.paginationData.value"
+            :current-page="summaryStore.currentPage.value"
+            :total-pages="summaryStore.totalPages.value"
+            :limit="3"
+            :is-loading="summaryStore.isLoading.value"
+            @page-changed="(page) => summaryStore.currentPage.value = page"
+          />
+        </div>
       </div>
     </div>
   </div>
@@ -187,6 +210,7 @@ import { useTimesheetSummary } from "./script/useTimesheetSummary";
 import * as XLSX from "xlsx";
 
 import PeriodComponent from "@/src/components/custom/PeriodComponent.vue";
+import CenterPagination from "@/src/components/custom/CenterPaginationComponent.vue";
 import TimesheetSummaryHeader from "./components/TimesheetSummaryHeader.vue";
 import TimesheetSummaryTable from "./components/TimesheetSummaryTable.vue";
 import simplebar from "simplebar-vue";
@@ -229,6 +253,36 @@ const exportToExcel = () => {
       "Undertime Hours": emp.ut_hrs,
       "Leaves (Days)": emp.leaves,
       "Absent (Days)": emp.absents,
+      "Special Holiday (h_sh)": emp.h_sh,
+      "Special Holiday Rest Day (h_shrd)": emp.h_shrd,
+      "Regular Holiday (h_lh)": emp.h_lh,
+      "Regular Holiday Rest Day (h_lhrd)": emp.h_lhrd,
+      "Double Holiday (h_lsh)": emp.h_lsh,
+      "Double Holiday Rest Day (h_lshrd)": emp.h_lshrd,
+      "Regular OT (ot_reg)": emp.ot_reg,
+      "Rest Day OT (ot_rd)": emp.ot_rd,
+      "Special Holiday OT (ot_sh)": emp.ot_sh,
+      "Special Holiday Rest Day OT (ot_shrd)": emp.ot_shrd,
+      "Regular Holiday OT (ot_lh)": emp.ot_lh,
+      "Regular Holiday Rest Day OT (ot_lhrd)": emp.ot_lhrd,
+      "Double Holiday OT (ot_lsh)": emp.ot_lsh,
+      "Double Holiday Rest Day OT (ot_lshrd)": emp.ot_lshrd,
+      "Regular Night Premium (np_npreg)": emp.np_npreg,
+      "Rest Day Night Premium (np_rd)": emp.np_rd,
+      "Special Holiday Night Premium (np_sh)": emp.np_sh,
+      "Special Holiday Rest Day Night Premium (np_shrd)": emp.np_shrd,
+      "Regular Holiday Night Premium (np_lh)": emp.np_lh,
+      "Regular Holiday Rest Day Night Premium (np_lhrd)": emp.np_lhrd,
+      "Double Holiday Night Premium (np_lsh)": emp.np_lsh,
+      "Double Holiday Rest Day Night Premium (np_lshrd)": emp.np_lshrd,
+      "Regular NPOT (npot_npot)": emp.npot_npot,
+      "Rest Day NPOT (npot_rd)": emp.npot_rd,
+      "Special Holiday NPOT (npot_sh)": emp.npot_sh,
+      "Special Holiday Rest Day NPOT (npot_shrd)": emp.npot_shrd,
+      "Regular Holiday NPOT (npot_lh)": emp.npot_lh,
+      "Regular Holiday Rest Day NPOT (npot_lhrd)": emp.npot_lhrd,
+      "Double Holiday NPOT (npot_lsh)": emp.npot_lsh,
+      "Double Holiday Rest Day NPOT (npot_lshrd)": emp.npot_lshrd,
       "Status": emp.processing_status,
       "Last Processed": emp.last_processed || "N/A"
     }));
@@ -252,6 +306,8 @@ const exportToExcel = () => {
       { wch: 10 }, // UT
       { wch: 12 }, // Leaves
       { wch: 12 }, // Absent
+      // 30 breakdown columns
+      ...Array(30).fill({ wch: 15 }),
       { wch: 15 }, // Status
       { wch: 20 }  // Timestamp
     ];

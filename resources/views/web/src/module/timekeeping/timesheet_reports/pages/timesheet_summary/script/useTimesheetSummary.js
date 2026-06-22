@@ -22,8 +22,18 @@ export function useTimesheetSummary() {
     const selectedDepartment = ref("");
     const selectedEmployeeType = ref("");
 
+    // Pagination refs
+    const currentPage = ref(1);
+    const perPage = ref(10);
+
+    // Watch filters and page limits to reset page to 1
+    watch([searchQuery, selectedDepartment, selectedEmployeeType, perPage], () => {
+        currentPage.value = 1;
+    });
+
     async function fetchSummaries() {
         isLoading.value = true;
+        currentPage.value = 1;
         try {
             const res = await apiRequest.getProcessedSummaries(period.value);
             // In a Timesheet Summary report, we only show employees who are Processed or Locked
@@ -88,6 +98,24 @@ export function useTimesheetSummary() {
         return result;
     });
 
+    // Pagination computations
+    const paginatedEmployees = computed(() => {
+        const start = (currentPage.value - 1) * perPage.value;
+        const end = start + perPage.value;
+        return filteredEmployees.value.slice(start, end);
+    });
+
+    const totalPages = computed(() => {
+        return Math.ceil(filteredEmployees.value.length / perPage.value) || 1;
+    });
+
+    const paginationData = computed(() => {
+        const total = filteredEmployees.value.length;
+        const from = total ? (currentPage.value - 1) * perPage.value + 1 : 0;
+        const to = Math.min(currentPage.value * perPage.value, total);
+        return { from, to, total };
+    });
+
     // Aggregated stats of the displayed summaries
     const stats = computed(() => {
         let totalHeadcount = filteredEmployees.value.length;
@@ -140,6 +168,11 @@ export function useTimesheetSummary() {
         filteredEmployees,
         stats,
         fetchSummaries,
-        resetFilters
+        resetFilters,
+        currentPage,
+        perPage,
+        paginatedEmployees,
+        totalPages,
+        paginationData
     };
 }

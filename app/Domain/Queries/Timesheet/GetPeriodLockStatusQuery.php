@@ -5,7 +5,7 @@ namespace App\Domain\Queries\Timesheet;
 use App\Domain\Queries\Query;
 use App\Models\PayPeriod;
 use App\Models\AccountDetailVW;
-use App\Models\TkTimesheetSummary;
+use App\Models\TimesheetSummary;
 use App\Models\AppOvertime;
 use App\Models\AppChangeShift;
 use App\Models\AppAdjustment;
@@ -61,13 +61,13 @@ class GetPeriodLockStatusQuery extends Query
         $totalEmployees = AccountDetailVW::where('status', 1)->count();
 
         // Count processed employees (with summaries in the DB)
-        $processedCount = TkTimesheetSummary::where('idpayperiod', $periodId)->count();
+        $processedCount = TimesheetSummary::where('idpayperiod', $periodId)->count();
 
         // Count locked employees
         if ($status === 'Locked') {
             $lockedCount = $totalEmployees;
         } else {
-            $lockedCount = TkTimesheetSummary::where('idpayperiod', $periodId)
+            $lockedCount = TimesheetSummary::where('idpayperiod', $periodId)
                 ->where('is_locked', 1)
                 ->count();
         }

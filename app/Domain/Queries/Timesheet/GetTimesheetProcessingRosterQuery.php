@@ -4,7 +4,7 @@ namespace App\Domain\Queries\Timesheet;
 
 use App\Domain\Queries\Query;
 use App\Models\AccountDetailVW;
-use App\Models\TkTimesheetSummary;
+use App\Models\TimesheetSummary;
 use App\Domain\Queries\PayPeriod\HandlePayPeriodQuery;
 
 class GetTimesheetProcessingRosterQuery extends Query
@@ -37,7 +37,7 @@ class GetTimesheetProcessingRosterQuery extends Query
             ->get();
 
         // Fetch timesheet summaries for this period
-        $summaries = TkTimesheetSummary::where('idpayperiod', $periodId)
+        $summaries = TimesheetSummary::where('idpayperiod', $periodId)
             ->get()
             ->keyBy('idacct');
 
@@ -70,7 +70,7 @@ class GetTimesheetProcessingRosterQuery extends Query
                 $last_processed = $summary->updated_at->format('Y-m-d H:i:s');
             }
 
-            $list[] = [
+            $entry = [
                 'empid' => $employee->empid,
                 'fullname' => $employee->fullname,
                 'position' => $employee->position ?? 'N/A',
@@ -88,6 +88,17 @@ class GetTimesheetProcessingRosterQuery extends Query
                 'last_processed' => $last_processed,
                 'profile' => ''
             ];
+
+            foreach ([
+                'h_sh', 'h_shrd', 'h_lh', 'h_lhrd', 'h_lsh', 'h_lshrd',
+                'ot_reg', 'ot_rd', 'ot_sh', 'ot_shrd', 'ot_lh', 'ot_lhrd', 'ot_lsh', 'ot_lshrd',
+                'np_npreg', 'np_rd', 'np_sh', 'np_shrd', 'np_lh', 'np_lhrd', 'np_lsh', 'np_lshrd',
+                'npot_npot', 'npot_rd', 'npot_sh', 'npot_shrd', 'npot_lh', 'npot_lhrd', 'npot_lsh', 'npot_lshrd'
+            ] as $field) {
+                $entry[$field] = $hasSummary && !is_null($summary->$field) ? round((float) $summary->$field, 2) : 0.00;
+            }
+
+            $list[] = $entry;
         }
 
         return [

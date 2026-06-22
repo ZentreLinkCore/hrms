@@ -4,7 +4,7 @@ namespace App\Domain\Handlers\Timesheet;
 
 use App\Domain\Handlers\Handler;
 use App\Models\AccountDetailVW;
-use App\Models\TkTimesheetSummary;
+use App\Models\TimesheetSummary;
 use App\Domain\Queries\PayPeriod\HandlePayPeriodQuery;
 use Exception;
 
@@ -37,7 +37,7 @@ class TogglePeriodLockHandler extends Handler
         }
 
         // Update summaries
-        TkTimesheetSummary::whereIn('idacct', $accountIds)
+        TimesheetSummary::whereIn('idacct', $accountIds)
             ->where('idpayperiod', $periodId)
             ->update([
                 'is_locked' => $isLocked ? 1 : 0

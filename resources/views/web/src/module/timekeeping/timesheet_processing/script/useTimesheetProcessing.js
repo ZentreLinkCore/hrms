@@ -26,6 +26,15 @@ export function useTimesheetProcessing() {
     const selectedStatus = ref("");
     const selectedEmployeeType = ref("");
 
+    // Pagination refs
+    const currentPage = ref(1);
+    const perPage = ref(10);
+
+    // Watch filters and page limits to reset page to 1
+    watch([searchQuery, selectedDepartment, selectedStatus, selectedEmployeeType, perPage], () => {
+        currentPage.value = 1;
+    });
+
     // Processing modal refs
     const isProcessingActive = ref(false);
     const processingProgress = ref(0);
@@ -35,6 +44,7 @@ export function useTimesheetProcessing() {
 
     async function fetchEmployeesList() {
         isLoading.value = true;
+        currentPage.value = 1;
         try {
             const res = await apiRequest.getEmployeesProcessingStatus();
             employees.value = res.employees;
@@ -109,6 +119,24 @@ export function useTimesheetProcessing() {
         }
 
         return result;
+    });
+
+    // Pagination computations
+    const paginatedEmployees = computed(() => {
+        const start = (currentPage.value - 1) * perPage.value;
+        const end = start + perPage.value;
+        return filteredEmployees.value.slice(start, end);
+    });
+
+    const totalPages = computed(() => {
+        return Math.ceil(filteredEmployees.value.length / perPage.value) || 1;
+    });
+
+    const paginationData = computed(() => {
+        const total = filteredEmployees.value.length;
+        const from = total ? (currentPage.value - 1) * perPage.value + 1 : 0;
+        const to = Math.min(currentPage.value * perPage.value, total);
+        return { from, to, total };
     });
 
     // Stats calculations
@@ -248,6 +276,11 @@ export function useTimesheetProcessing() {
         fetchEmployeesList,
         resetFilters,
         processSelectedTimesheets,
-        toggleLockStatus
+        toggleLockStatus,
+        currentPage,
+        perPage,
+        paginatedEmployees,
+        totalPages,
+        paginationData
     };
 }
