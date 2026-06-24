@@ -13,6 +13,7 @@ use App\Http\Controllers\hr\TrainingsController;
 use App\Http\Controllers\tk\TimesheetController;
 use App\Http\Controllers\tk\DutyRosterController;
 use App\Http\Controllers\tk\TimesheetProcessingController;
+use App\Http\Controllers\tk\LeaveConversionController;
 use App\Http\Controllers\global\GlobalController;
 use App\Http\Controllers\hr\EducAttainController;
 use App\Http\Controllers\hr\EmpHistoryController;
@@ -275,6 +276,18 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/duty-roster/save', [DutyRosterController::class, 'store']);
         Route::post('/duty-roster/swap', [DutyRosterController::class, 'swap']);
         Route::post('/duty-roster/delete', [DutyRosterController::class, 'destroy']);
+
+        // Leave Conversion Routes
+        Route::get('/leave-conversion/period', [LeaveConversionController::class, 'getPeriod']);
+        Route::post('/leave-conversion/period/status', [LeaveConversionController::class, 'updatePeriodStatus']);
+        Route::get('/leave-conversion/requests', [LeaveConversionController::class, 'getRequests']);
+        Route::post('/leave-conversion/requests/submit', [LeaveConversionController::class, 'submitRequest']);
+        Route::post('/leave-conversion/requests/process', [LeaveConversionController::class, 'processRequest']);
+        Route::get('/leave-conversion/types', [LeaveConversionController::class, 'getLeaveTypes']);
+        Route::post('/leave-conversion/types/config', [LeaveConversionController::class, 'updateLeaveTypeConfig']);
+        Route::get('/leave-conversion/types/audit-logs', [LeaveConversionController::class, 'getLeaveTypeAuditLogs']);
+        Route::get('/leave-conversion/employee-profile', [LeaveConversionController::class, 'getEmployeeProfile']);
+        Route::get('/leave-conversion/employees', [LeaveConversionController::class, 'getAllEmployees']);
     });
 
     // Payroll Controllers
