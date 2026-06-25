@@ -102,6 +102,9 @@
         </div>
       </SimpleBar>
     </div>
+
+    <!-- Role-Aware AI Assistant Chatbot -->
+    <HRMSChatbot />
   </div>
 </template>
 
@@ -117,6 +120,7 @@ import NavbarLayout from './NavbarLayout.vue'
 import FooterLayout from './FooterLayout.vue'
 import TopProgressBar from '@/src/components/Preloader/TopProgressBar.vue'
 import PortalContentSkeleton from '@/src/components/PortalContentSkeleton.vue'
+import HRMSChatbot from '@/src/components/Chatbot/HRMSChatbot.vue'
 
 const store = useStore()
 const route = useRoute()

@@ -110,4 +110,12 @@ class Account extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    /**
+     * Accessor for role to support legacy systems or policy authorization.
+     */
+    public function getRoleAttribute(): int
+    {
+        return (int)$this->role_access;
+    }
 }

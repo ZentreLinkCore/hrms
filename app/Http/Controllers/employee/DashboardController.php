@@ -50,6 +50,7 @@ class DashboardController extends Controller
                 'available_ot_hours' => $alreadyFiledOTToday ? 0 : $this->getAvailableOTHours(),
                 'already_filed_ot_today' => $alreadyFiledOTToday,
                 'quick_stats' => $this->getQuickStats(),
+                'payslip' => $this->getCurrentPayslipData($userId),
             ];
 
             return response()->json($data, 200);
@@ -582,6 +583,38 @@ class DashboardController extends Controller
             'pending_leave' => $pendingLeave,
             'pending_obt' => $pendingOBT,
             'leave_credits' => $leaveCredits,
+        ];
+    }
+
+    /**
+     * Calculate dynamic payslip metrics based on basic job salary
+     */
+    private function getCurrentPayslipData($userId)
+    {
+        $job = DB::table('accountjob')->where('idacct', $userId)->first();
+        $monthlySalary = $job->salary ?? 2500.00; // default $2,500.00 monthly if null
+        $basicSalary = round($monthlySalary / 2, 2); // Semi-monthly basic pay
+
+        // Allowances (e.g. fixed food + trans allowance, say 10% of basic pay)
+        $allowances = round($basicSalary * 0.12, 2);
+
+        // Deductions (e.g. SSS/Philhealth + withholding tax, say 8% of basic pay)
+        $deductions = round($basicSalary * 0.08, 2);
+
+        // Net Pay formula
+        $netPay = round($basicSalary + $allowances - $deductions, 2);
+
+        // Cutoff period description
+        $period = $this->getCutoffPeriod();
+        $payPeriodText = $period['formatted'] ?? 'Current Pay Period';
+
+        return [
+            'pay_period' => $payPeriodText,
+            'monthly_salary' => $monthlySalary,
+            'basic_salary' => $basicSalary,
+            'allowances' => $allowances,
+            'deductions' => $deductions,
+            'net_pay' => $netPay,
         ];
     }
 

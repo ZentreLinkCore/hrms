@@ -53,6 +53,8 @@ use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\hr\OrgStructureController;
 use App\Http\Controllers\hr\IncidentReportController;
 use App\Http\Controllers\hr\DeviceManagementController;
+use App\Http\Controllers\AI\ChatbotController;
+use App\Http\Controllers\AI\McpInternalController;
 
 
 
@@ -328,4 +330,14 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::apiResource('overtimeRate', OvertimeRateController::class);
         Route::post('/uploadOvertimeRate', [OvertimeRateController::class, 'uploadOvertimeRate']); // Uploader
     });
+
+    // AI Chatbot Routes
+    Route::prefix('ai')->group(function () {
+        Route::post('/chat', [ChatbotController::class, 'chat']);
+        Route::get('/history/{session_id}', [ChatbotController::class, 'history']);
+        Route::delete('/history/{session_id}', [ChatbotController::class, 'clear']);
+    });
 });
+
+// Secure internal MCP bridge endpoint (accessible by MCP Server)
+Route::post('/mcp/execute', [McpInternalController::class, 'execute']);
