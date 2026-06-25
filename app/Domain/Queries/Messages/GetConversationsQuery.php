@@ -45,10 +45,16 @@ class GetConversationsQuery extends Query
                 ->orderBy('created_at', 'desc')
                 ->first();
 
-            // Calculate unread count (mocked for preview consistency, but can be wired dynamically)
+            // Calculate unread count using Cache tracking
             $unreadCount = 0;
             if ($lastMessage && $lastMessage->sender_id !== $user->id) {
-                $unreadCount = 1; // Default mock unread indicator
+                $lastReadId = \Illuminate\Support\Facades\Cache::get("last_read_{$conv->id}_{$user->id}", 0);
+                if ($lastMessage->id > $lastReadId) {
+                    $unreadCount = Message::where('conversation_id', $conv->id)
+                        ->where('id', '>', $lastReadId)
+                        ->where('sender_id', '!=', $user->id)
+                        ->count();
+                }
             }
 
             // For DM type, display the other member's name instead of the conversation template name

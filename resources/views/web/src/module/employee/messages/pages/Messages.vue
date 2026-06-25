@@ -413,8 +413,8 @@
               <div
                 class="px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/55 dark:border-slate-700/80 rounded-tl-none flex items-center gap-1 shadow-xs">
                 <span
-                  class="text-[10px] font-extrabold text-slate-450 dark:text-slate-400 uppercase tracking-wide mr-1.5">{{
-                  activeConversation.name }} is typing</span>
+                  class="text-[10px] font-extrabold text-slate-455 dark:text-slate-400 uppercase tracking-wide mr-1.5">{{
+                  activeConversation.type === 'dm' ? activeConversation.name : typingUser }} is typing</span>
                 <div class="typing-dot"></div>
                 <div class="typing-dot delay-150"></div>
                 <div class="typing-dot delay-300"></div>
@@ -835,6 +835,7 @@ const {
   messageInput,
   isLoading,
   isTyping,
+  typingUser,
   showNewMessageModal,
   searchQuery,
   recipientSearch,

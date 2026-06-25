@@ -19,6 +19,7 @@ export function useMessages() {
   // UI States
   const isLoading = ref(false);
   const isTyping = ref(false);
+  const typingUser = ref('');
   const showNewMessageModal = ref(false);
   const searchQuery = ref('');
   const recipientSearch = ref('');
@@ -152,8 +153,10 @@ export function useMessages() {
         if (res.success) {
           if (res.typing) {
             isTyping.value = res.typing.is_typing;
+            typingUser.value = res.typing.user || '';
           } else {
             isTyping.value = false;
+            typingUser.value = '';
           }
 
           if (res.data && res.data.length > 0) {
@@ -526,6 +529,7 @@ export function useMessages() {
     messageInput,
     isLoading,
     isTyping,
+    typingUser,
     showNewMessageModal,
     searchQuery,
     recipientSearch,

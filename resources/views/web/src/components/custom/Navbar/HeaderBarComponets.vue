@@ -14,7 +14,10 @@
             class="relative p-2 text-slate-600 dark:text-slate-300 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
             aria-label="Messages">
             <span class="w-5 h-5 block" v-html="icons.message"></span>
-            <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-indigo-600 rounded-full ring-2 ring-white dark:ring-slate-900 animate-pulse" />
+            <span v-if="messageUnreadCount > 0"
+                class="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white ring-2 ring-white dark:ring-slate-900">
+                {{ messageUnreadCount }}
+            </span>
         </button>
 
         <!-- Notifications -->
@@ -192,6 +195,22 @@ const showUserMenu = ref(false);
 const notificationsRef = ref(null);
 const userMenuRef = ref(null);
 
+const messageUnreadCount = ref(0);
+let unreadPollingInterval = null;
+
+const fetchUnreadMessageCount = async () => {
+    try {
+        if (window.http) {
+            const res = await window.http.get('api/employee/messages/unread-count');
+            if (res.data && res.data.success) {
+                messageUnreadCount.value = res.data.unread_count || 0;
+            }
+        }
+    } catch (err) {
+        console.error('Error fetching unread count:', err);
+    }
+};
+
 const handleClickOutside = (event) => {
     if (notificationsRef.value && !notificationsRef.value.contains(event.target)) {
         showNotifications.value = false;
@@ -203,10 +222,15 @@ const handleClickOutside = (event) => {
 
 onMounted(() => {
     document.addEventListener('click', handleClickOutside);
+    fetchUnreadMessageCount();
+    unreadPollingInterval = setInterval(fetchUnreadMessageCount, 10000);
 })
 
 onUnmounted(() => {
     document.removeEventListener('click', handleClickOutside);
+    if (unreadPollingInterval) {
+        clearInterval(unreadPollingInterval);
+    }
 })
 
 const logout = () => {

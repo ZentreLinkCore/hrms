@@ -42,6 +42,12 @@ class MessagesController extends Controller
                 'since_id' => $request->input('since_id')
             ]);
 
+            // Mark conversation as read in Cache
+            $latestMessage = \App\Models\Message::where('conversation_id', $id)->orderBy('id', 'desc')->first();
+            if ($latestMessage) {
+                \Illuminate\Support\Facades\Cache::put("last_read_{$id}_{$user->id}", $latestMessage->id);
+            }
+
             // Check if other members are typing in this conversation (expires automatically in Cache)
             $isOtherUserTyping = false;
             $typingUser = '';
@@ -65,6 +71,58 @@ class MessagesController extends Controller
                     'is_typing' => $isOtherUserTyping,
                     'user' => $typingUser
                 ]
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function getUnreadCount(Request $request)
+    {
+        try {
+            $user = auth()->user();
+            if (!$user) {
+                return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
+            }
+
+            // Fetch conversations where user is member or public channels/announcements
+            $conversations = Conversation::where(function ($query) use ($user) {
+                $query->whereHas('members', function ($mQuery) use ($user) {
+                    $mQuery->where('account_id', $user->id);
+                })
+                ->orWhere('type', 'channel')
+                ->orWhere('type', 'announcement');
+            })->get();
+
+            $totalUnread = 0;
+            foreach ($conversations as $conv) {
+                // Role-based visibility override for Manager discussions
+                if ($conv->role === 'manager' && !in_array((int)$user->role_access, [1, 2, 7])) {
+                    continue;
+                }
+
+                $lastMessage = \App\Models\Message::where('conversation_id', $conv->id)
+                    ->orderBy('id', 'desc')
+                    ->first();
+
+                if ($lastMessage && $lastMessage->sender_id !== $user->id) {
+                    $lastReadId = \Illuminate\Support\Facades\Cache::get("last_read_{$conv->id}_{$user->id}", 0);
+                    if ($lastMessage->id > $lastReadId) {
+                        $unreadCount = \App\Models\Message::where('conversation_id', $conv->id)
+                            ->where('id', '>', $lastReadId)
+                            ->where('sender_id', '!=', $user->id)
+                            ->count();
+                        $totalUnread += $unreadCount;
+                    }
+                }
+            }
+
+            return response()->json([
+                'success' => true,
+                'unread_count' => $totalUnread
             ]);
         } catch (\Exception $e) {
             return response()->json([

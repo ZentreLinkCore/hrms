@@ -138,6 +138,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
         // Messages & Chats
         Route::prefix('messages')->group(function() {
+            Route::get('/unread-count', [MessagesController::class, 'getUnreadCount']);
             Route::get('/conversations', [MessagesController::class, 'getConversations']);
             Route::get('/conversations/{id}/messages', [MessagesController::class, 'getMessages']);
             Route::post('/conversations/{id}/messages', [MessagesController::class, 'sendMessage']);
