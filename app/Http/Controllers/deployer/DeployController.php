@@ -49,7 +49,14 @@ class DeployController extends Controller
             $composerHome = $repoDir . '/tmp';
             if (!file_exists($composerHome)) mkdir($composerHome, 0755, true);
             $composerPath = config('deploy.composer_path', 'composer');
-            $output = shell_exec("COMPOSER_HOME=$composerHome $composerPath install --no-interaction --prefer-dist 2>&1");
+            
+            // If the composer path points to a file, run it with the php prefix to avoid shebang path issues on cPanel
+            if (str_contains($composerPath, '/') || str_contains($composerPath, '\\')) {
+                $command = "COMPOSER_HOME=$composerHome php $composerPath install --no-interaction --prefer-dist 2>&1";
+            } else {
+                $command = "COMPOSER_HOME=$composerHome $composerPath install --no-interaction --prefer-dist 2>&1";
+            }
+            $output = shell_exec($command);
             $cleanOutput = preg_replace('/\e\[[0-9;]*m/', '', $output);
             $deploymentLogs[] = trim($cleanOutput);
 
