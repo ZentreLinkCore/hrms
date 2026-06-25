@@ -48,7 +48,8 @@ class DeployController extends Controller
             // Composer
             $composerHome = $repoDir . '/tmp';
             if (!file_exists($composerHome)) mkdir($composerHome, 0755, true);
-            $output = shell_exec("COMPOSER_HOME=$composerHome /opt/cpanel/composer/bin/composer install --no-interaction --prefer-dist 2>&1");
+            $composerPath = config('deploy.composer_path', 'composer');
+            $output = shell_exec("COMPOSER_HOME=$composerHome $composerPath install --no-interaction --prefer-dist 2>&1");
             $cleanOutput = preg_replace('/\e\[[0-9;]*m/', '', $output);
             $deploymentLogs[] = trim($cleanOutput);
 
