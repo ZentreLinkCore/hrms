@@ -11,6 +11,7 @@ env:
   # Determine TARGET_DIR and TARGET_DIR_MANIFEST based on branch
   TARGET_DIR: ${{ github.event.inputs.branch == 'master' && './public_html/build/' || github.event.inputs.branch == 'staging/server' && './public_html/staging/build/' || format('./public_html/{0}/build/', github.event.inputs.branch) }}
   TARGET_DIR_MANIFEST: ${{ github.event.inputs.branch == 'master' && './subhrms.site/public/build/' || github.event.inputs.branch == 'staging/server' && './staging.subhrms.site/public/build/' || format('./public_html/{0}/', github.event.inputs.branch) }}
+  TARGET_DIR_MCP: ${{ github.event.inputs.branch == 'master' && './subhrms.site/mcp-server/' || github.event.inputs.branch == 'staging/server' && './staging.subhrms.site/mcp-server/' || format('./public_html/{0}/mcp-server/', github.event.inputs.branch) }}
   APP_ENV: ${{ github.event.inputs.branch == 'master' && 'production' || github.event.inputs.branch == 'staging/server' && 'staging' || 'local' }}
   API_URL: ${{ github.event.inputs.branch == 'master' && 'https://subhrms.site/' || github.event.inputs.branch == 'staging/server' && 'https://staging.subhrms.site/' || 'http://localhost:8000/' }}
 
@@ -35,6 +36,9 @@ jobs:
 
       - name: Install Dependencies 📦
         run: npm ci --prefer-offline --no-audit
+
+      - name: Install MCP Server Dependencies 📦
+        run: npm ci --prefix mcp-server --prefer-offline --no-audit
 
       - name: Build Vue App 🛠
         env:
@@ -75,3 +79,20 @@ jobs:
           exclude: |
             *
             !manifest.json
+
+      - name: Deploy MCP Server files via FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.6
+        with:
+          server: ${{ secrets.FTP_STAGING_SERVER }}
+          username: ${{ secrets.FTP_STAGING_USERNAME }}
+          password: ${{ secrets.FTP_STAGING_PASSWORD }}
+          local-dir: ./mcp-server/
+          server-dir: ${{ env.TARGET_DIR_MCP }}
+          dangerous-clean-slate: false
+          dry-run: false
+          log-level: minimal
+          exclude: |
+            **/.git**
+            **/.git*/**
+            **/node_modules/**
+            **/.env**
