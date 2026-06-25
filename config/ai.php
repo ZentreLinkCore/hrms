@@ -13,7 +13,9 @@ return [
 
     'gemini_key' => env('GEMINI_API_KEY'),
     
-    'model' => env('GEMINI_MODEL', 'gemini-1.5-flash'),
+    'model' => env('GEMINI_MODEL', 'gemini-2.0-flash'),
+
+    'api_version' => env('GEMINI_API_VERSION', 'v1beta'),
 
     'mcp_internal_token' => env('MCP_INTERNAL_TOKEN', 'mcp_secure_access_secret_token_2026'),
 

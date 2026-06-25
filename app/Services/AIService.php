@@ -240,11 +240,15 @@ class AIService
             throw new \RuntimeException("Gemini API key is unconfigured.");
         }
 
-        $url = "https://generativelanguage.googleapis.com/v1beta/models/{$this->model}:generateContent?key={$this->apiKey}";
+        $apiVersion = config('ai.api_version', 'v1beta');
+        $url = "https://generativelanguage.googleapis.com/{$apiVersion}/models/{$this->model}:generateContent?key={$this->apiKey}";
+
+        // v1 uses snake_case field names; v1beta uses camelCase
+        $isV1 = $apiVersion === 'v1';
 
         $payload = [
             'contents' => $contents,
-            'systemInstruction' => [
+            ($isV1 ? 'system_instruction' : 'systemInstruction') => [
                 'parts' => [['text' => $systemInstruction]]
             ]
         ];
@@ -252,7 +256,7 @@ class AIService
         // Format tools in Gemini-compatible format if registered
         if (!empty($tools)) {
             $payload['tools'] = [
-                ['functionDeclarations' => $tools]
+                [($isV1 ? 'function_declarations' : 'functionDeclarations') => $tools]
             ];
         }
 
