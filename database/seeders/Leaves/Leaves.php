@@ -14,7 +14,10 @@ class Leaves extends Seeder
     public function run(): void
     {
         DB::statement("
-        INSERT INTO `leaves`
+        INSERT INTO `leaves` (
+            `id`, `idclasstrans`, `type`, `hours`, `idtype`, `isconvertible`,
+            `accumulation`, `active`, `imgicon`, `color`, `alias`, `created_at`, `updated_at`
+        )
         VALUES (1,43,'Sick Leave',112,1,'Y','Yearly','Y','sick.png','#065535','SL','2024-11-26 00:00:00','2024-11-26 00:00:00'),
             (2,42,'Vacation Leave',112,1,'Y','Yearly','Y','vacation.png','#0a75ad','VL','2024-11-26 00:00:00','2024-11-26 00:00:00'),
             (3,47,'Leave Without Pay',112,1,'N','Yearly','Y','lwop.png','#525050','LWOP','2024-11-26 00:00:00','2024-11-26 00:00:00'),
