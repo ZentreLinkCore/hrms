@@ -52,7 +52,7 @@ class GetMessagesQuery extends Query
                 return [
                     'emoji' => $group->first()->emoji,
                     'count' => $group->count(),
-                    'userReacted' => $group->contains('account_id', $user->id)
+                    'userReacted' => $group->contains(fn($rx) => (int)$rx->account_id === (int)$user->id)
                 ];
             })->values()->all();
 
@@ -62,14 +62,16 @@ class GetMessagesQuery extends Query
             return [
                 'id' => $msg->id,
                 'text' => $msg->text,
-                'isSent' => $msg->sender_id === $user->id,
-                'sender' => $msg->sender_id === $user->id ? 'You' : ($msg->sender ? ($msg->sender->fname . ' ' . $msg->sender->lname) : 'Colleague'),
+                'isSent' => (int)$msg->sender_id === (int)$user->id,
+                'sender' => (int)$msg->sender_id === (int)$user->id ? 'You' : ($msg->sender ? ($msg->sender->fname . ' ' . $msg->sender->lname) : 'Colleague'),
+                'senderId' => $msg->sender_id,
+                'senderAvatar' => $msg->sender && $msg->sender->pic ? asset('assets/images/profile/' . $msg->sender->pic) : null,
                 'time' => $timeStr,
                 'read' => true,
                 'replyTo' => $msg->parent ? [
                     'id' => $msg->parent->id,
                     'text' => $msg->parent->text,
-                    'sender' => $msg->parent->sender_id === $user->id ? 'You' : ($msg->parent->sender ? ($msg->parent->sender->fname . ' ' . $msg->parent->sender->lname) : 'Colleague')
+                    'sender' => (int)$msg->parent->sender_id === (int)$user->id ? 'You' : ($msg->parent->sender ? ($msg->parent->sender->fname . ' ' . $msg->parent->sender->lname) : 'Colleague')
                 ] : null,
                 'reactions' => $reactionsGrouped,
                 'attachments' => $msg->attachments->map(function ($att) {

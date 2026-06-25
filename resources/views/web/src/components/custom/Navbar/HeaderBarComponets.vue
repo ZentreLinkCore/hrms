@@ -169,6 +169,7 @@ import { useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 import { useInitialProfile } from "@/src/composables/useInitialProfile";
 import PortalAccessSwitcher from '@/src/components/PortalAccessSwitcher.vue'
+import { getEcho } from '@/app/echo'
 
 const router = useRouter()
 
@@ -196,7 +197,6 @@ const notificationsRef = ref(null);
 const userMenuRef = ref(null);
 
 const messageUnreadCount = ref(0);
-let unreadPollingInterval = null;
 
 const fetchUnreadMessageCount = async () => {
     try {
@@ -211,6 +211,36 @@ const fetchUnreadMessageCount = async () => {
     }
 };
 
+// WebSocket listener for real-time unread badge updates.
+// Subscribes to private-user.{id} — the same channel that UnreadCountUpdated fires on.
+let unreadEchoChannel = null;
+
+const subscribeUnreadBadge = (userId) => {
+    if (!userId || unreadEchoChannel) return; // already subscribed
+    try {
+        const echo = getEcho();
+        if (!echo) return;
+        unreadEchoChannel = `user.${userId}`;
+        echo.private(unreadEchoChannel)
+            .listen('.UnreadCountUpdated', (payload) => {
+                // payload.unread_count is the per-conversation count;
+                // re-fetch total to stay accurate (one lightweight API call, not polling)
+                fetchUnreadMessageCount();
+            });
+    } catch (err) {
+        console.error('Error subscribing to unread badge channel:', err);
+    }
+};
+
+const unsubscribeUnreadBadge = () => {
+    if (unreadEchoChannel) {
+        try {
+            getEcho().leave(unreadEchoChannel);
+        } catch {}
+        unreadEchoChannel = null;
+    }
+};
+
 const handleClickOutside = (event) => {
     if (notificationsRef.value && !notificationsRef.value.contains(event.target)) {
         showNotifications.value = false;
@@ -220,17 +250,23 @@ const handleClickOutside = (event) => {
     }
 }
 
-onMounted(() => {
+onMounted(async () => {
     document.addEventListener('click', handleClickOutside);
-    fetchUnreadMessageCount();
-    unreadPollingInterval = setInterval(fetchUnreadMessageCount, 10000);
+
+    // Initial unread count — API, once
+    await fetchUnreadMessageCount();
+
+    // Subscribe to WebSocket for real-time badge updates (no more polling)
+    try {
+        const res = await window.http.get('api/account');
+        const userId = res.data?.id;
+        if (userId) subscribeUnreadBadge(userId);
+    } catch { /* non-fatal */ }
 })
 
 onUnmounted(() => {
     document.removeEventListener('click', handleClickOutside);
-    if (unreadPollingInterval) {
-        clearInterval(unreadPollingInterval);
-    }
+    unsubscribeUnreadBadge();
 })
 
 const logout = () => {

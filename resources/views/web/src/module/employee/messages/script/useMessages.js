@@ -1,54 +1,65 @@
+/**
+ * useMessages.js — HRMS Chat Composable (WebSocket-first, zero polling)
+ *
+ * Architecture:
+ *  - API calls: ONE-TIME only (page mount, conversation open)
+ *  - Real-time: Laravel Reverb via Echo private channels
+ *  - No setInterval, no repeated axios calls
+ *
+ * Channel subscriptions:
+ *  - private-conversation.{id} → new messages, typing indicators
+ *  - private-user.{userId}     → unread badge, sidebar preview updates
+ */
+
 import { ref, computed, onMounted, watch, onBeforeUnmount } from 'vue';
 import { useApiRequest } from './useApiRequest';
 import { useToast } from 'vue-toastification';
+import { getEcho } from '@/app/echo';
 
 export function useMessages() {
   const apiRequest = useApiRequest();
-  const toast = useToast();
+  const toast      = useToast();
 
-  // Core States
-  const conversations = ref([]);
+  // ─── Core State ────────────────────────────────────────────────────────────
+  const conversations     = ref([]);
   const activeConversation = ref(null);
-  const chatMessages = ref([]);
-  const recipients = ref([]);
-  const messageInput = ref('');
-  
-  // Security & Role Simulation
-  const activeRole = ref('employee'); // employee, manager, hr, timekeeping, payroll, admin
+  const chatMessages      = ref([]);
+  const recipients        = ref([]);
+  const messageInput      = ref('');
+  const activeRole        = ref('employee');
 
-  // UI States
-  const isLoading = ref(false);
-  const isTyping = ref(false);
-  const typingUser = ref('');
+  // ─── UI State ──────────────────────────────────────────────────────────────
+  const isLoading          = ref(false);
+  const isMessagesLoading  = ref(false);
+  const isTyping           = ref(false);
+  const typingUser         = ref('');
   const showNewMessageModal = ref(false);
-  const searchQuery = ref('');
-  const recipientSearch = ref('');
+  const searchQuery        = ref('');
+  const recipientSearch    = ref('');
 
-  // Composer Add-ons
-  const attachments = ref([]);
-  const replyingTo = ref(null);
-  const editingMessage = ref(null);
-  const showEmojiPicker = ref(false);
+  // ─── Composer State ────────────────────────────────────────────────────────
+  const attachments        = ref([]);
+  const replyingTo         = ref(null);
+  const editingMessage     = ref(null);
+  const showEmojiPicker    = ref(false);
   const showTemplatePicker = ref(false);
   const showMentionDropdown = ref(false);
-  const mentionQuery = ref('');
+  const mentionQuery       = ref('');
 
-  // Collapsible Right Panels
+  // ─── Panel State ───────────────────────────────────────────────────────────
   const showTicketPanel = ref(false);
-
-  // Profile Preview Modal
   const showProfileModal = ref(false);
-  const selectedProfile = ref(null);
+  const selectedProfile  = ref(null);
 
+  // ─── WebSocket Channel Tracking ─────────────────────────────────────────────
+  // Track which channel names we are subscribed to for clean teardown
+  let activeConversationChannel = null; // e.g. 'conversation.5'
+  let typingTimeoutId           = null;
+  let currentUserId             = null; // resolved from API on mount
 
-
-  // Computed: Group and Filter Conversations based on Active Tab, Role, Search
+  // ─── Computed ──────────────────────────────────────────────────────────────
   const filteredConversations = computed(() => {
-    let list = conversations.value;
-
-    // Role-based visibility check:
-    // Only managers and administrators can access conversation id: 6 (Management Board)
-    list = list.filter(conv => {
+    let list = conversations.value.filter(conv => {
       if (conv.role === 'manager') {
         return activeRole.value === 'manager' || activeRole.value === 'admin';
       }
@@ -56,204 +67,67 @@ export function useMessages() {
     });
 
     if (!searchQuery.value) return list;
-    const query = searchQuery.value.toLowerCase();
-    return list.filter(conv =>
-      conv.name.toLowerCase().includes(query) ||
-      (conv.lastMessage && conv.lastMessage.toLowerCase().includes(query))
+    const q = searchQuery.value.toLowerCase();
+    return list.filter(c =>
+      c.name.toLowerCase().includes(q) ||
+      (c.lastMessage && c.lastMessage.toLowerCase().includes(q))
     );
   });
 
-  const channelsList = computed(() => {
-    return filteredConversations.value.filter(c => c.type === 'channel');
-  });
-
-  const dmsList = computed(() => {
-    return filteredConversations.value.filter(c => c.type === 'dm');
-  });
-
-  const announcementsList = computed(() => {
-    return filteredConversations.value.filter(c => c.type === 'announcement');
-  });
+  const channelsList      = computed(() => filteredConversations.value.filter(c => c.type === 'channel'));
+  const dmsList           = computed(() => filteredConversations.value.filter(c => c.type === 'dm'));
+  const announcementsList = computed(() => filteredConversations.value.filter(c => c.type === 'announcement'));
 
   const filteredRecipients = computed(() => {
     if (!recipientSearch.value) return recipients.value;
-    const query = recipientSearch.value.toLowerCase();
+    const q = recipientSearch.value.toLowerCase();
     return recipients.value.filter(r =>
-      r.name.toLowerCase().includes(query) ||
-      (r.department && r.department.toLowerCase().includes(query))
+      r.name.toLowerCase().includes(q) ||
+      (r.department && r.department.toLowerCase().includes(q))
     );
   });
 
-  // Check if current user is authorized to send message in active conversation (Announcements are read-only)
   const isReadOnlyConversation = computed(() => {
     if (!activeConversation.value) return false;
     if (activeConversation.value.type === 'announcement') {
-      // Only Admin and HR roles can post in announcements
       return activeRole.value !== 'admin' && activeRole.value !== 'hr';
     }
     return false;
   });
 
-  // Get active linked ticket if any
   const activeLinkedTicket = computed(() => {
-    // Check if any message in the current thread has a linked ticket
-    const ticketMsg = chatMessages.value.find(m => m.linkedTicket);
-    return ticketMsg ? ticketMsg.linkedTicket : null;
+    const m = chatMessages.value.find(msg => msg.linkedTicket);
+    return m ? m.linkedTicket : null;
   });
 
-  // Methods
-  const getInitials = (name) => {
-    if (!name) return '?';
-    return name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+  // ─── Utility ───────────────────────────────────────────────────────────────
+  const getInitials    = (name) => (name || '?').split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+  const getAvatarColor = (id)  => ['purple','blue','green','orange','teal','pink','indigo'][(id || 0) % 7];
+
+  const scrollToBottom = () => {
+    const el = document.querySelector('.chat-messages-container');
+    if (el) setTimeout(() => { el.scrollTop = el.scrollHeight; }, 80);
   };
 
-  const getAvatarColor = (id) => {
-    const avatarColors = ['purple', 'blue', 'green', 'orange', 'teal', 'pink', 'indigo'];
-    return avatarColors[(id || 0) % avatarColors.length];
+  const updateSidebarPreview = (convId, latestMsg) => {
+    const conv = conversations.value.find(c => c.id === convId);
+    if (!conv) return;
+    conv.lastMessage     = latestMsg.text || (latestMsg.attachments?.length ? '📎 Attachment' : '');
+    conv.lastMessageSent = latestMsg.isSent;
+    conv.time            = latestMsg.time;
+    // Bubble conversation to top
+    conversations.value = [conv, ...conversations.value.filter(c => c.id !== convId)];
   };
 
+  // ─── API: Initial load only ────────────────────────────────────────────────
   const fetchConversations = async () => {
     isLoading.value = true;
     try {
       const res = await apiRequest.getConversations();
       conversations.value = res.data || [];
     } catch (err) {
-      console.error(err);
+      console.error('[useMessages] fetchConversations:', err);
       toast.error('Failed to load conversations');
-    } finally {
-      isLoading.value = false;
-    }
-  };
-
-  const pollingIntervalId = ref(null);
-  const backgroundSidebarIntervalId = ref(null);
-  const isTabActive = ref(true);
-
-  const stopPolling = () => {
-    if (pollingIntervalId.value) {
-      clearInterval(pollingIntervalId.value);
-      pollingIntervalId.value = null;
-    }
-  };
-
-  const startPolling = () => {
-    stopPolling();
-    
-    pollingIntervalId.value = setInterval(async () => {
-      if (!isTabActive.value || !activeConversation.value) return;
-
-      try {
-        const databaseMessages = chatMessages.value.filter(m => m.id < 1000000000);
-        const lastMsgId = databaseMessages.length > 0 
-          ? Math.max(...databaseMessages.map(m => m.id)) 
-          : null;
-
-        const res = await apiRequest.getMessages(activeConversation.value.id, lastMsgId);
-        
-        if (res.success) {
-          if (res.typing) {
-            isTyping.value = res.typing.is_typing;
-            typingUser.value = res.typing.user || '';
-          } else {
-            isTyping.value = false;
-            typingUser.value = '';
-          }
-
-          if (res.data && res.data.length > 0) {
-            const existingIds = new Set(chatMessages.value.map(m => m.id));
-            const newMessages = res.data.filter(m => !existingIds.has(m.id));
-
-            if (newMessages.length > 0) {
-              chatMessages.value.push(...newMessages);
-
-              const conv = conversations.value.find(c => c.id === activeConversation.value.id);
-              if (conv) {
-                const latestMsg = newMessages[newMessages.length - 1];
-                conv.lastMessage = latestMsg.text || (latestMsg.attachments && latestMsg.attachments.length > 0 ? '📎 Sent an attachment' : '');
-                conv.lastMessageSent = latestMsg.isSent;
-                conv.lastMessageRead = latestMsg.isSent;
-                conv.time = latestMsg.time;
-              }
-
-              const chatBody = document.querySelector('.chat-messages-container');
-              if (chatBody) {
-                setTimeout(() => {
-                  chatBody.scrollTop = chatBody.scrollHeight;
-                }, 100);
-              }
-            }
-          }
-        }
-      } catch (err) {
-        console.error('Error polling messages:', err);
-      }
-    }, 3000);
-  };
-
-  const startBackgroundSidebarRefresh = () => {
-    if (backgroundSidebarIntervalId.value) {
-      clearInterval(backgroundSidebarIntervalId.value);
-    }
-    
-    backgroundSidebarIntervalId.value = setInterval(async () => {
-      if (!isTabActive.value) return;
-      try {
-        const res = await apiRequest.getConversations();
-        if (res.success && res.data) {
-          res.data.forEach(updatedConv => {
-            const current = conversations.value.find(c => c.id === updatedConv.id);
-            if (current) {
-              if (!activeConversation.value || activeConversation.value.id !== updatedConv.id) {
-                current.lastMessage = updatedConv.lastMessage;
-                current.lastMessageSent = updatedConv.lastMessageSent;
-                current.time = updatedConv.time;
-                current.unread = updatedConv.unread;
-                current.unreadCount = updatedConv.unreadCount;
-              }
-            } else {
-              conversations.value.push(updatedConv);
-            }
-          });
-        }
-      } catch (err) {
-        console.error('Error background refreshing conversations:', err);
-      }
-    }, 10000);
-  };
-
-  const stopBackgroundSidebarRefresh = () => {
-    if (backgroundSidebarIntervalId.value) {
-      clearInterval(backgroundSidebarIntervalId.value);
-      backgroundSidebarIntervalId.value = null;
-    }
-  };
-
-  const selectConversation = async (conv) => {
-    stopPolling();
-    activeConversation.value = conv;
-    chatMessages.value = [];
-    replyingTo.value = null;
-    editingMessage.value = null;
-    attachments.value = [];
-    
-    // Clear unread count locally
-    conv.unread = false;
-    conv.unreadCount = 0;
-
-    isLoading.value = true;
-    try {
-      const res = await apiRequest.getMessages(conv.id);
-      chatMessages.value = res.data || [];
-      // Auto-open ticket panel if conversation has a linked ticket
-      if (activeLinkedTicket.value) {
-        showTicketPanel.value = true;
-      } else {
-        showTicketPanel.value = false;
-      }
-      startPolling();
-    } catch (err) {
-      console.error(err);
-      toast.error('Failed to load messages');
     } finally {
       isLoading.value = false;
     }
@@ -264,187 +138,279 @@ export function useMessages() {
       const res = await apiRequest.getRecipients();
       recipients.value = res.data || [];
     } catch (err) {
-      console.error(err);
+      console.error('[useMessages] fetchRecipients:', err);
     }
   };
 
-  const startNewConversation = async (recipient) => {
-    showNewMessageModal.value = false;
-    recipientSearch.value = '';
+  // ─── WebSocket: Conversation Channel ──────────────────────────────────────
+  /**
+   * Subscribe to private-conversation.{convId}
+   * Listens for:
+   *   .MessageSent  → push new message to chatMessages (if not ours, since we send with optimistic UI)
+   *   .UserTyping   → show typing indicator with 3-second auto-clear
+   *
+   * Call leaveConversationChannel() before re-subscribing to prevent duplicate listeners.
+   */
+  const subscribeToConversationChannel = (convId) => {
+    leaveConversationChannel(); // Always leave previous before subscribing
 
-    // Check if conversation already exists
-    const existing = conversations.value.find(c => c.id === recipient.id);
-    if (existing) {
-      selectConversation(existing);
+    activeConversationChannel = `conversation.${convId}`;
+
+    getEcho()
+      .private(activeConversationChannel)
+      .listen('.MessageSent', (payload) => {
+        const msg = payload.message;
+        if (!msg) return;
+
+        // Skip if this is a message we sent ourselves (optimistic UI already added it)
+        const isOwnMessage = currentUserId && (int(msg.senderId) === int(currentUserId));
+        if (isOwnMessage) {
+          // Just replace the temp message with the real server ID
+          const tempIdx = chatMessages.value.findIndex(
+            m => m.isSent && m.id > 1_000_000_000 // temp IDs are Date.now()
+          );
+          if (tempIdx !== -1) {
+            chatMessages.value[tempIdx] = { ...msg, isSent: true };
+          }
+          return;
+        }
+
+        // Message from another user — push to list
+        const existingIds = new Set(chatMessages.value.map(m => m.id));
+        if (!existingIds.has(msg.id)) {
+          // Mark as not sent (received)
+          chatMessages.value.push({ ...msg, isSent: false });
+          scrollToBottom();
+          updateSidebarPreview(convId, { ...msg, isSent: false });
+        }
+      })
+      .listen('.UserTyping', (payload) => {
+        // Ignore typing events from self
+        if (currentUserId && int(payload.sender_id) === int(currentUserId)) return;
+
+        isTyping.value  = true;
+        typingUser.value = payload.sender_name || 'Someone';
+
+        // Auto-clear typing indicator after 4 seconds of no new events
+        clearTimeout(typingTimeoutId);
+        typingTimeoutId = setTimeout(() => {
+          isTyping.value  = false;
+          typingUser.value = '';
+        }, 4000);
+      });
+  };
+
+  const leaveConversationChannel = () => {
+    if (activeConversationChannel) {
+      getEcho().leave(activeConversationChannel);
+      activeConversationChannel = null;
+    }
+    // Clear any pending typing timeout
+    clearTimeout(typingTimeoutId);
+    isTyping.value   = false;
+    typingUser.value = '';
+  };
+
+  // ─── WebSocket: Per-User Channel ───────────────────────────────────────────
+  /**
+   * Subscribe to private-user.{userId}
+   * Listens for:
+   *   .UnreadCountUpdated → updates sidebar unread badge for non-active conversations
+   *
+   * This channel is subscribed ONCE on mount and only left on unmount.
+   * It is NOT re-subscribed on conversation switch.
+   */
+  const subscribeToUserChannel = (userId) => {
+    getEcho()
+      .private(`user.${userId}`)
+      .listen('.UnreadCountUpdated', (payload) => {
+        const { conversation_id, unread_count, last_message, last_message_time } = payload;
+
+        // Only update unread badge for conversations we're NOT currently viewing
+        const isActive = activeConversation.value?.id === conversation_id;
+
+        const conv = conversations.value.find(c => c.id === conversation_id);
+        if (conv) {
+          if (!isActive) {
+            conv.unread       = unread_count > 0;
+            conv.unreadCount  = unread_count;
+          }
+          conv.lastMessage     = last_message;
+          conv.lastMessageSent = false;
+          conv.time            = last_message_time;
+          // Bubble to top
+          conversations.value = [conv, ...conversations.value.filter(c => c.id !== conversation_id)];
+        }
+      });
+  };
+
+  const leaveUserChannel = (userId) => {
+    if (userId) {
+      getEcho().leave(`user.${userId}`);
+    }
+  };
+
+  // ─── Conversation Selection ─────────────────────────────────────────────────
+  const selectConversation = async (conv) => {
+    // Switch channel subscription
+    activeConversation.value = conv;
+    chatMessages.value       = [];
+    replyingTo.value         = null;
+    editingMessage.value     = null;
+    attachments.value        = [];
+
+    // Clear unread badge immediately
+    conv.unread      = false;
+    conv.unreadCount = 0;
+
+    // Fetch messages once via API
+    isMessagesLoading.value = true;
+    try {
+      const res = await apiRequest.getMessages(conv.id);
+      chatMessages.value = res.data || [];
+      showTicketPanel.value = !!activeLinkedTicket.value;
+    } catch (err) {
+      console.error('[useMessages] selectConversation:', err);
+      toast.error('Failed to load messages');
+    } finally {
+      isMessagesLoading.value = false;
+    }
+
+    // Subscribe to this conversation's WebSocket channel (leaves previous automatically)
+    subscribeToConversationChannel(conv.id);
+
+    scrollToBottom();
+  };
+
+  // ─── Send Message ──────────────────────────────────────────────────────────
+  const handleSendMessage = async () => {
+    const text = messageInput.value.trim();
+    if ((!text && attachments.value.length === 0) || !activeConversation.value) return;
+
+    const currentReplyTo    = replyingTo.value;
+    const currentAttachments = [...attachments.value];
+
+    messageInput.value = '';
+    replyingTo.value   = null;
+    attachments.value  = [];
+
+    // Edit mode
+    if (editingMessage.value) {
+      const msg = chatMessages.value.find(m => m.id === editingMessage.value.id);
+      if (msg) { msg.text = text; msg.edited = true; }
+      editingMessage.value = null;
+      toast.success('Message updated.');
       return;
     }
+
+    // Optimistic UI — add temp message immediately
+    const tempId  = Date.now();
+    const timeStr = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    const tempMsg = {
+      id: tempId, text, isSent: true, sender: 'You',
+      time: timeStr, read: false,
+      replyTo: currentReplyTo,
+      attachments: currentAttachments,
+      reactions: [],
+    };
+    chatMessages.value.push(tempMsg);
+    updateSidebarPreview(activeConversation.value.id, tempMsg);
+    scrollToBottom();
+
+    // Persist via API (backend fires WebSocket event to others via broadcast())
+    try {
+      const res = await apiRequest.sendMessage(activeConversation.value.id, text, currentReplyTo, currentAttachments);
+      if (res.success && res.data) {
+        // Replace temp message with server-confirmed data
+        const idx = chatMessages.value.findIndex(m => m.id === tempId);
+        if (idx !== -1) {
+          chatMessages.value[idx] = { ...res.data, isSent: true };
+        }
+      }
+    } catch (err) {
+      console.error('[useMessages] handleSendMessage:', err);
+      toast.error('Failed to send message');
+      // Rollback optimistic message
+      chatMessages.value = chatMessages.value.filter(m => m.id !== tempId);
+    }
+  };
+
+  // ─── New Conversation ──────────────────────────────────────────────────────
+  const startNewConversation = async (recipient) => {
+    showNewMessageModal.value = false;
+    recipientSearch.value     = '';
+
+    const existing = conversations.value.find(c => c.id === recipient.id);
+    if (existing) { selectConversation(existing); return; }
 
     isLoading.value = true;
     try {
       const res = await apiRequest.createConversation(recipient.id);
       if (res.success) {
-        const newConv = res.data;
-        conversations.value.unshift(newConv);
-        activeConversation.value = newConv;
-        chatMessages.value = [];
+        conversations.value.unshift(res.data);
+        selectConversation(res.data);
       }
     } catch (err) {
-      console.error(err);
+      console.error('[useMessages] startNewConversation:', err);
       toast.error('Failed to start conversation');
     } finally {
       isLoading.value = false;
     }
   };
 
-  // Composer attachments methods
+  // ─── Composer Helpers ──────────────────────────────────────────────────────
   const addMockAttachment = (type) => {
-    const mockFiles = {
-      pdf: { name: 'Leave_Request_Attachment.pdf', size: '1.2 MB', type: 'pdf' },
+    const files = {
+      pdf:   { name: 'Leave_Request_Attachment.pdf', size: '1.2 MB', type: 'pdf' },
       image: { name: 'Medical_Certificate_Receipt.jpg', size: '920 KB', type: 'image' },
-      excel: { name: 'Timesheet_Logs_June.xlsx', size: '310 KB', type: 'excel' }
+      excel: { name: 'Timesheet_Logs_June.xlsx', size: '310 KB', type: 'excel' },
     };
-    const file = mockFiles[type] || mockFiles.pdf;
+    const file = files[type] || files.pdf;
     attachments.value.push({ ...file, id: Date.now() });
     toast.success(`${file.name} attached.`);
   };
+  const removeAttachment = (id)  => { attachments.value = attachments.value.filter(a => a.id !== id); };
+  const clearAttachments = ()    => { attachments.value = []; };
 
-  const removeAttachment = (id) => {
-    attachments.value = attachments.value.filter(a => a.id !== id);
-  };
-
-  const clearAttachments = () => {
-    attachments.value = [];
-  };
-
-  // Quick message template injector
-  const injectTemplate = (templateName) => {
+  const injectTemplate = (name) => {
     const templates = {
-      leave: 'Dear HR, I would like to check the status of my filed Sick Leave request. Thank you.',
-      overtime: 'Hi Team, requesting clarification regarding the overtime hours approved on my logs for June 15 shift.',
-      payroll: 'Hi Payroll department, my latest payslip does not reflect the holiday pay for June 12. Kindly review.',
-      attendance: 'Dear Timekeeping, I missed logging out yesterday due to system downtime. Can we file an adjustment?'
+      leave:      'Dear HR, I would like to check the status of my filed Sick Leave request. Thank you.',
+      overtime:   'Hi Team, requesting clarification regarding the overtime hours approved on my logs for June 15 shift.',
+      payroll:    'Hi Payroll department, my latest payslip does not reflect the holiday pay for June 12. Kindly review.',
+      attendance: 'Dear Timekeeping, I missed logging out yesterday due to system downtime. Can we file an adjustment?',
     };
-    messageInput.value = templates[templateName] || '';
+    messageInput.value       = templates[name] || '';
     showTemplatePicker.value = false;
     toast.success('Template loaded into composer.');
   };
 
-  // Emoji picker injector
   const injectEmoji = (emoji) => {
     messageInput.value += emoji;
     showEmojiPicker.value = false;
   };
 
-  // Profile Preview helper
+  // ─── Profile Modal ─────────────────────────────────────────────────────────
   const viewEmployeeProfile = async (userId) => {
     try {
       const res = await apiRequest.getEmployeeProfile(userId);
-      selectedProfile.value = res.data;
+      selectedProfile.value  = res.data;
       showProfileModal.value = true;
     } catch (err) {
-      console.error(err);
+      console.error('[useMessages] viewEmployeeProfile:', err);
       toast.error('Failed to load employee profile');
     }
   };
 
-  // Messaging CRUD Actions
-  const handleSendMessage = async () => {
-    if ((!messageInput.value.trim() && attachments.value.length === 0) || !activeConversation.value) return;
-
-    const text = messageInput.value;
-    const currentReplyTo = replyingTo.value;
-    const currentAttachments = [...attachments.value];
-
-    messageInput.value = '';
-    replyingTo.value = null;
-    attachments.value = [];
-
-    // Check if we are editing an existing message
-    if (editingMessage.value) {
-      const msg = chatMessages.value.find(m => m.id === editingMessage.value.id);
-      if (msg) {
-        msg.text = text;
-        msg.edited = true;
-      }
-      try {
-        // Mock save
-        editingMessage.value = null;
-        toast.success('Message updated.');
-      } catch (err) {
-        console.error(err);
-      }
-      return;
-    }
-
-    const tempId = Date.now();
-    const now = new Date();
-    const timeStr = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-
-    const newMsg = {
-      id: tempId,
-      text: text,
-      isSent: true,
-      sender: 'You',
-      time: timeStr,
-      read: false,
-      replyTo: currentReplyTo,
-      attachments: currentAttachments
-    };
-    chatMessages.value.push(newMsg);
-
-    // Update conversation preview in sidebar
-    const conv = conversations.value.find(c => c.id === activeConversation.value.id);
-    if (conv) {
-      conv.lastMessage = text || (currentAttachments.length > 0 ? `📎 Sent an attachment` : '');
-      conv.lastMessageSent = true;
-      conv.lastMessageRead = false;
-      conv.time = timeStr;
-      
-      // Move this conversation to top
-      conversations.value = [
-        conv,
-        ...conversations.value.filter(c => c.id !== conv.id)
-      ];
-    }
-
-    try {
-      const res = await apiRequest.sendMessage(activeConversation.value.id, text, currentReplyTo, currentAttachments);
-      
-      if (res.success && res.data) {
-        const msgIndex = chatMessages.value.findIndex(m => m.id === tempId);
-        if (msgIndex !== -1) {
-          chatMessages.value[msgIndex] = {
-            ...res.data,
-            isSent: true
-          };
-        }
-      }
-    } catch (err) {
-      console.error(err);
-      toast.error('Failed to send message');
-    }
-  };
-
+  // ─── Message Actions ───────────────────────────────────────────────────────
   const toggleReaction = (msgId, emoji) => {
     const msg = chatMessages.value.find(m => m.id === msgId);
     if (!msg) return;
-
-    if (!msg.reactions) {
-      msg.reactions = [];
-    }
-
+    if (!msg.reactions) msg.reactions = [];
     const rx = msg.reactions.find(r => r.emoji === emoji);
     if (rx) {
-      if (rx.userReacted) {
-        rx.count--;
-        rx.userReacted = false;
-      } else {
-        rx.count++;
-        rx.userReacted = true;
-      }
-      if (rx.count <= 0) {
-        msg.reactions = msg.reactions.filter(r => r.emoji !== emoji);
-      }
+      rx.userReacted ? rx.count-- : rx.count++;
+      rx.userReacted = !rx.userReacted;
+      if (rx.count <= 0) msg.reactions = msg.reactions.filter(r => r.emoji !== emoji);
     } else {
       msg.reactions.push({ emoji, count: 1, userReacted: true });
     }
@@ -452,75 +418,64 @@ export function useMessages() {
 
   const deleteMessage = (msgId) => {
     const msg = chatMessages.value.find(m => m.id === msgId);
-    if (msg) {
-      msg.text = '🗑️ This message was deleted.';
-      msg.isDeleted = true;
-      msg.attachments = [];
-      msg.linkedTicket = null;
-      toast.success('Message deleted.');
-    }
+    if (msg) { msg.text = '🗑️ This message was deleted.'; msg.isDeleted = true; msg.attachments = []; msg.linkedTicket = null; }
+    toast.success('Message deleted.');
   };
 
   const forwardMessage = (msgText) => {
-    toast.info('Select a conversation to forward this message to.');
     showNewMessageModal.value = true;
-    // Set search to quick contacts or search input to assist
-    recipientSearch.value = '';
-    messageInput.value = `[Forwarded]: ${msgText}`;
+    messageInput.value        = `[Forwarded]: ${msgText}`;
+    toast.info('Select a conversation to forward this message to.');
   };
 
-
-
-  const handleVisibilityChange = () => {
-    isTabActive.value = !document.hidden;
-    if (isTabActive.value) {
-      if (activeConversation.value) {
-        startPolling();
-      }
-      startBackgroundSidebarRefresh();
-    } else {
-      stopPolling();
-      stopBackgroundSidebarRefresh();
+  // ─── Typing indicator — send via API (throttled, Reverb broadcasts it) ─────
+  let lastTypingSentTime = 0;
+  watch(messageInput, (newVal) => {
+    if (!newVal?.trim() || !activeConversation.value) return;
+    const now = Date.now();
+    if (now - lastTypingSentTime > 3000) {
+      lastTypingSentTime = now;
+      apiRequest.sendTypingEvent(activeConversation.value.id).catch(console.error);
     }
-  };
+  });
 
-  onMounted(() => {
-    fetchConversations();
+  // ─── Role switch ───────────────────────────────────────────────────────────
+  watch(activeRole, (newRole) => {
+    toast.info(`Switched view to ${newRole.toUpperCase()} permissions.`);
+    if (activeConversation.value?.role === 'manager' && newRole !== 'manager' && newRole !== 'admin') {
+      activeConversation.value = null;
+      leaveConversationChannel();
+    }
+  });
+
+  // ─── Lifecycle ─────────────────────────────────────────────────────────────
+  onMounted(async () => {
+    // 1. Fetch initial data (API, once)
+    await fetchConversations();
     fetchRecipients();
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    startBackgroundSidebarRefresh();
+
+    // 2. Resolve current user ID for self-message filtering
+    try {
+      const res = await window.http.get('api/account');
+      currentUserId = res.data?.id ?? null;
+    } catch { /* non-fatal */ }
+
+    // 3. Subscribe to per-user channel (once, persistent for badge updates)
+    if (currentUserId) {
+      subscribeToUserChannel(currentUserId);
+    }
   });
 
   onBeforeUnmount(() => {
-    stopPolling();
-    stopBackgroundSidebarRefresh();
-    document.removeEventListener('visibilitychange', handleVisibilityChange);
+    // Clean up ALL WebSocket subscriptions — prevents duplicate listeners on re-mount
+    leaveConversationChannel();
+    if (currentUserId) leaveUserChannel(currentUserId);
   });
 
-  // Watchers to adjust visibility of management chat if role changes
-  watch(activeRole, (newRole) => {
-    toast.info(`Switched view to ${newRole.toUpperCase()} permissions.`);
-    // If active conversation is no longer accessible, deselect it
-    if (activeConversation.value && activeConversation.value.role === 'manager') {
-      if (newRole !== 'manager' && newRole !== 'admin') {
-        activeConversation.value = null;
-      }
-    }
-  });
+  // ─── Helper: safe integer cast ─────────────────────────────────────────────
+  const int = (v) => parseInt(v, 10);
 
-  let lastTypingSentTime = 0;
-  watch(messageInput, (newVal) => {
-    if (newVal && newVal.trim() !== '' && activeConversation.value) {
-      const now = Date.now();
-      if (now - lastTypingSentTime > 3000) {
-        lastTypingSentTime = now;
-        apiRequest.sendTypingEvent(activeConversation.value.id).catch(err => {
-          console.error('Failed to send typing event:', err);
-        });
-      }
-    }
-  });
-
+  // ─── Public API ────────────────────────────────────────────────────────────
   return {
     conversations,
     activeConversation,
@@ -528,6 +483,7 @@ export function useMessages() {
     recipients,
     messageInput,
     isLoading,
+    isMessagesLoading,
     isTyping,
     typingUser,
     showNewMessageModal,
@@ -545,7 +501,7 @@ export function useMessages() {
     handleSendMessage,
     fetchConversations,
 
-    // Composer Extensions
+    // Composer
     attachments,
     addMockAttachment,
     removeAttachment,
@@ -559,23 +515,22 @@ export function useMessages() {
     injectTemplate,
     injectEmoji,
 
-    // Right collapsible panels
+    // Panels
     showTicketPanel,
     activeLinkedTicket,
 
-    // Profile Preview Modal
+    // Profile
     showProfileModal,
     selectedProfile,
     viewEmployeeProfile,
 
-    // Messaging actions
+    // Message actions
     toggleReaction,
     deleteMessage,
     forwardMessage,
 
-    // Role Simulations
+    // Role
     activeRole,
     isReadOnlyConversation,
-
   };
 }

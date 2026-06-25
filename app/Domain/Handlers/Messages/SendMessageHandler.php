@@ -3,8 +3,12 @@
 namespace App\Domain\Handlers\Messages;
 
 use App\Domain\Handlers\Handler;
+use App\Events\Messages\MessageSent;
+use App\Events\Messages\UnreadCountUpdated;
+use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\MessageAttachment;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -70,17 +74,23 @@ class SendMessageHandler extends Handler
 
             $timeStr = $message->created_at->format('h:i A');
 
-            return [
+            $formattedMessage = [
                 'id' => $message->id,
                 'text' => $message->text,
-                'isSent' => true,
-                'sender' => 'You',
+                'isSent' => true, // for the sender's own UI
+                'sender' => $user->fname . ' ' . $user->lname,
+                'senderId' => $user->id,
+                'senderAvatar' => $user->pic ? asset('assets/images/profile/' . $user->pic) : null,
                 'time' => $timeStr,
                 'read' => false,
                 'replyTo' => $message->parent ? [
                     'id' => $message->parent->id,
                     'text' => $message->parent->text,
-                    'sender' => $message->parent->sender_id === $user->id ? 'You' : ($message->parent->sender ? ($message->parent->sender->fname . ' ' . $message->parent->sender->lname) : 'Colleague')
+                    'sender' => (int)$message->parent->sender_id === (int)$user->id
+                        ? 'You'
+                        : ($message->parent->sender
+                            ? ($message->parent->sender->fname . ' ' . $message->parent->sender->lname)
+                            : 'Colleague')
                 ] : null,
                 'reactions' => [],
                 'attachments' => $message->attachments->map(function ($att) {
@@ -100,6 +110,37 @@ class SendMessageHandler extends Handler
                     'statusColor' => $message->linked_ticket_status_color
                 ] : null
             ];
+
+            // ── Broadcast: notify all conversation subscribers of new message ──────
+            broadcast(new MessageSent($conversationId, $formattedMessage))->toOthers();
+
+            // ── Broadcast: update unread badge + sidebar preview for each member ──
+            $conversation = Conversation::with('members')->find($conversationId);
+            if ($conversation) {
+                $otherMembers = $conversation->members
+                    ->filter(fn($m) => (int)$m->id !== (int)$user->id);
+
+                foreach ($otherMembers as $member) {
+                    // Compute this member's current total unread count
+                    // Use a lightweight cache-based count (avoids N+1 here)
+                    $lastReadId = (int) Cache::get("last_read_{$conversationId}_{$member->id}", 0);
+                    $unreadForThisConv = Message::where('conversation_id', $conversationId)
+                        ->where('id', '>', $lastReadId)
+                        ->where('sender_id', '!=', $member->id)
+                        ->count();
+
+                    broadcast(new UnreadCountUpdated(
+                        userId: $member->id,
+                        conversationId: $conversationId,
+                        unreadCount: $unreadForThisConv,
+                        lastMessage: mb_substr($text, 0, 80),
+                        lastMessageTime: $timeStr,
+                        lastMessageSent: false  // from recipient's perspective
+                    ));
+                }
+            }
+
+            return $formattedMessage;
         });
     }
 

@@ -10,6 +10,8 @@ use App\Models\AccountDetailVW;
 use App\Domain\Queries\Messages\GetConversationsQuery;
 use App\Domain\Queries\Messages\GetMessagesQuery;
 use App\Domain\Handlers\Messages\SendMessageHandler;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 class MessagesController extends Controller
 {
@@ -37,45 +39,58 @@ class MessagesController extends Controller
                 return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
             }
 
+            $sinceId  = $request->input('since_id');
             $messages = GetMessagesQuery::execute([
                 'conversation_id' => $id,
-                'since_id' => $request->input('since_id')
+                'since_id'        => $sinceId,
             ]);
 
-            // Mark conversation as read in Cache
-            $latestMessage = \App\Models\Message::where('conversation_id', $id)->orderBy('id', 'desc')->first();
-            if ($latestMessage) {
-                \Illuminate\Support\Facades\Cache::put("last_read_{$id}_{$user->id}", $latestMessage->id);
+            // Mark conversation as read in Cache.
+            // Derive latest ID from the already-fetched array — avoids an extra DB query.
+            if (!empty($messages)) {
+                $latestId = max(array_column($messages, 'id'));
+                Cache::put("last_read_{$id}_{$user->id}", $latestId);
+            } elseif ($sinceId) {
+                // Polling returned nothing new — we've already read up to since_id
+                Cache::put("last_read_{$id}_{$user->id}", (int) $sinceId);
             }
 
-            // Check if other members are typing in this conversation (expires automatically in Cache)
+            // Check typing status.
+            // Cache member IDs for 5 minutes — eliminates the Conversation::find() + members()
+            // query that used to fire on every 3-second poll.
             $isOtherUserTyping = false;
-            $typingUser = '';
+            $typingUser        = '';
 
-            $conversation = Conversation::find($id);
-            if ($conversation) {
-                $otherMembers = $conversation->members()->where('accounts.id', '!=', $user->id)->get();
-                foreach ($otherMembers as $member) {
-                    if (\Illuminate\Support\Facades\Cache::has("typing_{$id}_{$member->id}")) {
-                        $isOtherUserTyping = true;
-                        $typingUser = \Illuminate\Support\Facades\Cache::get("typing_{$id}_{$member->id}");
-                        break;
-                    }
+            $memberIds = Cache::remember("conv_members_{$id}", 300, function () use ($id, $user) {
+                $conversation = Conversation::find($id);
+                if (!$conversation) return [];
+                return $conversation
+                    ->members()
+                    ->where('accounts.id', '!=', $user->id)
+                    ->pluck('accounts.id')
+                    ->toArray();
+            });
+
+            foreach ($memberIds as $memberId) {
+                if (Cache::has("typing_{$id}_{$memberId}")) {
+                    $isOtherUserTyping = true;
+                    $typingUser        = Cache::get("typing_{$id}_{$memberId}");
+                    break;
                 }
             }
 
             return response()->json([
                 'success' => true,
-                'data' => $messages,
-                'typing' => [
+                'data'    => $messages,
+                'typing'  => [
                     'is_typing' => $isOtherUserTyping,
-                    'user' => $typingUser
-                ]
+                    'user'      => $typingUser,
+                ],
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ], 500);
         }
     }
@@ -88,7 +103,7 @@ class MessagesController extends Controller
                 return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
             }
 
-            // Fetch conversations where user is member or public channels/announcements
+            // QUERY 1: Get accessible conversation IDs
             $conversations = Conversation::where(function ($query) use ($user) {
                 $query->whereHas('members', function ($mQuery) use ($user) {
                     $mQuery->where('account_id', $user->id);
@@ -97,37 +112,40 @@ class MessagesController extends Controller
                 ->orWhere('type', 'announcement');
             })->get();
 
-            $totalUnread = 0;
-            foreach ($conversations as $conv) {
-                // Role-based visibility override for Manager discussions
-                if ($conv->role === 'manager' && !in_array((int)$user->role_access, [1, 2, 7])) {
-                    continue;
-                }
+            $accessibleIds = $conversations->filter(function ($conv) use ($user) {
+                return !($conv->role === 'manager' && !in_array((int)$user->role_access, [1, 2, 7]));
+            })->pluck('id')->toArray();
 
-                $lastMessage = \App\Models\Message::where('conversation_id', $conv->id)
-                    ->orderBy('id', 'desc')
-                    ->first();
-
-                if ($lastMessage && $lastMessage->sender_id !== $user->id) {
-                    $lastReadId = \Illuminate\Support\Facades\Cache::get("last_read_{$conv->id}_{$user->id}", 0);
-                    if ($lastMessage->id > $lastReadId) {
-                        $unreadCount = \App\Models\Message::where('conversation_id', $conv->id)
-                            ->where('id', '>', $lastReadId)
-                            ->where('sender_id', '!=', $user->id)
-                            ->count();
-                        $totalUnread += $unreadCount;
-                    }
-                }
+            if (empty($accessibleIds)) {
+                return response()->json(['success' => true, 'unread_count' => 0]);
             }
 
+            // Read last_read positions from cache (in-memory, no DB)
+            $lastReadMap = [];
+            foreach ($accessibleIds as $convId) {
+                $lastReadMap[$convId] = (int) Cache::get("last_read_{$convId}_{$user->id}", 0);
+            }
+
+            // QUERY 2: Single aggregated count using CASE WHEN per conversation threshold
+            // Replaces N separate count() queries with one SQL statement
+            $caseWhen = collect($lastReadMap)
+                ->map(fn($lastReadId, $convId) => "WHEN {$convId} THEN {$lastReadId}")
+                ->join(' ');
+
+            $totalUnread = DB::table('messages')
+                ->whereIn('conversation_id', $accessibleIds)
+                ->where('sender_id', '!=', $user->id)
+                ->whereRaw("id > (CASE conversation_id {$caseWhen} ELSE 0 END)")
+                ->count();
+
             return response()->json([
-                'success' => true,
-                'unread_count' => $totalUnread
+                'success'      => true,
+                'unread_count' => $totalUnread,
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ], 500);
         }
     }
@@ -143,6 +161,9 @@ class MessagesController extends Controller
             // Put typing flag in Cache for 5 seconds
             $userName = $user->fname . ' ' . $user->lname;
             \Illuminate\Support\Facades\Cache::put("typing_{$id}_{$user->id}", $userName, 5);
+
+            // Broadcast the typing event to other subscribers in the conversation
+            broadcast(new \App\Events\Messages\UserTyping((int)$id, (int)$user->id, $userName))->toOthers();
 
             return response()->json([
                 'success' => true
@@ -207,6 +228,7 @@ class MessagesController extends Controller
                         'name' => $col->fullname,
                         'department' => $col->unit ?? 'Operations',
                         'jobTitle' => $col->position ?? 'Staff',
+                        'avatar' => $col->profile ? asset('assets/images/profile/' . $col->profile) : null,
                         'online' => true // Simulating active status
                     ];
                 });
@@ -285,12 +307,18 @@ class MessagesController extends Controller
                 $jobTitle = $roleLabel;
             }
 
+            $avatar = null;
+            if ($otherMember && $otherMember->pic) {
+                $avatar = asset('assets/images/profile/' . $otherMember->pic);
+            }
+
             return response()->json([
                 'success' => true,
                 'data' => [
                     'id' => $conversation->id,
                     'name' => $otherMember ? ($otherMember->fname . ' ' . $otherMember->lname) : $conversation->name,
                     'type' => 'dm',
+                    'avatar' => $avatar,
                     'lastMessage' => 'No messages yet',
                     'lastMessageSent' => false,
                     'lastMessageRead' => true,

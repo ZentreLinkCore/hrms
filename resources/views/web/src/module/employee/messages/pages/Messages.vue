@@ -1,8 +1,11 @@
 <template>
-  <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6 select-none min-h-[calc(100vh-80px)]">
+  <div class="relative flex flex-col p-3 md:p-4 gap-3 select-none h-full overflow-hidden">
 
-    <!-- Breadcrumb Header -->
-    <header class="space-y-6" :class="{ 'hidden xl:block': activeConversation }">
+    <!-- Loading State Overlay (Only on reload/sidebar fetch) -->
+    <LoadingState :is-visible="isLoading" message="Loading conversations..." />
+
+    <!-- Breadcrumb Header (hidden when a conversation is open to maximize chat space) -->
+    <header class="space-y-4 shrink-0" v-if="!activeConversation">
       <nav aria-label="Breadcrumb">
         <ol class="flex items-center gap-2 text-xs md:text-sm">
           <li>
@@ -57,11 +60,11 @@
     </header>
 
     <!-- Main Responsive Grid Layout (Conversations Sidebar, Active Chat port, Right Panels) -->
-    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start flex-1 min-h-[450px]">
+    <div class="flex-1 min-h-0 grid grid-cols-1 xl:grid-cols-12 xl:grid-rows-1 gap-4">
 
       <!-- Left Panel: Conversations Directory (4 Cols on large screen) -->
       <div
-        class="col-span-12 xl:col-span-3 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700/80 p-4 shadow-sm space-y-4 flex flex-col h-[calc(100vh-230px)] min-h-[500px]"
+        class="col-span-12 xl:col-span-3 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700/80 p-4 shadow-sm space-y-4 flex flex-col min-h-0 h-full overflow-hidden"
         :class="{ 'hidden xl:flex': activeConversation }">
         <!-- Search bar -->
         <div class="relative">
@@ -148,7 +151,9 @@
                     ? 'border-teal-500 bg-teal-500/5 dark:bg-teal-500/10'
                     : 'border-transparent hover:bg-slate-50 dark:hover:bg-slate-900/50'">
                   <div class="relative shrink-0">
-                    <div
+                    <img v-if="conv.avatar" :src="conv.avatar"
+                      class="w-8 h-8 rounded-full object-cover shadow-xs border border-slate-200/50 dark:border-slate-700/80" />
+                    <div v-else
                       class="w-8 h-8 rounded-full flex items-center justify-center text-white font-bold text-[10px] shadow-xs"
                       :class="[getAvatarGradient(getAvatarColor(conv.id))]">
                       {{ getInitials(conv.name) }}
@@ -188,7 +193,7 @@
 
       <!-- Center Chat & Right Panels Container (9 Cols) -->
       <div v-if="activeConversation"
-        class="col-span-12 xl:col-span-9 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start h-[calc(100vh-230px)] min-h-[500px]"
+        class="col-span-12 xl:col-span-9 grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-1 gap-4 min-h-0 h-full"
         :class="{ 'hidden xl:grid': !activeConversation }">
 
         <!-- Chat Area (Left: 8 Cols inside the 9-col container when sidebars are open, else 12) -->
@@ -206,7 +211,9 @@
               </button>
 
               <div class="relative cursor-pointer" @click="viewEmployeeProfile(activeConversation.id)">
-                <div
+                <img v-if="activeConversation.avatar" :src="activeConversation.avatar"
+                  class="w-10 h-10 rounded-full object-cover shadow-xs border border-slate-200/50 dark:border-slate-700/80 hover:opacity-90 transition-opacity" />
+                <div v-else
                   class="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-xs shadow-xs hover:opacity-90 transition-opacity"
                   :class="[getAvatarGradient(getAvatarColor(activeConversation.id))]">
                   {{ getInitials(activeConversation.name) }}
@@ -266,147 +273,194 @@
           <!-- Messages Body Area -->
           <div ref="chatContainerRef"
             class="grow overflow-y-auto py-4 px-2 bg-slate-50/20 dark:bg-slate-900/10 pr-1 scrollbar flex flex-col gap-4">
-            <div v-for="msg in chatMessages" :key="msg.id"
-              class="relative flex flex-col max-w-[85%] md:max-w-[70%] group"
-              :class="[msg.isSent ? 'self-end items-end' : 'self-start items-start']">
-
-              <!-- Reply context header -->
-              <div v-if="msg.replyTo"
-                class="flex items-center gap-1.5 text-[9.5px] text-slate-400 dark:text-slate-500 mb-1 px-2 cursor-pointer hover:underline">
-                <i class="fas fa-reply text-[8px] transform rotate-180"></i>
-                <span>You replied to: "{{ msg.replyTo.text || 'Attachment' }}"</span>
+            <!-- Loading Skeleton State -->
+            <template v-if="isMessagesLoading">
+              <div v-for="n in 4" :key="n" class="flex gap-3 max-w-[85%] md:max-w-[70%] animate-pulse"
+                :class="[n % 2 === 0 ? 'self-end' : 'self-start']">
+                <!-- Avatar skeleton for colleague messages -->
+                <div v-if="n % 2 !== 0" class="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-700 shrink-0"></div>
+                <!-- Bubble skeleton -->
+                <div class="flex-1 flex flex-col gap-1.5" :class="[n % 2 === 0 ? 'items-end' : 'items-start']">
+                  <div class="h-9 rounded-2xl bg-slate-200 dark:bg-slate-700"
+                    :style="{ width: n % 2 === 0 ? '160px' : '220px' }"></div>
+                  <div class="h-3 w-12 rounded bg-slate-150 dark:bg-slate-800"></div>
+                </div>
               </div>
+            </template>
 
-              <!-- Message container + Hover actions context bar -->
-              <div class="relative">
-                <div class="px-4 py-2.5 rounded-2xl shadow-xs text-xs md:text-sm leading-relaxed" :class="[
-                  msg.isSent
-                    ? 'bg-teal-500 text-white rounded-tr-none'
-                    : 'bg-white dark:bg-slate-800 border border-slate-200/50 dark:border-slate-700/80 text-slate-850 dark:text-slate-200 rounded-tl-none',
-                  msg.isDeleted ? 'italic text-slate-400 dark:text-slate-550 bg-slate-100 dark:bg-slate-900' : ''
-                ]">
-                  <!-- Sender name for group channels -->
-                  <span v-if="!msg.isSent && activeConversation.type !== 'dm'"
-                    class="block text-[8.5px] font-black uppercase tracking-wider text-teal-650 dark:text-teal-400 mb-1">
-                    {{ msg.sender }}
-                  </span>
+            <!-- Message List -->
+            <template v-else-if="chatMessages.length > 0">
+              <div v-for="msg in chatMessages" :key="msg.id"
+                class="relative flex gap-3 max-w-[85%] md:max-w-[70%] group animate-fade-in"
+                :class="[msg.isSent ? 'self-end' : 'self-start']">
 
-                  <!-- Message content -->
-                  <p class="whitespace-pre-line">{{ msg.text }}</p>
+                <!-- Sender Profile Picture Avatar (Colleague Only) -->
+                <div v-if="!msg.isSent" class="shrink-0 flex items-end mb-5">
+                  <img v-if="msg.senderAvatar" :src="msg.senderAvatar"
+                    class="w-8 h-8 rounded-full object-cover shadow-xs border border-slate-200/50 dark:border-slate-700/80 cursor-pointer hover:opacity-90 transition-opacity"
+                    :title="msg.sender"
+                    @click="viewEmployeeProfile(msg.senderId)" />
+                  <div v-else
+                    class="w-8 h-8 rounded-full flex items-center justify-center text-white font-black text-[10px] shadow-xs cursor-pointer hover:opacity-90 transition-opacity"
+                    :class="[getAvatarGradient(getAvatarColor(msg.senderId))]"
+                    :title="msg.sender"
+                    @click="viewEmployeeProfile(msg.senderId)">
+                    {{ getInitials(msg.sender) }}
+                  </div>
+                </div>
 
-                  <!-- Linked HR Ticket card -->
-                  <div v-if="msg.linkedTicket"
-                    class="mt-3 p-3 rounded-xl border flex items-center justify-between gap-3 text-left transition-all"
-                    :class="[
-                      msg.isSent
-                        ? 'bg-teal-600/50 border-teal-400 text-white'
-                        : 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-250'
-                    ]">
-                    <div class="min-w-0">
-                      <div class="flex items-center gap-2">
-                        <span
-                          class="text-[9.5px] font-extrabold uppercase bg-white/20 dark:bg-black/20 px-1.5 py-0.5 rounded">
-                          {{ msg.linkedTicket.type.toUpperCase() }}
-                        </span>
-                        <span class="text-[10.5px] font-black tracking-tight">{{ msg.linkedTicket.id }}</span>
-                      </div>
-                      <p class="text-[11px] font-bold truncate mt-1">{{ msg.linkedTicket.title }}</p>
-                    </div>
-                    <span class="px-2 py-0.5 rounded-full text-[9px] font-black uppercase text-white shadow-xs shrink-0"
-                      :class="{
-                        'bg-amber-500': msg.linkedTicket.statusColor === 'amber',
-                        'bg-emerald-500': msg.linkedTicket.statusColor === 'green',
-                        'bg-blue-500': msg.linkedTicket.statusColor === 'blue'
-                      }">
-                      {{ msg.linkedTicket.status }}
-                    </span>
+                <!-- Message Content Bubble -->
+                <div class="flex-1 flex flex-col min-w-0" :class="[msg.isSent ? 'items-end' : 'items-start']">
+                  <!-- Reply context header -->
+                  <div v-if="msg.replyTo"
+                    class="flex items-center gap-1.5 text-[9.5px] text-slate-400 dark:text-slate-500 mb-1 px-2 cursor-pointer hover:underline max-w-full">
+                    <i class="fas fa-reply text-[8px] transform rotate-180 shrink-0"></i>
+                    <span class="truncate max-w-[220px] md:max-w-[320px]">You replied to: "{{ msg.replyTo.text || 'Attachment' }}"</span>
                   </div>
 
-                  <!-- Attachments preview -->
-                  <div v-if="msg.attachments && msg.attachments.length > 0" class="mt-2.5 space-y-1.5">
-                    <div v-for="(file, fIdx) in msg.attachments" :key="fIdx"
-                      class="flex items-center justify-between gap-3 p-2 rounded-xl text-left border"
-                      :class="msg.isSent
-                        ? 'bg-teal-600/30 border-teal-400/55 text-white'
-                        : 'bg-slate-50 dark:bg-slate-900 border-slate-150 dark:border-slate-750 text-slate-800 dark:text-slate-200'">
-                      <div class="flex items-center gap-2 min-w-0">
-                        <i class="text-base text-teal-200 dark:text-teal-400 shrink-0" :class="{
-                          'far fa-file-pdf': file.type === 'pdf',
-                          'far fa-file-excel': file.type === 'excel',
-                          'far fa-file-image': file.type === 'image'
-                        }"></i>
+                  <!-- Message container + Hover actions context bar -->
+                  <div class="relative max-w-full">
+                    <div class="px-4 py-2.5 rounded-2xl shadow-xs text-xs md:text-sm leading-relaxed break-words" :class="[
+                      msg.isSent
+                        ? 'bg-teal-500 text-white rounded-tr-none'
+                        : 'bg-white dark:bg-slate-800 border border-slate-200/50 dark:border-slate-700/80 text-slate-850 dark:text-slate-200 rounded-tl-none',
+                      msg.isDeleted ? 'italic text-slate-400 dark:text-slate-555 bg-slate-100 dark:bg-slate-900' : ''
+                    ]">
+                      <!-- Sender name for group channels -->
+                      <span v-if="!msg.isSent && activeConversation.type !== 'dm'"
+                        class="block text-[8.5px] font-black uppercase tracking-wider text-teal-650 dark:text-teal-400 mb-1">
+                        {{ msg.sender }}
+                      </span>
+
+                      <!-- Message content -->
+                      <p class="whitespace-pre-line break-words">{{ msg.text }}</p>
+
+                      <!-- Linked HR Ticket card -->
+                      <div v-if="msg.linkedTicket"
+                        class="mt-3 p-3 rounded-xl border flex items-center justify-between gap-3 text-left transition-all"
+                        :class="[
+                          msg.isSent
+                            ? 'bg-teal-600/50 border-teal-400 text-white'
+                            : 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-250'
+                        ]">
                         <div class="min-w-0">
-                          <p class="text-[11px] font-bold truncate max-w-[150px]">{{ file.name }}</p>
-                          <span class="text-[9.5px] opacity-75">{{ file.size }}</span>
+                          <div class="flex items-center gap-2">
+                            <span
+                              class="text-[9.5px] font-extrabold uppercase bg-white/20 dark:bg-black/20 px-1.5 py-0.5 rounded">
+                              {{ msg.linkedTicket.type.toUpperCase() }}
+                            </span>
+                            <span class="text-[10.5px] font-black tracking-tight">{{ msg.linkedTicket.id }}</span>
+                          </div>
+                          <p class="text-[11px] font-bold truncate mt-1">{{ msg.linkedTicket.title }}</p>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full text-[9px] font-black uppercase text-white shadow-xs shrink-0"
+                          :class="{
+                            'bg-amber-500': msg.linkedTicket.statusColor === 'amber',
+                            'bg-emerald-500': msg.linkedTicket.statusColor === 'green',
+                            'bg-blue-500': msg.linkedTicket.statusColor === 'blue'
+                          }">
+                          {{ msg.linkedTicket.status }}
+                        </span>
+                      </div>
+
+                      <!-- Attachments preview -->
+                      <div v-if="msg.attachments && msg.attachments.length > 0" class="mt-2.5 space-y-1.5">
+                        <div v-for="(file, fIdx) in msg.attachments" :key="fIdx"
+                          class="flex items-center justify-between gap-3 p-2 rounded-xl text-left border"
+                          :class="msg.isSent
+                            ? 'bg-teal-600/30 border-teal-400/55 text-white'
+                            : 'bg-slate-50 dark:bg-slate-900 border-slate-150 dark:border-slate-750 text-slate-800 dark:text-slate-200'">
+                          <div class="flex items-center gap-2 min-w-0">
+                            <i class="text-base text-teal-200 dark:text-teal-400 shrink-0" :class="{
+                              'far fa-file-pdf': file.type === 'pdf',
+                              'far fa-file-excel': file.type === 'excel',
+                              'far fa-file-image': file.type === 'image'
+                            }"></i>
+                            <div class="min-w-0">
+                              <p class="text-[11px] font-bold truncate max-w-[150px]">{{ file.name }}</p>
+                              <span class="text-[9.5px] opacity-75">{{ file.size }}</span>
+                            </div>
+                          </div>
+                          <button @click="mockAction('Download file')"
+                            class="p-1 text-slate-200 dark:text-slate-400 hover:text-white dark:hover:text-white rounded transition-colors">
+                            <i class="fas fa-download text-xs"></i>
+                          </button>
                         </div>
                       </div>
-                      <button @click="mockAction('Download file')"
-                        class="p-1 text-slate-200 dark:text-slate-400 hover:text-white dark:hover:text-white rounded transition-colors">
-                        <i class="fas fa-download text-xs"></i>
+                    </div>
+
+                    <!-- Hover Floating Options Menu -->
+                    <div v-if="!msg.isDeleted"
+                      class="absolute -top-3.5 right-2 opacity-0 group-hover:opacity-100 flex items-center gap-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm rounded-xl py-0.5 px-1.5 transition-opacity duration-200 z-20">
+                      <button v-for="emoji in ['👍', '❤️', '🔥']" :key="emoji" @click="toggleReaction(msg.id, emoji)"
+                        class="hover:bg-slate-50 dark:hover:bg-slate-700 p-1 text-xs rounded transition-colors">
+                        {{ emoji }}
+                      </button>
+                      <div class="w-px h-3 bg-slate-200 dark:bg-slate-700 mx-0.5"></div>
+                      <button @click="replyingTo = msg"
+                        class="hover:bg-slate-50 dark:hover:bg-slate-700 p-1 text-[10px] text-slate-500 dark:text-slate-400 rounded transition-colors"
+                        title="Reply">
+                        <i class="fas fa-reply"></i>
+                      </button>
+                      <button v-if="msg.isSent" @click="editingMessage = msg; messageInput = msg.text"
+                        class="hover:bg-slate-50 dark:hover:bg-slate-700 p-1 text-[10px] text-slate-500 dark:text-slate-400 rounded transition-colors"
+                        title="Edit">
+                        <i class="fas fa-edit"></i>
+                      </button>
+                      <button @click="forwardMessage(msg.text)"
+                        class="hover:bg-slate-50 dark:hover:bg-slate-700 p-1 text-[10px] text-slate-500 dark:text-slate-400 rounded transition-colors"
+                        title="Forward">
+                        <i class="fas fa-share"></i>
+                      </button>
+                      <button v-if="msg.isSent" @click="deleteMessage(msg.id)"
+                        class="hover:bg-slate-50 dark:hover:bg-slate-700 p-1 text-[10px] text-rose-500 rounded transition-colors"
+                        title="Delete">
+                        <i class="fas fa-trash-alt"></i>
                       </button>
                     </div>
                   </div>
+
+                  <!-- Message footer: Timestamp + Read receipts + Reactions list -->
+                  <div class="flex flex-col mt-1 px-1 gap-1" :class="[msg.isSent ? 'items-end' : 'items-start']">
+                    <!-- Reactions Pills display -->
+                    <div v-if="msg.reactions && msg.reactions.length > 0" class="flex flex-wrap gap-1">
+                      <button v-for="rx in msg.reactions" :key="rx.emoji" @click="toggleReaction(msg.id, rx.emoji)"
+                        class="flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-[10px] font-bold tracking-tight shadow-xs transition-colors"
+                        :class="[
+                          rx.userReacted
+                            ? 'bg-teal-50 border-teal-350 text-teal-650 dark:bg-teal-950/20 dark:border-teal-800 dark:text-teal-400'
+                            : 'bg-white border-slate-200 dark:bg-slate-800 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+                        ]">
+                        <span>{{ rx.emoji }}</span>
+                        <span>{{ rx.count }}</span>
+                      </button>
+                    </div>
+
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-[9px] text-slate-400 dark:text-slate-500 tracking-wider">
+                        {{ msg.time }} <span v-if="msg.edited" class="italic opacity-80">(edited)</span>
+                      </span>
+                      <span v-if="msg.isSent" class="text-[9px]">
+                        <i class="fas fa-check-double text-slate-350 dark:text-slate-600"
+                          :class="{ 'text-teal-500!': msg.read }"></i>
+                      </span>
+                    </div>
+                  </div>
                 </div>
 
-                <!-- Hover Floating Options Menu -->
-                <div v-if="!msg.isDeleted"
-                  class="absolute -top-3.5 right-2 opacity-0 group-hover:opacity-100 flex items-center gap-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm rounded-xl py-0.5 px-1.5 transition-opacity duration-200 z-20">
-                  <button v-for="emoji in ['👍', '❤️', '🔥']" :key="emoji" @click="toggleReaction(msg.id, emoji)"
-                    class="hover:bg-slate-50 dark:hover:bg-slate-700 p-1 text-xs rounded transition-colors">
-                    {{ emoji }}
-                  </button>
-                  <div class="w-px h-3 bg-slate-200 dark:bg-slate-700 mx-0.5"></div>
-                  <button @click="replyingTo = msg"
-                    class="hover:bg-slate-50 dark:hover:bg-slate-700 p-1 text-[10px] text-slate-500 dark:text-slate-400 rounded transition-colors"
-                    title="Reply">
-                    <i class="fas fa-reply"></i>
-                  </button>
-                  <button v-if="msg.isSent" @click="editingMessage = msg; messageInput = msg.text"
-                    class="hover:bg-slate-50 dark:hover:bg-slate-700 p-1 text-[10px] text-slate-500 dark:text-slate-400 rounded transition-colors"
-                    title="Edit">
-                    <i class="fas fa-edit"></i>
-                  </button>
-                  <button @click="forwardMessage(msg.text)"
-                    class="hover:bg-slate-50 dark:hover:bg-slate-700 p-1 text-[10px] text-slate-500 dark:text-slate-400 rounded transition-colors"
-                    title="Forward">
-                    <i class="fas fa-share"></i>
-                  </button>
-                  <button v-if="msg.isSent" @click="deleteMessage(msg.id)"
-                    class="hover:bg-slate-50 dark:hover:bg-slate-700 p-1 text-[10px] text-rose-500 rounded transition-colors"
-                    title="Delete">
-                    <i class="fas fa-trash-alt"></i>
-                  </button>
-                </div>
               </div>
+            </template>
 
-              <!-- Message footer: Timestamp + Read receipts + Reactions list -->
-              <div class="flex flex-col mt-1 px-1 gap-1" :class="[msg.isSent ? 'items-end' : 'items-start']">
-                <!-- Reactions Pills display -->
-                <div v-if="msg.reactions && msg.reactions.length > 0" class="flex flex-wrap gap-1">
-                  <button v-for="rx in msg.reactions" :key="rx.emoji" @click="toggleReaction(msg.id, rx.emoji)"
-                    class="flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-[10px] font-bold tracking-tight shadow-xs transition-colors"
-                    :class="[
-                      rx.userReacted
-                        ? 'bg-teal-50 border-teal-350 text-teal-650 dark:bg-teal-950/20 dark:border-teal-800 dark:text-teal-400'
-                        : 'bg-white border-slate-200 dark:bg-slate-800 dark:border-slate-700 text-slate-600 dark:text-slate-300'
-                    ]">
-                    <span>{{ rx.emoji }}</span>
-                    <span>{{ rx.count }}</span>
-                  </button>
+            <!-- Empty State -->
+            <template v-else>
+              <div class="flex flex-col items-center justify-center grow py-12 text-center select-none opacity-60">
+                <div class="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-teal-500 mb-3 animate-bounce">
+                  <i class="fas fa-paper-plane text-xl"></i>
                 </div>
-
-                <div class="flex items-center gap-1.5">
-                  <span class="text-[9px] text-slate-400 dark:text-slate-500 tracking-wider">
-                    {{ msg.time }} <span v-if="msg.edited" class="italic opacity-80">(edited)</span>
-                  </span>
-                  <span v-if="msg.isSent" class="text-[9px]">
-                    <i class="fas fa-check-double text-slate-350 dark:text-slate-600"
-                      :class="{ 'text-teal-500!': msg.read }"></i>
-                  </span>
-                </div>
+                <h4 class="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-200">No Messages Yet</h4>
+                <p class="text-[10.5px] text-slate-455 mt-1 max-w-[250px]">Send a greeting to start the conversation with {{ activeConversation.name }}.</p>
               </div>
-
-            </div>
+            </template>
 
             <!-- Typing Indicator Animation -->
             <div v-if="isTyping" class="self-start flex flex-col max-w-[70%] items-start">
@@ -667,7 +721,7 @@
 
       <!-- Right Panel: Elegant Empty State (Shown when no chat selected) -->
       <div v-else
-        class="hidden xl:flex xl:col-span-9 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700/80 p-4 shadow-sm flex-col items-center justify-center h-[calc(100vh-230px)] min-h-[500px] text-center">
+        class="hidden xl:flex xl:col-span-9 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700/80 p-4 shadow-sm flex-col items-center justify-center h-full min-h-0 text-center">
         <div
           class="w-20 h-20 rounded-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-teal-500 shadow-xs mb-5 animate-pulse">
           <i class="fas fa-comments text-3xl"></i>
@@ -783,10 +837,14 @@
         <template v-if="filteredRecipients.length > 0">
           <button v-for="recipient in filteredRecipients" :key="recipient.id" @click="startNewConversation(recipient)"
             class="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-all text-left focus:outline-none">
-            <div
-              class="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-xs shadow-sm shrink-0"
-              :class="[getAvatarGradient(getAvatarColor(recipient.id))]">
-              {{ getInitials(recipient.name) }}
+            <div class="relative shrink-0">
+              <img v-if="recipient.avatar" :src="recipient.avatar"
+                class="w-10 h-10 rounded-full object-cover shadow-sm border border-slate-200/50 dark:border-slate-700/80" />
+              <div v-else
+                class="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-xs shadow-sm"
+                :class="[getAvatarGradient(getAvatarColor(recipient.id))]">
+                {{ getInitials(recipient.name) }}
+              </div>
             </div>
             <div class="min-w-0">
               <h5 class="text-xs md:text-sm font-extrabold text-slate-800 dark:text-slate-200 truncate">
@@ -819,6 +877,7 @@
 <script setup>
 import { ref, watch, nextTick } from 'vue';
 import Modal from '@/src/components/Modal.vue';
+import LoadingState from '@/src/components/LoadingState.vue';
 import { useMessages } from '../script/useMessages';
 import { useToast } from 'vue-toastification';
 
@@ -834,6 +893,7 @@ const {
   recipients,
   messageInput,
   isLoading,
+  isMessagesLoading,
   isTyping,
   typingUser,
   showNewMessageModal,
