@@ -41,6 +41,9 @@ jobs:
           VITE_APP_ENV: ${{ env.APP_ENV }}
           VITE_API_URL: ${{ env.API_URL }}
           VITE_ENCRYPTION_KEY: ${{ secrets.VITE_ENCRYPTION_KEY }}
+          VITE_BROADCAST_CONNECTION: pusher
+          VITE_PUSHER_APP_KEY: d90d68c08efebb845946
+          VITE_PUSHER_APP_CLUSTER: ap1
           NODE_ENV: production
         run: npm run build
 
