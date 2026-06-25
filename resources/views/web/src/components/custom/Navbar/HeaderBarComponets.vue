@@ -9,6 +9,14 @@
             <span v-else class="w-5 h-5 block" v-html="icons.moon"></span>
         </button>
 
+        <!-- Messages Quick Access -->
+        <button @click="goToMessages"
+            class="relative p-2 text-slate-600 dark:text-slate-300 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
+            aria-label="Messages">
+            <span class="w-5 h-5 block" v-html="icons.message"></span>
+            <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-indigo-600 rounded-full ring-2 ring-white dark:ring-slate-900 animate-pulse" />
+        </button>
+
         <!-- Notifications -->
         <div class="relative" ref="notificationsRef">
             <button @click="showNotifications = !showNotifications"
@@ -40,7 +48,7 @@
                             class="block px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors border-b border-slate-100 dark:border-slate-700 last:border-0">
                             <div class="flex gap-3">
                                 <div
-                                    :class="['w-2 h-2 mt-2 rounded-full flex-shrink-0', notification.read ? 'bg-slate-200 dark:bg-slate-700' : 'bg-teal-500']" />
+                                    :class="['w-2 h-2 mt-2 rounded-full shrink-0', notification.read ? 'bg-slate-200 dark:bg-slate-700' : 'bg-teal-500']" />
                                 <div class="flex-1 min-w-0">
                                     <p class="text-sm font-medium text-slate-900 dark:text-white">{{ notification.title
                                         }}</p>
@@ -80,7 +88,7 @@
                         <img class="w-full h-full object-cover" :src="getProfileImage(user.profile)" :alt="`${user.fullname} profile`" />
                     </div>
                     <div v-else
-                        class="w-8 h-8 rounded-full bg-gradient-to-br cursor-pointer from-teal-400 to-blue-500 flex items-center justify-center text-white font-semibold text-sm shadow-sm ring-2 ring-transparent group-hover:ring-teal-100 dark:group-hover:ring-teal-900/30 transition-all">
+                        class="w-8 h-8 rounded-full bg-linear-to-br cursor-pointer from-teal-400 to-blue-500 flex items-center justify-center text-white font-semibold text-sm shadow-sm ring-2 ring-transparent group-hover:ring-teal-100 dark:group-hover:ring-teal-900/30 transition-all">
                         {{ getInitials(user.fullname) }}
                     </div>
                     <span
@@ -101,7 +109,7 @@
                         class="px-4 py-4 bg-slate-50/50 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-700">
                         <div class="flex items-center gap-3">
                             <div
-                                class="w-10 h-10 rounded-full bg-gradient-to-br from-teal-400 to-blue-500 flex items-center justify-center text-white font-bold text-base shadow-inner">
+                                class="w-10 h-10 rounded-full bg-linear-to-br from-teal-400 to-blue-500 flex items-center justify-center text-white font-bold text-base shadow-inner">
                                 {{ getInitials(user.fullname) }}
                             </div>
                             <div class="min-w-0">
@@ -154,9 +162,16 @@
 
 <script setup>
 import { ref, inject, onMounted, onUnmounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 import { useInitialProfile } from "@/src/composables/useInitialProfile";
 import PortalAccessSwitcher from '@/src/components/PortalAccessSwitcher.vue'
+
+const router = useRouter()
+
+const goToMessages = () => {
+    router.push('/employee/messages')
+}
 
 defineProps({
     isDark: {
@@ -236,5 +251,6 @@ const icons = {
     chart_bar: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>`,
     plus: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
     help: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+    message: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
 };
 </script>

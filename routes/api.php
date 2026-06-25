@@ -22,6 +22,7 @@ use App\Http\Controllers\hr\PreferencesController;
 use App\Http\Controllers\hr\BusinessUnitController;
 use App\Http\Controllers\payroll\SAPCodeController;
 use App\Http\Controllers\employee\ProfileController;
+use App\Http\Controllers\employee\MessagesController;
 use App\Http\Controllers\hr\EmpMasterlistController;
 use App\Http\Controllers\payroll\LoanTypeController;
 use App\Http\Controllers\payroll\PayGroupController;
@@ -134,6 +135,17 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::get('/application-status', [ApplicationStatusController::class, 'index']);
         
         Route::post('/application-details', [TKApplicationController::class, 'applicationDetails']);
+
+        // Messages & Chats
+        Route::prefix('messages')->group(function() {
+            Route::get('/conversations', [MessagesController::class, 'getConversations']);
+            Route::get('/conversations/{id}/messages', [MessagesController::class, 'getMessages']);
+            Route::post('/conversations/{id}/messages', [MessagesController::class, 'sendMessage']);
+            Route::post('/conversations/{id}/typing', [MessagesController::class, 'sendTypingEvent']);
+            Route::get('/recipients', [MessagesController::class, 'getRecipients']);
+            Route::post('/conversations', [MessagesController::class, 'createConversation']);
+            Route::get('/employee-profile/{id}', [MessagesController::class, 'getEmployeeProfile']);
+        });
     });
     
     //Manager Controllers
