@@ -158,7 +158,7 @@ class ApproverMatrixController extends Controller
                 if(!empty($request['approvalSetup'])){
                     $matrix = ApproverMatrix::updateOrCreate(
                         [
-                            'id' => $request['approvalSetup']['id']
+                            'id' => ($request['approvalSetup']['id'] ?? 0) > 0 ? $request['approvalSetup']['id'] : null
                         ],
                         [
                             'unitid' => $request['approvalSetup']['unitid'],
@@ -191,9 +191,9 @@ class ApproverMatrixController extends Controller
                         throw new \Exception('Duplicate idacct and sort combination detected.');
                     }
 
-                    ApproverList::updateOrCreate(
+                    $list = ApproverList::updateOrCreate(
                         [
-                            'id' => $app['id']
+                            'id' => ($app['id'] ?? 0) > 0 ? $app['id'] : null
                         ],
                         [
                             'idacct' => $app['account']['id'],
@@ -206,8 +206,8 @@ class ApproverMatrixController extends Controller
                         foreach ($app['approver_sub'] as $sub) {
                             ApproverSub::updateOrCreate(
                                 [
-                                    'id' => $sub['id'],
-                                    'approver_list_id' => $app['id'],
+                                    'id' => ($sub['id'] ?? 0) > 0 ? $sub['id'] : null,
+                                    'approver_list_id' => $list->id,
                                 ],
                                 [
                                     'idacct' => $sub['account']['id'],

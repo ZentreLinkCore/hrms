@@ -1,17 +1,393 @@
-<style>
-.approver-list {
-    padding-bottom: 0.25rem;
-    white-space: nowrap;
+<template>
+    <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8">
+        <Toast />
+        <LoadingState :is-visible="isLoading" message="Loading approval matrix..." />
+
+        <main class="flex-1" :class="{ 'pointer-events-none': isLoading }">
+            <div
+                class="max-w-[1600px] mx-auto w-full space-y-6"
+                :style="{ opacity: isLoading ? 0.4 : 1, transition: 'opacity 0.2s ease' }"
+            >
+                <ApproverMatrixHeader :classification="classification" :stats="stats" />
+                <ApproverMatrixToolbar @add="showModal('add_approver')" />
+                <ApproverMatrixTable
+                    :rows="matrixRows"
+                    :get-profile-src="getProfileSrc"
+                    @edit="(row) => showModal('update_approver', row)"
+                    @delete="deleteRowType"
+                />
+            </div>
+        </main>
+
+        <!-- ─── Approver Setup Modal ─────────────────────────────────────────── -->
+        <Modal v-model:show="showModalDialog" dialogClass="max-w-3xl transition-all duration-300 ease-in-out">
+            <div class="flex flex-col">
+
+                <!-- Header -->
+                <div class="modal-header border-b border-slate-100 dark:border-slate-800 px-5 py-4 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-400 to-violet-600 flex items-center justify-center shadow shadow-indigo-500/30">
+                            <i class="mdi mdi-account-cog text-white text-lg"></i>
+                        </div>
+                        <div>
+                            <h5 class="text-base font-black text-slate-900 dark:text-white tracking-tight">Approver Setup</h5>
+                            <p class="text-[10px] text-slate-400 dark:text-slate-500 font-medium mt-0.5">Configure the approval chain for this job level</p>
+                        </div>
+                    </div>
+                    <button type="button" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all border-0" @click="closeModal" aria-label="Close">
+                        <i class="mdi mdi-close text-lg"></i>
+                    </button>
+                </div>
+
+                <!-- Body — two-panel layout -->
+                <div class="modal-body p-0 max-h-[72vh] overflow-y-auto flex flex-col lg:flex-row">
+
+                    <!-- ── LEFT PANEL: Setup Details ─────────────────────────── -->
+                    <div class="lg:w-[280px] shrink-0 p-5 bg-slate-50/70 dark:bg-slate-800/40 border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-700/60 space-y-5">
+
+                        <!-- Panel heading -->
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-6 h-6 rounded-lg bg-indigo-100 dark:bg-indigo-900/40 flex items-center justify-center">
+                                <i class="mdi mdi-tune text-indigo-600 dark:text-indigo-400 text-sm"></i>
+                            </div>
+                            <span class="text-[10px] font-black text-slate-600 dark:text-slate-400 uppercase tracking-[0.18em]">Setup Details</span>
+                        </div>
+
+                        <!-- Job Level -->
+                        <div>
+                            <label class="flex items-center gap-1.5 text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
+                                <i class="mdi mdi-layers-outline text-slate-400 text-sm"></i>
+                                Job Level
+                            </label>
+                            <c-select v-model="approvalSetup.lvlid" :options="filter.joblvl" placeholder="Select level" searchable />
+                        </div>
+
+                        <!-- Status -->
+                        <div>
+                            <label class="flex items-center gap-1.5 text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
+                                <i class="mdi mdi-toggle-switch-outline text-slate-400 text-sm"></i>
+                                Status
+                            </label>
+                            <c-select
+                                v-model="approvalSetup.stat"
+                                :options="[{ id: 1, text: 'Active' }, { id: 0, text: 'Inactive' }]"
+                                placeholder="Select status"
+                                searchable
+                            />
+                        </div>
+
+                        <!-- Positions Under Approval -->
+                        <div>
+                            <label class="flex items-center gap-1.5 text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
+                                <i class="mdi mdi-briefcase-outline text-slate-400 text-sm"></i>
+                                Positions Under Approval
+                            </label>
+                            <c-select
+                                class="position-under"
+                                v-model="approvalSetup.position_ids"
+                                :options="filter.positions"
+                                placeholder="Select positions"
+                                searchable
+                                multiple
+                            />
+                        </div>
+                    </div>
+
+                    <!-- ── RIGHT PANEL: Approval Chain ───────────────────────── -->
+                    <div class="flex-1 p-5">
+
+                        <!-- Panel heading -->
+                        <div class="flex items-center gap-2.5 mb-5">
+                            <div class="w-6 h-6 rounded-lg bg-indigo-100 dark:bg-indigo-900/40 flex items-center justify-center">
+                                <i class="mdi mdi-source-branch text-indigo-600 dark:text-indigo-400 text-sm"></i>
+                            </div>
+                            <span class="text-[10px] font-black text-slate-600 dark:text-slate-400 uppercase tracking-[0.18em]">Approval Chain</span>
+                            <span class="ml-1 px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/40 text-[10px] font-bold text-indigo-600 dark:text-indigo-400">
+                                {{ approverList.length }} step{{ approverList.length !== 1 ? 's' : '' }}
+                            </span>
+                        </div>
+
+                        <!-- Empty chain placeholder -->
+                        <div
+                            v-if="approverList.length === 0 && !addNewApprover"
+                            class="mb-5 flex flex-col items-center justify-center py-8 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-700 text-center"
+                        >
+                            <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-3">
+                                <i class="mdi mdi-account-multiple-outline text-2xl text-slate-400 dark:text-slate-500"></i>
+                            </div>
+                            <p class="text-sm font-bold text-slate-500 dark:text-slate-400">No approvers added yet</p>
+                            <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">Click "Add Approver" below to start building the chain</p>
+                        </div>
+
+                        <!-- Vertical timeline -->
+                        <div class="space-y-0">
+                            <template v-for="(app, index) in approverList.slice().sort((a, b) => a.sort - b.sort)" :key="index">
+                                <div class="flex gap-3">
+
+                                    <!-- Step indicator column -->
+                                    <div class="flex flex-col items-center shrink-0 w-9">
+                                        <!-- Numbered badge -->
+                                        <div
+                                            class="w-9 h-9 rounded-full flex items-center justify-center text-[12px] font-black text-white shadow-md shrink-0 z-10"
+                                            :style="getStepStyle(app.sort)"
+                                        >
+                                            {{ app.sort }}
+                                        </div>
+                                        <!-- Connecting line -->
+                                        <div class="w-0.5 flex-1 bg-gradient-to-b from-slate-200 to-slate-100 dark:from-slate-700 dark:to-slate-800 min-h-[20px]"></div>
+                                    </div>
+
+                                    <!-- Step card -->
+                                    <div class="flex-1 pb-4">
+                                        <div class="rounded-xl border border-slate-200/80 dark:border-slate-700/60 bg-white dark:bg-slate-800/60 overflow-hidden">
+
+                                            <!-- Main approver row -->
+                                            <div class="flex items-center gap-3 px-3.5 py-3">
+                                                <img
+                                                    :src="getProfileSrc(app.account.pic)"
+                                                    alt=""
+                                                    class="w-9 h-9 rounded-full ring-2 ring-white dark:ring-slate-700 object-cover shrink-0"
+                                                />
+                                                <div class="flex-1 min-w-0">
+                                                    <p class="text-sm font-bold text-slate-800 dark:text-white truncate leading-tight">{{ app.account.approver_name }}</p>
+                                                    <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate mt-0.5">{{ app.account.position_name }}</p>
+                                                </div>
+
+                                                <!-- Action buttons — always visible -->
+                                                <div class="flex items-center gap-1 shrink-0">
+                                                    <button
+                                                        v-if="app.approver_sub.length < 1"
+                                                        type="button"
+                                                        title="Add sub-approver"
+                                                        class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-slate-400 hover:text-teal-600 dark:hover:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950/40 border border-transparent hover:border-teal-200/80 transition-all"
+                                                        @click="showForm('add_sub_app', index)"
+                                                    >
+                                                        <i class="mdi mdi-account-plus-outline text-sm"></i>
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        title="Edit approver"
+                                                        class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 border border-transparent hover:border-indigo-200/80 transition-all"
+                                                        @click="showForm('edit_app', index)"
+                                                    >
+                                                        <i class="mdi mdi-pencil text-sm"></i>
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        title="Remove approver"
+                                                        class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-transparent hover:border-rose-200/80 transition-all"
+                                                        @click.prevent="deleteForm(app, index, 'delete_approver')"
+                                                    >
+                                                        <i class="mdi mdi-trash-can-outline text-sm"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+
+                                            <!-- Sub-approver block -->
+                                            <div
+                                                v-if="app.approver_sub?.length"
+                                                class="mx-3.5 mb-3.5 rounded-lg bg-teal-50 dark:bg-teal-950/25 border border-teal-100 dark:border-teal-800/50 px-3 py-2.5"
+                                            >
+                                                <div v-for="(sub, subIndex) in app.approver_sub" :key="subIndex" class="flex items-center gap-2.5">
+                                                    <div class="w-5 h-5 rounded-full bg-teal-100 dark:bg-teal-900/50 flex items-center justify-center shrink-0">
+                                                        <i class="mdi mdi-account-switch-outline text-teal-600 dark:text-teal-400 text-xs"></i>
+                                                    </div>
+                                                    <img :src="getProfileSrc(sub?.account?.pic)" class="w-7 h-7 rounded-full ring-1 ring-teal-200 dark:ring-teal-700 object-cover shrink-0" alt="" />
+                                                    <div class="flex-1 min-w-0">
+                                                        <div class="flex items-center gap-1.5">
+                                                            <span class="text-[9px] font-black text-teal-600 dark:text-teal-400 uppercase tracking-wider">Sub-Approver</span>
+                                                        </div>
+                                                        <p class="text-xs font-semibold text-slate-700 dark:text-slate-300 truncate leading-tight">{{ sub?.account?.approver_name }}</p>
+                                                        <p class="text-[9px] text-slate-400 mt-0.5">{{ sub?.sdate }} – {{ sub?.edate }}</p>
+                                                    </div>
+                                                    <button
+                                                        type="button"
+                                                        title="Edit sub-approver"
+                                                        class="inline-flex items-center justify-center w-6 h-6 rounded-lg text-teal-500 hover:text-teal-700 hover:bg-teal-100 dark:hover:bg-teal-900/50 transition-all shrink-0"
+                                                        @click="editSubApprover(sub, index)"
+                                                    >
+                                                        <i class="mdi mdi-pencil text-xs"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+
+                                            <!-- Edit approver inline form -->
+                                            <div
+                                                v-if="editApproverForm[index]"
+                                                class="mx-3.5 mb-3.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/20 border border-indigo-200/80 dark:border-indigo-800/50 p-3 space-y-2.5"
+                                            >
+                                                <div class="flex items-center gap-2">
+                                                    <i class="mdi mdi-pencil text-indigo-500 text-sm"></i>
+                                                    <span class="text-[10px] font-black text-indigo-700 dark:text-indigo-400 uppercase tracking-wider">Change Approver</span>
+                                                </div>
+                                                <c-select v-model="approver[`name${index}`]" :options="filter.employees" placeholder="Select approver" searchable />
+                                                <div class="flex justify-end gap-2">
+                                                    <button type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all" @click="cancelButton('main', index)">
+                                                        Cancel
+                                                    </button>
+                                                    <button type="button" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-600 hover:to-violet-700 text-white shadow-sm shadow-indigo-500/25 transition-all" @click="saveForm('main', approver, index)">
+                                                        Save
+                                                    </button>
+                                                </div>
+                                            </div>
+
+                                            <!-- Add / Edit sub-approver inline form -->
+                                            <div
+                                                v-if="addSubApproverForm[index]"
+                                                class="mx-3.5 mb-3.5 rounded-lg bg-teal-50 dark:bg-teal-950/20 border border-teal-200/80 dark:border-teal-800/50 p-3 space-y-2.5"
+                                            >
+                                                <div class="flex items-center gap-2">
+                                                    <i class="mdi mdi-account-plus text-teal-600 text-sm"></i>
+                                                    <span class="text-[10px] font-black text-teal-700 dark:text-teal-400 uppercase tracking-wider">{{ text[index]?.title }}</span>
+                                                </div>
+                                                <c-select v-model="subApprover['name' + index]" :options="filter.employees" placeholder="Select sub approver" searchable />
+                                                <div class="grid grid-cols-2 gap-2">
+                                                    <v-date-picker v-model:value="subApprover['startDate' + index]" format="YYYY-MM-DD" value-type="format" placeholder="Start date" />
+                                                    <v-date-picker v-model:value="subApprover['endDate' + index]" format="YYYY-MM-DD" value-type="format" placeholder="End date" />
+                                                </div>
+                                                <div class="flex justify-end gap-2">
+                                                    <button type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all" @click="cancelButton('main', index)">
+                                                        Cancel
+                                                    </button>
+                                                    <button type="button" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-gradient-to-r from-teal-500 to-teal-600 hover:from-teal-600 hover:to-teal-700 text-white shadow-sm shadow-teal-500/25 transition-all" @click="saveForm(text[index]?.checker, subApprover, index)">
+                                                        {{ text[index]?.button }}
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </template>
+
+                            <!-- Dotted "Add Approver" step -->
+                            <div class="flex gap-3 items-start">
+                                <div class="flex flex-col items-center shrink-0 w-9">
+                                    <button
+                                        type="button"
+                                        class="w-9 h-9 rounded-full border-2 border-dashed border-indigo-300 dark:border-indigo-700 flex items-center justify-center text-indigo-400 dark:text-indigo-500 hover:border-indigo-400 dark:hover:border-indigo-500 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/30 transition-all shrink-0"
+                                        @click="showForm('add_approver')"
+                                    >
+                                        <i class="mdi mdi-plus text-lg"></i>
+                                    </button>
+                                </div>
+                                <div class="flex-1 pt-2">
+                                    <button
+                                        type="button"
+                                        class="text-sm font-bold text-indigo-500 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors"
+                                        @click="showForm('add_approver')"
+                                    >
+                                        Add Approver
+                                    </button>
+                                    <p class="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5">Add a new step to the approval chain</p>
+                                </div>
+                            </div>
+
+                            <!-- Add New Approver form -->
+                            <div
+                                v-if="addNewApprover"
+                                class="ml-12 mt-3 rounded-xl border border-indigo-200/80 dark:border-indigo-800/50 bg-indigo-50/60 dark:bg-indigo-950/20 p-4 space-y-3"
+                            >
+                                <div class="flex items-center gap-2 mb-1">
+                                    <i class="mdi mdi-account-plus text-indigo-600 dark:text-indigo-400 text-base"></i>
+                                    <span class="text-xs font-black text-indigo-700 dark:text-indigo-400 uppercase tracking-wider">New Approver</span>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Approver Type</label>
+                                        <c-select v-model="newapprover.approver_type" :options="filter.approver_type" placeholder="Select type" />
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Approver Name</label>
+                                        <c-select v-model="newapprover.approver" :options="filter.employees" placeholder="Select employee" searchable />
+                                    </div>
+                                </div>
+                                <div class="flex justify-end gap-2 pt-1">
+                                    <button type="button" class="px-4 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all" @click="cancelButton('new_approver')">
+                                        Cancel
+                                    </button>
+                                    <button type="button" class="px-4 py-2 text-xs font-bold rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-600 hover:to-violet-700 text-white shadow-md shadow-indigo-500/25 transition-all" @click.prevent="saveForm('new_approver', newapprover)">
+                                        Add Approver
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <div class="modal-footer border-t border-slate-100 dark:border-slate-800 px-5 py-4 flex items-center justify-between gap-3">
+                    <button
+                        type="button"
+                        class="px-4 py-2.5 text-sm font-semibold rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all"
+                        @click="closeModal"
+                    >
+                        Close
+                    </button>
+                    <button
+                        type="button"
+                        class="px-6 py-2.5 text-sm font-bold rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-600 hover:to-violet-700 text-white shadow-md shadow-indigo-500/25 hover:shadow-indigo-500/40 transition-all active:scale-[0.97]"
+                        @click.prevent="saveAppmatrix"
+                    >
+                        <i class="mdi mdi-content-save-outline mr-1.5"></i>
+                        Save Changes
+                    </button>
+                </div>
+            </div>
+        </Modal>
+    </div>
+</template>
+
+<script setup>
+import LoadingState from "@/src/components/LoadingState.vue";
+import Modal from "@/src/components/Modal.vue";
+import { useApproverMatrix } from "../../script/useApproverMatrix";
+
+import ApproverMatrixHeader from "../../components/approver_matrix/ApproverMatrixHeader.vue";
+import ApproverMatrixToolbar from "../../components/approver_matrix/ApproverMatrixToolbar.vue";
+import ApproverMatrixTable from "../../components/approver_matrix/ApproverMatrixTable.vue";
+
+const STEP_GRADIENTS = [
+    "background: linear-gradient(135deg, #34d399, #059669)",   // teal/emerald — step 1
+    "background: linear-gradient(135deg, #818cf8, #6366f1)",   // indigo/violet — step 2
+    "background: linear-gradient(135deg, #fbbf24, #f59e0b)",   // amber/orange  — step 3
+    "background: linear-gradient(135deg, #38bdf8, #0ea5e9)",   // sky/cyan       — step 4
+    "background: linear-gradient(135deg, #f472b6, #ec4899)",   // rose/pink      — step 5
+];
+
+function getStepStyle(sort) {
+    return STEP_GRADIENTS[(Number(sort) - 1) % STEP_GRADIENTS.length];
 }
 
-.approver-column {
-    display: inline-block !important;
-    width: 15rem;
-    white-space: normal;
-    vertical-align: top;
-    margin-right: 1rem;
-}
+const {
+    classification,
+    matrixRows,
+    stats,
+    isLoading,
+    showModalDialog,
+    filter,
+    approvalSetup,
+    approverList,
+    approver,
+    subApprover,
+    newapprover,
+    text,
+    addNewApprover,
+    addSubApproverForm,
+    editApproverForm,
+    getProfileSrc,
+    showModal,
+    closeModal,
+    showForm,
+    cancelButton,
+    saveForm,
+    deleteForm,
+    editSubApprover,
+    saveAppmatrix,
+    deleteRowType,
+} = useApproverMatrix();
+</script>
 
+<style scoped>
 .position-under > .select-input {
     height: 15vh;
     border-top: none !important;
@@ -22,676 +398,3 @@
     border-radius: 0 !important;
 }
 </style>
-
-<template>
-    <div class="page-content">
-        <Toast />
-        <div class="card shadow-none border mb-3">
-            <div class="bg-holder bg-card d-none d-md-block"></div><!--/.bg-holder-->
-            <div class="card-header z-1">
-                <div class="row flex-between-center gx-0">
-                    <div class="col-lg-auto d-flex align-items-center">
-                        <div class="icon-item icon-item-xl shadow-none bg-primary-subtle">
-                            <img class="img-fluid" src="/public/assets/images/illustrations/approval.png" width="35" alt="" />
-                        </div>
-                        <div class="ms-x1">
-                            <h4 class="mb-0 text-primary fw-bold">Approver <span class="text-info fw-medium">Matrix</span></h4>
-                            <h6 class="mb-1 text-primary">Approver matrix is a list of approvers, roles, and limits for decision approvals.</h6>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="card">
-            <div class="card-header bg-body-tertiary">
-                <div class="d-flex align-items-center justify-content-between">
-                    <router-link class="btn btn-falcon-default btn-sm" to="/hr/business-units" role="button">
-                        <span class="fas fa-arrow-left" data-fa-transform="shrink-3"></span>
-                    </router-link>
-                    <button class="btn btn-falcon-default btn-sm" type="button" @click="showModal('add_approver')">
-                        <span class="fas fa-plus" data-fa-transform="shrink-3"></span>
-                        <span class="ms-1">Add Approver</span>
-                    </button>
-                </div>
-            </div>
-            <div class="card-body fs-10">
-                <table-component
-                    :title="'Approver Matrix'"
-                    :type="'table-hover table-striped overflow-hidden'"
-                    :header="{
-                        addClass: { th: { 2:'w-25', 5:'px-5' } },
-                        column: ['Job Level', 'Approvers', 'Positions Under Approval', 'Status', 'Action']
-                    }"
-                    :body="{ 
-                        addClass: { lvlname:'text-center', custom: 'text-center', button: 'text-center' },
-                        column: [
-                            'lvlname',
-                            { 
-                                type: 'custom',
-                                custom: function(row) {
-                                    if(row.approver_list && Array.isArray(row.approver_list) && row.approver_list.length > 0){
-                                            return row.approver_list.map(approver => {                                                
-                                                return `
-                                                    <div class='d-flex text-start'>
-                                                        <div class='avatar avatar-xl status-online me-2'>
-                                                            <img class='rounded-circle' src='${approver.account.pic && approver.account.pic !== undefined ? '/assets/images/profile/'+approver.account?.pic : '/assets/images/profile/default.webp' }' alt='' />
-                                                        </div>
-                                                        <div class='ms-1'>
-                                                            <h6 class='mb-0 text-nowrap'>Approver ${approver.sort}</h6>
-                                                            <p class='text-secondary mb-2'>${approver.account.approver_name}</p>
-                                                        </div>
-                                                    </div>
-                                                `;
-                                            }).join('');
-                                    } else {
-                                            return `<p class='mb-0'>No Approver Found</p>`;
-                                    }
-                                }
-                            },
-                            { 
-                                type: 'custom',
-                                custom: function(row) {
-                                    if(row.approver_list && Array.isArray(row.approver_list) && row.approver_list.length > 0){
-                                            return row.positions.map(pos => {                                                
-                                                return `<span class='badge py-1 me-1 mb-1 badge-subtle-info'>${pos.text}</span>`;
-                                            }).join('');
-                                    } else {
-                                            return `<p class='mb-0'>No Approver Found</p>`;
-                                    }
-                                }
-                            },
-                            { 
-                                type: 'custom',
-                                custom: function(row) {
-                                    let color = row.status == 1 ? 'badge-subtle-success' : 'badge-subtle-danger';
-                                    let text = row.status == 1 ? 'Active' : 'Inactive';
-                                    return `<span class='badge fs-10 ${color}'>${text}</span>`;
-                                }
-                            },
-                            {   
-                                type: 'button', 
-                                buttons: [
-                                    { 
-                                        label: 'Sequence', 
-                                        icon: 'far fa-edit', 
-                                        class: 'btn-primary', 
-                                        action: (col) => showModal('update_approver',col)
-                                    },
-                                    { 
-                                        label: 'Delete', 
-                                        icon: 'fas fa-trash-alt', 
-                                        class: 'btn-danger', 
-                                        action: (row) => deleteRowType(row.id)
-                                    },
-                                ]
-                            }
-                        ] 
-                    }"
-                    :addClass="{ 
-                        header : {thead: 'bg-body-tertiary'}
-                    }"
-                    :data="appmatrix"
-                    :forms="{'search': true, 'entries': true}"
-                    @search="(filter, type) => filterDataTable(filter, type, 'allowances')">
-                </table-component>
-            </div>
-        </div>
-        
-        <Modal v-model:show="showModalDialog" dialogClass="modal-lg">
-            <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title fw-bold">Approver Setup</h5>
-                <button type="button" class="btn-close btn-close-white" @click="showModalDialog = false" aria-label="Close"></button>
-            </div>
-                    <div class="modal-body fs-9">
-                        <form>
-                            <div class="row">
-                                <div class="col-md-4 mb-2">
-                                    <div class="row">
-                                        <div class="col-md-12 mb-2">
-                                            <h5 class="fs-9 text-primary">Job Level</h5>
-                                            <c-select class="w-100"
-                                                v-model="approvalSetup.lvlid"
-                                                :options="filter.joblvl"
-                                                :placeholder="'Select Positions Under Approval'"
-                                                searchable
-                                            />
-                                        </div>
-                                        <div class="col-md-12">
-                                            <h5 class="fs-9 text-primary">Status</h5>
-                                            <c-select class="w-100"
-                                                v-model="approvalSetup.stat"
-                                                :options="[
-                                                    { id: 1, text: 'Active' },
-                                                    { id: 0, text: 'Inactive' }
-                                                ]"
-                                                :placeholder="'Select Positions Under Approval'"
-                                                searchable
-                                            />
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-8 mb-2">
-                                    <h5 class="fs-9 text-primary">Positions Under Approval</h5>
-                                    <c-select class="w-100 position-under"
-                                        v-model="approvalSetup.position_ids"
-                                        :options="filter.positions"
-                                        :placeholder="'Select Positions Under Approval'"
-                                        searchable
-                                        multiple
-                                    />
-                                </div>
-                                <div class="col-md-12">
-                                    <div class="approver-list scrollbar">
-                                        <div class="approver-column approver-item btn-reveal-trigger gap-2 py-2" v-for="(app, index) in approverList.slice().sort((a, b) => a.sort - b.sort)" :key="index">
-                                            <div class="d-flex flex-column">
-                                                <div class="d-flex">
-                                                    <div>
-                                                        <h5 class="fs-9 text-primary">Approver {{ app.sort }}</h5>
-                                                        
-                                                        <div class='d-flex align-items-center'>
-                                                            <div class='avatar avatar-xl status-online me-2'>
-                                                                <img class='rounded-circle' :src="`${ app.account.pic && app.account.pic !== undefined ? '/assets/images/profile/'+app.account.pic : '/assets/images/profile/default.webp' }`" alt='' />
-                                                            </div>
-                                                            <div class='ms-1'>
-                                                                <p class="fs-10 text-900 mb-0">{{ app.account.approver_name }}</p>
-                                                                <p class="fs-10 text-700 mb-0">{{ app.account.position_name }}</p>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div class="ms-auto">
-                                                        <div class="dropdown font-sans-serif position-static d-inline-block btn-reveal-trigger">
-                                                            <button class="btn btn-link text-600 btn-sm dropdown-toggle btn-reveal dropdown-caret-none" type="button" id="dropdown-approver-1" data-bs-toggle="dropdown" data-boundary="window" aria-haspopup="true" aria-expanded="false" data-bs-reference="parent">
-                                                                <span class="fas fa-ellipsis-h fs-10"></span>
-                                                            </button>
-                                                            <div class="dropdown-menu dropdown-menu-end border py-2" aria-labelledby="dropdown-approver-1">
-                                                                <a class="dropdown-item" type="button" v-if="app.approver_sub.length < 1" @click="showForm('add_sub_app', index)">Add Sub Approver</a>
-                                                                <a class="dropdown-item" type="button" @click="showForm('edit_app', index)">Edit Approver</a>
-                                                                <div class="dropdown-divider"></div>
-                                                                <a class="dropdown-item text-danger" type="button" @click.prevent="deleteForm(app, index, 'delete_approver')">Delete Approver</a>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div class="mt-2 fs-10" v-if="editApproverForm[index]">
-                                                    <h5 class="fs-9 text-primary">Edit Approver {{ index+1 }}</h5>
-                                                    <form>
-                                                        <div class="mb-2">
-                                                            <label for="subApproverName" class="form-label">Name</label>
-                                                            <c-select class="w-100"
-                                                                v-model="approver[`name${index}`]"
-                                                                :options="filter.employees" 
-                                                                :placeholder="'Select Sub Approver'"
-                                                                searchable
-                                                            />
-                                                        </div>
-                                                        <button type="button" class="btn btn-primary btn-sm me-2" @click="saveForm('main', approver, index)">Save</button>
-                                                        <button type="button" class="btn btn-secondary btn-sm" @click="cancelButton('main', index)">Cancel</button>
-                                                    </form>
-                                                </div>
-                                                <div v-if="app.approver_sub && Array.isArray(app.approver_sub) && app.approver_sub.length > 0">
-                                                    <div class="d-flex mt-3" v-for="(sub, subIndex) in app.approver_sub" :key="subIndex">
-                                                        <div class="form-group">
-                                                            <h5 class="fs-9 text-primary">Sub Approver {{ index + 1 }}</h5>
-                                                            <div class='d-flex'>
-                                                                <div class='avatar avatar-xl status-online me-2 mt-1'>
-                                                                    <img class='rounded-circle' :src="`${ sub?.['account']['pic'] && sub?.['account']['pic'] !== undefined ? '/assets/images/profile/'+sub?.['account']['pic'] : '/assets/images/profile/default.webp' }`" alt='' />
-                                                                </div>
-                                                                <div class='ms-1'>
-                                                                    <p class="fs-10 text-900 mb-0">{{ sub?.['account']['approver_name'] }}</p>
-                                                                    <p class="fs-10 text-700 mb-0">{{ sub?.['account']['position_name'] }}</p>
-                                                                    <p class="fs-10 text-700 mb-0">Start Date: <strong class="text-success">{{ sub['sdate'] }}</strong></p>
-                                                                    <p class="fs-10 text-700 mb-0">End Date: <strong class="text-success">{{ sub['edate'] }}</strong></p>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <div class="ms-auto">
-                                                            <div class="dropdown font-sans-serif position-static d-inline-block btn-reveal-trigger">
-                                                                <button class="btn btn-link text-600 btn-sm dropdown-toggle btn-reveal dropdown-caret-none" type="button" id="dropdown-sub-approver-1" data-bs-toggle="dropdown" data-boundary="window" aria-haspopup="true" aria-expanded="false" data-bs-reference="parent">
-                                                                    <span class="fas fa-ellipsis-h fs-10"></span>
-                                                                </button>
-                                                                <div class="dropdown-menu dropdown-menu-end border py-2" aria-labelledby="dropdown-sub-approver-1">
-                                                                    <a class="dropdown-item" @click="editSubApprover(sub, index, 'edit_sub')">Edit Sub Approver</a>
-                                                                    <div class="dropdown-divider"></div>
-                                                                    <a class="dropdown-item text-danger" @click="deleteForm(sub, index, 'delete_sub')">Delete Sub Approver</a>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div class="mt-2 fs-10" v-if="addSubApproverForm[index]">
-                                                    <h5 class="fs-9 text-primary">{{ text[index].title }}</h5>
-                                                    <form @submit.prevent="saveForm( text[index].checker, subApprover, index)">
-                                                        <div class="mb-2">
-                                                            <label for="subApproverName" class="form-label">Name</label>
-                                                            <c-select class="w-100"
-                                                                v-model="subApprover['name' + index]"
-                                                                :options="filter.employees" 
-                                                                :placeholder="'Select Sub Approver'"
-                                                                searchable
-                                                            />
-                                                        </div>
-                                                        <div class="mb-2">
-                                                            <label for="subApproverStartDate" class="form-label">Start Date</label>
-                                                            <v-date-picker class="w-100"
-                                                                v-model:value="subApprover['startDate' + index]"
-                                                                format="YYYY-MM-DD"
-                                                                valueType="format"
-                                                                placeholder="Start Date"
-                                                                :inputClass="'form-control fs-10'"
-                                                            />
-                                                        </div>
-                                                        <div class="mb-2">
-                                                            <label for="subApproverEndDate" class="form-label">End Date</label>
-                                                            <v-date-picker class="w-100"
-                                                                v-model:value="subApprover['endDate' + index]"
-                                                                format="YYYY-MM-DD"
-                                                                valueType="format"
-                                                                placeholder="End Date"
-                                                                :inputClass="'form-control fs-10'"
-                                                            />
-                                                        </div>
-                                                        <button type="submit" class="btn btn-primary btn-sm me-2">{{ text[index].button }}</button>
-                                                        <button type="button" class="btn btn-secondary btn-sm" @click="cancelButton('main', index)">Cancel</button>
-                                                    </form>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <a class="btn btn-link btn-sm px-0 fw-medium" type="button" @click="showForm('add_approver')">
-                                        <span class="fas fa-plus me-1 fs-11"></span>Add New Approver
-                                    </a>
-                                </div>
-                                <div class="col-md-4" v-if="addNewApprover">
-                                    <form>
-                                        <div class="row mb-2">
-                                            <div class="col-md-12">
-                                                <label for="subApproverName" class="form-label">Approver Type</label>
-                                                <c-select class="w-100"
-                                                    v-model="newapprover.approver_type"
-                                                    :options="filter.approver_type" 
-                                                    :placeholder="'Select Approver Type'"
-                                                />
-                                            </div>
-                                            <div class="col-md-12">
-                                                <label for="subApproverName" class="form-label">Approver</label>
-                                                <c-select class="w-100"
-                                                    v-model="newapprover.approver"
-                                                    :options="filter.employees" 
-                                                    :placeholder="'Select Approver'"
-                                                    searchable
-                                                />
-                                            </div>
-                                        </div>
-                                        <button type="button" class="btn btn-primary btn-sm me-2" @click.prevent="saveForm('new_approver', newapprover)">Add</button>
-                                        <button type="button" class="btn btn-secondary btn-sm" @click="cancelButton('new_approver', index)">Cancel</button>
-                                    </form>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-            <div class="modal-footer d-flex justify-content-between">
-                <button type="button" class="btn btn-primary px-4" @click.prevent="saveAppmatrix">Save</button>
-                <button type="button" class="btn btn-secondary px-4" @click="showModalDialog = false">Close</button>
-            </div>
-        </Modal>
-    </div>
-</template>
-
-<script setup>
-import { onMounted, ref } from 'vue';
-import { useRoute, useRouter } from "vue-router";
-import { useToast } from "primevue/usetoast";
-const toast = useToast();
-import TableComponent from '@/src/components/custom/TableComponent.vue';
-import Modal from '@/src/components/Modal.vue';
-
-
-const route = useRoute();
-const router = useRouter();
-
-const appmatrix = ref([]);
-
-const subApprover = ref([]);
-
-const showSubApprover = ref([]);
-const addNewApprover = ref(false);
-const approverList = ref([]);
-const approvalSetup = ref({});
-const approver = ref({});
-const addSubApproverForm = ref([]);
-const editApproverForm = ref([]);
-const filter = ref({});
-const text = ref([]);
-const newapprover = ref({});
-const deleteIds = ref([]);
-const showModalDialog = ref(false);
-
-const getApproverMatrix = async (params = {}) => {
-    params = {
-        unit: route.query.classification,
-    };
-    
-    await http.get("api/hr/appmatrix", { params }).then((res) => {
-        appmatrix.value = res.data;
-    })
-};
-
-const showModal = (type, row) => {
-    showModalDialog.value = true;
-    http.post("api/hr/showFilter").then((res) => {
-        filter.value = res.data;
-        
-        if(type === 'update_approver') {
-            approvalSetup.value = row;
-            approverList.value = approvalSetup.value.approver_list.map(item => ({ ...item })) ?? [];
-            
-            approvalSetup.value.position_ids = approvalSetup.value.positions.map(pos => pos.id) ?? [];
-            approvalSetup.value.stat = row.status;
-
-            addSubApproverForm.value = [];
-            editApproverForm.value = [];   
-        } else {
-            approvalSetup.value = {
-                id: 0,
-                unitid: appmatrix.value.idunit,
-                lvlid: null,
-                stat: 1,
-                position_ids: [],
-            };
-        }
-    });
-};
-
-const showForm = (type, index) => {
-    if (!filter.value.originalEmployees) {
-        filter.value.originalEmployees = [...filter.value.employees];
-    }
-
-    filter.value.employees = filter.value.originalEmployees.filter(employee =>
-        !approverList.value.some(approver => approver.idacct === employee.id)
-    ) || [];
-
-
-    if (type === 'add_approver') {
-        addNewApprover.value = true;
-        addSubApproverForm.value = [];
-        editApproverForm.value = [];
-        newapprover.value = {};
-
-        const approverTypeList = [
-            { id: 1, text: 'Approver 1' },
-            { id: 2, text: 'Approver 2' },
-            { id: 3, text: 'Approver 3' },
-            { id: 4, text: 'Approver 4' },
-            { id: 5, text: 'Approver 5' }
-        ];
-
-        filter.value.approver_type = approverTypeList.filter(type =>
-            !approverList.value.some(approver => approver.sort === type.id)
-        );
-
-    } else if (type === 'delete_approver') {
-        approverList.value.splice(index, 1);
-    } else if (type === 'delete_sub') {
-        showSubApprover.value[index] = false;
-        
-    } else if (type === 'add_sub_app') {
-        text.value[index] = {
-            title: 'Add Sub Approver',
-            button: 'Add',
-            checker: 'addSub'
-        };
-        subApprover.value['id' + index] = null;
-        subApprover.value['name' + index] = null;
-        subApprover.value['startDate' + index] = null;
-        subApprover.value['endDate' + index] = null;
-
-        addSubApproverForm.value[index] = true;
-        editApproverForm.value[index] = false;
-    } else if (type === 'edit_app') { 
-        approver.value['name' + index] = approverList.value[index].account.id;
-        editApproverForm.value[index] = true;
-        addSubApproverForm.value[index] = false;
-    }
-};
-
-const cancelButton = (type, index) => {
-    addSubApproverForm.value[index] = false;
-    editApproverForm.value[index] = false;
-    
-    if (type === 'new_approver') {
-        addNewApprover.value = false;
-    }
-};
-
-const isSaving = ref(false);
-
-const saveForm = async (type, data, index) => {
-    if (isSaving.value) {
-        return;
-    }
-    isSaving.value = true;
-
-    let params = {};
-
-    if (type === 'new_approver') {
-        params = {
-            id: data['approver'],
-        };
-    } else {
-        if (!data['name' + index]) {
-            toast.add({
-                severity: 'warn',
-                summary: 'Warning',
-                detail: 'Approver ' + (index + 1) + ' cannot be empty!',
-                life: 3000
-            });
-            isSaving.value = false;
-            return;
-        }
-
-        params = {
-            id: data['name' + index],
-        };
-    }
-
-    try {
-        const res = await http.post("api/hr/approverFormControl", params);
-        const response = res.data;
-
-        if (type === 'new_approver') {
-            approverList.value.push({
-                account: response,
-                id: 0,
-                approver_matrix_id: approvalSetup.value.id,
-                approver_sub: [],
-                sort: data['approver_type'],
-                idacct: data['approver']
-            });
-            editApproverForm.value.push(false);
-            addSubApproverForm.value.push(false);
-            addNewApprover.value = false;
-        }
-
-        if (type === 'main') {
-            approverList.value[index].account = response;
-            editApproverForm.value[index] = false;
-        }
-
-        if (type === 'addSub') {
-            if (!approverList.value[index]) {
-                console.error(`Approver at index ${index} does not exist.`);
-                isSaving.value = false;
-                return;
-            }
-
-            if (!approverList.value[index].approver_sub) {
-                approverList.value[index].approver_sub = [];
-            }
-
-            approverList.value[index].approver_sub.push({
-                account: response,
-                id: 0,
-                sdate: data['startDate' + index],
-                edate: data['endDate' + index]
-            });
-            addSubApproverForm.value[index] = false;
-        }
-
-        if (type === 'editSub') {
-            approverList.value[index].approver_sub = [{
-                account: response,
-                id: data['id' + index],
-                sdate: data['startDate' + index],
-                edate: data['endDate' + index]
-            }];
-            addSubApproverForm.value[index] = false;
-        }
-    } catch (error) {
-        console.error("Error saving form:", error);
-    } finally {
-        isSaving.value = false;
-    }
-};
-
-const deleteForm = (data, index, type) => {
-    if (type === 'delete_approver') {
-        approverList.value[index].delete_app_id = data['id'];
-        approverList.value[index].approver_sub = [];
-        approverList.value.splice(index, 1);
-
-        if (data['id'] !== 0) {
-            deleteIds.value.push(data['id']);
-        }
-    }
-    
-    if (type === 'delete_sub') {
-        showSubApprover.value[index] = false;
-        approverList.value[index].approver_sub_id = data['id'];
-        approverList.value[index].approver_sub = [];
-    }
-};
-
-const editSubApprover = (data, index) => {
-    
-    text.value[index] = {
-        title: 'Edit Sub Approver',
-        button: 'Update',
-        checker: 'editSub'
-    };
-    
-    addSubApproverForm.value[index] = true;
-    addNewApprover.value = false;
-    editApproverForm.value[index] = false;
-    
-    subApprover.value['id' + index] = data.id;
-    subApprover.value['name' + index] = data.account.id;
-    subApprover.value['startDate' + index] = data.sdate;
-    subApprover.value['endDate' + index] = data.edate;
-};
-
-const validateForm = (data) => {
-    const validationMessages = [
-        { condition: !data.lvlid, message: 'Job Level cannot be empty!' },
-        { condition: data.stat === null || data.stat === undefined, message: 'Status cannot be empty!' },
-        { condition: !data.position_ids || data.position_ids.length < 1, message: 'Positions Under Approval cannot be empty!' },
-        { condition: approverList.value.length < 1, message: 'Approver List cannot be empty!' }
-    ];
-
-    for (const { condition, message } of validationMessages) {
-        if (condition) {
-            toast.add({
-                severity: 'warn',
-                summary: 'Warning',
-                detail: message,
-                life: 3000
-            });
-            return false;
-        }
-    }
-
-    return true;
-};
-
-const saveAppmatrix = async () => {    
-    if (!validateForm(approvalSetup.value)) {
-        return;
-    }
-    
-    if (addNewApprover.value || addSubApproverForm.value.some(form => form) || editApproverForm.value.some(form => form)) {
-        toast.add({ 
-            severity: 'warn', 
-            summary: 'Warning', 
-            detail: 'Please close or save the form before saving the approver matrix!', 
-            life: 3000 
-        });
-        return;
-    }
-    
-    const params = {
-        approverList: approverList.value,
-        approvalSetup: approvalSetup.value,
-    };
-    
-    delete params.approvalSetup.status;
-
-    if (Array.isArray(deleteIds.value) && deleteIds.value.length > 0) {
-        params.deleteIds = deleteIds.value.filter(id => typeof id === 'number' && id > 0);
-    }
-
-    await http.post("api/hr/saveAppMatrix", params).then(() => {
-        showModalDialog.value = false;
-        getApproverMatrix().then(() => {
-            toast.add({ 
-                severity: 'success', 
-                summary: 'Success', 
-                detail: 'Approver Matrix saved successfully!', 
-                life: 3000 
-            });
-        });
-    }).catch((error) => {
-        toast.add({ 
-            severity: 'warn',
-            summary: 'Warning',
-            detail: error.original.response.data.message,
-            life: 3000
-        });
-    });
-};
-
-const deleteRowType = (id) => {
-    console.log(id);
-    Swal.fire({
-        title: "Are you sure",
-        text: 'You want to delete this Approver Setup ?',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#3085d6',
-        cancelButtonColor: '#d33',
-        confirmButtonText: 'Yes, delete it!',
-        cancelButtonText: 'Cancel',
-    }).then((result) => {
-        if (result.isConfirmed) {
-            
-            const params = {
-                delete_setup: id,
-            };
-            
-            http.post("api/hr/saveAppMatrix", params).then(() => {
-                getApproverMatrix().then(() => {
-                    toast.add({ 
-                        severity: 'success', 
-                        summary: 'Success', 
-                        detail: 'Approver Setup Deleted Successfully', 
-                        life: 3000 
-                    });
-                });
-            });
-        }
-    });
-};
-
-onMounted(() => {
-    getApproverMatrix();
-});
-</script>

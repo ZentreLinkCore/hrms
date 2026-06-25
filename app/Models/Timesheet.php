@@ -41,6 +41,7 @@ class Timesheet extends Model
         'locationout',
         'locationin1',
         'locationout2',
+        'is_locked',
     ];
 
     protected $casts = [
@@ -56,6 +57,7 @@ class Timesheet extends Model
         'acthrs' => 'decimal:2',
         'excess' => 'decimal:2',
         'np' => 'decimal:2',
+        'is_locked' => 'integer',
     ];
 
     /**

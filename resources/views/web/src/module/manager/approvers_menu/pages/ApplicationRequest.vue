@@ -116,7 +116,7 @@
                                 <div class="col-md-5 col-xl-4 col-xxl-3 ps-md-0 mb-3 mb-md-0">
                                     <div class="d-flex position-relative">
                                         <div class="avatar avatar-s">
-                                            <img class="rounded-soft" :src="`${ item.pic && item.pic !== undefined ? '/assets/images/profile/'+item.pic : '/assets/images/profile/default.webp' }`" alt="" />
+                                            <img class="rounded-soft" :src="item.pic ? (item.pic.startsWith('http') || item.pic.startsWith('/') ? item.pic : '/assets/images/profile/'+item.pic) : '/assets/images/profile/default.webp'" alt="" />
                                         </div>
                                         <div class="d-flex flex-column ms-2">
                                             <span class="fw-bold stretched-link inbox-link" href="#">{{ item.name }}</span>

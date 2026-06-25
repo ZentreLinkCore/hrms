@@ -1,7 +1,6 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -13,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         DB::statement("
-        CREATE VIEW vw_site AS
+        CREATE OR REPLACE VIEW vw_site AS
             SELECT a.id, a.name, b.regDesc, c.provDesc, d.citymunDesc
             FROM site a 
                 LEFT JOIN region b ON a.region_id = b.id
@@ -27,6 +26,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        DB::statement("DROP VIEW IF EXISTS vw_site");
+        Schema::dropIfExists('vw_site');
     }
 };

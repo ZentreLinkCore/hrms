@@ -11,6 +11,11 @@ class TransLog extends Model
     use CastNumericStrings;
     
     protected $table = 'translog';
+
+    protected $casts = [
+        'oldvalue' => 'array',
+        'newvalue' => 'array',
+    ];
     
     protected $fillable = [
         'module',
@@ -23,7 +28,7 @@ class TransLog extends Model
         'mac_address',
     ];
     
-    public static function logAction($description, $oldValues = [], $newValues = [], $module, $request, $actionType)
+    public static function logAction($description, $oldValues = [], $newValues = [], $module = '', $request = null, $actionType = 0)
     {
         // Create a new log entry
         self::create([
@@ -33,7 +38,7 @@ class TransLog extends Model
             'oldvalue' => $oldValues,
             'newvalue' => $newValues,
             'createdby' => Auth::id(),
-            'ip_address' => $request->ip(),
+            'ip_address' => $request ? $request->ip() : request()->ip(),
             'mac_address' => null,
         ]);
     }

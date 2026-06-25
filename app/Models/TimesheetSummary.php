@@ -1,0 +1,91 @@
+<?php
+ 
+ namespace App\Models;
+ 
+ use Illuminate\Database\Eloquent\Model;
+ 
+ class TimesheetSummary extends Model
+ {
+     protected $table = 'timesheet_summary';
+ 
+     protected $fillable = [
+         'idpayperiod',
+         'idacct',
+         'reg_hrs',
+         'worked_hrs',
+         'ot_hrs',
+         'late_hrs',
+         'ut_hrs',
+         'leaves',
+         'absents',
+         'is_locked',
+ 
+         // Detailed breakdown columns
+         'h_sh', 'h_shrd', 'h_lh', 'h_lhrd', 'h_lsh', 'h_lshrd',
+         'ot_reg', 'ot_rd', 'ot_sh', 'ot_shrd', 'ot_lh', 'ot_lhrd', 'ot_lsh', 'ot_lshrd',
+         'np_npreg', 'np_rd', 'np_sh', 'np_shrd', 'np_lh', 'np_lhrd', 'np_lsh', 'np_lshrd',
+         'npot_npot', 'npot_rd', 'npot_sh', 'npot_shrd', 'npot_lh', 'npot_lhrd', 'npot_lsh', 'npot_lshrd'
+     ];
+ 
+     protected $casts = [
+         'reg_hrs' => 'decimal:2',
+         'worked_hrs' => 'decimal:2',
+         'ot_hrs' => 'decimal:2',
+         'late_hrs' => 'decimal:2',
+         'ut_hrs' => 'decimal:2',
+         'leaves' => 'decimal:2',
+         'absents' => 'decimal:2',
+         'is_locked' => 'integer',
+ 
+         // Casting detailed breakdown columns
+         'h_sh' => 'decimal:2',
+         'h_shrd' => 'decimal:2',
+         'h_lh' => 'decimal:2',
+         'h_lhrd' => 'decimal:2',
+         'h_lsh' => 'decimal:2',
+         'h_lshrd' => 'decimal:2',
+ 
+         'ot_reg' => 'decimal:2',
+         'ot_rd' => 'decimal:2',
+         'ot_sh' => 'decimal:2',
+         'ot_shrd' => 'decimal:2',
+         'ot_lh' => 'decimal:2',
+         'ot_lhrd' => 'decimal:2',
+         'ot_lsh' => 'decimal:2',
+         'ot_lshrd' => 'decimal:2',
+ 
+         'np_npreg' => 'decimal:2',
+         'np_rd' => 'decimal:2',
+         'np_sh' => 'decimal:2',
+         'np_shrd' => 'decimal:2',
+         'np_lh' => 'decimal:2',
+         'np_lhrd' => 'decimal:2',
+         'np_lsh' => 'decimal:2',
+         'np_lshrd' => 'decimal:2',
+ 
+         'npot_npot' => 'decimal:2',
+         'npot_rd' => 'decimal:2',
+         'npot_sh' => 'decimal:2',
+         'npot_shrd' => 'decimal:2',
+         'npot_lh' => 'decimal:2',
+         'npot_lhrd' => 'decimal:2',
+         'npot_lsh' => 'decimal:2',
+         'npot_lshrd' => 'decimal:2'
+     ];
+ 
+     /**
+      * Get the account associated with the summary
+      */
+     public function account()
+     {
+         return $this->belongsTo(Account::class, 'idacct', 'id');
+     }
+ 
+     /**
+      * Get the pay period associated with the summary
+      */
+     public function payPeriod()
+     {
+         return $this->belongsTo(PayPeriod::class, 'idpayperiod', 'id');
+     }
+ }

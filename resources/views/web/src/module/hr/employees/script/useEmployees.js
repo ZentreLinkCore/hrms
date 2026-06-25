@@ -1,6 +1,5 @@
-import { ref, onMounted } from "vue";
+import { ref, onMounted, watch } from "vue";
 import { useRoute } from "vue-router";
-import { Modal } from "bootstrap";
 import { useApiRequest } from "./useApiRequest";
 
 export function useEmployees() {
@@ -9,21 +8,43 @@ export function useEmployees() {
     const apiRequest = useApiRequest();
 
     const isLoading = ref(false);
-    const filter = ref({});
-    const employees = ref([]);
+    const filter = ref({
+        units: [],
+        positions: []
+    });
+    const employees = ref({ data: [] });
     const totalEmployees = ref(0);
-    const isModalOpen = ref({});
+    const isModalOpen = ref(false);
+
+    // Filter State
+    const searchQuery = ref('');
+    const selectedUnit = ref('');
+    const selectedPosition = ref('');
+
+    // Watchers for immediate filtering
+    watch([searchQuery, selectedUnit, selectedPosition], () => {
+        fetchEmployees({
+            search: searchQuery.value,
+            unit: selectedUnit.value,
+            position: selectedPosition.value,
+            page: 1 // Reset to page 1 on filter change
+        });
+    });
 
     async function fetchEmployees(params = {}) {
         isLoading.value = true;
         await apiRequest.getEmployees(params).then((res) => {
             employees.value = res.employees;
-            filter.value = res.filter;
-            totalEmployees.value = res.list;
+            if (res.filter) {
+                filter.value = res.filter;
+            }
+            totalEmployees.value = res.list || 0;
 
-            isModalOpen.value.hide();
+            isModalOpen.value = false;
             isLoading.value = false;
-        })
+        }).catch(() => {
+            isLoading.value = false;
+        });
     }
 
     onMounted(() => {
@@ -35,7 +56,6 @@ export function useEmployees() {
         }
 
         fetchEmployees(routeParams);
-        isModalOpen.value = new Modal(document.getElementById('searchFilter'));
     });
 
     return {
@@ -44,6 +64,9 @@ export function useEmployees() {
         employees,
         filter,
         totalEmployees,
-        isModalOpen
+        isModalOpen,
+        searchQuery,
+        selectedUnit,
+        selectedPosition
     };
 }

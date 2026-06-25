@@ -55,5 +55,38 @@ export function useApiRequest() {
       const response = await http.post("api/hr/employeeDetails/showprevEmployer", params);
       return response.data;
     },
+
+    saveBenefits: async (params = {}) => {
+      const response = await http.post("api/hr/employeeDetails/saveBenefits", params);
+      return response.data;
+    },
+
+    uploadAttachment: async (formData) => {
+      const response = await http.post("api/hr/employeeDetails/uploadAttachment", formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      });
+      return response.data;
+    },
+
+    deleteAttachment: async (id) => {
+      const response = await http.delete(`api/hr/employeeDetails/deleteAttachment/${id}`);
+      return response.data;
+    },
+
+    updateRestrictions: async (params = {}) => {
+      const response = await http.post("api/hr/employeeDetails/updateRestrictions", params);
+      return response.data;
+    },
+
+    updatePrivacyConsent: async (formData) => {
+      const response = await http.post("api/hr/employeeDetails/updatePrivacyConsent", formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      });
+      return response.data;
+    },
   }
 }

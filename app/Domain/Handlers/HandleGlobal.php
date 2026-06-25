@@ -229,19 +229,36 @@ class HandleGlobal extends Handler
     }
     
     public static function getAllowancesType(){
-        $allowancetype = DB::table('allowances_type')->select('id', 'type')->get();
+        $allowancetype = DB::table('allowance_types')->select('id', 'name')->get();
 
         $filterAllowanceType = [];
         if(!empty($allowancetype)){
             foreach($allowancetype as $type){
                 $filterAllowanceType[] = array(
                     'id' => $type->id,
-                    'text' => $type->type
+                    'text' => $type->name
                 );
             }
         }
 
         return $filterAllowanceType;
+    }
+    
+    public static function getBenefitTypes(){
+        $benefitTypes = DB::table('benefit_types')->select('id', 'name', 'icon')->where('status', 1)->get();
+
+        $filterBenefitTypes = [];
+        if (!empty($benefitTypes)) {
+            foreach ($benefitTypes as $type) {
+                $filterBenefitTypes[] = [
+                    'id'   => $type->id,
+                    'text' => $type->name,
+                    'icon' => $type->icon
+                ];
+            }
+        }
+
+        return $filterBenefitTypes;
     }
     
     public static function getLeavesType(){
@@ -461,5 +478,24 @@ class HandleGlobal extends Handler
         }
         
         return $approverName;
+    }
+    
+    public function getFilterSalaryAdjustmentTypes() {
+        $types = DB::table('salary_adjustment_types')
+                    ->select('id', 'name')
+                    ->where('is_active', 1)
+                    ->get();
+
+        $filterTypes = [];
+        if(!empty($types)){
+            foreach($types as $type){
+                $filterTypes[] = array(
+                    'id' => $type->id,
+                    'text' => $type->name
+                );
+            }
+        }
+
+        return $filterTypes;
     }
 }

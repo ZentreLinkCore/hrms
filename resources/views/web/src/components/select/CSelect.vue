@@ -1,32 +1,74 @@
-<style lang="scss">
-@use '../../../assets/style/scss/components/cselect';
+<style scoped>
+/* Scrollbar styling for options list */
+.scrollbar::-webkit-scrollbar {
+    width: 5px;
+}
+.scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}
+.scrollbar::-webkit-scrollbar-thumb {
+    background-color: #e2e8f0;
+    border-radius: 10px;
+    transition: background 0.3s;
+}
+[data-bs-theme="dark"] .scrollbar::-webkit-scrollbar-thumb {
+    background-color: #334155;
+}
+.scrollbar:hover::-webkit-scrollbar-thumb {
+    background-color: #cbd5e1;
+}
+[data-bs-theme="dark"] .scrollbar:hover::-webkit-scrollbar-thumb {
+    background-color: #475569;
+}
+
+/* Dropdown transition classes */
+.c-select-dropdown-enter-active,
+.c-select-dropdown-leave-active {
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.c-select-dropdown-enter-from,
+.c-select-dropdown-leave-to {
+    opacity: 0;
+    transform: scale(0.98) translateY(-4px);
+}
 </style>
 
 <template>
-    <div class="c-select" :class="{ 'is-open': isOpen, 'is-disabled': disabled, 'is-focused': isOpen, 'is-multiple': multiple }" ref="selectRef">
+    <div 
+        class="relative w-full font-sans text-sm leading-normal transition-opacity duration-200" 
+        :class="{ 'opacity-50 pointer-events-none cursor-not-allowed': disabled }" 
+        ref="selectRef"
+    >
         <!-- Selected Display / Search Input -->
-        <div class="c-select-control" @click="toggleDropdown">
-            <div class="c-select-value-container">
+        <div 
+            class="flex items-center justify-between min-h-[40px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg cursor-pointer transition-all duration-200 hover:border-teal-500/50"
+            :class="{ 'border-teal-500 ring-2 ring-teal-500/10 shadow-sm': isOpen }"
+            @click="toggleDropdown"
+        >
+            <div class="flex-1 flex items-center flex-wrap px-3 py-1 min-h-[38px] gap-1.5 overflow-hidden">
                 <!-- Multiple selection tags -->
                 <template v-if="multiple && selectedValues.length > 0">
-                    <div class="c-select-tags">
+                    <div class="flex flex-wrap items-center gap-1.5 flex-1 min-w-0 max-h-[100px] overflow-y-auto overflow-x-hidden scrollbar pr-2.5 py-0.5">
                         <span 
                             v-for="val in selectedValues" 
                             :key="val.value" 
-                            class="c-select-tag"
+                            class="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-0.5 bg-teal-50/80 dark:bg-teal-900/30 text-teal-700 dark:text-teal-300 rounded-md text-[0.8125rem] font-medium min-w-0 max-w-[180px] transition-all duration-150 border border-teal-100/50 dark:border-teal-800/30"
                         >
-                            <img v-if="val.image" :src="val.image" class="c-select-tag-image" :alt="val.label" />
-                            <i v-else-if="val.icon" :class="val.icon" class="c-select-tag-icon"></i>
-                            <span class="c-select-tag-label">{{ val.label }}</span>
-                            <span class="c-select-tag-remove" @click.stop="removeValue(val.value)">
-                                <i class="fas fa-times"></i>
+                            <img v-if="val.image" :src="val.image" class="w-[18px] h-[18px] rounded-full object-cover flex-shrink-0" :alt="val.label" />
+                            <i v-else-if="val.icon" :class="val.icon" class="text-[12px] flex-shrink-0 opacity-80"></i>
+                            <span class="overflow-hidden text-ellipsis whitespace-nowrap min-w-0 flex-1">{{ val.label }}</span>
+                            <span 
+                                class="flex items-center justify-center w-4 h-4 rounded-full cursor-pointer transition-all duration-150 hover:bg-teal-100 dark:hover:bg-teal-800 hover:text-teal-900 dark:hover:text-teal-100 shrink-0" 
+                                @click.stop="removeValue(val.value)"
+                            >
+                                <i class="fas fa-times text-[8px]"></i>
                             </span>
                         </span>
                         <input
                             v-if="searchable"
                             ref="searchInput"
                             type="text"
-                            class="c-select-search c-select-search-inline"
+                            class="flex-1 min-w-[60px] border-none outline-none bg-transparent text-slate-700 dark:text-slate-200 py-0.5 px-0 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                             v-model="searchQuery"
                             :placeholder="selectedValues.length === 0 ? placeholder : ''"
                             @click.stop
@@ -45,7 +87,7 @@
                         v-if="searchable && isOpen"
                         ref="searchInput"
                         type="text"
-                        class="c-select-search"
+                        class="flex-1 border-none outline-none bg-transparent font-medium w-full p-0 m-0 text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 placeholder:font-normal"
                         v-model="searchQuery"
                         :placeholder="selectedLabel || placeholder"
                         @click.stop
@@ -54,22 +96,26 @@
                         @keydown.enter.prevent="selectHighlighted"
                         @keydown.esc="closeDropdown"
                     />
-                    <span v-else class="c-select-value" :class="{ 'is-placeholder': !selectedLabel }">
+                    <span 
+                        v-else 
+                        class="flex items-center gap-2 overflow-hidden text-ellipsis whitespace-nowrap text-slate-700 dark:text-slate-200 font-medium" 
+                        :class="{ 'text-slate-400 dark:text-slate-500 font-normal': !selectedLabel }"
+                    >
                         <template v-if="selectedOption">
-                            <img v-if="selectedOption.image" :src="selectedOption.image" class="c-select-value-image" :alt="selectedOption.label" />
-                            <i v-else-if="selectedOption.icon" :class="selectedOption.icon" class="c-select-value-icon"></i>
+                            <img v-if="selectedOption.image" :src="selectedOption.image" class="w-6 h-6 rounded-full object-cover flex-shrink-0" :alt="selectedOption.label" />
+                            <i v-else-if="selectedOption.icon" :class="selectedOption.icon" class="text-[14px] flex-shrink-0 text-teal-600 dark:text-teal-400"></i>
                         </template>
                         {{ selectedLabel || placeholder }}
                     </span>
                 </template>
             </div>
-            <div class="c-select-indicators">
-                <span v-if="clearable && hasValue" class="c-select-clear" @click.stop="clearSelection">
-                    <i class="fas fa-times"></i>
+            <div class="flex items-center pr-3 gap-1.5">
+                <span v-if="clearable && hasValue" class="flex items-center justify-center w-5 h-5 rounded-full text-slate-400 dark:text-slate-500 transition-all duration-150 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-red-500" @click.stop="clearSelection">
+                    <i class="fas fa-times text-[10px]"></i>
                 </span>
-                <span class="c-select-separator"></span>
-                <span class="c-select-arrow">
-                    <svg height="20" width="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                <span class="w-px h-5 bg-slate-200 dark:bg-slate-800 mx-1"></span>
+                <span class="flex items-center justify-center text-slate-400 dark:text-slate-500 transition-transform duration-[250ms]" :class="{ 'rotate-180 text-teal-500 dark:text-teal-400': isOpen }">
+                    <svg height="18" width="18" viewBox="0 0 20 20" aria-hidden="true" focusable="false" class="fill-current">
                         <path d="M4.516 7.548c0.436-0.446 1.043-0.481 1.576 0l3.908 3.747 3.908-3.747c0.533-0.481 1.141-0.446 1.574 0 0.436 0.445 0.408 1.197 0 1.615-0.406 0.418-4.695 4.502-4.695 4.502-0.217 0.223-0.502 0.335-0.787 0.335s-0.57-0.112-0.789-0.335c0 0-4.287-4.084-4.695-4.502s-0.436-1.17 0-1.615z"></path>
                     </svg>
                 </span>
@@ -79,33 +125,42 @@
         <!-- Dropdown -->
         <Teleport to="body">
             <Transition name="c-select-dropdown">
-                <div v-if="isOpen" class="c-select-dropdown" :style="dropdownStyle" ref="dropdownRef">
+                <div v-if="isOpen" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl dark:shadow-[0_10px_40px_rgba(0,0,0,0.4)] overflow-hidden" :style="dropdownStyle" ref="dropdownRef">
                     <!-- Options List -->
-                    <ul class="c-select-options" ref="optionsRef">
+                    <ul class="list-none m-0 p-1.5 max-h-[250px] overflow-y-auto overscroll-contain scrollbar" ref="optionsRef">
                         <li
                             v-for="(option, index) in filteredOptions"
                             :key="option.value"
-                            class="c-select-option"
+                            class="flex items-center justify-between px-3 py-2.5 rounded-lg cursor-pointer transition-all duration-150 text-sm text-slate-700 dark:text-slate-200 mb-0.5 last:mb-0"
                             :class="{ 
-                                'is-selected': isSelected(option.value),
-                                'is-highlighted': index === highlightedIndex 
+                                'bg-teal-50 dark:bg-teal-900/30 text-teal-700 dark:text-teal-300 font-semibold shadow-sm': isSelected(option.value),
+                                'bg-slate-50 dark:bg-slate-800/50': index === highlightedIndex && !isSelected(option.value),
+                                'hover:bg-teal-100/50 dark:hover:bg-teal-900/40': isSelected(option.value) && index === highlightedIndex
                             }"
                             @click="selectOption(option)"
                             @mouseenter="highlightedIndex = index"
                         >
-                            <span v-if="multiple" class="c-select-option-checkbox" :class="{ 'is-checked': isSelected(option.value) }">
-                                <i v-if="isSelected(option.value)" class="fas fa-check"></i>
-                            </span>
-                            <img v-if="option.image" :src="option.image" class="c-select-option-image" :alt="option.label" />
-                            <i v-else-if="option.icon" :class="option.icon" class="c-select-option-icon"></i>
-                            <span class="c-select-option-label">{{ option.label }}</span>
-                            <span v-if="!multiple && isSelected(option.value)" class="c-select-option-check">
-                                <i class="fas fa-check"></i>
+                            <div class="flex items-center flex-1 overflow-hidden">
+                                <span v-if="multiple" 
+                                    class="flex items-center justify-center w-[18px] h-[18px] mr-3 border border-slate-300 dark:border-slate-700 rounded-md bg-white dark:bg-slate-800 transition-all duration-150 flex-shrink-0"
+                                    :class="{ 'bg-teal-600 border-teal-600 dark:bg-teal-500 dark:border-teal-500': isSelected(option.value) }"
+                                >
+                                    <i v-if="isSelected(option.value)" class="fas fa-check text-[10px] text-white"></i>
+                                </span>
+                                <img v-if="option.image" :src="option.image" class="w-7 h-7 rounded-full object-cover flex-shrink-0 mr-3 shadow-sm" :alt="option.label" />
+                                <i v-else-if="option.icon" 
+                                    class="text-[17px] flex-shrink-0 mr-3 w-5 text-center text-slate-400 dark:text-slate-500"
+                                    :class="[option.icon, { 'text-teal-600 dark:text-teal-400': isSelected(option.value) }]"
+                                ></i>
+                                <span class="flex-1 overflow-hidden text-ellipsis whitespace-nowrap">{{ option.label }}</span>
+                            </div>
+                            <span v-if="!multiple && isSelected(option.value)" class="flex items-center justify-center w-5 h-5 ml-2 text-teal-600 dark:text-teal-400 group">
+                                <i class="fas fa-check text-[11px]"></i>
                             </span>
                         </li>
-                        <li v-if="filteredOptions.length === 0" class="c-select-no-results">
-                            <i class="fas fa-search"></i>
-                            <span>No options found</span>
+                        <li v-if="filteredOptions.length === 0" class="flex flex-col items-center justify-center py-8 px-4 text-slate-400 dark:text-slate-500 text-sm gap-2.5">
+                            <i class="fas fa-search text-3xl opacity-30"></i>
+                            <span class="font-medium">No results matched your search</span>
                         </li>
                     </ul>
                 </div>

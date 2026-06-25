@@ -1,162 +1,149 @@
-<style scoped>
-@import '/public/assets/css/hr/employment_record.css';
-</style>
-
 <template>
-    <div class="page-content">
-        <!-- Render Spinner while loading -->
-        <div class="row align-items-center">
-            <div class="col-md-6">
-                <nav class="page-breadcrumb">
-                    <ol class="breadcrumb">
-                        <li class="breadcrumb-item"><a href="#">HR ACCESS</a></li>
-                        <li class="breadcrumb-item"><a href="#">Reports</a></li>
-                        <li class="breadcrumb-item"><a href="#">Employment Record</a></li>
-                        <li class="breadcrumb-item active" aria-current="page">Employment Movement</li>
-                    </ol>
-                </nav>
-            </div>
-            <div class="col-md-6">
-                <div class="d-flex flex-wrap align-items-center justify-content-end gap-2 mb-3">
-                    <button type="button" class="btn btn-outline-primary btn-icon-text" @click="goBack">
-                        <i class="icon-lg mdi mdi-arrow-left-bold-circle"></i>
-                        Back
-                    </button>
-                    <button type="button" class="btn btn-outline-primary btn-icon-text" @click="isGridViewVisible = !isGridViewVisible">
-                        <i class="icon-lg" :class="isGridViewVisible ? 'mdi mdi-view-list' : 'mdi mdi-view-grid'"></i>
-                    </button>
-                </div>
-            </div>
+    <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8">
+        <!-- Back Navigation & Breadcrumbs -->
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+            <nav aria-label="Breadcrumb">
+                <ol class="flex items-center gap-2 text-sm">
+                    <li>
+                        <a href="#" class="text-slate-400 dark:text-slate-500 hover:text-teal-600 transition-colors">
+                            <i class="mdi mdi-home text-base"></i>
+                        </a>
+                    </li>
+                    <li class="text-slate-300 dark:text-slate-600">/</li>
+                    <li>
+                        <router-link to="/hr/employment-record" class="text-slate-400 dark:text-slate-500 hover:text-teal-600 transition-colors uppercase font-bold tracking-wider text-[10px]">Employment Records</router-link>
+                    </li>
+                    <li class="text-slate-300 dark:text-slate-600">/</li>
+                    <li>
+                        <span class="text-slate-700 dark:text-slate-300 font-bold uppercase tracking-wider text-[10px]">Employee Movement</span>
+                    </li>
+                </ol>
+            </nav>
+
+            <button @click="goBack"
+                class="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-teal-600 dark:hover:text-teal-400 transition-colors group">
+                <i class="fa fa-arrow-left transition-transform group-hover:-translate-x-1"></i>
+                Back to Reports
+            </button>
         </div>
-        <div class="row">
-            <div class="col-lg-12 grid-margin stretch-card">
-                <div class="card">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-baseline mb-3">
-                            <h6 class="card-title mb-0">Employment Movement</h6>
-                            <div class="dropdown">
-                                <button class="btn btn-link p-0" type="button" id="dropdownMenuButton3" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                    <i class="icon-lg text-muted pb-3px mdi mdi-dots-horizontal"></i>
-                                </button>
-                                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton3">
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printTable"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTable"><span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel</a>
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportToPDF"><span class="mdi mdi-file-pdf-box"></span> &nbsp; Export to PDF</a>
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;"><span class="mdi mdi-magnify"></span> &nbsp; Search</a>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="d-flex">
-                            <div class="d-flex align-items-center">
-                                <select v-model="entriesPerPage" @change="updateEntries" class="form-select form-select-sm">
-                                    <option value="10">10</option>
-                                    <option value="20">20</option>
-                                    <option value="30">30</option>
-                                    <option value="50">50</option>
-                                    <option value="all">All</option>
-                                </select>
-                                <label class="ms-2">entries</label>
-                            </div>
-                        </div>
-                        <div class="table-responsive">
-                            <table class="table table-striped" id="empMovementTable">
-                                <thead>
-                                    <tr>
-                                        <th>EmpID</th>
-                                        <th>Employee Name</th>
-                                        <th>Employment Movement</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>0001</td>
-                                        <td>Test, Admin D.</td>
-                                        <td>Position: from Supervisor to Manager</td>
-                                    </tr>
-                                    <tr>
-                                        <td>0001</td>
-                                        <td>Test, Admin D.</td>
-                                        <td>Position: from Supervisor to Manager</td>
-                                    </tr>
-                                    <tr>
-                                        <td>0001</td>
-                                        <td>Test, Admin D.</td>
-                                        <td>Position: from Supervisor to Manager</td>
-                                    </tr>
-                                    <tr>
-                                        <td>0001</td>
-                                        <td>Test, Admin D.</td>
-                                        <td>Position: from Supervisor to Manager</td>
-                                    </tr>
-                                    <tr>
-                                        <td>0001</td>
-                                        <td>Test, Admin D.</td>
-                                        <td>Position: from Supervisor to Manager</td>
-                                    </tr>
-                                    <tr>
-                                        <td>0001</td>
-                                        <td>Test, Admin D.</td>
-                                        <td>Position: from Supervisor to Manager</td>
-                                    </tr>
-                                    <tr>
-                                        <td>0001</td>
-                                        <td>Test, Admin D.</td>
-                                        <td>Position: from Supervisor to Manager</td>
-                                    </tr>
-                                    <tr>
-                                        <td>0001</td>
-                                        <td>Test, Admin D.</td>
-                                        <td>Position: from Supervisor to Manager</td>
-                                    </tr>
-                                    <tr>
-                                        <td>0001</td>
-                                        <td>Test, Admin D.</td>
-                                        <td>Position: from Supervisor to Manager</td>
-                                    </tr>
-                                    <tr>
-                                        <td>0001</td>
-                                        <td>Test, Admin D.</td>
-                                        <td>Position: from Supervisor to Manager</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
+
+        <!-- Header Card -->
+        <div class="relative overflow-hidden rounded-2xl border border-slate-200/65 bg-gradient-to-r from-slate-900 to-slate-800 p-6 md:p-8 shadow-lg dark:border-slate-700 mb-6">
+            <!-- Decorative Background Glows -->
+            <div class="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-teal-500/10 blur-3xl"></div>
+            <div class="absolute -bottom-10 -right-10 h-32 w-32 rounded-full bg-emerald-500/10 blur-2xl"></div>
+
+            <div class="relative flex flex-col md:flex-row md:items-center justify-between gap-6 z-1">
+                <div class="flex items-center gap-5">
+                    <!-- Icon Container -->
+                    <div class="hidden sm:flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-800/80 border border-slate-700/50 shadow-inner">
+                        <img class="h-10 w-10 object-contain" src="/public/assets/images/illustrations/hr_employee_movement.webp" alt="Employee Movement" />
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-black text-white tracking-tight">
+                            Employee <span class="text-teal-400">Movement</span>
+                        </h1>
+                        <p class="mt-2 text-sm text-slate-400 max-w-3xl leading-relaxed">
+                            Track and analyze internal transfers, promotions, demotions, and role modifications across different organizational units.
+                        </p>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="row g-0 align-items-center pb-4">
-            <div class="col-sm-6">
-                <div><p class="mb-sm-0">Showing 1 to 10 of 57 entries</p></div>
-            </div>
-            <div class="col-sm-6">
-                <div class="float-sm-end">
-                    <ul class="pagination mb-sm-0">
-                        <li class="page-item disabled">
-                            <a href="#" class="page-link"><i class="mdi mdi-chevron-left"></i></a>
-                        </li>
-                        <li class="page-item active"><a href="#" class="page-link">1</a></li>
-                        <li class="page-item"><a href="#" class="page-link">2</a></li>
-                        <li class="page-item"><a href="#" class="page-link">3</a></li>
-                        <li class="page-item"><a href="#" class="page-link">4</a></li>
-                        <li class="page-item"><a href="#" class="page-link">5</a></li>
-                        <li class="page-item">
-                            <a href="#" class="page-link"><i class="mdi mdi-chevron-right"></i></a>
-                        </li>
-                    </ul>
+
+        <!-- Filter Bar & Actions Card -->
+        <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200/60 dark:border-slate-700 shadow-sm mb-6 p-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <!-- Left: Show entries & Sort -->
+                <div class="flex flex-wrap items-center gap-4">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Show</span>
+                        <select v-model="entriesPerPage"
+                                class="px-3 py-1.5 text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all cursor-pointer">
+                            <option value="10">10 Entries</option>
+                            <option value="20">20 Entries</option>
+                            <option value="30">30 Entries</option>
+                            <option value="50">50 Entries</option>
+                            <option value="all">All Entries</option>
+                        </select>
+                    </div>
                 </div>
+
+                <!-- Right: Print & Export Buttons -->
+                <div class="flex items-center gap-2 justify-end">
+                    <button class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all shadow-sm cursor-pointer"
+                            type="button" @click="printTable">
+                        <i class="fas fa-print text-slate-400"></i>
+                        <span>Print</span>
+                    </button>
+                    <button class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all shadow-sm cursor-pointer"
+                            type="button" @click="exportTable">
+                        <i class="fas fa-file-excel text-emerald-600 dark:text-emerald-500"></i>
+                        <span>Export</span>
+                    </button>
+                    <button class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all shadow-sm cursor-pointer"
+                            type="button" @click="exportToPDF">
+                        <i class="fas fa-file-pdf text-rose-600 dark:text-rose-500"></i>
+                        <span>PDF</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Report Table Card -->
+        <div class="overflow-x-auto scrollbar-thin border border-slate-200/60 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 shadow-sm">
+            <table class="w-full border-collapse text-left text-xs" id="empMovementTable">
+                <thead>
+                    <tr class="bg-slate-50/80 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-700/50 text-slate-400 dark:text-slate-500 uppercase tracking-wider font-black">
+                        <th class="px-6 py-3 whitespace-nowrap">EmpID</th>
+                        <th class="px-6 py-3 whitespace-nowrap">Employee Name</th>
+                        <th class="px-6 py-3 whitespace-nowrap">Employment Movement Details</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-700/50 text-slate-700 dark:text-slate-300">
+                    <tr v-for="i in 10" :key="i"
+                        class="hover:bg-slate-50/80 dark:hover:bg-slate-700/30 transition-colors">
+                        <td class="px-6 py-4 font-bold text-slate-700 dark:text-slate-300 whitespace-nowrap">0001</td>
+                        <td class="px-6 py-4 font-medium text-slate-900 dark:text-white whitespace-nowrap">Test, Admin D.</td>
+                        <td class="px-6 py-4 font-medium text-slate-800 dark:text-slate-200 whitespace-nowrap">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-teal-50 dark:bg-teal-900/30 text-teal-700 dark:text-teal-400 border border-teal-100 dark:border-teal-800/40">
+                                Position: from Supervisor to Manager
+                            </span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination (Mock) -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mt-6">
+            <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 text-center sm:text-left">
+                Showing <span class="text-slate-900 dark:text-white">1-10</span> of <span class="text-slate-900 dark:text-white">57</span> entries
+            </div>
+            <div class="flex justify-center sm:justify-end">
+                <nav class="flex items-center -space-x-px">
+                    <button class="px-3 py-1.5 rounded-l-lg border border-slate-200 dark:border-slate-700 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold" disabled>
+                        <i class="mdi mdi-chevron-left"></i>
+                    </button>
+                    <button class="px-3 py-1.5 border border-slate-200 dark:border-slate-700 bg-teal-600 text-white text-xs font-bold">1</button>
+                    <button class="px-3 py-1.5 border border-slate-200 dark:border-slate-700 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold">2</button>
+                    <button class="px-3 py-1.5 border border-slate-200 dark:border-slate-700 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold">3</button>
+                    <button class="px-3 py-1.5 border border-slate-200 dark:border-slate-700 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold">4</button>
+                    <button class="px-3 py-1.5 border border-slate-200 dark:border-slate-700 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold">5</button>
+                    <button class="px-3 py-1.5 rounded-r-lg border border-slate-200 dark:border-slate-700 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold">
+                        <i class="mdi mdi-chevron-right"></i>
+                    </button>
+                </nav>
             </div>
         </div>
     </div>
 </template>
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/boxicons/2.1.0/css/boxicons.min.css" integrity="sha512-pVCM5+SN2+qwj36KonHToF2p1oIvoU3bsqxphdOIWMYmgr4ZqD3t5DjKvvetKhXGc/ZG5REYTT6ltKfExEei/Q==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-
 <script setup>
 import { ref } from "vue";
 import * as XLSX from "xlsx";
-import jsPDF from "jspdf";  // Import jsPDF
-import html2canvas from "html2canvas";  // Import html2canvas to capture HTML
+import jsPDF from "jspdf";
+import html2canvas from "html2canvas";
 import { useRouter } from "vue-router";
 
 const router = useRouter();
@@ -176,7 +163,6 @@ const exportTable = () => {
 
     if (table) {
         const workbook = XLSX.utils.table_to_book(table, { sheet: "Employment Movement" });
-        
         XLSX.writeFile(workbook, "employment_movement.xlsx");
     } else {
         console.error("Table element not found!");
@@ -186,15 +172,11 @@ const exportTable = () => {
 const exportToPDF = () => {
     const table = document.getElementById("empMovementTable");
 
-    // Capture the table as an image using html2canvas
     html2canvas(table).then(canvas => {
         const imgData = canvas.toDataURL("image/png");
 
         const pdf = new jsPDF('p', 'pt', 'a4');
         const pageWidth = pdf.internal.pageSize.getWidth();
-        const pageHeight = pdf.internal.pageSize.getHeight();
-
-        // Calculate dimensions to fit the image within PDF page
         const imgWidth = pageWidth;
         const imgHeight = (canvas.height * pageWidth) / canvas.width;
 
@@ -202,5 +184,4 @@ const exportToPDF = () => {
         pdf.save("employment_movement.pdf");
     });
 };
-
 </script>

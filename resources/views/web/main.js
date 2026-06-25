@@ -1,40 +1,40 @@
-import '@/app/global';
-import 'bootstrap';
+import "@/app/global";
 
-import { createApp } from 'vue';
-import App from '@/App.vue';
-import router from '@/app/routes';
-import store from '@/app/store';
-import CSelect from '@/src/components/select/CSelect.vue';
-import Pagination from '@/src/components/Pagination.vue';
+import { createApp } from "vue";
+import App from "@/App.vue";
+import router from "@/app/routes";
+import store from "@/app/store";
+import CSelect from "@/src/components/select/CSelect.vue";
+import Pagination from "@/src/components/Pagination.vue";
 import Spinner from "@/src/components/Preloader/Spinner.vue";
 import Loading from "@/src/components/Preloader/Loading.vue";
-import PrimeVue from 'primevue/config';
-import Aura from '@primeuix/themes/aura';
-import DatePicker from 'vue-datepicker-next';
-import makeDraggable from '@/src/utils/draggable.js';
-import { printContent } from '@/src/utils/print-content.js';
-import { exportTable } from '@/src/components/js/exportExcel.js';
-import ToastService from 'primevue/toastservice';
+import PrimeVue from "primevue/config";
+import Aura from "@primeuix/themes/aura";
+import DatePicker from "vue-datepicker-next";
+import makeDraggable from "@/src/utils/draggable.js";
+import { printContent } from "@/src/utils/print-content.js";
+import { exportTable } from "@/src/components/js/exportExcel.js";
+import ToastService from "primevue/toastservice";
 import offcanvasBack from "@/src/directives/offcanvasBack";
 import Toast from "vue-toastification";
+import { MotionPlugin } from "@vueuse/motion";
 
 const app = createApp(App);
 
 app.config.globalProperties.$makeDraggable = makeDraggable;
 app.config.globalProperties.$exportTable = exportTable;
 
-app.provide('printContent', printContent);
-app.component('CSelect', CSelect);
-app.component('Pagination', Pagination);
-app.component('Spinner', Spinner);
-app.component('Loading', Loading);
-app.component('VDatePicker', DatePicker);
+app.provide("printContent", printContent);
+app.component("CSelect", CSelect);
+app.component("Pagination", Pagination);
+app.component("Spinner", Spinner);
+app.component("Loading", Loading);
+app.component("VDatePicker", DatePicker);
 
 app.use(PrimeVue, {
     theme: {
-        preset: Aura
-    }
+        preset: Aura,
+    },
 });
 
 app.directive("offcanvas-back", offcanvasBack);
@@ -51,8 +51,9 @@ app.use(Toast, {
     hideProgressBar: false,
     closeButton: "button",
     icon: true,
-    rtl: false
+    rtl: false,
 });
 app.use(router);
 app.use(store);
-app.mount('#app');
+app.use(MotionPlugin);
+app.mount("#app");

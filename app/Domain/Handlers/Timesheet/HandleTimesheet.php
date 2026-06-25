@@ -38,11 +38,29 @@ class HandleTimesheet extends Handler
         foreach ($dates as $date) {
             $days[] = self::buildDayRecord($date, $data);
         }
+
+        $grandtotal = self::calculateGrandTotals($days);
+
+        // Strip the detailed breakdown fields from the daily records returned to the client
+        // to prevent API payload bloat, as they are only needed in the grand totals.
+        $breakdownFields = [
+            'h_sh', 'h_shrd', 'h_lh', 'h_lhrd', 'h_lsh', 'h_lshrd',
+            'ot_reg', 'ot_rd', 'ot_sh', 'ot_shrd', 'ot_lh', 'ot_lhrd', 'ot_lsh', 'ot_lshrd',
+            'np_npreg', 'np_rd', 'np_sh', 'np_shrd', 'np_lh', 'np_lhrd', 'np_lsh', 'np_lshrd',
+            'npot_npot', 'npot_rd', 'npot_sh', 'npot_shrd', 'npot_lh', 'npot_lhrd', 'npot_lsh', 'npot_lshrd'
+        ];
+
+        foreach ($days as &$day) {
+            foreach ($breakdownFields as $field) {
+                unset($day[$field]);
+            }
+        }
+        unset($day);
         
         $timesheet = array(
             'timesheet_records' => $days,
             'employee' => $employee,
-            'grandtotal' => self::calculateGrandTotals($days)
+            'grandtotal' => $grandtotal
         );
 
         return $timesheet;
@@ -146,6 +164,29 @@ class HandleTimesheet extends Handler
         [$whrs, $acthrs, $excess, $late, $ut, $planhrs, $npHours, $npOTHrs, $ftimein, $ftimeout, $halfday] =
             self::calculateDayMetrics($date, $datein, $dateout, $timein, $timeout, $stime, $ftime, $reghrs, $data);
 
+        $holidayType = $data['holidays'][$date]['type'] ?? '';
+        $isRestDay = ($schedule['type'] ?? '') === 'Restday';
+
+        $isLegalHoliday = $holidayType === 'Regular Holiday';
+        $isSpecialHoliday = in_array($holidayType, ['Special Non-Working Holiday', 'Special Working Holiday']);
+        $isDoubleHoliday = $holidayType === 'Double Holiday';
+
+        $is_sh = $isSpecialHoliday && !$isRestDay;
+        $is_shrd = $isSpecialHoliday && $isRestDay;
+        $is_lh = $isLegalHoliday && !$isRestDay;
+        $is_lhrd = $isLegalHoliday && $isRestDay;
+        $is_lsh = $isDoubleHoliday && !$isRestDay;
+        $is_lshrd = $isDoubleHoliday && $isRestDay;
+        $is_rd = !$holiday && $isRestDay;
+        $is_reg = !$holiday && !$isRestDay;
+
+        $actualHrsValue = is_array($acthrs) ? (float) $acthrs['hrs'] : 0.0;
+        $otHrsValue = is_array($planhrs) ? (float) $planhrs['hrs'] : 0.0;
+        $npHrsValue = is_array($npHours) ? (float) $npHours['hrs'] : 0.0;
+        $npotHrsValue = is_array($npOTHrs) ? (float) $npOTHrs['hrs'] : 0.0;
+
+        $holidayHrs = ($isSpecialHoliday || $isLegalHoliday || $isDoubleHoliday) ? min($actualHrsValue, is_numeric($reghrs) ? (float) $reghrs : 8.0) : 0.0;
+
         return [
             'status'     => $status,
             'shift'      => $schedule['type'] ?? 'Restday',
@@ -168,6 +209,39 @@ class HandleTimesheet extends Handler
             'daystr'     => date('l', strtotime($date)),
             'monthstr'   => date('M', strtotime($date)),
             'daynum'     => date('d', strtotime($date)),
+
+            // Detailed breakdowns
+            'h_sh'       => $is_sh ? $holidayHrs : 0.0,
+            'h_shrd'     => $is_shrd ? $holidayHrs : 0.0,
+            'h_lh'       => $is_lh ? $holidayHrs : 0.0,
+            'h_lhrd'     => $is_lhrd ? $holidayHrs : 0.0,
+            'h_lsh'      => $is_lsh ? $holidayHrs : 0.0,
+            'h_lshrd'    => $is_lshrd ? $holidayHrs : 0.0,
+            'ot_reg'     => $is_reg ? $otHrsValue : 0.0,
+            'ot_rd'      => $is_rd ? $otHrsValue : 0.0,
+            'ot_sh'      => $is_sh ? $otHrsValue : 0.0,
+            'ot_shrd'    => $is_shrd ? $otHrsValue : 0.0,
+            'ot_lh'      => $is_lh ? $otHrsValue : 0.0,
+            'ot_lhrd'    => $is_lhrd ? $otHrsValue : 0.0,
+            'ot_lsh'     => $is_lsh ? $otHrsValue : 0.0,
+            'ot_lshrd'   => $is_lshrd ? $otHrsValue : 0.0,
+            'np_npreg'   => $is_reg ? $npHrsValue : 0.0,
+            'np_rd'      => $is_rd ? $npHrsValue : 0.0,
+            'np_sh'      => $is_sh ? $npHrsValue : 0.0,
+            'np_shrd'    => $is_shrd ? $npHrsValue : 0.0,
+            'np_lh'      => $is_lh ? $npHrsValue : 0.0,
+            'np_lhrd'    => $is_lhrd ? $npHrsValue : 0.0,
+            'np_lsh'     => $is_lsh ? $npHrsValue : 0.0,
+            'np_lshrd'   => $is_lshrd ? $npHrsValue : 0.0,
+            'npot_npot'  => $is_reg ? $npotHrsValue : 0.0,
+            'npot_rd'    => $is_rd ? $npotHrsValue : 0.0,
+            'npot_sh'    => $is_sh ? $npotHrsValue : 0.0,
+            'npot_shrd'  => $is_shrd ? $npotHrsValue : 0.0,
+            'npot_lh'    => $is_lh ? $npotHrsValue : 0.0,
+            'npot_lhrd'  => $is_lhrd ? $npotHrsValue : 0.0,
+            'npot_lsh'   => $is_lsh ? $npotHrsValue : 0.0,
+            'npot_lshrd' => $is_lshrd ? $npotHrsValue : 0.0,
+
             'application'=> [
                 'aa'   => $data['adjustments'][$date] ?? null,
                 'cs'   => $data['changeShift'][$date] ?? null,
@@ -374,7 +448,13 @@ class HandleTimesheet extends Handler
         }
 
         // Calculate overall totals
-        $fields = ['reghrs', 'acthrs', 'excess', 'late', 'ut', 'ot', 'np', 'npot', 'absent', 'leaves'];
+        $fields = [
+            'reghrs', 'acthrs', 'excess', 'late', 'ut', 'ot', 'np', 'npot', 'absent', 'leaves',
+            'h_sh', 'h_shrd', 'h_lh', 'h_lhrd', 'h_lsh', 'h_lshrd',
+            'ot_reg', 'ot_rd', 'ot_sh', 'ot_shrd', 'ot_lh', 'ot_lhrd', 'ot_lsh', 'ot_lshrd',
+            'np_npreg', 'np_rd', 'np_sh', 'np_shrd', 'np_lh', 'np_lhrd', 'np_lsh', 'np_lshrd',
+            'npot_npot', 'npot_rd', 'npot_sh', 'npot_shrd', 'npot_lh', 'npot_lhrd', 'npot_lsh', 'npot_lshrd'
+        ];
         $totals = array_fill_keys($fields, 0);
 
         foreach ($timesheets as $timesheet) {
@@ -415,6 +495,15 @@ class HandleTimesheet extends Handler
             'absent' => $totals['absent'],
             'leaves' => $totals['leaves'],
         ];
+
+        foreach ([
+            'h_sh', 'h_shrd', 'h_lh', 'h_lhrd', 'h_lsh', 'h_lshrd',
+            'ot_reg', 'ot_rd', 'ot_sh', 'ot_shrd', 'ot_lh', 'ot_lhrd', 'ot_lsh', 'ot_lshrd',
+            'np_npreg', 'np_rd', 'np_sh', 'np_shrd', 'np_lh', 'np_lhrd', 'np_lsh', 'np_lshrd',
+            'npot_npot', 'npot_rd', 'npot_sh', 'npot_shrd', 'npot_lh', 'npot_lhrd', 'npot_lsh', 'npot_lshrd'
+        ] as $f) {
+            $grandTotals[$f] = $totals[$f];
+        }
 
         return $grandTotals;
     }

@@ -1,0 +1,1 @@
+DB::table('ai_audit_logs')->orderBy('id', 'desc')->first()

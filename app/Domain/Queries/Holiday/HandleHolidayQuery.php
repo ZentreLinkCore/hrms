@@ -35,8 +35,15 @@ class HandleHolidayQuery extends Query
         return $data;
     }
     
+    private static $holidayCache = [];
+
     public static function getHolidays($date)
     {
+        $cacheKey = ($date['startDate'] ?? '') . '_' . ($date['endDate'] ?? '');
+        if (isset(self::$holidayCache[$cacheKey])) {
+            return self::$holidayCache[$cacheKey];
+        }
+
         $holidays = Holiday::whereBetween('holidays.date', [$date['startDate'], $date['endDate']])
             ->leftJoin('holiday_type', 'holidays.idtype', '=', 'holiday_type.id')
             ->select('holidays.date', 'holiday_type.type', 'holidays.name')
@@ -51,6 +58,7 @@ class HandleHolidayQuery extends Query
                 ];
             });
             
+        self::$holidayCache[$cacheKey] = $holidays;
         return $holidays;
     }
 }

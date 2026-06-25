@@ -1,53 +1,81 @@
 <template>
-    <div class="modal fade" id="searchFilter" tabindex="-1" aria-labelledby="searchFilterLabel">
-        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Search : Employees</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="row">
-                        <div class="col-md-12 mb-3">
-                            <div class="form-group">
-                                <CSelect :options="data.filter.value.employees" v-model="search.employee"
-                                    :placeholder="'Select Employees'" />
-                            </div>
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <div class="form-group">
-                                <CSelect :options="data.filter.value.positions" v-model="search.position"
-                                    :placeholder="'Select Position'" />
-                            </div>
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <div class="form-group">
-                                <CSelect :options="data.filter.value.units" v-model="search.unit"
-                                    :placeholder="'Select Classification'" />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-danger btn-icon-text" @click.prevent="handleReset">
-                        <i class="icon-lg mdi mdi-cached"></i>
-                        Reset
-                    </button>
-                    <button type="button" class="btn btn-success btn-icon-text" @click.prevent="handleSearch">
-                        <i class="icon-lg mdi mdi-magnify"></i>
-                        Search
-                    </button>
-                </div>
-            </div>
+  <Modal v-model:show="showValue" dialogClass="max-w-lg">
+    <div class="flex flex-col h-full bg-white dark:bg-slate-900 rounded-xl overflow-hidden shadow-2xl transition-all duration-300">
+      <!-- Header -->
+      <div class="px-6 py-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-800/50">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center">
+            <i class="mdi mdi-tune-vertical text-blue-600 dark:text-blue-400 text-xl"></i>
+          </div>
+          <h3 class="text-xl font-black text-slate-900 dark:text-white tracking-tight">
+            Search Filters
+          </h3>
         </div>
+        <button @click="showValue = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-all p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/50">
+          <i class="mdi mdi-close text-xl"></i>
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="px-6 py-6 space-y-6 overflow-y-auto max-h-[70vh]">
+        <div class="space-y-5">
+          <!-- Employee Select -->
+          <div class="space-y-2">
+            <label class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider ml-1">Search Employee</label>
+            <CSelect 
+              :options="data.filter.value.employees" 
+              v-model="search.employee"
+              placeholder="Select specific employee..." 
+              class="w-full"
+            />
+          </div>
+
+          <!-- Position and Unit Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="space-y-2">
+              <label class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider ml-1">Position / Role</label>
+              <CSelect 
+                :options="data.filter.value.positions" 
+                v-model="search.position"
+                placeholder="All Positions" 
+              />
+            </div>
+            <div class="space-y-2">
+              <label class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider ml-1">Classification / Unit</label>
+              <CSelect 
+                :options="data.filter.value.units" 
+                v-model="search.unit"
+                placeholder="All Classifications" 
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="px-6 py-5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 flex items-center justify-end gap-3">
+        <button 
+          @click.prevent="handleReset"
+          class="inline-flex items-center justify-center px-5 py-2.5 text-xs font-black text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/20 border border-slate-200 dark:border-slate-800 rounded-xl transition-all duration-200 uppercase tracking-widest">
+          <i class="mdi mdi-refresh text-lg mr-2"></i>
+          Reset All
+        </button>
+        <button 
+          @click.prevent="handleSearch"
+          class="inline-flex items-center justify-center px-8 py-2.5 text-xs font-black text-white bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 rounded-xl shadow-lg shadow-teal-500/20 transition-all duration-200 uppercase tracking-widest transform hover:-translate-y-0.5 active:translate-y-0">
+          <i class="mdi mdi-magnify text-lg mr-2"></i>
+          Apply Filters
+        </button>
+      </div>
     </div>
+  </Modal>
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
-import { useRoute, useRouter } from "vue-router";
+import { ref, computed } from "vue";
+import { useRouter } from "vue-router";
+import Modal from "@/src/components/Modal.vue";
 
-const route = useRoute();
 const router = useRouter();
 
 const props = defineProps({
@@ -55,13 +83,24 @@ const props = defineProps({
         type: Object,
         required: true
     },
-    isModal: {
-        type: Object,
+    show: {
+        type: Boolean,
         required: true
     }
 });
 
-const search = ref({});
+const emit = defineEmits(['update:show']);
+
+const showValue = computed({
+    get: () => props.show,
+    set: (val) => emit('update:show', val)
+});
+
+const search = ref({
+    employee: '',
+    position: '',
+    unit: ''
+});
 
 async function handleSearch() {
     const urlData = {
@@ -79,11 +118,15 @@ async function handleSearch() {
 }
 
 async function handleReset() {
+    search.value = {
+        employee: '',
+        position: '',
+        unit: ''
+    };
     await props.data.fetchEmployees();
     
     router.push({
         path: "/hr/employees"
     });
 }
-
 </script>

@@ -83,13 +83,16 @@ const setStoredTheme = (theme) => localStorage.setItem('theme', theme);
 
 const setTheme = (theme) => {
   document.documentElement.setAttribute('data-bs-theme', theme);
+  document.documentElement.classList.toggle('dark', theme === 'dark');
   const box = document.querySelector('.box');
-  if (theme === 'dark') {
-    box.classList.remove('light');
-    box.classList.add('dark');
-  } else if (theme === 'light') {
-    box.classList.remove('dark');
-    box.classList.add('light');
+  if (box) {
+    if (theme === 'dark') {
+      box.classList.remove('light');
+      box.classList.add('dark');
+    } else if (theme === 'light') {
+      box.classList.remove('dark');
+      box.classList.add('light');
+    }
   }
 };
 

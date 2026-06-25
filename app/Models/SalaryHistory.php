@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Traits\CastNumericStrings;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Model;
 
 class SalaryHistory extends Model
@@ -18,6 +17,12 @@ class SalaryHistory extends Model
         'idacct',
         'amount',
         'effective_date',
-        'status'
+        'status',
+        'adjustment_type_id',
     ];
+
+    public function adjustmentType()
+    {
+        return $this->belongsTo(SalaryAdjustmentType::class, 'adjustment_type_id');
+    }
 }

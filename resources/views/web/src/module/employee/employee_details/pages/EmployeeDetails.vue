@@ -1042,13 +1042,19 @@ const showModal = (type, col) => {
     }
 }
 
-const profileImage = computed(() => 
-  selectedFile.value 
-    ? URL.createObjectURL(selectedFile.value)
-    : (edit.value.profile && edit.value.profile.trim() !== '')
-      ? `/assets/images/profile/${edit.value.profile}`
-      : '/assets/images/profile/default.webp'
-);
+const profileImage = computed(() => {
+  if (selectedFile.value) {
+    return URL.createObjectURL(selectedFile.value);
+  }
+  const profile = edit.value.profile;
+  if (!profile || profile.trim() === '') {
+    return '/assets/images/profile/default.webp';
+  }
+  if (profile.startsWith('http://') || profile.startsWith('https://') || profile.startsWith('/') || profile.startsWith('data:')) {
+    return profile;
+  }
+  return `/assets/images/profile/${profile}`;
+});
 
 const fileInput = ref(null);
 

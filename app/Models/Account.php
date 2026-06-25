@@ -69,6 +69,9 @@ class Account extends Authenticatable
         'emergency_name',
         'emergency_number',
         'isprivacy',
+        'is_hold',
+        'is_suspended',
+        'privacy_filename',
         'iscorp',
         'status',
         'role_access',
@@ -100,9 +103,19 @@ class Account extends Authenticatable
             'status' => 'integer',
             'iscorp' => 'integer',
             'isprivacy' => 'integer',
+            'is_hold' => 'integer',
+            'is_suspended' => 'integer',
             'addr_flag' => 'integer',
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    /**
+     * Accessor for role to support legacy systems or policy authorization.
+     */
+    public function getRoleAttribute(): int
+    {
+        return (int)$this->role_access;
     }
 }

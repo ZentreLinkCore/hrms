@@ -2,6 +2,7 @@ import { ref, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useApiRequest } from "./useApiRequest";
 import { useToast } from "vue-toastification";
+import { confirmAlert } from "@/src/utils/confirmAlert";
 
 export function useEmployeesDetails() {
     
@@ -18,6 +19,7 @@ export function useEmployeesDetails() {
     const showUpdateEducationalModal = ref(false);
     const showEmploymentModal = ref(false);
     const showUpdateEmploymentModal = ref(false);
+    const isProcessing = ref(false);
     const allowances = ref([]);
     const leaves = ref([]);
     const attachments = ref([]);
@@ -41,47 +43,51 @@ export function useEmployeesDetails() {
             upperCase = type.charAt(0).toUpperCase() + type.slice(1);
         }
         
-        const result = await Swal.fire({
-            title: 'Are you sure',
-            text: 'You want to submit this ' + upperCase + '?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, submit it!',
-            cancelButtonText: 'Cancel',
+        showAttachmentModal.value = false;
+        showEducationalModal.value = false;
+        showEmploymentModal.value = false;
+        showLeaveModal.value = false;
+
+        const isConfirmed = await confirmAlert({
+            type: 'info',
+            title: 'Confirm Submission',
+            message: `You are about to submit this <b>${upperCase}</b>. Do you want to proceed?`,
+            confirmText: 'Yes, submit it!',
+            cancelText: 'Cancel'
         });
 
-        if (result.isConfirmed) {
-            showAllowanceModal.value = false;
-            showLeaveModal.value = false;
-            showAttachmentModal.value = false;
-            showEducationalModal.value = false;
-            showEmploymentModal.value = false;
-            
-            let params = {};
-            if(type == 'attachment'){                    
-                params  = new FormData();
-                params.append('type', type);
-                params.append('id', idacct);
-                params.append('empid', route.query.empid);
-                params.append('doctype', field.doctype);
-                params.append('file', field.file);
-            }else{
-                params = { type, data: field, idacct };
-            }
+        if (isConfirmed) {
+            isProcessing.value = true;
+            try {
+                showAllowanceModal.value = false;
+                showLeaveModal.value = false;
+                
+                let params = {};
+                if(type == 'attachment'){                    
+                    params  = new FormData();
+                    params.append('type', type);
+                    params.append('id', idacct);
+                    params.append('empid', route.query.empid);
+                    params.append('doctype', field.doctype);
+                    params.append('file', field.file);
+                }else{
+                    params = { type, data: field, idacct };
+                }
 
-            const res = await apiRequest.submitData(params);
+                const res = await apiRequest.submitData(params);
 
-            if (res) {
-                const response = await fetchTableData({ idacct, type });
-                toast.success(res.message, { timeout: 3000});
-                return response;
+                if (res) {
+                    const response = await fetchTableData({ idacct, type });
+                    toast.success(res.message, { timeout: 3000});
+                    return response;
+                }
+            } finally {
+                isProcessing.value = false;
             }
         }
     };
     
-    const handleDeleteTableRow = async (type, id, idacct) => {
+    const handleDeleteTableRow = async (type, id, idacct, itemName = '') => {
         let upperCase;
         if (type == 'education') {
             upperCase = 'Educational Background';
@@ -90,26 +96,33 @@ export function useEmployeesDetails() {
         } else {
             upperCase = type.charAt(0).toUpperCase() + type.slice(1);
         }
-        
-        const res = await Swal.fire({
-            title: "Are you sure",
-            text: 'You want to delete this ' + upperCase + '?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, delete it!',
-            cancelButtonText: 'Cancel',
+
+        showEducationalModal.value = false;
+        showEmploymentModal.value = false;
+        showLeaveModal.value = false;
+
+        const isConfirmed = await confirmAlert({
+            type: 'danger',
+            title: 'Confirm Delete?',
+            confirmText: 'Delete ' + (type === 'leaves' ? 'Entitlement' : upperCase),
+            message: itemName 
+                ? `You're about to remove <span class="font-black text-slate-900 dark:text-slate-200 underline decoration-rose-500/30 decoration-2 underline-offset-4">${itemName}</span>. This record will be permanently deleted.`
+                : `Are you sure you want to delete this ${upperCase}?`
         });
         
-        if (res.isConfirmed) {
-            const params = { type };
-            const res = await apiRequest.deleteData(id, params);
-            
-             if (res) {
-                const response = await fetchTableData({ idacct, type });
-                toast.success(res.message, { timeout: 3000});
-                return response;
+        if (isConfirmed) {
+            isProcessing.value = true;
+            try {
+                const params = { type };
+                const res = await apiRequest.deleteData(id, params);
+                
+                if (res) {
+                    const response = await fetchTableData({ idacct, type });
+                    toast.success(res.message, { timeout: 3000});
+                    return response;
+                }
+            } finally {
+                isProcessing.value = false;
             }
         }
     }
@@ -124,30 +137,36 @@ export function useEmployeesDetails() {
             upperCase = type.charAt(0).toUpperCase() + type.slice(1);
         }
         
-        const res = await Swal.fire({
-            title: "Are you sure",
-            text: 'You want to update this ' + upperCase + '?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, update it!',
-            cancelButtonText: 'Cancel',
+        showEducationalModal.value = false;
+        showEmploymentModal.value = false;
+        showLeaveModal.value = false;
+
+        const isConfirmed = await confirmAlert({
+            type: 'update',
+            title: 'Confirm Update',
+            message: `You are about to update this <b>${upperCase}</b>. Are you sure?`,
+            confirmText: 'Yes, update it!',
+            cancelText: 'Cancel'
         });
         
-        if (res.isConfirmed) {
-            showUpdateAllowanceModal.value = false;
-            showUpdateLeaveModal.value = false;
-            showUpdateEducationalModal.value = false;
-            showUpdateEmploymentModal.value = false;
+        if (isConfirmed) {
+            isProcessing.value = true;
+            try {
+                showUpdateAllowanceModal.value = false;
+                showUpdateLeaveModal.value = false;
+                showUpdateEducationalModal.value = false;
+                showUpdateEmploymentModal.value = false;
 
-            const params = { type, data: field };
-            const res = await apiRequest.updateData(field.id, params);
-            
-            if (res) {
-                const response = await fetchTableData({ idacct, type });
-                toast.success(res.message, { timeout: 3000});
-                return response;
+                const params = { type, data: field };
+                const res = await apiRequest.updateData(field.id, params);
+                
+                if (res) {
+                    const response = await fetchTableData({ idacct, type });
+                    toast.success(res.message, { timeout: 3000});
+                    return response;
+                }
+            } finally {
+                isProcessing.value = false;
             }
         }
     }
@@ -157,38 +176,70 @@ export function useEmployeesDetails() {
         return response;
     }
     
-    const handleUpdateDetails = async (form, params) => {
-        const result = await form.validateForm();
-        if (result !== true) {
-            toast.warning('Please complete all required fields before updating', { timeout: 3000});
-            const res = {
-                'errors': result,
-            }
-            return res;
-        }
-        
-        const res = await Swal.fire({
-            title: "Are you sure",
-            text: 'You really want to update the employee details?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, update it!',
-            cancelButtonText: 'Cancel',
+    const handleUpdateDetails = async (params, options = {}) => {
+        const {
+            apiFn             = apiRequest.updateEmployeeDetails,
+            successMessage    = null,
+            errorMessage      = 'Failed to update details',
+            onSuccess         = null,
+            onError           = null,
+        } = options;
+
+        await apiFn(params).then((res) => {
+            toast.success(successMessage ?? res.message, { timeout: 3000 });
+            onSuccess?.(res);
+        }).catch((err) => {
+            console.log(err);
+            toast.error(err.message || errorMessage, { timeout: 3000 });
+            onError?.(err);
         });
+    }
+
+    const handleUpdateProfileImage = async (file, empid) => {
+        const previewUrl = URL.createObjectURL(file);
         
-        if (res.isConfirmed) {
-            await apiRequest.updateEmployeeDetails(params).then((res) => {
-                toast.success(res.message, { timeout: 3000});
-                if (route.query.empid && route.query.empid !== params.empid) {
-                    router.push({ name: 'hr_employee_details', query: { empid: params.empid } });
+        const isConfirmed = await confirmAlert({
+            type: 'info',
+            title: 'Review Profile Photo',
+            message: `
+                <div class="flex flex-col items-center gap-4 py-2">
+                    <div class="w-40 h-40 rounded-2xl ring-4 ring-cyan-500/20 shadow-2xl overflow-hidden border-2 border-white dark:border-slate-700">
+                        <img src="${previewUrl}" class="w-full h-full object-cover" alt="Preview" />
+                    </div>
+                    <div class="text-center">
+                        <p class="text-sm font-bold text-slate-900 dark:text-white">Does this look correct?</p>
+                        <p class="text-xs text-slate-500 mt-1">Check carefully before confirming the upload.</p>
+                    </div>
+                </div>
+            `,
+            confirmText: 'Yes, Upload Now',
+            cancelText: 'Cancel'
+        });
+
+        // Clean up memory
+        URL.revokeObjectURL(previewUrl);
+
+        if (isConfirmed) {
+            isProcessing.value = true;
+            try {
+                const formData = new FormData();
+                formData.append('profile_image', file);
+                formData.append('empid', empid);
+                
+                const res = await apiRequest.updateProfile(formData);
+                if (res) {
+                    toast.success(res.message || 'Profile image updated successfully', { timeout: 3000 });
+                    return res;
                 }
-            }).catch((err) => {
-                console.log(err);
-                toast.error("Failed to update employee details", { timeout: 3000 });
-            });
+            } catch (error) {
+                console.error("Profile image update error:", error);
+                toast.error("Failed to update profile image", { timeout: 3000 });
+                return false;
+            } finally {
+                isProcessing.value = false;
+            }
         }
+        return false;
     }
 
     return {
@@ -211,5 +262,7 @@ export function useEmployeesDetails() {
         showEmploymentModal,
         showUpdateEmploymentModal,
         handleUpdateDetails,
+        handleUpdateProfileImage,
+        isProcessing,
     };
 }

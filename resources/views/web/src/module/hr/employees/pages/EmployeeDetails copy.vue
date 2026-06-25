@@ -1437,8 +1437,8 @@ const profileImage = computed(() =>
   selectedFile.value 
     ? URL.createObjectURL(selectedFile.value)
     : edit.value.profile 
-      ? `/assets/images/profile/${edit.value.profile}`
-      : '/assets/images/profile/default.webp'
+      ? `/public/assets/images/profile/${edit.value.profile}`
+      : '/public/assets/images/profile/default.webp'
 );
 
 const triggerUpload = () => {

@@ -11,6 +11,9 @@ use App\Http\Controllers\hr\PositionController;
 use App\Http\Controllers\hr\ResignedController;
 use App\Http\Controllers\hr\TrainingsController;
 use App\Http\Controllers\tk\TimesheetController;
+use App\Http\Controllers\tk\DutyRosterController;
+use App\Http\Controllers\tk\TimesheetProcessingController;
+use App\Http\Controllers\tk\LeaveConversionController;
 use App\Http\Controllers\global\GlobalController;
 use App\Http\Controllers\hr\EducAttainController;
 use App\Http\Controllers\hr\EmpHistoryController;
@@ -29,6 +32,7 @@ use App\Http\Controllers\payroll\PayPeriodController;
 use App\Http\Controllers\hr\ActivityorEventController;
 use App\Http\Controllers\hr\DailyTemperatureController;
 use App\Http\Controllers\hr\MasterFileReportController;
+use App\Http\Controllers\hr\SickLeaveMonitoringController;
 use App\Http\Controllers\employee\LeaveStatusController;
 use App\Http\Controllers\payroll\OvertimeRateController;
 use App\Http\Controllers\employee\OBTripStatusController;
@@ -46,6 +50,12 @@ use App\Http\Controllers\employee\ChangeShiftStatusController;
 use App\Http\Controllers\employee\DashboardController;
 use App\Http\Controllers\BiometricController;
 use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\hr\OrgStructureController;
+use App\Http\Controllers\hr\IncidentReportController;
+use App\Http\Controllers\hr\DeviceManagementController;
+use App\Http\Controllers\AI\ChatbotController;
+use App\Http\Controllers\AI\McpInternalController;
+
 
 
 Route::post('/login', [AuthController::class, 'login']);
@@ -146,19 +156,21 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
             Route::post('/updateProfile', [EmployeeController::class, 'updateProfile']);
             Route::post('/updateEmployeesDetails', [EmployeeController::class, 'updateEmployee']);
+            Route::post('/updateRestrictions', [EmployeeController::class, 'updateRestrictions']);
+            Route::post('/updatePrivacyConsent', [EmployeeController::class, 'updatePrivacyConsent']);
 
             Route::post('/submitEducation', [EmployeeController::class, 'submitEducation']);
             Route::post('/submitExperience', [EmployeeController::class, 'submitExperience']);
 
             Route::post('/deleteBackground', [EmployeeController::class, 'deleteBackground']);
 
-            Route::post('/showSalaryHistory', [EmployeeController::class, 'showSalaryHistory']);
             Route::post('/showSalary', [EmployeeController::class, 'showSalary']);
             Route::post('/showprevEmployer', [EmployeeController::class, 'showprevEmployer']);
 
             Route::post('/addTableRow', [EmployeeController::class, 'addTableRow']);
             Route::delete('/deleteRow/{id}', [EmployeeController::class, 'deleteRow']);
             Route::post('/showBenefits', [EmployeeController::class, 'showBenefits']);
+            Route::post('/saveBenefits', [EmployeeController::class, 'saveBenefits']);
             Route::post('/showLeaves', [EmployeeController::class, 'showLeaves']);
             Route::put('/updateTableRowData/{id}', [EmployeeController::class, 'updateTableRowData']);
             
@@ -177,6 +189,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
         });
 
         Route::get('/dailyTemperature', [DailyTemperatureController::class, 'index']);
+        Route::get('/sickLeaveMonitoring', [SickLeaveMonitoringController::class, 'index']);
 
         // Employment Record Report
         Route::get('/educAttainment', [EducAttainController::class, 'index']);
@@ -227,12 +240,56 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::apiResource('activityorEvent', ActivityorEventController::class)->only([
             'index', 'store', 'update', 'destroy'
         ]);
+
+        // Organization Structure
+        Route::get('/org-structure', [OrgStructureController::class, 'index']);
+        Route::post('/org/move-node', [OrgStructureController::class, 'moveNode']);
+        Route::post('/org/update-position', [OrgStructureController::class, 'updatePosition']);
+
+        // Incident Reports
+        Route::get('/incident-reports', [IncidentReportController::class, 'index']);
+        Route::post('/incident-reports/save', [IncidentReportController::class, 'store']);
+
+        // Device Management
+        Route::get('/device-management', [DeviceManagementController::class, 'index']);
     });
     
     // Timekeeping Controllers
     Route::prefix('timekeeping')->group(function() {
         Route::get('/timesheet_details', [TimesheetController::class, 'index']);
         Route::get('/employees', [GlobalController::class, 'employees']);
+
+        // Timesheet Processing Routes
+        Route::get('/timesheet-processing/roster', [TimesheetProcessingController::class, 'roster']);
+        Route::post('/timesheet-processing/process', [TimesheetProcessingController::class, 'process']);
+        Route::post('/timesheet-processing/toggle-lock', [TimesheetProcessingController::class, 'toggleLock']);
+
+        // Timesheet Closing / Period Lock Routes
+        Route::get('/timesheet-closing/status', [TimesheetProcessingController::class, 'closingStatus']);
+        Route::get('/timesheet-closing/exceptions', [TimesheetProcessingController::class, 'exceptions']);
+        Route::get('/timesheet-closing/history', [TimesheetProcessingController::class, 'lockHistory']);
+        Route::post('/timesheet-closing/lock', [TimesheetProcessingController::class, 'lockPeriod']);
+        Route::post('/timesheet-closing/unlock', [TimesheetProcessingController::class, 'unlockPeriod']);
+
+        // Duty Roster Dashboard Routes
+        Route::get('/duty-roster', [DutyRosterController::class, 'index']);
+        Route::get('/duty-roster/metrics', [DutyRosterController::class, 'metrics']);
+        Route::get('/duty-roster/shifts', [DutyRosterController::class, 'getShifts']);
+        Route::post('/duty-roster/save', [DutyRosterController::class, 'store']);
+        Route::post('/duty-roster/swap', [DutyRosterController::class, 'swap']);
+        Route::post('/duty-roster/delete', [DutyRosterController::class, 'destroy']);
+
+        // Leave Conversion Routes
+        Route::get('/leave-conversion/period', [LeaveConversionController::class, 'getPeriod']);
+        Route::post('/leave-conversion/period/status', [LeaveConversionController::class, 'updatePeriodStatus']);
+        Route::get('/leave-conversion/requests', [LeaveConversionController::class, 'getRequests']);
+        Route::post('/leave-conversion/requests/submit', [LeaveConversionController::class, 'submitRequest']);
+        Route::post('/leave-conversion/requests/process', [LeaveConversionController::class, 'processRequest']);
+        Route::get('/leave-conversion/types', [LeaveConversionController::class, 'getLeaveTypes']);
+        Route::post('/leave-conversion/types/config', [LeaveConversionController::class, 'updateLeaveTypeConfig']);
+        Route::get('/leave-conversion/types/audit-logs', [LeaveConversionController::class, 'getLeaveTypeAuditLogs']);
+        Route::get('/leave-conversion/employee-profile', [LeaveConversionController::class, 'getEmployeeProfile']);
+        Route::get('/leave-conversion/employees', [LeaveConversionController::class, 'getAllEmployees']);
     });
 
     // Payroll Controllers
@@ -273,4 +330,14 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::apiResource('overtimeRate', OvertimeRateController::class);
         Route::post('/uploadOvertimeRate', [OvertimeRateController::class, 'uploadOvertimeRate']); // Uploader
     });
+
+    // AI Chatbot Routes
+    Route::prefix('ai')->group(function () {
+        Route::post('/chat', [ChatbotController::class, 'chat']);
+        Route::get('/history/{session_id}', [ChatbotController::class, 'history']);
+        Route::delete('/history/{session_id}', [ChatbotController::class, 'clear']);
+    });
 });
+
+// Secure internal MCP bridge endpoint (accessible by MCP Server)
+Route::post('/mcp/execute', [McpInternalController::class, 'execute']);

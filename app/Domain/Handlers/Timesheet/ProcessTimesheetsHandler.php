@@ -1,0 +1,104 @@
+<?php
+
+namespace App\Domain\Handlers\Timesheet;
+
+use App\Domain\Handlers\Handler;
+use App\Models\AccountDetailVW;
+use App\Models\TimesheetSummary;
+use App\Domain\Queries\PayPeriod\HandlePayPeriodQuery;
+use App\Domain\Handlers\Timesheet\HandleTimesheet;
+use Illuminate\Support\Facades\DB;
+use Exception;
+
+class ProcessTimesheetsHandler extends Handler
+{
+    public static function execute($params = [])
+    {
+        $empIds = $params['emp_ids'] ?? [];
+        $periodParams = $params['period'] ?? [];
+
+        if (empty($empIds)) {
+            throw new Exception("No employees specified for processing.");
+        }
+
+        $cutoff_period = HandlePayPeriodQuery::handlePeriod($periodParams);
+        if (!$cutoff_period || empty($cutoff_period['id'])) {
+            throw new Exception("Target pay period not found.");
+        }
+
+        if (isset($cutoff_period['tk_process_status']) && $cutoff_period['tk_process_status'] == 1) {
+            throw new Exception("This pay period is locked. Cannot process timesheets.");
+        }
+
+        $periodId = $cutoff_period['id'];
+
+        // Fetch active accounts matching empIds
+        $employees = AccountDetailVW::whereIn('empid', $empIds)
+            ->where('status', 1)
+            ->get();
+
+        $employeeIds = $employees->pluck('id')->toArray();
+
+        // 1. Bulk check which employees have locked summaries
+        $lockedEmployeeIds = TimesheetSummary::whereIn('idacct', $employeeIds)
+            ->where('idpayperiod', $periodId)
+            ->where('is_locked', 1)
+            ->pluck('idacct')
+            ->toArray();
+
+        // 2. Fetch all existing summaries in bulk
+        $existingSummaries = TimesheetSummary::whereIn('idacct', $employeeIds)
+            ->where('idpayperiod', $periodId)
+            ->get()
+            ->keyBy('idacct');
+
+        // 3. Process inside a DB transaction to speed up disk commits
+        DB::transaction(function () use ($employees, $lockedEmployeeIds, $cutoff_period, $periodId, $existingSummaries) {
+            foreach ($employees as $employee) {
+                if (in_array($employee->id, $lockedEmployeeIds)) {
+                    // Skip locked employee timesheets
+                    continue;
+                }
+
+                // Calculate details using existing HandleTimesheet details routine
+                $timesheetDetails = HandleTimesheet::timesheet_details($cutoff_period, $employee->empid);
+
+                if (empty($timesheetDetails) || empty($timesheetDetails['grandtotal'])) {
+                    continue;
+                }
+
+                $grandtotal = $timesheetDetails['grandtotal'];
+
+                $summaryRecord = $existingSummaries->get($employee->id);
+                if (!$summaryRecord) {
+                    $summaryRecord = new TimesheetSummary();
+                    $summaryRecord->idacct = $employee->id;
+                    $summaryRecord->idpayperiod = $periodId;
+                }
+
+                // Eagerly map calculation totals to summary record columns
+                $summaryRecord->reg_hrs = is_numeric($grandtotal['reghrs'] ?? null) ? (float) $grandtotal['reghrs'] : 0.0;
+                $summaryRecord->worked_hrs = is_numeric($grandtotal['acthrs'] ?? null) ? (float) $grandtotal['acthrs'] : 0.0;
+                $summaryRecord->ot_hrs = is_numeric($grandtotal['ot'] ?? null) ? (float) $grandtotal['ot'] : 0.0;
+                $summaryRecord->late_hrs = is_numeric($grandtotal['late'] ?? null) ? (float) $grandtotal['late'] : 0.0;
+                $summaryRecord->ut_hrs = is_numeric($grandtotal['ut'] ?? null) ? (float) $grandtotal['ut'] : 0.0;
+                $summaryRecord->leaves = is_numeric($grandtotal['leaves'] ?? null) ? (float) $grandtotal['leaves'] : 0.0;
+                $summaryRecord->absents = is_numeric($grandtotal['absent'] ?? null) ? (float) $grandtotal['absent'] : 0.0;
+
+                // Map detailed breakdown columns
+                foreach ([
+                    'h_sh', 'h_shrd', 'h_lh', 'h_lhrd', 'h_lsh', 'h_lshrd',
+                    'ot_reg', 'ot_rd', 'ot_sh', 'ot_shrd', 'ot_lh', 'ot_lhrd', 'ot_lsh', 'ot_lshrd',
+                    'np_npreg', 'np_rd', 'np_sh', 'np_shrd', 'np_lh', 'np_lhrd', 'np_lsh', 'np_lshrd',
+                    'npot_npot', 'npot_rd', 'npot_sh', 'npot_shrd', 'npot_lh', 'npot_lhrd', 'npot_lsh', 'npot_lshrd'
+                ] as $field) {
+                    $summaryRecord->$field = is_numeric($grandtotal[$field] ?? null) ? (float) $grandtotal[$field] : null;
+                }
+
+                $summaryRecord->save();
+            }
+        });
+
+        return true;
+    }
+}

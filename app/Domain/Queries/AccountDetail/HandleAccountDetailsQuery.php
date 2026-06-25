@@ -16,6 +16,8 @@ class HandleAccountDetailsQuery extends Query
             'vw_accounts_details.fullname', 
             'vw_accounts_details.email', 
             'vw_accounts_details.pos_id', 
+            'vw_accounts_details.position',
+            'vw_accounts_details.unit',
             'vw_accounts_details.contact_number', 
             'vw_accounts_details.gender', 
             'vw_accounts_details.status'
@@ -38,7 +40,7 @@ class HandleAccountDetailsQuery extends Query
             $employee->orderBy('lname', $req['sort']);
         }
         
-        $employee = $employee->paginate(9);
+        $employee = $employee->paginate(12);
 
         return $employee;
     }

@@ -1,104 +1,244 @@
+<style scoped>
+/* @import '../../../../../public/assets/css/style.css'; */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.15s ease;
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+/* SimpleBar custom scrollbar styling */
+:deep(.simplebar-scrollbar::before) {
+  background-color: #cbd5e1;
+  opacity: 0.5;
+  border-radius: 10px;
+}
+
+:deep(.simplebar-scrollbar.simplebar-visible::before) {
+  opacity: 1;
+}
+
+.dark :deep(.simplebar-scrollbar::before) {
+  background-color: #334155;
+}
+
+:deep(.simplebar-track.simplebar-vertical) {
+  width: 8px;
+}
+
+:deep(.simplebar-track.simplebar-horizontal) {
+  height: 8px;
+}
+:deep(.simplebar-content-wrapper) {
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
+}
+:deep(.simplebar-content) {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 !important;
+  min-height: 100% !important;
+}
+</style>
+
 <template>
-    <loader-component :show="isLoader" />
-    
-    <!-- Mobile Layout (Employee Portal Only) -->
-    <MobileLayout v-if="isMobile && isEmployeePortal" />
-    
-    <!-- Desktop Layout -->
-    <main v-else class="main" id="top">
-        <div class="container-fluid" data-layout="container">
-            <component v-if="sidebarComponent" :is="sidebarComponent" :user="user" />
-            <div class="page-wrapper">
-                <navbar-layout :user="user" />
-                <router-view />
-                <footer-layout />
-            </div>
+  <div :class="['h-screen overflow-hidden bg-slate-50 dark:bg-slate-900 flex transition-colors duration-300', { 'dark': isDark }]">
+    <!-- Mobile sidebar backdrop -->
+    <Transition enter-active-class="transition-opacity duration-300" enter-from-class="opacity-0"
+      enter-to-class="opacity-100" leave-active-class="transition-opacity duration-300" leave-from-class="opacity-100"
+      leave-to-class="opacity-0">
+      <div v-if="sidebarOpen" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 lg:hidden"
+        @click="closeSidebar" aria-hidden="true" />
+    </Transition>
+
+    <!-- Sidebar -->
+    <SidebarLayout 
+      :is-open="sidebarOpen" 
+      :is-minimized="sidebarMinimized" 
+      :is-loading="isPortalSwitching"
+      @close="closeSidebar" 
+      @navigate="navigateTo" 
+      :sidebar-links="sidebarLinks" 
+      @toggle-minimize="toggleMinimize" />
+
+    <!-- Main content wrapper -->
+    <div
+      :class="['flex-1 flex flex-col h-screen overflow-hidden transition-all duration-300 relative', sidebarMinimized ? 'lg:ml-16' : 'lg:ml-64']">
+      <!-- Top progress bar — fixed at very top of viewport during portal switches -->
+      <TopProgressBar :is-visible="isPortalSwitching" />
+      
+      <!-- Top navbar -->
+      <NavbarLayout :is-dark="isDark" :is-minimized="sidebarMinimized" @toggle-sidebar="toggleSidebar"
+        @toggle-dark="toggleDarkMode" @toggle-minimize="toggleMinimize" />
+
+      <!-- Main content area + Footer (scrollable) -->
+      <SimpleBar class="flex-1 min-h-0">
+        <div class="flex flex-col min-h-full">
+          <div class="flex-1 flex flex-col">
+            <!-- Portal content skeleton shown during portal switch -->
+            <Transition
+              enter-active-class="transition-opacity duration-200"
+              enter-from-class="opacity-0"
+              enter-to-class="opacity-100"
+              leave-active-class="transition-opacity duration-150"
+              leave-from-class="opacity-100"
+              leave-to-class="opacity-0"
+            >
+              <PortalContentSkeleton v-if="isPortalSwitching" />
+            </Transition>
+
+            <router-view v-if="!isPortalSwitching" v-slot="{ Component }" :key="route.path">
+              <Transition name="fade" mode="out-in">
+                <component :is="Component" :key="route.path" />
+              </Transition>
+            </router-view>
+          </div>
+
+          <!-- Footer -->
+          <FooterLayout />
         </div>
-    </main>
-    <settings-offcanvas />
+      </SimpleBar>
+    </div>
+
+    <!-- Role-Aware AI Assistant Chatbot -->
+    <HRMSChatbot />
+  </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted, provide } from "vue";
-import store from '@/app/store';
-import LoaderComponent from '@/src/components/custom/LoaderComponent.vue';
-import EmpSidebar from '@/src/module/employee/Sidebar.vue';
-import HRSidebar from '@/src/module/hr/Sidebar.vue';
-import AdminSidebar from '@/src/module/admin/Sidebar.vue';
-import PayrollSidebar from '@/src/module/payroll/Sidebar.vue';
-import ManagerSidebar from '@/src/module/manager/Sidebar.vue';
-import TkSidebar from '@/src/module/timekeeping/Sidebar.vue';
-import MobileLayout from '@mobile/src/layout/MobileLayout.vue';
-import NavbarLayout from '@/src/layout/NavbarLayout.vue';
-import FooterLayout from '@/src/layout/FooterLayout.vue';
-import SettingsOffcanvas from '@/src/components/custom/SettingsOffcanvas.vue';
-import router from '@/app/routes';
+import { ref, provide, onMounted, onUnmounted, watch } from 'vue'
+import { useStore } from 'vuex'
+import { useRoute, useRouter } from 'vue-router'
+import { useSidebarLinks } from '@/src/composables/useSidebarLinks'
+import SimpleBar from 'simplebar-vue'
+import 'simplebar-vue/dist/simplebar.min.css'
+import SidebarLayout from './SidebarLayout.vue'
+import NavbarLayout from './NavbarLayout.vue'
+import FooterLayout from './FooterLayout.vue'
+import TopProgressBar from '@/src/components/Preloader/TopProgressBar.vue'
+import PortalContentSkeleton from '@/src/components/PortalContentSkeleton.vue'
+import HRMSChatbot from '@/src/components/Chatbot/HRMSChatbot.vue'
 
+const store = useStore()
+const route = useRoute()
+const router = useRouter()
+const sidebarOpen = ref(false); // Mobile sidebar toggle state
+const sidebarMinimized = ref(false); // Desktop sidebar minimized state
+const isDark = ref(false); // Dark mode state
+const currentPage = ref('dashboard'); // Current active page
+const isPortalSwitching = ref(true); // Loading state for portal switch (true by default for initial load)
+const currentPortal = ref(''); // Track current portal
 const user = ref({});
-const isLoader = ref(true);
-const windowWidth = ref(window.innerWidth);
 
-// Mobile detection
-const isMobile = computed(() => windowWidth.value <= 768);
+const { sidebarLinks } = useSidebarLinks();
 
-const handleResize = () => {
-    windowWidth.value = window.innerWidth;
-};
+// Provide current page to sidebar
+provide('currentPage', currentPage)
+provide('isDark', isDark)
+provide('user', user)
+provide('sidebarMinimized', sidebarMinimized)
 
-provide('user', user);
-provide('isMobile', isMobile);
+// Get portal from route path
+const getPortalFromPath = (path) => {
+  if (path.startsWith('/employee')) return 'employee'
+  if (path.startsWith('/manager')) return 'manager'
+  if (path.startsWith('/hr')) return 'hr'
+  if (path.startsWith('/timekeeping')) return 'timekeeping'
+  if (path.startsWith('/payroll')) return 'payroll'
+  if (path.startsWith('/admin')) return 'admin'
+  return ''
+}
 
-const sidebarMap = [
-    { prefix: '/manager', component: ManagerSidebar, dashboard: '/manager/dashboard', role_id: 2 },
-    { prefix: '/employee', component: EmpSidebar, dashboard: '/employee/dashboard', role_id: 3 },
-    { prefix: '/hr', component: HRSidebar, dashboard: '/hr/dashboard', role_id: 4 },
-    { prefix: '/timekeeping', component: TkSidebar, dashboard: '/timekeeping/dashboard', role_id: 5 },
-    { prefix: '/payroll', component: PayrollSidebar, dashboard: '/payroll/dashboard', role_id: 6 },
-    { prefix: '/admin', component: AdminSidebar, dashboard: '/admin/dashboard', role_id: 7 }
-];
+// Use router guards instead of setTimeout for accurate loading state
+// beforeEach fires the moment navigation starts, afterEach fires when it's fully resolved
+let removeBeforeEach = null
+let removeAfterEach = null
 
-const routePath = computed(() => router.currentRoute.value.path);
-
-const sidebar = computed(() =>
-    sidebarMap.find(item => routePath.value.startsWith(item.prefix))
-);
-
-const isEmployeePortal = computed(() => routePath.value.startsWith('/employee'));
-
-const sidebarComponent = computed(() => {
-    if (sidebar.value) return sidebar.value.component;
-    return null;
-});
-
-const redirectIfNeeded = () => {
-    if (!sidebar.value) {
-        router.replace({ name: '404' });
-        return true;
+const setupRouterGuards = () => {
+  removeBeforeEach = router.beforeEach((to, from) => {
+    const toPortal = getPortalFromPath(to.path)
+    const fromPortal = getPortalFromPath(from.path)
+    // Only trigger loading when crossing portal boundaries
+    if (toPortal && fromPortal && toPortal !== fromPortal) {
+      isPortalSwitching.value = true
     }
-    
-    if (routePath.value.startsWith(`${sidebar.value.prefix}/approvers-menu`) && 
-        (!user.value.approver || Number(user.value.access_type_id) !== Number(sidebar.value.role_id))
-    ) {
-        router.replace(sidebar.value.dashboard);
-    }
-    if (Number(store.getters.role) !== Number(user.value.access_type_id)) {
-        router.replace({ name: '500' });
-        return true;
-    }
-    return false;
-};
+  })
 
-onMounted(async () => {
-    window.addEventListener('resize', handleResize);
-    user.value = await store.dispatch("user");
-    if (!redirectIfNeeded()) {
-        setTimeout(() => {
-            isLoader.value = false;
-        }, 300);
+  removeAfterEach = router.afterEach(() => {
+    // Navigation is fully resolved — data fetching in the route component
+    // has completed. Add a minimal delay so the skeleton is visible at least
+    // briefly even on fast connections (avoids jarring flash).
+    if (isPortalSwitching.value) {
+      setTimeout(() => {
+        isPortalSwitching.value = false
+      }, 150)
     }
-});
+  })
+}
 
 onUnmounted(() => {
-    window.removeEventListener('resize', handleResize);
-});
+  removeBeforeEach?.()
+  removeAfterEach?.()
+})
+
+// Initialize dark mode from localStorage and fetch user data
+onMounted(async () => {
+  const savedTheme = localStorage.getItem('theme')
+  if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+    isDark.value = true
+    document.documentElement.classList.add('dark')
+  } else {
+    document.documentElement.classList.remove('dark')
+  }
+
+  // Set initial portal
+  currentPortal.value = getPortalFromPath(route.path)
+
+  // Setup router guards for portal-switch loading detection
+  setupRouterGuards()
+
+  // Fetch user data if not already loaded
+  if (!store.state.authUser) {
+    try {
+      user.value = await store.dispatch('user')
+    } catch (error) {
+      console.error('Failed to load user data:', error)
+    } finally {
+      isPortalSwitching.value = false
+    }
+  } else {
+    user.value = store.state.authUser
+    isPortalSwitching.value = false
+  }
+})
+
+const toggleDarkMode = () => {
+  isDark.value = !isDark.value
+  localStorage.setItem('theme', isDark.value ? 'dark' : 'light')
+  if (isDark.value) {
+    document.documentElement.classList.add('dark')
+  } else {
+    document.documentElement.classList.remove('dark')
+  }
+}
+
+const toggleSidebar = () => {
+  sidebarOpen.value = !sidebarOpen.value
+}
+
+const toggleMinimize = () => {
+  sidebarMinimized.value = !sidebarMinimized.value
+}
+
+const closeSidebar = () => {
+  sidebarOpen.value = false
+}
+
+const navigateTo = (page) => {
+  currentPage.value = page
+  closeSidebar()
+}
 </script>

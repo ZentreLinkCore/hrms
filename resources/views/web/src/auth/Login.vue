@@ -1,103 +1,151 @@
-<style scoped>
-.input-icon {
-    position: relative;
-}
-
-.input-icon i {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    color: var(--bs-tertiary-color);
-}
-
-.input-icon .toggle-password {
-    right: 10px;
-    cursor: pointer;
-}
-</style>
-
 <template>
-    <!-- Mobile Login -->
-    <MobileLogin v-if="isMobile" />
+    <form @submit.prevent="handleLogin" class="space-y-2.5 lg:space-y-3">
+        <!-- Email Input -->
+        <div>
+            <label class="block text-xs lg:text-sm font-medium mb-1 lg:mb-1.5 text-white/80">
+                Email Address
+            </label>
+            <div :class="[
+                'relative rounded-xl h-11 lg:h-12 xl:h-14 transition-all duration-300',
+                focusedField === 'email'
+                    ? 'border-[#00E5FF] shadow-[0_0_12px_rgba(0,229,255,0.4)]'
+                    : errors.email
+                        ? 'border-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.3)]'
+                        : 'border-[#1E2C44]'
+            ]"
+                :style="{ background: '#0F1B2E', border: focusedField === 'email' ? '1px solid #00E5FF' : errors.email ? '1px solid #f43f5e' : '1px solid #1E2C44' }">
+                <div class="flex items-center h-full px-3 lg:px-4">
+                    <Mail :class="[
+                        'w-4 h-4 lg:w-5 lg:h-5 mr-2 lg:mr-2.5 transition-colors',
+                        focusedField === 'email' ? 'text-cyan-400' : errors.email ? 'text-rose-400' : 'text-cyan-100/40'
+                    ]" />
+                    <input v-model="form.email" type="email" placeholder="you@company.com" required
+                        @focus="focusedField = 'email'" @blur="focusedField = null"
+                        class="flex-1 bg-transparent text-white placeholder-cyan-100/30 outline-none text-sm lg:text-base" />
+                </div>
+            </div>
+            <p v-if="errors.email" class="text-rose-400 text-xs mt-1.5 pl-1 transition-all duration-300">
+                {{ errors.email }}
+            </p>
+        </div>
 
-    <!-- Desktop Login -->
-    <div v-else class="p-4 p-md-5 flex-grow-1">
-        <div class="row flex-between-center">
-            <div class="col-auto">
-                <h3>Account Login</h3>
-            </div>
-        </div>
-        <form @submit.prevent="onSubmit">
-            <div class="mb-3">
-                <label class="form-label" for="card-email">Email address</label>
-                <input class="form-control" id="card-email" v-model="form.email" placeholder="Email" type="email" @input="clearError('email')" />
-            </div>
-            <div class="mb-3">
-                <div class="d-flex justify-content-between">
-                    <label class="form-label" for="card-password">Password</label>
+        <!-- Password Input -->
+        <div>
+            <label class="block text-xs lg:text-sm font-medium mb-1 lg:mb-1.5 text-white/80">
+                Password
+            </label>
+            <div :class="[
+                'relative rounded-xl h-11 lg:h-12 xl:h-14 transition-all duration-300',
+                focusedField === 'password'
+                    ? 'border-[#00E5FF] shadow-[0_0_12px_rgba(0,229,255,0.4)]'
+                    : errors.password
+                        ? 'border-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.3)]'
+                        : 'border-[#1E2C44]'
+            ]"
+                :style="{ background: '#0F1B2E', border: focusedField === 'password' ? '1px solid #00E5FF' : errors.password ? '1px solid #f43f5e' : '1px solid #1E2C44' }">
+                <div class="flex items-center h-full px-3 lg:px-4">
+                    <Lock :class="[
+                        'w-4 h-4 lg:w-5 lg:h-5 mr-2 lg:mr-2.5 transition-colors',
+                        focusedField === 'password' ? 'text-cyan-400' : errors.password ? 'text-rose-400' : 'text-cyan-100/40'
+                    ]" />
+                    <input v-model="form.password" :type="showPassword ? 'text' : 'password'"
+                        placeholder="Enter your password" required @focus="focusedField = 'password'"
+                        @blur="focusedField = null"
+                        class="flex-1 bg-transparent text-white placeholder-cyan-100/30 outline-none text-sm lg:text-base" />
+                    <button type="button" @click="showPassword = !showPassword"
+                        class="ml-2 text-cyan-100/40 hover:text-cyan-400 transition-colors">
+                        <Eye v-if="!showPassword" class="w-4 h-4 lg:w-5 lg:h-5" />
+                        <EyeOff v-else class="w-4 h-4 lg:w-5 lg:h-5" />
+                    </button>
                 </div>
-                <div class="input-icon">
-                    <input class="form-control" id="card-password userPassword" v-model="form.password" :type="passwordVisible ? 'text' : 'password'" placeholder="Password" @input="clearError('password')" />
-                    <i :class="passwordVisible ? 'mdi-eye-off' : 'mdi-eye'" class="toggle-password icon-lg mdi" @click="togglePasswordVisibility" id="togglePassword"></i>
-                </div>
-                <small class="text-danger">{{ errors.password }}</small>
             </div>
-            <div class="row flex-between-center">
-                <div class="col-auto">
-                    <div class="form-check mb-0"><input class="form-check-input" type="checkbox" id="card-checkbox"
-                            checked="checked" /><label class="form-check-label mb-0" for="card-checkbox">Remember
-                            me</label></div>
-                </div>
-                <div class="col-auto"><a class="fs-10" href="forgot-password.html">Forgot Password?</a></div>
-            </div>
-            <div class="mb-3"><button class="btn btn-primary d-block w-100 mt-3" type="submit" name="submit">Log
-                    in</button></div>
-        </form>
-        <div class="position-relative mt-4">
-            <hr />
-            <div class="divider-content-center">or log in with</div>
+            <p v-if="errors.password" class="text-rose-400 text-xs mt-1.5 pl-1 transition-all duration-300">
+                {{ errors.password }}
+            </p>
         </div>
-        <div class="row g-2 mt-2">
-            <div class="col-sm-6"><a class="btn btn-outline-google-plus btn-sm d-block w-100" href="#"><span
-                        class="fab fa-google-plus-g me-2" data-fa-transform="grow-8"></span> google</a></div>
-            <div class="col-sm-6"><a class="btn btn-outline-facebook btn-sm d-block w-100" href="#"><span
-                        class="fab fa-facebook-square me-2" data-fa-transform="grow-8"></span> facebook</a></div>
+
+        <!-- Remember Me & Forgot Password -->
+        <div class="flex items-center justify-between text-xs lg:text-sm">
+            <label class="flex items-center gap-2 cursor-pointer group">
+                <input v-model="form.rememberMe" type="checkbox"
+                    class="w-4 h-4 rounded bg-[#0F1B2E] border-[#1E2C44] checked:bg-cyan-500 checked:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 cursor-pointer" />
+                <span class="text-[#8FA3BF] group-hover:text-white transition-colors">Remember me</span>
+            </label>
+            <button type="button" class="text-[#7DA8FF] hover:text-cyan-400 transition-colors">
+                Forgot Password?
+            </button>
         </div>
-    </div>
+
+        <!-- Secure Login Button -->
+        <button type="submit" :disabled="isLoading"
+            class="w-full h-11 lg:h-12 xl:h-14 rounded-xl font-semibold text-sm lg:text-base shadow-lg transition-all duration-300 bg-gradient-to-r from-[#00E5FF] to-[#00A3FF] text-[#001018] hover:scale-[1.02] active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed"
+            style="box-shadow: 0 8px 20px rgba(0, 229, 255, 0.3);">
+            <span v-if="!isLoading">Secure Login</span>
+            <span v-else class="flex items-center justify-center gap-2">
+                <Loader2 class="w-5 h-5 animate-spin" />
+                Authenticating...
+            </span>
+        </button>
+
+        <!-- Divider -->
+        <div class="flex items-center gap-3 py-0.5">
+            <div class="flex-1 h-px bg-gradient-to-r from-transparent via-[#00E5FF]/20 to-transparent"></div>
+            <span class="text-xs text-[#6F85A5]">OR</span>
+            <div class="flex-1 h-px bg-gradient-to-r from-transparent via-[#00E5FF]/20 to-transparent"></div>
+        </div>
+
+        <!-- Alternative Login Methods -->
+        <div class="space-y-2">
+            <!-- Microsoft SSO -->
+            <button type="button" @click="handleSSOLogin"
+                class="w-full h-10 lg:h-11 xl:h-12 rounded-lg lg:rounded-xl flex items-center justify-center gap-2 border border-[#00E5FF]/20 bg-[#0F1B2E]/50 text-[#00E5FF] hover:border-[#00E5FF]/40 transition-all duration-300 hover:scale-[1.02]">
+                <Shield class="w-4 h-4" />
+                <span class="text-xs lg:text-sm font-medium">Sign in with Microsoft 365</span>
+            </button>
+
+            <!-- Employee ID Login --> 
+            <button type="button" @click="handleEmployeeIDLogin"
+                class="w-full h-10 lg:h-11 xl:h-12 rounded-lg lg:rounded-xl flex items-center justify-center gap-2 border border-[#00E5FF]/20 bg-[#0F1B2E]/50 text-[#00E5FF] hover:border-[#00E5FF]/40 transition-all duration-300 hover:scale-[1.02]">
+                <Mail class="w-4 h-4" />
+                <span class="text-xs lg:text-sm font-medium">Login with Employee ID</span>
+            </button>
+        </div>
+    </form>
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue'
-import { useDevice } from '@/src/utils/useDevice'
-import store from '@/app/store'
-import MobileLogin from '@mobile/src/auth/MobileLogin.vue'
+import { ref, reactive } from 'vue';
+import { Mail, Lock, Eye, EyeOff, Shield, Loader2 } from 'lucide-vue-next';
+import { useRouter } from 'vue-router';
+import store from '@/app/store';
 
-const { isMobile } = useDevice()
-
-const passwordVisible = ref(false);
-
-function togglePasswordVisibility() {
-    passwordVisible.value = !passwordVisible.value;
-}
+const router = useRouter();
+const showPassword = ref(false);
+const isLoading = ref(false);
+const focusedField = ref(null);
 
 const form = reactive({
     email: '',
     password: '',
+    rememberMe: false
 });
 
 const errors = reactive({
     email: '',
-    password: ''
+    password: '',
+    rememberMe: false
 });
 
 function validate() {
     let isValid = true;
+    errors.email = '';
+    errors.password = '';
 
     if (!form.email) {
-        errors.email = 'Email is required.';
+        errors.email = 'Email address is required.';
         isValid = false;
     } else if (!/\S+@\S+\.\S+/.test(form.email)) {
-        errors.email = 'Email is invalid.';
+        errors.email = 'Please enter a valid email address.';
         isValid = false;
     }
 
@@ -112,18 +160,35 @@ function validate() {
     return isValid;
 }
 
-function clearError(field) {
-    errors[field] = '';
+const handleLogin = async (e) => {
+  e.preventDefault()
+  if (validate()) {
+    isLoading.value = true
+    try {
+      await store.dispatch("login", form);
+    } catch (error) {
+      if (error && error.validation) {
+        if (error.validation.email) errors.email = error.validation.email;
+        if (error.validation.password) errors.password = error.validation.password;
+      }
+    } finally {
+      isLoading.value = false
+    }
+  }
 }
 
-const onSubmit = async () => {
-    if (validate()) {
-        await store.dispatch("login", form);
-    } else {
-        swal.fire({
-            icon: "error",
-            title: "can't access database",
-        });
-    }
-};
+const handleSSOLogin = () => {
+  console.log('Microsoft SSO authentication requested')
+  // Redirect to Microsoft OAuth endpoint
+  window.location.href = '/auth/microsoft'
+}
+
+const handleEmployeeIDLogin = () => {
+  console.log('Employee ID authentication requested')
+  // Show employee ID input modal or redirect to employee ID page
+  setTimeout(() => {
+    router.push('/dashboard')
+  }, 1000)
+}
+
 </script>
