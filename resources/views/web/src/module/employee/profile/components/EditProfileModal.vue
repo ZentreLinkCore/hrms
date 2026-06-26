@@ -441,6 +441,8 @@ watch(() => props.employee, () => {
 </script>
 
 <style scoped>
+@reference "tailwindcss";
+
 .field-label {
     @apply block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5;
 }
