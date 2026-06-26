@@ -60,7 +60,7 @@
         v-show="isOpen"
         :class="[
           'fixed right-0 z-1000 flex flex-col bg-white/80 dark:bg-slate-900/90 backdrop-blur-xl border-l border-slate-200/50 dark:border-slate-700/50 shadow-2xl transition-all duration-300',
-          isMinimized ? 'bottom-6 right-6 rounded-2xl h-[450px] w-[350px] border border-slate-200 dark:border-slate-700' : 'top-0 h-screen w-full sm:w-[480px]'
+          isMinimized ? 'bottom-6 right-6 rounded-2xl h-[450px] w-[350px] border border-slate-200 dark:border-slate-700' : 'top-0 h-dvh w-full sm:w-[480px]'
         ]"
       >
         <!-- Header -->
@@ -146,7 +146,7 @@
               v-model="searchQuery"
               type="text"
               placeholder="Search chat transcript..."
-              class="w-full pl-8 pr-4 py-1.5 bg-slate-100 dark:bg-slate-800 border border-transparent dark:border-slate-700/60 rounded-lg text-xs focus:ring-1 focus:ring-cyan-500 outline-none text-slate-800 dark:text-slate-200"
+              class="w-full pl-8 pr-4 py-1.5 bg-slate-100 dark:bg-slate-800 border border-transparent dark:border-slate-700/60 rounded-lg text-base sm:text-xs focus:ring-1 focus:ring-cyan-500 outline-none text-slate-800 dark:text-slate-200"
             />
             <svg class="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -303,7 +303,7 @@
                     <div class="grid grid-cols-2 gap-2">
                       <div>
                         <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Leave Type</label>
-                        <select v-model="leaveForm.type" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-[11px] outline-none text-slate-800 dark:text-slate-200">
+                        <select v-model="leaveForm.type" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-base sm:text-[11px] outline-none text-slate-800 dark:text-slate-200">
                           <option value="Sick Leave">Sick Leave</option>
                           <option value="Vacation Leave">Vacation Leave</option>
                           <option value="Emergency Leave">Emergency Leave</option>
@@ -311,17 +311,17 @@
                       </div>
                       <div>
                         <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Start Date</label>
-                        <input type="date" v-model="leaveForm.start" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-[11px] outline-none text-slate-800 dark:text-slate-200" />
+                        <input type="date" v-model="leaveForm.start" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-base sm:text-[11px] outline-none text-slate-800 dark:text-slate-200" />
                       </div>
                     </div>
                     <div class="grid grid-cols-2 gap-2">
                       <div>
                         <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">End Date</label>
-                        <input type="date" v-model="leaveForm.end" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-[11px] outline-none text-slate-800 dark:text-slate-200" />
+                        <input type="date" v-model="leaveForm.end" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-base sm:text-[11px] outline-none text-slate-800 dark:text-slate-200" />
                       </div>
                       <div>
                         <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Reason</label>
-                        <input type="text" v-model="leaveForm.reason" placeholder="Personal emergency..." class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-[11px] outline-none text-slate-800 dark:text-slate-200" />
+                        <input type="text" v-model="leaveForm.reason" placeholder="Personal emergency..." class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-base sm:text-[11px] outline-none text-slate-800 dark:text-slate-200" />
                       </div>
                     </div>
 
@@ -354,23 +354,23 @@
                     <div class="grid grid-cols-2 gap-2">
                       <div>
                         <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Effective Date</label>
-                        <input type="date" v-model="changeShiftForm.date" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-[11px] outline-none text-slate-800 dark:text-slate-200" />
+                        <input type="date" v-model="changeShiftForm.date" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-base sm:text-[11px] outline-none text-slate-800 dark:text-slate-200" />
                       </div>
                       <div>
                         <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Reason</label>
-                        <input type="text" v-model="changeShiftForm.reason" placeholder="Personal shift change..." class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-[11px] outline-none text-slate-800 dark:text-slate-200" />
+                        <input type="text" v-model="changeShiftForm.reason" placeholder="Personal shift change..." class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-base sm:text-[11px] outline-none text-slate-800 dark:text-slate-200" />
                       </div>
                     </div>
                     <div class="grid grid-cols-2 gap-2">
                       <div>
                         <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Current Shift</label>
-                        <select v-model="changeShiftForm.old_shift_id" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-[11px] outline-none text-slate-800 dark:text-slate-200">
+                        <select v-model="changeShiftForm.old_shift_id" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-base sm:text-[11px] outline-none text-slate-800 dark:text-slate-200">
                           <option v-for="opt in shiftOptions" :key="'old-' + opt.id" :value="opt.id">{{ opt.text }}</option>
                         </select>
                       </div>
                       <div>
                         <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Desired Shift</label>
-                        <select v-model="changeShiftForm.new_shift_id" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-[11px] outline-none text-slate-800 dark:text-slate-200">
+                        <select v-model="changeShiftForm.new_shift_id" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-base sm:text-[11px] outline-none text-slate-800 dark:text-slate-200">
                           <option v-for="opt in shiftOptions" :key="'new-' + opt.id" :value="opt.id">{{ opt.text }}</option>
                         </select>
                       </div>
@@ -405,21 +405,21 @@
                     <div class="grid grid-cols-2 gap-2">
                       <div>
                         <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Date</label>
-                        <input type="date" v-model="overtimeForm.date" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-[11px] outline-none text-slate-800 dark:text-slate-200" />
+                        <input type="date" v-model="overtimeForm.date" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-base sm:text-[11px] outline-none text-slate-800 dark:text-slate-200" />
                       </div>
                       <div>
                         <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Reason</label>
-                        <input type="text" v-model="overtimeForm.reason" placeholder="Project completion..." class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-[11px] outline-none text-slate-800 dark:text-slate-200" />
+                        <input type="text" v-model="overtimeForm.reason" placeholder="Project completion..." class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-base sm:text-[11px] outline-none text-slate-800 dark:text-slate-200" />
                       </div>
                     </div>
                     <div class="grid grid-cols-2 gap-2">
                       <div>
                         <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Start Time</label>
-                        <input type="time" v-model="overtimeForm.start_time" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-[11px] outline-none text-slate-800 dark:text-slate-200" />
+                        <input type="time" v-model="overtimeForm.start_time" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-base sm:text-[11px] outline-none text-slate-800 dark:text-slate-200" />
                       </div>
                       <div>
                         <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">End Time</label>
-                        <input type="time" v-model="overtimeForm.end_time" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-[11px] outline-none text-slate-800 dark:text-slate-200" />
+                        <input type="time" v-model="overtimeForm.end_time" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-base sm:text-[11px] outline-none text-slate-800 dark:text-slate-200" />
                       </div>
                     </div>
 
@@ -452,11 +452,11 @@
                     <div class="grid grid-cols-2 gap-2">
                       <div>
                         <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Date</label>
-                        <input type="date" v-model="businessTripForm.date" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-[11px] outline-none text-slate-800 dark:text-slate-200" />
+                        <input type="date" v-model="businessTripForm.date" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-base sm:text-[11px] outline-none text-slate-800 dark:text-slate-200" />
                       </div>
                       <div>
                         <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Trip Type</label>
-                        <select v-model="businessTripForm.type" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-[11px] outline-none text-slate-800 dark:text-slate-200">
+                        <select v-model="businessTripForm.type" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-base sm:text-[11px] outline-none text-slate-800 dark:text-slate-200">
                           <option value="Client Visit">Client Visit</option>
                           <option value="Training">Training</option>
                           <option value="Seminar">Seminar</option>
@@ -468,16 +468,16 @@
                     <div class="grid grid-cols-2 gap-2">
                       <div>
                         <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Start Time</label>
-                        <input type="time" v-model="businessTripForm.start_time" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-[11px] outline-none text-slate-800 dark:text-slate-200" />
+                        <input type="time" v-model="businessTripForm.start_time" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-base sm:text-[11px] outline-none text-slate-800 dark:text-slate-200" />
                       </div>
                       <div>
                         <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">End Time</label>
-                        <input type="time" v-model="businessTripForm.end_time" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-[11px] outline-none text-slate-800 dark:text-slate-200" />
+                        <input type="time" v-model="businessTripForm.end_time" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-base sm:text-[11px] outline-none text-slate-800 dark:text-slate-200" />
                       </div>
                     </div>
                     <div>
                       <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Reason / Remarks</label>
-                      <input type="text" v-model="businessTripForm.reason" placeholder="Provide detailed remarks..." class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-[11px] outline-none text-slate-800 dark:text-slate-200" />
+                      <input type="text" v-model="businessTripForm.reason" placeholder="Provide detailed remarks..." class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-base sm:text-[11px] outline-none text-slate-800 dark:text-slate-200" />
                     </div>
 
                     <button
@@ -632,7 +632,7 @@
                     v-model="employeeSearchKey"
                     type="text"
                     placeholder="Search by name or department..."
-                    class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/60 rounded p-1.5 text-[10px] outline-none text-slate-800 dark:text-slate-200"
+                    class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/60 rounded p-1.5 text-base sm:text-[10px] outline-none text-slate-800 dark:text-slate-200"
                   />
                   <div class="max-h-36 overflow-y-auto space-y-1.5 pr-1">
                     <div
@@ -671,11 +671,11 @@
                     <div class="grid grid-cols-2 gap-2">
                       <div>
                         <label class="block text-[8px] font-bold text-slate-400 uppercase mb-0.5">Adjustment Date</label>
-                        <input type="date" v-model="logForm.date" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-[10px] outline-none text-slate-800 dark:text-slate-200" />
+                        <input type="date" v-model="logForm.date" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-base sm:text-[10px] outline-none text-slate-800 dark:text-slate-200" />
                       </div>
                       <div>
                         <label class="block text-[8px] font-bold text-slate-400 uppercase mb-0.5">Adjustment Type</label>
-                        <select v-model="logForm.type" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-[10px] outline-none text-slate-800 dark:text-slate-200">
+                        <select v-model="logForm.type" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-base sm:text-[10px] outline-none text-slate-800 dark:text-slate-200">
                           <option value="Time In">Missing Time In</option>
                           <option value="Time Out">Missing Time Out</option>
                           <option value="Both">Double Log Correction</option>
@@ -685,11 +685,11 @@
                     <div class="grid grid-cols-2 gap-2">
                       <div>
                         <label class="block text-[8px] font-bold text-slate-400 uppercase mb-0.5">Correct Time</label>
-                        <input type="time" v-model="logForm.time" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-[10px] outline-none text-slate-800 dark:text-slate-200" />
+                        <input type="time" v-model="logForm.time" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-base sm:text-[10px] outline-none text-slate-800 dark:text-slate-200" />
                       </div>
                       <div>
                         <label class="block text-[8px] font-bold text-slate-400 uppercase mb-0.5">Reason</label>
-                        <input type="text" v-model="logForm.reason" placeholder="Forgot to biometric tap..." class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-[10px] outline-none text-slate-800 dark:text-slate-200" />
+                        <input type="text" v-model="logForm.reason" placeholder="Forgot to biometric tap..." class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-base sm:text-[10px] outline-none text-slate-800 dark:text-slate-200" />
                       </div>
                     </div>
 
@@ -840,7 +840,7 @@
             v-model="inputMsg"
             type="text"
             placeholder="Type a message or policy question..."
-            class="flex-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs focus:ring-1 focus:ring-cyan-500 outline-none text-slate-800 dark:text-slate-100"
+            class="flex-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-base sm:text-xs focus:ring-1 focus:ring-cyan-500 outline-none text-slate-800 dark:text-slate-100"
             :disabled="isLoading"
           />
           <button
