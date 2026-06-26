@@ -1,111 +1,65 @@
-<style scoped>
-.avatar-md {
-    height: 5rem;
-    width: 5rem;
-}
-
-.img-thumbnail {
-    padding: 0.25rem;
-    background-color: #f1f3f7;
-    border: 1px solid #eff0f2;
-    border-radius: 0.75rem;
-}
-
-.avatar-title {
-    align-items: center;
-    background-color: #3b76e1;
-    color: #fff;
-    display: flex;
-    font-weight: 500;
-    height: 100%;
-    justify-content: center;
-    width: 100%;
-}
-
-.active-dot {
-  color: green;
-}
-
-.inactive-dot {
-  color: grey;
-}
-
-.resign-dot {
-  color: red;
-}
-
-@media print {
-    body * {
-        visibility: hidden;
-    }
-    #deviceListTable, #deviceListTable * {
-        visibility: visible;
-    }
-    #deviceListTable {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-    }
-}
-</style>
-
 <template>
-    <div class="page-content">
-        <nav class="page-breadcrumb">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="#">Pages</a></li>
-                <li class="breadcrumb-item"><a href="#">Compensation</a></li>
-                <li class="breadcrumb-item active" aria-current="page">Payslip</li>
-            </ol>
-        </nav>
+    <div class="flex-1 flex flex-col relative h-full min-h-0">
+        <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 gap-6 overflow-y-auto">
+
+            <!-- Breadcrumb -->
+            <nav class="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
+                <span class="font-medium">Employee</span>
+                <i class="mdi mdi-chevron-right text-xs text-slate-400"></i>
+                <span class="font-medium">Compensation</span>
+                <i class="mdi mdi-chevron-right text-xs text-slate-400"></i>
+                <span class="font-semibold text-slate-900 dark:text-white">Payslip</span>
+            </nav>
+
+            <!-- Header + Year filter -->
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-black text-slate-900 dark:text-white tracking-tight">My Payslips</h1>
+                    <p class="text-slate-500 dark:text-slate-400 text-sm font-medium mt-0.5">
+                        Click any period below to view or download your payslip.
+                    </p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <label class="text-xs font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap">Year:</label>
+                    <select v-model="selectedYear"
+                        class="px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all outline-none shadow-sm">
+                        <option value="2026">2026</option>
+                        <option value="2025">2025</option>
+                        <option value="2024">2024</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Period list + YTD summary -->
+            <PayslipList
+                :periods="filteredPeriods"
+                :ytd="ytd"
+                :selected-year="selectedYear"
+                @select="openPayslip"
+            />
+        </div>
+
+        <!-- Payslip viewer modal -->
+        <PayslipModal
+            v-model:show="showModal"
+            :period="selected"
+        />
     </div>
 </template>
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/boxicons/2.1.0/css/boxicons.min.css" integrity="sha512-pVCM5+SN2+qwj36KonHToF2p1oIvoU3bsqxphdOIWMYmgr4ZqD3t5DjKvvetKhXGc/ZG5REYTT6ltKfExEei/Q==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-
 <script setup>
-import { ref } from "vue";
-import * as XLSX from "xlsx";
-import jsPDF from "jspdf";  // Import jsPDF
-import html2canvas from "html2canvas";  // Import html2canvas to capture HTML
+import { ref } from 'vue';
+import { usePayslip } from '../script/usePayslip';
+import PayslipList  from '../components/PayslipList.vue';
+import PayslipModal from '../components/PayslipModal.vue';
 
-const entriesPerPage = ref('10');
+const { selectedYear, filteredPeriods, ytd } = usePayslip();
 
-const printTable = () => {
-    window.print();
+const showModal = ref(false);
+const selected  = ref(null);
+
+const openPayslip = (period) => {
+    selected.value  = period;
+    showModal.value = true;
 };
-
-const exportTable = () => {
-    const table = document.getElementById("deviceListTable");
-
-    if (table) {
-        const workbook = XLSX.utils.table_to_book(table, { sheet: "Calendar" });
-        
-        XLSX.writeFile(workbook, "device_list.xlsx");
-    } else {
-        console.error("Table element not found!");
-    }
-};
-
-const exportToPDF = () => {
-    const table = document.getElementById("deviceListTable");
-
-    // Capture the table as an image using html2canvas
-    html2canvas(table).then(canvas => {
-        const imgData = canvas.toDataURL("image/png");
-
-        const pdf = new jsPDF('p', 'pt', 'a4');
-        const pageWidth = pdf.internal.pageSize.getWidth();
-        const pageHeight = pdf.internal.pageSize.getHeight();
-
-        // Calculate dimensions to fit the image within PDF page
-        const imgWidth = pageWidth;
-        const imgHeight = (canvas.height * pageWidth) / canvas.width;
-
-        pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
-        pdf.save("device_list.pdf");
-    });
-};
-
 </script>
