@@ -169,6 +169,13 @@
                 </div>
             </div>
         </div>
+
+        <!-- Edit Profile Modal -->
+        <EditProfileModal
+            v-model:show="isEditProfileVisible"
+            :employee="data.employee"
+            @submitted="fetchProfile"
+        />
     </div>
 </template>
 
@@ -180,6 +187,7 @@ import LoadingState from '@/src/components/LoadingState.vue';
 
 // Components
 import ProfileHeader from '../components/ProfileHeader.vue';
+import EditProfileModal from '../components/EditProfileModal.vue';
 import OverviewTab from '../components/tabs/Overview.vue';
 import PersonalTab from '../components/tabs/Personal.vue';
 import EmploymentTab from '../components/tabs/Employment.vue';
