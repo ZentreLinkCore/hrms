@@ -146,6 +146,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
             Route::get('/recipients', [MessagesController::class, 'getRecipients']);
             Route::post('/conversations', [MessagesController::class, 'createConversation']);
             Route::get('/employee-profile/{id}', [MessagesController::class, 'getEmployeeProfile']);
+            Route::post('/conversations/{conversationId}/messages/{messageId}/reactions', [MessagesController::class, 'toggleReaction']);
         });
     });
     

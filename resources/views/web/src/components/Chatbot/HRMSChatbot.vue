@@ -1074,8 +1074,7 @@ const fetchDashboardData = async () => {
 };
 
 onMounted(() => {
-  fetchShiftScheduleData();
-  fetchDashboardData();
+  // Data fetched lazily when chatbot is opened
 });
 
 // 1. Leave Form State & Submission
@@ -1391,6 +1390,8 @@ const toggleChat = () => {
 // Auto scroll behavior when drawer is opened
 watch(isOpen, (newVal) => {
   if (newVal) {
+    fetchShiftScheduleData();
+    fetchDashboardData();
     nextTick(() => {
       setTimeout(() => {
         if (chatContainer.value) {

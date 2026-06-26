@@ -184,6 +184,13 @@ export function useMessages() {
           updateSidebarPreview(convId, { ...msg, isSent: false });
         }
       })
+      .listen('.ReactionUpdated', (payload) => {
+        // Find the message and replace its reactions array with the server-authoritative data
+        const msg = chatMessages.value.find(m => int(m.id) === int(payload.message_id));
+        if (msg) {
+          msg.reactions = payload.reactions || [];
+        }
+      })
       .listen('.UserTyping', (payload) => {
         // Ignore typing events from self
         if (currentUserId && int(payload.sender_id) === int(currentUserId)) return;
@@ -402,17 +409,53 @@ export function useMessages() {
   };
 
   // ─── Message Actions ───────────────────────────────────────────────────────
-  const toggleReaction = (msgId, emoji) => {
+  // ─── Reactions ─────────────────────────────────────────────────────────────
+  /**
+   * Toggle a reaction on a message:
+   *  1. Optimistic UI update for instant feedback
+   *  2. API call to persist toggle in DB and broadcast to conversation channel
+   *  3. On success: replace with server-authoritative reactions (includes reactor names)
+   *  4. On error: rollback optimistic update + toast
+   */
+  const toggleReaction = async (msgId, emoji) => {
     const msg = chatMessages.value.find(m => m.id === msgId);
-    if (!msg) return;
+    if (!msg || !activeConversation.value) return;
     if (!msg.reactions) msg.reactions = [];
+
+    // ── 1. Optimistic UI ─────────────────────────────────────────────────────
+    const prevReactions = JSON.parse(JSON.stringify(msg.reactions)); // deep copy for rollback
     const rx = msg.reactions.find(r => r.emoji === emoji);
     if (rx) {
-      rx.userReacted ? rx.count-- : rx.count++;
-      rx.userReacted = !rx.userReacted;
-      if (rx.count <= 0) msg.reactions = msg.reactions.filter(r => r.emoji !== emoji);
+      if (rx.userReacted) {
+        rx.count--;
+        rx.userReacted = false;
+        rx.reactors = (rx.reactors || []).filter(n => n !== 'You');
+        if (rx.count <= 0) msg.reactions = msg.reactions.filter(r => r.emoji !== emoji);
+      } else {
+        rx.count++;
+        rx.userReacted = true;
+        rx.reactors = ['You', ...(rx.reactors || []).filter(n => n !== 'You')];
+      }
     } else {
-      msg.reactions.push({ emoji, count: 1, userReacted: true });
+      msg.reactions.push({ emoji, count: 1, userReacted: true, reactors: ['You'] });
+    }
+
+    // ── 2. Persist via API ───────────────────────────────────────────────────
+    try {
+      const res = await apiRequest.toggleReaction(
+        activeConversation.value.id,
+        msgId,
+        emoji
+      );
+      // ── 3. Replace with server-authoritative data (correct counts + names) ─
+      if (res.success && res.reactions) {
+        msg.reactions = res.reactions;
+      }
+    } catch (err) {
+      console.error('[useMessages] toggleReaction:', err);
+      // ── 4. Rollback on failure ───────────────────────────────────────────
+      msg.reactions = prevReactions;
+      toast.error('Failed to update reaction.');
     }
   };
 

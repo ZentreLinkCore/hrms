@@ -108,6 +108,11 @@
   .mx-input {
     @apply !h-10 !rounded-lg !border-slate-200 !text-slate-800 !shadow-sm focus:!border-teal-500 focus:!ring-2 focus:!ring-teal-500/20 dark:!bg-slate-900 dark:!border-slate-700 dark:!text-white;
   }
+
+  /* Global datepicker full container width expansion */
+  .mx-datepicker {
+    width: 100% !important;
+  }
 }
 
 /* Global scrollbar styling — auto-hide, fades in on hover */
@@ -148,5 +153,46 @@ html, body { height: 100%; overflow: hidden; }
 
   .dark .scrollbar-thin::-webkit-scrollbar-thumb {
     background: #334155;
+  }
+
+  /* Custom modern inputs for Timekeeping forms */
+  .tk-date-input {
+    width: 100% !important;
+    height: 2.75rem !important;
+    padding-left: 1.125rem !important;
+    padding-right: 1.125rem !important;
+    padding-top: 0.625rem !important;
+    padding-bottom: 0.625rem !important;
+    background-color: #f8fafc !important;
+    border-width: 1px !important;
+    border-style: solid !important;
+    border-color: #e2e8f0 !important;
+    border-radius: 1rem !important;
+    font-size: 0.875rem !important;
+    font-weight: 600 !important;
+    color: #334155 !important;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
+    transition-property: all !important;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1) !important;
+    transition-duration: 200ms !important;
+    outline: 2px solid transparent !important;
+    outline-offset: 2px !important;
+  }
+
+  .tk-date-input:focus {
+    background-color: #ffffff !important;
+    border-color: #6366f1 !important;
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1) !important;
+  }
+
+  .dark .tk-date-input {
+    background-color: rgba(15, 23, 42, 0.6) !important;
+    border-color: rgba(51, 65, 85, 0.8) !important;
+    color: #e2e8f0 !important;
+  }
+
+  .dark .tk-date-input:focus {
+    background-color: #1e293b !important;
+    border-color: #6366f1 !important;
   }
 }

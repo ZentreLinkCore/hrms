@@ -45,7 +45,7 @@
 </style>
 
 <template>
-  <div :class="['h-screen overflow-hidden bg-slate-50 dark:bg-slate-900 flex transition-colors duration-300', { 'dark': isDark }]">
+  <div :class="['h-dvh overflow-hidden bg-slate-50 dark:bg-slate-900 flex transition-colors duration-300', { 'dark': isDark }]">
     <!-- Mobile sidebar backdrop -->
     <Transition enter-active-class="transition-opacity duration-300" enter-from-class="opacity-0"
       enter-to-class="opacity-100" leave-active-class="transition-opacity duration-300" leave-from-class="opacity-100"
@@ -66,7 +66,7 @@
 
     <!-- Main content wrapper -->
     <div
-      :class="['flex-1 flex flex-col h-screen overflow-hidden transition-all duration-300 relative', sidebarMinimized ? 'lg:ml-16' : 'lg:ml-64']">
+      :class="['flex-1 flex flex-col h-dvh overflow-hidden transition-all duration-300 relative', sidebarMinimized ? 'lg:ml-16' : 'lg:ml-64']">
       <!-- Top progress bar — fixed at very top of viewport during portal switches -->
       <TopProgressBar :is-visible="isPortalSwitching" />
       
@@ -92,6 +92,9 @@
             <component :is="Component" :key="route.path" />
           </Transition>
         </router-view>
+
+        <!-- Footer -->
+        <FooterLayout v-if="!route.meta?.hideFooter" />
       </div>
 
       <SimpleBar v-else class="flex-1 min-h-0">

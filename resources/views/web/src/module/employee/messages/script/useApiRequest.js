@@ -43,6 +43,18 @@ export function useApiRequest() {
       return response.data;
     },
 
+    /**
+     * Toggle a reaction emoji on a message.
+     * Returns the full updated reactions array (with reactors) from the server.
+     */
+    toggleReaction: async (conversationId, messageId, emoji) => {
+      const response = await http.post(
+        `api/employee/messages/conversations/${conversationId}/messages/${messageId}/reactions`,
+        { emoji }
+      );
+      return response.data;
+    },
+
     askAIAssistant: async (query) => {
       // Retained as placeholder/mock fallback
       await new Promise(resolve => setTimeout(resolve, 800));

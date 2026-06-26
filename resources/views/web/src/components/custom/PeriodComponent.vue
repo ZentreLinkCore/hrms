@@ -1,7 +1,7 @@
 <template>
   <div class="flex items-center gap-2 select-none">
     <!-- Unified Date Navigation & Picker Control Group -->
-    <div class="flex items-center bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl h-[38px] px-1 gap-1 shadow-sm shrink-0">
+    <div class="period-picker-group flex items-center bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl h-[38px] px-1 gap-1 shadow-sm shrink-0">
       <!-- Prev Button -->
       <button 
         type="button" 
@@ -64,12 +64,12 @@ const getPeriod = (params) => {
 </script>
 
 <style scoped>
-/* Scoped adjustments to override any default datepicker style overrides */
-:global(.mx-datepicker) {
+/* Scoped adjustments targeting only this component to prevent global leakage */
+.period-picker-group :deep(.mx-datepicker) {
   width: 14.5rem !important;
 }
 /* Completely hide input border/shadow on this seamless instance */
-:global(.mx-datepicker .mx-input) {
+.period-picker-group :deep(.mx-datepicker .mx-input) {
   border: none !important;
   background: transparent !important;
   box-shadow: none !important;

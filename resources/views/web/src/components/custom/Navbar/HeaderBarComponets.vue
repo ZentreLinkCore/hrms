@@ -164,7 +164,7 @@
 </template>
 
 <script setup>
-import { ref, inject, onMounted, onUnmounted } from 'vue'
+import { ref, inject, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 import { useInitialProfile } from "@/src/composables/useInitialProfile";
@@ -250,19 +250,23 @@ const handleClickOutside = (event) => {
     }
 }
 
-onMounted(async () => {
+onMounted(() => {
     document.addEventListener('click', handleClickOutside);
-
-    // Initial unread count — API, once
-    await fetchUnreadMessageCount();
-
-    // Subscribe to WebSocket for real-time badge updates (no more polling)
-    try {
-        const res = await window.http.get('api/account');
-        const userId = res.data?.id;
-        if (userId) subscribeUnreadBadge(userId);
-    } catch { /* non-fatal */ }
 })
+
+watch(
+    () => user.value?.id || store.state.authUser?.id,
+    async (userId) => {
+        if (userId) {
+            await fetchUnreadMessageCount();
+            subscribeUnreadBadge(userId);
+        } else {
+            messageUnreadCount.value = 0;
+            unsubscribeUnreadBadge();
+        }
+    },
+    { immediate: true }
+);
 
 onUnmounted(() => {
     document.removeEventListener('click', handleClickOutside);

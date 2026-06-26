@@ -10,6 +10,7 @@ use App\Models\AccountDetailVW;
 use App\Domain\Queries\Messages\GetConversationsQuery;
 use App\Domain\Queries\Messages\GetMessagesQuery;
 use App\Domain\Handlers\Messages\SendMessageHandler;
+use App\Domain\Handlers\Messages\ToggleReactionHandler;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
@@ -379,6 +380,26 @@ class MessagesController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+    public function toggleReaction(Request $request, $conversationId, $messageId)
+    {
+        try {
+            $reactions = ToggleReactionHandler::execute([
+                'conversation_id' => $conversationId,
+                'message_id'      => $messageId,
+                'emoji'           => $request->input('emoji', ''),
+            ]);
+
+            return response()->json([
+                'success'   => true,
+                'reactions' => $reactions,
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
             ], 500);
         }
     }

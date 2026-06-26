@@ -49,10 +49,20 @@ class GetMessagesQuery extends Query
         return $messages->map(function ($msg) use ($user) {
             // Check if user reacted
             $reactionsGrouped = $msg->reactions->groupBy('emoji')->map(function ($group) use ($user) {
+                $reactors = $group->map(function ($rx) use ($user) {
+                    if ((int) $rx->account_id === (int) $user->id) {
+                        return 'You';
+                    }
+                    return $rx->user
+                        ? ($rx->user->fname . ' ' . $rx->user->lname)
+                        : 'Someone';
+                })->values()->all();
+
                 return [
-                    'emoji' => $group->first()->emoji,
-                    'count' => $group->count(),
-                    'userReacted' => $group->contains(fn($rx) => (int)$rx->account_id === (int)$user->id)
+                    'emoji'       => $group->first()->emoji,
+                    'count'       => $group->count(),
+                    'userReacted' => $group->contains(fn($rx) => (int)$rx->account_id === (int)$user->id),
+                    'reactors'    => $reactors,
                 ];
             })->values()->all();
 

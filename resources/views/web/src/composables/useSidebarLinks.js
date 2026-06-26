@@ -13,7 +13,7 @@ export function useSidebarLinks() {
         {
           name: "Profile",
           items: [
-            { name: "Profile & Account", icon: "fas fa-id-card", route: "/employee/employee-details" },
+            { name: "Profile & Account", icon: "fas fa-id-card", route: "/employee/profile" },
           ]
         },
         {

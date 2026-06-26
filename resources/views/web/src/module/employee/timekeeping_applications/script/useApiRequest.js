@@ -22,6 +22,10 @@ export function useApiRequest() {
       return response.data;
     },
     cancelApplication: async (id, type) => {
+      if (typeof id === 'object' && id !== null) {
+        type = id.type;
+        id = id.id;
+      }
       const response = await http.post("api/employee/cancel_application", { id, type });
       return response.data;
     },

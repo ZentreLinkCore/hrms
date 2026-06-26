@@ -918,6 +918,8 @@ class TKApplicationController extends Controller
             ], 400);
         }
 
+        $response = null;
+
         if($request['type'] == 'cs'){
             AppChangeShift::where('id', $request['id'])->delete();
 
@@ -952,6 +954,13 @@ class TKApplicationController extends Controller
             $response = array(
                 'message' => 'Leave application cancelled successfully.',
             );
+        }
+
+        if (!$response) {
+            return response()->json([
+                'status' => 400,
+                'message' => 'Invalid application type or request.',
+            ], 400);
         }
 
         return response()->json($response, 200);

@@ -5,22 +5,23 @@ namespace App\Http\Controllers\employee;
 use App\Http\Controllers\Controller;
 use App\Models\Account;
 use App\Models\Unit;
-use App\Models\Allowance;
-use App\Models\AccountLeave;
+use App\Domain\Handlers\AccountLeave\HandleAccountLeave;
+use App\Domain\Handlers\Allowance\HandleEmployeeAllowance;
 use App\Models\SchoolBackground;
 use App\Models\WorkExperience;
 use App\Models\TrainingModel;
 use App\Models\ExamsTakenModel;
-use App\Models\Awards;
-use App\Models\AccountDependent;
 use App\Models\ChangeRequest;
+use App\Models\Awards;
+use App\Domain\Handlers\SchoolBackground\HandleSchoolBackground;
+use App\Domain\Handlers\WorkExperience\HandleWorkExperience;
 use App\Models\TransLog;
 use App\Http\Requests\StoreChangeRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Arr;
-use App\Http\Controllers\global\GlobalController;
+use App\Domain\Handlers\HandleGlobal;
 use Carbon\Carbon;
 
 class ProfileController extends Controller
@@ -36,11 +37,12 @@ class ProfileController extends Controller
 
         $user = DB::table('vw_accounts_details')
                 ->select('empid', 'lname', 'fname', 'mname', 'fullname', 'salutation', 'nickname', 'gender', 'birth_place', 'bdate',
-                    'civil_status', 'dependents', 'profile', 'spouse', 'nationality', 'religion', 'bloodtype', 'height_ft', 'weight',
-                    'wshift', 'laborid', 'wshifttype_id', 'hire_date', 'email', 'contact_number', 'emergency_name', 'emergency_number',
+                    'civil_status', 'dependents', 'profile', 'spouse', 'nationality', 'religion', 'bloodtype', 'height', 'weight',
+                    'wshift', 'laborid', 'wshifttype_id', 'hire_date', 'email', 'contact_number', 'emergency_name', 'emergency_number', 'relationship',
                     'tin_no', 'bank_acc_no', 'sss_no', 'prc_licence', 'hdmf_no', 'driver_licence', 'philhealth_no', 'passport', 'site',
                     'salary', 'idpaygrp', 'daysmonth',
-                    'pos_id', 'idlvl', 'unit_id', 'emptype_id', 'address', 'status', 'id')
+                    'pos_id', 'idlvl', 'unit_id', 'emptype_id', 'address', 'status', 'id',
+                    'addr_street', 'addr_area', 'addr_city', 'addr_prov', 'addr_code')
                 ->where('id', $userId)
                 ->first();
 
@@ -58,15 +60,14 @@ class ProfileController extends Controller
             $user->head = $unit->head;
             $user->site_info = DB::table('vw_site')->where('id', $user->site)->first();
 
-            $user->position = $this->getTextById(GlobalController::getFilterPosition(), $user->pos_id);
-            $user->joblevel = $this->getTextById(GlobalController::getFilterJoblvl(), $user->idlvl);
-            $user->classification = $this->getTextById(GlobalController::getFilterUnits(), $user->unit_id);
-            $user->employee_type = $this->getTextById(GlobalController::getFilterEmployeeStatus(), $user->emptype_id);
-            $user->nationalityname = $this->getTextById(GlobalController::getFilterNationality(), $user->nationality);
-            $user->paygroupname = $this->getTextById(GlobalController::getFilterPayGroup(), $user->idpaygrp);
+            $user->position = $this->getTextById(HandleGlobal::getFilterPosition(), $user->pos_id);
+            $user->joblevel = $this->getTextById(HandleGlobal::getFilterJoblvl(), $user->idlvl);
+            $user->classification = $this->getTextById(HandleGlobal::getFilterUnits(), $user->unit_id);
+            $user->employee_type = $this->getTextById(HandleGlobal::getFilterEmployeeStatus(), $user->emptype_id);
+            $user->nationalityname = $this->getTextById(HandleGlobal::getFilterNationality(), $user->nationality);
+            $user->paygroupname = $this->getTextById(HandleGlobal::getFilterPayGroup(), $user->idpaygrp);
             $user->laborname = $this->getTextById(config('const.labor_type'), $user->laborid);
             $user->shifttypename = $this->getTextById(config('const.bank_type'), $user->wshifttype_id);
-            $user->dependents = AccountDependent::where('idacct', $user->id)->count();
         }
 
         $types = [
@@ -75,7 +76,7 @@ class ProfileController extends Controller
             'training' => 'trainings_taken',
             'exams' => 'exams_taken',
             'award' => 'awards',
-            'change_req' => 'change_req'
+            'change_req' => 'change_req',
         ];
 
         $background = [];
@@ -87,9 +88,9 @@ class ProfileController extends Controller
         return response()->json([
             'user' => $user,
             'background' => $background,
-            'leave' =>  AccountLeave::getLeaves($userId, 'leaves_entitlement'),
-            'allowance' => Allowance::getAllowances($userId,$allowance_method),
-            'dependents' => AccountDependent::getDependents($userId),
+            'leave' =>  HandleAccountLeave::getLeaves($userId, 'leaves_entitlement'),
+            'allowance' => HandleEmployeeAllowance::getAllowances($userId, $allowance_method),
+            'dependents' => [],
         ], 200);
         
     }
@@ -261,10 +262,10 @@ class ProfileController extends Controller
         $dataTable = [];
         switch ($request->type) {
             case 'educational_background':
-                $dataTable = SchoolBackground::education($request);
+                $dataTable = HandleSchoolBackground::education($request);
                 break;
             case 'employment_history':
-                $dataTable = WorkExperience::experience($request);
+                $dataTable = HandleWorkExperience::experience($request);
                 break;
             case 'trainings_taken':
                 $dataTable = TrainingModel::trainingsTaken($request);

@@ -183,10 +183,23 @@ export function useTimekeepingApplication() {
             return `${year}-${month}-${day}`;
         };
         
-        const startDate = info?.startStr ? new Date(info.startStr) : new Date();
-        const endDate = info?.end ? new Date(info.end) : new Date(startDate);
-
-        endDate.setDate(endDate.getDate() - 1);
+        const isEvent = !!(info && (info.extendedProps !== undefined || info.title !== undefined));
+        let startDate, endDate;
+        if (isEvent) {
+            startDate = info?.start ? new Date(info.start) : new Date();
+            endDate = info?.end ? new Date(info.end) : new Date(startDate);
+            if (info?.allDay && info?.end) {
+                const startDay = new Date(startDate).setHours(0, 0, 0, 0);
+                const endDay = new Date(endDate).setHours(0, 0, 0, 0);
+                if (endDay > startDay) {
+                    endDate.setDate(endDate.getDate() - 1);
+                }
+            }
+        } else {
+            startDate = info?.start ? new Date(info.start) : new Date();
+            endDate = info?.end ? new Date(info.end) : new Date(startDate);
+            endDate.setDate(endDate.getDate() - 1);
+        }
 
         selectedDate.value = { 
             startDate: getLocalDateString(startDate),
@@ -260,7 +273,7 @@ export function useTimekeepingApplication() {
         if (result.isConfirmed) {
             showApplicationModal.value = false;
             isLoading.value = true;
-            return await apiRequest.cancelApplication({ id: eventDetails.value.id, type });
+            return await apiRequest.cancelApplication(eventDetails.value.id, type);
         }
     };
     
