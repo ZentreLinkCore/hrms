@@ -1,62 +1,13 @@
 import { ref, computed } from 'vue';
 import { FILTER_OPTIONS } from './useApprovers';
-
-// ── Static mock data ─────────────────────────────────────
-const MOCK_PERIOD = {
-    id: 1,
-    period_start: '2026-06-01',
-    period_end: '2026-06-15',
-};
-
-const MOCK_REQUESTS = [
-    {
-        id: 1, idacct: 101, name: 'Maria Santos', docnumber: 'CS-2026-0042',
-        pic: null, type: 'Change Shift', filter: 'cs', date: '2026-06-10',
-        remarks: 'Need to swap to night shift for family emergency.',
-        content: '<li>From: Day Shift (8AM–5PM)</li><li>To: Night Shift (10PM–7AM)</li><li>Date: Jun 12, 2026</li>',
-        pending: 1, pay_period_status: 0, selected: false, message: '',
-        approvers: [{ approver: 101, sub_approver: [], status: 0, date_approve: null }],
-    },
-    {
-        id: 2, idacct: 102, name: 'Juan Dela Cruz', docnumber: 'OT-2026-0087',
-        pic: null, type: 'Overtime', filter: 'ot', date: '2026-06-09',
-        remarks: 'Project deadline — need 3 extra hours.',
-        content: '<li>Date: Jun 11, 2026</li><li>Hours: 3.0 hrs</li><li>Time: 6:00 PM – 9:00 PM</li>',
-        pending: 1, pay_period_status: 0, selected: false, message: '',
-        approvers: [{ approver: 102, sub_approver: [], status: 0, date_approve: null }],
-    },
-    {
-        id: 3, idacct: 103, name: 'Ana Reyes', docnumber: 'LV-2026-0015',
-        pic: null, type: 'Leaves', filter: 'leave', date: '2026-06-08',
-        remarks: 'Medical appointment — half-day leave.',
-        content: '<li>Leave Type: Sick Leave</li><li>Date: Jun 14, 2026</li><li>Duration: 0.5 day</li>',
-        pending: 1, pay_period_status: 0, selected: false, message: '',
-        approvers: [{ approver: 103, sub_approver: [], status: 0, date_approve: null }],
-    },
-    {
-        id: 4, idacct: 104, name: 'Carlos Mendoza', docnumber: 'AA-2026-0033',
-        pic: null, type: 'Attendance Adjustment', filter: 'aa', date: '2026-06-07',
-        remarks: 'Forgot to clock in — was present at 8:05 AM.',
-        content: '<li>Date: Jun 6, 2026</li><li>Adjustment: Time In → 8:05 AM</li>',
-        pending: 1, pay_period_status: 1, selected: false, message: '',
-        approvers: [{ approver: 104, sub_approver: [], status: 0, date_approve: null }],
-    },
-    {
-        id: 5, idacct: 105, name: 'Lisa Tan', docnumber: 'OBT-2026-0009',
-        pic: null, type: 'Official Business Trip', filter: 'obt', date: '2026-06-06',
-        remarks: 'Client meeting in Cebu — 2 days.',
-        content: '<li>Destination: Cebu City</li><li>Duration: Jun 18–19, 2026</li>',
-        pending: 0, pay_period_status: 0, selected: false, message: 'Already Approved',
-        approvers: [{ approver: 105, sub_approver: [], status: 1, date_approve: '2026-06-06' }],
-    },
-];
+import http from '@/app/axios/axiosInstance';
 
 export function useApplicationRequest() {
-    const isLoading      = ref(false);
+    const isLoading      = ref(true);
     const filter         = ref('all');
     const selectAll      = ref(false);
     const searchQuery    = ref('');
-    const pendingApprovals = ref({ data: [...MOCK_REQUESTS], period: MOCK_PERIOD });
+    const pendingApprovals = ref({ data: [], period: null });
 
     const filteredData = computed(() => {
         let rows = pendingApprovals.value.data ?? [];
@@ -69,7 +20,7 @@ export function useApplicationRequest() {
                 r.name.toLowerCase().includes(q) ||
                 r.docnumber.toLowerCase().includes(q) ||
                 r.type.toLowerCase().includes(q) ||
-                r.remarks.toLowerCase().includes(q),
+                (r.remarks && r.remarks.toLowerCase().includes(q)),
             );
         }
         return rows;
@@ -110,24 +61,47 @@ export function useApplicationRequest() {
 
     async function refresh() {
         isLoading.value = true;
-        await new Promise((r) => setTimeout(r, 400));
-        isLoading.value = false;
+        try {
+            const response = await http.get('api/manager/getApprovalRequest');
+            const list = (response.data.data || []).map((item) => ({
+                ...item,
+                selected: false,
+                filter: item.alias,
+                pay_period_status: 0,
+                message: item.pending === 0 ? 'Approved' : '',
+            }));
+            pendingApprovals.value = {
+                data: list,
+                period: response.data.period
+            };
+        } catch (e) {
+            console.error('Error fetching approval requests:', e);
+        } finally {
+            isLoading.value = false;
+        }
     }
 
-    function approveItems(items, stat, cancelReason = '') {
-        const ids = new Set(items.map((i) => i.id));
-        pendingApprovals.value.data.forEach((item) => {
-            if (!ids.has(item.id)) return;
-            item.pending = stat === 1 ? 0 : 0;
-            item.message = stat === 1 ? 'Approved' : 'Disapproved';
-            item.approvers.forEach((a) => {
-                a.status = stat;
-                a.date_approve = new Date().toISOString();
-            });
-            if (stat === 2 && cancelReason) item.cancel_reason = cancelReason;
-            item.selected = false;
-        });
-        selectAll.value = false;
+    async function approveItems(items, stat, cancelReason = '') {
+        isLoading.value = true;
+        try {
+            const payload = {
+                status: stat,
+                cancel_reason: cancelReason,
+                data: items.map((i) => ({
+                    id: i.id,
+                    alias: i.alias || i.filter,
+                    count: 1,
+                    approvers: i.approvers || []
+                }))
+            };
+            await http.post('api/manager/approveRequest', payload);
+            await refresh();
+        } catch (e) {
+            console.error('Error approving/disapproving requests:', e);
+        } finally {
+            isLoading.value = false;
+            selectAll.value = false;
+        }
     }
 
     return {

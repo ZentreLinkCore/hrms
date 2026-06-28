@@ -25,7 +25,7 @@
         </div>
 
         <div
-            v-else-if="!items.length"
+            v-else-if="!isLoading && !items.length"
             class="flex flex-col items-center justify-center py-16 px-6 text-center"
         >
             <div class="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-700/60 flex items-center justify-center mb-4 shadow-inner">

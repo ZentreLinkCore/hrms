@@ -10,14 +10,14 @@
                 <li class="text-slate-300 dark:text-slate-600">/</li>
                 <li>
                     <span class="text-slate-400 dark:text-slate-500 uppercase font-bold tracking-wider text-[10px]">
-                        Manager
+                        {{ portalName }}
                     </span>
                 </li>
                 <li class="text-slate-300 dark:text-slate-600">/</li>
                 <li>
                     <router-link
                         v-if="showBackLink"
-                        to="/manager/menu/approvers"
+                        :to="backRoute"
                         class="text-slate-400 dark:text-slate-500 hover:text-teal-600 transition-colors uppercase font-bold tracking-wider text-[10px]"
                     >
                         Approvers Menu
@@ -85,6 +85,27 @@
 
 <script setup>
 import { computed } from 'vue';
+import { useRoute } from 'vue-router';
+
+const route = useRoute();
+
+const portalPrefix = computed(() => {
+    const match = route.path.match(/^\/[^\/]+/);
+    return match ? match[0] : '/manager';
+});
+
+const portalName = computed(() => {
+    const prefix = portalPrefix.value;
+    if (prefix === '/employee') return 'Employee';
+    if (prefix === '/hr') return 'HR';
+    if (prefix === '/timekeeping') return 'Timekeeping';
+    if (prefix === '/payroll') return 'Payroll';
+    return 'Manager';
+});
+
+const backRoute = computed(() => {
+    return `${portalPrefix.value}/approvers-menu`;
+});
 
 const props = defineProps({
     title:        { type: String, required: true },

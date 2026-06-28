@@ -6,7 +6,7 @@
                 <ol class="flex items-center gap-2">
                     <li><a href="#" class="text-slate-400 dark:text-slate-500 hover:text-teal-600 transition-colors"><i class="mdi mdi-home text-base"></i></a></li>
                     <li class="text-slate-300 dark:text-slate-600">/</li>
-                    <li><span class="text-slate-400 dark:text-slate-500 uppercase font-bold tracking-wider text-[10px]">Manager</span></li>
+                    <li><span class="text-slate-400 dark:text-slate-500 uppercase font-bold tracking-wider text-[10px]">{{ portalName }}</span></li>
                     <li class="text-slate-300 dark:text-slate-600">/</li>
                     <li><span class="text-slate-700 dark:text-slate-300 font-bold uppercase tracking-wider text-[10px]">Approvers Menu</span></li>
                 </ol>
@@ -55,14 +55,33 @@
 </template>
 
 <script setup>
-const categories = [
+import { computed } from 'vue';
+import { useRoute } from 'vue-router';
+
+const route = useRoute();
+
+const portalPrefix = computed(() => {
+    const match = route.path.match(/^\/[^\/]+/);
+    return match ? match[0] : '/manager';
+});
+
+const portalName = computed(() => {
+    const prefix = portalPrefix.value;
+    if (prefix === '/employee') return 'Employee';
+    if (prefix === '/hr') return 'HR';
+    if (prefix === '/timekeeping') return 'Timekeeping';
+    if (prefix === '/payroll') return 'Payroll';
+    return 'Manager';
+});
+
+const categories = computed(() => [
     {
         name: 'Applications Request',
         description: 'Approve or disapprove change shift, overtime, leaves, and other timekeeping filings.',
         icon: 'mdi-clipboard-check-outline',
         bgColor: 'bg-teal-50 dark:bg-teal-900/30',
         iconColor: 'text-teal-600 dark:text-teal-400',
-        path: '/manager/menu/applications-request',
+        path: `${portalPrefix.value}/approvers-menu/applications-request`,
         badge: 4,
     },
     {
@@ -71,7 +90,7 @@ const categories = [
         icon: 'mdi-cancel',
         bgColor: 'bg-amber-50 dark:bg-amber-900/30',
         iconColor: 'text-amber-600 dark:text-amber-400',
-        path: '/manager/menu/app-cancellation',
+        path: `${portalPrefix.value}/approvers-menu/appcancellation`,
         badge: 2,
     },
     {
@@ -80,8 +99,8 @@ const categories = [
         icon: 'mdi-clock-check-outline',
         bgColor: 'bg-violet-50 dark:bg-violet-900/30',
         iconColor: 'text-violet-600 dark:text-violet-400',
-        path: '/manager/menu/logsheet',
+        path: `${portalPrefix.value}/approvers-menu/logsheet`,
         badge: 2,
     },
-];
+]);
 </script>

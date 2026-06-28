@@ -1,5 +1,5 @@
 <template>
-    <div class="bg-white dark:bg-slate-800/95 rounded-xl border border-slate-200/80 dark:border-slate-700/80 shadow-sm backdrop-blur-xl ring-1 ring-slate-100 dark:ring-slate-800 overflow-hidden">
+    <div class="relative z-10 bg-white dark:bg-slate-800/95 rounded-xl border border-slate-200/80 dark:border-slate-700/80 shadow-sm backdrop-blur-xl ring-1 ring-slate-100 dark:ring-slate-800">
         <div class="p-3 md:p-4 flex flex-col lg:flex-row lg:items-center gap-3">
 
             <!-- Left: select all + filter + period -->

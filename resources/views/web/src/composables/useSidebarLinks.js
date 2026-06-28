@@ -18,7 +18,7 @@ export function useSidebarLinks() {
         },
         {
           name: "Approvals List",
-          condition: (user) => user?.approver === true && user?.access_type_id == 3,
+          condition: (user) => user?.approver === true,
           items: [
             {
               name: "Approvers Menu",
@@ -26,6 +26,7 @@ export function useSidebarLinks() {
               id: "appmenu",
               routePrefix: "/employee/approvers-menu",
               children: [
+                { name: "Logsheet", route: "/employee/approvers-menu/logsheet" },
                 { name: "Applications Request", route: "/employee/approvers-menu/applications-request" },
                 { name: "Cancellation", route: "/employee/approvers-menu/appcancellation" },
               ]
@@ -73,7 +74,7 @@ export function useSidebarLinks() {
         },
         {
           name: "Approvals List",
-          condition: (user) => user?.approver === true && user?.access_type_id == 2,
+          condition: (user) => user?.approver === true,
           items: [
             {
               name: "Approvers Menu", icon: "fas fa-check-circle",
@@ -133,7 +134,7 @@ export function useSidebarLinks() {
         },
         {
           name: "Approvals List",
-          condition: (user) => user?.approver === true && user?.access_type_id == 4,
+          condition: (user) => user?.approver === true,
           items: [
             {
               name: "Approvers Menu",
@@ -141,6 +142,7 @@ export function useSidebarLinks() {
               id: "appmenu",
               routePrefix: "/hr/approvers-menu",
               children: [
+                { name: "Logsheet", route: "/hr/approvers-menu/logsheet" },
                 { name: "Applications Request", route: "/hr/approvers-menu/applications-request" },
                 { name: "Cancellation", route: "/hr/approvers-menu/appcancellation" },
               ]
@@ -208,12 +210,13 @@ export function useSidebarLinks() {
         },
         {
           name: "Approvals List",
-          condition: (user) => user?.approver === true && user?.access_type_id == 5,
+          condition: (user) => user?.approver === true,
           items: [
             {
               name: "Approvers Menu", icon: "fas fa-check-circle",
               id: "appmenu", routePrefix: "/timekeeping/approvers-menu",
               children: [
+                { name: "Logsheet", route: "/timekeeping/approvers-menu/logsheet" },
                 { name: "Applications Request", route: "/timekeeping/approvers-menu/applications-request" },
                 { name: "Cancellation", route: "/timekeeping/approvers-menu/appcancellation" },
               ]
@@ -271,16 +274,31 @@ export function useSidebarLinks() {
         },
         {
           name: "Approvals List",
-          condition: (user) => user?.approver === true && user?.access_type_id == 6,
+          condition: (user) => user?.approver === true,
           items: [
             {
               name: "Approvers Menu", icon: "fas fa-check-circle",
               id: "appmenu", routePrefix: "/payroll/approvers-menu",
               children: [
+                { name: "Logsheet", route: "/payroll/approvers-menu/logsheet" },
                 { name: "Applications Request", route: "/payroll/approvers-menu/applications-request" },
                 { name: "Cancellation", route: "/payroll/approvers-menu/appcancellation" },
               ]
             }
+          ]
+        },
+        {
+          name: "Payroll Setup",
+          items: [
+            { name: "Banks", icon: "fas fa-university", route: "/payroll/banks" },
+            { name: "Chart of Accounts", icon: "fas fa-list-alt", route: "/payroll/chart-of-accounts" },
+            { name: "Transaction Types", icon: "fas fa-exchange-alt", route: "/payroll/transaction-types" },
+            { name: "Transaction Classes", icon: "fas fa-folder-open", route: "/payroll/transaction-classes" },
+            { name: "Pay Groups", icon: "fas fa-users", route: "/payroll/pay-groups" },
+            { name: "Pay Periods", icon: "fas fa-calendar-check", route: "/payroll/pay-periods" },
+            { name: "Overtime Rates", icon: "fas fa-clock", route: "/payroll/overtime-rates" },
+            { name: "SAP Codes", icon: "fas fa-tag", route: "/payroll/sap-codes" },
+            { name: "Loan Types", icon: "fas fa-hand-holding-usd", route: "/payroll/loan-types" },
           ]
         },
         {

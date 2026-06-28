@@ -154,6 +154,8 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::prefix('manager')->group(function(){
         Route::get('/getApprovalRequest', [ApprovalRequestController::class, 'index']);
         Route::post('/approveRequest', [ApprovalRequestController::class, 'store']);
+        Route::get('/getCancellationRequest', [ApprovalRequestController::class, 'getCancellations']);
+        Route::post('/approveCancellation', [ApprovalRequestController::class, 'approveCancellation']);
     });
 
     //HR Controllers

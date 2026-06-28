@@ -1,19 +1,27 @@
-import { ref, computed } from 'vue';
-
-const MOCK_LOGSHEETS = [
-    { id: 1, docnumber: 'LS-2026-0021', employee: 'Elena Cruz', date: '2026-06-10', actuallogs: 'In: — | Out: 5:30 PM', remarks: 'Missed time-in, was present at 8:00 AM.', status: 0, pending: 1 },
-    { id: 2, docnumber: 'LS-2026-0019', employee: 'Ryan Ocampo', date: '2026-06-09', actuallogs: 'In: 9:15 AM | Out: 6:00 PM', remarks: 'Late arrival due to traffic.', status: 0, pending: 1 },
-    { id: 3, docnumber: 'LS-2026-0017', employee: 'Sofia Navarro', date: '2026-06-08', actuallogs: 'In: 8:00 AM | Out: —', remarks: 'Forgot to clock out.', status: 1, pending: 0 },
-    { id: 4, docnumber: 'LS-2026-0014', employee: 'Diego Ramos', date: '2026-06-07', actuallogs: 'In: 7:55 AM | Out: 5:00 PM', remarks: 'Early departure for medical.', status: 2, pending: 0 },
-];
+import { ref, computed, onMounted } from 'vue';
+import http from '@/app/axios/axiosInstance';
 
 export function useLogsheetApprovals() {
-    const isLoading = ref(false);
+    const isLoading = ref(true);
     const searchQuery = ref('');
     const entriesPerPage = ref('10');
-    const items = ref([...MOCK_LOGSHEETS]);
+    const items = ref([]);
     const selected = ref(null);
     const showDetail = ref(false);
+
+    const formatTime = (timeStr) => {
+        if (!timeStr) return '—';
+        try {
+            const parts = timeStr.split(':');
+            const hrs = parseInt(parts[0], 10);
+            const mins = parts[1];
+            const ampm = hrs >= 12 ? 'PM' : 'AM';
+            const displayHrs = hrs % 12 || 12;
+            return `${displayHrs}:${mins} ${ampm}`;
+        } catch (e) {
+            return timeStr;
+        }
+    };
 
     const filtered = computed(() => {
         if (!searchQuery.value.trim()) return items.value;
@@ -21,7 +29,7 @@ export function useLogsheetApprovals() {
         return items.value.filter((r) =>
             r.employee.toLowerCase().includes(q) ||
             r.docnumber.toLowerCase().includes(q) ||
-            r.remarks.toLowerCase().includes(q),
+            (r.remarks && r.remarks.toLowerCase().includes(q)),
         );
     });
 
@@ -37,15 +45,60 @@ export function useLogsheetApprovals() {
         showDetail.value = true;
     }
 
-    function approveItem(id, stat) {
-        const item = items.value.find((r) => r.id === id);
-        if (!item) return;
-        item.pending = 0;
-        item.status = stat;
+    async function refresh() {
+        isLoading.value = true;
+        try {
+            const response = await http.get('api/manager/getApprovalRequest', {
+                params: { filter: 'aa' }
+            });
+            items.value = (response.data.data || []).map((item) => ({
+                id: item.id,
+                docnumber: item.docnumber,
+                employee: item.name || 'Unknown',
+                date: item.date,
+                actuallogs: `In: ${formatTime(item.stime)} | Out: ${formatTime(item.etime)}`,
+                remarks: item.remarks || '',
+                status: item.status,
+                pending: item.pending,
+                approvers: item.approvers || [],
+                alias: item.alias || 'aa',
+            }));
+        } catch (e) {
+            console.error('Error fetching logsheet approvals:', e);
+        } finally {
+            isLoading.value = false;
+        }
     }
+
+    async function approveItem(id, stat) {
+        isLoading.value = true;
+        try {
+            const target = items.value.find((i) => i.id === id);
+            if (!target) return;
+            const payload = {
+                status: stat,
+                data: [{
+                    id: target.id,
+                    alias: target.alias || 'aa',
+                    count: 1,
+                    approvers: target.approvers || []
+                }]
+            };
+            await http.post('api/manager/approveRequest', payload);
+            await refresh();
+        } catch (e) {
+            console.error('Error approving/disapproving logsheet:', e);
+        } finally {
+            isLoading.value = false;
+        }
+    }
+
+    onMounted(() => {
+        refresh();
+    });
 
     return {
         isLoading, searchQuery, entriesPerPage, items, filtered, stats,
-        selected, showDetail, openDetail, approveItem,
+        selected, showDetail, openDetail, approveItem, refresh,
     };
 }

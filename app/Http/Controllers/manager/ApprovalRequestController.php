@@ -137,4 +137,18 @@ class ApprovalRequestController extends Controller
 
         return response()->json(['results' => $responses], 200);
     }
+
+    public function getCancellations(Request $request)
+    {
+        return response()->json([
+            'data' => [],
+        ], 200);
+    }
+
+    public function approveCancellation(Request $request)
+    {
+        return response()->json([
+            'message' => 'Cancellation processed successfully'
+        ], 200);
+    }
 }

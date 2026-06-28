@@ -19,6 +19,34 @@ window.addEventListener("popstate", () => {
 
 // Removed useDevice import and its usage
 
+const createApproverRoutes = (portalPrefix) => [
+    {
+        path: `${portalPrefix}/approvers-menu`,
+        name: `${portalPrefix}_menu_approvers`,
+        component: () => import('@/src/module/manager/approvers_menu/pages/ApproversMenu.vue'),
+        meta: { title: 'Approvers Menu', requiresApprover: true },
+    },
+    {
+        path: `${portalPrefix}/approvers-menu/applications-request`,
+        name: `${portalPrefix}_menu_applications_request`,
+        component: () => import('@/src/module/manager/approvers_menu/pages/ApplicationRequest.vue'),
+        meta: { title: 'Applications Request', requiresApprover: true },
+    },
+    {
+        path: `${portalPrefix}/approvers-menu/appcancellation`,
+        alias: `${portalPrefix}/approvers-menu/app-cancellation`,
+        name: `${portalPrefix}_menu_app_cancellation`,
+        component: () => import('@/src/module/manager/approvers_menu/pages/AppCancellation.vue'),
+        meta: { title: 'Application Cancellation', requiresApprover: true },
+    },
+    {
+        path: `${portalPrefix}/approvers-menu/logsheet`,
+        name: `${portalPrefix}_menu_logsheet`,
+        component: () => import('@/src/module/manager/approvers_menu/pages/Logsheet.vue'),
+        meta: { title: 'Logsheet Approvals', requiresApprover: true },
+    },
+];
+
 const router = createRouter({
     history: createWebHistory(),
     routes: [
@@ -69,31 +97,31 @@ const router = createRouter({
                     // employee access
                     path: "/",
                     meta: { roles: [3], portal: "employees_portal_access" },
-                    children: [...employeesRoutes],
+                    children: [...employeesRoutes, ...createApproverRoutes('employee')],
                 },
                 {
                     // hr access
                     path: "/",
                     meta: { roles: [4], portal: "hr_portal_access" },
-                    children: [...hrRoutes],
+                    children: [...hrRoutes, ...createApproverRoutes('hr')],
                 },
                 {
                     // manager access
                     path: "/",
                     meta: { roles: [2], portal: "manager_portal_access" },
-                    children: [...managerRoutes],
+                    children: [...managerRoutes, ...createApproverRoutes('manager')],
                 },
                 {
                     // timekeeping access
                     path: "/",
                     meta: { roles: [5], portal: "tk_portal_access" },
-                    children: [...timekeepingRoutes],
+                    children: [...timekeepingRoutes, ...createApproverRoutes('timekeeping')],
                 },
                 {
                     // payroll access
                     path: "/",
                     meta: { roles: [6], portal: "payroll_portal_access" },
-                    children: [...payrollRoutes],
+                    children: [...payrollRoutes, ...createApproverRoutes('payroll')],
                 },
             ],
         },
@@ -137,6 +165,20 @@ router.beforeEach(async (to, from, next) => {
             }
 
             return next({ name: "login" });
+        }
+
+        if (to.matched.some((record) => record.meta.requiresApprover)) {
+            let authUser = store.state.authUser;
+            if (!authUser) {
+                try {
+                    authUser = await store.dispatch("user");
+                } catch (err) {
+                    return next({ name: "login" });
+                }
+            }
+            if (!authUser?.approver) {
+                return next({ name: "401" });
+            }
         }
 
         if (Array.isArray(to.meta.roles) && !to.meta.roles.includes(userRole)) {
