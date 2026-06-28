@@ -1,111 +1,156 @@
-<style scoped>
-.avatar-md {
-    height: 5rem;
-    width: 5rem;
-}
-
-.img-thumbnail {
-    padding: 0.25rem;
-    background-color: #f1f3f7;
-    border: 1px solid #eff0f2;
-    border-radius: 0.75rem;
-}
-
-.avatar-title {
-    align-items: center;
-    background-color: #3b76e1;
-    color: #fff;
-    display: flex;
-    font-weight: 500;
-    height: 100%;
-    justify-content: center;
-    width: 100%;
-}
-
-.active-dot {
-  color: green;
-}
-
-.inactive-dot {
-  color: grey;
-}
-
-.resign-dot {
-  color: red;
-}
-
-@media print {
-    body * {
-        visibility: hidden;
-    }
-    #deviceListTable, #deviceListTable * {
-        visibility: visible;
-    }
-    #deviceListTable {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-    }
-}
-</style>
-
 <template>
-    <div class="page-content">
-        <nav class="page-breadcrumb">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="#">Pages</a></li>
-                <li class="breadcrumb-item"><a href="#">Compensation</a></li>
-                <li class="breadcrumb-item active" aria-current="page">Year to Date</li>
-            </ol>
-        </nav>
+  <div class="flex-1 flex flex-col relative h-full min-h-0 bg-slate-50/40 dark:bg-slate-900/10">
+    <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 gap-6 overflow-y-auto">
+      
+      <!-- Loading indicator -->
+      <LoadingState :isVisible="isLoading" message="Retrieving year-to-date summary..." :absolute="true" />
+
+      <!-- Breadcrumb -->
+      <nav class="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400 select-none">
+        <span class="font-medium">Employee</span>
+        <i class="mdi mdi-chevron-right text-xs text-slate-400"></i>
+        <span class="font-medium">Compensation</span>
+        <i class="mdi mdi-chevron-right text-xs text-slate-400"></i>
+        <span class="font-semibold text-slate-900 dark:text-white">Year to Date</span>
+      </nav>
+
+      <!-- Dashboard Title Toolbar -->
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4 select-none">
+        <div>
+          <h1 class="text-2xl md:text-3xl font-black text-slate-900 dark:text-white tracking-tight">Year to Date (YTD)</h1>
+          <p class="text-slate-550 dark:text-slate-400 text-sm font-medium mt-0.5">
+            View your cumulative earnings, tax withholdings, contributions, and Net pay trend.
+          </p>
+        </div>
+
+        <!-- Controls Toolbar -->
+        <div class="flex flex-wrap items-center gap-3">
+          
+          <!-- Year Selector dropdown -->
+          <div class="flex items-center gap-2 shrink-0">
+            <label class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Year:</label>
+            <div class="relative">
+              <select v-model="selectedYear"
+                class="pl-3 pr-8 py-2 text-xs font-extrabold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none appearance-none cursor-pointer text-slate-700 dark:text-slate-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 shadow-sm transition-all">
+                <option value="2026">2026</option>
+                <option value="2025">2025</option>
+                <option value="2024">2024</option>
+              </select>
+              <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-slate-400">
+                <i class="mdi mdi-chevron-down text-base"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="h-6 w-px bg-slate-200 dark:bg-slate-700 mx-1 hidden sm:block"></div>
+
+          <!-- Export & Action Buttons -->
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Excel button -->
+            <button 
+              @click="exportToExcel"
+              class="inline-flex items-center gap-1.5 px-3 py-2 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-indigo-650 dark:hover:text-indigo-400 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-xs shadow-sm hover:shadow-md transition-all cursor-pointer"
+            >
+              <i class="mdi mdi-file-excel-outline text-base text-emerald-600 dark:text-emerald-500"></i>
+              <span>Excel</span>
+            </button>
+
+            <!-- PDF button -->
+            <button 
+              @click="exportToPDF"
+              class="inline-flex items-center gap-1.5 px-3 py-2 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-indigo-650 dark:hover:text-indigo-400 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-xs shadow-sm hover:shadow-md transition-all cursor-pointer"
+            >
+              <i class="mdi mdi-file-pdf-box text-base text-rose-500"></i>
+              <span>PDF</span>
+            </button>
+
+            <!-- Print button -->
+            <button 
+              @click="printTable"
+              class="inline-flex items-center gap-1.5 px-3 py-2 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-indigo-650 dark:hover:text-indigo-400 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-xs shadow-sm hover:shadow-md transition-all cursor-pointer"
+            >
+              <i class="mdi mdi-printer text-base text-indigo-500"></i>
+              <span>Print</span>
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Main YTD Dashboard Content (v-if check to make sure content loads correctly) -->
+      <template v-if="!isLoading || ytdData.monthly.length > 0">
+        
+        <!-- YTD summary metric cards -->
+        <YtdSummaryCards :summary="ytdData.summary" />
+
+        <!-- MoM trend chart -->
+        <YtdChart :monthlyData="ytdData.monthly" />
+
+        <!-- Breakdown details -->
+        <YtdBreakdown 
+          :earnings="ytdData.earningsBreakdown" 
+          :deductions="ytdData.deductionsBreakdown" 
+        />
+
+        <!-- Detailed tabular monthly view -->
+        <YtdMonthlyTable 
+          :records="filteredMonthlyData"
+          v-model:searchQuery="searchQuery"
+          :sortBy="sortBy"
+          :sortDesc="sortDesc"
+          @toggle-sort="toggleSort"
+        />
+
+      </template>
     </div>
+  </div>
 </template>
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/boxicons/2.1.0/css/boxicons.min.css" integrity="sha512-pVCM5+SN2+qwj36KonHToF2p1oIvoU3bsqxphdOIWMYmgr4ZqD3t5DjKvvetKhXGc/ZG5REYTT6ltKfExEei/Q==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-
 <script setup>
-import { ref } from "vue";
-import * as XLSX from "xlsx";
-import jsPDF from "jspdf";  // Import jsPDF
-import html2canvas from "html2canvas";  // Import html2canvas to capture HTML
+import { useYearToDate } from '../script/useYearToDate';
+import YtdSummaryCards from '../components/YtdSummaryCards.vue';
+import YtdChart from '../components/YtdChart.vue';
+import YtdBreakdown from '../components/YtdBreakdown.vue';
+import YtdMonthlyTable from '../components/YtdMonthlyTable.vue';
 
-const entriesPerPage = ref('10');
+// Import existing global components
+import LoadingState from "@/src/components/LoadingState.vue";
 
-const printTable = () => {
-    window.print();
-};
-
-const exportTable = () => {
-    const table = document.getElementById("deviceListTable");
-
-    if (table) {
-        const workbook = XLSX.utils.table_to_book(table, { sheet: "Calendar" });
-        
-        XLSX.writeFile(workbook, "device_list.xlsx");
-    } else {
-        console.error("Table element not found!");
-    }
-};
-
-const exportToPDF = () => {
-    const table = document.getElementById("deviceListTable");
-
-    // Capture the table as an image using html2canvas
-    html2canvas(table).then(canvas => {
-        const imgData = canvas.toDataURL("image/png");
-
-        const pdf = new jsPDF('p', 'pt', 'a4');
-        const pageWidth = pdf.internal.pageSize.getWidth();
-        const pageHeight = pdf.internal.pageSize.getHeight();
-
-        // Calculate dimensions to fit the image within PDF page
-        const imgWidth = pageWidth;
-        const imgHeight = (canvas.height * pageWidth) / canvas.width;
-
-        pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
-        pdf.save("device_list.pdf");
-    });
-};
-
+const {
+  selectedYear,
+  isLoading,
+  searchQuery,
+  sortBy,
+  sortDesc,
+  ytdData,
+  filteredMonthlyData,
+  toggleSort,
+  printTable,
+  exportToExcel,
+  exportToPDF
+} = useYearToDate();
 </script>
+
+<style scoped>
+@media print {
+  /* Hide headers, breadcrumbs, inputs, filters, charts, and buttons during print */
+  nav, button, select, label, .h-px, .mdi-magnify, input, .xl\:flex-row, #ytdMonthlyTable td:last-child, #ytdMonthlyTable th:last-child {
+    display: none !important;
+  }
+  
+  body, .flex-1, .page-content, #ytdMonthlyTable {
+    background: white !important;
+    color: black !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  #ytdMonthlyTable {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    border: 1px solid #000;
+  }
+}
+</style>
