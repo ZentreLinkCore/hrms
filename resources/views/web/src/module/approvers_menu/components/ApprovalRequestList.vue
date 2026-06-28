@@ -15,7 +15,7 @@
         <div v-if="showSkeleton" class="divide-y divide-slate-50 dark:divide-slate-700/40 animate-pulse">
             <div v-for="n in 4" :key="n" class="flex items-start gap-3 px-4 py-4">
                 <div class="w-4 h-4 bg-slate-100 dark:bg-slate-700 rounded mt-1"></div>
-                <div class="w-9 h-9 bg-slate-100 dark:bg-slate-700 rounded-xl"></div>
+                <div class="w-9 h-9 shrink-0 bg-slate-100 dark:bg-slate-700 rounded-full"></div>
                 <div class="flex-1 space-y-2">
                     <div class="h-3.5 bg-slate-100 dark:bg-slate-700 rounded-lg w-32"></div>
                     <div class="h-3 bg-slate-100 dark:bg-slate-700 rounded-lg w-full max-w-md"></div>

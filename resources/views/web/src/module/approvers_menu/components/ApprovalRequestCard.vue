@@ -30,7 +30,7 @@
                         <img
                             :src="avatarSrc(item.pic)"
                             :alt="item.name"
-                            class="w-9 h-9 rounded-xl object-cover ring-2 ring-white dark:ring-slate-700 shadow-sm"
+                            class="w-9 h-9 shrink-0 rounded-full object-cover ring-2 ring-white dark:ring-slate-700 shadow-sm"
                         />
                         <div class="min-w-0">
                             <p class="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">{{ item.name }}</p>

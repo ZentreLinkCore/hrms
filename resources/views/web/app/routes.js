@@ -23,26 +23,26 @@ const createApproverRoutes = (portalPrefix) => [
     {
         path: `${portalPrefix}/approvers-menu`,
         name: `${portalPrefix}_menu_approvers`,
-        component: () => import('@/src/module/manager/approvers_menu/pages/ApproversMenu.vue'),
+        component: () => import('@/src/module/approvers_menu/pages/ApproversMenu.vue'),
         meta: { title: 'Approvers Menu', requiresApprover: true },
     },
     {
         path: `${portalPrefix}/approvers-menu/applications-request`,
         name: `${portalPrefix}_menu_applications_request`,
-        component: () => import('@/src/module/manager/approvers_menu/pages/ApplicationRequest.vue'),
+        component: () => import('@/src/module/approvers_menu/pages/ApplicationRequest.vue'),
         meta: { title: 'Applications Request', requiresApprover: true },
     },
     {
         path: `${portalPrefix}/approvers-menu/appcancellation`,
         alias: `${portalPrefix}/approvers-menu/app-cancellation`,
         name: `${portalPrefix}_menu_app_cancellation`,
-        component: () => import('@/src/module/manager/approvers_menu/pages/AppCancellation.vue'),
+        component: () => import('@/src/module/approvers_menu/pages/AppCancellation.vue'),
         meta: { title: 'Application Cancellation', requiresApprover: true },
     },
     {
         path: `${portalPrefix}/approvers-menu/logsheet`,
         name: `${portalPrefix}_menu_logsheet`,
-        component: () => import('@/src/module/manager/approvers_menu/pages/Logsheet.vue'),
+        component: () => import('@/src/module/approvers_menu/pages/Logsheet.vue'),
         meta: { title: 'Logsheet Approvals', requiresApprover: true },
     },
 ];
