@@ -82,7 +82,7 @@ const handleShiftTypeChange = (e) => {
     </nav>
 
     <!-- Hero Banner with Glassmorphism -->
-    <div class="relative overflow-hidden rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-gradient-to-r from-teal-700 via-teal-850 to-slate-900 p-6 md:p-8 shadow-md">
+    <div class="relative overflow-hidden rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-linear-to-r from-teal-700 via-teal-850 to-slate-900 p-6 md:p-8 shadow-md">
       <div class="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg%20width%3D%2260%22%20height%3D%2260%22%20viewBox%3D%220%200%2060%2060%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cg%20fill%3D%22none%22%20fill-rule%3D%22evenodd%22%3E%3Cg%20fill%3D%22%23ffffff%22%20fill-opacity%3D%220.06%22%3E%3Cpath%20d%3D%22M36%2034v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6%2034v-4H4v4H0v2h4v4h2V36h4v-2H6zM6%204V0H4v4H0v2h4v4h2V6h4V4H6z%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E')] opacity-40"></div>
       <div class="relative flex flex-col xl:flex-row xl:items-center xl:justify-between gap-6">
         <div class="flex items-center gap-5">
@@ -158,7 +158,7 @@ const handleShiftTypeChange = (e) => {
           <div class="flex items-center gap-2 w-full sm:w-auto">
             <button
               type="button"
-              class="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-4 py-2.5 bg-gradient-to-b from-teal-500 to-teal-600 hover:from-teal-400 hover:to-teal-500 text-white rounded-xl text-xs font-bold shadow-md shadow-teal-900/30 transition-all hover:shadow-lg hover:shadow-teal-900/40 active:scale-95 border border-teal-400/20"
+              class="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-4 py-2.5 bg-linear-to-b from-teal-500 to-teal-600 hover:from-teal-400 hover:to-teal-500 text-white rounded-xl text-xs font-bold shadow-md shadow-teal-900/30 transition-all hover:shadow-lg hover:shadow-teal-900/40 active:scale-95 border border-teal-400/20"
               @click="router.push('/manager/staff-scheduler/duty-roster-schedule')"
             >
               <i class="mdi mdi-calendar-edit text-sm"></i> Assign Shifts

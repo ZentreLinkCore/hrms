@@ -87,7 +87,8 @@ export function useStaffScheduler() {
         startDate: activePeriodDays.value[0],
         endDate: activePeriodDays.value[activePeriodDays.value.length - 1],
         page: currentPage.value,
-        entries: entriesPerPage.value
+        entries: entriesPerPage.value,
+        team_only: 1
       });
       employees.value = res.employees || [];
       roster.value = res.roster || {};
@@ -105,7 +106,10 @@ export function useStaffScheduler() {
   // Fetch stats cards
   async function fetchMetricsData() {
     try {
-      const data = await apiRequest.getMetrics({ date: activeDate.value });
+      const data = await apiRequest.getMetrics({ 
+        date: activeDate.value,
+        team_only: 1
+      });
       metrics.value = data;
     } catch (err) {
       console.error("Error loading metrics:", err);

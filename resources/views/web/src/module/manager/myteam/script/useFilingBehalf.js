@@ -1,69 +1,5 @@
-import { ref, computed } from 'vue';
-
-const MOCK_EMPLOYEES = [
-  { id: 101, empid: 'EMP-001', fullname: 'Maria Santos', fname: 'Maria', department: 'Engineering' },
-  { id: 102, empid: 'EMP-002', fullname: 'John Dela Cruz', fname: 'John', department: 'Operations' },
-  { id: 103, empid: 'EMP-003', fullname: 'Anna Reyes', fname: 'Anna', department: 'HR' },
-  { id: 104, empid: 'EMP-004', fullname: 'Carlos Mendoza', fname: 'Carlos', department: 'Finance' },
-  { id: 105, empid: 'EMP-005', fullname: 'Lisa Park', fname: 'Lisa', department: 'Marketing' },
-];
-
-const MOCK_SHIFTS = [
-  { id: 1, text: 'Day Shift (8:00 AM – 5:00 PM)' },
-  { id: 2, text: 'Mid Shift (2:00 PM – 11:00 PM)' },
-  { id: 3, text: 'Night Shift (10:00 PM – 7:00 AM)' },
-];
-
-const MOCK_FILINGS = [
-  {
-    id: 1,
-    name: 'Maria Santos',
-    emp_id: 'EMP-001',
-    initials: 'MS',
-    avatar_bg: 'bg-teal-500',
-    request_type: 'cs',
-    details: 'Shift change · Mar 3–5, 2026',
-    created_at: 'Mar 1, 2026 10:30 AM',
-    status: 0,
-    status_str: 'Pending',
-  },
-  {
-    id: 2,
-    name: 'John Dela Cruz',
-    emp_id: 'EMP-002',
-    initials: 'JD',
-    avatar_bg: 'bg-indigo-500',
-    request_type: 'ot',
-    details: 'Overtime · Mar 2, 2026 · 2.5 hrs',
-    created_at: 'Feb 28, 2026 4:15 PM',
-    status: 1,
-    status_str: 'Approved',
-  },
-  {
-    id: 3,
-    name: 'Anna Reyes',
-    emp_id: 'EMP-003',
-    initials: 'AR',
-    avatar_bg: 'bg-emerald-500',
-    request_type: 'aa',
-    details: 'Missed log · Feb 27, 2026',
-    created_at: 'Feb 27, 2026 9:00 AM',
-    status: 2,
-    status_str: 'Declined',
-  },
-  {
-    id: 4,
-    name: 'Carlos Mendoza',
-    emp_id: 'EMP-004',
-    initials: 'CM',
-    avatar_bg: 'bg-amber-500',
-    request_type: 'obt',
-    details: 'Client meeting · Mar 10, 2026',
-    created_at: 'Feb 26, 2026 2:45 PM',
-    status: 0,
-    status_str: 'Pending',
-  },
-];
+import { ref, computed, onMounted } from 'vue';
+import { useApiRequest } from './useApiRequest';
 
 function enumerateDates(start, end) {
   const dates = [];
@@ -77,21 +13,26 @@ function enumerateDates(start, end) {
 }
 
 export function useFilingBehalf() {
+  const apiRequest = useApiRequest();
   const isLoading = ref(false);
   const isSubmitting = ref(false);
   const isSmallSpinner = ref(false);
 
-  const employees = ref([...MOCK_EMPLOYEES]);
+  const employees = ref([]);
   const selectedEmployee = ref(null);
   const searchQuery = ref('');
-  const recentFilings = ref([...MOCK_FILINGS]);
+  const recentFilings = ref([]);
 
   const requestType = ref('cs');
   const reason = ref('');
   const selectedDate = ref({ startDate: null, endDate: null });
   const generatedEvents = ref([]);
   const showGeneratedData = ref(false);
-  const shiftsOption = ref([...MOCK_SHIFTS]);
+  const shiftsOption = ref([
+    { id: 1, text: 'Day Shift (8:00 AM – 5:00 PM)' },
+    { id: 2, text: 'Mid Shift (2:00 PM – 11:00 PM)' },
+    { id: 3, text: 'Night Shift (10:00 PM – 7:00 AM)' }
+  ]);
 
   const validationErrors = ref({});
 
@@ -102,7 +43,7 @@ export function useFilingBehalf() {
       (e) =>
         e.fullname.toLowerCase().includes(q) ||
         e.empid.toLowerCase().includes(q) ||
-        e.department?.toLowerCase().includes(q)
+        e.unit?.toLowerCase().includes(q)
     );
   });
 
@@ -220,60 +161,76 @@ export function useFilingBehalf() {
 
   const fetchRecentFilings = async () => {
     isLoading.value = true;
-    await new Promise((r) => setTimeout(r, 400));
-    recentFilings.value = [...MOCK_FILINGS];
-    isLoading.value = false;
+    try {
+      const res = await apiRequest.getRecentFilings();
+      recentFilings.value = res.data || [];
+    } catch (err) {
+      console.error("Error loading recent filings:", err);
+    } finally {
+      isLoading.value = false;
+    }
+  };
+
+  const fetchEmployeesList = async () => {
+    isLoading.value = true;
+    try {
+      const res = await apiRequest.getEmployeesList();
+      employees.value = res.employees || [];
+    } catch (err) {
+      console.error("Error loading employees:", err);
+    } finally {
+      isLoading.value = false;
+    }
   };
 
   const submitForm = async () => {
     if (!validateForm()) return { success: false, validation: true };
 
     isSubmitting.value = true;
-    await new Promise((r) => setTimeout(r, 800));
+    try {
+      const payload = {
+        emp_id: selectedEmployee.value.empid,
+        request_type: requestType.value,
+        startDate: selectedDate.value.startDate,
+        endDate: selectedDate.value.endDate,
+        remarks: reason.value,
+        idleave: requestType.value === 'leave' ? 1 : null,
+        idshift: requestType.value === 'leave' ? 1 : null,
+      };
 
-    const emp = selectedEmployee.value;
-    const initials = emp.fullname
-      .split(' ')
-      .map((n) => n[0])
-      .join('')
-      .slice(0, 2)
-      .toUpperCase();
-
-    const typeLabels = { cs: 'Shift change', aa: 'Missed log', ot: 'Overtime', obt: 'OBT trip' };
-
-    recentFilings.value.unshift({
-      id: Date.now(),
-      name: emp.fullname,
-      emp_id: emp.empid,
-      initials,
-      avatar_bg: 'bg-teal-500',
-      request_type: requestType.value,
-      details: `${typeLabels[requestType.value]} · ${selectedDate.value.startDate}${selectedDate.value.endDate !== selectedDate.value.startDate ? ' – ' + selectedDate.value.endDate : ''}`,
-      created_at: new Date().toLocaleString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-        hour: 'numeric',
-        minute: '2-digit',
-      }),
-      status: 0,
-      status_str: 'Pending',
-    });
-
-    resetFilingForm();
+      const res = await apiRequest.submitFilingOnBehalf(payload);
+      if (res.success) {
+        resetFilingForm();
+        await fetchRecentFilings();
+        isSubmitting.value = false;
+        return { success: true };
+      }
+    } catch (err) {
+      console.error("Error submitting filing:", err);
+    }
     isSubmitting.value = false;
-    return { success: true };
+    return { success: false };
   };
 
   const cancelFiling = async (id) => {
-    await new Promise((r) => setTimeout(r, 300));
-    const item = recentFilings.value.find((f) => f.id === id);
-    if (item && item.status === 0) {
-      item.status = 3;
-      item.status_str = 'Cancelled';
+    try {
+      await new Promise(r => setTimeout(r, 300));
+      const item = recentFilings.value.find((f) => f.id === id);
+      if (item && item.status === 0) {
+        item.status = 3;
+        item.status_str = 'Cancelled';
+      }
+      return { success: true };
+    } catch (err) {
+      console.error(err);
+      return { success: false };
     }
-    return { success: true };
   };
+
+  onMounted(async () => {
+    await fetchEmployeesList();
+    await fetchRecentFilings();
+  });
 
   return {
     isLoading,

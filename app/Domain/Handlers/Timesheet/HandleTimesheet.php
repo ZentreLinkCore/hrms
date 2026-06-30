@@ -188,6 +188,7 @@ class HandleTimesheet extends Handler
         $holidayHrs = ($isSpecialHoliday || $isLegalHoliday || $isDoubleHoliday) ? min($actualHrsValue, is_numeric($reghrs) ? (float) $reghrs : 8.0) : 0.0;
 
         return [
+            'date'       => $date,
             'status'     => $status,
             'shift'      => $schedule['type'] ?? 'Restday',
             'shiftin'    => $schedule['stime'],

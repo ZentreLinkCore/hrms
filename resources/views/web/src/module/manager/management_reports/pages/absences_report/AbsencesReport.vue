@@ -147,6 +147,16 @@
 
       <!-- Filters Group -->
       <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto">
+        <!-- Pay Period Filter -->
+        <div class="flex items-center gap-2">
+          <span class="text-sm font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap">Cutoff:</span>
+          <select v-model="selectedPeriodId" class="input-field py-2 text-sm w-full sm:w-52">
+            <option v-for="period in payPeriods" :key="period.id" :value="period.id">
+              {{ period.label }}
+            </option>
+          </select>
+        </div>
+
         <!-- Department Filter -->
         <div class="flex items-center gap-2">
           <span class="text-sm font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap">Department:</span>
@@ -332,12 +342,15 @@ const {
   isLoading,
   dataList,
   statistics,
+  payPeriods,
+  selectedPeriodId,
   searchQuery,
   departmentFilter,
   typeFilter,
   currentPage,
   totalPages,
   paginationData,
+  fetchPayPeriods,
   fetchAbsences,
   exportToExcel,
   exportToPDF,
@@ -345,10 +358,12 @@ const {
 } = useManagementReports();
 
 onMounted(() => {
-  fetchAbsences();
+  fetchPayPeriods().then(() => {
+    fetchAbsences();
+  });
 });
 
-watch([searchQuery, departmentFilter, typeFilter, currentPage], () => {
+watch([searchQuery, departmentFilter, typeFilter, currentPage, selectedPeriodId], () => {
   fetchAbsences();
 });
 

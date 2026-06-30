@@ -1,0 +1,839 @@
+<?php
+
+namespace App\Domain\Queries\ManagementReports;
+
+use App\Domain\Queries\Query;
+use App\Models\AccountDetailVW;
+use App\Models\Timesheet;
+use App\Models\AppLeave;
+use App\Models\AppAdjustment;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+
+class GetManagementReportsQuery extends Query
+{
+    public static function getSubordinateIds($userId)
+    {
+        $managedUnitIds = DB::table('units')
+            ->where('idhead', $userId)
+            ->where('status', 1)
+            ->pluck('id')
+            ->toArray();
+
+        $query = AccountDetailVW::where('vw_accounts_details.status', 1);
+
+        if (!empty($managedUnitIds)) {
+            $query->whereIn('vw_accounts_details.unit_id', $managedUnitIds);
+        }
+
+        return $query->pluck('id')->toArray();
+    }
+
+    public static function getTardiness($userId, $params = [])
+    {
+        $subordinateIds = self::getSubordinateIds($userId);
+        if (empty($subordinateIds)) {
+            return [
+                'data' => [],
+                'total' => 0,
+                'statistics' => [
+                    'total_late' => 0,
+                    'avg_minutes' => 0,
+                    'pending_count' => 0,
+                    'excused_count' => 0
+                ]
+            ];
+        }
+
+        $cutoff_period = \App\Domain\Queries\PayPeriod\HandlePayPeriodQuery::handlePeriod($params);
+        $baseQuery = Timesheet::join('vw_accounts_details', 'timesheet.idacct', '=', 'vw_accounts_details.id')
+            ->leftJoin('shift', 'timesheet.idshift', '=', 'shift.id')
+            ->leftJoin('app_adjustment', function($join) {
+                $join->on('timesheet.idacct', '=', 'app_adjustment.idacct')
+                     ->on('timesheet.date', '=', 'app_adjustment.date');
+            })
+            ->whereIn('timesheet.idacct', $subordinateIds)
+            ->whereBetween('timesheet.date', [$cutoff_period['period_start'], $cutoff_period['period_end']]);
+
+        if (!empty($params['search'])) {
+            $search = $params['search'];
+            $baseQuery->where(function($q) use ($search) {
+                $q->where('vw_accounts_details.fullname', 'like', "%{$search}%")
+                  ->orWhere('vw_accounts_details.empid', 'like', "%{$search}%")
+                  ->orWhere('vw_accounts_details.position', 'like', "%{$search}%");
+            });
+        }
+
+        if (!empty($params['department'])) {
+            $baseQuery->where('vw_accounts_details.unit', $params['department']);
+        }
+
+        $records = $baseQuery->select(
+            'timesheet.id',
+            'timesheet.idacct',
+            'timesheet.date',
+            'timesheet.timein',
+            'timesheet.timeout',
+            'timesheet.date_in',
+            'timesheet.date_out',
+            'vw_accounts_details.empid',
+            'vw_accounts_details.fullname',
+            'vw_accounts_details.position',
+            'vw_accounts_details.unit as department',
+            'shift.type as shift_name',
+            'shift.stime as shift_stime',
+            'shift.ftime as shift_ftime',
+            'app_adjustment.status as adj_status',
+            'app_adjustment.remarks as adj_remarks'
+        )->orderBy('timesheet.date', 'desc')->get();
+
+        $mapped = $records->map(function($ts) {
+            $initials = collect(explode(' ', $ts->fullname))->map(fn($n) => $n[0] ?? '')->join('');
+            $initials = strtoupper(substr($initials, 0, 2));
+
+            $colors = ['bg-teal-500', 'bg-purple-500', 'bg-blue-500', 'bg-rose-500', 'bg-amber-500', 'bg-indigo-500', 'bg-emerald-500', 'bg-orange-500', 'bg-cyan-500', 'bg-slate-500'];
+            $avatar_bg = $colors[$ts->id % count($colors)];
+
+            $status = 'pending';
+            $reason = 'No explanation submitted';
+
+            if ($ts->adj_status !== null) {
+                if ($ts->adj_status == 0) {
+                    $status = 'pending';
+                    $reason = $ts->adj_remarks ?? 'Pending explanation';
+                } elseif ($ts->adj_status == 1) {
+                    $status = 'resolved';
+                    $reason = $ts->adj_remarks ?? 'Excused by manager';
+                } elseif ($ts->adj_status == 2) {
+                    $status = 'deduction';
+                    $reason = $ts->adj_remarks ?? 'Disapproved by manager';
+                }
+            } else {
+                $daysDiff = Carbon::parse($ts->date)->diffInDays(Carbon::now());
+                if ($daysDiff > 3) {
+                    $status = 'deduction';
+                    $reason = 'No explanation submitted in time';
+                }
+            }
+
+            $late_minutes = 0;
+            if ($ts->timein && $ts->shift_stime) {
+                $dateStr = Carbon::parse($ts->date)->toDateString();
+                $stimeObj = Carbon::parse($dateStr . ' ' . $ts->shift_stime);
+                $date_in = $ts->date_in ? Carbon::parse($ts->date_in)->toDateString() : $dateStr;
+                $datetimein = Carbon::parse($date_in . ' ' . $ts->timein);
+                if ($stimeObj->lt($datetimein)) {
+                    $late_minutes = $stimeObj->diffInMinutes($datetimein);
+                }
+            }
+
+            return [
+                'id' => $ts->id,
+                'emp_id' => $ts->empid,
+                'name' => $ts->fullname,
+                'initials' => $initials,
+                'avatar_bg' => $avatar_bg,
+                'position' => $ts->position ?? '',
+                'department' => $ts->department ?? '',
+                'date' => Carbon::parse($ts->date)->format('Y-m-d'),
+                'shift' => $ts->shift_name ?? '08:00 AM - 05:00 PM',
+                'actual_in' => $ts->timein ? Carbon::parse($ts->timein)->format('h:i A') : '',
+                'late_minutes' => $late_minutes,
+                'status' => $status,
+                'reason' => $reason
+            ];
+        });
+
+        $mapped = $mapped->filter(function($x) {
+            return $x['late_minutes'] > 0;
+        })->values();
+
+        $statusFilter = $params['status'] ?? 'all';
+        if ($statusFilter !== 'all') {
+            $mapped = $mapped->filter(function($x) use ($statusFilter) {
+                if ($statusFilter === 'excused') {
+                    return $x['status'] === 'excused' || $x['status'] === 'resolved';
+                }
+                return $x['status'] === $statusFilter;
+            })->values();
+        }
+
+        $totalLate = $mapped->count();
+        $avgMinutes = $totalLate ? round($mapped->avg('late_minutes')) : 0;
+        $pendingCount = $mapped->filter(fn($x) => $x['status'] === 'pending')->count();
+        $excusedCount = $mapped->filter(fn($x) => $x['status'] === 'excused' || $x['status'] === 'resolved')->count();
+
+        $page = intval($params['page'] ?? 1);
+        $limit = $params['limit'] ?? 10;
+        
+        if ($limit !== 'all') {
+            $limit = intval($limit);
+            $paginated = $mapped->slice(($page - 1) * $limit, $limit)->values();
+        } else {
+            $paginated = $mapped;
+        }
+
+        return [
+            'data' => $paginated,
+            'total' => $totalLate,
+            'statistics' => [
+                'total_late' => $totalLate,
+                'avg_minutes' => $avgMinutes,
+                'pending_count' => $pendingCount,
+                'excused_count' => $excusedCount
+            ]
+        ];
+    }
+
+    public static function getUndertime($userId, $params = [])
+    {
+        $subordinateIds = self::getSubordinateIds($userId);
+        if (empty($subordinateIds)) {
+            return [
+                'data' => [],
+                'total' => 0,
+                'statistics' => [
+                    'total_undertime' => 0,
+                    'total_hours' => 0.0,
+                    'pending_count' => 0,
+                    'excused_count' => 0
+                ]
+            ];
+        }
+
+        $cutoff_period = \App\Domain\Queries\PayPeriod\HandlePayPeriodQuery::handlePeriod($params);
+        $baseQuery = Timesheet::join('vw_accounts_details', 'timesheet.idacct', '=', 'vw_accounts_details.id')
+            ->leftJoin('shift', 'timesheet.idshift', '=', 'shift.id')
+            ->leftJoin('app_adjustment', function($join) {
+                $join->on('timesheet.idacct', '=', 'app_adjustment.idacct')
+                     ->on('timesheet.date', '=', 'app_adjustment.date');
+            })
+            ->whereIn('timesheet.idacct', $subordinateIds)
+            ->whereBetween('timesheet.date', [$cutoff_period['period_start'], $cutoff_period['period_end']]);
+
+        if (!empty($params['search'])) {
+            $search = $params['search'];
+            $baseQuery->where(function($q) use ($search) {
+                $q->where('vw_accounts_details.fullname', 'like', "%{$search}%")
+                  ->orWhere('vw_accounts_details.empid', 'like', "%{$search}%")
+                  ->orWhere('vw_accounts_details.position', 'like', "%{$search}%");
+            });
+        }
+
+        if (!empty($params['department'])) {
+            $baseQuery->where('vw_accounts_details.unit', $params['department']);
+        }
+
+        $records = $baseQuery->select(
+            'timesheet.id',
+            'timesheet.idacct',
+            'timesheet.date',
+            'timesheet.timein',
+            'timesheet.timeout',
+            'timesheet.date_in',
+            'timesheet.date_out',
+            'vw_accounts_details.empid',
+            'vw_accounts_details.fullname',
+            'vw_accounts_details.position',
+            'vw_accounts_details.unit as department',
+            'shift.type as shift_name',
+            'shift.stime as shift_stime',
+            'shift.ftime as shift_ftime',
+            'app_adjustment.status as adj_status',
+            'app_adjustment.remarks as adj_remarks'
+        )->orderBy('timesheet.date', 'desc')->get();
+
+        $mapped = $records->map(function($ts) {
+            $initials = collect(explode(' ', $ts->fullname))->map(fn($n) => $n[0] ?? '')->join('');
+            $initials = strtoupper(substr($initials, 0, 2));
+
+            $colors = ['bg-teal-500', 'bg-purple-500', 'bg-blue-500', 'bg-rose-500', 'bg-amber-500', 'bg-indigo-500', 'bg-emerald-500', 'bg-orange-500', 'bg-cyan-500', 'bg-slate-500'];
+            $avatar_bg = $colors[$ts->id % count($colors)];
+
+            $status = 'pending';
+            $reason = 'No explanation submitted';
+
+            if ($ts->adj_status !== null) {
+                if ($ts->adj_status == 0) {
+                    $status = 'pending';
+                    $reason = $ts->adj_remarks ?? 'Pending explanation';
+                } elseif ($ts->adj_status == 1) {
+                    $status = 'excused';
+                    $reason = $ts->adj_remarks ?? 'Excused by manager';
+                } elseif ($ts->adj_status == 2) {
+                    $status = 'deduction';
+                    $reason = $ts->adj_remarks ?? 'Disapproved by manager';
+                }
+            } else {
+                $daysDiff = Carbon::parse($ts->date)->diffInDays(Carbon::now());
+                if ($daysDiff > 3) {
+                    $status = 'deduction';
+                    $reason = 'No explanation submitted in time';
+                }
+            }
+
+            $ut_minutes = 0;
+            if ($ts->timeout && $ts->shift_ftime) {
+                $dateStr = Carbon::parse($ts->date)->toDateString();
+                $stimeObj = Carbon::parse($dateStr . ' ' . ($ts->shift_stime ?? '00:00:00'));
+                $ftimeObj = Carbon::parse($dateStr . ' ' . $ts->shift_ftime);
+                if ($ftimeObj->lt($stimeObj)) {
+                    $ftimeObj->addDay(); // Adjust for next day if shift ends after midnight
+                }
+                $date_out = $ts->date_out ? Carbon::parse($ts->date_out)->toDateString() : $dateStr;
+                $datetimeout = Carbon::parse($date_out . ' ' . $ts->timeout);
+                if ($datetimeout->lt($ftimeObj)) {
+                    $ut_minutes = $datetimeout->diffInMinutes($ftimeObj);
+                }
+            }
+
+            return [
+                'id' => $ts->id,
+                'emp_id' => $ts->empid,
+                'name' => $ts->fullname,
+                'initials' => $initials,
+                'avatar_bg' => $avatar_bg,
+                'position' => $ts->position ?? '',
+                'department' => $ts->department ?? '',
+                'date' => Carbon::parse($ts->date)->format('Y-m-d'),
+                'shift' => $ts->shift_name ?? '08:00 AM - 05:00 PM',
+                'actual_out' => $ts->timeout ? Carbon::parse($ts->timeout)->format('h:i A') : '',
+                'ut_minutes' => $ut_minutes,
+                'status' => $status,
+                'reason' => $reason
+            ];
+        });
+
+        $mapped = $mapped->filter(function($x) {
+            return $x['ut_minutes'] > 0;
+        })->values();
+
+        $statusFilter = $params['status'] ?? 'all';
+        if ($statusFilter !== 'all') {
+            $mapped = $mapped->filter(function($x) use ($statusFilter) {
+                if ($statusFilter === 'excused') {
+                    return $x['status'] === 'excused' || $x['status'] === 'resolved';
+                }
+                return $x['status'] === $statusFilter;
+            })->values();
+        }
+
+        $totalUndertime = $mapped->count();
+        $totalMinutes = $mapped->sum('ut_minutes');
+        $totalHours = number_format($totalMinutes / 60, 1);
+        $pendingCount = $mapped->filter(fn($x) => $x['status'] === 'pending')->count();
+        $excusedCount = $mapped->filter(fn($x) => $x['status'] === 'excused' || $x['status'] === 'resolved')->count();
+
+        $page = intval($params['page'] ?? 1);
+        $limit = $params['limit'] ?? 10;
+        
+        if ($limit !== 'all') {
+            $limit = intval($limit);
+            $paginated = $mapped->slice(($page - 1) * $limit, $limit)->values();
+        } else {
+            $paginated = $mapped;
+        }
+
+        return [
+            'data' => $paginated,
+            'total' => $totalUndertime,
+            'statistics' => [
+                'total_undertime' => $totalUndertime,
+                'total_hours' => $totalHours,
+                'pending_count' => $pendingCount,
+                'excused_count' => $excusedCount
+            ]
+        ];
+    }
+
+    public static function getAbsences($userId, $params = [])
+    {
+        $subordinateIds = self::getSubordinateIds($userId);
+        if (empty($subordinateIds)) {
+            return [
+                'data' => [],
+                'total' => 0,
+                'statistics' => [
+                    'total_absences' => 0,
+                    'unexcused_count' => 0,
+                    'excused_count' => 0,
+                    'awol_count' => 0
+                ]
+            ];
+        }
+
+        $cutoff_period = \App\Domain\Queries\PayPeriod\HandlePayPeriodQuery::handlePeriod($params);
+        $employees = AccountDetailVW::whereIn('id', $subordinateIds)->get();
+
+        $allAbsences = collect();
+
+        foreach ($employees as $employee) {
+            $details = \App\Domain\Handlers\Timesheet\HandleTimesheet::timesheet_details($cutoff_period, $employee->empid);
+            if (empty($details) || empty($details['timesheet_records'])) {
+                continue;
+            }
+
+            foreach ($details['timesheet_records'] as $record) {
+                if (($record['status'] ?? '') === 'A') {
+                    $leave = AppLeave::where('idacct', $employee->id)
+                        ->where('date', $record['date'])
+                        ->leftJoin('leaves', 'app_leave.idleave', '=', 'leaves.id')
+                        ->select('app_leave.status', 'app_leave.remarks', 'leaves.type')
+                        ->first();
+
+                    $type = 'Unexcused';
+                    $leave_applied = 'None';
+                    $status = 'pending';
+                    $reason = 'No contact / No call no show';
+
+                    if ($leave) {
+                        $leaveName = $leave->type ?? 'Leave';
+                        if ($leave->status == 0) {
+                            $type = 'Excused';
+                            $leave_applied = "$leaveName (Pending)";
+                            $status = 'excused';
+                            $reason = $leave->remarks ?? 'Leave applied';
+                        } elseif ($leave->status == 1) {
+                            $type = 'Excused';
+                            $leave_applied = "$leaveName (Approved)";
+                            $status = 'approved';
+                            $reason = $leave->remarks ?? 'Approved leave';
+                        } elseif ($leave->status == 2) {
+                            $type = 'Unexcused';
+                            $leave_applied = "$leaveName (Rejected)";
+                            $status = 'unexcused';
+                            $reason = $leave->remarks ?? 'Disapproved leave';
+                        }
+                    } else {
+                        $daysDiff = Carbon::parse($record['date'])->diffInDays(Carbon::now());
+                        if ($daysDiff > 3) {
+                            $type = 'AWOL';
+                            $status = 'unexcused';
+                            $reason = 'AWOL - HR investigating consecutive days';
+                        }
+                    }
+
+                    $initials = collect(explode(' ', $employee->fullname))->map(fn($n) => $n[0] ?? '')->join('');
+                    $initials = strtoupper(substr($initials, 0, 2));
+
+                    $colors = ['bg-teal-500', 'bg-purple-500', 'bg-blue-500', 'bg-rose-500', 'bg-amber-500', 'bg-indigo-500', 'bg-emerald-500', 'bg-orange-500', 'bg-cyan-500', 'bg-slate-500'];
+                    $avatar_bg = $colors[$employee->id % count($colors)];
+
+                    $allAbsences->push([
+                        'id' => $record['date'] . '-' . $employee->id,
+                        'emp_id' => $employee->empid,
+                        'name' => $employee->fullname,
+                        'initials' => $initials,
+                        'avatar_bg' => $avatar_bg,
+                        'position' => $employee->position ?? '',
+                        'department' => $employee->unit ?? '',
+                        'date' => $record['date'],
+                        'type' => $type,
+                        'leave_applied' => $leave_applied,
+                        'status' => $status,
+                        'reason' => $reason
+                    ]);
+                }
+            }
+        }
+
+        // Apply filters
+        if (!empty($params['search'])) {
+            $search = strtolower($params['search']);
+            $allAbsences = $allAbsences->filter(function($x) use ($search) {
+                return stripos($x['name'], $search) !== false ||
+                       stripos($x['emp_id'], $search) !== false ||
+                       stripos($x['position'], $search) !== false;
+            });
+        }
+
+        if (!empty($params['department'])) {
+            $allAbsences = $allAbsences->filter(fn($x) => $x['department'] === $params['department']);
+        }
+
+        $typeFilter = strtolower($params['type'] ?? 'all');
+        if ($typeFilter !== 'all') {
+            $allAbsences = $allAbsences->filter(fn($x) => strtolower($x['type']) === $typeFilter);
+        }
+
+        $totalAbsences = $allAbsences->count();
+        $unexcusedCount = $allAbsences->filter(fn($x) => $x['type'] === 'Unexcused' || $x['type'] === 'AWOL')->count();
+        $excusedCount = $allAbsences->filter(fn($x) => $x['type'] === 'Excused')->count();
+        $awolCount = $allAbsences->filter(fn($x) => $x['type'] === 'AWOL')->count();
+
+        // Sort descending by date
+        $allAbsences = $allAbsences->sortByDesc('date')->values();
+
+        $page = intval($params['page'] ?? 1);
+        $limit = $params['limit'] ?? 10;
+        
+        if ($limit !== 'all') {
+            $limit = intval($limit);
+            $paginated = $allAbsences->slice(($page - 1) * $limit, $limit)->values();
+        } else {
+            $paginated = $allAbsences;
+        }
+
+        return [
+            'data' => $paginated,
+            'total' => $totalAbsences,
+            'statistics' => [
+                'total_absences' => $totalAbsences,
+                'unexcused_count' => $unexcusedCount,
+                'excused_count' => $excusedCount,
+                'awol_count' => $awolCount
+            ]
+        ];
+    }
+
+    public static function getResolutions($userId, $params = [])
+    {
+        $subordinateIds = self::getSubordinateIds($userId);
+        if (empty($subordinateIds)) {
+            return [
+                'data' => [],
+                'total' => 0,
+                'statistics' => [
+                    'total_tickets' => 0,
+                    'pending_count' => 0,
+                    'approved_count' => 0,
+                    'rejected_count' => 0
+                ]
+            ];
+        }
+
+        $cutoff_period = \App\Domain\Queries\PayPeriod\HandlePayPeriodQuery::handlePeriod($params);
+        $baseQuery = AppAdjustment::join('vw_accounts_details', 'app_adjustment.idacct', '=', 'vw_accounts_details.id')
+            ->whereIn('app_adjustment.idacct', $subordinateIds)
+            ->whereBetween('app_adjustment.date', [$cutoff_period['period_start'], $cutoff_period['period_end']]);
+
+        if (!empty($params['search'])) {
+            $search = $params['search'];
+            $baseQuery->where(function($q) use ($search) {
+                $q->where('vw_accounts_details.fullname', 'like', "%{$search}%")
+                  ->orWhere('vw_accounts_details.empid', 'like', "%{$search}%")
+                  ->orWhere('vw_accounts_details.position', 'like', "%{$search}%");
+            });
+        }
+
+        $statusFilter = $params['status'] ?? 'all';
+        if ($statusFilter !== 'all') {
+            $statusVal = $statusFilter === 'pending' ? 0 : ($statusFilter === 'approved' ? 1 : 2);
+            $baseQuery->where('app_adjustment.status', $statusVal);
+        }
+
+        $records = $baseQuery->select(
+            'app_adjustment.id',
+            'app_adjustment.date',
+            'app_adjustment.remarks',
+            'app_adjustment.file',
+            'app_adjustment.status',
+            'app_adjustment.created_at',
+            'vw_accounts_details.empid',
+            'vw_accounts_details.fullname',
+            'vw_accounts_details.position',
+            'vw_accounts_details.unit as department'
+        )->orderBy('app_adjustment.created_at', 'desc')->get();
+
+        $mapped = $records->map(function($adj) {
+            $initials = collect(explode(' ', $adj->fullname))->map(fn($n) => $n[0] ?? '')->join('');
+            $initials = strtoupper(substr($initials, 0, 2));
+
+            $colors = ['bg-teal-500', 'bg-purple-500', 'bg-blue-500', 'bg-rose-500', 'bg-amber-500', 'bg-indigo-500', 'bg-emerald-500', 'bg-orange-500', 'bg-cyan-500', 'bg-slate-500'];
+            $avatar_bg = $colors[$adj->id % count($colors)];
+
+            $remarks = $adj->remarks ?? '';
+            $discType = 'Attendance Adjustment';
+            if (stripos($remarks, 'punch') !== false || stripos($remarks, 'checkout') !== false || stripos($remarks, 'check out') !== false || stripos($remarks, 'forgot') !== false) {
+                $discType = 'Missing Punch Out';
+            } elseif (stripos($remarks, 'late') !== false || stripos($remarks, 'traffic') !== false || stripos($remarks, 'delay') !== false) {
+                $discType = 'Late Dispute';
+            } elseif (stripos($remarks, 'shift') !== false || stripos($remarks, 'schedule') !== false) {
+                $discType = 'Shift Discrepancy';
+            } elseif (stripos($remarks, 'absent') !== false || stripos($remarks, 'waiver') !== false || stripos($remarks, 'WFH') !== false) {
+                $discType = 'Absent Waiver';
+            }
+
+            $status = 'pending';
+            if ($adj->status == 1) {
+                $status = 'approved';
+            } elseif ($adj->status == 2) {
+                $status = 'rejected';
+            }
+
+            return [
+                'id' => $adj->id,
+                'emp_id' => $adj->empid,
+                'name' => $adj->fullname,
+                'initials' => $initials,
+                'avatar_bg' => $avatar_bg,
+                'position' => $adj->position ?? '',
+                'department' => $adj->department ?? '',
+                'date' => Carbon::parse($adj->date)->format('Y-m-d'),
+                'discrepancy_type' => $discType,
+                'details' => $remarks,
+                'attached_file' => $adj->file ?? null,
+                'status' => $status,
+                'submitted_at' => Carbon::parse($adj->created_at)->format('Y-m-d h:i A')
+            ];
+        });
+
+        $totalTickets = $mapped->count();
+        $pendingCount = $mapped->filter(fn($x) => $x['status'] === 'pending')->count();
+        $approvedCount = $mapped->filter(fn($x) => $x['status'] === 'approved')->count();
+        $rejectedCount = $mapped->filter(fn($x) => $x['status'] === 'rejected')->count();
+
+        $page = intval($params['page'] ?? 1);
+        $limit = $params['limit'] ?? 10;
+        
+        if ($limit !== 'all') {
+            $limit = intval($limit);
+            $paginated = $mapped->slice(($page - 1) * $limit, $limit)->values();
+        } else {
+            $paginated = $mapped;
+        }
+
+        return [
+            'data' => $paginated,
+            'total' => $totalTickets,
+            'statistics' => [
+                'total_tickets' => $totalTickets,
+                'pending_count' => $pendingCount,
+                'approved_count' => $approvedCount,
+                'rejected_count' => $rejectedCount
+            ]
+        ];
+    }
+
+    public static function getYTD($userId)
+    {
+        $subordinateIds = self::getSubordinateIds($userId);
+        if (empty($subordinateIds)) {
+            return [
+                'attendance_rate' => 100.0,
+                'total_late_instances' => 0,
+                'avg_late_minutes' => 0.0,
+                'total_undertime_hours' => 0.0,
+                'total_absences' => 0,
+                'resolution_rate' => 100.0,
+                'department_stats' => [],
+                'monthly_trends' => [],
+                'top_violators' => []
+            ];
+        }
+
+        $currentYear = Carbon::now()->year;
+
+        $timesheets = Timesheet::join('vw_accounts_details', 'timesheet.idacct', '=', 'vw_accounts_details.id')
+            ->leftJoin('shift', 'timesheet.idshift', '=', 'shift.id')
+            ->whereIn('timesheet.idacct', $subordinateIds)
+            ->whereYear('timesheet.date', $currentYear)
+            ->select(
+                'timesheet.idacct',
+                'timesheet.date',
+                'timesheet.timein',
+                'timesheet.timeout',
+                'timesheet.date_in',
+                'timesheet.date_out',
+                'timesheet.idshift',
+                'shift.stime as shift_stime',
+                'shift.ftime as shift_ftime',
+                'shift.type as shift_name',
+                'vw_accounts_details.fullname',
+                'vw_accounts_details.position',
+                'vw_accounts_details.unit as department'
+            )
+            ->get();
+
+        $holidays = \App\Domain\Queries\Holiday\HandleHolidayQuery::getHolidays([
+            'startDate' => "$currentYear-01-01",
+            'endDate' => "$currentYear-12-31"
+        ]);
+
+        $timesheets->transform(function($ts) use ($holidays) {
+            $dateStr = Carbon::parse($ts->date)->toDateString();
+            $late_minutes = 0;
+            if ($ts->timein && $ts->shift_stime) {
+                $stimeObj = Carbon::parse($dateStr . ' ' . $ts->shift_stime);
+                $date_in = $ts->date_in ? Carbon::parse($ts->date_in)->toDateString() : $dateStr;
+                $datetimein = Carbon::parse($date_in . ' ' . $ts->timein);
+                if ($stimeObj->lt($datetimein)) {
+                    $late_minutes = $stimeObj->diffInMinutes($datetimein);
+                }
+            }
+
+            $ut_minutes = 0;
+            if ($ts->timeout && $ts->shift_ftime) {
+                $stimeObj = Carbon::parse($dateStr . ' ' . ($ts->shift_stime ?? '00:00:00'));
+                $ftimeObj = Carbon::parse($dateStr . ' ' . $ts->shift_ftime);
+                if ($ftimeObj->lt($stimeObj)) {
+                    $ftimeObj->addDay();
+                }
+                $date_out = $ts->date_out ? Carbon::parse($ts->date_out)->toDateString() : $dateStr;
+                $datetimeout = Carbon::parse($date_out . ' ' . $ts->timeout);
+                if ($datetimeout->lt($ftimeObj)) {
+                    $ut_minutes = $datetimeout->diffInMinutes($ftimeObj);
+                }
+            }
+
+            $isRestDay = ($ts->idshift == 1 || stripos($ts->shift_name ?? '', 'Rest') !== false);
+            $dateStr = Carbon::parse($ts->date)->toDateString();
+            $isHoliday = isset($holidays[$dateStr]) && ($holidays[$dateStr]['flag'] ?? 0) == 1;
+            
+            $absent = 0.0;
+            if (!$isRestDay && !$isHoliday) {
+                if (empty($ts->timein)) {
+                    $absent = 1.0;
+                } else {
+                    if (empty($ts->timeout) && $ts->shift_ftime) {
+                        $ftimeObj = Carbon::parse($dateStr . ' ' . $ts->shift_ftime);
+                        $stimeObj = Carbon::parse($dateStr . ' ' . ($ts->shift_stime ?? '00:00:00'));
+                        if ($ftimeObj->lt($stimeObj)) {
+                            $ftimeObj->addDay();
+                        }
+                        if (Carbon::now()->gt($ftimeObj)) {
+                            $absent = 1.0;
+                        }
+                    }
+                }
+            }
+
+            $ts->late = $late_minutes;
+            $ts->ut = $ut_minutes;
+            $ts->absent = $absent;
+
+            return $ts;
+        });
+
+        $adjustments = AppAdjustment::whereIn('idacct', $subordinateIds)
+            ->whereYear('date', $currentYear)
+            ->get();
+
+        $totalScheduled = $timesheets->count();
+        $totalAbsences = $timesheets->where('absent', '>', 0)->count();
+
+        $approvedLeavesCount = AppLeave::whereIn('idacct', $subordinateIds)
+            ->whereYear('date', $currentYear)
+            ->where('status', 1)
+            ->count();
+
+        $unexcusedAbsences = max(0, $totalAbsences - $approvedLeavesCount);
+        $attendanceRate = $totalScheduled > 0 ? round((($totalScheduled - $unexcusedAbsences) / $totalScheduled) * 100, 1) : 100.0;
+
+        $lates = $timesheets->where('late', '>', 0);
+        $totalLateInstances = $lates->count();
+        $avgLateMinutes = $totalLateInstances > 0 ? round($lates->avg('late'), 1) : 0.0;
+
+        $totalUndertimeMinutes = $timesheets->sum('ut');
+        $totalUndertimeHours = round($totalUndertimeMinutes / 60, 1);
+
+        $totalTickets = $adjustments->count();
+        $resolvedTickets = $adjustments->whereIn('status', [1, 2])->count();
+        $resolutionRate = $totalTickets > 0 ? round(($resolvedTickets / $totalTickets) * 100, 1) : 100.0;
+
+        $deptStats = [];
+        $byDept = $timesheets->groupBy('department');
+        foreach ($byDept as $deptName => $deptTimesheets) {
+            if (empty($deptName)) $deptName = 'General';
+            $deptEmpIds = $deptTimesheets->pluck('idacct')->unique()->toArray();
+            $deptScheduled = $deptTimesheets->count();
+            $deptAbsences = $deptTimesheets->where('absent', '>', 0)->count();
+            
+            $deptApprovedLeaves = AppLeave::whereIn('idacct', $deptEmpIds)
+                ->whereYear('date', $currentYear)
+                ->where('status', 1)
+                ->count();
+
+            $deptUnexcused = max(0, $deptAbsences - $deptApprovedLeaves);
+            $deptRate = $deptScheduled > 0 ? round((($deptScheduled - $deptUnexcused) / $deptScheduled) * 100, 1) : 100.0;
+
+            $deptLates = $deptTimesheets->where('late', '>', 0);
+            $deptLateCount = $deptLates->count();
+            $deptUTHours = round($deptTimesheets->sum('ut') / 60, 1);
+
+            $deptStats[] = [
+                'name' => $deptName,
+                'members' => count($deptEmpIds),
+                'rate' => $deptRate,
+                'lates' => $deptLateCount,
+                'undertime' => $deptUTHours,
+                'absences' => $deptAbsences
+            ];
+        }
+
+        $monthlyTrends = [];
+        $months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        for ($m = 1; $m <= 12; $m++) {
+            $monthName = $months[$m - 1];
+            $monthTimesheets = $timesheets->filter(function($ts) use ($m) {
+                return Carbon::parse($ts->date)->month === $m;
+            });
+
+            if ($monthTimesheets->isEmpty()) {
+                $monthlyTrends[] = [
+                    'month' => $monthName,
+                    'rate' => 100.0,
+                    'lates' => 0,
+                    'undertimes' => 0.0,
+                    'absences' => 0
+                ];
+                continue;
+            }
+
+            $mScheduled = $monthTimesheets->count();
+            $mAbsences = $monthTimesheets->where('absent', '>', 0)->count();
+            
+            $mApprovedLeaves = AppLeave::whereIn('idacct', $subordinateIds)
+                ->whereYear('date', $currentYear)
+                ->whereMonth('date', $m)
+                ->where('status', 1)
+                ->count();
+
+            $mUnexcused = max(0, $mAbsences - $mApprovedLeaves);
+            $mRate = $mScheduled > 0 ? round((($mScheduled - $mUnexcused) / $mScheduled) * 100, 1) : 100.0;
+
+            $mLatesCount = $monthTimesheets->where('late', '>', 0)->count();
+            $mUTHours = round($monthTimesheets->sum('ut') / 60, 1);
+
+            $monthlyTrends[] = [
+                'month' => $monthName,
+                'rate' => $mRate,
+                'lates' => $mLatesCount,
+                'undertimes' => $mUTHours,
+                'absences' => $mAbsences
+            ];
+        }
+
+        $topViolators = [];
+        $byEmp = $timesheets->groupBy('idacct');
+        foreach ($byEmp as $empId => $empTimesheets) {
+            $empLates = $empTimesheets->where('late', '>', 0);
+            if ($empLates->isEmpty()) continue;
+
+            $first = $empTimesheets->first();
+            $topViolators[] = [
+                'name' => $first->fullname,
+                'lates' => $empLates->count(),
+                'mins' => intval($empLates->sum('late')),
+                'rank' => $first->position ?? 'Staff'
+            ];
+        }
+
+        usort($topViolators, function($a, $b) {
+            return $b['mins'] <=> $a['mins'];
+        });
+        $topViolators = array_slice($topViolators, 0, 5);
+
+        return [
+            'attendance_rate' => $attendanceRate,
+            'total_late_instances' => $totalLateInstances,
+            'avg_late_minutes' => $avgLateMinutes,
+            'total_undertime_hours' => $totalUndertimeHours,
+            'total_absences' => $totalAbsences,
+            'resolution_rate' => $resolutionRate,
+            'department_stats' => $deptStats,
+            'monthly_trends' => $monthlyTrends,
+            'top_violators' => $topViolators
+        ];
+    }
+}

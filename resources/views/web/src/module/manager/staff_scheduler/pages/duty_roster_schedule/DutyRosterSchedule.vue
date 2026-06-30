@@ -161,7 +161,7 @@
           
           <button 
             type="button"
-            class="px-5 py-2.5 bg-gradient-to-b from-teal-500 to-teal-600 hover:from-teal-400 hover:to-teal-500 text-white rounded-xl text-xs font-bold shadow-md shadow-teal-900/10 transition-all hover:shadow-lg active:scale-95 border border-teal-400/20"
+            class="px-5 py-2.5 bg-linear-to-b from-teal-500 to-teal-600 hover:from-teal-400 hover:to-teal-500 text-white rounded-xl text-xs font-bold shadow-md shadow-teal-900/10 transition-all hover:shadow-lg active:scale-95 border border-teal-400/20"
             @click="generatePreview"
           >
             Apply Schedule Preview

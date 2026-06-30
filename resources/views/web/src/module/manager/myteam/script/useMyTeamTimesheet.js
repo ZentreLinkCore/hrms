@@ -56,19 +56,15 @@ export function useMyTeamTimesheet() {
     }
   }
 
-  onMounted(async () => {
-    await fetchEmployeesList();
-    
-    // Set initial load parameters
+  onMounted(() => {
     const routeParams = {
-      empid: route.query.empid || (employees.value[0]?.empid || null),
-      from: route.query.from || "2026-06-01",
-      to: route.query.to || "2026-06-15"
+      empid: route.query.empid || null,
+      from: route.query.from || null,
+      to: route.query.to || null
     };
 
-    if (routeParams.empid) {
-      fetchTimesheetDetails({ ...routeParams });
-    }
+    fetchTimesheetDetails({ ...routeParams });
+    fetchEmployeesList();
   });
 
   const filteredEmployees = ref([]);

@@ -138,8 +138,4 @@ const handleCancel = async (id) => {
     toast.info('Filing request has been cancelled.');
   }
 };
-
-onMounted(() => {
-  fetchRecentFilings();
-});
 </script>

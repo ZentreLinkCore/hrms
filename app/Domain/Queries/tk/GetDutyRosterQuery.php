@@ -10,6 +10,8 @@ use App\Models\AppChangeShift;
 use App\Models\Timesheet;
 use App\Models\AppLeave;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class GetDutyRosterQuery extends Query
 {
@@ -24,6 +26,18 @@ class GetDutyRosterQuery extends Query
             ->where('vw_accounts_details.id', '!=', 1)
             ->where('vw_accounts_details.status', 1);
 
+        if (!empty($params['team_only'])) {
+            $userId = Auth::id();
+            $managedUnitIds = DB::table('units')
+                ->where('idhead', $userId)
+                ->where('status', 1)
+                ->pluck('id')
+                ->toArray();
+            if (!empty($managedUnitIds)) {
+                $employeesQuery->whereIn('vw_accounts_details.unit_id', $managedUnitIds);
+            }
+        }
+
         if (!empty($params['search'])) {
             $search = $params['search'];
             $employeesQuery->where(function($q) use ($search) {
@@ -33,7 +47,7 @@ class GetDutyRosterQuery extends Query
             });
         }
 
-        if (!empty($params['department'])) {
+        if (!empty($params['department']) && $params['department'] !== 'all') {
             $employeesQuery->where('vw_accounts_details.unit', $params['department']);
         }
 

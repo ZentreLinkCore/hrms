@@ -476,8 +476,8 @@ const onPeriodChanged = async (params) => {
 
   const routeParams = {
     empid: empid.value,
-    from: timesheetStore.timesheet.value.period?.period_start || "2026-06-01",
-    to: timesheetStore.timesheet.value.period?.period_end || "2026-06-15",
+    from: timesheetStore.timesheet.value.period?.period_start || null,
+    to: timesheetStore.timesheet.value.period?.period_end || null,
   };
 
   handleOnPeriodChange(routeParams, params);
@@ -489,8 +489,8 @@ const handleSelectEmployee = async (employee) => {
   const period = periodChanged.value;
   const routeParams = {
     empid: empid.value,
-    from: route.query.from || "2026-06-01",
-    to: route.query.to || "2026-06-15",
+    from: route.query.from || null,
+    to: route.query.to || null,
   };
 
   await timesheetStore.fetchTimesheetDetails({ ...routeParams, ...period });

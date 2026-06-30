@@ -13,6 +13,10 @@ export function useManagementReports() {
   const totalItems = ref(0);
   const statistics = ref({});
   const ytdData = ref(null);
+  
+  // Pay Period States
+  const payPeriods = ref([]);
+  const selectedPeriodId = ref("");
 
   // Filter States
   const searchQuery = ref("");
@@ -49,9 +53,44 @@ export function useManagementReports() {
   }));
 
   // Watch filters to reset page to 1
-  watch([searchQuery, departmentFilter, statusFilter, typeFilter, entriesPerPage], () => {
+  watch([searchQuery, departmentFilter, statusFilter, typeFilter, entriesPerPage, selectedPeriodId], () => {
     currentPage.value = 1;
   });
+
+  // Fetch Pay Periods helper
+  async function fetchPayPeriods() {
+    try {
+      const response = await apiRequest.getPayPeriods();
+      payPeriods.value = (response.payrollperiod?.data || []).map(p => {
+        let label = `${p.period_start} to ${p.period_end}`;
+        try {
+          const start = new Date(p.period_start);
+          const end = new Date(p.period_end);
+          const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+          label = `${months[start.getMonth()]} ${start.getDate()} - ${months[end.getMonth()]} ${end.getDate()}, ${end.getFullYear()}`;
+        } catch (e) {
+          // fallback
+        }
+        return {
+          id: p.id,
+          label: label,
+          start: p.period_start,
+          end: p.period_end,
+          status: p.status
+        };
+      });
+
+      // Default to the current/active period (status == 0)
+      const active = payPeriods.value.find(p => p.status === 0);
+      if (active) {
+        selectedPeriodId.value = active.id;
+      } else if (payPeriods.value.length > 0) {
+        selectedPeriodId.value = payPeriods.value[0].id;
+      }
+    } catch (err) {
+      console.error("Error fetching pay periods:", err);
+    }
+  }
 
   // Fetch functions for each report
   async function fetchTardiness() {
@@ -62,7 +101,8 @@ export function useManagementReports() {
         department: departmentFilter.value,
         status: statusFilter.value,
         page: currentPage.value,
-        limit: entriesPerPage.value
+        limit: entriesPerPage.value,
+        idperiod: selectedPeriodId.value
       });
       dataList.value = response.data || [];
       totalItems.value = response.total || 0;
@@ -82,7 +122,8 @@ export function useManagementReports() {
         department: departmentFilter.value,
         status: statusFilter.value,
         page: currentPage.value,
-        limit: entriesPerPage.value
+        limit: entriesPerPage.value,
+        idperiod: selectedPeriodId.value
       });
       dataList.value = response.data || [];
       totalItems.value = response.total || 0;
@@ -102,7 +143,8 @@ export function useManagementReports() {
         department: departmentFilter.value,
         type: typeFilter.value,
         page: currentPage.value,
-        limit: entriesPerPage.value
+        limit: entriesPerPage.value,
+        idperiod: selectedPeriodId.value
       });
       dataList.value = response.data || [];
       totalItems.value = response.total || 0;
@@ -121,7 +163,8 @@ export function useManagementReports() {
         search: searchQuery.value,
         status: statusFilter.value,
         page: currentPage.value,
-        limit: entriesPerPage.value
+        limit: entriesPerPage.value,
+        idperiod: selectedPeriodId.value
       });
       dataList.value = response.data || [];
       totalItems.value = response.total || 0;
@@ -208,6 +251,8 @@ export function useManagementReports() {
     totalItems,
     statistics,
     ytdData,
+    payPeriods,
+    selectedPeriodId,
     searchQuery,
     departmentFilter,
     statusFilter,
@@ -216,6 +261,7 @@ export function useManagementReports() {
     entriesPerPage,
     totalPages,
     paginationData,
+    fetchPayPeriods,
     fetchTardiness,
     fetchUndertime,
     fetchAbsences,

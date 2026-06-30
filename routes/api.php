@@ -44,6 +44,8 @@ use App\Http\Controllers\payroll\ChartofAccountController;
 use App\Http\Controllers\employee\LogsheetStatusController;
 use App\Http\Controllers\employee\OvertimeStatusController;
 use App\Http\Controllers\manager\ApprovalRequestController;
+use App\Http\Controllers\manager\MyTeamController;
+use App\Http\Controllers\manager\ManagementReportsController;
 use App\Http\Controllers\payroll\TransactionClassController;
 use App\Http\Controllers\payroll\TransactionTypesController;
 use App\Http\Controllers\employee\ApplicationStatusController;
@@ -156,6 +158,24 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/approveRequest', [ApprovalRequestController::class, 'store']);
         Route::get('/getCancellationRequest', [ApprovalRequestController::class, 'getCancellations']);
         Route::post('/approveCancellation', [ApprovalRequestController::class, 'approveCancellation']);
+
+        // My Team Dashboard Routes
+        Route::get('/myteam/attendance', [MyTeamController::class, 'getAttendanceToday']);
+        Route::get('/myteam/employees', [MyTeamController::class, 'getEmployeesList']);
+        Route::get('/myteam/timesheet', [MyTeamController::class, 'getTimesheetDetails']);
+        Route::get('/myteam/recent-filings', [MyTeamController::class, 'getRecentFilings']);
+        Route::get('/myteam/leaves-credit', [MyTeamController::class, 'getLeavesCredit']);
+        Route::post('/myteam/file-behalf', [MyTeamController::class, 'submitFilingOnBehalf']);
+
+        // Management Reports
+        Route::prefix('management-reports')->group(function() {
+            Route::get('/tardiness', [ManagementReportsController::class, 'getTardiness']);
+            Route::get('/undertime', [ManagementReportsController::class, 'getUndertime']);
+            Route::get('/absences', [ManagementReportsController::class, 'getAbsences']);
+            Route::get('/resolutions', [ManagementReportsController::class, 'getResolutions']);
+            Route::post('/resolve-ticket', [ManagementReportsController::class, 'resolveTicket']);
+            Route::get('/ytd', [ManagementReportsController::class, 'getYTD']);
+        });
     });
 
     //HR Controllers
@@ -291,9 +311,13 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::get('/duty-roster', [DutyRosterController::class, 'index']);
         Route::get('/duty-roster/metrics', [DutyRosterController::class, 'metrics']);
         Route::get('/duty-roster/shifts', [DutyRosterController::class, 'getShifts']);
+        Route::get('/duty-roster/locations', [DutyRosterController::class, 'getLocations']);
         Route::post('/duty-roster/save', [DutyRosterController::class, 'store']);
         Route::post('/duty-roster/swap', [DutyRosterController::class, 'swap']);
         Route::post('/duty-roster/delete', [DutyRosterController::class, 'destroy']);
+        Route::post('/duty-roster/publish', [DutyRosterController::class, 'publish']);
+        Route::post('/duty-roster/upload', [DutyRosterController::class, 'upload']);
+        Route::post('/duty-roster/save-bulk', [DutyRosterController::class, 'storeBulk']);
 
         // Leave Conversion Routes
         Route::get('/leave-conversion/period', [LeaveConversionController::class, 'getPeriod']);
