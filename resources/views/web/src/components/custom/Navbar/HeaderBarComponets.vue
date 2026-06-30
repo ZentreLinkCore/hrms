@@ -174,7 +174,7 @@ import { getEcho } from '@/app/echo'
 const router = useRouter()
 
 const goToMessages = () => {
-    router.push('/employee/messages')
+    router.push('/messages')
 }
 
 defineProps({

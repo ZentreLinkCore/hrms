@@ -88,6 +88,12 @@ const router = createRouter({
             name: "dashboard",
             children: [
                 {
+                    path: 'messages',
+                    name: 'messages',
+                    component: () => import('@/src/module/employee/messages/pages/Messages.vue'),
+                    meta: { title: 'Messages & Communication', lockViewport: true, hideSidebar: true, hideFooter: true }
+                },
+                {
                     // admin access
                     path: "/",
                     meta: { roles: [1, 7], portal: "adm_portal_access" },

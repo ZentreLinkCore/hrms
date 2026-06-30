@@ -56,6 +56,7 @@
 
     <!-- Sidebar -->
     <SidebarLayout 
+      v-if="!route.meta?.hideSidebar"
       :is-open="sidebarOpen" 
       :is-minimized="sidebarMinimized" 
       :is-loading="isPortalSwitching"
@@ -66,7 +67,7 @@
 
     <!-- Main content wrapper -->
     <div
-      :class="['flex-1 flex flex-col h-dvh overflow-hidden transition-all duration-300 relative', sidebarMinimized ? 'lg:ml-16' : 'lg:ml-64']">
+      :class="['flex-1 flex flex-col h-dvh overflow-hidden transition-all duration-300 relative', route.meta?.hideSidebar ? '' : (sidebarMinimized ? 'lg:ml-16' : 'lg:ml-64')]">
       <!-- Top progress bar — fixed at very top of viewport during portal switches -->
       <TopProgressBar :is-visible="isPortalSwitching" />
       
@@ -126,7 +127,7 @@
     </div>
 
     <!-- Role-Aware AI Assistant Chatbot -->
-    <HRMSChatbot />
+    <HRMSChatbot v-if="route.path !== '/messages'" />
   </div>
 </template>
 

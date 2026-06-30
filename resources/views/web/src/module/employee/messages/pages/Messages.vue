@@ -4,10 +4,6 @@
         <!-- Global loading overlay -->
         <LoadingState :is-visible="isLoading" message="Loading conversations..." />
 
-        <!-- Page header (hidden on mobile when a conversation is open) -->
-        <MessagesHeader :class="{ 'hidden xl:block': activeConversation }" :active-role="activeRole" :stats="stats"
-            @update:active-role="activeRole = $event" @new-conversation="showNewMessageModal = true" />
-
         <!-- ── Main layout grid ──────────────────────────── -->
         <div class="flex-1 min-h-0 grid grid-cols-1 xl:grid-cols-12 gap-4">
 
@@ -17,7 +13,8 @@
                 <MessagesSidebar :search-query="searchQuery" :active-conversation="activeConversation"
                     :filtered-conversations="filteredConversations" :announcements-list="announcementsList"
                     :channels-list="channelsList" :dms-list="dmsList"
-                    @update:search-query="searchQuery = $event" @select="selectConversation" />
+                    @update:search-query="searchQuery = $event" @select="selectConversation"
+                    @new-conversation="showNewMessageModal = true" />
             </div>
 
             <!-- Right area: active chat + ticket panel -->

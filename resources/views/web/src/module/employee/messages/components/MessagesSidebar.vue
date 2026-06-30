@@ -3,14 +3,19 @@
         class="bg-white dark:bg-slate-800/95 rounded-xl border border-slate-200/80 dark:border-slate-700/80 shadow-sm backdrop-blur-xl ring-1 ring-slate-100 dark:ring-slate-800 flex flex-col h-full overflow-hidden">
 
         <!-- Search bar -->
-        <div class="p-3 border-b border-slate-100 dark:border-slate-700/60">
-            <div class="relative">
+        <div class="p-3 border-b border-slate-100 dark:border-slate-700/60 flex items-center gap-2">
+            <div class="relative flex-1">
                 <i
                     class="mdi mdi-magnify absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 text-lg"></i>
                 <input :value="searchQuery" type="search" placeholder="Search chats..."
                     class="w-full pl-10 pr-4 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/60 rounded-lg text-sm text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-800 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 transition-all outline-none"
                     @input="$emit('update:searchQuery', $event.target.value)" />
             </div>
+            <button @click="$emit('new-conversation')"
+                class="inline-flex items-center justify-center w-9 h-9 bg-teal-600 hover:bg-teal-700 text-white rounded-lg transition-all shadow-sm shadow-teal-500/20 active:scale-95 cursor-pointer shrink-0"
+                title="New Conversation">
+                <i class="mdi mdi-plus text-lg leading-none"></i>
+            </button>
         </div>
 
         <!-- Filter tabs -->
@@ -25,7 +30,7 @@
                 ]">
                     <span>{{ tab.label }}</span>
                     <span v-if="tab.badge > 0"
-                        class="inline-flex items-center justify-center min-w-[1rem] h-4 bg-rose-500 text-white text-[8px] font-black rounded-full px-1 leading-none shrink-0">
+                        class="inline-flex items-center justify-center min-w-4 h-4 bg-rose-500 text-white text-[8px] font-black rounded-full px-1 leading-none shrink-0">
                         {{ tab.badge > 9 ? '9+' : tab.badge }}
                     </span>
                 </button>
@@ -105,7 +110,7 @@
                             </p>
                         </div>
                         <span v-if="conv.unreadCount > 0"
-                            class="flex items-center justify-center min-w-[1.25rem] h-5 rounded-full bg-teal-500 text-white text-[9px] font-black px-1 shrink-0 leading-none">
+                            class="flex items-center justify-center min-w-5 h-5 rounded-full bg-teal-500 text-white text-[9px] font-black px-1 shrink-0 leading-none">
                             {{ conv.unreadCount > 9 ? '9+' : conv.unreadCount }}
                         </span>
                     </button>
@@ -156,7 +161,7 @@
                             </p>
                         </div>
                         <span v-if="conv.unreadCount > 0"
-                            class="flex items-center justify-center min-w-[1.25rem] h-5 rounded-full bg-teal-500 text-white text-[9px] font-black px-1 shrink-0 leading-none">
+                            class="flex items-center justify-center min-w-5 h-5 rounded-full bg-teal-500 text-white text-[9px] font-black px-1 shrink-0 leading-none">
                             {{ conv.unreadCount > 9 ? '9+' : conv.unreadCount }}
                         </span>
                     </button>
@@ -188,7 +193,7 @@ const props = defineProps({
     channelsList: { type: Array, default: () => [] },
     dmsList: { type: Array, default: () => [] },
 });
-defineEmits(['update:searchQuery', 'select']);
+defineEmits(['update:searchQuery', 'select', 'new-conversation']);
 
 const activeTab = ref('all');
 

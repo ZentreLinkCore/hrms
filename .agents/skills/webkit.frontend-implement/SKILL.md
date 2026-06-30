@@ -19,7 +19,7 @@ When the user requests to implement or scaffold the frontend structure of a modu
 2. If a path is provided, parse it to extract the `<portal_name>` (e.g., `hr`, `employee`, `manager`, `admin`, `payroll`, `timekeeping`) and `<module_name>`.
 3. If no path is provided, dynamically resolve the portal and module names from the prompt text or context.
 4. **Detect Frontend Framework**: Check the project's setup files/directories (e.g. `package.json` dependencies, config files like `vite.config.js`, or file extensions in adjacent modules) to identify the target framework (Vue, React, or standard JS).
-5. **Check for Global / Reusable Components**: Before implementing component files, check if there are global/shared components already defined in the project (e.g., in `resources/views/web/src/components/`, such as `Modal.vue`, `CSelect.vue`, `Pagination.vue`, `Spinner.vue`, `Loading.vue`). Reuse these global components instead of duplicating them.
+5. **Check for Global & Cross-Module Reusable Components**: Before implementing component files, check if there are global/shared components already defined in the project (e.g., in `resources/views/web/src/components/`, such as `Modal.vue`, `CSelect.vue`, `Pagination.vue`, `Spinner.vue`, `Loading.vue`). Also check adjacent feature modules (e.g., inside `@/src/module/`) for pre-existing tables, selectors, headers, or forms. Import and reuse these components directly instead of creating duplicate local copies.
 6. **Identify Potential Global Components**: If the current feature includes a component that is highly reusable (e.g., custom dropdowns, general forms, file uploading boxes, confirmation alerts), consider creating it inside the global/shared components directory (e.g. `resources/views/web/src/components/`) as a global component and importing/registering it as needed.
 7. Generate the complete frontend folder structure and UI views matching the detected framework (mock static data first).
 
@@ -182,12 +182,13 @@ export function use<ModuleName>() {
   - Responsive alignment (flex layouts, responsive grids).
 
 #### 5. Reusable & Global Components Guideline
-- **Prioritize Reuse**: Always check for existing global components before writing components locally:
-  - For modals/dialogs, use `Modal` (imported from `@/src/components/Modal.vue`). Do not write custom backdrop overlays or custom modal frames in the local page/component files.
-  - For selectors/dropdowns, check if `CSelect` (registered globally) can be used.
-  - For lists/grids pagination, use `Pagination` (registered globally).
-  - For spinner/loader overlays, use `Spinner` / `Loading` (registered globally).
+- **Prioritize Reuse**: Always check for existing global or cross-module components before writing components locally:
+  - **Codebase Search**: Search the workspace using grep or listing commands for pre-existing UI modules or table representations (e.g., `TimesheetTable`, `EmployeeSelector`, `LeavesCredit` panels).
+  - **Cross-Module Imports**: If a reusable component is found in another module (e.g., under `@/src/module/timekeeping/...`), import it directly instead of copying its code or generating local duplicates.
+  - **Modals/Dialogs**: Use `Modal` (imported from `@/src/components/Modal.vue`). Do not write custom backdrop overlays or custom modal frames in the local page/component files.
+  - **Dropdowns & Selectors**: Check if `CSelect` (registered globally) can be used.
+  - **Pagination**: Use `Pagination` (registered globally) for lists and grids.
+  - **Loaders**: Use `LoadingState` or `Spinner` / `Loading` (registered globally).
 - **Creating New Global Components**: If you are implementing a modular page and realize a component is general-purpose enough to be useful elsewhere (e.g. a custom date range picker, user profile card, file uploader widget), create it inside `resources/views/web/src/components/` (for Web portal) or the corresponding mobile components directory. Make sure to:
   - Follow the styling patterns of other components in that folder.
   - Document its props and usage so other components/pages can easily consume it.
-

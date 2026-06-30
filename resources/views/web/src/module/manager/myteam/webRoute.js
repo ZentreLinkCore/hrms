@@ -14,7 +14,7 @@ export default [
   {
     path: 'manager/myteam/filing-in-behalf',
     name: 'manager_myteam_filing_in_behalf',
-    component: () => import('@/src/module/manager/myteam/pages/filing_behalf.vue/FilingInBehalf.vue'),
+    component: () => import('@/src/module/manager/myteam/pages/filing_behalf/FilingInBehalf.vue'),
     meta: { title: 'My Team Filing In Behalf' }
   },
 ];
