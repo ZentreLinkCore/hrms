@@ -1,6 +1,7 @@
 import { createStore } from 'vuex'
 import router from '@/app/routes'
 import { encryptData, decryptData } from '@/app/security/useCrypto'
+import { clearCache } from '@/app/cache'
 
 const encryptedAccess = localStorage.getItem('access');
 const accessData = encryptedAccess ? decryptData(encryptedAccess) : null;
@@ -17,8 +18,8 @@ const store = createStore({
             state.authUser = user;
         },
         authenticate(state, auth) {
-            state.isLoggedin = auth.token;
-            state.isRole = auth.role;
+            state.isLoggedin = auth && auth.token ? true : false;
+            state.isRole = auth && auth.role ? auth.role : 0;
         },
         checkAccess(state, role) {
             state.checkAccess = role;
@@ -110,7 +111,10 @@ const store = createStore({
             }
             // Always clear local state and redirect, regardless of API result
             localStorage.removeItem("access");
+            context.commit("user", null);
+            context.commit("checkAccess", 0);
             context.commit("authenticate", false);
+            clearCache();
             router.push({ name: 'login' });
         },
         async portalAccess(context) {            

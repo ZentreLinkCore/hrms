@@ -28,7 +28,7 @@
 -->
 
 <template>
-    <div class="relative" ref="dropdownRef">
+    <div v-if="filteredPortals.length > 1" class="relative" ref="dropdownRef">
         <!-- Portal Access Button -->
         <button
             @click="toggleDropdown"
@@ -99,7 +99,7 @@
                 <!-- Portal List -->
                 <div class="py-2 max-h-96 overflow-y-auto">
                     <button
-                        v-for="portal in portals"
+                        v-for="portal in filteredPortals"
                         :key="portal.id"
                         @click="selectPortal(portal)"
                         :class="[
@@ -206,8 +206,8 @@
                                 <line x1="12" y1="16" x2="12" y2="12" />
                                 <line x1="12" y1="8" x2="12.01" y2="8" />
                             </svg>
-                            You have access to {{ portals.length }} portal{{
-                                portals.length !== 1 ? "s" : ""
+                            You have access to {{ filteredPortals.length }} portal{{
+                                filteredPortals.length !== 1 ? "s" : ""
                             }}
                         </span>
                     </p>
@@ -305,6 +305,14 @@ const portals = ref([
             "ring-2 ring-slate-500 ring-offset-2 dark:ring-offset-slate-800",
     },
 ]);
+
+const filteredPortals = computed(() => {
+    if (!props.portalList || props.portalList.length === 0) {
+        return [];
+    }
+    const allowedNames = props.portalList.map(p => p.text ? p.text.toLowerCase() : '');
+    return portals.value.filter(p => allowedNames.includes(p.id));
+});
 
 const toggleDropdown = () => {
     isOpen.value = !isOpen.value;
