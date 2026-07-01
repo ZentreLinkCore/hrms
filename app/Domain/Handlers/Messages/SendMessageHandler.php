@@ -58,6 +58,9 @@ class SendMessageHandler extends Handler
                 'linked_ticket_status_color' => $linkedTicket['status_color'] ?? null,
             ]);
 
+            // Clear typing state in Cache
+            Cache::forget("typing_{$conversationId}_{$user->id}");
+
             // Save attachments
             foreach ($attachments as $att) {
                 MessageAttachment::create([
@@ -117,6 +120,17 @@ class SendMessageHandler extends Handler
             // ── Broadcast: update unread badge + sidebar preview for each member ──
             $conversation = Conversation::with('members')->find($conversationId);
             if ($conversation) {
+                // Also update the sender's last_read cache and notify their other sessions/navbar
+                Cache::put("last_read_{$conversationId}_{$user->id}", $message->id);
+                broadcast(new UnreadCountUpdated(
+                    userId: $user->id,
+                    conversationId: (int)$conversationId,
+                    unreadCount: 0,
+                    lastMessage: mb_substr($text, 0, 80),
+                    lastMessageTime: $timeStr,
+                    lastMessageSent: true
+                ));
+
                 $otherMembers = $conversation->members
                     ->filter(fn($m) => (int)$m->id !== (int)$user->id);
 

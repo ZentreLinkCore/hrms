@@ -170,6 +170,7 @@ import { useStore } from 'vuex'
 import { useInitialProfile } from "@/src/composables/useInitialProfile";
 import PortalAccessSwitcher from '@/src/components/PortalAccessSwitcher.vue'
 import { getEcho } from '@/app/echo'
+import { debounce } from '@/src/utils/debounce.js'
 
 const router = useRouter()
 
@@ -211,6 +212,8 @@ const fetchUnreadMessageCount = async () => {
     }
 };
 
+const debouncedFetchUnreadMessageCount = debounce(fetchUnreadMessageCount, 300);
+
 // WebSocket listener for real-time unread badge updates.
 // Subscribes to private-user.{id} — the same channel that UnreadCountUpdated fires on.
 let unreadEchoChannel = null;
@@ -225,7 +228,7 @@ const subscribeUnreadBadge = (userId) => {
             .listen('.UnreadCountUpdated', (payload) => {
                 // payload.unread_count is the per-conversation count;
                 // re-fetch total to stay accurate (one lightweight API call, not polling)
-                fetchUnreadMessageCount();
+                debouncedFetchUnreadMessageCount();
             });
     } catch (err) {
         console.error('Error subscribing to unread badge channel:', err);

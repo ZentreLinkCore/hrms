@@ -55,6 +55,11 @@ export function useApiRequest() {
       return response.data;
     },
 
+    markConversationAsRead: async (conversationId) => {
+      const response = await http.post(`api/employee/messages/conversations/${conversationId}/read`);
+      return response.data;
+    },
+
     askAIAssistant: async (query) => {
       // Retained as placeholder/mock fallback
       await new Promise(resolve => setTimeout(resolve, 800));

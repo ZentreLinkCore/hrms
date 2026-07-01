@@ -182,6 +182,18 @@ export function useMessages() {
           chatMessages.value.push({ ...msg, isSent: false });
           scrollToBottom();
           updateSidebarPreview(convId, { ...msg, isSent: false });
+          
+          // Mark active conversation as unread locally.
+          // The scroll-bottom event will trigger marking it as read on the server.
+          if (activeConversation.value && activeConversation.value.id === convId) {
+            activeConversation.value.unread = true;
+            activeConversation.value.unreadCount = (activeConversation.value.unreadCount || 0) + 1;
+          }
+
+          // Clear typing state immediately
+          isTyping.value   = false;
+          typingUser.value = '';
+          clearTimeout(typingTimeoutId);
         }
       })
       .listen('.ReactionUpdated', (payload) => {
@@ -269,6 +281,9 @@ export function useMessages() {
     // Clear unread badge immediately
     conv.unread      = false;
     conv.unreadCount = 0;
+
+    // Mark as read immediately on the server
+    apiRequest.markConversationAsRead(conv.id).catch(console.error);
 
     // Fetch messages once via API
     isMessagesLoading.value = true;
@@ -515,6 +530,15 @@ export function useMessages() {
     if (currentUserId) leaveUserChannel(currentUserId);
   });
 
+  const markActiveAsRead = () => {
+    if (activeConversation.value && (activeConversation.value.unread || activeConversation.value.unreadCount > 0)) {
+      const convId = activeConversation.value.id;
+      apiRequest.markConversationAsRead(convId).catch(console.error);
+      activeConversation.value.unread = false;
+      activeConversation.value.unreadCount = 0;
+    }
+  };
+
   // ─── Helper: safe integer cast ─────────────────────────────────────────────
   const int = (v) => parseInt(v, 10);
 
@@ -522,6 +546,7 @@ export function useMessages() {
   return {
     conversations,
     activeConversation,
+    markActiveAsRead,
     chatMessages,
     recipients,
     messageInput,

@@ -151,6 +151,44 @@ class MessagesController extends Controller
         }
     }
 
+    public function markConversationAsRead(Request $request, $id)
+    {
+        try {
+            $user = auth()->user();
+            if (!$user) {
+                return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
+            }
+
+            // Find latest message in this conversation
+            $latestMessage = \App\Models\Message::where('conversation_id', $id)->orderBy('id', 'desc')->first();
+            if ($latestMessage) {
+                Cache::put("last_read_{$id}_{$user->id}", $latestMessage->id);
+                
+                $timeStr = $latestMessage->created_at->format('h:i A');
+                
+                // Broadcast UnreadCountUpdated to current user so the navbar badge updates
+                broadcast(new \App\Events\Messages\UnreadCountUpdated(
+                    userId: $user->id,
+                    conversationId: (int)$id,
+                    unreadCount: 0,
+                    lastMessage: mb_substr($latestMessage->text, 0, 80),
+                    lastMessageTime: $timeStr,
+                    lastMessageSent: ((int)$latestMessage->sender_id === (int)$user->id)
+                ));
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Conversation marked as read'
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+
     public function sendTypingEvent(Request $request, $id)
     {
         try {

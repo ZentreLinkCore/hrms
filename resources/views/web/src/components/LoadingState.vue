@@ -23,6 +23,7 @@
 
 <script setup>
 import { inject, computed } from "vue";
+import { useRoute } from "vue-router";
 import Spinner from "@/src/components/Preloader/Spinner.vue";
 
 defineProps({
@@ -40,9 +41,11 @@ defineProps({
     }
 });
 
+const route = useRoute();
 const sidebarMinimized = inject('sidebarMinimized', null);
 
 const sidebarOffset = computed(() => {
+    if (route?.meta?.hideSidebar) return '0px';
     if (!sidebarMinimized) return '0px';
     // lg breakpoint = 1024px; below that sidebar is hidden (mobile)
     if (window.innerWidth < 1024) return '0px';

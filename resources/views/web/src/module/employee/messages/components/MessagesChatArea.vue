@@ -77,6 +77,7 @@
 
         <!-- ── Messages Body ───────────────────────────── -->
         <div ref="chatContainerRef"
+            @scroll="handleScroll"
             class="flex-1 overflow-y-auto px-4 py-5 flex flex-col gap-4 bg-slate-50/30 dark:bg-slate-900/10 scrollbar">
 
             <!-- Skeleton loaders -->
@@ -486,7 +487,7 @@ const emit = defineEmits([
     'remove-attachment', 'add-attachment',
     'inject-emoji', 'inject-template', 'inject-mention',
     'toggle-emoji', 'toggle-template', 'toggle-mention',
-    'send',
+    'send', 'scroll-bottom'
 ]);
 
 const chatContainerRef = ref(null);
@@ -505,6 +506,14 @@ const handleSend = () => {
     nextTick(() => {
         if (textareaRef.value) textareaRef.value.style.height = 'auto';
     });
+};
+
+const handleScroll = () => {
+    if (!chatContainerRef.value) return;
+    const { scrollTop, clientHeight, scrollHeight } = chatContainerRef.value;
+    if (scrollTop + clientHeight >= scrollHeight - 30) {
+        emit('scroll-bottom');
+    }
 };
 
 const scrollToBottom = () => {

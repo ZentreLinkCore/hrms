@@ -44,7 +44,8 @@
                         @inject-mention="(name) => { messageInput += `${name} `; showMentionDropdown = false; }"
                         @toggle-emoji="showEmojiPicker = !showEmojiPicker; showTemplatePicker = false;"
                         @toggle-template="showTemplatePicker = !showTemplatePicker; showEmojiPicker = false;"
-                        @toggle-mention="showMentionDropdown = !showMentionDropdown" @send="handleSendMessage" />
+                        @toggle-mention="showMentionDropdown = !showMentionDropdown" @send="handleSendMessage"
+                        @scroll-bottom="markActiveAsRead" />
                 </div>
 
                 <!-- Collapsible right ticket panel (Desktop only) -->
@@ -436,6 +437,7 @@ const {
 
     activeRole,
     isReadOnlyConversation,
+    markActiveAsRead,
 } = useMessages();
 
 // On mobile: close the ticket panel whenever the active conversation changes.

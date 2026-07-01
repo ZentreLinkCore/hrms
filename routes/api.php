@@ -145,6 +145,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
             Route::get('/conversations/{id}/messages', [MessagesController::class, 'getMessages']);
             Route::post('/conversations/{id}/messages', [MessagesController::class, 'sendMessage']);
             Route::post('/conversations/{id}/typing', [MessagesController::class, 'sendTypingEvent']);
+            Route::post('/conversations/{id}/read', [MessagesController::class, 'markConversationAsRead']);
             Route::get('/recipients', [MessagesController::class, 'getRecipients']);
             Route::post('/conversations', [MessagesController::class, 'createConversation']);
             Route::get('/employee-profile/{id}', [MessagesController::class, 'getEmployeeProfile']);
