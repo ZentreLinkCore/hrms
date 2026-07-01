@@ -223,12 +223,15 @@ import { ref, computed } from "vue";
 const props = defineProps({
   shifts: {
     type: Array,
-    required: true,
     default: () => []
   },
   selectedDate: {
     type: String,
     required: true
+  },
+  loading: {
+    type: Boolean,
+    default: false
   }
 });
 
@@ -253,7 +256,8 @@ function selectDay(day) {
 
 function getDayShifts(day) {
   const dt = formatDate(day);
-  return props.shifts.filter((s) => s.date === dt);
+  const list = Array.isArray(props.shifts) ? props.shifts : [];
+  return list.filter((s) => s.date === dt);
 }
 
 function triggerToast(msg, type) {

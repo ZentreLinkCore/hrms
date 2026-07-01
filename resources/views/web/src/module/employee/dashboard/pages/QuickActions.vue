@@ -108,8 +108,8 @@ const navigate = (path, query) => {
           :class="[
             'relative flex items-center gap-4 p-4 rounded-xl text-left transition-all duration-200 border group',
             action.primary
-              ? 'bg-gradient-to-r from-teal-600 to-teal-500 border-teal-500 text-white shadow-sm hover:shadow-md hover:from-teal-700 hover:to-teal-600'
-              : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-teal-200 dark:hover:border-teal-600 hover:bg-teal-50/30 dark:hover:bg-teal-900/20'
+              ? 'bg-gradient-to-r from-amber-600 to-amber-500 border-amber-500 text-white shadow-sm hover:shadow-md hover:from-amber-700 hover:to-amber-600'
+              : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-amber-200 dark:hover:border-amber-600 hover:bg-amber-50/30 dark:hover:bg-amber-900/20'
           ]"
         >
           <div
@@ -181,7 +181,7 @@ const navigate = (path, query) => {
             :class="[
               'w-2 h-2 rounded-full flex-shrink-0',
               item.type === 'pending' ? 'bg-amber-500 animate-pulse' : '',
-              item.type === 'holiday' ? 'bg-teal-500' : '',
+              item.type === 'holiday' ? 'bg-amber-500' : '',
               item.type === 'clear' ? 'bg-emerald-500' : ''
             ]"
           />

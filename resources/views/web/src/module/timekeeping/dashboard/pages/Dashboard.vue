@@ -1,196 +1,161 @@
 <template>
-  <main class="flex-1 p-4 md:p-6 lg:p-8 w-full">
-    <div class="max-w-[1600px] mx-auto space-y-6">
-      
-      <!-- Top Header & Breadcrumb -->
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
+  <main class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8">
+    <header class="mb-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <!-- Flat Breadcrumb Navigation -->
-          <div class="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
-            <span class="hover:text-slate-800 dark:hover:text-slate-300 cursor-pointer transition-colors">Portal</span>
-            <i class="mdi mdi-chevron-right text-xs"></i>
-            <span class="hover:text-slate-800 dark:hover:text-slate-300 cursor-pointer transition-colors">Timekeeping</span>
-            <i class="mdi mdi-chevron-right text-xs"></i>
-            <span class="text-emerald-600 dark:text-emerald-400 font-extrabold">Dashboard</span>
-          </div>
-          
-          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-            <span>Roster & Attendance Control</span>
-            <span class="inline-flex px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
-              Live Operation
-            </span>
+          <h1 class="text-2xl md:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">
+            Timekeeping Dashboard
           </h1>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Real-time shift matching, roster logs, and pending adjustments.</p>
+          <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            Real-time shift matching, roster logs, and pending adjustments in one place.
+          </p>
         </div>
-
-        <!-- Right action utilities -->
-        <div class="flex items-center gap-2.5">
-          <button 
-            type="button" 
-            class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-all flex items-center gap-1.5 shadow-sm"
-            @click="fetchDashboardData"
-          >
-            <i class="mdi mdi-refresh text-sm" :class="{ 'animate-spin': isLoading }"></i>
-            Sync Data
-          </button>
-          
-          <button 
-            type="button" 
-            class="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-500 border border-emerald-500/30 transition-all flex items-center gap-1.5 shadow-sm"
-            @click="triggerToast('Mock shift scheduler modal opened.', 'info')"
-          >
-            <i class="mdi mdi-plus text-sm"></i>
-            Assign Shift
+        <div class="flex items-center gap-3">
+          <span class="text-xs text-slate-400 dark:text-slate-500 hidden sm:inline">
+            Last updated: {{ lastUpdatedLabel }}
+          </span>
+          <button
+            class="inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-750 hover:border-blue-200 dark:hover:border-blue-800 transition-all duration-200 disabled:opacity-50"
+            :disabled="isRefreshing" aria-label="Refresh dashboard data" @click="handleRefresh">
+            <svg class="w-4 h-4" :class="{ 'animate-spin': isRefreshing }" fill="none" stroke="currentColor"
+              viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>{{ isRefreshing ? 'Refreshing…' : 'Refresh' }}</span>
           </button>
         </div>
       </div>
+    </header>
 
-      <!-- Loading State Overlay -->
-      <div v-if="isLoading && !metrics.pendingShifts" class="py-20 flex flex-col items-center justify-center text-slate-500 dark:text-slate-400">
-        <div class="w-10 h-10 border-2 border-slate-200 dark:border-slate-800 border-t-emerald-500 rounded-full animate-spin"></div>
-        <p class="text-xs mt-4">Retrieving real-time roster matrices...</p>
+    <section aria-labelledby="welcome-heading" class="mb-6">
+      <h2 id="welcome-heading" class="sr-only">Welcome</h2>
+      <WelcomeBanner :formatted-period="formattedPeriod" :pending-total="pendingTotal"
+        :clocked-in-count="enrichedMetrics.clockedIn" />
+    </section>
+
+    <section aria-labelledby="kpi-heading" class="mb-6">
+      <h2 id="kpi-heading" class="sr-only">Key Metrics</h2>
+      <KpiCards :metrics="enrichedMetrics" />
+    </section>
+
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-6">
+      <div class="xl:col-span-2 flex flex-col gap-6">
+        <section aria-labelledby="chart-heading">
+          <h2 id="chart-heading" class="sr-only">Operations Summary</h2>
+          <OperationsSummaryChart :shift-swaps="queueBreakdown.shiftSwaps" :adjustments="queueBreakdown.adjustments"
+            :overtime="queueBreakdown.overtime" :loading="isLoading" />
+        </section>
+
+        <section aria-labelledby="schedule-heading">
+          <h2 id="schedule-heading" class="sr-only">Team Schedules</h2>
+          <ShiftSchedule v-model:selected-date="selectedDate" :shifts="shifts" :loading="isLoading"
+            @toast="showToast" />
+        </section>
+
+        <section aria-labelledby="queue-heading">
+          <h2 id="queue-heading" class="sr-only">Approval Queue</h2>
+          <ApprovalQueue :queue="filteredQueue" :loading="isLoading" @approve="handleApprove" @reject="handleReject" />
+        </section>
       </div>
 
-      <!-- Main Content Layout Grid -->
-      <div v-else class="grid grid-cols-1 xl:grid-cols-4 gap-6 items-start">
-        
-        <!-- Main Left/Center Column (3/4 Width) -->
-        <div class="xl:col-span-3 space-y-6">
-          
-          <!-- Top Metrics Cards -->
-          <MetricsBar :metrics="metrics" />
+      <div class="flex flex-col gap-6">
+        <section aria-labelledby="quick-actions-heading">
+          <h2 id="quick-actions-heading" class="sr-only">Quick Actions</h2>
+          <QuickActions :pending-total="pendingTotal" :alert-count="alerts.length"
+            @assign-shift="showToast('Shift assignment modal is not implemented in this demo.', 'info')" />
+        </section>
 
-          <!-- Interactive Roster Calendar Grid -->
-          <ShiftSchedule 
-            v-model:selectedDate="selectedDate"
-            :shifts="shifts"
-            @toast="triggerToast"
-          />
+        <section aria-labelledby="clocked-in-heading">
+          <h2 id="clocked-in-heading" class="sr-only">Clocked In</h2>
+          <ClockedInPanel :employees="clockedIn" :loading="isLoading" />
+        </section>
 
-          <!-- Approvals Queuing Table List -->
-          <ApprovalQueue 
-            :queue="filteredQueue"
-            v-model:search="searchQuery"
-            v-model:filterType="selectedFilterType"
-            @approve="approveRequest"
-            @reject="rejectRequest"
-          />
-
-        </div>
-
-        <!-- Right Side Panel Column (1/4 Width) -->
-        <div class="xl:col-span-1">
-          <DashboardSidebar 
-            :clocked-in-list="clockedIn"
-            :alert-list="alerts"
-            @resolveAlert="handleResolveAlert"
-            @toast="triggerToast"
-          />
-        </div>
+        <section aria-labelledby="alerts-heading">
+          <h2 id="alerts-heading" class="sr-only">Urgent Alerts</h2>
+          <UrgentAlerts :alerts="alerts" :loading="isLoading" @resolve="handleResolveAlert" />
+        </section>
       </div>
-    </div>
-
-    <!-- Premium Toast Notifications Container (Top Right) -->
-    <div class="fixed top-4 right-4 z-50 space-y-2 pointer-events-none w-full max-w-sm">
-      <TransitionGroup 
-        enter-active-class="transform ease-out duration-300 transition"
-        enter-from-class="translate-y-2 opacity-0 sm:translate-y-0 sm:translate-x-2"
-        enter-to-class="translate-y-0 opacity-100 sm:translate-x-0"
-        leave-active-class="transition ease-in duration-100"
-        leave-from-class="opacity-100"
-        leave-to-class="opacity-0"
-      >
-        <div 
-          v-for="note in notifications" 
-          :key="note.id"
-          class="pointer-events-auto p-4 rounded-lg border flex items-center justify-between gap-3 shadow-lg"
-          :class="[
-            note.type === 'success' ? 'bg-[#0b1716] border-emerald-500/20 text-emerald-400' :
-            note.type === 'warning' ? 'bg-[#1a1205] border-amber-500/20 text-amber-400' :
-            note.type === 'error' ? 'bg-[#1a050b] border-rose-500/20 text-rose-400' :
-            'bg-slate-900 border-slate-800 text-slate-300'
-          ]"
-        >
-          <div class="flex items-center gap-2">
-            <i 
-              class="mdi text-base shrink-0" 
-              :class="[
-                note.type === 'success' ? 'mdi-check-circle' :
-                note.type === 'warning' ? 'mdi-alert' :
-                note.type === 'error' ? 'mdi-alert-circle' :
-                'mdi-information'
-              ]"
-            ></i>
-            <span class="text-xs font-semibold tracking-tight">{{ note.message }}</span>
-          </div>
-          
-          <button 
-            type="button" 
-            class="text-slate-400 hover:text-white transition-colors"
-            @click="notifications = notifications.filter(n => n.id !== note.id)"
-          >
-            <i class="mdi mdi-close text-xs"></i>
-          </button>
-        </div>
-      </TransitionGroup>
     </div>
   </main>
 </template>
 
 <script setup>
-import { useDashboard } from "../script/useDashboard";
-import MetricsBar from "../components/MetricsBar.vue";
-import ShiftSchedule from "../components/ShiftSchedule.vue";
-import ApprovalQueue from "../components/ApprovalQueue.vue";
-import DashboardSidebar from "../components/DashboardSidebar.vue";
+import { computed } from 'vue';
+import { useToast } from 'vue-toastification';
+
+import WelcomeBanner from './WelcomeBanner.vue';
+import KpiCards from './KpiCards.vue';
+import OperationsSummaryChart from './OperationsSummaryChart.vue';
+import ShiftSchedule from './ShiftSchedule.vue';
+import ApprovalQueue from './ApprovalQueue.vue';
+import QuickActions from './QuickActions.vue';
+import ClockedInPanel from './ClockedInPanel.vue';
+import UrgentAlerts from './UrgentAlerts.vue';
+
+import { useDashboard } from '../script/useDashboard';
+
+const toast = useToast();
 
 const {
   isLoading,
-  metrics,
+  isRefreshing,
+  lastUpdated,
+  formattedPeriod,
+  enrichedMetrics,
   filteredQueue,
+  pendingTotal,
+  queueBreakdown,
   clockedIn,
   alerts,
   shifts,
   selectedDate,
-  searchQuery,
-  selectedFilterType,
-  notifications,
-  fetchDashboardData,
+  refresh,
   approveRequest,
   rejectRequest,
-  triggerToast
+  resolveAlert
 } = useDashboard();
 
-// Resolve sidebar notifications
+const lastUpdatedLabel = computed(() =>
+  lastUpdated.value.toLocaleTimeString('en-US', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true
+  })
+);
+
+function showToast(message, type = 'success') {
+  if (type === 'error') toast.error(message);
+  else if (type === 'warning') toast.warning(message);
+  else if (type === 'info') toast.info(message);
+  else toast.success(message);
+}
+
+async function handleRefresh() {
+  await refresh();
+  showToast('Dashboard data refreshed.');
+}
+
+async function handleApprove(id) {
+  const res = await approveRequest(id);
+  if (res.success) {
+    showToast(`Approved ${res.employeeName}'s request.`);
+  } else {
+    showToast('Failed to approve request.', 'error');
+  }
+}
+
+async function handleReject(id) {
+  const res = await rejectRequest(id);
+  if (res.success) {
+    showToast(`Rejected ${res.employeeName}'s request.`, 'warning');
+  } else {
+    showToast('Failed to reject request.', 'error');
+  }
+}
+
 function handleResolveAlert(id) {
-  // Update internal states
-  alerts.value = alerts.value.filter(a => a.id !== id);
-  // Decrease metrics discrepancy count
-  metrics.value.unresolvedDiscrepancies = Math.max(0, metrics.value.unresolvedDiscrepancies - 1);
+  resolveAlert(id);
+  showToast('Alert marked as resolved.');
 }
 </script>
-
-<style>
-
-/* CSS Scrollbar adaptations according to guidance and custom styling specs */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 3px;
-}
-.dark ::-webkit-scrollbar-thumb {
-  background: #1e293b;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-.dark ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
-}
-</style>

@@ -82,7 +82,7 @@
                                 <li v-for="child in item.children" :key="child.name">
                                     <router-link 
                                         :to="child.route"
-                                        active-class="nav-link-active"
+                                        :active-class="activeLinkClass"
                                         class="nav-link text-sm">
                                         <span class="truncate">{{ child.name }}</span>
                                     </router-link>
@@ -94,7 +94,7 @@
                             <router-link 
                                 :to="item.route" 
                                 @click="handleNavClick(item.pageKey)" 
-                                active-class="nav-link-active" 
+                                :active-class="activeLinkClass" 
                                 :class="[ 'nav-link', isMinimized ? 'justify-center px-3' : '' ]" 
                                 :title="isMinimized ? item.name : undefined"
                                 :aria-current="currentPage === item.pageKey ? 'page' : undefined">
@@ -161,6 +161,10 @@ const currentPortal = computed(() => {
     if (path.startsWith('/payroll')) return 'payroll'
     if (path.startsWith('/admin')) return 'admin'
     return 'admin' // default fallback
+})
+
+const activeLinkClass = computed(() => {
+    return `nav-link-active-${currentPortal.value}`
 })
 
 // Evaluate condition function

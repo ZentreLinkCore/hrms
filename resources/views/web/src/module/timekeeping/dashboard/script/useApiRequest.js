@@ -3,6 +3,7 @@ export function useApiRequest() {
     getDashboardData: async () => {
       // Return a complete set of mock dashboard data matching the Linear/Stripe flat aesthetics.
       return {
+        formattedPeriod: 'Jun 16 – Jun 30, 2026',
         metrics: {
           pendingShifts: 14,
           attendanceAdjustments: 6,

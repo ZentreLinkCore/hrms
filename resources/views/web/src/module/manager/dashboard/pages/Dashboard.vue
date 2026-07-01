@@ -16,7 +16,7 @@
             Last updated: {{ lastUpdatedLabel }}
           </span>
           <button
-            class="inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-750 hover:border-indigo-200 dark:hover:border-indigo-800 transition-all duration-200 disabled:opacity-50"
+            class="inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-750 hover:border-red-200 dark:hover:border-red-800 transition-all duration-200 disabled:opacity-50"
             :disabled="isRefreshing"
             aria-label="Refresh dashboard data"
             @click="handleRefresh"

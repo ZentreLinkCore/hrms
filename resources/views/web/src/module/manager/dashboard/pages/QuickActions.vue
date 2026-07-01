@@ -15,7 +15,7 @@ const actions = [
     title: 'Review Pending',
     description: 'Approve or decline team requests',
     icon: 'clipboard-check',
-    color: 'indigo',
+    color: 'red',
     primary: true,
     path: '/manager/dashboard',
     query: { filter: 'pending' }
@@ -108,8 +108,8 @@ const navigate = (path, query) => {
           :class="[
             'relative flex items-center gap-4 p-4 rounded-xl text-left transition-all duration-200 border group',
             action.primary
-              ? 'bg-gradient-to-r from-indigo-600 to-indigo-500 border-indigo-500 text-white shadow-sm hover:shadow-md hover:from-indigo-700 hover:to-indigo-600'
-              : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-indigo-200 dark:hover:border-indigo-600 hover:bg-indigo-50/30 dark:hover:bg-indigo-900/20'
+              ? 'bg-gradient-to-r from-red-600 to-red-500 border-red-500 text-white shadow-sm hover:shadow-md hover:from-red-700 hover:to-red-600'
+              : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-red-200 dark:hover:border-red-600 hover:bg-red-50/30 dark:hover:bg-red-900/20'
           ]"
         >
           <div
@@ -117,7 +117,7 @@ const navigate = (path, query) => {
               'flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center transition-transform duration-200 group-hover:scale-110',
               action.primary
                 ? 'bg-white/20'
-                : action.color === 'indigo' ? 'bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400' : '',
+                : action.color === 'red' ? 'bg-red-100 dark:bg-red-900/50 text-red-600 dark:text-red-400' : '',
               !action.primary && action.color === 'emerald' ? 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400' : '',
               !action.primary && action.color === 'amber' ? 'bg-amber-100 dark:bg-amber-900/50 text-amber-600 dark:text-amber-400' : '',
               !action.primary && action.color === 'slate' ? 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-400' : ''
@@ -180,7 +180,7 @@ const navigate = (path, query) => {
             :class="[
               'w-2 h-2 rounded-full flex-shrink-0',
               item.type === 'pending' ? 'bg-amber-500 animate-pulse' : '',
-              item.type === 'holiday' ? 'bg-indigo-500' : '',
+              item.type === 'holiday' ? 'bg-red-500' : '',
               item.type === 'clear' ? 'bg-emerald-500' : ''
             ]"
           />
