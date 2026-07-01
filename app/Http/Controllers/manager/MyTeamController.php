@@ -41,9 +41,7 @@ class MyTeamController extends Controller
 
             // Query active employees in these units
             $employeesQuery = AccountDetailVW::where('vw_accounts_details.status', 1);
-            if (!empty($managedUnitIds)) {
-                $employeesQuery->whereIn('vw_accounts_details.unit_id', $managedUnitIds);
-            }
+            $employeesQuery->whereIn('vw_accounts_details.unit_id', $managedUnitIds);
 
             if (!empty($search)) {
                 $employeesQuery->where(function($q) use ($search) {
@@ -193,9 +191,7 @@ class MyTeamController extends Controller
                 ->toArray();
 
             $employeesQuery = AccountDetailVW::where('vw_accounts_details.status', 1);
-            if (!empty($managedUnitIds)) {
-                $employeesQuery->whereIn('vw_accounts_details.unit_id', $managedUnitIds);
-            }
+            $employeesQuery->whereIn('vw_accounts_details.unit_id', $managedUnitIds);
             $employees = $employeesQuery->orderBy('fullname', 'asc')
                 ->get()
                 ->map(function($emp) {
@@ -271,9 +267,7 @@ class MyTeamController extends Controller
                 ->toArray();
 
             $employeeQuery = AccountDetailVW::where('vw_accounts_details.status', 1);
-            if (!empty($managedUnitIds)) {
-                $employeeQuery->whereIn('vw_accounts_details.unit_id', $managedUnitIds);
-            }
+            $employeeQuery->whereIn('vw_accounts_details.unit_id', $managedUnitIds);
             $employeeIds = $employeeQuery->pluck('id')
                 ->toArray();
 

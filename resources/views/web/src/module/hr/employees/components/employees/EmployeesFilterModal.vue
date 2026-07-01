@@ -72,11 +72,12 @@
 </template>
 
 <script setup>
-import { ref, computed } from "vue";
-import { useRouter } from "vue-router";
+import { ref, computed, watch } from "vue";
+import { useRouter, useRoute } from "vue-router";
 import Modal from "@/src/components/Modal.vue";
 
 const router = useRouter();
+const route = useRoute();
 
 const props = defineProps({
     data: {
@@ -100,6 +101,17 @@ const search = ref({
     employee: '',
     position: '',
     unit: ''
+});
+
+// Sync input search values with url params on modal open
+watch(showValue, (newVal) => {
+    if (newVal) {
+        search.value = {
+            employee: route.query.empid || '',
+            position: route.query.position || '',
+            unit: route.query.unit || ''
+        };
+    }
 });
 
 async function handleSearch() {

@@ -33,10 +33,9 @@ class GetDutyRosterQuery extends Query
                 ->where('status', 1)
                 ->pluck('id')
                 ->toArray();
-            if (!empty($managedUnitIds)) {
-                $employeesQuery->whereIn('vw_accounts_details.unit_id', $managedUnitIds);
-            }
+            $employeesQuery->whereIn('vw_accounts_details.unit_id', $managedUnitIds);
         }
+
 
         if (!empty($params['search'])) {
             $search = $params['search'];

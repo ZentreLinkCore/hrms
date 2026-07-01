@@ -38,6 +38,11 @@ export function useApiRequest() {
       return response.data;
     },
 
+    fileWaiver: async (payload = {}) => {
+      const response = await http.post("api/manager/management-reports/file-waiver", payload);
+      return response.data;
+    },
+
     getYTDData: async (params = {}) => {
       const response = await http.get("api/manager/management-reports/ytd", { params });
       return response.data;

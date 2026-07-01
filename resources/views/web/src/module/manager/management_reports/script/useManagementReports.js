@@ -199,6 +199,17 @@ export function useManagementReports() {
     }
   }
 
+  // Action: File Waiver
+  async function fileWaiver(payload) {
+    try {
+      const res = await apiRequest.fileWaiver(payload);
+      return res;
+    } catch (err) {
+      console.error("Error filing waiver:", err);
+      throw err;
+    }
+  }
+
   // Export Utilities
   function exportToExcel(tableId, filename) {
     const table = document.getElementById(tableId);
@@ -268,6 +279,7 @@ export function useManagementReports() {
     fetchResolutions,
     fetchYTD,
     resolveTicket,
+    fileWaiver,
     exportToExcel,
     exportToPDF,
     print

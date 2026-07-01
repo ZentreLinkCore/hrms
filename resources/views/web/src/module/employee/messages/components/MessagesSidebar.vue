@@ -183,7 +183,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 
 const props = defineProps({
     searchQuery: { type: String, default: '' },
@@ -196,6 +196,18 @@ const props = defineProps({
 defineEmits(['update:searchQuery', 'select', 'new-conversation']);
 
 const activeTab = ref('all');
+
+watch(() => props.activeConversation, (newConv) => {
+    if (newConv) {
+        if (newConv.type === 'dm') {
+            activeTab.value = 'dms';
+        } else if (newConv.type === 'channel') {
+            activeTab.value = 'channels';
+        } else if (newConv.type === 'announcement') {
+            activeTab.value = 'announcements';
+        }
+    }
+}, { immediate: true });
 
 const computedTabs = computed(() => [
     {

@@ -51,10 +51,9 @@ class DutyRosterController extends Controller
                     ->where('status', 1)
                     ->pluck('id')
                     ->toArray();
-                if (!empty($managedUnitIds)) {
-                    $employeesQuery->whereIn('vw_accounts_details.unit_id', $managedUnitIds);
-                }
+                $employeesQuery->whereIn('vw_accounts_details.unit_id', $managedUnitIds);
             }
+
 
             $employees = $employeesQuery->get();
             $employeeIds = $employees->pluck('id')->toArray();

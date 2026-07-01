@@ -372,7 +372,8 @@
 </template>
 
 <script setup>
-import { computed, watch } from 'vue';
+import { computed, watch, onMounted } from 'vue';
+import { useRoute } from 'vue-router';
 import { useMediaQuery } from '@vueuse/core';
 import Modal from '@/src/components/Modal.vue';
 import LoadingState from '@/src/components/LoadingState.vue';
@@ -384,6 +385,7 @@ import MessagesSidebar from '../components/MessagesSidebar.vue';
 import MessagesChatArea from '../components/MessagesChatArea.vue';
 
 const toast = useToast();
+const route = useRoute();
 
 // True for screens narrower than Tailwind's `lg` breakpoint (1024 px)
 // — below this the ticket side-panel would be unusably thin, so we use a modal instead
@@ -483,6 +485,33 @@ const onMessageInput = (value) => {
 const mockAction = (name) => {
     toast.info(`${name} is currently a preview feature.`, { timeout: 2000 });
 };
+
+onMounted(async () => {
+    if (route.query.recipient_id) {
+        const recipientId = parseInt(route.query.recipient_id, 10);
+        if (recipientId) {
+            isLoading.value = true;
+            try {
+                const res = await window.http.post('api/employee/messages/conversations', {
+                    recipient_id: recipientId
+                });
+                if (res.data && res.data.success && res.data.data) {
+                    const conv = res.data.data;
+                    // Check if it's already in the conversations list
+                    const exists = conversations.value.find(c => c.id === conv.id);
+                    if (!exists) {
+                        conversations.value.unshift(conv);
+                    }
+                    selectConversation(exists || conv);
+                }
+            } catch (err) {
+                console.error('[Messages] Failed to auto-start conversation:', err);
+            } finally {
+                isLoading.value = false;
+            }
+        }
+    }
+});
 </script>
 
 <style scoped>

@@ -5,7 +5,7 @@
             <div v-for="emp in data.employees.value.data" :key="emp.id" :class="[
                 'group relative bg-white dark:bg-slate-800 rounded-xl border border-slate-200/60 dark:border-slate-700 p-5 cursor-pointer transition-all duration-200 hover:shadow-lg hover:border-slate-300 dark:hover:border-slate-600 hover:-translate-y-0.5',
                 selectedEmployees.includes(emp.id) ? 'ring-2 ring-teal-500 border-teal-200 dark:border-teal-600' : ''
-            ]" @click="router.push({ path: 'employees/details', query: { empid: emp.empid } })">
+            ]" @click="router.push({ path: '/hr/employees/details', query: { empid: emp.empid } })">
 
                 <div class="flex items-center justify-between mb-4">
                     <!-- Status Badge -->
@@ -36,7 +36,7 @@
                             leave-to-class="opacity-0 scale-95">
                             <div v-if="showActionsMenu === emp.empid"
                                 class="absolute right-0 top-full mt-1 w-48 bg-white dark:bg-slate-800 rounded-xl shadow-lg border border-slate-200 dark:border-slate-700 py-1 z-20">
-                                <button
+                                <button @click.stop.prevent="router.push({ path: '/messages', query: { recipient_id: emp.id } })"
                                     class="w-full cursor-pointer flex items-center gap-2 px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
                                     <svg class="w-4 h-4 text-slate-400 dark:text-slate-500" fill="none"
                                         stroke="currentColor" viewBox="0 0 24 24">
@@ -156,20 +156,13 @@ const getAvatarColor = (name) => {
 const changePage = async (page) => {
     if (props.isLoading) return;
 
-    const routeParams = {
-        page,
-        empid: route.query.empid || null,
-        position: route.query.position || null,
-        unit: route.query.unit || null,
-    };
+    await props.data.fetchEmployees({ page });
 
-    await props.data.fetchEmployees(routeParams);
-
-    // Update URL silently without triggering Vue Router navigation (no remount)
-    const cleanParams = Object.fromEntries(
-        Object.entries(routeParams).filter(([_, v]) => v != null && v !== "")
-    );
-    const query = new URLSearchParams(cleanParams).toString();
-    history.replaceState(history.state, "", `/hr/employees${query ? "?" + query : ""}`);
+    router.replace({
+        query: {
+            ...route.query,
+            page
+        }
+    });
 };
 </script>

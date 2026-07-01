@@ -106,4 +106,74 @@ class ManagementReportsController extends Controller
         $res = GetManagementReportsQuery::getYTD($userId);
         return response()->json($res);
     }
+
+    public function fileWaiver(Request $request)
+    {
+        $request->validate([
+            'emp_id' => 'required',
+            'date' => 'required|date_format:Y-m-d',
+            'reason' => 'required|string'
+        ]);
+
+        $empId = $request->input('emp_id');
+        $date = $request->input('date');
+        $reason = $request->input('reason');
+
+        $userId = Auth::id();
+        $subordinateIds = GetManagementReportsQuery::getSubordinateIds($userId);
+
+        $employee = \App\Models\AccountDetailVW::where('empid', $empId)
+            ->orWhere('id', $empId)
+            ->first();
+
+        if (!$employee || !in_array($employee->id, $subordinateIds)) {
+            return response()->json(['success' => false, 'message' => 'Subordinate employee not found.'], 404);
+        }
+
+        $timesheet = \App\Models\Timesheet::where('idacct', $employee->id)->where('date', $date)->first();
+        $idshift = $timesheet ? $timesheet->idshift : 1;
+
+        $payPeriod = \App\Models\PayPeriod::where('period_start', '<=', $date)
+            ->where('period_end', '>=', $date)
+            ->first();
+        $payPeriodId = $payPeriod ? $payPeriod->id : 0;
+
+        $getApprovers = \App\Models\ApproverMatrix::getApprovers($employee);
+        $approverList = $getApprovers && $getApprovers->approverList ? $getApprovers->approverList->toArray() : [];
+
+        $approversData = [];
+        foreach ($approverList as $app) {
+            $status = 0;
+            if ($app['approver'] == $userId || (isset($app['sub_approver']) && is_array($app['sub_approver']) && in_array($userId, $app['sub_approver']))) {
+                $status = 1;
+            }
+            $approversData[] = [
+                'approver' => $app['approver'],
+                'sub_approver' => $app['sub_approver'] ?? null,
+                'status' => $status
+            ];
+        }
+
+        $adjustment = AppAdjustment::create([
+            'docnumber' => 'WA' . $employee->id . time() . rand(1, 9),
+            'idacct' => $employee->id,
+            'idshift' => $idshift,
+            'date' => $date,
+            'stime' => '08:00:00',
+            'etime' => '17:00:00',
+            'hrs' => 8,
+            'remarks' => $reason,
+            'idpayperiod' => $payPeriodId,
+            'approvers' => json_encode($approversData),
+        ]);
+
+        $adjustment->status = 1; // Approved (bypassing mass-assignment fillable protection)
+        $adjustment->date_approve = now();
+        $adjustment->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => "Waiver for {$employee->fullname} on {$date} has been successfully filed and approved."
+        ]);
+    }
 }

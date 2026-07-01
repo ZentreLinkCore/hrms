@@ -381,6 +381,10 @@ class GetManagementReportsQuery extends Query
                         ->select('app_leave.status', 'app_leave.remarks', 'leaves.type')
                         ->first();
 
+                    $adjustment = AppAdjustment::where('idacct', $employee->id)
+                        ->where('date', $record['date'])
+                        ->first();
+
                     $type = 'Unexcused';
                     $leave_applied = 'None';
                     $status = 'pending';
@@ -403,6 +407,23 @@ class GetManagementReportsQuery extends Query
                             $leave_applied = "$leaveName (Rejected)";
                             $status = 'unexcused';
                             $reason = $leave->remarks ?? 'Disapproved leave';
+                        }
+                    } elseif ($adjustment) {
+                        if ($adjustment->status == 0) {
+                            $type = 'Excused';
+                            $leave_applied = 'Waiver (Pending)';
+                            $status = 'pending';
+                            $reason = $adjustment->remarks ?? 'Pending waiver explanation';
+                        } elseif ($adjustment->status == 1) {
+                            $type = 'Excused';
+                            $leave_applied = 'Waiver (Approved)';
+                            $status = 'approved';
+                            $reason = $adjustment->remarks ?? 'Waiver approved by manager';
+                        } elseif ($adjustment->status == 2) {
+                            $type = 'Unexcused';
+                            $leave_applied = 'Waiver (Rejected)';
+                            $status = 'unexcused';
+                            $reason = $adjustment->remarks ?? 'Waiver rejected by manager';
                         }
                     } else {
                         $daysDiff = Carbon::parse($record['date'])->diffInDays(Carbon::now());
@@ -824,6 +845,64 @@ class GetManagementReportsQuery extends Query
         });
         $topViolators = array_slice($topViolators, 0, 5);
 
+        // Calculate dynamic compliance alerts
+        $alerts = [];
+        foreach ($byEmp as $empId => $empTimesheets) {
+            $empLatesCount = $empTimesheets->where('late', '>', 0)->count();
+            if ($empLatesCount >= 10) {
+                $first = $empTimesheets->first();
+                $alerts[] = [
+                    'type' => 'danger',
+                    'icon' => 'mdi-alert-decagram text-rose-500',
+                    'title' => 'Tardiness Threshold Breached',
+                    'message' => "<strong>{$first->fullname}</strong> reached {$empLatesCount} late entries. Policy requires initiating coaching logs."
+                ];
+            }
+        }
+
+        foreach ($byEmp as $empId => $empTimesheets) {
+            $absentDays = $empTimesheets->where('absent', '>', 0);
+            if ($absentDays->count() >= 3) {
+                $empApprovedLeaves = AppLeave::where('idacct', $empId)
+                    ->whereYear('date', $currentYear)
+                    ->where('status', 1)
+                    ->pluck('date')
+                    ->toArray();
+
+                $empApprovedAdjustments = AppAdjustment::where('idacct', $empId)
+                    ->whereYear('date', $currentYear)
+                    ->where('status', 1)
+                    ->pluck('date')
+                    ->toArray();
+
+                $unexcusedDays = $absentDays->filter(function($ts) use ($empApprovedLeaves, $empApprovedAdjustments) {
+                    $dateStr = Carbon::parse($ts->date)->toDateString();
+                    return !in_array($dateStr, $empApprovedLeaves) && !in_array($dateStr, $empApprovedAdjustments);
+                });
+
+                if ($unexcusedDays->count() >= 3) {
+                    $first = $empTimesheets->first();
+                    $alerts[] = [
+                        'type' => 'warning',
+                        'icon' => 'mdi-alert-octagon text-amber-600',
+                        'title' => 'AWOL Monitoring Alert',
+                        'message' => "<strong>{$first->fullname}</strong> has {$unexcusedDays->count()} unexcused absences this year. HR review is recommended."
+                    ];
+                }
+            }
+        }
+
+        if (empty($alerts)) {
+            $alerts[] = [
+                'type' => 'info',
+                'icon' => 'mdi-information-outline text-teal-600',
+                'title' => 'Compliance Healthy',
+                'message' => 'All team members are currently within standard policy thresholds.'
+            ];
+        } else {
+            $alerts = array_slice($alerts, 0, 3);
+        }
+
         return [
             'attendance_rate' => $attendanceRate,
             'total_late_instances' => $totalLateInstances,
@@ -833,7 +912,8 @@ class GetManagementReportsQuery extends Query
             'resolution_rate' => $resolutionRate,
             'department_stats' => $deptStats,
             'monthly_trends' => $monthlyTrends,
-            'top_violators' => $topViolators
+            'top_violators' => $topViolators,
+            'alerts' => $alerts
         ];
     }
 }

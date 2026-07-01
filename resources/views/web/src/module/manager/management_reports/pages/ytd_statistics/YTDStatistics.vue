@@ -123,33 +123,31 @@
 
               <!-- X-Axis Labels -->
               <text v-for="(item, i) in ytdData.monthly_trends" :key="i"
-                :x="40 + i * 85" y="195" fill="currentColor" class="text-slate-400 text-[10px] font-bold text-center" text-anchor="middle">
+                :x="getX(i)" y="195" fill="currentColor" class="text-slate-400 text-[10px] font-bold text-center" text-anchor="middle">
                 {{ item.month }}
               </text>
 
               <!-- Attendance Rate curve (Teal) -->
-              <!-- Points mapping (40 + i*85, calculated Y) -->
-              <!-- e.g. 95.8% mapped to 180 - (rate - 90)*16 -->
-              <path d="M 40 87.2 Q 82.5 75 125 80.8 T 210 68 T 295 98.4 T 380 76 T 465 71.2"
+              <path :d="pathD"
                 fill="none" stroke="currentColor" stroke-width="3" class="text-teal-500" stroke-linecap="round" />
               
               <!-- Sparkle points for hover -->
               <circle v-for="(item, i) in ytdData.monthly_trends" :key="'p'+i"
-                :cx="40 + i * 85" :cy="180 - (item.rate - 90) * 16" r="4" fill="white" stroke="currentColor" stroke-width="2" class="text-teal-500 cursor-pointer" />
+                :cx="getX(i)" :cy="getY(item.rate)" r="4" fill="white" stroke="currentColor" stroke-width="2" class="text-teal-500 cursor-pointer" />
 
               <!-- Tooltips/Hover value placeholders -->
               <g v-for="(item, i) in ytdData.monthly_trends" :key="'t'+i" class="opacity-0 hover:opacity-100 transition-opacity duration-200">
-                <rect :x="40 + i * 85 - 25" :y="180 - (item.rate - 90) * 16 - 25" width="50" height="18" rx="4" fill="currentColor" class="text-slate-800 dark:text-slate-900" />
-                <text :x="40 + i * 85" :y="180 - (item.rate - 90) * 16 - 13" fill="white" class="text-[9px] font-black" text-anchor="middle">
+                <rect :x="getX(i) - 25" :y="getY(item.rate) - 25" width="50" height="18" rx="4" fill="currentColor" class="text-slate-800 dark:text-slate-900" />
+                <text :x="getX(i)" :y="getY(item.rate) - 13" fill="white" class="text-[9px] font-black" text-anchor="middle">
                   {{ item.rate }}%
                 </text>
               </g>
 
               <!-- Late cases bars (Rose bars) -->
               <rect v-for="(item, i) in ytdData.monthly_trends" :key="'b'+i"
-                :x="40 + i * 85 - 8" :y="180 - item.lates * 8" width="6" :height="item.lates * 8" rx="2" fill="currentColor" class="text-rose-450/40 dark:text-rose-500/20" />
+                :x="getX(i) - 3" :y="180 - item.lates * 8" width="6" :height="item.lates * 8" rx="2" fill="currentColor" class="text-rose-450/40 dark:text-rose-500/20" />
               <text v-for="(item, i) in ytdData.monthly_trends" :key="'l'+i"
-                :x="40 + i * 85 - 5" :y="180 - item.lates * 8 - 4" fill="currentColor" class="text-rose-600 dark:text-rose-400 text-[8px] font-bold" text-anchor="middle">
+                :x="getX(i)" :y="180 - item.lates * 8 - 4" fill="currentColor" class="text-rose-600 dark:text-rose-400 text-[8px] font-bold" text-anchor="middle">
                 {{ item.lates }}
               </text>
             </svg>
@@ -247,25 +245,21 @@
           </div>
 
           <div class="space-y-3">
-            <!-- Warning 1 -->
-            <div class="p-3 bg-rose-500/5 border border-rose-200/50 dark:border-rose-900/20 rounded-xl flex gap-3 items-start">
-              <i class="mdi mdi-alert-decagram text-rose-500 text-xl mt-0.5"></i>
+            <!-- Warning Alert Items -->
+            <div 
+              v-for="(alert, index) in ytdData.alerts" 
+              :key="index"
+              :class="[
+                alert.type === 'danger' ? 'bg-rose-500/5 border-rose-200/50 dark:border-rose-900/20' : 
+                alert.type === 'warning' ? 'bg-amber-500/5 border-amber-200/50 dark:border-amber-900/20' : 
+                'bg-slate-50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800',
+                'p-3 border rounded-xl flex gap-3 items-start'
+              ]"
+            >
+              <i :class="[alert.icon || 'mdi-alert-circle-outline', 'text-xl mt-0.5']"></i>
               <div class="space-y-1">
-                <p class="text-xs font-bold text-slate-850 dark:text-white">Tardiness Threshold Breached</p>
-                <p class="text-[11px] text-slate-555 dark:text-slate-400 leading-relaxed">
-                  <strong>Sarah L. Johnson</strong> reached 12 late entries. Code policy requires initiating coaching logs.
-                </p>
-              </div>
-            </div>
-
-            <!-- Warning 2 -->
-            <div class="p-3 bg-amber-500/5 border border-amber-200/50 dark:border-amber-900/20 rounded-xl flex gap-3 items-start">
-              <i class="mdi mdi-alert-octagon text-amber-600 text-xl mt-0.5"></i>
-              <div class="space-y-1">
-                <p class="text-xs font-bold text-slate-850 dark:text-white">AWOL Monitoring Alert</p>
-                <p class="text-[11px] text-slate-555 dark:text-slate-400 leading-relaxed">
-                  <strong>Min-Ji Kim</strong> absent for 3 consecutive rest swaps without leave application. HR case opened.
-                </p>
+                <p class="text-xs font-bold text-slate-850 dark:text-white">{{ alert.title }}</p>
+                <p class="text-[11px] text-slate-555 dark:text-slate-400 leading-relaxed" v-html="alert.message"></p>
               </div>
             </div>
 
@@ -283,7 +277,7 @@
 </template>
 
 <script setup>
-import { onMounted } from "vue";
+import { onMounted, computed } from "vue";
 import { useManagementReports } from "../../script/useManagementReports";
 import LoadingState from "@/src/components/LoadingState.vue";
 
@@ -301,4 +295,26 @@ onMounted(() => {
 function refresh() {
   fetchYTD();
 }
+
+function getX(index) {
+  const N = ytdData.value?.monthly_trends?.length || 12;
+  const startX = 40;
+  const endX = 465;
+  const width = endX - startX;
+  return startX + index * (width / (N - 1 || 1));
+}
+
+function getY(rate) {
+  const rateVal = Math.max(90, Math.min(100, rate));
+  return 180 - (rateVal - 90) * 16;
+}
+
+const pathD = computed(() => {
+  const trends = ytdData.value?.monthly_trends || [];
+  if (trends.length === 0) return "";
+  return trends.map((item, i) => {
+    const prefix = i === 0 ? "M" : "L";
+    return `${prefix} ${getX(i)} ${getY(item.rate)}`;
+  }).join(" ");
+});
 </script>

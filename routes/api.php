@@ -175,6 +175,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
             Route::get('/absences', [ManagementReportsController::class, 'getAbsences']);
             Route::get('/resolutions', [ManagementReportsController::class, 'getResolutions']);
             Route::post('/resolve-ticket', [ManagementReportsController::class, 'resolveTicket']);
+            Route::post('/file-waiver', [ManagementReportsController::class, 'fileWaiver']);
             Route::get('/ytd', [ManagementReportsController::class, 'getYTD']);
         });
     });

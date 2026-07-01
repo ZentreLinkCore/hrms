@@ -322,7 +322,7 @@ const totalDaysScheduled = computed(() => enumeratedDates.value.length);
 onMounted(async () => {
   // Load metadata
   try {
-    const rosterRes = await apiRequest.getRosterData({ page: 1, entries: 50 });
+    const rosterRes = await apiRequest.getRosterData({ page: 1, entries: 50, team_only: 1 });
     employeesList.value = rosterRes.employees || [];
     
     const sRes = await apiRequest.getShifts();
