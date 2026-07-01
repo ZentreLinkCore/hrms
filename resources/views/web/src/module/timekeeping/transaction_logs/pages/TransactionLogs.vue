@@ -1,269 +1,128 @@
-<style scoped>
-@import '@public/assets/css/timekeeping/main_timekeeping.css';
-</style>
-
 <template>
-    <div class="page-content">
-        <!-- Render Spinner while loading -->
-        <Spinner :isVisible="isLoading"/>
-        <nav class="page-breadcrumb">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="#">TIMEKEEPING ACCESS</a></li>
-                <li class="breadcrumb-item"><a href="#">Reports</a></li>
-                <li class="breadcrumb-item active" aria-current="page">Transaction Logs</li>
-            </ol>
-        </nav>
-        <div class="row">
-            <div class="col-lg-12 grid-margin stretch-card">
-                <div class="card">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-baseline mb-3">
-                            <h6 class="card-title mb-0">Transaction Logs</h6>
-                            <div class="dropdown">
-                                <button class="btn btn-link p-0" type="button" id="dropdownMenuButton3" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                    <i class="icon-lg text-muted pb-3px mdi mdi-dots-horizontal"></i>
-                                </button>
-                                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton3">
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printContent('printTable')"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTransLogs"><span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel</a>
-                                    <a class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#searchFilter">
-                                        <span class="mdi mdi-magnify"></span> &nbsp; Search
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="d-flex">
-                            <div class="d-flex align-items-center">
-                                <select v-model="entriesPerPage" @change="updateEntries(entriesPerPage)" class="form-select form-select-sm">
-                                    <option value="10">10</option>
-                                    <option value="20">20</option>
-                                    <option value="30">30</option>
-                                    <option value="50">50</option>
-                                    <option value="100">100</option>
-                                    <option value="500">500</option>
-                                </select>
-                                <label class="ms-2">entries</label>
-                            </div>
-                        </div>
-                        <div class="table-responsive">
-                            <table class="table table-hover">
-                                <thead>
-                                    <tr>
-                                        <th class="custom-th sticky-column">Date</th>
-                                        <th class="custom-th sticky-column">Time</th>
-                                        <th class="custom-th sticky-column">Module</th>
-                                        <th class="custom-th">Description</th>
-                                        <th class="custom-th">From</th>
-                                        <th class="custom-th">To</th>
-                                        <th class="custom-th">Created By</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr v-if="isLoading">
-                                        <td style="text-align: center"></td>
-                                    </tr>
-                                    <tr v-else-if="totalItems == 0">
-                                        <td :colspan="columnCount" style="text-align: center">"No Records Found."</td>
-                                    </tr>
-                                    <tr v-else v-for="ta in data.data" :key="ta.action">
-                                        <td class="sticky-column">{{ ta.date }}</td>
-                                        <td class="sticky-column">{{ ta.time }}</td>
-                                        <td class="sticky-column">{{ ta.module }}</td>
-                                        <td>{{ ta.action }}</td>
-                                        <td>{{ ta.oldvalue }}</td>
-                                        <td>{{ ta.newvalue }}</td>
-                                        <td>{{ ta.createdby }}</td> 
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        
-        <!-- Pagination -->
-        <Pagination
-            :data="{ from: data.from, to: data.to, total: data.total }"
-            :currentPage="data.current_page || 1"
-            :totalPages="data.last_page || 1"
-            :limit="3"
-            :isLoading="isLoading"
-            @page-changed="changePage"
-        />
+  <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6 select-none">
+    <!-- LoadingState while loading -->
+    <LoadingState :isVisible="store.isLoading.value" message="Syncing Transaction Logs..." />
 
-        <!-- Search Modal -->
-        <div class="modal fade" id="searchFilter" tabindex="-1" aria-labelledby="searchFilterLabel" aria-hidden="true">
-            <div class="modal-dialog draggable-header">
-                <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="searchFilterLabel">Search</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
-                </div>
-                <div class="modal-body">
-                    <form>
-                        <div class="row">
-                            <div class="col-sm-12">
-                                <div class="mb-3" style="text-align: center;">
-                                    <input type="text" class="form-control"  v-model="filter.action" :placeholder="'Enter Action Keyword'">
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="mb-3">
-                                    <flat-pickr type="text" v-model="filter.datefrom" class="form-control inline-bottom" :placeholder="'Date From'" />
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="mb-3">
-                                    <flat-pickr type="text" v-model="filter.dateto" class="form-control inline-bottom" :placeholder="'Date To'" />
-                                </div>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-primary btn-icon-text btn-danger" @click="handleReset">
-                        <i class="btn-icon-prepend" data-feather="refresh-ccw"></i>
-                        Reset
-                    </button>
-                    <button type="button" class="btn btn-primary btn-icon-text btn-success" @click="handleSearch">
-                        <i class="btn-icon-prepend" data-feather="search"></i>
-                        Search
-                    </button>
-                </div>
-                </div>
-            </div>
-        </div>
+    <!-- Breadcrumb & Banner Header -->
+    <TransactionLogHeader class="no-print" />
 
-        <!-- For Print / Export / PDF -->
-        <div id="printTable" class="print-only">
-            <div style="font-family: Verdana, Geneva, Tahoma, sans-serif; border-bottom: 2px solid black;">
-                <p style="text-align: center; font-size: 20px; text-decoration: underline; font-weight: 600;">
-                    Start Up Builder Software Solutions Inc.
-                    <span style="font-size: 11px; font-weight: bold; text-align: left; text-decoration: none;"></span><br>
-                </p>
-                <p style="text-align: center; font-size: 16px;  margin-top: -21px;">
-                    Mandaue City Cebu
-                </p><br>
-                <p style="font-weight: 600; font-size: 16px;">
-                    Timekeeping Access - Transaction Logs Report
-                </p>
-            </div><br>
-            <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
-                <thead>
-                    <tr>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 8cqi">Date</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 80px;">Time</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 80px;">Module</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 300px;">Description</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">From</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">To</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 100px;">Created By</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr v-for="ta in data.data" :key="ta.action">
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ ta.date }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ ta.time }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ ta.module }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ ta.action }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ ta.oldvalue }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ ta.newvalue }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ ta.createdby }}</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+    <!-- Stats Summary Cards -->
+    <TransactionLogStats :store="store" class="no-print" />
+
+    <!-- Inline Filter Controls -->
+    <TransactionLogFilters :store="store" class="no-print" />
+
+    <!-- Main Content Logs Grid/Table with Transitions -->
+    <div class="mt-0 no-print">
+      <Transition 
+        mode="out-in" 
+        enter-active-class="transition duration-150 ease-out" 
+        enter-from-class="opacity-0 translate-y-1" 
+        enter-to-class="opacity-100 translate-y-0" 
+        leave-active-class="transition duration-100 ease-in" 
+        leave-from-class="opacity-100 translate-y-0" 
+        leave-to-class="opacity-0 translate-y-1"
+      >
+        <KeepAlive>
+          <component 
+            :is="store.viewMode.value === 'table' ? TransactionLogTable : TransactionLogGrid" 
+            :store="store"
+          />
+        </KeepAlive>
+      </Transition>
     </div>
+
+    <!-- Pagination Footer -->
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 mt-4 pt-4 border-t border-slate-100 dark:border-slate-700/60 no-print">
+      <!-- Entries Summary Details -->
+      <div class="text-xs font-bold text-slate-500 dark:text-slate-400">
+        Showing {{ store.dataList.value.from }} to {{ store.dataList.value.to }} of {{ store.dataList.value.total }} audit records
+      </div>
+
+      <!-- Pagination component -->
+      <Pagination
+        :data="{ from: store.dataList.value.from, to: store.dataList.value.to, total: store.dataList.value.total }"
+        :currentPage="store.dataList.value.current_page || 1"
+        :totalPages="store.dataList.value.last_page || 1"
+        :limit="3"
+        :isLoading="store.isLoading.value"
+        @page-changed="store.changePage"
+      />
+    </div>
+
+    <!-- Printable Report Layer (Hidden on web, visible during print) -->
+    <div id="printTable" class="print-only">
+      <div class="print-header-report border-b-2 border-black pb-4 mb-4 text-center">
+        <h1 class="text-xl font-bold tracking-tight text-black">Start Up Builder Software Solutions Inc.</h1>
+        <p class="text-xs text-slate-600">Mandaue City Cebu</p>
+        <h2 class="text-sm font-black uppercase mt-3 tracking-wide">Timekeeping Access - Transaction Logs Report</h2>
+        <p v-if="store.filter.datefrom || store.filter.dateto" class="text-[10px] font-bold text-slate-600 mt-1">
+          Log Period: {{ store.filter.datefrom || 'Initial' }} to {{ store.filter.dateto || 'Current' }}
+        </p>
+      </div>
+
+      <table class="w-full text-[10px] border-collapse font-sans">
+        <thead>
+          <tr class="border-b border-black text-left font-bold uppercase">
+            <th class="py-2 px-3 border border-black text-center">Date</th>
+            <th class="py-2 px-3 border border-black text-center">Time</th>
+            <th class="py-2 px-3 border border-black text-center">Module</th>
+            <th class="py-2 px-3 border border-black">Action / Description</th>
+            <th class="py-2 px-3 border border-black">Old Value</th>
+            <th class="py-2 px-3 border border-black">New Value</th>
+            <th class="py-2 px-3 border border-black text-right">Performed By</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-black text-[9px] font-medium text-black">
+          <tr v-for="log in store.dataList.value.data" :key="log.id" class="border-b border-black">
+            <td class="py-2 px-3 border border-black text-center font-mono">{{ log.date }}</td>
+            <td class="py-2 px-3 border border-black text-center font-mono">{{ log.time }}</td>
+            <td class="py-2 px-3 border border-black text-center font-bold">{{ log.module }}</td>
+            <td class="py-2 px-3 border border-black max-w-xs">{{ log.action }}</td>
+            <td class="py-2 px-3 border border-black font-mono">{{ log.oldvalue }}</td>
+            <td class="py-2 px-3 border border-black font-mono">{{ log.newvalue }}</td>
+            <td class="py-2 px-3 border border-black text-right font-bold">{{ log.createdby }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
 </template>
 
 <script setup>
-import { onMounted, ref, inject, getCurrentInstance } from "vue";
-import * as XLSX from "xlsx";
+import { useTransactionLogs } from "../script/useTransactionLogs";
+import LoadingState from "@/src/components/LoadingState.vue";
+import TransactionLogHeader from "../components/TransactionLogHeader.vue";
+import TransactionLogStats from "../components/TransactionLogStats.vue";
+import TransactionLogFilters from "../components/TransactionLogFilters.vue";
+import TransactionLogTable from "../components/TransactionLogTable.vue";
+import TransactionLogGrid from "../components/TransactionLogGrid.vue";
 
-const data = ref([]);
-const isLoading = ref(false);
-const entriesPerPage = ref('10');
-
-const totalItems = ref([]);
-const columnCount = ref([]);
-
-const printContent = inject('printContent');
-
-const filter = ref({
-    action : '',
-    datefrom : '',
-    dateto : '',
-});
-
-async function getTransLogs(params = {}) {
-    isLoading.value = true;
-
-    params.module = "Timekeeping Access"; 
-
-    await http.get("api/transLogs", { params }).then((res) => {
-        data.value = res.data.translog;
-        totalItems.value = res.data.list;
-        columnCount.value = res.data.column;
-        $("#searchFilter").modal("hide");
-        isLoading.value = false;
-    })
-}
-
-onMounted(async () => {
-    getTransLogs();
-
-    const instance = getCurrentInstance();
-    const makeDraggable = instance.appContext.config.globalProperties.$makeDraggable;
-
-    const modalIds = ['searchFilter'];
-
-    modalIds.forEach(id => {
-        const modal = document.getElementById(id);
-        if (modal) makeDraggable(modal);
-    });
-});
-
-const exportTable = (tableId, filename, sheetName) => {
-    const table = document.getElementById(tableId);
-    if (table) {
-        const workbook = XLSX.utils.table_to_book(table, { sheet: sheetName });
-        const sheet = workbook.Sheets[sheetName];
-
-        XLSX.writeFile(workbook, filename);
-    } else {
-        console.error(`Table with ID '${tableId}' not found!`);
-    }
-};
-
-const exportTransLogs = () => exportTable("printTable", "TK Access - TransLogs.xlsx", "tk_translogs");
-
-async function handleSearch() {
-    const urlData = {
-        action: filter.value.action,
-        datefrom: filter.value.datefrom,
-        dateto: filter.value.dateto,
-    };
-    await getTransLogs(urlData);
-}
-
-async function handleReset() {
-    filter.value.action = '';
-    filter.value.datefrom = '';
-    filter.value.dateto = '';
-    await getTransLogs();
-};
-
-async function changePage(page) {
-    let filterValue = filter.value;
-    const urlData = { page, entries : entriesPerPage.value , ...filterValue };
-    await getTransLogs(urlData);
-}
-
-async function updateEntries(entries) {
-    let filterValue = filter.value;
-    const urlData = { entries , ...filterValue };
-    await getTransLogs(urlData);
-}
-
+const store = useTransactionLogs();
 </script>
+
+<style>
+/* Print stylesheet configs */
+.print-only {
+  display: none !important;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #printTable, #printTable * {
+    visibility: visible;
+  }
+  #printTable {
+    display: block !important;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
+</style>

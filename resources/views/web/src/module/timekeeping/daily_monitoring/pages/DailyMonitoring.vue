@@ -1,51 +1,105 @@
-<style scoped>
-</style>
-
 <template>
-    <div class="page-content">
-        <!-- Render Spinner while loading -->
-        <Spinner :isVisible="isLoading"/>
-        <nav class="page-breadcrumb">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="#">TIMEKEEPER'S ACCESS</a></li>
-                <li class="breadcrumb-item"><a href="#">Reports</a></li>
-                <li class="breadcrumb-item active" aria-current="page">Daily Monitoring</li>
-            </ol>
-        </nav>
-        <div class="row align-items-center">
-            <div class="col-md-6">
-                <div class="mb-3">
-                    <h5 class="card-title">Daily Monitoring</h5>
-                </div>
-            </div>
+  <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6 select-none">
+    <!-- LoadingState while fetching -->
+    <LoadingState :isVisible="store.isLoading.value" message="Syncing Daily Monitoring..." />
+
+    <!-- Breadcrumb & Hero Banner Header -->
+    <DailyMonitoringHeader />
+
+    <!-- Navigation Tab Toggles (Standardized for Timekeeping Portal - Blue Accent) -->
+    <div class="border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-t-2xl px-2 flex gap-2 no-print">
+      <!-- 1. Overview Dashboard Tab -->
+      <button 
+        type="button" 
+        class="relative py-3 px-4 text-xs font-black uppercase tracking-wider transition-all duration-200 border-b-2 cursor-pointer"
+        :class="store.activeTab.value === 'dashboard' 
+          ? 'text-blue-600 dark:text-blue-400 border-blue-600 dark:border-blue-400' 
+          : 'border-transparent text-slate-400 hover:text-slate-700 dark:hover:text-slate-250'"
+        @click="store.activeTab.value = 'dashboard'"
+      >
+        <div class="flex items-center gap-1.5">
+          <i class="mdi mdi-view-dashboard-outline text-sm"></i>
+          <span>Dashboard Overview</span>
         </div>
-        <div class="row">
-            <div v-for="(dm, index) in dailymonitoring" :key="index" class="col-xl-3 col-sm-6 mb-4">
-                <div class="card">
-                    <div class="card-body">
-                        <div class="text-center">
-                            <span :class="dm.icon" style="font-size: 34px; margin-right: 8px;"></span>
-                        </div>
-                        <div class="text-center mt-2">
-                            <p class="font-size-16">{{ dm.name }}</p>
-                        </div>
-                        <div class="d-grid gap-2 pt-4">
-                            <router-link class="btn btn-primary btn-sm" :to="dm.path">View Report</router-link>
-                        </div>
-                    </div>
-                </div>
-            </div>
+      </button>
+
+      <!-- 2. Real-Time Attendance Board Tab -->
+      <button 
+        type="button" 
+        class="relative py-3 px-4 text-xs font-black uppercase tracking-wider transition-all duration-200 border-b-2 cursor-pointer"
+        :class="store.activeTab.value === 'board' 
+          ? 'text-blue-600 dark:text-blue-400 border-blue-600 dark:border-blue-400' 
+          : 'border-transparent text-slate-400 hover:text-slate-700 dark:hover:text-slate-250'"
+        @click="store.activeTab.value = 'board'"
+      >
+        <div class="flex items-center gap-1.5">
+          <i class="mdi mdi-card-account-details-star-outline text-sm"></i>
+          <span>Attendance Board</span>
         </div>
+      </button>
+
+      <!-- 3. DTR Explorer Tab -->
+      <button 
+        type="button" 
+        class="relative py-3 px-4 text-xs font-black uppercase tracking-wider transition-all duration-200 border-b-2 cursor-pointer"
+        :class="store.activeTab.value === 'dtr' 
+          ? 'text-blue-600 dark:text-blue-400 border-blue-600 dark:border-blue-400' 
+          : 'border-transparent text-slate-400 hover:text-slate-700 dark:hover:text-slate-250'"
+        @click="store.activeTab.value = 'dtr'"
+      >
+        <div class="flex items-center gap-1.5">
+          <i class="mdi mdi-calendar-text text-sm"></i>
+          <span>DTR Explorer</span>
+        </div>
+      </button>
     </div>
+
+    <!-- Main Tab Content Area with Smooth Transitions -->
+    <div class="mt-0">
+      <Transition 
+        mode="out-in" 
+        enter-active-class="transition duration-150 ease-out" 
+        enter-from-class="opacity-0 translate-y-1" 
+        enter-to-class="opacity-100 translate-y-0" 
+        leave-active-class="transition duration-100 ease-in" 
+        leave-from-class="opacity-100 translate-y-0" 
+        leave-to-class="opacity-0 translate-y-1"
+      >
+        <KeepAlive>
+          <component 
+            :is="getCurrentComponent()" 
+            :store="store"
+          />
+        </KeepAlive>
+      </Transition>
+    </div>
+
+    <!-- Log Adjustment Modal -->
+    <DtrAdjustmentModal 
+      :show="store.isAdjustmentModalOpen.value"
+      :form="store.adjustmentForm"
+      :isLoading="store.isAdjustmentSubmitting.value"
+      @update:show="(val) => store.isAdjustmentModalOpen.value = val"
+      @submit-adjustment="store.submitAdjustment"
+    />
+  </div>
 </template>
 
 <script setup>
-    import { ref } from "vue";
+import { useDailyMonitoring } from "../script/useDailyMonitoring";
+import LoadingState from "@/src/components/LoadingState.vue";
+import DailyMonitoringHeader from "../components/DailyMonitoringHeader.vue";
+import DailyMonitoringDashboard from "../components/DailyMonitoringDashboard.vue";
+import AttendanceBoard from "../components/AttendanceBoard.vue";
+import DtrReport from "../components/DtrReport.vue";
+import DtrAdjustmentModal from "../components/DtrAdjustmentModal.vue";
 
-    const isLoading = ref(false);
+const store = useDailyMonitoring();
 
-    const dailymonitoring = [
-        { name: "Daily Time Record", icon: "mdi mdi-monitor-account", path: "reports/daily-time-record" },
-        { name: "Attendance Monitoring", icon: "mdi mdi-monitor-shimmer", path: "reports/attendance-monitoring" },
-    ];
+const getCurrentComponent = () => {
+  if (store.activeTab.value === "dashboard") return DailyMonitoringDashboard;
+  if (store.activeTab.value === "board") return AttendanceBoard;
+  if (store.activeTab.value === "dtr") return DtrReport;
+  return DailyMonitoringDashboard;
+};
 </script>
