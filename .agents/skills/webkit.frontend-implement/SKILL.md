@@ -112,9 +112,10 @@ Manage reactive states, active filters, loading indicators, and actions:
 - **For React**: Use custom hook state (`useState`, `useEffect`, `useMemo`) in `hooks/use<ModuleName>.js`.
 
 ```javascript
-import { ref, onMounted, watch } from "vue";
+import { ref, onMounted, onUnmounted, watch } from "vue";
 import { useRoute } from "vue-router";
 import { useApiRequest } from "./useApiRequest";
+import { debounce } from "@/src/utils/debounce";
 
 export function use<ModuleName>() {
   const route = useRoute();
@@ -129,11 +130,25 @@ export function use<ModuleName>() {
   const searchQuery = ref('');
   const selectedStatus = ref('');
 
-  // Watchers for immediate filtering
-  watch([searchQuery, selectedStatus], () => {
+  // Create a debounced function for fetching data
+  const debouncedFetch = debounce((params) => {
+    fetchData(params);
+  }, 300);
+
+  // Watch search query with debounce to prevent excessive API calls
+  watch(searchQuery, (newVal) => {
+    debouncedFetch({
+      search: newVal,
+      status: selectedStatus.value,
+      page: 1
+    });
+  });
+
+  // Watch non-text filters for immediate update
+  watch(selectedStatus, (newVal) => {
     fetchData({
       search: searchQuery.value,
-      status: selectedStatus.value,
+      status: newVal,
       page: 1
     });
   });
@@ -155,6 +170,11 @@ export function use<ModuleName>() {
     fetchData({
       page: route.query.page || 1
     });
+  });
+
+  // Clean up pending debounced calls on unmount to prevent memory leaks/unwanted updates
+  onUnmounted(() => {
+    debouncedFetch.cancel();
   });
 
   return {
@@ -189,6 +209,34 @@ export function use<ModuleName>() {
   - **Dropdowns & Selectors**: Check if `CSelect` (registered globally) can be used.
   - **Pagination**: Use `Pagination` (registered globally) for lists and grids.
   - **Loaders**: Use `LoadingState` or `Spinner` / `Loading` (registered globally).
+  - **Status Badges**: Use `<StatusBadge>` (registered globally) for all state indicators (Active/Inactive, Approved/Pending/Rejected, etc.) to keep status representations consistent. No import is needed.
+  - **Empty Result States**: Use `<EmptyState>` (registered globally) when tables, selectors, or search listings return zero records. No import is needed.
+  - **Skeleton Loaders**: Use `<TableSkeleton>` (registered globally) for visual-friendly loading states in tabular listings. No import is needed.
+- **Global Utilities**: Leverage shared functions in `@/src/utils/` instead of writing custom inline parsing/formatting logic:
+  - `debounce` (from `@/src/utils/debounce`): Debouncing text inputs.
+  - `throttle` (from `@/src/utils/throttle`): Throttling fast-firing scroll/resize events.
+  - `formatDate`, `daysBetween`, `timeAgo` (from `@/src/utils/dateFormatter`): Managing dates, calculating leave durations, and relative log timestamps.
+  - `formatCurrency`, `parseCurrency` (from `@/src/utils/currency`): Formatting currency rates (e.g. PHP `₱12,500.00`) and payroll parsing.
+- **Global Composables**:
+  - `useLocalStorage` (from `@/src/composables/useLocalStorage`): For persistent reactive state syncing (like saving active tabs, table views, or search filter states).
+- **Custom Directives**:
+  - `v-click-outside` (registered globally): For closing custom dropdowns, select options, and context menus when clicking outside the bound element. No manual import or registration is needed.
 - **Creating New Global Components**: If you are implementing a modular page and realize a component is general-purpose enough to be useful elsewhere (e.g. a custom date range picker, user profile card, file uploader widget), create it inside `resources/views/web/src/components/` (for Web portal) or the corresponding mobile components directory. Make sure to:
   - Follow the styling patterns of other components in that folder.
   - Document its props and usage so other components/pages can easily consume it.
+
+#### 6. System Design & Performance Optimization Guidelines
+- **Lazy Loading**:
+  - **Dynamic Route Importing**: Always dynamic-import page components in route files (`webRoute.js` / `routes.js`) using `() => import(...)`.
+  - **Async/Lazy Components**: For large, heavy, or secondary components (e.g., Modals, Charts, rich editors, document viewers), load them asynchronously (Vue: `defineAsyncComponent()`, React: `React.lazy()`) to reduce initial package size.
+  - **Images & Media**: Use native `loading="lazy"` on all off-screen images to save network bandwidth and speed up page rendering.
+- **Search & Input Optimization (Debouncing/Throttling)**:
+  - **Debounced Inputs**: When text input triggers dynamic searches, lists, or suggestions, always apply a debounce (usually 300ms) to wait until the user stops typing before making API calls.
+  - **Throttling UI Listeners**: Limit execution frequency of scroll, resize, or drag events using throttling to keep frame rates steady.
+- **Resource Management & Memory Leak Prevention**:
+  - **Lifecycle Cleanup**: Always clean up timeouts, intervals, resize observers, custom event listeners, and subscriptions inside `onUnmounted` (Vue) or the cleanup function of `useEffect` (React) to avoid memory leaks.
+  - **API Request Cancellation**: Cancel pending requests when filters change or when the component unmounts using `AbortController` to avoid race conditions and save network bandwidth.
+- **Data Rendering & Computations**:
+  - **Pagination**: Implement pagination for lists and grids to avoid high-volume payload rendering issues.
+  - **Virtual Scrolling**: Use virtual list rendering for non-paginated lists with hundreds of elements to keep the DOM clean.
+  - **Memoization**: Cache heavy values using computed properties (`computed` in Vue) or memoization hooks (`useMemo`, `useCallback` in React) to prevent recalculating on every redraw.

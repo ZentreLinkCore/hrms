@@ -16,6 +16,10 @@ import { printContent } from "@/src/utils/print-content.js";
 import { exportTable } from "@/src/components/js/exportExcel.js";
 import ToastService from "primevue/toastservice";
 import offcanvasBack from "@/src/directives/offcanvasBack";
+import clickOutside from "@/src/directives/clickOutside";
+import StatusBadge from "@/src/components/StatusBadge.vue";
+import EmptyState from "@/src/components/EmptyState.vue";
+import TableSkeleton from "@/src/components/TableSkeleton.vue";
 import Toast from "vue-toastification";
 import { MotionPlugin } from "@vueuse/motion";
 
@@ -30,6 +34,9 @@ app.component("Pagination", Pagination);
 app.component("Spinner", Spinner);
 app.component("Loading", Loading);
 app.component("VDatePicker", DatePicker);
+app.component("StatusBadge", StatusBadge);
+app.component("EmptyState", EmptyState);
+app.component("TableSkeleton", TableSkeleton);
 
 app.use(PrimeVue, {
     theme: {
@@ -38,6 +45,7 @@ app.use(PrimeVue, {
 });
 
 app.directive("offcanvas-back", offcanvasBack);
+app.directive("click-outside", clickOutside);
 app.use(ToastService);
 app.use(Toast, {
     position: "top-right",
