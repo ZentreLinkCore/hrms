@@ -88,77 +88,77 @@
       </div>
     </div>
 
-    <div class="grid gap-6 xl:grid-cols-[1.4fr_0.9fr]">
-      <div class="rounded-2xl border border-slate-200/60 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm p-4 md:p-5">
-        <div class="mb-4 flex items-center justify-between">
-          <div>
-            <h2 class="text-lg font-bold text-slate-900 dark:text-white">Weekly view</h2>
-            <p class="text-sm text-slate-500">A high-level snapshot of the current calendar schedule.</p>
-          </div>
-          <div class="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 dark:bg-blue-950/30 dark:text-blue-400">{{ store.filters.week }}</div>
+    <div class="rounded-2xl border border-slate-200/60 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm p-4 md:p-5">
+      <div class="mb-4 flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white">Roster calendar</h2>
+          <p class="text-sm text-slate-500">Review scheduled shifts and pending roster requests in a month or week view.</p>
         </div>
-
-        <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-          <button v-for="day in store.scheduleDays.value" :key="day.date" type="button" class="rounded-2xl border p-4 text-left transition-all" :class="store.selectedDate.value === day.date ? 'border-blue-500 bg-blue-50/70 dark:bg-blue-950/20' : 'border-slate-200/60 dark:border-slate-700 hover:border-blue-300 dark:hover:border-slate-600'" @click="store.selectDay(day)">
-            <div class="flex items-center justify-between">
-              <span class="text-sm font-semibold text-slate-700 dark:text-slate-200">{{ day.label }}</span>
-              <span class="text-xs text-slate-400">{{ day.day }}</span>
-            </div>
-            <div class="mt-3 flex items-center gap-2">
-              <span class="h-2.5 w-2.5 rounded-full" :class="chipClass(day.color)"></span>
-              <span class="text-sm font-semibold text-slate-900 dark:text-white">{{ day.shift }}</span>
-            </div>
-            <div class="mt-3 text-xs text-slate-500">Coverage {{ day.coverage }} • {{ day.count }} staff</div>
-          </button>
-        </div>
+        <div class="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 dark:bg-blue-950/30 dark:text-blue-400">{{ store.filters.week }}</div>
       </div>
 
-      <div class="rounded-2xl border border-slate-200/60 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm p-4 md:p-5">
-        <div class="mb-4 flex items-center justify-between">
-          <div>
-            <h2 class="text-lg font-bold text-slate-900 dark:text-white">Assignments</h2>
-            <p class="text-sm text-slate-500">Current roster assignments for the selected day.</p>
-          </div>
-        </div>
-
-        <div v-if="!store.assignments.value.length" class="rounded-2xl border border-dashed border-slate-200 dark:border-slate-700 p-6 text-center text-sm text-slate-500">
-          No assignments match the current filters.
-        </div>
-
-        <div v-else class="space-y-3">
-          <div v-for="assignment in store.assignments.value" :key="assignment.id" class="rounded-2xl border border-slate-200/60 dark:border-slate-700 p-3">
-            <div class="flex items-start justify-between gap-3">
-              <div>
-                <div class="font-semibold text-slate-900 dark:text-white">{{ assignment.employee }}</div>
-                <div class="text-sm text-slate-500">{{ assignment.role }}</div>
-              </div>
-              <span class="rounded-full border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-600 dark:border-slate-700 dark:text-slate-300">{{ assignment.shift }}</span>
-            </div>
-            <div class="mt-3 flex items-center justify-between text-xs text-slate-500">
-              <span>{{ assignment.date }}</span>
-              <span class="rounded-full bg-slate-100 px-2 py-1 dark:bg-slate-700">{{ assignment.status }}</span>
-            </div>
-          </div>
-        </div>
-      </div>
+      <CalendarComponent
+        :events="calendarEvents"
+        :loading="store.isLoading.value"
+        initial-view="dayGridMonth"
+        :show-view-selector="true"
+        :available-views="[
+          { value: 'dayGridMonth', text: 'Month View' },
+          { value: 'timeGridWeek', text: 'Week View' },
+          { value: 'listWeek', text: 'List View' }
+        ]"
+        @date-select="handleDateSelect"
+      />
     </div>
   </div>
 </template>
 
 <script setup>
+import { computed } from 'vue';
 import LoadingState from '@/src/components/LoadingState.vue';
+import CalendarComponent from '@/src/components/calendar/CalendarComponent.vue';
 import { useCalendarSchedule } from '../script/useCalendarSchedule';
 
 const store = useCalendarSchedule();
 
-function chipClass(color) {
-  const classes = {
-    emerald: 'bg-emerald-500',
-    blue: 'bg-blue-500',
-    indigo: 'bg-indigo-500',
-    slate: 'bg-slate-500',
-    amber: 'bg-amber-500'
-  };
-  return classes[color] || 'bg-slate-400';
+const calendarEvents = computed(() => {
+  const events = [];
+
+  store.scheduleDays.value.forEach((day) => {
+    events.push({
+      id: `schedule-${day.date}`,
+      title: day.shift,
+      start: `${day.date}T08:00:00`,
+      end: `${day.date}T17:00:00`,
+      extendedProps: {
+        isApplication: false,
+        type: 'schedule',
+        status: 'scheduled'
+      }
+    });
+  });
+
+  store.assignments.value.forEach((assignment) => {
+    const statusValue = assignment.status === 'confirmed' ? 1 : assignment.status === 'review' ? 2 : 0;
+    events.push({
+      id: `assignment-${assignment.id}`,
+      title: assignment.employee,
+      start: assignment.date,
+      end: assignment.date,
+      extendedProps: {
+        id: assignment.id,
+        isApplication: true,
+        type: 'cs',
+        status: statusValue,
+        docnumber: assignment.id
+      }
+    });
+  });
+
+  return events;
+});
+
+function handleDateSelect(payload) {
+  store.selectedDate.value = payload?.startStr || null;
 }
 </script>
