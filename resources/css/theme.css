@@ -94,38 +94,31 @@
   }
   
   .nav-link-active {
-    @apply flex items-center gap-3 px-3 py-2.5 text-white bg-teal-600 
-           rounded-lg font-medium shadow-sm;
+    @apply flex items-center gap-3 px-3 py-2.5 text-white bg-teal-600 rounded-lg font-semibold shadow-sm;
   }
 
   .nav-link-active-employee {
-    @apply flex items-center gap-3 px-3 py-2.5 text-white bg-amber-600 
-           rounded-lg font-medium shadow-sm;
+    @apply flex items-center gap-3 px-3 py-2.5 text-white bg-amber-600 rounded-lg font-semibold shadow-sm;
   }
 
   .nav-link-active-manager {
-    @apply flex items-center gap-3 px-3 py-2.5 text-white bg-red-600 
-           rounded-lg font-medium shadow-sm;
+    @apply flex items-center gap-3 px-3 py-2.5 text-white bg-red-600 rounded-lg font-semibold shadow-sm;
   }
 
   .nav-link-active-hr {
-    @apply flex items-center gap-3 px-3 py-2.5 text-white bg-emerald-600 
-           rounded-lg font-medium shadow-sm;
+    @apply flex items-center gap-3 px-3 py-2.5 text-white bg-emerald-600 rounded-lg font-semibold shadow-sm;
   }
 
   .nav-link-active-timekeeping {
-    @apply flex items-center gap-3 px-3 py-2.5 text-white bg-blue-600 
-           rounded-lg font-medium shadow-sm;
+    @apply flex items-center gap-3 px-3 py-2.5 text-white bg-blue-600 rounded-lg font-semibold shadow-sm;
   }
 
   .nav-link-active-payroll {
-    @apply flex items-center gap-3 px-3 py-2.5 text-white bg-cyan-600 
-           rounded-lg font-medium shadow-sm;
+    @apply flex items-center gap-3 px-3 py-2.5 text-white bg-cyan-600 rounded-lg font-semibold shadow-sm;
   }
 
   .nav-link-active-admin {
-    @apply flex items-center gap-3 px-3 py-2.5 text-white bg-slate-700 
-           rounded-lg font-medium shadow-sm;
+    @apply flex items-center gap-3 px-3 py-2.5 text-white bg-slate-700 rounded-lg font-semibold shadow-sm;
   }
 
   /* Global VDatePicker Icon Colors */
