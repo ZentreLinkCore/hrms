@@ -30,3 +30,4 @@ stderr.log
 /tmp
 app.js
 /resources/views/mobapp
+/.agents
