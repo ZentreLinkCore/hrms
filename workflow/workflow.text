@@ -1,0 +1,36 @@
+Portal:
+<Portal>
+
+Module:
+<Module>
+
+Objective:
+<What this module is for>
+
+Business Workflow:
+1.
+2.
+3.
+
+Pages:
+-
+
+Features:
+-
+
+Filters:
+-
+
+Actions:
+-
+
+Statistics:
+-
+
+Requirements:
+- Reuse existing components
+- Follow existing design system
+- Responsive
+- Dark mode
+- Mock data only
+- Do not duplicate existing implementations
