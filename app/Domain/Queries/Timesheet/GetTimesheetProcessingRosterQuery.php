@@ -5,6 +5,7 @@ namespace App\Domain\Queries\Timesheet;
 use App\Domain\Queries\Query;
 use App\Models\AccountDetailVW;
 use App\Models\TimesheetSummary;
+use App\Models\TimesheetSummaryLeave;
 use App\Domain\Queries\PayPeriod\HandlePayPeriodQuery;
 
 class GetTimesheetProcessingRosterQuery extends Query
@@ -41,6 +42,11 @@ class GetTimesheetProcessingRosterQuery extends Query
             ->get()
             ->keyBy('idacct');
 
+        // Fetch per-leave-type breakdown rows for this period in one query
+        $leaveBreakdownRows = TimesheetSummaryLeave::where('idpayperiod', $periodId)
+            ->get()
+            ->groupBy('idacct');  // grouped by employee account ID
+
         $list = [];
         foreach ($activeEmployees as $employee) {
             $summary = $summaries->get($employee->id);
@@ -70,23 +76,38 @@ class GetTimesheetProcessingRosterQuery extends Query
                 $last_processed = $summary->updated_at->format('Y-m-d H:i:s');
             }
 
+            // Build leave_breakdown array for this employee from the child table
+            $empLeaveRows    = $leaveBreakdownRows->get($employee->id, collect());
+            $leaveBreakdown  = $empLeaveRows->map(function ($row) {
+                return [
+                    'idleave'      => $row->idleave,
+                    'leave_alias'  => $row->leave_alias,
+                    'leave_type'   => $row->leave_type,
+                    'days'         => (float) $row->days,
+                    'is_carryover' => (int) $row->is_carryover,
+                ];
+            })->values()->toArray();
+
             $entry = [
-                'empid' => $employee->empid,
-                'fullname' => $employee->fullname,
-                'position' => $employee->position ?? 'N/A',
-                'unit' => $employee->unit ?? 'General',
-                'employee_type' => $employee->employee_type ?? 'Regular',
-                'status' => (int) $employee->status,
-                'reg_hrs' => round($reg_hrs, 2),
-                'worked_hrs' => round($worked_hrs, 2),
-                'ot_hrs' => round($ot_hrs, 2),
-                'late_hrs' => round($late_hrs, 2),
-                'ut_hrs' => round($ut_hrs, 2),
-                'leaves' => round($leaves_count, 2),
-                'absents' => round($absents, 2),
+                'empid'             => $employee->empid,
+                'fullname'          => $employee->fullname,
+                'position'          => $employee->position ?? 'N/A',
+                'unit'              => $employee->unit ?? 'General',
+                'employee_type'     => $employee->employee_type ?? 'Regular',
+                'status'            => (int) $employee->status,
+                'reg_hrs'           => round($reg_hrs, 2),
+                'worked_hrs'        => round($worked_hrs, 2),
+                'ot_hrs'            => round($ot_hrs, 2),
+                'late_hrs'          => round($late_hrs, 2),
+                'ut_hrs'            => round($ut_hrs, 2),
+                'leaves'            => round($leaves_count, 2),
+                'absents'           => round($absents, 2),
+                'leave_breakdown'   => $leaveBreakdown,
+                // Quick flag for the UI to show a carryover badge without looping
+                'has_carryover_leaves' => collect($leaveBreakdown)->contains('is_carryover', 1),
                 'processing_status' => $processing_status,
-                'last_processed' => $last_processed,
-                'profile' => ''
+                'last_processed'    => $last_processed,
+                'profile'           => ''
             ];
 
             foreach ([

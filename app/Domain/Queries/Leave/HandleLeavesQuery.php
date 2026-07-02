@@ -23,11 +23,13 @@ class HandleLeavesQuery extends Query
     public static function getLeaveByCutoff($idacct, $cutoff, $paginate = false) {
         $leave = AppLeave::select(
             'app_leave.id',
+            'app_leave.idleave',          // needed for leave_breakdown keying
             'accounts.fname',
             'accounts.lname',
             'accounts.mname',
             'app_leave.docnumber',
             'leaves.type',
+            'leaves.alias as leave_alias', // SL, VL, LWOP, etc.
             'app_leave.date',
             'app_leave.stime',
             'app_leave.etime',
@@ -60,6 +62,65 @@ class HandleLeavesQuery extends Query
         return [
             'data' => $leave,
         ];
+    }
+
+    /**
+     * Fetch late-approved leaves from the immediately prior cutoff.
+     *
+     * Scenario: An employee filed a leave in Cutoff A (e.g. June 10) but it
+     * was still pending when Cutoff A was processed. The leave was approved
+     * during Cutoff B. When Cutoff B is processed, we carry it forward so
+     * it is not silently lost.
+     *
+     * We look back only 1 cutoff (the immediately prior period) to avoid
+     * a retroactive avalanche of unprocessed historical records.
+     *
+     * @param int   $idacct          Employee account ID
+     * @param array $currentCutoff   Current period: ['period_start', 'period_end', 'id']
+     * @param array|null $priorCutoff Prior period: ['period_start', 'period_end', 'id'] — null skips lookup
+     * @return \Illuminate\Support\Collection  Flat collection keyed by leave date
+     */
+    public static function getCarryoverLeavesByCutoff($idacct, $currentCutoff, $priorCutoff = null)
+    {
+        if (empty($priorCutoff) || empty($priorCutoff['period_start'])) {
+            return collect();
+        }
+
+        $leaves = AppLeave::select(
+            'app_leave.id',
+            'app_leave.idleave',
+            'leaves.type',
+            'leaves.alias as leave_alias',
+            'app_leave.date',
+            'app_leave.stime',
+            'app_leave.etime',
+            'app_leave.hrs',
+            'app_leave.days',
+            'app_leave.remarks',
+            'app_leave.date_approve',
+            'app_leave.status',
+            'app_leave.idpayperiod',
+        )
+            ->leftJoin('leaves', 'app_leave.idleave', '=', 'leaves.id')
+            ->where('app_leave.idacct', $idacct)
+            // Leave date must fall in the PRIOR cutoff's range
+            ->whereBetween('app_leave.date', [$priorCutoff['period_start'], $priorCutoff['period_end']])
+            // Must be fully approved now
+            ->where('app_leave.status', 1)
+            // Was filed/associated to that prior period
+            ->where(function ($q) use ($priorCutoff) {
+                $q->where('app_leave.idpayperiod', $priorCutoff['id'] ?? 0)
+                  ->orWhereNull('app_leave.idpayperiod'); // some legacy records may not have idpayperiod set
+            })
+            // Was approved DURING or AFTER the current cutoff starts (truly late-approved)
+            ->where(function ($q) use ($currentCutoff) {
+                $q->where('app_leave.date_approve', '>=', $currentCutoff['period_start'])
+                  ->orWhereNull('app_leave.date_approve');
+            })
+            ->get();
+
+        // Key by date so HandleTimesheet can look them up per-day
+        return $leaves->keyBy('date');
     }
 
     public static function getLeaveDetails($id) {

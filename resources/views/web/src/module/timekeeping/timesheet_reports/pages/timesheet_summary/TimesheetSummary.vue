@@ -167,6 +167,7 @@
           <timesheet-summary-table 
             :employees="summaryStore.paginatedEmployees.value"
             :period="summaryStore.period.value"
+            :leave-types="summaryStore.leaveTypes.value"
           />
         </simplebar>
       </div>

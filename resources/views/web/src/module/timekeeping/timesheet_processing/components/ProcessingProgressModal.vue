@@ -5,9 +5,8 @@
     dialog-class="max-w-lg"
   >
     <div class="flex flex-col p-6 space-y-5">
-      <!-- Modal Title -->
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-teal-500/10 dark:bg-teal-500/20 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-blue-500/10 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
           <i class="mdi mdi-calculator-variant text-xl" :class="{ 'animate-spin': !success }"></i>
         </div>
         <div>
@@ -15,28 +14,25 @@
             Timesheet Calculation Run
           </h4>
           <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Generating and computing time entries...
+            Recalculating and validating time entries in the background...
           </p>
         </div>
       </div>
 
-      <!-- Progress Metrics & Bar -->
       <div class="space-y-2">
         <div class="flex justify-between items-center text-xs font-bold">
           <span class="text-slate-555 dark:text-slate-350">Status: {{ success ? 'Calculation Complete' : 'Calculating hours...' }}</span>
-          <span class="text-teal-600 dark:text-teal-400 font-mono font-black">{{ progress }}%</span>
+          <span class="text-blue-600 dark:text-blue-400 font-mono font-black">{{ progress }}%</span>
         </div>
 
-        <!-- Outer Bar -->
         <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
           <div 
-            class="h-full bg-gradient-to-r from-teal-500 to-emerald-450 rounded-full transition-all duration-300 ease-out"
+            class="h-full bg-gradient-to-r from-blue-600 to-indigo-500 rounded-full transition-all duration-300 ease-out"
             :style="{ width: `${progress}%` }"
           ></div>
         </div>
       </div>
 
-      <!-- Terminal Logs Panel -->
       <div class="flex flex-col space-y-1.5">
         <label class="text-[10px] font-black text-slate-400 dark:text-slate-550 uppercase tracking-widest">
           Console Logs
@@ -53,34 +49,31 @@
           >
             {{ log }}
           </div>
-          <!-- Auto Scroll Anchor -->
           <div ref="anchorRef"></div>
         </div>
       </div>
 
-      <!-- Completion Panel -->
       <div 
         v-if="success" 
-        class="flex flex-col items-center justify-center p-3 bg-emerald-500/5 dark:bg-emerald-500/10 rounded-xl border border-emerald-500/10 dark:border-emerald-500/20 text-center animate-bounce-short"
+        class="flex flex-col items-center justify-center p-3 bg-blue-500/5 dark:bg-blue-500/10 rounded-xl border border-blue-500/10 dark:border-blue-500/20 text-center animate-bounce-short"
       >
-        <div class="w-9 h-9 rounded-full bg-emerald-500 text-white flex items-center justify-center text-lg mb-1.5 shadow-md shadow-emerald-500/20">
+        <div class="w-9 h-9 rounded-full bg-blue-600 text-white flex items-center justify-center text-lg mb-1.5 shadow-md shadow-blue-500/20">
           <i class="mdi mdi-check-bold"></i>
         </div>
-        <h5 class="text-xs font-black text-emerald-800 dark:text-emerald-400 uppercase tracking-wider">
+        <h5 class="text-xs font-black text-blue-800 dark:text-blue-400 uppercase tracking-wider">
           All Timesheets Recalculated
         </h5>
-        <p class="text-[10px] text-emerald-600/90 dark:text-emerald-400/80 mt-0.5">
-          Hourly entries and application linkages are successfully locked in.
+        <p class="text-[10px] text-blue-600/90 dark:text-blue-400/80 mt-0.5">
+          The roster has been refreshed and is ready for review or locking.
         </p>
       </div>
 
-      <!-- Footer Control Buttons -->
       <div class="flex justify-end pt-1">
         <button 
           type="button"
           class="px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 cursor-pointer"
           :class="success 
-            ? 'bg-teal-650 hover:bg-teal-700 text-white hover:shadow-md' 
+            ? 'bg-blue-600 hover:bg-blue-700 text-white hover:shadow-md' 
             : 'bg-slate-100 dark:bg-slate-700 text-slate-400 dark:text-slate-400 cursor-not-allowed opacity-50'"
           :disabled="!success"
           @click="$emit('close')"

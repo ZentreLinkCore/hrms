@@ -74,15 +74,30 @@ class HandleTimesheet extends Handler
 
     private static function fetchAllData($employeeId, $period, $start, $end, $dates)
     {
+        // Resolve the immediately prior pay period for carryover leave lookup
+        $priorPeriod = null;
+        $priorPayPeriod = \App\Models\PayPeriod::where('period_end', '<', $period['period_start'])
+            ->orderBy('period_end', 'desc')
+            ->first();
+        if ($priorPayPeriod) {
+            $priorPeriod = [
+                'id'           => $priorPayPeriod->id,
+                'period_start' => $priorPayPeriod->period_start,
+                'period_end'   => $priorPayPeriod->period_end,
+            ];
+        }
+
         return [
-            'timelogs'     => HandleTimesheetQuery::getTimesheetByDate($employeeId, $dates),
-            'holidays'     => HandleHolidayQuery::getHolidays(['startDate' => $start->format('Y-m-d'), 'endDate' => $end->format('Y-m-d')]),
-            'schedule'     => HandleShiftSchedule::shiftSchedule($employeeId),
-            'adjustments'  => self::handleApplication(HandleAttendanceAdjustmentQuery::getAdjustmentByCutoff($employeeId, $period)),
-            'changeShift'  => self::handleApplication(HandleChangeShiftQuery::getShiftByCutoff($employeeId, $period)),
-            'overtime'     => self::handleApplication(HandleOvertimeQuery::getOvertimeByCutoff($employeeId, $period)),
-            'obt'          => self::handleApplication(HandleOfficialBusinessTripQuery::getOBTByCutoff($employeeId, $period)),
-            'leaves'       => self::handleApplication(HandleLeavesQuery::getLeaveByCutoff($employeeId, $period)),
+            'timelogs'        => HandleTimesheetQuery::getTimesheetByDate($employeeId, $dates),
+            'holidays'        => HandleHolidayQuery::getHolidays(['startDate' => $start->format('Y-m-d'), 'endDate' => $end->format('Y-m-d')]),
+            'schedule'        => HandleShiftSchedule::shiftSchedule($employeeId),
+            'adjustments'     => self::handleApplication(HandleAttendanceAdjustmentQuery::getAdjustmentByCutoff($employeeId, $period)),
+            'changeShift'     => self::handleApplication(HandleChangeShiftQuery::getShiftByCutoff($employeeId, $period)),
+            'overtime'        => self::handleApplication(HandleOvertimeQuery::getOvertimeByCutoff($employeeId, $period)),
+            'obt'             => self::handleApplication(HandleOfficialBusinessTripQuery::getOBTByCutoff($employeeId, $period)),
+            'leaves'          => self::handleApplication(HandleLeavesQuery::getLeaveByCutoff($employeeId, $period)),
+            // Late-approved leaves from the immediately prior cutoff (carryover scenario)
+            'carryover_leaves' => HandleLeavesQuery::getCarryoverLeavesByCutoff($employeeId, $period, $priorPeriod),
         ];
     }
 
@@ -248,7 +263,13 @@ class HandleTimesheet extends Handler
                 'cs'   => $data['changeShift'][$date] ?? null,
                 'ot'   => $data['overtime'][$date] ?? null,
                 'obt'  => $data['obt'][$date] ?? null,
-                'leave'=> $data['leaves'][$date] ?? null,
+                // Prefer current-cutoff leave; fall back to carryover leave for this date.
+                // Carryover is tagged with is_carryover=1 so calculateGrandTotals can flag it.
+                'leave'=> isset($data['leaves'][$date])
+                    ? $data['leaves'][$date]
+                    : (isset($data['carryover_leaves'][$date])
+                        ? array_merge((array) $data['carryover_leaves'][$date], ['is_carryover' => 1])
+                        : null),
             ],
         ];
     }
@@ -448,53 +469,73 @@ class HandleTimesheet extends Handler
             return response()->json(['message' => 'No timesheet data found'], 404);
         }
 
-        // Calculate overall totals
+        // Core numeric fields (leave_count excluded here — handled separately below
+        // to avoid the double-count bug where 'leaves' appeared in $fields AND the
+        // dedicated application.leave loop simultaneously).
         $fields = [
-            'reghrs', 'acthrs', 'excess', 'late', 'ut', 'ot', 'np', 'npot', 'absent', 'leaves',
+            'reghrs', 'acthrs', 'excess', 'late', 'ut', 'ot', 'np', 'npot', 'absent',
             'h_sh', 'h_shrd', 'h_lh', 'h_lhrd', 'h_lsh', 'h_lshrd',
             'ot_reg', 'ot_rd', 'ot_sh', 'ot_shrd', 'ot_lh', 'ot_lhrd', 'ot_lsh', 'ot_lshrd',
             'np_npreg', 'np_rd', 'np_sh', 'np_shrd', 'np_lh', 'np_lhrd', 'np_lsh', 'np_lshrd',
             'npot_npot', 'npot_rd', 'npot_sh', 'npot_shrd', 'npot_lh', 'npot_lhrd', 'npot_lsh', 'npot_lshrd'
         ];
         $totals = array_fill_keys($fields, 0);
+        $totalLeaves = 0;
+
+        // leave_breakdown: keyed by idleave, accumulates per-type days
+        // Structure: [ idleave => ['idleave', 'leave_alias', 'leave_type', 'days', 'is_carryover'] ]
+        $leaveBreakdown = [];
 
         foreach ($timesheets as $timesheet) {
-
             foreach ($fields as $field) {
                 $value = $timesheet[$field] ?? 0;
                 if (is_array($value)) {
                     $value = $value['hrs'] ?? 0;
                 }
-                
-                if ($totals['absent'] !== '-') {
-                    $value = floatval($value);
-                }
-                
                 $totals[$field] += floatval($value);
-                $totals[$field] = $field !== 'absent' ? number_format($totals[$field], 2) : $totals[$field]; // Ensure totals are not negative
+                $totals[$field] = $field !== 'absent' ? number_format($totals[$field], 2) : $totals[$field];
             }
 
-            if(
-                $timesheet['application']['leave'] && 
-                !empty($timesheet['application']['leave']) && 
-                $timesheet['application']['leave']['status'] == 1){
-                $value = $timesheet['application']['leave']['days'];
-                $totals['leaves'] += $value;
+            // Accumulate approved current-cutoff leaves into breakdown
+            $leave = $timesheet['application']['leave'] ?? null;
+            if (
+                !empty($leave) &&
+                isset($leave['status']) && $leave['status'] == 1
+            ) {
+                $days      = (float) ($leave['days'] ?? 0);
+                $idleave   = $leave['idleave'] ?? null;
+                $alias     = $leave['leave_alias'] ?? ($leave['type'] ?? 'Leave');
+                $type      = $leave['type'] ?? 'Leave';
+                $carryover = (int) ($leave['is_carryover'] ?? 0);
+                $key       = ($idleave ?? $alias) . '_' . $carryover;
+
+                $totalLeaves += $days;
+
+                if (!isset($leaveBreakdown[$key])) {
+                    $leaveBreakdown[$key] = [
+                        'idleave'     => $idleave,
+                        'leave_alias' => $alias,
+                        'leave_type'  => $type,
+                        'days'        => 0.0,
+                        'is_carryover' => $carryover,
+                    ];
+                }
+                $leaveBreakdown[$key]['days'] += $days;
             }
-            
         }
-        
+
         $grandTotals = [
-            'reghrs' => $totals['reghrs'],
-            'acthrs' => $totals['acthrs'],
-            'excess' => $totals['excess'],
-            'late'   => $totals['late'],
-            'ut'     => $totals['ut'],
-            'ot'     => $totals['ot'],
-            'np'     => $totals['np'],
-            'npot'   => $totals['npot'],
-            'absent' => $totals['absent'],
-            'leaves' => $totals['leaves'],
+            'reghrs'         => $totals['reghrs'],
+            'acthrs'         => $totals['acthrs'],
+            'excess'         => $totals['excess'],
+            'late'           => $totals['late'],
+            'ut'             => $totals['ut'],
+            'ot'             => $totals['ot'],
+            'np'             => $totals['np'],
+            'npot'           => $totals['npot'],
+            'absent'         => $totals['absent'],
+            'leaves'         => $totalLeaves,              // total (all types combined)
+            'leave_breakdown' => array_values($leaveBreakdown), // per-type array
         ];
 
         foreach ([

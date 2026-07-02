@@ -5,6 +5,7 @@ namespace App\Domain\Handlers\Timesheet;
 use App\Domain\Handlers\Handler;
 use App\Models\AccountDetailVW;
 use App\Models\TimesheetSummary;
+use App\Models\TimesheetSummaryLeave;
 use App\Domain\Queries\PayPeriod\HandlePayPeriodQuery;
 use App\Domain\Handlers\Timesheet\HandleTimesheet;
 use Illuminate\Support\Facades\DB;
@@ -96,6 +97,28 @@ class ProcessTimesheetsHandler extends Handler
                 }
 
                 $summaryRecord->save();
+
+                // Upsert per-leave-type breakdown into the child table.
+                // Delete existing rows first, then re-insert from fresh grandtotal data.
+                TimesheetSummaryLeave::where('idacct', $employee->id)
+                    ->where('idpayperiod', $periodId)
+                    ->delete();
+
+                $leaveBreakdown = $grandtotal['leave_breakdown'] ?? [];
+                foreach ($leaveBreakdown as $lb) {
+                    if (empty($lb['idleave']) && empty($lb['leave_alias'])) {
+                        continue;
+                    }
+                    TimesheetSummaryLeave::create([
+                        'idacct'       => $employee->id,
+                        'idpayperiod'  => $periodId,
+                        'idleave'      => $lb['idleave'] ?? null,
+                        'leave_alias'  => $lb['leave_alias'] ?? null,
+                        'leave_type'   => $lb['leave_type'] ?? null,
+                        'days'         => round((float) ($lb['days'] ?? 0), 2),
+                        'is_carryover' => (int) ($lb['is_carryover'] ?? 0),
+                    ]);
+                }
             }
         });
 

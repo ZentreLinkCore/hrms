@@ -6,7 +6,8 @@
         <tr class="border-b border-slate-200 dark:border-slate-700 bg-slate-100/80 dark:bg-slate-900 text-[10px] md:text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-center">
           <th class="py-2.5 px-4 text-left border-r border-slate-200/50 dark:border-slate-800" rowspan="2">Employee</th>
           <th class="py-2.5 px-4 border-r border-slate-200/50 dark:border-slate-800" colspan="3">Basic Summaries</th>
-          <th class="py-2.5 px-4 border-r border-slate-200/50 dark:border-slate-800" colspan="4">Exceptions</th>
+          <!-- Exceptions group: 3 fixed cols (Late, UT, Absent) + 1 per leave type -->
+          <th class="py-2.5 px-4 border-r border-slate-200/50 dark:border-slate-800" :colspan="3 + leaveTypes.length">Exceptions</th>
           <th class="py-2.5 px-4 bg-amber-500/5 text-amber-700 dark:text-amber-400 border-r border-slate-200/50 dark:border-slate-800" colspan="6">Holiday Hours</th>
           <th class="py-2.5 px-4 bg-purple-500/5 text-purple-700 dark:text-purple-400 border-r border-slate-200/50 dark:border-slate-800" colspan="8">Overtime Hours</th>
           <th class="py-2.5 px-4 bg-indigo-500/5 text-indigo-700 dark:text-indigo-400 border-r border-slate-200/50 dark:border-slate-800" colspan="8">Night Premium</th>
@@ -24,7 +25,13 @@
           <!-- Exceptions -->
           <th class="py-2 px-3 border-r border-slate-100 dark:border-slate-800/50">Late</th>
           <th class="py-2 px-3 border-r border-slate-100 dark:border-slate-800/50">UT</th>
-          <th class="py-2 px-3 border-r border-slate-100 dark:border-slate-800/50">Leaves</th>
+          <!-- Dynamic leave type sub-columns — one per type -->
+          <th
+            v-for="lt in leaveTypes"
+            :key="lt.idleave ?? lt.leave_alias"
+            class="py-2 px-2 border-r border-slate-100 dark:border-slate-800/50 bg-blue-500/5 text-blue-700 dark:text-blue-400"
+            :title="lt.leave_type"
+          >{{ lt.leave_alias }}</th>
           <th class="py-2 px-3 border-r border-slate-250 dark:border-slate-800">Absent</th>
 
           <!-- Holiday Hours -->
@@ -117,9 +124,24 @@
             {{ formatHours(emp.ut_hrs) }}
           </td>
 
-          <!-- Leaves -->
-          <td class="py-3 px-3 text-center font-mono border-r border-slate-100 dark:border-slate-800/30" :class="emp.leaves > 0 ? 'text-emerald-600 dark:text-emerald-400 font-bold bg-emerald-500/5' : 'text-slate-400 dark:text-slate-600'">
-            {{ formatDays(emp.leaves) }}
+          <!-- Dynamic leave type cells — one per type (matches dynamic header columns) -->
+          <td
+            v-for="lt in leaveTypes"
+            :key="lt.idleave ?? lt.leave_alias"
+            class="py-3 px-2 text-center font-mono border-r border-slate-100 dark:border-slate-800/30 bg-blue-500/5 text-[11px]"
+          >
+            <template v-if="getLeaveBreakdownDays(emp, lt) > 0">
+              <span :class="hasCarryover(emp, lt) ? 'text-amber-600 dark:text-amber-400 font-bold' : 'text-blue-600 dark:text-blue-400 font-bold'">
+                {{ getLeaveBreakdownDays(emp, lt) }}
+              </span>
+              <!-- Amber dot = carryover leave included -->
+              <span
+                v-if="hasCarryover(emp, lt)"
+                class="ml-0.5 inline-block w-1.5 h-1.5 rounded-full bg-amber-500 align-middle"
+                title="Includes carryover from prior cutoff">
+              </span>
+            </template>
+            <span v-else class="text-slate-400 dark:text-slate-600">-</span>
           </td>
 
           <!-- Absent -->
@@ -217,7 +239,7 @@
 </template>
 
 <script setup>
-defineProps({
+const props = defineProps({
   employees: {
     type: Array,
     required: true
@@ -225,6 +247,15 @@ defineProps({
   period: {
     type: Object,
     required: true
+  },
+  /**
+   * Deduplicated list of leave types present in the current result set.
+   * Passed from parent (useTimesheetSummary computes this).
+   * Shape: [{ idleave, leave_alias, leave_type }]
+   */
+  leaveTypes: {
+    type: Array,
+    default: () => []
   }
 });
 
@@ -240,5 +271,29 @@ const formatDays = (val) => {
   const num = parseFloat(val);
   if (isNaN(num)) return '-';
   return num === 0 ? '0' : num.toString();
+};
+
+/**
+ * Returns the total days for a specific leave type for an employee,
+ * summing both regular and carryover rows of the same type.
+ */
+const getLeaveBreakdownDays = (emp, lt) => {
+  if (!emp.leave_breakdown || !emp.leave_breakdown.length) return 0;
+  const key = lt.idleave ?? lt.leave_alias;
+  return emp.leave_breakdown
+    .filter(lb => (lb.idleave ?? lb.leave_alias) === key)
+    .reduce((sum, lb) => sum + (parseFloat(lb.days) || 0), 0);
+};
+
+/**
+ * Returns true if any row for this leave type on this employee
+ * is a carryover from a prior cutoff.
+ */
+const hasCarryover = (emp, lt) => {
+  if (!emp.leave_breakdown || !emp.leave_breakdown.length) return false;
+  const key = lt.idleave ?? lt.leave_alias;
+  return emp.leave_breakdown.some(
+    lb => (lb.idleave ?? lb.leave_alias) === key && lb.is_carryover === 1
+  );
 };
 </script>

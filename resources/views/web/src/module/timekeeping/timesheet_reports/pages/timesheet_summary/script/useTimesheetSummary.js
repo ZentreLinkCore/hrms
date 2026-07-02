@@ -149,6 +149,31 @@ export function useTimesheetSummary() {
         };
     });
 
+    /**
+     * Deduplicated leave types across all employees in the current filtered set.
+     * Used to build the dynamic leave columns in TimesheetSummaryTable.
+     * Shape per item: { idleave, leave_alias, leave_type }
+     */
+    const leaveTypes = computed(() => {
+        const seen = new Map();
+        filteredEmployees.value.forEach(emp => {
+            (emp.leave_breakdown || []).forEach(lb => {
+                const key = lb.idleave ?? lb.leave_alias;
+                if (key && !seen.has(key)) {
+                    seen.set(key, {
+                        idleave:    lb.idleave,
+                        leave_alias: lb.leave_alias,
+                        leave_type:  lb.leave_type,
+                    });
+                }
+            });
+        });
+        // Sort alphabetically by alias for stable column ordering
+        return Array.from(seen.values()).sort((a, b) =>
+            (a.leave_alias || '').localeCompare(b.leave_alias || '')
+        );
+    });
+
     function resetFilters() {
         searchQuery.value = "";
         selectedDepartment.value = "";
@@ -167,6 +192,7 @@ export function useTimesheetSummary() {
         uniqueEmployeeTypes,
         filteredEmployees,
         stats,
+        leaveTypes,
         fetchSummaries,
         resetFilters,
         currentPage,

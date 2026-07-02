@@ -1,25 +1,20 @@
 <template>
-  <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6 select-none">
-    <!-- 1. Header Breadcrumbs and Banner -->
+  <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6 select-none bg-slate-50/70 dark:bg-slate-950/40">
     <timesheet-processing-header />
 
-    <!-- 2. Integrated Control Toolbar (Search, Dropdown Filters, Bulk & Export Actions) -->
-    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm p-4 space-y-4">
+    <div class="bg-white/90 dark:bg-slate-800/90 rounded-3xl border border-slate-200/70 dark:border-slate-700/80 shadow-sm p-4 space-y-4 backdrop-blur-sm">
       <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-        <!-- Search and Basic Filters -->
         <div class="flex flex-wrap items-center gap-3 grow">
-          <!-- Search input -->
           <div class="relative w-full sm:w-72">
             <i class="mdi mdi-magnify absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base"></i>
             <input 
               v-model="processingStore.searchQuery.value" 
               type="text" 
               placeholder="Search employee name, ID..." 
-              class="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-700 dark:text-slate-250 placeholder:text-slate-400 focus:outline-none focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 transition-all shadow-sm"
+              class="w-full pl-9 pr-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-700 dark:text-slate-250 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all shadow-sm"
             />
           </div>
 
-          <!-- Department select filter -->
           <div class="w-full sm:w-48">
             <c-select 
               v-model="processingStore.selectedDepartment.value"
@@ -29,7 +24,6 @@
             />
           </div>
 
-          <!-- Status select filter -->
           <div class="w-full sm:w-40">
             <c-select 
               v-model="processingStore.selectedStatus.value"
@@ -39,7 +33,6 @@
             />
           </div>
 
-          <!-- Reset Filter Button (Only shows if active filters exist) -->
           <button 
             v-if="hasActiveFilters"
             type="button"
@@ -51,12 +44,10 @@
           </button>
         </div>
 
-        <!-- Bulk Operations and Exporter Controls -->
         <div class="flex flex-wrap items-center gap-2 shrink-0">
-          <!-- Process All Button -->
           <button 
             type="button"
-            class="px-4 py-2 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+            class="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
             :disabled="unlockedCount === 0"
             @click="handleProcessAll"
             title="Recalculate timesheets for all unlocked employees in batches of 10"
@@ -65,10 +56,9 @@
             <span>Process All ({{ unlockedCount }})</span>
           </button>
 
-          <!-- Bulk Process Button -->
           <button 
             type="button"
-            class="px-4 py-2 bg-teal-650 hover:bg-teal-700 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm disabled:opacity-40 disabled:hover:bg-teal-650 disabled:cursor-not-allowed cursor-pointer"
+            class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm disabled:opacity-40 disabled:hover:bg-blue-600 disabled:cursor-not-allowed cursor-pointer"
             :disabled="processingStore.selectedEmpIds.value.length === 0"
             @click="handleBulkProcess"
             title="Recalculate selected timesheets"
@@ -78,10 +68,9 @@
             <span>Process Selected ({{ processingStore.selectedEmpIds.value.length }})</span>
           </button>
 
-          <!-- Bulk Lock Button -->
           <button 
             type="button"
-            class="px-4 py-2 bg-blue-650 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm disabled:opacity-40 disabled:hover:bg-blue-650 disabled:cursor-not-allowed cursor-pointer"
+            class="px-4 py-2 bg-slate-700 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm disabled:opacity-40 disabled:hover:bg-slate-700 disabled:cursor-not-allowed cursor-pointer"
             :disabled="!canLockSelected"
             @click="handleBulkLock"
             title="Lock selected timesheets for payroll"
@@ -90,7 +79,6 @@
             <span>Lock Selected</span>
           </button>
 
-          <!-- Bulk Unlock Button -->
           <button 
             type="button"
             class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm disabled:opacity-40 disabled:hover:bg-rose-600 disabled:cursor-not-allowed cursor-pointer"
@@ -102,10 +90,8 @@
             <span>Unlock Selected</span>
           </button>
 
-          <!-- Divider -->
           <div class="h-6 w-px bg-slate-200 dark:bg-slate-700 mx-1"></div>
 
-          <!-- Export Excel Button -->
           <button 
             type="button"
             class="px-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-650 dark:text-slate-300 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm cursor-pointer"
@@ -113,63 +99,50 @@
             title="Export filtered records to Excel"
             :disabled="processingStore.filteredEmployees.value.length === 0"
           >
-            <i class="mdi mdi-export-variant text-base text-teal-600"></i>
+            <i class="mdi mdi-export-variant text-base text-blue-600"></i>
             <span>Export</span>
           </button>
         </div>
       </div>
     </div>
 
-    <!-- 3. Metrics Summary Dashboard (Dynamic counters for processed/pending statuses) -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-      <!-- Total Employees -->
-      <div class="flex items-center gap-3.5 p-4 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm transition-all duration-200 hover:shadow-md">
+      <div class="flex items-center gap-3.5 p-4 bg-white/95 dark:bg-slate-800/95 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-sm transition-all duration-200 hover:shadow-md">
         <div class="w-10 h-10 rounded-xl bg-blue-500/10 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
           <i class="mdi mdi-account-group text-xl"></i>
         </div>
         <div class="min-w-0">
-          <p class="text-lg font-black text-slate-900 dark:text-white leading-tight">
-            {{ processingStore.stats.value.total }}
-          </p>
+          <p class="text-lg font-black text-slate-900 dark:text-white leading-tight">{{ processingStore.stats.value.total }}</p>
           <p class="text-[10px] font-bold text-slate-450 uppercase tracking-wider truncate mt-0.5">Total Headcount</p>
         </div>
       </div>
 
-      <!-- Pending Calculation -->
-      <div class="flex items-center gap-3.5 p-4 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm transition-all duration-200 hover:shadow-md">
+      <div class="flex items-center gap-3.5 p-4 bg-white/95 dark:bg-slate-800/95 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-sm transition-all duration-200 hover:shadow-md">
         <div class="w-10 h-10 rounded-xl bg-amber-500/10 dark:bg-amber-500/20 text-amber-600 dark:text-amber-450 flex items-center justify-center shrink-0">
           <i class="mdi mdi-timer-sand text-xl"></i>
         </div>
         <div class="min-w-0">
-          <p class="text-lg font-black text-slate-900 dark:text-white leading-tight">
-            {{ processingStore.stats.value.pending }}
-          </p>
+          <p class="text-lg font-black text-slate-900 dark:text-white leading-tight">{{ processingStore.stats.value.pending }}</p>
           <p class="text-[10px] font-bold text-slate-450 uppercase tracking-wider truncate mt-0.5">Pending Run</p>
         </div>
       </div>
 
-      <!-- Processed/Completed -->
-      <div class="flex items-center gap-3.5 p-4 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm transition-all duration-200 hover:shadow-md">
+      <div class="flex items-center gap-3.5 p-4 bg-white/95 dark:bg-slate-800/95 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-sm transition-all duration-200 hover:shadow-md">
         <div class="w-10 h-10 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
           <i class="mdi mdi-check-circle-outline text-xl"></i>
         </div>
         <div class="min-w-0">
-          <p class="text-lg font-black text-slate-900 dark:text-white leading-tight">
-            {{ processingStore.stats.value.processed }}
-          </p>
+          <p class="text-lg font-black text-slate-900 dark:text-white leading-tight">{{ processingStore.stats.value.processed }}</p>
           <p class="text-[10px] font-bold text-slate-450 uppercase tracking-wider truncate mt-0.5">Calculated</p>
         </div>
       </div>
 
-      <!-- Locked -->
-      <div class="flex items-center gap-3.5 p-4 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm transition-all duration-200 hover:shadow-md">
-        <div class="w-10 h-10 rounded-xl bg-purple-500/10 dark:bg-purple-500/20 text-purple-650 dark:text-purple-400 flex items-center justify-center shrink-0">
+      <div class="flex items-center gap-3.5 p-4 bg-white/95 dark:bg-slate-800/95 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-sm transition-all duration-200 hover:shadow-md">
+        <div class="w-10 h-10 rounded-xl bg-violet-500/10 dark:bg-violet-500/20 text-violet-600 dark:text-violet-400 flex items-center justify-center shrink-0">
           <i class="mdi mdi-lock-outline text-xl"></i>
         </div>
         <div class="min-w-0">
-          <p class="text-lg font-black text-slate-900 dark:text-white leading-tight">
-            {{ processingStore.stats.value.locked }}
-          </p>
+          <p class="text-lg font-black text-slate-900 dark:text-white leading-tight">{{ processingStore.stats.value.locked }}</p>
           <p class="text-[10px] font-bold text-slate-450 uppercase tracking-wider truncate mt-0.5">Locked Period</p>
         </div>
       </div>
@@ -188,34 +161,30 @@
         </div>
       </div>
 
-      <!-- Table Period Selector Header row -->
-      <div class="p-5 border-b border-slate-100 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-900/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="p-5 border-b border-slate-100 dark:border-slate-700/80 bg-slate-50/60 dark:bg-slate-900/10 flex flex-col sm:flex-row items-center justify-between">
         <div class="flex items-center gap-2">
           <h5 class="text-xs font-black text-slate-800 dark:text-white uppercase tracking-wider">
-            Calculation Roster
+            Processing Queue
           </h5>
-          <span class="bg-slate-200/65 dark:bg-slate-900 text-slate-650 dark:text-slate-450 px-2 py-0.5 rounded-lg text-[10px] font-black font-mono">
+          <span class="bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-300 px-2.5 py-0.5 rounded-lg text-[10px] font-black font-mono">
             {{ processingStore.filteredEmployees.value.length }} active rows
           </span>
         </div>
 
-        <!-- Center: Period selector component -->
-        <div class="flex justify-center w-full sm:w-auto">
-          <period-component
-            :change_period_flag="processingStore.period.value.check_period_flag" 
-            :data="{
-              period: processingStore.period.value,
-              selectedCutoffPeriod: processingStore.selectedCutoffPeriod.value
-            }" 
-            @periodChanged="onPeriodChanged" 
-          />
+        <div class="flex w-full sm:w-auto justify-end ml-auto">
+          <div class="flex justify-end">
+            <period-component
+              :change_period_flag="processingStore.period.value.check_period_flag" 
+              :data="{
+                period: processingStore.period.value,
+                selectedCutoffPeriod: processingStore.selectedCutoffPeriod.value
+              }" 
+              @periodChanged="onPeriodChanged" 
+            />
+          </div>
         </div>
-
-        <!-- Right Side filler for alignment -->
-        <div class="hidden sm:block w-32"></div>
       </div>
 
-      <!-- Integrated Period Locking Banners inside Card -->
       <div v-if="processingStore.isPeriodLocked.value" class="px-5 py-3.5 bg-rose-500/5 dark:bg-rose-950/10 border-b border-rose-100 dark:border-rose-800/40 text-rose-700 dark:text-rose-455 text-xs font-semibold flex flex-col sm:flex-row items-center justify-between gap-4">
         <div class="flex items-center gap-2">
           <i class="mdi mdi-lock text-base"></i>
@@ -242,16 +211,26 @@
         </router-link>
       </div>
 
-      <!-- Main Status Roster Table -->
       <div class="grow flex flex-col">
         <simplebar style="max-height: 600px; overflow-y: auto;" class="grow">
-          <timesheet-processing-table 
-            :employees="processingStore.paginatedEmployees.value"
-            v-model:selectedEmpIds="processingStore.selectedEmpIds.value"
-            :period="processingStore.period.value"
-            @singleProcess="handleSingleProcess"
-            @singleLock="handleSingleLock"
-          />
+          <template v-if="processingStore.filteredEmployees.value.length > 0">
+            <timesheet-processing-table 
+              :employees="processingStore.paginatedEmployees.value"
+              v-model:selectedEmpIds="processingStore.selectedEmpIds.value"
+              :period="processingStore.period.value"
+              @singleProcess="handleSingleProcess"
+              @singleLock="handleSingleLock"
+            />
+          </template>
+          <div v-else class="flex min-h-[320px] items-center justify-center p-8">
+            <div class="max-w-sm rounded-3xl border border-dashed border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/40 p-8 text-center shadow-sm">
+              <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                <i class="mdi mdi-account-search-outline text-2xl"></i>
+              </div>
+              <h3 class="text-sm font-black uppercase tracking-[0.24em] text-slate-700 dark:text-slate-200">No matching records</h3>
+              <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Try resetting the filters or changing the selected period to see roster entries again.</p>
+            </div>
+          </div>
         </simplebar>
       </div>
 
