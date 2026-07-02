@@ -85,7 +85,11 @@ class DatabaseSeeder extends Seeder
             ChartofAccount::class,
             SAPCode::class,
             TransactionClass::class,
-            SalaryAdjustmentTypesSeeder::class
+            SalaryAdjustmentTypesSeeder::class,
+            AttendanceResolutionSeeder::class,
+            ShiftExtraColumnsSeeder::class,
+            LeavesExtraColumnsSeeder::class,
+            NsdTableSeeder::class
         ]);
     }
 }

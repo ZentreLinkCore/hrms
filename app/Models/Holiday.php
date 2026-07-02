@@ -11,6 +11,54 @@ class Holiday extends Model
     use HasFactory, CastNumericStrings;
 
     protected $table = 'holidays';
+
+    protected $fillable = [
+        'name',
+        'date',
+        'details',
+        'idtype',
+        'rate',
+        'regcode',
+        'provcode',
+        'munid',
+    ];
+
+    protected $casts = [
+        'id' => 'integer',
+        'idtype' => 'integer',
+        'rate' => 'float',
+        'date' => 'date',
+    ];
+
+    public static function getTypeId($typeString)
+    {
+        $mapping = [
+            'Regular' => 1,
+            'Special Non-Working' => 2,
+            'Special Working' => 3,
+            'Company Holiday' => 5,
+            'Local Holiday' => 4,
+            'Religious Holiday' => 6,
+            'Observance' => 7,
+            'Season' => 8,
+        ];
+        return $mapping[$typeString] ?? 1;
+    }
+
+    public static function getTypeString($idtype)
+    {
+        $mapping = [
+            1 => 'Regular',
+            2 => 'Special Non-Working',
+            3 => 'Special Working',
+            4 => 'Local Holiday',
+            5 => 'Company Holiday',
+            6 => 'Religious Holiday',
+            7 => 'Observance',
+            8 => 'Season',
+        ];
+        return $mapping[$idtype] ?? 'Regular';
+    }
     
     public static function getHolidaysOfTheMonth(){
         

@@ -14,6 +14,11 @@ use App\Http\Controllers\tk\TimesheetController;
 use App\Http\Controllers\tk\DutyRosterController;
 use App\Http\Controllers\tk\TimesheetProcessingController;
 use App\Http\Controllers\tk\LeaveConversionController;
+use App\Http\Controllers\tk\ResolutionCenterController;
+use App\Http\Controllers\tk\HolidaysController;
+use App\Http\Controllers\tk\ShiftsController;
+use App\Http\Controllers\tk\LeavePoliciesController;
+use App\Http\Controllers\tk\NsdController;
 use App\Http\Controllers\global\GlobalController;
 use App\Http\Controllers\hr\EducAttainController;
 use App\Http\Controllers\hr\EmpHistoryController;
@@ -332,6 +337,49 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::get('/leave-conversion/types/audit-logs', [LeaveConversionController::class, 'getLeaveTypeAuditLogs']);
         Route::get('/leave-conversion/employee-profile', [LeaveConversionController::class, 'getEmployeeProfile']);
         Route::get('/leave-conversion/employees', [LeaveConversionController::class, 'getAllEmployees']);
+
+        // Resolution Center Routes
+        Route::get('/resolution-center/exceptions', [ResolutionCenterController::class, 'getExceptions']);
+        Route::get('/resolution-center/disputes', [ResolutionCenterController::class, 'getDisputes']);
+        Route::post('/resolution-center/exceptions/{id}/resolve', [ResolutionCenterController::class, 'resolveException']);
+        Route::post('/resolution-center/disputes/{id}/process', [ResolutionCenterController::class, 'processDispute']);
+        Route::get('/resolution-center/statistics', [ResolutionCenterController::class, 'getStatistics']);
+        Route::post('/resolution-center/auto-audit-scan', [ResolutionCenterController::class, 'runAutoAuditScan']);
+
+        // Holiday Management Routes
+        Route::get('/holidays', [HolidaysController::class, 'index']);
+        Route::post('/holidays/save', [HolidaysController::class, 'store']);
+        Route::post('/holidays/update', [HolidaysController::class, 'update']);
+        Route::post('/holidays/delete', [HolidaysController::class, 'destroy']);
+        Route::post('/holidays/import', [HolidaysController::class, 'import']);
+        Route::get('/holidays/statistics', [HolidaysController::class, 'statistics']);
+
+        // Shift Schedule Routes
+        Route::get('/shifts', [ShiftsController::class, 'index']);
+        Route::get('/shifts/stats', [ShiftsController::class, 'stats']);
+        Route::get('/shifts/policy', [ShiftsController::class, 'getPolicy']);
+        Route::post('/shifts/policy', [ShiftsController::class, 'updatePolicy']);
+        Route::post('/shifts/save', [ShiftsController::class, 'store']);
+        Route::post('/shifts/update', [ShiftsController::class, 'update']);
+        Route::post('/shifts/toggle-status', [ShiftsController::class, 'toggleStatus']);
+        Route::post('/shifts/duplicate', [ShiftsController::class, 'duplicate']);
+
+        // Leave Policy Master Routes
+        Route::get('/leaves/policies', [LeavePoliciesController::class, 'index']);
+        Route::post('/leaves/policies/save', [LeavePoliciesController::class, 'store']);
+        Route::post('/leaves/policies/update', [LeavePoliciesController::class, 'update']);
+        Route::post('/leaves/policies/delete', [LeavePoliciesController::class, 'destroy']);
+        Route::post('/leaves/policies/toggle-status', [LeavePoliciesController::class, 'toggleStatus']);
+        Route::get('/leaves/policies/statistics', [LeavePoliciesController::class, 'statistics']);
+
+        // Night Differential (NSD) Routes
+        Route::get('/nsd/logs', [NsdController::class, 'index']);
+        Route::get('/nsd/stats', [NsdController::class, 'stats']);
+        Route::get('/nsd/policy', [NsdController::class, 'getPolicy']);
+        Route::post('/nsd/policy', [NsdController::class, 'updatePolicy']);
+        Route::post('/nsd/override', [NsdController::class, 'overrideLog']);
+        Route::post('/nsd/recalculate', [NsdController::class, 'recalculatePeriod']);
+        Route::get('/nsd/departments', [NsdController::class, 'getDepartments']);
     });
 
     // Payroll Controllers
