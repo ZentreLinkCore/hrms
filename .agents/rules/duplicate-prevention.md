@@ -1,30 +1,35 @@
 # Duplicate Prevention
 
-This document enforces code reuse and prevents duplicate class, utility, and component definitions in the project workspace.
+## Purpose
+This document establishes rules to enforce code reuse and prevent duplicate file, utility, helper, or component generation in the repository.
 
----
+## Scope
+Applicable to all file creation, component writing, database structuring, and utility authoring tasks.
 
-## 1. Search Before Creation
+## Responsibilities
+- **AI Agent**: Proactively searches the workspace for existing logic and reuse patterns before generating code.
+- **Developer/User**: Identifies candidate classes or UI modules for refactoring into global assets.
 
-Before generating a new file or class, search the current directory structure and global folders to check for existing matches of:
+## Actionable Rules
+1. **Search Before Creation**: Before creating any new file or class, search the active module and global directories to check for existing:
+  - Components (Tables, Buttons, Modals, Forms, Lists)
+  - Controllers, Services, Repositories, Actions
+  - Models, Eloquent entities, Database tables
+  - Requests (FormRequests, validator schemas)
+  - Policies, Gates, middlewares
+  - API Resources, JsonResponse structures
+  - Utilities, date helpers, formatting libraries
+  - Composables, hooks
+2. **Reuse & Extension Rules**: If a similar asset exists:
+  - Reuse it directly.
+  - Extend the existing file (e.g. adding a method, prop, or column) instead of creating a new duplicate file.
+3. **No Duplicate Logic**: Never write identical business logic (e.g. calculation engines, rates, formatting steps) in different files. Refer to a single source of truth.
+4. **Shared Refactoring**: If a feature-specific helper is needed in a sibling module, refactor it to a global/shared folder instead of duplicating its code.
 
-- Components (Modals, Dropdowns, Tables, Buttons)
-- Controllers
-- Models
-- Services
-- Queries (Domain Queries)
-- Handlers (Domain Actions)
-- Requests (FormRequests)
-- Policies & Gates
-- API Resources
-- Utilities (Date/Time formats, currency formatters)
-- Helper Functions
+## Best Practices
+- **Conform to Shared Structures**: Check global folders (e.g. `components/`, `utils/`) before starting any feature implementation.
+- **Clear Imports**: Use the project's default aliases to import shared files cleanly.
 
----
-
-## 2. Reuse & Extension Rules
-
-- **Reuse Existing Implementation**: If a matching or highly similar class/helper/component exists, import and reuse it directly.
-- **Extend Rather Than Duplicate**: If the existing implementation lacks a required field or method, extend it by adding the missing field or helper rather than writing a new duplicate version.
-- **No Duplicate Logic**: Never recreate identical business calculations (e.g. daily rate calculator, holiday premium multipliers, tax brackets) in different parts of the project. Maintain a single source of truth.
-- **Keep Directories Clean**: Never save duplicates of helper libraries or modules under local feature folders. If a helper is useful in multiple locations, refactor it into the global folders.
+## AI Behavior Expectations
+- **Proactive Verification**: The agent must run grep queries to check for existing filenames or helper terms before writing new code blocks.
+- **Refusal to Duplicate**: Reject requests to copy and paste logic from one module to another. Use imports or refactor to shared helpers.

@@ -1,50 +1,28 @@
 # UI & Design Standards
 
-This document establishes the UI design guidelines, layout principles, and consistency standards for the HRMS frontend, ensuring a premium visual presentation and layout unity.
+## Purpose
+This document establishes styling consistency, design guidelines, and responsiveness rules for all frontend components and views.
 
----
+## Scope
+Applicable to all frontend files, components, templates, stylesheet directories, and UI layouts.
 
-## 1. Card & Panel Layout Standards
+## Responsibilities
+- **AI Agent**: Discovers the active styling system (e.g. Tailwind, Bootstrap, CSS Modules, or specific UI frameworks like Vuetify/PrimeVue/MUI) and follows its design tokens.
+- **Developer/User**: Approves visual layouts, color themes, and custom asset integrations.
 
-- **Standard Cards**: Layout cards, lists, panels, and table containers must use the following styling:
-  - **Light Mode**: `bg-white border border-slate-200/60 shadow-sm`
-  - **Dark Mode**: `dark:bg-slate-800 dark:border-slate-700` (Avoid `dark:bg-slate-900` which blends flatly into the body background).
-- **Rounded Corners**: Follow a uniform border-radius structure:
-  - `rounded-lg` (8px) for buttons, select inputs, and small alerts.
-  - `rounded-xl` (12px) for general tables, cards, and modal sheets.
-  - `rounded-2xl` (16px) for master page banners or dashboard dashboards.
+## Actionable Rules
+1. **Detect Styling Blueprint First**: Inspect existing templates and components to identify margins, paddings, border radii, shadows, and color definitions. Do not invent custom styling patterns.
+2. **Follow Component Design Consistency**:
+  - **Cards & Layout Panels**: Use the project's default backgrounds and border colors (e.g., `bg-white border-slate-200/60 dark:bg-slate-800 dark:border-slate-700` if using Tailwind Slate styles).
+  - **Status Indicators**: Use existing status badge styling or global badge components to format states (e.g. Active, Pending, Error).
+  - **Loaders**: Match existing spinner models, skeleton panels, or visual indicators.
+3. **Responsive Grid Alignment**: Build responsive templates using columns grids (e.g., `grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4`).
+4. **Dark Mode Integration**: Ensure all classes have active dark mode properties (e.g. `dark:...`) matching the project's styling system.
 
----
+## Best Practices
+- **No Style Mixing**: Do not mix UI frameworks or introduce custom inline style blocks if the project uses a utility library like Tailwind CSS.
+- **Micro-Transitions**: Apply smooth interactive states (`transition duration-200 hover:scale-[1.01]`) on buttons and cards.
 
-## 2. Portal-Specific Accent Colors
-
-To provide clear contextual orientation, all color accents, active states, and layout details must align with the target portal:
-
-| Portal | Primary Tail class | Gradient Theme | Active Link Class |
-| :--- | :--- | :--- | :--- |
-| **Employee** | `bg-amber-600` | `from-amber-700 via-amber-600 to-orange-600` | `nav-link-active-employee` |
-| **Manager** | `bg-red-600` | `from-red-700 via-red-650 to-rose-600` | `nav-link-active-manager` |
-| **HR** | `bg-emerald-600` | `from-emerald-700 via-emerald-600 to-teal-600` | `nav-link-active-hr` |
-| **Timekeeping**| `bg-blue-600` | `from-blue-700 via-blue-600 to-indigo-600` | `nav-link-active-timekeeping` |
-| **Payroll** | `bg-cyan-600` | `from-cyan-700 via-cyan-600 to-sky-600` | `nav-link-active-payroll` |
-| **Admin** | `bg-slate-700` | `from-slate-700 via-slate-600 to-zinc-700` | `nav-link-active-admin` |
-
-- **Strict Rule**: Do not use hardcoded values of other portals unless they represent standard semantic states (e.g., Red for errors/alerts, Emerald for active check-ins, Amber for warnings).
-
----
-
-## 3. Form & Input Design
-
-- **Structure**: Group form controls inside responsive grids: `grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4`.
-- **Labels**: Always use standard, readable fonts for input labels (`text-slate-700 dark:text-slate-350 text-sm font-medium mb-1 block`).
-- **Required Fields**: Indicate required fields with a red asterisk (`<span class="text-rose-500">*</span>`).
-- **Focus States**: Match the focus border color to the portal-specific accent class (e.g., `focus:border-emerald-500 focus:ring-emerald-500/20` in HR Portal).
-
----
-
-## 4. Visual Feedback & Micro-Animations
-
-- **Hover States**: Apply subtle transitions (`transition duration-200 ease-in-out hover:shadow-md hover:scale-[1.01]`) to clickable cards or list items.
-- **Button Interactivity**: Add responsive scale adjustments on click (`active:scale-[0.98]`).
-- **Loading Skeleton Standard**: For all dynamic tabular data tables, use `<TableSkeleton>` to avoid abrupt content shifting.
-- **Status Badges**: Indicators for records (e.g. Active, Pending, Approved, Denied) must strictly use the `<StatusBadge>` component to keep coloring, font sizes, and roundness consistent.
+## AI Behavior Expectations
+- **Design Alignment**: The agent must inspect existing pages before building any UI views to ensure the generated blocks match the visual layout and padding standards.
+- **Minimal Style Diffs**: Only modify design variables or tailwind class strings required for the request.

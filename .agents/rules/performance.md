@@ -1,40 +1,30 @@
 # Performance Standards
 
-This document establishes performance guidelines, data scaling policies, and loading strategies to ensure fast page loads, low network consumption, and optimal server execution.
+## Purpose
+This document establishes efficiency standards, loading priorities, and performance guidelines to keep frontend rendering fast and backend query executions scalable.
 
----
+## Scope
+Applicable to all frontend views, scripts, API request functions, and backend queries, routes, and migrations.
 
-## 1. Frontend Performance & Memory Management
+## Responsibilities
+- **AI Agent**: Implements N+1 query prevention on the backend, debounces user inputs on the frontend, and cancels pending requests during unmount events.
+- **Developer/User**: Identifies server bottlenecks, indexing requirements, and performance profile evaluations.
 
-- **Dynamic Routes & Lazy Loading**:
-  - Always lazy-load routes in `webRoute.js` / `routes.js` using `() => import(...)`.
-  - For complex secondary modules (e.g. modals with large charts, document editors, PDF viewers), load them as async components:
-    ```javascript
-    import { defineAsyncComponent } from 'vue';
-    const LeaveChartModal = defineAsyncComponent(() => import('./components/LeaveChartModal.vue'));
-    ```
-- **Debounced Inputs**:
-  - Always debounce text-based search fields or auto-suggest selectors by `300ms` using the global `debounce` utility to avoid duplicate/consecutive API requests.
-- **Resource Cleanup**:
-  - Clean up intervals, timeouts, custom events, and window resize listeners in `onUnmounted` (Vue) or return function in `useEffect` (React) to prevent memory leaks.
-  - Abort active axios/fetch queries (`AbortController`) on component unmount or when filters update.
+## Actionable Rules
+1. **Frontend Optimization**:
+  - **Lazy Loading**: Lazy-load dynamic routes (e.g. `() => import(...)` in Vue/React routing setup) and asynchronous components for heavy modals/views.
+  - **Input Debouncing**: Apply debounce (typically 300ms) to text inputs that fire requests (e.g., search text inputs) to minimize redundant database queries.
+  - **Memory Cleanup**: Clean up timeouts, intervals, resize observers, and custom event listeners in the component unmount lifecycles (`onUnmounted` or `useEffect` return function).
+2. **Backend Query Optimization**:
+  - **Eager Loading**: Eager-load relationships (e.g. using `with()` in Eloquent) in list views to prevent N+1 query loops.
+  - **Column Selectivity**: Do not execute wide scans (`select *`) if only a few key columns are needed.
+  - **Data Pagination**: Implement page-based or cursor-based pagination for tables containing more than a few dozen records.
+  - **Batch Chunking**: Chunk, lazy load, or iterate large dataset operations to avoid server memory exhaustion.
 
----
+## Best Practices
+- **Query Caching**: Store repetitive queries inside local or redis caches.
+- **Virtual Scrolling**: Implement virtual scrolls for very long scroll areas (hundreds of items).
 
-## 2. Database & Backend Optimization
-
-- **Eloquent N+1 Prevention**:
-  - Never load relationships in loop constructs. Eager-load relations (`with(['department', 'position'])`) when querying lists.
-- **Database Chunking**:
-  - Use `chunk()` or `lazy()` when parsing thousands of records (e.g. payroll processing, daily attendance logs) to avoid memory limits:
-    ```php
-    Employee::active()->chunk(100, function ($employees) {
-        foreach ($employees as $employee) {
-            // Process payroll
-        }
-    });
-    ```
-- **Cursor Pagination**:
-  - Use `cursorPaginate()` instead of traditional `paginate()` for high-volume logs (e.g., audit/transaction trails, daily temperature checks) to avoid heavy offset database scans.
-- **DB Indexing**:
-  - Ensure foreign keys and commonly searched fields (`employee_id`, `date`, `status`, `portal_access`) are indexed in migrations.
+## AI Behavior Expectations
+- **Optimization Scoping**: The agent must proactively review model connections and loops to prevent N+1 queries.
+- **Snippet-Based Analysis**: Avoid loading massive payload tables when checking performance patterns.

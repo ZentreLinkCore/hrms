@@ -1,42 +1,27 @@
 # Documentation Standards
 
-This document establishes standard procedures for writing inline code comments, docstrings, API descriptions, and system setup logs.
+## Purpose
+This document outlines conventions for writing inline comments, structural docstrings, API summaries, and environment setup guidelines.
 
----
+## Scope
+Applicable to all comments, markdown files, README files, docstrings, and configuration instructions in the repository.
 
-## 1. Inline Comments & Docstrings
+## Responsibilities
+- **AI Agent**: Documents classes, parameters, and return shapes in code comments, and updates guides when environment variables change.
+- **Developer/User**: Updates operational user guides and keeps architecture maps aligned.
 
-- **Explain the "Why", not the "What"**: Do not write comments describing obvious code execution. Write comments explaining business exceptions, compliance logic, or calculation choices (e.g. why specific tax deductions apply only to certain employee statuses).
-- **PHP Docstrings (PHPDoc)**: Write PHPDocs for all controllers, models, and action classes:
-  ```php
-  /**
-   * Calculate regular and holiday overtime rates for a given attendance record.
-   *
-   * @param  \App\Models\AttendanceLog  $log
-   * @param  bool  $isHoliday
-   * @return array{amount: float, regular_hours: float, overtime_hours: float}
-   * @throws \InvalidArgumentException
-   */
-  ```
-- **JavaScript Docstrings (JSDoc)**: Write JSDoc comments for all composables, custom helper utilities, and props parameters:
-  ```javascript
-  /**
-   * Formats a raw number or string into Philippine Peso (PHP) format.
-   * @param {number|string} amount
-   * @returns {string} e.g. "₱12,500.00"
-   */
-  ```
+## Actionable Rules
+1. **Focus on the "Why"**: Avoid comments that restate what the code is doing. Write inline comments to explain non-obvious code changes, business exceptions, performance trade-offs, or integration details.
+2. **Standardize Docstrings**:
+  - **JavaScript/TypeScript**: Use standard **JSDoc** for components, composables, hooks, and helpers. Define parameters and return types.
+  - **PHP**: Use standard **PHPDoc** for controllers, routes, models, and queries.
+3. **API Document Mapping**: Keep parameter details and payload descriptions synchronized with changes in routes and request validations.
+4. **Environment Setup updates**: If new variables are introduced in `.env.example` or package dependencies change in configuration managers, document these changes in the project README.
 
----
+## Best Practices
+- **Self-Documenting Code**: Prefer clean code architecture and clear variable names over writing long inline comments to explain convoluted blocks.
+- **Keep README Build-Ready**: Keep local repository build commands up to date.
 
-## 2. API Documentation
-
-- **Request & Response Models**: Document API parameters (path inputs, query parameters, request body schemas) and standard output structures (success blocks, validation error models, system failures).
-- **Synchronize changes**: When altering route actions, updating column details, or altering payload formats, immediately reflect these changes in the api reference or developer documentation.
-
----
-
-## 3. Readme & System Setup
-
-- **Keep it build-ready**: If a new environment key is added to `.env.example`, document its purpose and options in the main workspace README.
-- **Docker & Dependencies**: Keep npm packages and composer libraries documented if they require specific system library dependencies or Docker system setups.
+## AI Behavior Expectations
+- **Preserve Documentation**: Never remove or erase comments, docstrings, or developer notes during edits.
+- **Auto-Generate Docstrings**: When generating new controllers or helper utilities, add clean docstrings outlining prop validations and return details.

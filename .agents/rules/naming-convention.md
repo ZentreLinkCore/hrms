@@ -1,42 +1,29 @@
 # Naming Convention Standards
 
-This document defines the naming conventions for all file types, variables, databases, and architectural layers in the HRMS project.
+## Purpose
+This document defines casing formats, file suffixes, and variables naming rules to ensure naming consistency across the codebase.
 
----
+## Scope
+Applicable to all component files, controller classes, model entities, database columns, styling utilities, and scripts.
 
-## 1. Frontend Casing Guidelines
+## Responsibilities
+- **AI Agent**: Discovers the naming convention in adjacent folders (e.g. PascalCase vs. kebab-case for component files) and conforms to it.
+- **Developer/User**: Resolves any legacy naming conflicts or styling standards inconsistencies.
 
-- **Vue Components (`.vue`)**: Use **PascalCase** for all component names (e.g., `EmployeeSelector.vue`, `LeaveDetailsModal.vue`).
-- **Composables / Hooks (`.js`)**: Use **camelCase** prefixed with "use" (e.g., `useEmployee.js`, `useApiRequest.js`).
-- **Utility Scripts / Assets**: Use **camelCase** or **kebab-case** (e.g., `dateFormatter.js`, `useFileUpload.js`).
-- **Routes / Views Configuration**: Use **camelCase** (e.g., `webRoute.js`, `routes.js`).
+## Actionable Rules
+1. **Naming Convention Detection**: Check file lists in the active module directory before creating a component or class.
+  - If components use kebab-case (e.g. `user-table.vue`), name new files in kebab-case.
+  - If components use PascalCase (e.g. `UserTable.vue`), name new files in PascalCase.
+2. **Variable Casing**:
+  - **JavaScript/TypeScript**: Standardize on `camelCase` for variable and function names (e.g., `isLoading`, `fetchDataList`).
+  - **PHP/Database**: Use `snake_case` for properties, table columns, and array keys (e.g., `$employee_id`, `created_at`).
+  - **Constants**: Use `UPPER_SNAKE_CASE` (e.g., `STATUS_ACTIVE`).
+3. **Class and File Suffixes**: Match existing class suffix styles (e.g., `*Controller.php`, `*Request.php`, `*Resource.php`, `use*` for hooks and composables).
 
-- **Naming Convention Detection**: Always detect whether the project uses `PascalCase`, `kebab-case`, or `snake_case` in adjacent portal directories and preserve the existing naming convention instead of introducing mixed naming styles.
+## Best Practices
+- **Explicit Relationships**: Database foreign keys must match the singular parent table name followed by `_id` (e.g., `user_id`).
+- **Verbs for Actions**: Prefix functions with appropriate action verbs (e.g., `getData`, `saveRecord`, `deleteItem`).
 
----
-
-## 2. Backend Casing Guidelines
-
-- **Models**: Use **PascalCase** singular (e.g., `Employee`, `LeaveApplication`).
-- **Controllers**: Use **PascalCase** plural ending with "Controller" (e.g., `EmployeesController`, `LeaveApplicationsController`).
-- **Form Requests**: Use **PascalCase** starting with action or class name (e.g., `StoreEmployeeRequest`, `UpdateLeaveStatusRequest`).
-- **Eloquent Resources**: Use **PascalCase** ending with "Resource" (e.g., `EmployeeResource`).
-- **Seeders & Factories**: Use **PascalCase** ending with "Seeder" or "Factory" (e.g., `EmployeeSeeder`, `LeaveApplicationFactory`).
-
----
-
-## 3. Database Naming Rules
-
-- **Tables**: Use **snake_case** plural (e.g., `employees`, `leave_applications`, `attendance_logs`).
-- **Columns / Attributes**: Use **snake_case** (e.g., `employee_id`, `first_name`, `clock_in_time`, `status`).
-- **Foreign Keys**: Match target singular table name appended with `_id` (e.g., `employee_id`, `department_id`).
-- **Pivot Tables**: Match singular model names in alphabetical order (e.g., `employee_project`).
-
----
-
-## 4. Coding Variables & Constants
-
-- **JavaScript Variables & Functions**: Use **camelCase** (e.g., `isLoading`, `fetchDataList()`).
-- **PHP Variables**: Use **camelCase** or **snake_case** matching local codebase patterns.
-- **Constants**: Use **UPPER_SNAKE_CASE** (e.g., `STATUS_ACTIVE`, `MAX_LEAVE_DAYS`).
-- **API Keys & Keys in JSON Responses**: Standardize on **snake_case** or camelCase based on active controller resources.
+## AI Behavior Expectations
+- **Auto-Detection Match**: The agent must never impose its default naming casing (e.g., PascalCase) if kebab-case is standard in that folder.
+- **Incremental Consistency**: Name local variables and classes to blend seamlessly with surrounding methods.

@@ -10,7 +10,9 @@ description: >
 
 # Webkit Frontend Implement
 
-This skill coordinates the generation of a standard web module folder structure and its main files inside the web frontend of the application, focusing on high visual quality and standard design.
+This skill coordinates the generation of standard web frontend modules, folders, pages, and components, matching the existing project's architecture, conventions, and style.
+
+---
 
 ## Overview
 
@@ -18,11 +20,69 @@ When the user requests to implement or scaffold the frontend structure of a modu
 1. Check if a folder or file path was dragged/passed into the command.
 2. If a path is provided, parse it to extract the `<portal_name>` (e.g., `hr`, `employee`, `manager`, `admin`, `payroll`, `timekeeping`) and `<module_name>`.
 3. If no path is provided, dynamically resolve the portal and module names from the prompt text or context.
-4. **Detect Frontend Framework**: Check the project's setup files/directories (e.g. `package.json` dependencies, config files like `vite.config.js`, or file extensions in adjacent modules) to identify the target framework (Vue, React, or standard JS).
-5. **Check for Global & Cross-Module Reusable Components**: Before implementing component files, check if there are global/shared components already defined in the project (e.g., in `resources/views/web/src/components/`, such as `Modal.vue`, `CSelect.vue`, `Pagination.vue`, `Spinner.vue`, `Loading.vue`). Also check adjacent feature modules (e.g., inside `@/src/module/`) for pre-existing tables, selectors, headers, or forms. Import and reuse these components directly instead of creating duplicate local copies.
-6. **Identify Potential Global Components**: If the current feature includes a component that is highly reusable (e.g., custom dropdowns, general forms, file uploading boxes, confirmation alerts), consider creating it inside the global/shared components directory (e.g. `resources/views/web/src/components/`) as a global component and importing/registering it as needed.
-7. Generate the complete frontend folder structure and UI views matching the detected framework (mock static data first).
+4. **Mandatory Architecture Discovery**: Before generating any code or folder, perform the Architecture Discovery step to identify the framework, directories, routing, state, API layer, and style patterns.
+5. **Check for Global & Cross-Module Reusable Components**: Before implementing component files, check if there are global/shared components already defined in the project. Import and reuse these components directly instead of creating duplicate local copies.
+6. **Identify Potential Global Components**: If the current feature includes a component that is highly reusable, consider creating it inside the global/shared components directory as a global component and importing/registering it as needed.
+7. Generate the complete frontend folder structure and UI views matching the discovered framework (mock static data first).
 8. **Strict Rules Adherence**: The generated code and files must strictly adhere to the guidelines defined in the [.agents/rules/](../../rules/) directory, specifically [Vue.js Standards](../../rules/vue-standards.md), [Naming Convention Standards](../../rules/naming-convention.md), and [UI & Design Standards](../../rules/ui-design.md).
+
+---
+
+## Architecture Discovery Phase (MANDATORY)
+
+Before generating any code, directories, or styles, perform an Architecture Discovery step to inspect the project. Do not assume Vue or modular folders by default.
+
+### Items to Detect:
+- **Frontend Framework**: Vue, React, Next.js, Nuxt, Angular, or standard HTML/JS.
+- **Folder Organization**: Feature-based, module-based, domain-driven, atomic design, or layered architecture.
+- **Routing Strategy**: Vue Router, React Router, Next Router, file-based routing, etc.
+- **State Management**: Pinia, Vuex, Redux, Zustand, Recoil, Context API, etc.
+- **API Layer**: Axios instances, standard fetch wrappers, TanStack Query (React/Vue Query), custom hooks, or raw composables.
+- **Shared Component Structure**: Global buttons, modals, input elements, tables, status indicators.
+- **Styling System**: Tailwind CSS, Bootstrap, Vuetify, PrimeVue, MUI, Ant Design, CSS Modules, or SCSS.
+- **Naming Conventions**: PascalCase, kebab-case, or snake_case for component files, hooks, or assets.
+- **Build Tool**: Vite, Webpack, Nuxt build, Next build.
+- **TypeScript or JavaScript**: Determine file extensions (`.js`/`.vue` vs. `.ts`/`.tsx`/`.vue`).
+
+The discovered architecture MUST become the implementation blueprint.
+
+---
+
+## Architecture Lock & Folder Generation Rules
+
+### Architecture Lock
+- The existing project architecture is always the absolute source of truth.
+- **NEVER**: Create a new folder hierarchy, reorganize files, move existing files, introduce a different architecture, or migrate project organizations.
+- Always extend the existing architecture. If uncertain, search for adjacent modules to see how they are structured.
+
+### Folder Generation Rules
+- Do not generate new subfolders simply because they exist in a standard skill template.
+- Only create subfolders when:
+  1. The project already uses them.
+  2. They are absolutely required.
+  3. The user explicitly requests them.
+- Otherwise, place new files directly inside the existing project folders.
+
+---
+
+## Existing Module & Pattern Discovery
+
+### Existing Module Discovery
+Before creating a new module, search for similar existing modules.
+- Identify the folder layout, file naming casing, helper composables, page wrappers, API files, and state handlers of the closest existing module.
+- Mirror the existing module implementation. Use the closest existing module as the template.
+
+### Existing Pattern Detection
+Before generating, detect the existing styles and code shapes for:
+- Component pattern (functional vs. class-based, options vs. composition)
+- Page wrapper layouts
+- Composable / Hook pattern
+- API request pattern
+- Form validations and validation wrappers
+- Modal / Dialog overlays
+- Table grids and lists
+- Filter / Search input layouts
+- Layout patterns
 
 ---
 
@@ -31,23 +91,23 @@ When the user requests to implement or scaffold the frontend structure of a modu
 The agent MUST minimize workspace scanning and token consumption.
 
 ### Search Order
-1. Current module
-2. Global shared components
-3. Direct sibling modules
-4. Current portal modules
-5. Entire project (ONLY if explicitly requested)
+1. Current module directory.
+2. Shared global components (`resources/views/web/src/components/` or React components folder).
+3. Sibling feature modules.
+4. Current portal modules.
+5. Entire frontend project (ONLY if explicitly requested).
 
-- **Hard Stop Rule**: If a reusable component with ≥80% feature match is found, stop searching and reuse it immediately unless the user explicitly requests a new/separate implementation.
-Stop immediately once a suitable reusable implementation has been found.
-Never continue searching the repository after finding an acceptable reusable component.
-Never perform project-wide analysis for normal implementation tasks.
-Only inspect files that are likely relevant to the requested feature.
+- **Hard Stop Rule**: If a reusable component with $\ge 80\%$ feature match is found, stop searching and reuse it immediately unless the user explicitly requests a new/separate implementation.
+- Stop searching immediately after finding an acceptable reusable component. Never continue searching for "better" ones.
+- Never scan the entire frontend unless explicitly requested.
 
 ---
 
 ## Workspace Inspection Budget
 
-Maximum files to inspect:
+To reduce unnecessary token usage, limit the number of files scanned in a single turn.
+
+### Maximum Files to Inspect:
 - **Framework Detection**: 5 files
 - **Component Discovery**: 20 files
 - **Route Discovery**: 5 files
@@ -65,35 +125,11 @@ If the budget is exceeded:
 Only load context that is required.
 
 ### Context Priority
-Current file -> Current folder -> Shared components -> Related module -> Portal -> Entire workspace (explicit request only)
+Current file $\to$ Current folder $\to$ Shared components $\to$ Related module $\to$ Portal $\to$ Entire workspace (explicit request only)
 
 - **Token Protection**: Never load more than 2 full files simultaneously unless performing a merge or refactor operation. Prefer targeted snippets over full-file context whenever possible.
-- Never load unrelated modules.
-- Never inspect backend when implementing frontend.
-- Never inspect mobile code when implementing web.
-- Never inspect payroll while implementing attendance unless explicitly required.
-
----
-
-## Folder & Component Discovery
-
-### Folder Discovery Rules
-When resolving folders:
-1. Inspect target folder.
-2. If missing: Check parent folder.
-3. If still missing: Check shared module structure.
-4. Avoid recursive scanning of unrelated directories.
-
-### Component Discovery Priority
-Before generating any component:
-- **Priority 1**: Current module components
-- **Priority 2**: Shared global components
-- **Priority 3**: Components inside sibling modules
-- **Priority 4**: Components inside the same portal
-- **Priority 5**: Entire workspace (only if requested)
-
-- Reuse existing implementations whenever possible.
-- Never duplicate reusable UI.
+- Never load unrelated modules or inspect backend files when implementing frontend code.
+- Never inspect mobile code when implementing web, and vice-versa.
 
 ---
 
@@ -104,24 +140,13 @@ Before creating new files, search by semantic similarity.
 Example translation flow for matching:
 `EmployeeTable` → `UsersTable` → `MemberTable` → `StaffTable` → `PersonnelTable`
 
-If one already exists:
-1. Reuse or extend it.
-2. Do not generate duplicates.
+If one already exists, reuse or extend it. Do not generate duplicates.
 
 ### Duplicate Prevention
-Before generating, search for existing files/instances of:
-- Component
-- Composable
-- Hook
-- Utility
-- Modal
-- Table
-- Form
-- Card
-
-If already exists:
-1. Reuse it.
-2. Never generate duplicate files.
+Before creating components, pages, hooks, composables, API files, or utilities, search existing files.
+If one exists:
+1. Reuse or extend it.
+2. Never generate duplicate files or redundant business logic.
 
 ### Confidence Evaluation
 Before generating code, determine the confidence score:
@@ -131,58 +156,21 @@ Before generating code, determine the confidence score:
 
 ---
 
-## Technical Discovery & Optimization
+## Technology Stack & Styling Detection
 
-### API Discovery
-Before creating API requests, search existing request layers. Look for files like:
-- `useApiRequest.js`
-- `employeeApi.js`
-- `useEmployee.js`
-- `axios` modules
+### API Layer Detection
+Before creating API requests, detect the existing API integration layer (Axios instance, fetch wrapper, TanStack Query, custom hooks, or raw composables).
+- Reuse the detected client. Do not introduce a new API request abstraction.
 
-If an existing request abstraction exists, reuse it. Do not create another request layer.
+### State Management Detection
+Detect the existing state management library (Pinia, Vuex, Redux, Zustand, or Context API).
+- Continue using the detected state solution. Never introduce another state library.
 
-### Route Discovery
-Before generating routes, search for:
-- `webRoute.js`
-- `routes.js`
-- `portalRoutes.js`
-
-Only append missing routes. Never regenerate existing routes.
-
-### Import Optimization
-Before adding imports:
-1. Remove duplicates.
-2. Sort imports.
-3. Prefer aliases over relative paths.
-4. Avoid unused imports.
+### Styling Detection
+Detect the existing UI/CSS styling solution (Tailwind CSS, Bootstrap, PrimeVue, Vuetify, MUI, Ant Design, CSS Modules, or SCSS).
+- Use only the detected styling approach. Never mix UI libraries or introduce new visual systems unless requested.
 
 ---
-
-## UI Consistency & Incremental Generation
-
-### UI Consistency Rules
-Reuse existing visual and structural systems:
-- Spacing
-- Card layouts
-- Button styles
-- Table layouts
-- Color palettes
-- Animations
-- Skeleton loaders
-
-Do not introduce new visual styles unless explicitly requested.
-
-### Incremental Generation
-Before creating files, check if they already exist.
-If existing:
-1. Update only missing sections.
-2. Never overwrite working implementations.
-3. Preserve existing business logic, comments, developer notes, and custom code.
-4. Generate only the missing pieces.
-
----
-
 
 ## Path Parsing Rules (Dragged Folder / File Support)
 
@@ -193,44 +181,40 @@ If a path parameter is passed in the command (e.g. `/webkit.frontend-implement @
 
 ---
 
-## Framework Detection & Target Directory Structure
+## Framework-Agnostic Setup Examples
 
-The agent must automatically inspect setup files (like `package.json` dependencies) or parent directories to determine the framework.
+Adapt the structure, file naming, and coding syntax to the detected project framework:
 
-### Naming Convention Detection
-- Detect whether the project uses `PascalCase`, `kebab-case`, or `snake_case` for component files and follow the existing convention instead of introducing a new naming style.
+### 1. Vue.js Project Pattern (Composition API + `<script setup>`)
 
-### 1. Vue.js Structure
-If Vue is used, the module must be created under `resources/views/web/src/module/<portal_name>/<module_name>` with the following structure:
 ```
 <module_name>/
 ├── components/           # Vue sub-components (.vue)
 ├── pages/                # Main Vue views/pages (e.g., <ModuleName>.vue)
 ├── script/               # Composable files and API requests
-│   ├── useApiRequest.js  # API request functions utilizing global `http` (mock first)
+│   ├── useApiRequest.js  # API request functions utilizing global client
 │   └── use<ModuleName>.js # Composable state machine managing filters, lists, and actions
 └── webRoute.js           # Route configuration for dynamic route importing
 ```
 
-### 2. React Structure
-If React is used, the module must be created under the React module path (e.g., `src/modules/<portal_name>/<module_name>/` or equivalent folder structure found in the project) with the following structure:
+### 2. React / Next.js Project Pattern (Functional Hooks + TypeScript/JSX)
+
 ```
 <module_name>/
 ├── components/           # React sub-components (.jsx or .tsx)
-├── pages/                # Main React page components (e.g., <ModuleName>.jsx)
-├── hooks/                # React custom hooks managing state and actions (e.g., use<ModuleName>.js)
-├── services/             # React API request hooks or client calls (e.g., useApiRequest.js / .ts)
+├── pages/                # Main page components (e.g., <ModuleName>.jsx)
+├── hooks/                # React custom hooks (e.g., use<ModuleName>.js)
+├── services/             # React API request hooks or client calls (e.g., useApiRequest.ts)
 └── routes.js             # Route configurations
 ```
+
 ---
-### Frontend Implementation Guidelines
 
-The guidelines below show standard implementation patterns. Adapt these to the detected framework (Vue composition API vs. React functional hooks):
+## Frontend Implementation Guidelines
 
-#### 1. Routes Definition (`webRoute.js` / `routes.js`)
+### 1. Routes Definition (`webRoute.js` / `routes.js`)
 Export a default array or route list for the module's pages.
 - **For Vue**:
-
 ```javascript
 export default [
   {
@@ -243,16 +227,15 @@ export default [
 ```
 - **For React**: Export standard React routes matching the project's routing system (e.g. React Router config).
 
-#### 2. API Request Layer (`useApiRequest.js` / `.ts`)
+### 2. API Request Layer (`useApiRequest.js` / `.ts`)
 Create functions/hooks to communicate with the backend. 
-- **CRITICAL**: Do NOT import `http` in `useApiRequest.js`; the `http` client is globally registered in the application.
+- **CRITICAL**: Check if the HTTP client (e.g., axios/fetch wrapper) is globally registered. Do not import it if it's already bound globally.
 - **Mock Setup**: For the frontend-only phase, return mockup data resembling the final expected JSON response structure.
 
 ```javascript
 export function useApiRequest() {
   return {
     getData: async (params = {}) => {
-      // Mock Data response first
       return {
         data: [
           { id: 1, name: 'Mock Item 1', status: 1, created_at: '2026-06-19' },
@@ -268,7 +251,7 @@ export function useApiRequest() {
 }
 ```
 
-#### 3. State Management (Vue Composable or React Custom Hook)
+### 3. State Management (Vue Composable or React Custom Hook)
 Manage reactive states, active filters, loading indicators, and actions:
 - **For Vue**: Use Vue's reactive refs and watchers in `use<ModuleName>.js`.
 - **For React**: Use custom hook state (`useState`, `useEffect`, `useMemo`) in `hooks/use<ModuleName>.js`.
@@ -334,7 +317,6 @@ export function use<ModuleName>() {
     });
   });
 
-  // Clean up pending debounced calls on unmount to prevent memory leaks/unwanted updates
   onUnmounted(() => {
     debouncedFetch.cancel();
   });
@@ -351,7 +333,7 @@ export function use<ModuleName>() {
 }
 ```
 
-#### 4. UI Components & Layouts
+### 4. UI Components & Layouts
 - **View/Page Files**: Main page files should go in the `pages/` directory (e.g., `pages/<ModuleName>.vue` for Vue, or `pages/<ModuleName>.jsx` / `pages/<ModuleName>.tsx` for React).
 - **Framework Standards**: Always use `<script setup>` and composition hooks for Vue. For React, use modern functional components, hooks, and proper type definitions if TypeScript is used.
 - **Breadcrumbs**: Include a styled breadcrumb navigation mapping the module path (e.g., `<PORTAL_NAME> / <ModuleName>`).
@@ -372,11 +354,11 @@ export function use<ModuleName>() {
     Avoid using hardcoded values of other portals unless they represent standard semantic states (e.g., Red for errors/alerts, Emerald for active check-ins, Amber for warnings).
   - Responsive alignment (flex layouts, responsive grids).
 
-#### 5. Reusable & Global Components Guideline
+### 5. Reusable & Global Components Guideline
 - **Prioritize Reuse**: Always check for existing global or cross-module components before writing components locally:
   - **Codebase Search**: Search the workspace using grep or listing commands for pre-existing UI modules or table representations (e.g., `TimesheetTable`, `EmployeeSelector`, `LeavesCredit` panels).
-  - **Cross-Module Imports**: If a reusable component is found in another module (e.g., under `@/src/module/timekeeping/...`), import it directly instead of copying its code or generating local duplicates.
-  - **Modals/Dialogs**: Use `Modal` (imported from `@/src/components/Modal.vue`). Do not write custom backdrop overlays or custom modal frames in the local page/component files.
+  - **Cross-Module Imports**: If a reusable component is found in another module, import it directly instead of copying its code or generating local duplicates.
+  - **Modals/Dialogs**: Use `Modal` (imported from `@/src/components/Modal.vue` or React equivalent). Do not write custom backdrop overlays or custom modal frames in the local page/component files.
   - **Dropdowns & Selectors**: Check if `CSelect` (registered globally) can be used.
   - **Pagination**: Use `Pagination` (registered globally) for lists and grids.
   - **Loaders**: Use `LoadingState` or `Spinner` / `Loading` (registered globally).
@@ -396,7 +378,7 @@ export function use<ModuleName>() {
   - Follow the styling patterns of other components in that folder.
   - Document its props and usage so other components/pages can easily consume it.
 
-#### 6. System Design & Performance Optimization Guidelines
+### 6. System Design & Performance Optimization Guidelines
 - **Lazy Loading**:
   - **Dynamic Route Importing**: Always dynamic-import page components in route files (`webRoute.js` / `routes.js`) using `() => import(...)`.
   - **Async/Lazy Components**: For large, heavy, or secondary components (e.g., Modals, Charts, rich editors, document viewers), load them asynchronously (Vue: `defineAsyncComponent()`, React: `React.lazy()`) to reduce initial package size.
@@ -411,3 +393,13 @@ export function use<ModuleName>() {
   - **Pagination**: Implement pagination for lists and grids to avoid high-volume payload rendering issues.
   - **Virtual Scrolling**: Use virtual list rendering for non-paginated lists with hundreds of elements to keep the DOM clean.
   - **Memoization**: Cache heavy values using computed properties (`computed` in Vue) or memoization hooks (`useMemo`, `useCallback` in React) to prevent recalculating on every redraw.
+
+---
+
+## Incremental Generation & Updates
+
+Before modifying any existing frontend files:
+- Verify if the target file exists.
+- If it exists, update only the missing blocks or inject new handlers. Never overwrite working UI layouts or complete page modules.
+- **Preserve**: Existing business logic, custom layout setups, developer comments, formatting styles, and file imports.
+- Generate only the missing pieces to keep modifications minimal.

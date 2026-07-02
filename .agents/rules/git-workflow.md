@@ -1,42 +1,33 @@
 # Git Workflow Standards
 
-This document establishes the Git branching models, commit message rules, and pull request procedures for the HRMS development cycle.
+## Purpose
+This document establishes branching models, commit message specifications, and pull request procedures to maintain a clean git history.
 
----
+## Scope
+Applicable to all branches, commits, staging changes, and merge requests in the workspace.
 
-## 1. Branch Naming Conventions
+## Responsibilities
+- **AI Agent**: Formats commit messages according to Conventional Commits and isolates changes inside appropriate branch types.
+- **Developer/User**: Approves and merges branches, manages merge conflicts, and controls releases.
 
-All branch names must be prefixed with their scope followed by a short description:
+## Actionable Rules
+1. **Branch Naming Categories**: Always prefix branch names matching their implementation focus:
+  - `feature/`: Adding new page templates, modules, or features.
+  - `bugfix/`: Correcting active bugs, exceptions, or visual glitches.
+  - `refactor/`: Performance updates, cleanup tasks, or logic optimization without adding features.
+  - `hotfix/`: Critical production patches.
+2. **Conventional Commit Standard**: All commits must follow the format `type(scope): description`.
+  - `feat`: User-facing features.
+  - `fix`: Code fixes.
+  - `refactor`: Structural optimizations.
+  - `docs`: Modifying document structures or inline comments.
+  - `test`: Adding or editing tests.
+3. **No Direct Master Commits**: Never commit directly to `main` or `master`. All updates must pass through a feature branch and a merge request.
 
-- **`feature/`**: New page, dashboard, or layout implementations (e.g., `feature/leave-application-form`, `feature/payroll-sss-table`).
-- **`bugfix/`**: Resolving errors, visual quirks, or logical flaws (e.g., `bugfix/attendance-timezone-offset`, `bugfix/employee-dropdown-modal`).
-- **`hotfix/`**: Critical patches targeting production systems (e.g., `hotfix/payroll-total-negative-value`).
-- **`refactor/`**: Optimizing imports, code structural shifts, or performance changes without adding features (e.g., `refactor/lazy-load-employee-details`).
+## Best Practices
+- **Single Responsibility Branches**: Keep branches dedicated to a single feature card or bug.
+- **Clean Commit History**: Squash commits to group related work cleanly before merging.
 
----
-
-## 2. Commit Message Standards
-
-Follow **Conventional Commits** formatting (`type(scope): description`):
-
-- **Types**:
-  - `feat`: A new user-facing capability.
-  - `fix`: A patch/fix resolving an error.
-  - `refactor`: Structural changes to active code.
-  - `docs`: Modifying READMEs, setup guides, or comments.
-  - `test`: Adding or revising test blocks (PHPUnit/Vitest).
-  - `chore`: Modifying build scripts, package files, or configs.
-- **Examples**:
-  - `feat(leave): implement balance calculator UI`
-  - `fix(payroll): prevent negative deductions during tax checks`
-  - `refactor(components): move custom dropdown to global CSelect`
-
----
-
-## 3. Pull Request & Merging Process
-
-- **Single Purpose**: Keep pull requests focused on a single issue or card.
-- **Clean Git History**:
-  - Squash and merge branches to keep the main branch history clean and linear.
-  - Delete features/bugfix branches immediately after merging.
-- **Strict Rule**: Never commit directly to the `main` or `master` branches. All changes must pass through a Pull Request and code review.
+## AI Behavior Expectations
+- **Form-fitting Commits**: The agent must output descriptive messages. Avoid vague texts (e.g. "update code" or "fix styling").
+- **Minimal Staging Diffs**: Verify staging ranges before committing to prevent adding unrelated modifications.

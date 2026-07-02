@@ -1,30 +1,29 @@
 # Security Standards
 
-This document defines the security parameters and protocols required to protect sensitive employee records, attendance details, and payroll data in the HRMS system.
+## Purpose
+This document defines security parameters and guidelines to prevent vulnerabilities (e.g. XSS, SQL injection, bypass authorization) and protect sensitive records.
 
----
+## Scope
+Applicable to all input parameters, data queries, frontend templates, backend validation layers, and authentication/authorization endpoints.
 
-## 1. Frontend Security Rules
+## Responsibilities
+- **AI Agent**: Enforces validation on every write path, integrates authorization policies in controllers/routers, and escapes user inputs.
+- **Developer/User**: Controls access rules, credentials management, and production encryption settings.
 
-- **Avoid Raw HTML (`v-html`)**: Never use `v-html` to render user-supplied strings or data columns. Standardize on `v-text` or default bindings (`{{ }}`) to prevent Cross-Site Scripting (XSS) attacks. If raw HTML formatting is required, sanitize it.
-- **Client-Side Authorization Guards**: Intercept routes in `webRoute.js` to ensure users cannot load views that mismatch their active portal permissions (e.g. standard employees entering payroll dashboard routes).
-- **Secure Storage**: Do not save sensitive data (such as salaries, tax details, ID numbers, password fields) in `localStorage` or `sessionStorage` in plain text. Store only routing configurations or UI toggle settings (e.g., dark mode settings, list vs. grid views).
+## Actionable Rules
+1. **Frontend Safety (XSS Prevention)**:
+  - Escape raw variables. Never use direct HTML injection triggers (e.g. `v-html` in Vue or `dangerouslySetInnerHTML` in React) unless the output is explicitly sanitized.
+  - Do not save sensitive credentials, tokens, or PII in clear text inside `localStorage` or `sessionStorage`.
+2. **Backend Safety (Injection & Authentication)**:
+  - **Input Validation**: Validate every parameter through form validators, schema checks, or dedicated Request classes.
+  - **Authorization**: Never bypass authorization checks. Apply policies, gates, or route middlewares to ensure users can only modify their own resources.
+  - **SQL Injection Prevention**: Bind parameters for all custom or dynamic queries. Avoid raw database evaluations.
+  - **Encryption**: Encrypt personally identifiable information (PII) before storage.
 
----
+## Best Practices
+- **Least Privilege Principle**: Ensure API routes are protected by default and only exposed via middleware groupings (e.g., auth sanitizing).
+- **Secure File Uploads**: Validate file sizes and extensions when saving attachments to server directories.
 
-## 2. Backend Security & Data Protection
-
-- **Input Validation**: Never trust incoming HTTP requests. Every route modification must be validated through a `FormRequest` class.
-- **Strict Authorization Policies**: Every model action must be checked using Laravel policies:
-  ```php
-  // In Controller:
-  $this->authorize('view', $leaveApplication);
-  ```
-  Ensure employees can only access their own files, while managers can access their direct reports, and only designated HR users can view system-wide files.
-- **Prevent SQL Injection**: Avoid raw DB query queries (`DB::raw()`). Always bind parameters when dynamic inputs are required:
-  ```php
-  // Good:
-  Employee::whereRaw('salary > ?', [$minSalary])->get();
-  ```
-- **PII Data Encryption**: Personally Identifiable Information (such as bank details, social security numbers, or tax declarations) must be encrypted inside database tables using Laravel's database encryption capabilities before write.
-- **API Rate Limiting**: Apply rate-limiting middleware to sensitive endpoints (like authentication, check-in log registers, or password updates).
+## AI Behavior Expectations
+- **Strict Validation checks**: The agent must reject writing logic that receives dynamic request arrays without validating them first.
+- **Bypass Detection**: Refuse suggestions that disable authorization flags for convenience.

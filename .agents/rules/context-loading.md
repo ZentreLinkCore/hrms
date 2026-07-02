@@ -1,28 +1,35 @@
 # Context Loading
 
-This document controls the amount of file context loaded by the AI agent before code generation, ensuring token efficiency and layout scoping.
+## Purpose
+This document defines boundaries and limits for loading files into the context window, optimizing token usage and preventing context bloating.
 
----
+## Scope
+Applicable to all file reads, context retrievals, and document inspections.
 
-## 1. Context Priority Hierarchy
+## Responsibilities
+- **AI Agent**: Enforces file loading limits and prioritizes loading targeted snippets over full files.
+- **Developer/User**: Guides the agent to inspect specific files if complex refactors are required.
 
-When loading context to understand features or debug issues, prioritize files in this order:
+## Actionable Rules
+1. **Context Priority Sequence**: When loading context to understand features or track bugs, follow this sequence:
+  1. **Current File**: The active document being updated.
+  2. **Current Folder**: Adjacent files and helpers inside the feature directory.
+  3. **Shared Components / Utilities**: Global modules and reusable assets.
+  4. **Related Module**: Sibling features under the active portal.
+  5. **Current Portal**: Portal-level configurations and configurations.
+  6. **Entire Project**: Loaded **only** if requested.
+2. **Token Protection Limits**: Never load more than **2 full files** into the active context window simultaneously unless performing a merge or refactor operation.
+3. **Snippet-First Inspections**: Always prefer reading specific line ranges or targeted code snippets (using file boundaries) over loading full-file context.
+4. **Strict Boundary Separation**:
+  - Never load or inspect backend files when implementing frontend code.
+  - Never load or inspect frontend files when implementing backend code.
+  - Never inspect mobile code when implementing web code, and vice-versa.
+  - Never inspect unrelated portals or modules unless requested.
 
-1. **Current File**: The active document being edited or reviewed.
-2. **Current Folder**: Adjacent files and subfolders within the module directory.
-3. **Shared Components / Base Classes**: Global helper modules and shared widgets.
-4. **Related Module**: Sibling features under the same portal namespace.
-5. **Current Portal**: Portal-level configurations and routes.
-6. **Entire Project**: Loaded **only** if the user explicitly requests repository-wide context.
+## Best Practices
+- **Minimize Context Size**: Exclude comments, markup, or layout files that are unrelated to the logical execution of the task.
+- **Targeted Grep**: Use ripgrep with specific patterns to locate definitions instead of scanning file by file.
 
----
-
-## 2. Context Protection Rules
-
-- **Token Protection Limits**: Never load more than **2 full files** into the active context window simultaneously, unless executing a complex multi-file merge or refactoring task.
-- **Snippet-First Inspections**: Prefer reading specific line ranges or targeted code snippets (using `view_file` boundaries) over loading full-file context whenever possible.
-- **Strict Boundary Separation**:
-  - Never inspect backend logic (Controllers, Models, Migrations) during frontend client implementations.
-  - Never inspect frontend templates or CSS code when scaffolding API routes or databases.
-  - Never load or inspect mobile application code (iOS/Android/React Native) during web dashboard updates.
-- **Unrelated Module Scoping**: Avoid loading logs, configuration arrays, or logic from unrelated functional areas (e.g. do not load payroll calculator logic when editing timekeeper adjustments).
+## AI Behavior Expectations
+- **Snippet-Based Reading**: The agent must read specific line boundaries rather than loading the whole file at once.
+- **Scope Restriction**: Reject request chains that require loading unrelated directories.

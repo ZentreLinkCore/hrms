@@ -1,24 +1,30 @@
 # Execution Strategy
 
-This document defines the rules and protocols for how the AI agent searches and inspects the workspace, optimizing search efficiency and minimizing token consumption.
+## Purpose
+This document establishes protocols for workspace searching, folder analysis, and implementation checking to minimize scan overhead and optimize token usage.
 
----
+## Scope
+Applicable to all search commands, directory traversals, and file scanning activities performed by the AI agent.
 
-## 1. Search Order Priority
+## Responsibilities
+- **AI Agent**: Follows the defined search order and stops scanning immediately when a suitable implementation is discovered.
+- **Developer/User**: Requests project-wide scans only when explicitly required.
 
-When looking for implementations, helpers, templates, or files, follow this sequence:
+## Actionable Rules
+1. **Search Order Priority**: When seeking components, templates, hooks, or assets, follow this strict sequence:
+  1. **Current Module**: Search the directory of the target feature.
+  2. **Shared/Global Resources**: Check global utilities and shared component folders.
+  3. **Sibling Modules**: Scan adjacent modules within the same workspace namespace.
+  4. **Current Portal**: Look across adjacent portal directories.
+  5. **Entire Project**: Check the whole repository **only** when explicitly requested.
+2. **Early Exit (Hard Stop Rule)**: If a reusable component or helper with $\ge 80\%$ feature match is found, stop searching and reuse it immediately unless a new implementation is requested.
+3. **No Redundant Scanning**: Never continue searching the repository after finding an acceptable reusable component.
+4. **No Repository-Wide Scans**: Never run project-wide greps or file lists for normal implementation tasks.
 
-1. **Current Module**: Search the directory of the target feature first.
-2. **Shared/Global Resources**: Check global utilities, shared components, or base classes.
-3. **Related Sibling Modules**: Scan adjacent modules inside the same portal.
-4. **Current Portal**: Look across the active portal folder.
-5. **Entire Project**: Check the whole repository **only** when explicitly requested by the user.
+## Best Practices
+- **Exclude System Paths**: Do not scan package directories (e.g. `vendor`, `node_modules`) or cache folders (`storage`, `tmp`).
+- **Focus File Inspections**: Limit inspections to files likely to contain relevant code signatures.
 
----
-
-## 2. Scan Minimization & Early Exit
-
-- **Stop Searching Immediately**: As soon as a suitable, functional, or reusable implementation is discovered, stop the search. Do not continue scanning for "better" alternative implementations.
-- **Inspect Module-Specific Files Only**: Limit file inspection strictly to files that are directly related to the active module.
-- **No Repository-Wide Analysis**: Never run project-wide grep searches or file listings for normal implementation tasks unless requested.
-- **Optimize Token Usage**: Avoid scanning unrelated folders (e.g. vendor, node_modules, storage, or documentation paths) to keep context size clean.
+## AI Behavior Expectations
+- **Immediate Termination**: The agent must abort execution of searches as soon as an acceptable match is found.
+- **Minimum Scanning**: Avoid general directory listings; target queries explicitly.

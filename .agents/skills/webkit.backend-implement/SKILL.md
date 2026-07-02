@@ -9,7 +9,7 @@ description: >
 
 # Webkit Backend Implement
 
-This skill coordinates the backend implementation of a standard Laravel module, setting up controllers, domain query/handler classes, API routes, and linking the frontend composables to these endpoints.
+This skill coordinates the backend implementation of a standard Laravel module, setting up controllers, database tables, validations, logic classes, and route entries matching the existing project's architecture, conventions, and patterns.
 
 ---
 
@@ -19,11 +19,12 @@ When the user requests to implement or scaffold the backend structure of a modul
 1. Check if a folder or file path was dragged/passed into the command.
 2. If a path is provided, parse it to extract the `<portal_name>` (e.g., `hr`, `employee`, `manager`, `admin`, `payroll`, `timekeeping`) and `<module_name>`.
 3. If no path is provided, dynamically resolve the portal and module names from the prompt text or context.
-4. **Verify Frontend Existence**: Check if the frontend UI components, page files, or request composables/hooks exist (either Vue or React). If the frontend structure/UI has not been created yet, **stop and instruct the user to run the frontend implementation first** (e.g., using `/webkit-frontend-implement` or scaffolding the layout), as the backend relies on the frontend fields and logic to design optimized database schemas and endpoints.
-5. Check if the database table for the module exists. If the table does not exist, create the Laravel migration, model, and ensure the Eloquent model is created.
-6. Scaffold and optimize the domain queries, handler functions, Laravel controllers, and route registrations.
-7. Update the frontend composable or React API request layer (e.g., `useApiRequest.js`, custom hooks, or service files) to replace mock data with live HTTP requests.
-8. **Strict Rules Adherence**: The generated code and files must strictly adhere to the guidelines defined in the [.agents/rules/](../../rules/) directory, specifically [Laravel Standards](../../rules/laravel-standards.md), [Naming Convention Standards](../../rules/naming-convention.md), and [HRMS Domain Rules](../../rules/hrms-rules.md).
+4. **Mandatory Architecture Discovery**: Before generating any backend code or migrations, perform the Architecture Discovery step to identify the project's Laravel design pattern.
+5. **Verify Frontend Existence**: Check if the frontend UI components, page files, or request composables/hooks exist. If the frontend structure/UI has not been created yet, **stop and instruct the user to run the frontend implementation first**, as the backend relies on the frontend fields and logic to design optimized database schemas and endpoints.
+6. Check if the database table for the module exists. If the table does not exist, create the Laravel migration, model, and ensure the Eloquent model is created.
+7. Scaffold and optimize the queries, controller logic, validations, and routes matching the detected architecture.
+8. Update the frontend composable or React API request layer to replace mock data with live HTTP requests.
+9. **Strict Rules Adherence**: The generated code and files must strictly adhere to the guidelines defined in the [.agents/rules/](../../rules/) directory, specifically [Laravel Standards](../../rules/laravel-standards.md), [Naming Convention Standards](../../rules/naming-convention.md), and [HRMS Domain Rules](../../rules/hrms-rules.md).
 
 ---
 
@@ -56,19 +57,19 @@ Only load context that is required.
 10. Entire backend (ONLY if explicitly requested by the user)
 
 - **Token Protection**: Never load more than 2 full files simultaneously unless performing a merge or refactor operation. Prefer targeted snippets over full-file context whenever possible.
-- **Scope Restriction**: Never inspect unrelated modules, mobile code, or frontend UI files beyond the request layer unless absolutely necessary.
+- **Scope Restriction**: Never inspect unrelated modules or inspect frontend UI files beyond the request layer.
 
 ---
 
 ## Workspace Inspection Budget
 
-To reduce unnecessary token usage, the agent must limit the number of files scanned in a single turn.
+To reduce unnecessary token usage, limit the number of files scanned in a single turn.
 
 ### Maximum Files to Inspect:
 - **Controllers**: 10 files
 - **Models**: 10 files
-- **Domain Queries**: 15 files
-- **Domain Handlers**: 15 files
+- **Domain Queries / Service classes**: 15 files
+- **Domain Handlers / Action classes**: 15 files
 - **Routes**: 3 files
 - **Request Classes (FormRequests)**: 5 files
 - **API Resources**: 5 files
@@ -84,26 +85,14 @@ If the budget is exceeded:
 ## Duplicate Prevention & Incremental Generation
 
 ### Duplicate Prevention
-Before generating any new backend class or script, search the codebase for existing implementations:
-- Controller
-- Model
-- Query (Domain)
-- Handler (Domain)
-- Request (FormRequest)
-- Policy
-- Resource (API Resource)
-- Migration
-- Service
-- Repository
-- Action
-
-If one exists, reuse or extend it. Never generate duplicate files.
+Before creating any controller, model, request, resource, helper, action, query, policy, service, or migration, check if it already exists.
+- Reuse or extend existing classes instead of duplicating logic. Never create parallel duplicates.
 
 ### Incremental Generation
-Before creating a file, check if it already exists:
-- If it exists, update/modify only the missing sections (e.g., appending a route, adding a method, introducing a relationship).
-- **Preserve**: Developer comments, business logic, formatting, existing imports, existing methods, and custom code.
-- Never overwrite working implementations.
+If a file already exists:
+- Update only the required sections (e.g. adding a method, field validation, or route binding).
+- **Preserve**: Developer comments, business logic, formatting, existing imports, existing methods, and custom configurations.
+- Generate the smallest possible diff. Never overwrite working files.
 
 ---
 
@@ -161,62 +150,36 @@ routes/
 ## Backend Implementation Guidelines
 
 ### 1. Database Safety & Optimization
+- **Do NOT Run Migrations Automatically**: Generate migration files and Eloquent models. Explain that migrations must only be run upon explicit request.
+- **Optimization Standard**: Add indices on foreign keys and frequently filtered columns. Incorporate foreign key constraints, `SoftDeletes`, and timestamps. Avoid duplicate schema definitions.
 
-- **Database Safety (Do NOT Run Migrations Automatically)**: 
-  - Generate migration files and Eloquent models.
-  - Explain to the user that migrations should only be executed upon their explicit request. Do not attempt to run migrations or modify live schemas automatically.
-- **Database Optimization**:
-  - Add appropriate indices on foreign keys and commonly filtered columns.
-  - Set up foreign key constraints where appropriate.
-  - Detect and utilize lookup tables or pivot tables instead of duplicate definitions.
-  - Implement `SoftDeletes` and standard `timestamps` on all transactional models.
-  - Avoid duplicate schema definitions.
+### 2. Validation Detection & Standards
+- Detect if the project standard is FormRequests, inline validations, DTO validations, or custom validators. Follow the discovered pattern.
+- If FormRequests are used, search for and extend existing requests if possible.
 
-### 2. Validation Standards (Form Requests)
+### 3. API Response & Exception Formatting
+- Detect whether the project uses Eloquent API Resources, custom JSON helper methods, success/error wrappers, or traits. Reuse the existing response formats.
+- Match existing custom exception handlers and validation error formats.
 
-- **Always use FormRequest validation**: Never validate inputs inline in controllers using `$request->validate()`.
-- **Search & Reuse**: Search for existing FormRequests and extend or reuse them if they cover the validation scope.
+### 4. Route Grouping
+- Inspect existing API routes grouping. Detect prefix rules, version groupings, middleware namespaces, and naming styles.
+- Insert new routes in the correct groups. Do not create duplicate routes.
 
-### 3. API Resource & Response Pattern Detection
-
-- **API Resource Detection**: Always check if API Resources are used in adjacent modules. If they exist, reuse or create corresponding API Resources (e.g., `LeaveResource`) to format JSON responses instead of returning raw arrays or manually mapping arrays in controllers.
-- **Response Helper Detection**: Search for and reuse existing Response helpers, standard `JsonResponse` formats, or Response traits. Do not introduce a new response format.
-
-### 4. Authorization Detection
-
-- **Authorization Checking**: Before creating endpoints, search for existing Policies, Gates, role-based middlewares, or permission checks.
-- **Bypass prevention**: Reuse existing authorization patterns and attach them to routes or controller actions. Never bypass authorization.
-
-### 5. Transaction Rules
-
-- Wrap all write operations (create, update, delete, and batch updates/inserts) inside a database transaction (`DB::transaction`) to ensure data integrity.
-
-### 6. Existing Relationship Detection
-
-- Search existing models for relationships (`belongsTo`, `hasMany`, `belongsToMany`, `morphTo`, `morphMany`).
-- Reuse existing relationships and model methods instead of recreating identical query filters.
-
-### 7. Existing Exception Handling
-
-- Search the project for custom exception handlers, validation formatters, and API error formatters.
-- Ensure thrown exceptions align with the existing error response format.
-
-### 8. Route Registration
-
-- Search `routes/api.php` to ensure you do not create duplicate routes.
-- Always insert new routes in the correct existing route group, inheriting the appropriate prefixes and middlewares (e.g., auth group, portal prefix group).
+### 5. Performance Standards
+- Eager load relationships (`with()`) on queries.
+- Select only required columns.
+- Eagerly apply pagination for listings.
+- Chunk large datasets (`chunk()`, `lazy()`) for batch operations.
 
 ---
 
-## Technical Standards & Code Templates
+## Technical Standards & Code Templates (Reference Examples)
 
-### 1. Domain-Driven Queries & Handlers (`app/Domain/`)
+*Note: These templates are reference patterns. If the project implements a different architecture, follow the project blueprint.*
 
-To keep controllers small, write database operations in Domain Query/Handler classes.
-- **Queries**: Save query classes under `app/Domain/Queries/<DomainName>/<QueryName>Query.php` extending `App\Domain\Queries\Query`.
-- **Handlers**: Save handlers under `app/Domain/Handlers/<DomainName>/<HandlerName>Handler.php` extending `App\Domain\Handlers\Handler`.
+### Pattern A: Domain Query/Handler Pattern (If Discovered)
 
-Example Query:
+#### 1. Domain Query
 ```php
 <?php
 
@@ -229,17 +192,14 @@ class Get<ModuleName>Query extends Query
 {
     public static function execute($params = [])
     {
-        $query = <ModelName>::query();
-        // apply filters/searching
-        return $query->paginate($params['entries'] ?? 10);
+        return <ModelName>::query()
+            ->with(['relations'])
+            ->paginate($params['entries'] ?? 10);
     }
 }
 ```
 
-### 2. Controller Namespace and Boilerplate (Thin Controller Pattern)
-
-Controllers must match their subfolder namespace, serve only as HTTP entrypoints, and delegate database logic to Domain Query/Handler classes.
-
+#### 2. Controller Boilerplate
 ```php
 <?php
 
@@ -255,64 +215,51 @@ class <ModuleName>Controller extends Controller
     public function index(Request $request)
     {
         $results = Get<ModuleName>Query::execute($request->all());
-
-        return response()->json([
-            'data' => $results,
-        ]);
+        return response()->json(['data' => $results]);
     }
 
     public function store(Store<ModuleName>Request $request)
     {
         $result = Save<ModuleName>Handler::execute($request->validated());
-
-        return response()->json([
-            'success' => true,
-            'data' => $result,
-        ]);
+        return response()->json(['success' => true, 'data' => $result]);
     }
 }
 ```
 
-### 3. Route Registration Template
+### Pattern B: Service / Action Pattern (If Discovered)
 
+If the project uses service and actions layers (e.g. `app/Services/` or `app/Actions/`), conform to that pattern:
+
+#### 1. Service/Action Class
 ```php
-// routes/api.php imports
-use App\Http\Controllers\<Namespace>\<ModuleName>Controller;
+<?php
 
-// Inside Route::middleware(['auth:sanctum'])->group(...)
-Route::prefix('<portal_name>')->group(function(){
-    // Existing routes...
-    Route::get('/<module_endpoint>', [<ModuleName>Controller::class, 'index']);
-    Route::post('/<module_endpoint>/save', [<ModuleName>Controller::class, 'store']);
-});
+namespace App\Actions\<DomainName>;
+
+use App\Models\<ModelName>;
+
+class Create<ModelName>Action
+{
+    public function execute(array $data): <ModelName>
+    {
+        return \DB::transaction(function () use ($data) {
+            return <ModelName>::create($data);
+        });
+    }
+}
 ```
-
----
-
-## Performance & Anti-Hallucination Standards
-
-### 1. Performance Standards
-- **Avoid N+1 Queries**: Eager load relations (`with()`) on list views.
-- **Select Specific Columns**: Do not run `select *` on columns when only specific keys are required.
-- **Pagination**: Eagerly apply pagination for large lists instead of full collections.
-- **Chunking**: Use `chunk()` or `lazy()` for bulk data updates.
-
-### 2. Anti-Hallucination Rules
-- **Verify Existence**: Never invent routes, models, tables, permissions, services, or helper classes. Always search the codebase first.
-- **Convention Matching**: If no class or helper exists for a required capability, generate a new implementation following the project's exact namespace and suffix patterns.
 
 ---
 
 ## Target Frontend Connection Setup
 
-- **Preserve Frontend Logic**: Do not rewrite or modify the frontend UI components or pages.
-- **Update Request Layer Only**: Update the API integration layer (`useApiRequest.js`, custom React hooks, or service layers) to replace mock responses with live Axios/Fetch parameters:
+- **Preserve Frontend Logic**: Do not rewrite or modify frontend page scripts or UI layouts.
+- **Update Request Layer Only**: Update the API integration layer (`useApiRequest.js`, React hooks, or service layers) to replace mock responses with live parameters:
 
 ```javascript
 export function useApiRequest() {
   return {
     getData: async (params = {}) => {
-      // Connect to live backend endpoint
       const response = await http.get("api/<portal_name>/<module_endpoint>", { params });
       return response.data;
     },
@@ -323,4 +270,3 @@ export function useApiRequest() {
   };
 }
 ```
-- Ensure the components and reactive/state variables map correctly to the dynamic properties in the JSON response payload.

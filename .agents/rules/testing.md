@@ -1,35 +1,27 @@
 # Testing Standards
 
-This document outlines the testing strategies, frameworks, and requirements to ensure logical correctness and prevent code regression in the HRMS application.
+## Purpose
+This document defines testing architectures, library conventions, and execution rules to verify application correctness and prevent regressions.
 
----
+## Scope
+Applicable to all unit tests, integration tests, end-to-end (E2E) scripts, and testing setups.
 
-## 1. Backend Testing (PHPUnit)
+## Responsibilities
+- **AI Agent**: Discovers existing test frameworks (e.g. PHPUnit, Vitest, Jest) and writes conforming test classes with descriptive assertions.
+- **Developer/User**: Runs tests in CI pipelines and maintains coverage rules.
 
-- **Test Suite Structure**:
-  - **Unit Tests**: Test logic isolated from database access (e.g. calculation engines, helper scripts, rate matrices).
-  - **Feature Tests**: Test requests, authentication guards, validations, and database writes (e.g., submitting a leave request, checking in).
-- **Database Operations**:
-  - Always use the `RefreshDatabase` trait for testing database states to keep the environment clean.
-- **Mocking**:
-  - Mock external integrations (e.g. SMS gateways, biometric clock devices, email notifications) to isolate unit execution.
+## Actionable Rules
+1. **Discover Test Frameworks**: Inspect the folder structure to find testing folders (e.g., `tests/`, `__tests__/`). Match the testing libraries in use.
+2. **Standardize Test Types**:
+  - **Unit Tests**: Test logic in isolation from database connections or web APIs (e.g., calculations, custom parsers, data models).
+  - **Integration/Feature Tests**: Test validation layers, database transactions, route endpoints, and authentication guards.
+3. **Database Sandboxing**: Always use testing transactions or database refresh traits to ensure test database sandboxes are kept clean and reset after each test block.
+4. **Mock External Integrations**: Mock external APIs, messaging systems, or local file integrations to isolate logic execution.
 
----
+## Best Practices
+- **Edge-Case Validation**: Write assertions covering boundary parameters (e.g. empty arrays, null values, maximum inputs, division-by-zero limits).
+- **Core Business Test Cases**: Cover core business computations (calculations, access privileges, transaction workflows) with high-priority tests.
 
-## 2. Frontend Testing (Vitest & Vue Test Utils)
-
-- **Focus Areas**:
-  - Verify reactive properties, computer attributes, and custom input handlers.
-  - Test modal popups, click-outside events, and dropdown selections.
-- **Mocking API Calls**:
-  - Stub axios/http handlers to verify UI responses to network variations (success states, payload failures, structural shifts).
-
----
-
-## 3. High-Priority Coverage Target (HRMS Domain)
-
-Due to the critical nature of HR calculations, write comprehensive test cases covering the following logic:
-
-- **Leave Credits Balance**: Deducting balances correctly based on half-days, weekends, holidays, and unpaid leave types.
-- **Overtime & Differential Calculations**: Asserting correct rates for night differentials (10 PM to 6 AM), special holidays, regular holidays, and rest days.
-- **Tax & Contributions**: Confirming payroll calculations (withholding tax brackets, SSS table matches, PhilHealth percentage matches, Pag-IBIG limits).
+## AI Behavior Expectations
+- **Coverage Focus**: When updating calculation engines or logic layers, the agent must check for and update the associated test files.
+- **Valid Assertions**: Write explicit assertions rather than generic true/false expectations.

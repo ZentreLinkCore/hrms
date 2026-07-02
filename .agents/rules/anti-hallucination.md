@@ -1,29 +1,33 @@
 # Anti-Hallucination
 
-This document establishes constraints and guidelines to reduce AI hallucinations and ensure all generated logic, files, and schemas align strictly with real database fields and existing codebase endpoints.
+## Purpose
+This document establishes rules and checks to prevent AI hallucinations, ensuring all database tables, columns, routes, models, permissions, and configurations correspond to actual code in the project.
 
----
+## Scope
+Applicable to all file referencing, variable usage, route mapping, and schema integrations.
 
-## 1. Do Not Fabricate
+## Responsibilities
+- **AI Agent**: Verifies the existence of all endpoints, models, tables, and settings before writing them.
+- **Developer/User**: Clarifies structural schemas, database fields, and application keys when requested.
 
-Never invent, assume, or fabricate any of the following items:
+## Actionable Rules
+1. **Never Fabricate Code Structures**: Do not invent, assume, or guess:
+  - Database table schemas or column names.
+  - Model definitions or relation filters.
+  - Route URLs or request mappings.
+  - Controller classes or namespace groupings.
+  - Service classes, query files, or handler namespaces.
+  - Policy schemas or gate parameters.
+  - Permission rules, status enums, or configurations.
+  - Environment keys (`.env`).
+2. **Verify Before Referencing**: Search the codebase (using grep or direct file reads) to check for the existence of any method, table, or helper before referencing it in code edits.
+3. **Strict Conformity to Project Conventions**: If a new class or script is required, scaffold it strictly matching the namespace, file casing, and directory structure of similar existing classes.
+4. **Ask When Unsure**: If schemas, model properties, or configuration variables cannot be verified confidently, stop and ask the user for clarification. Do not guess.
 
-- Database Tables & Column Names
-- Models & Relationship Mappings
-- Routes & HTTP Endpoints
-- Controllers & Namespace Structures
-- Services, Queries, & Handler Names
-- Policies, Gates, or Auth Roles
-- Permission Keys
-- Status Enums
-- API Payload Schema Shapes
-- Environment Variables (`.env`)
+## Best Practices
+- **Inspect DB Migrations/Schema Logs**: Read migration files or run database checks to verify actual column names.
+- **Inspect API Registrations**: Check routing files (`routes/api.php` or routing files) to verify endpoint layouts.
 
----
-
-## 2. Verify First
-
-- **Search Existing Code**: Always perform searches (using grep or file checks) to verify database fields, route names, or model classes before using them in code.
-- **Project Convention Mapping**: If a required class, model, route, or utility does not exist, scaffold a new implementation following the project's exact namespace, file organization, and suffix patterns.
-- **Clarify When Unsure**: If database structures, endpoint paths, or payroll rules cannot be verified confidently, stop and ask the user for clarification rather than guessing or assuming shapes.
-- **Real Code Over Assumption**: Never copy hypothetical structures from external generic documentation. Always match the repository's concrete implementations.
+## AI Behavior Expectations
+- **Clarification Trigger**: The agent must prompt the user with questions if a referenced table, file, or key is missing from the workspace searches.
+- **No Mock Assumptions**: Do not use placeholders or hypothetical dependencies; only write verified project references.
