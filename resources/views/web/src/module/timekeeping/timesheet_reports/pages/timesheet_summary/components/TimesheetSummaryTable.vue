@@ -7,7 +7,14 @@
           <th class="py-2.5 px-4 text-left border-r border-slate-200/50 dark:border-slate-800" rowspan="2">Employee</th>
           <th class="py-2.5 px-4 border-r border-slate-200/50 dark:border-slate-800" colspan="3">Basic Summaries</th>
           <!-- Exceptions group: 3 fixed cols (Late, UT, Absent) + 1 per leave type -->
-          <th class="py-2.5 px-4 border-r border-slate-200/50 dark:border-slate-800" :colspan="3 + leaveTypes.length">Exceptions</th>
+          <th class="py-2.5 px-4 border-r border-slate-200/50 dark:border-slate-800" colspan="3">Exceptions</th>
+          <th
+            v-if="leaveTypes.length > 0"
+            class="py-2.5 px-4 border-r border-slate-200/50 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-900"
+            :colspan="leaveTypes.length"
+          >
+            Leaves
+          </th>
           <th class="py-2.5 px-4 bg-amber-500/5 text-amber-700 dark:text-amber-400 border-r border-slate-200/50 dark:border-slate-800" colspan="6">Holiday Hours</th>
           <th class="py-2.5 px-4 bg-purple-500/5 text-purple-700 dark:text-purple-400 border-r border-slate-200/50 dark:border-slate-800" colspan="8">Overtime Hours</th>
           <th class="py-2.5 px-4 bg-indigo-500/5 text-indigo-700 dark:text-indigo-400 border-r border-slate-200/50 dark:border-slate-800" colspan="8">Night Premium</th>
@@ -25,6 +32,7 @@
           <!-- Exceptions -->
           <th class="py-2 px-3 border-r border-slate-100 dark:border-slate-800/50">Late</th>
           <th class="py-2 px-3 border-r border-slate-100 dark:border-slate-800/50">UT</th>
+          <th class="py-2 px-3 border-r border-slate-250 dark:border-slate-800">Absent</th>
           <!-- Dynamic leave type sub-columns — one per type -->
           <th
             v-for="lt in leaveTypes"
@@ -32,7 +40,6 @@
             class="py-2 px-2 border-r border-slate-100 dark:border-slate-800/50 bg-blue-500/5 text-blue-700 dark:text-blue-400"
             :title="lt.leave_type"
           >{{ lt.leave_alias }}</th>
-          <th class="py-2 px-3 border-r border-slate-250 dark:border-slate-800">Absent</th>
 
           <!-- Holiday Hours -->
           <th class="py-2 px-2 bg-amber-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Special Holiday">SH</th>
@@ -124,6 +131,11 @@
             {{ formatHours(emp.ut_hrs) }}
           </td>
 
+          <!-- Absent -->
+          <td class="py-3.5 px-4 text-center font-mono border-r border-slate-200/50 dark:border-slate-800/60" :class="emp.absents > 0 ? 'text-rose-600 dark:text-rose-455 font-bold bg-rose-500/5' : 'text-slate-400 dark:text-slate-600'">
+            {{ formatDays(emp.absents) }}
+          </td>
+
           <!-- Dynamic leave type cells — one per type (matches dynamic header columns) -->
           <td
             v-for="lt in leaveTypes"
@@ -142,11 +154,6 @@
               </span>
             </template>
             <span v-else class="text-slate-400 dark:text-slate-600">-</span>
-          </td>
-
-          <!-- Absent -->
-          <td class="py-3 px-3 text-center font-mono border-r border-slate-200/50 dark:border-slate-800/60" :class="emp.absents > 0 ? 'text-rose-600 dark:text-rose-455 font-bold bg-rose-500/5' : 'text-slate-400 dark:text-slate-600'">
-            {{ formatDays(emp.absents) }}
           </td>
 
           <!-- Holiday Hours -->
@@ -221,7 +228,7 @@
 
         <!-- Empty state -->
         <tr v-if="employees.length === 0">
-          <td colspan="39" class="py-14 text-center">
+          <td :colspan="40 + leaveTypes.length" class="py-14 text-center">
             <div class="max-w-md mx-auto flex flex-col items-center gap-2">
               <div class="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 flex items-center justify-center mb-1">
                 <i class="mdi mdi-file-outline text-2xl"></i>
@@ -234,6 +241,54 @@
           </td>
         </tr>
       </tbody>
+      <tfoot v-if="employees.length > 0">
+        <tr class="bg-slate-100 dark:bg-slate-900/40 text-slate-800 dark:text-slate-200 font-semibold border-t border-slate-200 dark:border-slate-700">
+          <td class="py-3 px-4 text-left text-xs uppercase tracking-wider">Totals</td>
+          <td class="py-3 px-3 text-center font-mono text-slate-800 dark:text-slate-200">{{ formatHours(totalField(employees, 'reg_hrs')) }}</td>
+          <td class="py-3 px-3 text-center font-mono text-slate-800 dark:text-slate-200">{{ formatHours(totalField(employees, 'worked_hrs')) }}</td>
+          <td class="py-3 px-3 text-center font-mono text-slate-800 dark:text-slate-200">{{ formatHours(totalField(employees, 'ot_hrs')) }}</td>
+          <td class="py-3 px-3 text-center font-mono text-slate-800 dark:text-slate-200">{{ formatHours(totalField(employees, 'late_hrs')) }}</td>
+          <td class="py-3 px-3 text-center font-mono text-slate-800 dark:text-slate-200">{{ formatHours(totalField(employees, 'ut_hrs')) }}</td>
+          <td class="py-3.5 px-4 text-center font-mono text-slate-800 dark:text-slate-200">{{ formatDays(totalField(employees, 'absents')) }}</td>
+          <td
+            v-for="lt in leaveTypes"
+            :key="lt.idleave ?? lt.leave_alias"
+            class="py-3 px-2 text-center font-mono text-slate-500 dark:text-slate-500"
+          >{{ formatDays(totalLeaveType(employees, lt)) }}</td>
+          <td class="py-3.5 px-2 bg-amber-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] font-medium text-slate-700 dark:text-slate-300">{{ formatHours(totalField(employees, 'h_sh')) }}</td>
+          <td class="py-3.5 px-2 bg-amber-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] font-medium text-slate-700 dark:text-slate-300">{{ formatHours(totalField(employees, 'h_shrd')) }}</td>
+          <td class="py-3.5 px-2 bg-amber-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] font-medium text-slate-700 dark:text-slate-300">{{ formatHours(totalField(employees, 'h_lh')) }}</td>
+          <td class="py-3.5 px-2 bg-amber-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] font-medium text-slate-700 dark:text-slate-300">{{ formatHours(totalField(employees, 'h_lhrd')) }}</td>
+          <td class="py-3.5 px-2 bg-amber-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] font-medium text-slate-700 dark:text-slate-300">{{ formatHours(totalField(employees, 'h_lsh')) }}</td>
+          <td class="py-3.5 px-2 bg-amber-500/5 text-center font-mono border-r border-slate-200/50 dark:border-slate-800/60 text-[11px] font-medium text-slate-700 dark:text-slate-300">{{ formatHours(totalField(employees, 'h_lshrd')) }}</td>
+          <td class="py-3.5 px-2 bg-purple-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(totalField(employees, 'ot_reg')) }}</td>
+          <td class="py-3.5 px-2 bg-purple-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(totalField(employees, 'ot_rd')) }}</td>
+          <td class="py-3.5 px-2 bg-purple-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(totalField(employees, 'ot_sh')) }}</td>
+          <td class="py-3.5 px-2 bg-purple-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(totalField(employees, 'ot_shrd')) }}</td>
+          <td class="py-3.5 px-2 bg-purple-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(totalField(employees, 'ot_lh')) }}</td>
+          <td class="py-3.5 px-2 bg-purple-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(totalField(employees, 'ot_lhrd')) }}</td>
+          <td class="py-3.5 px-2 bg-purple-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(totalField(employees, 'ot_lsh')) }}</td>
+          <td class="py-3.5 px-2 bg-purple-500/5 text-center font-mono border-r border-slate-200/50 dark:border-slate-800/60 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(totalField(employees, 'ot_lshrd')) }}</td>
+          <td class="py-3.5 px-2 bg-indigo-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(totalField(employees, 'np_npreg')) }}</td>
+          <td class="py-3.5 px-2 bg-indigo-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(totalField(employees, 'np_rd')) }}</td>
+          <td class="py-3.5 px-2 bg-indigo-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(totalField(employees, 'np_sh')) }}</td>
+          <td class="py-3.5 px-2 bg-indigo-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(totalField(employees, 'np_shrd')) }}</td>
+          <td class="py-3.5 px-2 bg-indigo-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(totalField(employees, 'np_lh')) }}</td>
+          <td class="py-3.5 px-2 bg-indigo-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(totalField(employees, 'np_lhrd')) }}</td>
+          <td class="py-3.5 px-2 bg-indigo-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(totalField(employees, 'np_lsh')) }}</td>
+          <td class="py-3.5 px-2 bg-indigo-500/5 text-center font-mono border-r border-slate-200/50 dark:border-slate-800/60 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(totalField(employees, 'np_lshrd')) }}</td>
+          <td class="py-3.5 px-2 bg-teal-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(totalField(employees, 'npot_npot')) }}</td>
+          <td class="py-3.5 px-2 bg-teal-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(totalField(employees, 'npot_rd')) }}</td>
+          <td class="py-3.5 px-2 bg-teal-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(totalField(employees, 'npot_sh')) }}</td>
+          <td class="py-3.5 px-2 bg-teal-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(totalField(employees, 'npot_shrd')) }}</td>
+          <td class="py-3.5 px-2 bg-teal-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(totalField(employees, 'npot_lh')) }}</td>
+          <td class="py-3.5 px-2 bg-teal-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(totalField(employees, 'npot_lhrd')) }}</td>
+          <td class="py-3.5 px-2 bg-teal-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(totalField(employees, 'npot_lsh')) }}</td>
+          <td class="py-3.5 px-2 bg-teal-500/5 text-center font-mono border-r border-slate-200/50 dark:border-slate-800/60 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(totalField(employees, 'npot_lshrd')) }}</td>
+          <td class="py-3.5 px-4"></td>
+          <td class="py-3.5 px-5"></td>
+        </tr>
+      </tfoot>
     </table>
   </div>
 </template>
@@ -266,11 +321,31 @@ const formatHours = (val) => {
   return isNaN(num) ? '-' : num.toFixed(2);
 };
 
+const sumNumericField = (emps, field) => {
+  if (!Array.isArray(emps) || emps.length === 0) return 0;
+  return emps.reduce((sum, emp) => sum + (parseFloat(emp[field]) || 0), 0);
+};
+
+const totalField = (emps, field) => Math.round(sumNumericField(emps, field) * 100) / 100;
+const totalAbsents = (emps) => Math.round(sumNumericField(emps, 'absents') * 100) / 100;
+
 const formatDays = (val) => {
   if (val === undefined || val === null || val === '-') return '-';
   const num = parseFloat(val);
   if (isNaN(num)) return '-';
   return num === 0 ? '0' : num.toString();
+};
+
+const totalLeaveType = (emps, lt) => {
+  if (!Array.isArray(emps) || emps.length === 0) return 0;
+  const key = lt.idleave ?? lt.leave_alias;
+  return emps.reduce((sum, emp) => {
+    if (!emp.leave_breakdown || !emp.leave_breakdown.length) return sum;
+    const empDays = emp.leave_breakdown
+      .filter(lb => (lb.idleave ?? lb.leave_alias) === key)
+      .reduce((empSum, lb) => empSum + (parseFloat(lb.days) || 0), 0);
+    return sum + empDays;
+  }, 0);
 };
 
 /**

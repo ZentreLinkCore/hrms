@@ -5,7 +5,12 @@ namespace Database\Seeders\Timesheet;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Carbon\Carbon;
+use App\Models\Account;
+use App\Models\AppLeave;
+use App\Models\AccountJob;
+use App\Models\Shift;
 
 class Timesheet extends Seeder
 {
@@ -14,71 +19,312 @@ class Timesheet extends Seeder
      */
     public function run(): void
     {
-        DB::table('timesheet')->insert([
-            [
-                'temp' => fake()->randomFloat(2, 36.5, 38.5),
-                'idacct' => 2,
-                'day' => Carbon::now()->subDay()->format('l'),
-                'date' => now()->subDay(),
-                'idshift' => 86,
-                'date_in' => now()->subDay(),
-                'timein' => '07:57:00',
-                'date_out' => now()->subDay(),
-                'timeout' => '17:04:00',
-                'date_in2' => null,
-                'timein2' => null,
-                'date_out2' => null,
-                'timeout2' => null,
-                'late' => '0.00',
-                'ut' => '0.00',
-                'absent' => '0.00',
-                'reghrs' => '8.00',
-                'acthrs' => '9.12',
-                'excess' => '0.07',
-                'np' => '0.00',
-                'np_start' => now()->subDay()->format('Y-m-d') . ' 22:00:00',
-                'np_end' => now()->subDay()->addDay()->format('Y-m-d') . ' 06:00:00',
-                'holidayid' => null,
-                'idpayperiod' => 1,
-                'locationin' => 'SUB Entrance',
-                'locationout' => 'SUB Exit',
-                'locationin1' => null,
-                'locationout2' => null,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-            [
-                'temp' => fake()->randomFloat(2, 36.5, 38.5),
-                'idacct' => 2,
-                'day' => Carbon::now()->format('l'),
-                'date' => now(),
-                'idshift' => 86,
-                'date_in' => now(),
-                'timein' => '07:57:00',
-                'date_out' => now(),
-                'timeout' => '17:04:00',
-                'date_in2' => null,
-                'timein2' => null,
-                'date_out2' => null,
-                'timeout2' => null,
-                'late' => '0.00',
-                'ut' => '0.00',
-                'absent' => '0.00',
-                'reghrs' => '8.00',
-                'acthrs' => '9.12',
-                'excess' => '0.07',
-                'np' => '0.00',
-                'np_start' => now()->format('Y-m-d') . ' 22:00:00',
-                'np_end' => now()->addDay()->format('Y-m-d') . ' 06:00:00',
-                'holidayid' => null,
-                'idpayperiod' => 1,
-                'locationin' => 'SUB Entrance',
-                'locationout' => 'SUB Exit',
-                'locationin1' => null,
-                'locationout2' => null,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-        ]);
+        // seed timesheet records for all accounts for two recent dates
+        $accounts = Account::all();
+        // use current payroll period to choose seed dates (last two days of period)
+        $payPeriod = \App\Models\PayPeriod::where('status', 0)->first();
+        if ($payPeriod) {
+            $periodStart = Carbon::parse($payPeriod->period_start);
+            $periodEnd = Carbon::parse($payPeriod->period_end);
+            $dates = [];
+            for ($d = $periodStart->copy(); $d->lte($periodEnd); $d->addDay()) {
+                $dates[] = $d->toDateString();
+            }
+        } else {
+            // fallback: seed 15 days if no active period
+            $dates = [];
+            for ($d = now()->subDays(14); $d->lte(now()); $d->addDay()) {
+                $dates[] = $d->toDateString();
+            }
+        }
+        $acctIds = $accounts->pluck('id')->toArray();
+
+        // clean up existing records for these accounts/dates and period to avoid duplicates
+        if (!empty($acctIds)) {
+            $dateStrings = is_string($dates[0] ?? null) ? $dates : array_map(function($d) { return Carbon::parse($d)->toDateString(); }, $dates);
+            DB::table('timesheet')->whereIn('idacct', $acctIds)->whereIn('date', $dateStrings)->delete();
+            DB::table('app_leave')->whereIn('idacct', $acctIds)->whereIn('date', $dateStrings)->delete();
+            DB::table('app_adjustment')->whereIn('idacct', $acctIds)->whereIn('date', $dateStrings)->delete();
+            DB::table('app_overtime')->whereIn('idacct', $acctIds)->whereIn('date', $dateStrings)->delete();
+            DB::table('app_obt')->whereIn('idacct', $acctIds)->whereIn('date', $dateStrings)->delete();
+            // remove any existing timesheet summaries for payperiod 1 for these accounts if tables exist
+            if (Schema::hasTable('timesheet_summary_leave')) {
+                DB::table('timesheet_summary_leave')->whereIn('idacct', $acctIds)->where('idpayperiod', 1)->delete();
+            }
+            if (Schema::hasTable('timesheet_summary')) {
+                DB::table('timesheet_summary')->whereIn('idacct', $acctIds)->where('idpayperiod', 1)->delete();
+            }
+        }
+        $rows = [];
+        $appLeaveRecords = [];
+        $appAdjustmentRecords = [];
+        $appOvertimeRecords = [];
+        $appObtRecords = [];
+        $payPeriodId = $payPeriod ? $payPeriod->id : 1;
+
+        foreach ($accounts as $acct) {
+            foreach ($dates as $dateStr) {
+                $d = is_string($dateStr) ? Carbon::parse($dateStr) : $dateStr;
+                // determine employee assigned shift (wshift) and fallback
+                $job = AccountJob::where('idacct', $acct->id)
+                    ->leftJoin('shift', 'accountjob.wshift', '=', 'shift.id')
+                    ->select('shift.stime', 'shift.ftime', 'shift.id as shiftid', 'shift.shiftmon', 'shift.shifttue', 'shift.shiftwed', 'shift.shiftthu', 'shift.shiftfri', 'shift.shiftsat', 'shift.shiftsun')
+                    ->first();
+
+                $shiftId = $job->shiftid ?? 86;
+                $shiftStart = $job->stime ?? '08:00:00';
+                $shiftEnd = $job->ftime ?? '17:00:00';
+
+                // Check if this day is a rest day
+                $dayIndex = $d->dayOfWeek; // 0=Sunday, 1=Monday, etc.
+                $dayField = match($dayIndex) {
+                    0 => 'shiftsun',
+                    1 => 'shiftmon',
+                    2 => 'shifttue',
+                    3 => 'shiftwed',
+                    4 => 'shiftthu',
+                    5 => 'shiftfri',
+                    6 => 'shiftsat',
+                };
+
+                // If shift field value is 1, it's a rest day - skip timein/timeout
+                $isRestDay = ($job && $job->$dayField == 1);
+                if ($isRestDay) {
+                    continue; // skip rest days - no timein/timeout
+                }
+
+                // Decision: 20% chance file leave (AA/SL/VL/OBT) without timein/timeout, 80% normal work
+                $fileLeaveWithoutLog = rand(1, 100) <= 20;
+
+                if ($fileLeaveWithoutLog) {
+                    // File leave without timein/timeout
+                    $leaveChoice = rand(1, 4); // 1=SL, 2=VL, 3=AA, 4=OBT
+                    
+                    if ($leaveChoice === 1) {
+                        // Sick Leave
+                        $appLeaveRecords[] = [
+                            'docnumber' => 'SL-' . $d->format('Ymd') . '-' . $acct->id,
+                            'idacct' => $acct->id,
+                            'idleave' => 1, // Sick Leave
+                            'idshift' => $shiftId,
+                            'date' => $d->toDateString(),
+                            'idtimeleavetype' => 1,
+                            'stime' => $shiftStart,
+                            'etime' => $shiftEnd,
+                            'hrs' => '8',
+                            'days' => '1',
+                            'remarks' => 'Seeded Sick Leave',
+                            'file' => null,
+                            'idpayperiod' => $payPeriodId,
+                            'approvers' => json_encode([['approver' => 1, 'status' => 1, 'order' => 1]]),
+                            'date_approve' => now(),
+                            'status' => 1,
+                            'created_at' => now(),
+                            'updated_at' => now(),
+                        ];
+                    } elseif ($leaveChoice === 2) {
+                        // Vacation Leave
+                        $appLeaveRecords[] = [
+                            'docnumber' => 'VL-' . $d->format('Ymd') . '-' . $acct->id,
+                            'idacct' => $acct->id,
+                            'idleave' => 2, // Vacation Leave
+                            'idshift' => $shiftId,
+                            'date' => $d->toDateString(),
+                            'idtimeleavetype' => 1,
+                            'stime' => $shiftStart,
+                            'etime' => $shiftEnd,
+                            'hrs' => '8',
+                            'days' => '1',
+                            'remarks' => 'Seeded Vacation Leave',
+                            'file' => null,
+                            'idpayperiod' => $payPeriodId,
+                            'approvers' => json_encode([['approver' => 1, 'status' => 1, 'order' => 1]]),
+                            'date_approve' => now(),
+                            'status' => 1,
+                            'created_at' => now(),
+                            'updated_at' => now(),
+                        ];
+                    } elseif ($leaveChoice === 3) {
+                        // Absent with Leave (AA) -> app_adjustment
+                        $appAdjustmentRecords[] = [
+                            'docnumber' => 'AA-' . $d->format('Ymd') . '-' . $acct->id,
+                            'idacct' => $acct->id,
+                            'idshift' => $shiftId,
+                            'date' => $d->toDateString(),
+                            'stime' => $shiftStart,
+                            'etime' => $shiftEnd,
+                            'hrs' => '8',
+                            'remarks' => 'Seeded Absent with Leave',
+                            'file' => null,
+                            'idpayperiod' => $payPeriodId,
+                            'approvers' => json_encode([['approver' => 1, 'status' => 1, 'order' => 1]]),
+                            'date_approve' => now(),
+                            'status' => 1,
+                            'created_at' => now(),
+                            'updated_at' => now(),
+                        ];
+                    } elseif ($leaveChoice === 4) {
+                        // Offset Night Premium (OBT) -> app_obt
+                        $appObtRecords[] = [
+                            'docnumber' => 'OBT-' . $d->format('Ymd') . '-' . $acct->id,
+                            'idacct' => $acct->id,
+                            'idshift' => $shiftId,
+                            'date' => $d->toDateString(),
+                            'stime' => $shiftStart,
+                            'etime' => $shiftEnd,
+                            'obt_type' => 'Night Premium Offset',
+                            'hrs' => '8',
+                            'remarks' => 'Seeded Offset Night Premium',
+                            'file' => null,
+                            'idpayperiod' => $payPeriodId,
+                            'approvers' => json_encode([['approver' => 1, 'status' => 1, 'order' => 1]]),
+                            'date_approve' => now(),
+                            'status' => 1,
+                            'created_at' => now(),
+                            'updated_at' => now(),
+                        ];
+                    }
+                } else {
+                    // Normal working day with timein/timeout
+                    $timein = $shiftStart;
+                    $timeout = $shiftEnd;
+                    $late = '0.00';
+                    $ut = '0.00';
+                    $excess = '0.00';
+                    $np = '0.00';
+                    $hasOT = false;
+
+                    // 15% chance: Overtime (OT) - must extend timeout by 1-3 hours
+                    if (rand(1, 100) <= 15) {
+                        $otHours = rand(1, 3);
+                        $timeout = Carbon::parse($timeout)->addHours($otHours)->format('H:i:s');
+                        $excess = number_format($otHours, 2);
+                        $hasOT = true;
+                    } else {
+                        // randomize minor deviations: on-time, late, early_out, night_shift
+                        $scenario = \collect(['on_time', 'late', 'early_out', 'night_shift'])->random();
+                        if ($scenario === 'late') {
+                            // add 10-30 minutes late
+                            $timein = Carbon::parse($timein)->addMinutes(rand(10, 30))->format('H:i:s');
+                            $late = number_format((rand(10, 30) / 60), 2);
+                        }
+                        if ($scenario === 'early_out') {
+                            // leave 15-45 minutes earlier (undertime)
+                            $timeout = Carbon::parse($timeout)->subMinutes(rand(15, 45))->format('H:i:s');
+                            $ut = number_format((rand(15, 45) / 60), 2);
+                        }
+                        if ($scenario === 'night_shift') {
+                            // night shift with night premium
+                            $timein = '22:00:00';
+                            $timeout = '06:00:00';
+                            $np = '8.00';
+                        }
+                    }
+
+                    // Determine if shift crosses midnight
+                    $dateOut = $d->copy();
+                    $timeoutObj = Carbon::parse($timeout);
+                    $timeinObj = Carbon::parse($timein);
+                    if ($timeoutObj->hour < $timeinObj->hour || 
+                        ($timeoutObj->hour === $timeinObj->hour && $timeoutObj->minute < $timeinObj->minute)) {
+                        // Timeout is next day (crosses midnight)
+                        $dateOut = $d->copy()->addDay();
+                    }
+
+                    // Calculate NP start/end based on actual night premium hours (if np > 0)
+                    $npStart = $np > 0 ? $d->format('Y-m-d') . ' 22:00:00' : null;
+                    $npEnd = $np > 0 ? $dateOut->format('Y-m-d') . ' 06:00:00' : null;
+
+                    $rows[] = [
+                        'temp' => fake()->randomFloat(2, 36.5, 38.5),
+                        'idacct' => $acct->id,
+                        'day' => $d->format('l'),
+                        'date' => $d->toDateString(),
+                        'idshift' => $shiftId,
+                        'date_in' => $d->toDateString(),
+                        'timein' => $timein,
+                        'date_out' => $dateOut->toDateString(),
+                        'timeout' => $timeout,
+                        'date_in2' => null,
+                        'timein2' => null,
+                        'date_out2' => null,
+                        'timeout2' => null,
+                        'late' => $late,
+                        'ut' => $ut,
+                        'absent' => '0.00',
+                        'reghrs' => '8.00',
+                        'acthrs' => '8.00',
+                        'excess' => $excess,
+                        'np' => $np,
+                        'np_start' => $npStart,
+                        'np_end' => $npEnd,
+                        'holidayid' => null,
+                        'idpayperiod' => $payPeriodId,
+                        'locationin' => 'SEED Entrance',
+                        'locationout' => 'SEED Exit',
+                        'locationin1' => null,
+                        'locationout2' => null,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ];
+
+                    // If OT recorded, create app_overtime record
+                    if ($hasOT) {
+                        $appOvertimeRecords[] = [
+                            'docnumber' => 'OT-' . $d->format('Ymd') . '-' . $acct->id,
+                            'idacct' => $acct->id,
+                            'idshift' => $shiftId,
+                            'date' => $d->toDateString(),
+                            'date_from' => $d->toDateString(),
+                            'date_to' => $dateOut->toDateString(),
+                            'stime' => $shiftEnd,
+                            'etime' => $timeout, // overtime end time
+                            'planhrs' => $excess,
+                            'hrs' => $excess,
+                            'remarks' => 'Seeded Overtime (' . $excess . ' hrs)',
+                            'file' => null,
+                            'idpayperiod' => $payPeriodId,
+                            'approvers' => json_encode([['approver' => 1, 'status' => 1, 'order' => 1]]),
+                            'date_approve' => now(),
+                            'status' => 1,
+                            'created_at' => now(),
+                            'updated_at' => now(),
+                        ];
+                    }
+                }
+            }
+        }
+
+        if (!empty($rows)) {
+            // chunk insert to avoid huge single queries
+            foreach (array_chunk($rows, 200) as $chunk) {
+                DB::table('timesheet')->insert($chunk);
+            }
+        }
+
+        // insert all seeded leave records into correct tables
+        if (!empty($appLeaveRecords)) {
+            foreach (array_chunk($appLeaveRecords, 200) as $chunk) {
+                DB::table('app_leave')->insert($chunk);
+            }
+        }
+
+        if (!empty($appAdjustmentRecords)) {
+            foreach (array_chunk($appAdjustmentRecords, 200) as $chunk) {
+                DB::table('app_adjustment')->insert($chunk);
+            }
+        }
+
+        if (!empty($appOvertimeRecords)) {
+            foreach (array_chunk($appOvertimeRecords, 200) as $chunk) {
+                DB::table('app_overtime')->insert($chunk);
+            }
+        }
+
+        if (!empty($appObtRecords)) {
+            foreach (array_chunk($appObtRecords, 200) as $chunk) {
+                DB::table('app_obt')->insert($chunk);
+            }
+        }
     }
 }

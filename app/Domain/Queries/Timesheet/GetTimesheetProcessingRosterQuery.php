@@ -7,6 +7,7 @@ use App\Models\AccountDetailVW;
 use App\Models\TimesheetSummary;
 use App\Models\TimesheetSummaryLeave;
 use App\Domain\Queries\PayPeriod\HandlePayPeriodQuery;
+use Illuminate\Support\Facades\DB;
 
 class GetTimesheetProcessingRosterQuery extends Query
 {
@@ -45,7 +46,28 @@ class GetTimesheetProcessingRosterQuery extends Query
         // Fetch per-leave-type breakdown rows for this period in one query
         $leaveBreakdownRows = TimesheetSummaryLeave::where('idpayperiod', $periodId)
             ->get()
-            ->groupBy('idacct');  // grouped by employee account ID
+            ->groupBy('idacct');
+
+        // Pre-fetch live fallback: approved leaves from app_leave for the period,
+        // grouped by employee + leave type. Used only for employees whose child
+        // table rows are missing (e.g., processed before the migration ran).
+        $liveLeaveFallback = DB::table('app_leave')
+            ->join('leaves', 'app_leave.idleave', '=', 'leaves.id')
+            ->select(
+                'app_leave.idacct',
+                'app_leave.idleave',
+                'leaves.alias as leave_alias',
+                'leaves.type as leave_type',
+                DB::raw('SUM(app_leave.days) as days')
+            )
+            ->whereBetween('app_leave.date', [
+                $cutoff_period['period_start'],
+                $cutoff_period['period_end']
+            ])
+            ->where('app_leave.status', 1)
+            ->groupBy('app_leave.idacct', 'app_leave.idleave', 'leaves.alias', 'leaves.type')
+            ->get()
+            ->groupBy('idacct');
 
         $list = [];
         foreach ($activeEmployees as $employee) {
@@ -76,9 +98,9 @@ class GetTimesheetProcessingRosterQuery extends Query
                 $last_processed = $summary->updated_at->format('Y-m-d H:i:s');
             }
 
-            // Build leave_breakdown array for this employee from the child table
-            $empLeaveRows    = $leaveBreakdownRows->get($employee->id, collect());
-            $leaveBreakdown  = $empLeaveRows->map(function ($row) {
+            // Build leave_breakdown from the child table
+            $empLeaveRows = $leaveBreakdownRows->get($employee->id, collect());
+            $leaveBreakdown = $empLeaveRows->map(function ($row) {
                 return [
                     'idleave'      => $row->idleave,
                     'leave_alias'  => $row->leave_alias,
@@ -87,6 +109,22 @@ class GetTimesheetProcessingRosterQuery extends Query
                     'is_carryover' => (int) $row->is_carryover,
                 ];
             })->values()->toArray();
+
+            // Live fallback: if child table is empty but employee has leaves,
+            // use the pre-fetched bulk map (avoids N+1 queries).
+            // Covers employees processed before the timesheet_summary_leaves table existed.
+            if (empty($leaveBreakdown) && $leaves_count > 0 && $hasSummary) {
+                $leaveBreakdown = ($liveLeaveFallback->get($employee->id, collect()))
+                    ->map(fn($r) => [
+                        'idleave'      => $r->idleave,
+                        'leave_alias'  => $r->leave_alias,
+                        'leave_type'   => $r->leave_type,
+                        'days'         => (float) $r->days,
+                        'is_carryover' => 0,
+                    ])
+                    ->values()
+                    ->toArray();
+            }
 
             $entry = [
                 'empid'             => $employee->empid,

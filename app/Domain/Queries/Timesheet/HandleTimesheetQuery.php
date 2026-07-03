@@ -4,6 +4,7 @@ namespace App\Domain\Queries\Timesheet;
 
 use App\Domain\Queries\Query;
 use App\Models\Timesheet;
+use Carbon\Carbon;
 
 class HandleTimesheetQuery extends Query
 {
@@ -12,7 +13,10 @@ class HandleTimesheetQuery extends Query
         $timesheet = Timesheet::where('idacct', $idacct)
             ->whereIn('date', $dates)
             ->get()
-            ->keyBy('date');
+            ->keyBy(function($item) {
+                if ($item->date instanceof Carbon) return $item->date->format('Y-m-d');
+                return (string) $item->date;
+            });
 
         return $timesheet;
     }

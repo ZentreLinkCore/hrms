@@ -119,10 +119,16 @@ class HandleTimesheet extends Handler
     private static function buildDayRecord(string $date, array $data)
     {
         $timelog   = $data['timelogs']->get($date);
-        $datein = $timelog->date_in ?? null;
-        $dateout = $timelog->date_out ?? null;
-        $timein = $timelog->timein ?? null;
-        $timeout = $timelog->timeout ?? null;
+        $datein = null;
+        $dateout = null;
+        $timein = null;
+        $timeout = null;
+        if ($timelog) {
+            $datein = isset($timelog->date_in) ? ($timelog->date_in instanceof Carbon ? $timelog->date_in->toDateString() : (string) $timelog->date_in) : null;
+            $dateout = isset($timelog->date_out) ? ($timelog->date_out instanceof Carbon ? $timelog->date_out->toDateString() : (string) $timelog->date_out) : null;
+            $timein = $timelog->timein ?? null;
+            $timeout = $timelog->timeout ?? null;
+        }
         
         $schedule  = self::resolveSchedule($date, $data['schedule'], $data['changeShift']);
         $holiday   = $data['holidays'][$date]['flag'] ?? 0;
