@@ -9,12 +9,12 @@
       <div class="flex items-center gap-3 min-w-0" v-if="selectedEmployee">
         <div class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-xs font-black text-slate-700 dark:text-slate-200 overflow-hidden shrink-0">
           <img 
-            v-if="selectedEmployee.profile"
+            v-if="hasCustomProfile(selectedEmployee.profile)"
             class="w-full h-full object-cover" 
-            :src="selectedEmployee.profile" 
+            :src="getProfileImage(selectedEmployee.profile)" 
             alt=""
           />
-          <span v-else>{{ selectedEmployee.fullname.charAt(0) }}{{ selectedEmployee.fullname.split(' ')[1]?.charAt(0) || '' }}</span>
+          <span v-else>{{ getInitials(selectedEmployee.fullname) }}</span>
         </div>
         <div class="min-w-0">
           <p class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate leading-tight">
@@ -75,12 +75,12 @@
           >
             <div class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-xs font-black text-slate-700 dark:text-slate-200 overflow-hidden shrink-0">
               <img 
-                v-if="item.profile"
+                v-if="hasCustomProfile(item.profile)"
                 class="w-full h-full object-cover" 
-                :src="item.profile" 
+                :src="getProfileImage(item.profile)" 
                 alt=""
               />
-              <span v-else>{{ item.fullname.charAt(0) }}{{ item.fullname.split(' ')[1]?.charAt(0) || '' }}</span>
+              <span v-else>{{ getInitials(item.fullname) }}</span>
             </div>
             <div class="min-w-0 flex-1">
               <p 
@@ -113,6 +113,7 @@
 <script setup>
 import { ref } from 'vue';
 import { onClickOutside } from '@vueuse/core';
+import { useInitialProfile } from '@/src/composables/useInitialProfile';
 
 const props = defineProps({
   employees: {
@@ -131,6 +132,7 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['selectEmployee', 'update:modelValue']);
+const { getInitials, getProfileImage, hasCustomProfile } = useInitialProfile();
 
 const isOpen = ref(false);
 const dropdownRef = ref(null);

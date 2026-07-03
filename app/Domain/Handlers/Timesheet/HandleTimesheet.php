@@ -183,7 +183,7 @@ class HandleTimesheet extends Handler
 
         // Actual computation of hrs, late, undertime, OT, NP, etc.
         [$whrs, $acthrs, $excess, $late, $ut, $planhrs, $npHours, $npOTHrs, $ftimein, $ftimeout, $halfday] =
-            self::calculateDayMetrics($date, $datein, $dateout, $timein, $timeout, $stime, $ftime, $reghrs, $data);
+            self::calculateDayMetrics($date, $datein, $dateout, $timein, $timeout, $stime, $ftime, $reghrs, $data, $status);
 
         $holidayType = $data['holidays'][$date]['type'] ?? '';
         $isRestDay = ($schedule['type'] ?? '') === 'Restday';
@@ -208,6 +208,7 @@ class HandleTimesheet extends Handler
 
         $holidayHrs = ($isSpecialHoliday || $isLegalHoliday || $isDoubleHoliday) ? min($actualHrsValue, is_numeric($reghrs) ? (float) $reghrs : 8.0) : 0.0;
 
+        Log::debug("Day: $date Absent: $halfday");
         return [
             'date'       => $date,
             'status'     => $status,
@@ -308,9 +309,10 @@ class HandleTimesheet extends Handler
     |--------------------------------------------------------------------------
     */
 
-    private static function calculateDayMetrics($date, $datein, $dateout, $timein, $timeout, $stime, $ftime, $reghrs, $data)
+    private static function calculateDayMetrics($date, $datein, $dateout, $timein, $timeout, $stime, $ftime, $reghrs, $data, $status = null)
     {
         $whrs = $acthrs = $excess = $late = $ut = $planhrs = $npHours = $npOTHrs = $ftimein = $ftimeout = $halfday = '-';
+        $isRestDay = $status === 'N';
 
         if ($stime && $ftime) {
             $stimeObj = Carbon::parse("$date $stime");
@@ -331,12 +333,12 @@ class HandleTimesheet extends Handler
                 $acthrs      = self::calculateHrs($actualStart, $datetimeout);
 
                 // Excess, late, undertime
-                if ($datetimeout->gt($ftimeObj)) $excess = self::calculateHrs($ftimeObj, $datetimeout);
-                if ($stimeObj->lt($datetimein))  $late   = self::calculateHrs($stimeObj, $datetimein);
-                if ($datetimeout->lt($ftimeObj)) $ut     = self::calculateHrs($datetimeout, $ftimeObj);
+                if (!$isRestDay && $datetimeout->gt($ftimeObj)) $excess = self::calculateHrs($ftimeObj, $datetimeout);
+                if (!$isRestDay && $stimeObj->lt($datetimein))  $late = self::calculateHrs($stimeObj, $datetimein);
+                if (!$isRestDay && $datetimeout->lt($ftimeObj)) $ut   = self::calculateHrs($datetimeout, $ftimeObj);
 
                 // Check if late or undertime is 2 hours or more
-                if ($reghrs !== '-') {
+                if ($reghrs !== '-' && !$isRestDay) {
                     $halfRegHrs = $reghrs / 2;
                     $halfRegHrsStr = self::convertDecimalToHrs($halfRegHrs);
 

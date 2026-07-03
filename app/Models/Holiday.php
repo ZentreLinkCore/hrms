@@ -96,7 +96,7 @@ class Holiday extends Model
             ->get()
             ->mapWithKeys(function ($holiday) {
                 return [
-                    $holiday->date => [
+                    $holiday->date->format('Y-m-d') => [
                         'type' => $holiday->type,
                         'name' => $holiday->name,
                         'flag' => 1,

@@ -216,13 +216,13 @@
           <div class="relative shrink-0">
             <div class="w-11 h-11 rounded-xl bg-slate-200 dark:bg-slate-700 border border-slate-250 dark:border-slate-650 flex items-center justify-center text-sm font-black text-slate-700 dark:text-slate-200 overflow-hidden">
               <img 
-                v-if="timesheetStore.selectedEmployee.value.profile"
+                v-if="hasCustomProfile(timesheetStore.selectedEmployee.value.profile)"
                 class="w-full h-full object-cover" 
-                :src="timesheetStore.selectedEmployee.value.profile" 
+                :src="getProfileImage(timesheetStore.selectedEmployee.value.profile)" 
                 alt=""
               />
               <span v-else>
-                {{ timesheetStore.selectedEmployee.value.fullname.charAt(0) }}{{ timesheetStore.selectedEmployee.value.fullname.split(' ')[1]?.charAt(0) || '' }}
+                {{ getInitials(timesheetStore.selectedEmployee.value.fullname) }}
               </span>
             </div>
             <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 border border-white dark:border-slate-800"></span>
@@ -452,6 +452,7 @@
 import { ref, inject, computed } from "vue";
 import { useToast } from "primevue/usetoast";
 import { useTimesheetDetails } from "./script/useTimesheetDetails";
+import { useInitialProfile } from '@/src/composables/useInitialProfile';
 
 import PeriodComponent from "@/src/components/custom/PeriodComponent.vue";
 import TimesheetDetailsHeader from "./components/TimesheetDetailsHeader.vue";
@@ -463,6 +464,7 @@ import * as XLSX from "xlsx";
 
 // Store & Router
 const timesheetStore = useTimesheetDetails();
+const { getInitials, getProfileImage, hasCustomProfile } = useInitialProfile();
 const router = useRouter();
 const route = useRoute();
 
