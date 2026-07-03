@@ -101,17 +101,18 @@ class HandleLeavesQuery extends Query
             'app_leave.status',
             'app_leave.idpayperiod',
         )
+            ->selectRaw('(SELECT type FROM shift WHERE id = app_leave.idshift) as shift_str')
             ->leftJoin('leaves', 'app_leave.idleave', '=', 'leaves.id')
             ->where('app_leave.idacct', $idacct)
             // Leave date must fall in the PRIOR cutoff's range
             ->whereBetween('app_leave.date', [$priorCutoff['period_start'], $priorCutoff['period_end']])
             // Must be fully approved now
             ->where('app_leave.status', 1)
-            // Was filed/associated to that prior period
-            ->where(function ($q) use ($priorCutoff) {
-                $q->where('app_leave.idpayperiod', $priorCutoff['id'] ?? 0)
-                  ->orWhereNull('app_leave.idpayperiod'); // some legacy records may not have idpayperiod set
-            })
+                        // Was filed/associated to that prior period
+                        ->where(function ($q) use ($priorCutoff) {
+                                $q->where('app_leave.idpayperiod', $priorCutoff['id'] ?? 0)
+                                    ->orWhereNull('app_leave.idpayperiod'); // some legacy records may not have idpayperiod set
+                        })
             // Was approved DURING or AFTER the current cutoff starts (truly late-approved)
             ->where(function ($q) use ($currentCutoff) {
                 $q->where('app_leave.date_approve', '>=', $currentCutoff['period_start'])

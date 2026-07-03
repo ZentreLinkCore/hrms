@@ -5,7 +5,6 @@ namespace App\Domain\Queries\AttendanceAdjustment;
 use App\Domain\Queries\Query;
 use App\Models\AppAdjustment;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
 use App\Domain\Handlers\HandleGlobal;
 
@@ -41,7 +40,9 @@ class HandleAttendanceAdjustmentQuery extends Query
             'app_adjustment.status',
             'app_adjustment.created_at',
             'app_adjustment.updated_at',
-        )->where('app_adjustment.idacct', $idacct)
+        )
+        ->selectRaw('(SELECT type FROM shift WHERE id = app_adjustment.idshift) as shift_str')
+        ->where('app_adjustment.idacct', $idacct)
         ->whereBetween('app_adjustment.date', [$cutoff['period_start'], $cutoff['period_end']])
         ->leftJoin('accounts', 'app_adjustment.idacct', '=', 'accounts.id');
 
@@ -57,6 +58,40 @@ class HandleAttendanceAdjustmentQuery extends Query
         return [
             'data' => $adjustment,
         ];
+    }
+
+    /**
+     * Fetch late-approved attendance adjustments from the immediately prior cutoff.
+     */
+    public static function getCarryoverAdjustmentsByCutoff($idacct, $currentCutoff, $priorCutoff = null)
+    {
+        if (empty($priorCutoff) || empty($priorCutoff['period_start'])) {
+            return collect();
+        }
+
+        return AppAdjustment::select(
+            'app_adjustment.id',
+            'app_adjustment.date',
+            'app_adjustment.stime',
+            'app_adjustment.etime',
+            'app_adjustment.hrs',
+            'app_adjustment.date_approve',
+            'app_adjustment.status',
+            'app_adjustment.idpayperiod'
+        )
+            ->selectRaw('(SELECT type FROM shift WHERE id = app_adjustment.idshift) as shift_str')
+            ->where('app_adjustment.idacct', $idacct)
+            ->whereBetween('app_adjustment.date', [$priorCutoff['period_start'], $priorCutoff['period_end']])
+            ->where('app_adjustment.status', 1)
+                        ->where(function ($q) use ($priorCutoff) {
+                                $q->where('app_adjustment.idpayperiod', $priorCutoff['id'] ?? 0)
+                                    ->orWhereNull('app_adjustment.idpayperiod');
+                        })
+            ->where(function ($q) use ($currentCutoff) {
+                $q->where('app_adjustment.date_approve', '>=', $currentCutoff['period_start'])
+                  ->orWhereNull('app_adjustment.date_approve');
+            })
+            ->get();
     }
     
     public static function getAdjustmentDetails($id) {

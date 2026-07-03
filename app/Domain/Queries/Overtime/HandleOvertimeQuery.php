@@ -52,6 +52,41 @@ class HandleOvertimeQuery extends Query
             'data' => $overtime,
         ];
     }
+
+    /**
+     * Fetch late-approved overtime applications from the immediately prior cutoff.
+     */
+    public static function getCarryoverOvertimeByCutoff($idacct, $currentCutoff, $priorCutoff = null)
+    {
+        if (empty($priorCutoff) || empty($priorCutoff['period_start'])) {
+            return collect();
+        }
+
+        return AppOvertime::select(
+            'app_overtime.id',
+            'app_overtime.date',
+            'app_overtime.stime',
+            'app_overtime.etime',
+            'app_overtime.planhrs',
+            'app_overtime.hrs',
+            'app_overtime.date_approve',
+            'app_overtime.status',
+            'app_overtime.idpayperiod'
+        )
+            ->selectRaw('(SELECT type FROM shift WHERE id = app_overtime.idshift) as shift_str')
+            ->where('app_overtime.idacct', $idacct)
+            ->whereBetween('app_overtime.date', [$priorCutoff['period_start'], $priorCutoff['period_end']])
+            ->where('app_overtime.status', 1)
+                        ->where(function ($q) use ($priorCutoff) {
+                                $q->where('app_overtime.idpayperiod', $priorCutoff['id'] ?? 0)
+                                    ->orWhereNull('app_overtime.idpayperiod');
+                        })
+            ->where(function ($q) use ($currentCutoff) {
+                $q->where('app_overtime.date_approve', '>=', $currentCutoff['period_start'])
+                  ->orWhereNull('app_overtime.date_approve');
+            })
+            ->get();
+    }
     
     public static function getOvertimeDetails($id) {
         $overtime_details = AppOvertime::select(

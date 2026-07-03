@@ -39,7 +39,11 @@ class HandleTimesheet extends Handler
             $days[] = self::buildDayRecord($date, $data);
         }
 
-        $grandtotal = self::calculateGrandTotals($days);
+        $grandtotal = self::calculateGrandTotals($days, [
+            'carryover_adjustments' => $data['carryover_adjustments'] ?? collect(),
+            'carryover_overtime'    => $data['carryover_overtime'] ?? collect(),
+            'carryover_leaves'      => $data['carryover_leaves'] ?? collect(),
+        ]);
 
         // Strip the detailed breakdown fields from the daily records returned to the client
         // to prevent API payload bloat, as they are only needed in the grand totals.
@@ -96,6 +100,9 @@ class HandleTimesheet extends Handler
             'overtime'        => self::handleApplication(HandleOvertimeQuery::getOvertimeByCutoff($employeeId, $period)),
             'obt'             => self::handleApplication(HandleOfficialBusinessTripQuery::getOBTByCutoff($employeeId, $period)),
             'leaves'          => self::handleApplication(HandleLeavesQuery::getLeaveByCutoff($employeeId, $period)),
+            // Late-approved applications from prior cutoff become current-cutoff adjustments.
+            'carryover_adjustments' => HandleAttendanceAdjustmentQuery::getCarryoverAdjustmentsByCutoff($employeeId, $period, $priorPeriod),
+            'carryover_overtime'    => HandleOvertimeQuery::getCarryoverOvertimeByCutoff($employeeId, $period, $priorPeriod),
             // Late-approved leaves from the immediately prior cutoff (carryover scenario)
             'carryover_leaves' => HandleLeavesQuery::getCarryoverLeavesByCutoff($employeeId, $period, $priorPeriod),
         ];
@@ -472,7 +479,7 @@ class HandleTimesheet extends Handler
         return ['W', null];
     }
     
-    public static function calculateGrandTotals($timesheets) {
+    public static function calculateGrandTotals($timesheets, $context = []) {
         if (empty($timesheets)) {
             return response()->json(['message' => 'No timesheet data found'], 404);
         }
@@ -489,6 +496,15 @@ class HandleTimesheet extends Handler
         ];
         $totals = array_fill_keys($fields, 0);
         $totalLeaves = 0;
+
+        $adjustmentBuckets = ['reg', 'rd', 'sh', 'shrd', 'lh', 'lhrd', 'lsh', 'lshrd'];
+        $adjustmentTypes = ['aa', 'ot'];
+        $adjustmentTotals = [];
+        foreach ($adjustmentTypes as $type) {
+            foreach ($adjustmentBuckets as $bucket) {
+                $adjustmentTotals["adj_{$type}_{$bucket}"] = 0.0;
+            }
+        }
 
         // leave_breakdown: keyed by idleave, accumulates per-type days
         // Structure: [ idleave => ['idleave', 'leave_alias', 'leave_type', 'days', 'is_carryover'] ]
@@ -532,6 +548,51 @@ class HandleTimesheet extends Handler
             }
         }
 
+        $carryoverAdjustments = $context['carryover_adjustments'] ?? collect();
+        foreach ($carryoverAdjustments as $adj) {
+            if ((int) ($adj->status ?? 0) !== 1) {
+                continue;
+            }
+            $bucket = self::mapShiftTypeToBucket($adj->shift_str ?? null);
+            $hrs = (float) ($adj->hrs ?? 0);
+            $adjustmentTotals["adj_aa_{$bucket}"] += $hrs;
+        }
+
+        $carryoverOvertime = $context['carryover_overtime'] ?? collect();
+        foreach ($carryoverOvertime as $ot) {
+            if ((int) ($ot->status ?? 0) !== 1) {
+                continue;
+            }
+            $bucket = self::mapShiftTypeToBucket($ot->shift_str ?? null);
+            $hrs = (float) ($ot->planhrs ?? $ot->hrs ?? 0);
+            $adjustmentTotals["adj_ot_{$bucket}"] += $hrs;
+        }
+
+        $carryoverLeaves = $context['carryover_leaves'] ?? collect();
+        foreach ($carryoverLeaves as $leave) {
+            if ((int) ($leave->status ?? 0) !== 1) {
+                continue;
+            }
+
+            $bucket = self::mapShiftTypeToBucket($leave->shift_str ?? null);
+            $days = (float) ($leave->days ?? 0);
+            $idleave = $leave->idleave ?? null;
+            $alias = $leave->leave_alias ?? ($leave->type ?? 'Leave');
+            $type = $leave->type ?? 'Leave';
+            $key = ($idleave ?? $alias) . '_1';
+
+            if (!isset($leaveBreakdown[$key])) {
+                $leaveBreakdown[$key] = [
+                    'idleave'      => $idleave,
+                    'leave_alias'  => $alias,
+                    'leave_type'   => $type,
+                    'days'         => 0.0,
+                    'is_carryover' => 1,
+                ];
+            }
+            $leaveBreakdown[$key]['days'] += $days;
+        }
+
         $grandTotals = [
             'reghrs'         => $totals['reghrs'],
             'acthrs'         => $totals['acthrs'],
@@ -555,6 +616,39 @@ class HandleTimesheet extends Handler
             $grandTotals[$f] = $totals[$f];
         }
 
+        foreach ($adjustmentTotals as $field => $value) {
+            $grandTotals[$field] = number_format((float) $value, 2, '.', '');
+        }
+
         return $grandTotals;
+    }
+
+    private static function mapShiftTypeToBucket($shiftType)
+    {
+        $shift = strtolower(trim((string) $shiftType));
+
+        if ($shift === '') {
+            return 'reg';
+        }
+
+        $isRest = str_contains($shift, 'rest');
+        $isDouble = str_contains($shift, 'double');
+        $isRegularHoliday = str_contains($shift, 'regular holiday') || str_contains($shift, 'legal holiday');
+        $isSpecialHoliday = str_contains($shift, 'special');
+
+        if ($isDouble) {
+            return $isRest ? 'lshrd' : 'lsh';
+        }
+        if ($isRegularHoliday) {
+            return $isRest ? 'lhrd' : 'lh';
+        }
+        if ($isSpecialHoliday) {
+            return $isRest ? 'shrd' : 'sh';
+        }
+        if ($isRest) {
+            return 'rd';
+        }
+
+        return 'reg';
     }
 }

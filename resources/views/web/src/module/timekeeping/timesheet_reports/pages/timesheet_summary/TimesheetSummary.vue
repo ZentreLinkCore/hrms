@@ -268,6 +268,22 @@ const exportToExcel = () => {
       "Regular Holiday Rest Day OT (ot_lhrd)": emp.ot_lhrd,
       "Double Holiday OT (ot_lsh)": emp.ot_lsh,
       "Double Holiday Rest Day OT (ot_lshrd)": emp.ot_lshrd,
+      "Adj AA Regular (adj_aa_reg)": emp.adj_aa_reg,
+      "Adj AA Rest Day (adj_aa_rd)": emp.adj_aa_rd,
+      "Adj AA Special Holiday (adj_aa_sh)": emp.adj_aa_sh,
+      "Adj AA Special Holiday Rest Day (adj_aa_shrd)": emp.adj_aa_shrd,
+      "Adj AA Legal Holiday (adj_aa_lh)": emp.adj_aa_lh,
+      "Adj AA Legal Holiday Rest Day (adj_aa_lhrd)": emp.adj_aa_lhrd,
+      "Adj AA Double Holiday (adj_aa_lsh)": emp.adj_aa_lsh,
+      "Adj AA Double Holiday Rest Day (adj_aa_lshrd)": emp.adj_aa_lshrd,
+      "Adj OT Regular (adj_ot_reg)": emp.adj_ot_reg,
+      "Adj OT Rest Day (adj_ot_rd)": emp.adj_ot_rd,
+      "Adj OT Special Holiday (adj_ot_sh)": emp.adj_ot_sh,
+      "Adj OT Special Holiday Rest Day (adj_ot_shrd)": emp.adj_ot_shrd,
+      "Adj OT Legal Holiday (adj_ot_lh)": emp.adj_ot_lh,
+      "Adj OT Legal Holiday Rest Day (adj_ot_lhrd)": emp.adj_ot_lhrd,
+      "Adj OT Double Holiday (adj_ot_lsh)": emp.adj_ot_lsh,
+      "Adj OT Double Holiday Rest Day (adj_ot_lshrd)": emp.adj_ot_lshrd,
       "Regular Night Premium (np_npreg)": emp.np_npreg,
       "Rest Day Night Premium (np_rd)": emp.np_rd,
       "Special Holiday Night Premium (np_sh)": emp.np_sh,
@@ -307,8 +323,8 @@ const exportToExcel = () => {
       { wch: 10 }, // UT
       { wch: 12 }, // Leaves
       { wch: 12 }, // Absent
-      // 30 breakdown columns
-      ...Array(30).fill({ wch: 15 }),
+      // 46 breakdown columns (Holiday/OT/Adj/NP/NPOT)
+      ...Array(46).fill({ wch: 15 }),
       { wch: 15 }, // Status
       { wch: 20 }  // Timestamp
     ];

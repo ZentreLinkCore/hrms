@@ -19,6 +19,7 @@
           <th class="py-2.5 px-4 bg-purple-500/5 text-purple-700 dark:text-purple-400 border-r border-slate-200/50 dark:border-slate-800" colspan="8">Overtime Hours</th>
           <th class="py-2.5 px-4 bg-indigo-500/5 text-indigo-700 dark:text-indigo-400 border-r border-slate-200/50 dark:border-slate-800" colspan="8">Night Premium</th>
           <th class="py-2.5 px-4 bg-teal-500/5 text-teal-700 dark:text-teal-400 border-r border-slate-200/50 dark:border-slate-800" colspan="8">Night Premium OT</th>
+          <th class="py-2.5 px-4 bg-rose-500/5 text-rose-700 dark:text-rose-400 border-r border-slate-200/50 dark:border-slate-800" :colspan="adjColumns.length + leaveTypes.length">Late Approves / Adjustments</th>
           <th class="py-2.5 px-4 border-r border-slate-200/50 dark:border-slate-800" rowspan="2">Status</th>
           <th class="py-2.5 px-5 text-right" rowspan="2">Actions</th>
         </tr>
@@ -78,6 +79,20 @@
           <th class="py-2 px-2 bg-teal-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Regular Holiday Rest Day Night Premium OT">LHRD</th>
           <th class="py-2 px-2 bg-teal-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Double Holiday Night Premium OT">LSH</th>
           <th class="py-2 px-2 bg-teal-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Double Holiday Rest Day Night Premium OT">LSHRD</th>
+          
+          <!-- Late Approves / Adjustments -->
+          <th
+            v-for="col in adjColumns"
+            :key="col.key"
+            class="py-2 px-2 bg-rose-500/5 border-r border-slate-100 dark:border-slate-800/50"
+            :title="col.title"
+          >{{ col.label }}</th>
+          <th
+            v-for="lt in leaveTypes"
+            :key="'adj_leave_' + (lt.idleave ?? lt.leave_alias)"
+            class="py-2 px-2 bg-rose-500/5 border-r border-slate-100 dark:border-slate-800/50"
+            :title="`Late-approved leave adjustment (${lt.leave_type || lt.leave_alias})`"
+          >Adj {{ lt.leave_alias }}</th>
         </tr>
       </thead>
       <tbody class="divide-y divide-slate-100 dark:divide-slate-700/80 text-xs">
@@ -143,14 +158,8 @@
             class="py-3 px-2 text-center font-mono border-r border-slate-100 dark:border-slate-800/30 bg-blue-500/5 text-[11px]"
           >
             <template v-if="getLeaveBreakdownDays(emp, lt) > 0">
-              <span :class="hasCarryover(emp, lt) ? 'text-amber-600 dark:text-amber-400 font-bold' : 'text-blue-600 dark:text-blue-400 font-bold'">
+              <span class="text-blue-600 dark:text-blue-400 font-bold">
                 {{ getLeaveBreakdownDays(emp, lt) }}
-              </span>
-              <!-- Amber dot = carryover leave included -->
-              <span
-                v-if="hasCarryover(emp, lt)"
-                class="ml-0.5 inline-block w-1.5 h-1.5 rounded-full bg-amber-500 align-middle"
-                title="Includes carryover from prior cutoff">
               </span>
             </template>
             <span v-else class="text-slate-400 dark:text-slate-600">-</span>
@@ -193,6 +202,18 @@
           <td class="py-3.5 px-2 bg-teal-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(emp.npot_lhrd) }}</td>
           <td class="py-3.5 px-2 bg-teal-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(emp.npot_lsh) }}</td>
           <td class="py-3.5 px-2 bg-teal-500/5 text-center font-mono border-r border-slate-200/50 dark:border-slate-800/60 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(emp.npot_lshrd) }}</td>
+          
+          <!-- Late Approves / Adjustments -->
+          <td
+            v-for="col in adjColumns"
+            :key="col.key"
+            class="py-3.5 px-2 bg-rose-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300"
+          >{{ formatHours(emp[col.key]) }}</td>
+          <td
+            v-for="lt in leaveTypes"
+            :key="'adj_leave_val_' + (lt.idleave ?? lt.leave_alias)"
+            class="py-3.5 px-2 bg-rose-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300"
+          >{{ formatHours(getCarryoverLeaveDays(emp, lt)) }}</td>
 
           <!-- Status badge -->
           <td class="py-3.5 px-4 text-center border-r border-slate-200/50 dark:border-slate-800/60">
@@ -228,7 +249,7 @@
 
         <!-- Empty state -->
         <tr v-if="employees.length === 0">
-          <td :colspan="40 + leaveTypes.length" class="py-14 text-center">
+          <td :colspan="40 + leaveTypes.length + adjColumns.length" class="py-14 text-center">
             <div class="max-w-md mx-auto flex flex-col items-center gap-2">
               <div class="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 flex items-center justify-center mb-1">
                 <i class="mdi mdi-file-outline text-2xl"></i>
@@ -285,6 +306,16 @@
           <td class="py-3.5 px-2 bg-teal-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(totalField(employees, 'npot_lhrd')) }}</td>
           <td class="py-3.5 px-2 bg-teal-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(totalField(employees, 'npot_lsh')) }}</td>
           <td class="py-3.5 px-2 bg-teal-500/5 text-center font-mono border-r border-slate-200/50 dark:border-slate-800/60 text-[11px] text-slate-700 dark:text-slate-300">{{ formatHours(totalField(employees, 'npot_lshrd')) }}</td>
+          <td
+            v-for="col in adjColumns"
+            :key="col.key"
+            class="py-3.5 px-2 bg-rose-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300"
+          >{{ formatHours(totalField(employees, col.key)) }}</td>
+          <td
+            v-for="lt in leaveTypes"
+            :key="'adj_leave_total_' + (lt.idleave ?? lt.leave_alias)"
+            class="py-3.5 px-2 bg-rose-500/5 text-center font-mono border-r border-slate-100 dark:border-slate-800/20 text-[11px] text-slate-700 dark:text-slate-300"
+          >{{ formatHours(totalCarryoverLeaveType(employees, lt)) }}</td>
           <td class="py-3.5 px-4"></td>
           <td class="py-3.5 px-5"></td>
         </tr>
@@ -329,6 +360,25 @@ const sumNumericField = (emps, field) => {
 const totalField = (emps, field) => Math.round(sumNumericField(emps, field) * 100) / 100;
 const totalAbsents = (emps) => Math.round(sumNumericField(emps, 'absents') * 100) / 100;
 
+const adjColumns = [
+  { key: 'adj_aa_reg', label: 'AA Reg', title: 'Late-approved Attendance Adjustment - Regular' },
+  { key: 'adj_aa_rd', label: 'AA RD', title: 'Late-approved Attendance Adjustment - Rest Day' },
+  { key: 'adj_aa_sh', label: 'AA SH', title: 'Late-approved Attendance Adjustment - Special Holiday' },
+  { key: 'adj_aa_shrd', label: 'AA SHRD', title: 'Late-approved Attendance Adjustment - Special Holiday Rest Day' },
+  { key: 'adj_aa_lh', label: 'AA LH', title: 'Late-approved Attendance Adjustment - Legal Holiday' },
+  { key: 'adj_aa_lhrd', label: 'AA LHRD', title: 'Late-approved Attendance Adjustment - Legal Holiday Rest Day' },
+  { key: 'adj_aa_lsh', label: 'AA LSH', title: 'Late-approved Attendance Adjustment - Double Holiday' },
+  { key: 'adj_aa_lshrd', label: 'AA LSHRD', title: 'Late-approved Attendance Adjustment - Double Holiday Rest Day' },
+  { key: 'adj_ot_reg', label: 'OT Reg', title: 'Late-approved Overtime - Regular' },
+  { key: 'adj_ot_rd', label: 'OT RD', title: 'Late-approved Overtime - Rest Day' },
+  { key: 'adj_ot_sh', label: 'OT SH', title: 'Late-approved Overtime - Special Holiday' },
+  { key: 'adj_ot_shrd', label: 'OT SHRD', title: 'Late-approved Overtime - Special Holiday Rest Day' },
+  { key: 'adj_ot_lh', label: 'OT LH', title: 'Late-approved Overtime - Legal Holiday' },
+  { key: 'adj_ot_lhrd', label: 'OT LHRD', title: 'Late-approved Overtime - Legal Holiday Rest Day' },
+  { key: 'adj_ot_lsh', label: 'OT LSH', title: 'Late-approved Overtime - Double Holiday' },
+  { key: 'adj_ot_lshrd', label: 'OT LSHRD', title: 'Late-approved Overtime - Double Holiday Rest Day' },
+];
+
 const formatDays = (val) => {
   if (val === undefined || val === null || val === '-') return '-';
   const num = parseFloat(val);
@@ -342,10 +392,15 @@ const totalLeaveType = (emps, lt) => {
   return emps.reduce((sum, emp) => {
     if (!emp.leave_breakdown || !emp.leave_breakdown.length) return sum;
     const empDays = emp.leave_breakdown
-      .filter(lb => (lb.idleave ?? lb.leave_alias) === key)
+      .filter(lb => (lb.idleave ?? lb.leave_alias) === key && Number(lb.is_carryover) !== 1)
       .reduce((empSum, lb) => empSum + (parseFloat(lb.days) || 0), 0);
     return sum + empDays;
   }, 0);
+};
+
+const totalCarryoverLeaveType = (emps, lt) => {
+  if (!Array.isArray(emps) || emps.length === 0) return 0;
+  return emps.reduce((sum, emp) => sum + getCarryoverLeaveDays(emp, lt), 0);
 };
 
 /**
@@ -356,19 +411,16 @@ const getLeaveBreakdownDays = (emp, lt) => {
   if (!emp.leave_breakdown || !emp.leave_breakdown.length) return 0;
   const key = lt.idleave ?? lt.leave_alias;
   return emp.leave_breakdown
-    .filter(lb => (lb.idleave ?? lb.leave_alias) === key)
+    .filter(lb => (lb.idleave ?? lb.leave_alias) === key && Number(lb.is_carryover) !== 1)
     .reduce((sum, lb) => sum + (parseFloat(lb.days) || 0), 0);
 };
 
-/**
- * Returns true if any row for this leave type on this employee
- * is a carryover from a prior cutoff.
- */
-const hasCarryover = (emp, lt) => {
-  if (!emp.leave_breakdown || !emp.leave_breakdown.length) return false;
+const getCarryoverLeaveDays = (emp, lt) => {
+  if (!emp.leave_breakdown || !emp.leave_breakdown.length) return 0;
   const key = lt.idleave ?? lt.leave_alias;
-  return emp.leave_breakdown.some(
-    lb => (lb.idleave ?? lb.leave_alias) === key && lb.is_carryover === 1
-  );
+  return emp.leave_breakdown
+    .filter(lb => (lb.idleave ?? lb.leave_alias) === key && Number(lb.is_carryover) === 1)
+    .reduce((sum, lb) => sum + (parseFloat(lb.days) || 0), 0);
 };
+
 </script>
