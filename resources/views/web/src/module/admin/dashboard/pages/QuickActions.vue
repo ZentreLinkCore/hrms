@@ -36,7 +36,7 @@ function navigate(action) {
           :class="[
             'relative flex items-center gap-4 p-4 rounded-xl text-left transition-all duration-200 border group',
             action.primary
-              ? 'bg-gradient-to-r from-slate-700 to-slate-600 border-slate-600 text-white shadow-sm hover:shadow-md hover:from-slate-800 hover:to-slate-700'
+              ? 'bg-gradient-to-r from-purple-700 to-purple-600 border-purple-600 text-white shadow-sm hover:shadow-md hover:from-purple-800 hover:to-purple-700'
               : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 hover:bg-slate-50/30 dark:hover:bg-slate-800/20'
           ]"
         >

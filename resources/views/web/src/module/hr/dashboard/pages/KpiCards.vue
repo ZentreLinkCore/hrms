@@ -23,7 +23,7 @@ const kpiCards = computed(() => [
     changeType: 'positive',
     progress: 85,
     icon: 'users',
-    color: 'violet'
+    color: 'emerald'
   },
   {
     id: 'positions',
@@ -34,7 +34,7 @@ const kpiCards = computed(() => [
     changeType: 'positive',
     progress: 72,
     icon: 'briefcase',
-    color: 'purple'
+    color: 'teal'
   },
   {
     id: 'leaves',
@@ -90,8 +90,8 @@ const kpiCards = computed(() => [
         <div
           :class="[
             'flex-shrink-0 w-12 h-12 rounded-xl flex items-center justify-center transition-transform duration-300 group-hover:scale-110',
-            card.color === 'violet' ? 'bg-violet-50 dark:bg-violet-900/50 text-violet-600 dark:text-violet-400' : '',
-            card.color === 'purple' ? 'bg-purple-50 dark:bg-purple-900/50 text-purple-600 dark:text-purple-400' : '',
+            card.color === 'emerald' ? 'bg-emerald-50 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400' : '',
+            card.color === 'teal' ? 'bg-teal-50 dark:bg-teal-900/50 text-teal-600 dark:text-teal-400' : '',
             card.color === 'amber' ? 'bg-amber-50 dark:bg-amber-900/50 text-amber-600 dark:text-amber-400' : '',
             card.color === 'emerald' ? 'bg-emerald-50 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400' : ''
           ]"
@@ -120,8 +120,8 @@ const kpiCards = computed(() => [
           <div
             :class="[
               'h-full rounded-full transition-all duration-500',
-              card.color === 'violet' ? 'bg-violet-500' : '',
-              card.color === 'purple' ? 'bg-purple-500' : '',
+              card.color === 'emerald' ? 'bg-emerald-500' : '',
+              card.color === 'teal' ? 'bg-teal-500' : '',
               card.color === 'amber' ? 'bg-amber-500' : '',
               card.color === 'emerald' ? 'bg-emerald-500' : ''
             ]"

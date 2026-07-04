@@ -30,8 +30,12 @@
 
     <section aria-labelledby="welcome-heading" class="mb-6">
       <h2 id="welcome-heading" class="sr-only">Welcome</h2>
-      <WelcomeBanner :user="user" :formatted-period="formattedPeriod" :total-employees="metrics.totalEmployees"
-        :open-positions="metrics.openPositions" :pending-leaves="pendingLeaveCount" />
+      <WelcomeBanner
+        portal="hr"
+        :user="user"
+        :default-badges="hrBadges"
+        :stat="hrStat"
+      />
     </section>
 
     <section aria-labelledby="kpi-heading" class="mb-6">
@@ -83,7 +87,7 @@
 import { computed, inject, ref } from 'vue';
 import { useToast } from 'vue-toastification';
 
-import WelcomeBanner from './WelcomeBanner.vue';
+import WelcomeBanner from '@/src/components/WelcomeBanner.vue';
 import KpiCards from './KpiCards.vue';
 import HeadcountChart from './HeadcountChart.vue';
 import PendingLeaves from './PendingLeaves.vue';
@@ -93,6 +97,19 @@ import DepartmentSnapshot from './DepartmentSnapshot.vue';
 import UpcomingEvents from './UpcomingEvents.vue';
 
 import { useHrDashboard } from '../script/useHrDashboard';
+
+const hrBadges = computed(() => [
+  { label: `${metrics.value.totalEmployees?.toLocaleString() || 0} employees`, icon: 'users' },
+  { label: `Period: ${formattedPeriod.value || 'Loading…'}`, icon: 'calendar' },
+  ...(pendingLeaveCount.value > 0 ? [{ label: `${pendingLeaveCount.value} pending leave request${pendingLeaveCount.value !== 1 ? 's' : ''}`, icon: 'calendar', type: 'amber' }] : [])
+]);
+
+const hrStat = computed(() => ({
+  title: 'Open Positions',
+  value: String(metrics.value.openPositions || 0),
+  subtitle: 'actively hiring',
+  icon: 'briefcase'
+}));
 
 const user = inject('user', ref({}));
 const toast = useToast();

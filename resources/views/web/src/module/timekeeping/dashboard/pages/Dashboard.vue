@@ -30,8 +30,11 @@
 
     <section aria-labelledby="welcome-heading" class="mb-6">
       <h2 id="welcome-heading" class="sr-only">Welcome</h2>
-      <WelcomeBanner :formatted-period="formattedPeriod" :pending-total="pendingTotal"
-        :clocked-in-count="enrichedMetrics.clockedIn" />
+      <WelcomeBanner
+        portal="timekeeping"
+        :default-badges="timekeepingBadges"
+        :stat="timekeepingStat"
+      />
     </section>
 
     <section aria-labelledby="kpi-heading" class="mb-6">
@@ -84,7 +87,7 @@
 import { computed } from 'vue';
 import { useToast } from 'vue-toastification';
 
-import WelcomeBanner from './WelcomeBanner.vue';
+import WelcomeBanner from '@/src/components/WelcomeBanner.vue';
 import KpiCards from './KpiCards.vue';
 import OperationsSummaryChart from './OperationsSummaryChart.vue';
 import ShiftSchedule from './ShiftSchedule.vue';
@@ -92,6 +95,19 @@ import ApprovalQueue from './ApprovalQueue.vue';
 import QuickActions from './QuickActions.vue';
 import ClockedInPanel from './ClockedInPanel.vue';
 import UrgentAlerts from './UrgentAlerts.vue';
+
+const timekeepingBadges = computed(() => [
+  { label: 'Live Operation', icon: 'live' },
+  { label: `Cutoff: ${formattedPeriod.value || 'Loading…'}`, icon: 'calendar' },
+  ...(pendingTotal.value > 0 ? [{ label: `${pendingTotal.value} item${pendingTotal.value !== 1 ? 's' : ''} in queue`, icon: 'calendar', type: 'amber' }] : [])
+]);
+
+const timekeepingStat = computed(() => ({
+  title: 'Clocked In Now',
+  value: String(enrichedMetrics.value.clockedIn || 0),
+  subtitle: 'active on floor',
+  icon: 'users'
+}));
 
 import { useDashboard } from '../script/useDashboard';
 

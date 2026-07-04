@@ -10,7 +10,7 @@ const footerLinks = [
 </script>
 
 <template>
-  <footer class="bg-white dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 mt-auto">
+  <footer class="bg-white dark:bg-slate-800 border-t border-slate-200/80 dark:border-slate-700/80 mt-auto">
     <div class="px-4 md:px-6 lg:px-8 py-4">
       <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
         <!-- Copyright -->

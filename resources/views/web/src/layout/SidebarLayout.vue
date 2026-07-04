@@ -36,15 +36,15 @@
 
 <template>
     <aside :class="[
-        'fixed inset-y-0 left-0 z-50 border-r border-slate-200 bg-white dark:bg-slate-800 dark:border-slate-700 transform transition-all duration-300 ease-in-out lg:translate-x-0 flex flex-col',
+        'fixed inset-y-0 left-0 z-50 border-r transform transition-all duration-300 ease-in-out lg:translate-x-0 flex flex-col',
         isOpen ? 'translate-x-0' : '-translate-x-full',
         isMinimized ? 'w-16' : 'w-64'
-    ]" aria-label="Sidebar navigation">
-        <div class="flex items-center gap-3 px-3 border-b border-slate-200 dark:border-slate-700 h-16 flex-shrink-0">
+    ]" style="background-color: var(--color-slate-800); border-color: var(--color-slate-700);" aria-label="Sidebar navigation">
+        <div class="flex items-center gap-3 px-3 h-16 flex-shrink-0" style="border-bottom: 1px solid var(--color-slate-700);">
             <img src="/public/zentre-link.png" alt="" class="w-12 h-12 object-contain">
             <div v-if="!isMinimized" class="overflow-hidden">
-                <span class="text-slate-900 dark:text-white whitespace-nowrap block" style="font-weight: 700; font-size: 1.05rem;">ZentreLinkCore</span>
-                <p class="text-slate-400 dark:text-slate-500 whitespace-nowrap" style="font-size: 0.7rem;">HR Management</p>
+                <span class="whitespace-nowrap block" style="color: #F9FAFB; font-weight: 700; font-size: 1.05rem;">ZentreLinkCore</span>
+                <p class="whitespace-nowrap" style="color: #64748B; font-size: 0.7rem;">HR Management</p>
             </div>
         </div>
         <!-- Navigation -->
@@ -59,10 +59,10 @@
                 <!-- Main Navigation -->
                 <div class="mb-6" v-for="(section, index) in currentMenu" :key="index">
                 <p v-if="!isMinimized"
-                    class="px-3 mb-2 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                     class="px-3 mb-2 text-xs font-semibold uppercase tracking-wider" style="color: #475569;">
                     {{ section.name }}
                 </p>
-                <div v-else class="border-t border-slate-200 dark:border-slate-700 mb-3"></div>
+                <div v-else class="mb-3" style="border-top: 1px solid rgba(31, 41, 55, 0.8);"></div>
                 <ul role="list" class="space-y-1">
                     <li v-for="item in section.items" :key="item.name">
                         <!-- Item with children (collapsible) -->

@@ -28,7 +28,7 @@ const filteredActivities = computed(() => {
 const getColorClass = (color) => {
   const map = {
     emerald: 'bg-emerald-500',
-    violet: 'bg-violet-500',
+    teal: 'bg-teal-500',
     amber: 'bg-amber-500',
     slate: 'bg-slate-400 dark:bg-slate-500'
   };
@@ -52,7 +52,7 @@ const getColorClass = (color) => {
             :class="[
               'px-3 py-1.5 text-xs font-medium rounded-full whitespace-nowrap transition-all duration-200',
               activeFilter === filter.id
-                ? 'bg-violet-50 dark:bg-violet-900/50 text-violet-700 dark:text-violet-400'
+                ? 'bg-emerald-50 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-400'
                 : 'bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700'
             ]"
           >

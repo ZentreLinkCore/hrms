@@ -45,7 +45,7 @@
 </style>
 
 <template>
-  <div :class="['h-dvh overflow-hidden bg-slate-50 dark:bg-slate-900 flex transition-colors duration-300', { 'dark': isDark }]">
+  <div :class="['h-dvh overflow-hidden flex transition-colors duration-300 bg-slate-50 dark:bg-slate-900', { 'dark': isDark }]">
     <!-- Mobile sidebar backdrop -->
     <Transition enter-active-class="transition-opacity duration-300" enter-from-class="opacity-0"
       enter-to-class="opacity-100" leave-active-class="transition-opacity duration-300" leave-from-class="opacity-100"

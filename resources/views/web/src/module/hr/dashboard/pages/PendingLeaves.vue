@@ -36,7 +36,7 @@ const displayed = computed(() => safeLeaves.value.filter((l) => l.status === 0).
 
       <div v-else-if="displayed.length === 0" class="flex flex-col items-center justify-center py-16 text-center px-6">
         <div class="w-16 h-16 rounded-2xl bg-slate-50 dark:bg-slate-800 flex items-center justify-center border border-slate-200 dark:border-slate-700 mb-4">
-          <svg class="w-8 h-8 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="w-8 h-8 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
         </div>
@@ -59,7 +59,7 @@ const displayed = computed(() => safeLeaves.value.filter((l) => l.status === 0).
               <p class="text-xs text-slate-400 mt-0.5">{{ item.department }}</p>
             </td>
             <td class="px-5 py-3.5">
-              <span class="inline-flex px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-violet-100 dark:bg-violet-900/40 text-violet-700 dark:text-violet-400">
+              <span class="inline-flex px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-400">
                 {{ item.leaveType }}
               </span>
             </td>

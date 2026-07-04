@@ -32,12 +32,10 @@
     <section aria-labelledby="welcome-heading" class="mb-6">
       <h2 id="welcome-heading" class="sr-only">Welcome</h2>
       <WelcomeBanner
+        portal="payroll"
         :user="user"
-        :formatted-period="formattedPeriod"
-        :employees-included="metrics.employeesIncluded"
-        :pending-approvals="pendingApprovalCount"
-        :payroll-progress="metrics.payrollProgress"
-        :payroll-status="payrollStatus"
+        :default-badges="payrollBadges"
+        :stat="payrollStat"
       />
     </section>
 
@@ -99,13 +97,26 @@
 import { computed, inject, ref } from 'vue';
 import { useToast } from 'vue-toastification';
 
-import WelcomeBanner from './WelcomeBanner.vue';
+import WelcomeBanner from '@/src/components/WelcomeBanner.vue';
 import KpiCards from './KpiCards.vue';
 import PayrollCostChart from './PayrollCostChart.vue';
 import PendingApprovals from './PendingApprovals.vue';
 import RecentActivity from './RecentActivity.vue';
 import QuickActions from './QuickActions.vue';
 import DepartmentSnapshot from './DepartmentSnapshot.vue';
+
+const payrollBadges = computed(() => [
+  { label: `${metrics.value.employeesIncluded?.toLocaleString() || 0} in payroll`, icon: 'users' },
+  { label: `Period: ${formattedPeriod.value || 'Loading…'}`, icon: 'calendar' },
+  ...(pendingApprovalCount.value > 0 ? [{ label: `${pendingApprovalCount.value} pending approval${pendingApprovalCount.value !== 1 ? 's' : ''}`, icon: 'user', type: 'amber' }] : [])
+]);
+
+const payrollStat = computed(() => ({
+  title: 'Payroll Index',
+  value: `${metrics.value.payrollProgress || 0}%`,
+  subtitle: payrollStatus.value || 'Processing',
+  icon: 'check'
+}));
 import UpcomingDates from './UpcomingDates.vue';
 
 import { usePayrollDashboard } from '../script/usePayrollDashboard';

@@ -32,11 +32,10 @@
     <section aria-labelledby="welcome-heading" class="mb-6">
       <h2 id="welcome-heading" class="sr-only">Welcome</h2>
       <WelcomeBanner
+        portal="admin"
         :user="user"
-        :formatted-period="formattedPeriod"
-        :total-employees="metrics.totalEmployees"
-        :pending-approvals="pendingApprovalCount"
-        :attendance-rate="metrics.attendanceRate"
+        :default-badges="adminBadges"
+        :stat="adminStat"
       />
     </section>
 
@@ -102,7 +101,7 @@
 import { computed, inject, ref } from 'vue';
 import { useToast } from 'vue-toastification';
 
-import WelcomeBanner from './WelcomeBanner.vue';
+import WelcomeBanner from '@/src/components/WelcomeBanner.vue';
 import KpiCards from './KpiCards.vue';
 import HeadcountChart from './HeadcountChart.vue';
 import PendingApprovals from './PendingApprovals.vue';
@@ -113,6 +112,19 @@ import DepartmentSnapshot from './DepartmentSnapshot.vue';
 import UpcomingEvents from './UpcomingEvents.vue';
 
 import { useAdminDashboard } from '../script/useAdminDashboard';
+
+const adminBadges = computed(() => [
+  { label: `${metrics.value.totalEmployees?.toLocaleString() || 0} employees`, icon: 'users' },
+  { label: `Period: ${formattedPeriod.value || 'Loading…'}`, icon: 'calendar' },
+  ...(pendingApprovalCount.value > 0 ? [{ label: `${pendingApprovalCount.value} pending approval${pendingApprovalCount.value !== 1 ? 's' : ''}`, icon: 'user', type: 'amber' }] : [])
+]);
+
+const adminStat = computed(() => ({
+  title: 'Attendance Rate',
+  value: `${metrics.value.attendanceRate || 0}%`,
+  subtitle: 'company-wide',
+  icon: 'check'
+}));
 
 const user = inject('user', ref({}));
 const toast = useToast();

@@ -47,7 +47,7 @@ const maxHeadcount = computed(() =>
           </div>
           <div class="h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
             <div
-              class="h-full rounded-full bg-gradient-to-r from-violet-500 to-purple-500 transition-all duration-500"
+              class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all duration-500"
               :style="{ width: `${Math.round((dept.headcount / maxHeadcount) * 100)}%` }"
             />
           </div>

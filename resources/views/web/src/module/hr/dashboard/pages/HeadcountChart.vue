@@ -63,12 +63,12 @@ const minValue = computed(() => Math.min(...safeData.value.map((d) => d.value), 
           :class="[
             'pb-3 text-sm font-medium transition-colors relative',
             activeTab === tab.id
-              ? 'text-violet-600 dark:text-violet-400'
+              ? 'text-emerald-600 dark:text-emerald-400'
               : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300'
           ]"
         >
           {{ tab.label }}
-          <span v-if="activeTab === tab.id" class="absolute bottom-0 left-0 right-0 h-0.5 bg-violet-600 rounded-full" />
+          <span v-if="activeTab === tab.id" class="absolute bottom-0 left-0 right-0 h-0.5 bg-emerald-600 rounded-full" />
         </button>
       </div>
     </div>
@@ -116,7 +116,7 @@ const minValue = computed(() => Math.min(...safeData.value.map((d) => d.value), 
                 <div
                   :class="[
                     'w-full max-w-[32px] rounded-t-md transition-all duration-300 cursor-pointer hover:opacity-80',
-                    index === safeData.length - 1 ? 'bg-violet-500' : 'bg-violet-200 dark:bg-violet-800'
+                    index === safeData.length - 1 ? 'bg-emerald-500' : 'bg-emerald-200 dark:bg-emerald-800'
                   ]"
                   :style="{ height: `${((data.value - minValue) / (maxValue - minValue || 1)) * 180 + 20}px` }"
                 />

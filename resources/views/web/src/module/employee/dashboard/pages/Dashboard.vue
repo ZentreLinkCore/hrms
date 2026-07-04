@@ -52,11 +52,10 @@
     <section aria-labelledby="welcome-heading" class="mb-6">
       <h2 id="welcome-heading" class="sr-only">Welcome</h2>
       <WelcomeBanner
+        portal="employee"
         :user="user"
-        :formatted-period="formattedPeriod"
-        :pending-count="totalStats.pending"
-        :next-holiday="nextHoliday"
-        @refresh="handleRefresh"
+        :default-badges="employeeBadges"
+        :holiday="nextHoliday"
       />
     </section>
 
@@ -335,7 +334,7 @@
 import { ref, computed, onMounted, inject } from 'vue';
 import { useToast } from 'vue-toastification';
 
-import WelcomeBanner from './WelcomeBanner.vue';
+import WelcomeBanner from '@/src/components/WelcomeBanner.vue';
 import KpiCards from './KpiCards.vue';
 import LeaveCredits from './LeaveCredits.vue';
 import QuickActions from './QuickActions.vue';
@@ -343,6 +342,12 @@ import RecentApplications from './RecentApplications.vue';
 import AnnouncementsFeed from './AnnouncementsFeed.vue';
 import UpcomingHolidays from './UpcomingHolidays.vue';
 import ApplicationSummaryChart from './ApplicationSummaryChart.vue';
+
+const employeeBadges = computed(() => [
+  { label: `ID: ${user.value?.empid || '---'}`, icon: 'user' },
+  { label: `Cutoff: ${formattedPeriod.value || 'Loading…'}`, icon: 'calendar' },
+  ...(totalStats.value.pending > 0 ? [{ label: `${totalStats.value.pending} pending request${totalStats.value.pending !== 1 ? 's' : ''}`, icon: 'calendar', type: 'amber' }] : [])
+]);
 
 import Modal from '@/src/components/Modal.vue';
 import LoadingState from '@/src/components/LoadingState.vue';

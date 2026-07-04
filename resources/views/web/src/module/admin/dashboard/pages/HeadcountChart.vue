@@ -85,7 +85,7 @@ const minValue = computed(() => Math.min(...safeData.value.map((d) => d.value), 
                 <div
                   :class="[
                     'w-full max-w-[32px] rounded-t-md transition-all duration-300 cursor-pointer hover:opacity-80',
-                    index === safeData.length - 1 ? 'bg-rose-500' : 'bg-rose-200 dark:bg-rose-800'
+                    index === safeData.length - 1 ? 'bg-purple-500' : 'bg-purple-200 dark:bg-purple-800'
                   ]"
                   :style="{ height: `${((data.value - minValue) / (maxValue - minValue || 1)) * 180 + 20}px` }"
                 />

@@ -45,11 +45,10 @@
     <section aria-labelledby="welcome-heading" class="mb-6">
       <h2 id="welcome-heading" class="sr-only">Welcome</h2>
       <WelcomeBanner
+        portal="manager"
         :user="user"
-        :formatted-period="formattedPeriod"
-        :team-size="teamSize"
-        :pending-count="approvalStats.pending"
-        :next-holiday="nextHoliday"
+        :default-badges="managerBadges"
+        :holiday="nextHoliday"
       />
     </section>
 
@@ -257,12 +256,18 @@
 import { ref, computed, onMounted, inject } from 'vue';
 import { useToast } from 'vue-toastification';
 
-import WelcomeBanner from './WelcomeBanner.vue';
+import WelcomeBanner from '@/src/components/WelcomeBanner.vue';
 import KpiCards from './KpiCards.vue';
 import ApprovalSummaryChart from './ApprovalSummaryChart.vue';
 import PendingApprovals from './PendingApprovals.vue';
 import AnnouncementsFeed from './AnnouncementsFeed.vue';
 import QuickActions from './QuickActions.vue';
+
+const managerBadges = computed(() => [
+  { label: `Team: ${teamSize.value} member${teamSize.value !== 1 ? 's' : ''}`, icon: 'users' },
+  { label: `Cutoff: ${formattedPeriod.value || 'Loading…'}`, icon: 'calendar' },
+  ...(approvalStats.value.pending > 0 ? [{ label: `${approvalStats.value.pending} awaiting approval`, icon: 'calendar', type: 'amber' }] : [])
+]);
 import TeamAttendanceSnapshot from './TeamAttendanceSnapshot.vue';
 import UpcomingHolidays from './UpcomingHolidays.vue';
 

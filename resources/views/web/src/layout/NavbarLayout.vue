@@ -1,5 +1,5 @@
 <template>
-  <header class="shrink-0 h-14 md:h-16 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 shadow-sm z-20 sticky top-0">
+  <header class="shrink-0 h-14 md:h-16 bg-white/90 dark:bg-slate-800/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-700 shadow-xs z-20 sticky top-0 transition-all duration-300">
     <div class="flex items-center justify-between h-full px-3 lg:px-3">
       <!-- Left Section: Menu + Page Title -->
       <div class="flex items-center gap-3 min-w-0 flex-1">
