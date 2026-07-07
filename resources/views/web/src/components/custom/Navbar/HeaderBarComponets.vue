@@ -41,6 +41,7 @@
                         <div class="flex items-center justify-between">
                             <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Notifications</h3>
                             <button
+                                @click="markAllNotificationsAsRead"
                                 class="text-xs text-teal-600 dark:text-teal-400 hover:text-teal-700 dark:hover:text-teal-300 font-medium transition-colors">
                                 Mark all read
                             </button>
@@ -48,6 +49,7 @@
                     </div>
                     <div class="max-h-80 overflow-y-auto">
                         <a v-for="notification in notifications" :key="notification.id" href="#"
+                            @click.prevent="markNotificationAsRead(notification)"
                             class="block px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors border-b border-slate-100 dark:border-slate-700 last:border-0">
                             <div class="flex gap-3">
                                 <div
@@ -164,7 +166,7 @@
 </template>
 
 <script setup>
-import { ref, inject, onMounted, onUnmounted, watch } from 'vue'
+import { ref, inject, onMounted, onUnmounted, watch, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 import { useInitialProfile } from "@/src/composables/useInitialProfile";
@@ -288,7 +290,17 @@ const notifications = ref([
     { id: 3, title: 'Payroll Processed', message: 'February payroll has been completed', time: '3 hours ago', read: true },
 ])
 
-const unreadCount = notifications.value.filter(n => !n.read).length
+const unreadCount = computed(() => notifications.value.filter(n => !n.read).length)
+
+const markAllNotificationsAsRead = () => {
+    notifications.value.forEach(n => {
+        n.read = true
+    })
+}
+
+const markNotificationAsRead = (notification) => {
+    notification.read = true
+}
 
 /* ── Icon SVGs ──────────────────────────────────────────────────── */
 const icons = {
