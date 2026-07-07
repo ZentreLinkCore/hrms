@@ -46,13 +46,21 @@ class MessagesController extends Controller
                 'since_id'        => $sinceId,
             ]);
 
-            // Mark conversation as read in Cache.
+            // Mark conversation as read in Cache and database.
             // Derive latest ID from the already-fetched array — avoids an extra DB query.
             if (!empty($messages)) {
                 $latestId = max(array_column($messages, 'id'));
+                DB::table('conversation_members')->updateOrInsert(
+                    ['conversation_id' => $id, 'account_id' => $user->id],
+                    ['last_read_message_id' => $latestId, 'updated_at' => now()]
+                );
                 Cache::put("last_read_{$id}_{$user->id}", $latestId);
             } elseif ($sinceId) {
                 // Polling returned nothing new — we've already read up to since_id
+                DB::table('conversation_members')->updateOrInsert(
+                    ['conversation_id' => $id, 'account_id' => $user->id],
+                    ['last_read_message_id' => (int) $sinceId, 'updated_at' => now()]
+                );
                 Cache::put("last_read_{$id}_{$user->id}", (int) $sinceId);
             }
 
@@ -121,10 +129,16 @@ class MessagesController extends Controller
                 return response()->json(['success' => true, 'unread_count' => 0]);
             }
 
-            // Read last_read positions from cache (in-memory, no DB)
+            // Read last_read positions from cache or database (in-memory optimized with fallback)
             $lastReadMap = [];
             foreach ($accessibleIds as $convId) {
-                $lastReadMap[$convId] = (int) Cache::get("last_read_{$convId}_{$user->id}", 0);
+                $lastReadMap[$convId] = (int) Cache::remember("last_read_{$convId}_{$user->id}", 86400, function () use ($convId, $user) {
+                    $member = DB::table('conversation_members')
+                        ->where('conversation_id', $convId)
+                        ->where('account_id', $user->id)
+                        ->first();
+                    return $member ? (int) $member->last_read_message_id : 0;
+                });
             }
 
             // QUERY 2: Single aggregated count using CASE WHEN per conversation threshold
@@ -162,6 +176,10 @@ class MessagesController extends Controller
             // Find latest message in this conversation
             $latestMessage = \App\Models\Message::where('conversation_id', $id)->orderBy('id', 'desc')->first();
             if ($latestMessage) {
+                DB::table('conversation_members')->updateOrInsert(
+                    ['conversation_id' => $id, 'account_id' => $user->id],
+                    ['last_read_message_id' => $latestMessage->id, 'updated_at' => now()]
+                );
                 Cache::put("last_read_{$id}_{$user->id}", $latestMessage->id);
                 
                 $timeStr = $latestMessage->created_at->format('h:i A');

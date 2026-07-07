@@ -120,7 +120,11 @@ class SendMessageHandler extends Handler
             // ── Broadcast: update unread badge + sidebar preview for each member ──
             $conversation = Conversation::with('members')->find($conversationId);
             if ($conversation) {
-                // Also update the sender's last_read cache and notify their other sessions/navbar
+                // Also update the sender's last_read cache/DB and notify their other sessions/navbar
+                DB::table('conversation_members')->updateOrInsert(
+                    ['conversation_id' => $conversationId, 'account_id' => $user->id],
+                    ['last_read_message_id' => $message->id, 'updated_at' => now()]
+                );
                 Cache::put("last_read_{$conversationId}_{$user->id}", $message->id);
                 broadcast(new UnreadCountUpdated(
                     userId: $user->id,

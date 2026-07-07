@@ -54,10 +54,16 @@ class GetConversationsQuery extends Query
             ->get()
             ->keyBy('conversation_id');
 
-        // Read last_read positions from cache (in-memory, no DB hit)
+        // Read last_read positions from cache or database (in-memory optimized with fallback)
         $lastReadMap = [];
         foreach ($conversationIds as $convId) {
-            $lastReadMap[$convId] = (int) Cache::get("last_read_{$convId}_{$user->id}", 0);
+            $lastReadMap[$convId] = (int) Cache::remember("last_read_{$convId}_{$user->id}", 86400, function () use ($convId, $user) {
+                $member = DB::table('conversation_members')
+                    ->where('conversation_id', $convId)
+                    ->where('account_id', $user->id)
+                    ->first();
+                return $member ? (int) $member->last_read_message_id : 0;
+            });
         }
 
         // QUERY 3: Get unread counts for ALL conversations in a single query
