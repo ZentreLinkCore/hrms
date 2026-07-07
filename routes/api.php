@@ -427,6 +427,13 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::get('/history/{session_id}', [ChatbotController::class, 'history']);
         Route::delete('/history/{session_id}', [ChatbotController::class, 'clear']);
     });
+
+    // Admin Database/Migration Control Routes
+    Route::prefix('admin/database')->group(function () {
+        Route::get('/migrations', [App\Http\Controllers\admin\MigrationController::class, 'index']);
+        Route::post('/migrate', [App\Http\Controllers\admin\MigrationController::class, 'migrate']);
+        Route::post('/seed', [App\Http\Controllers\admin\MigrationController::class, 'seed']);
+    });
 });
 
 // Secure internal MCP bridge endpoint (accessible by MCP Server)

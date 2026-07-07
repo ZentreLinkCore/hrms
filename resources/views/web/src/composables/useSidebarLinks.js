@@ -369,6 +369,7 @@ export function useSidebarLinks() {
           name: "Development",
           items: [
             { name: "Components", icon: "fas fa-code", route: "/admin/examples", pageKey: "components" },
+            { name: "Database Migrations", icon: "fas fa-database", route: "/admin/migrations", pageKey: "migrations" },
           ]
         }
       ]
